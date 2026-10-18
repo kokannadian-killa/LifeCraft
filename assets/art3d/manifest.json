@@ -1,0 +1,148 @@
+{
+ "base": "assets/art3d/",
+ "horde_creatures": [
+  {
+   "horde": "bone_file",
+   "creature": "grunt",
+   "name": "Skeleton Footman",
+   "glb": "hordes/bone_file/grunt/grunt.glb",
+   "thumb": "hordes/bone_file/grunt/thumb.webp",
+   "height_m": 1.71,
+   "glb_kb": 250,
+   "materials": 2,
+   "license": "CC0 (KayKit, Poly Haven), restyled",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "damaged_tex": {
+    "albedo": "hordes/bone_file/grunt/albedo_damaged.webp"
+   },
+   "vfx": "red-ember eye glow: emissive *_glow material + optional PointLight at head; bone dust on hit (not built)"
+  },
+  {
+   "horde": "bone_file",
+   "creature": "skirmisher",
+   "name": "Marrow Crawler",
+   "glb": "hordes/bone_file/skirmisher/skirmisher.glb",
+   "thumb": "hordes/bone_file/skirmisher/thumb.webp",
+   "height_m": 1.75,
+   "glb_kb": 263,
+   "materials": 2,
+   "license": "CC0 (KayKit, Poly Haven), restyled",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "damaged_tex": {
+    "albedo": "hordes/bone_file/skirmisher/albedo_damaged.webp"
+   },
+   "vfx": "red-ember eye glow: emissive *_glow material + optional PointLight at head; bone dust on hit (not built)"
+  },
+  {
+   "horde": "bone_file",
+   "creature": "caster",
+   "name": "Bone Archer",
+   "glb": "hordes/bone_file/caster/caster.glb",
+   "thumb": "hordes/bone_file/caster/thumb.webp",
+   "height_m": 1.79,
+   "glb_kb": 244,
+   "materials": 2,
+   "license": "CC0 (KayKit, Poly Haven), restyled",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "damaged_tex": {
+    "albedo": "hordes/bone_file/caster/albedo_damaged.webp"
+   },
+   "vfx": "red-ember eye glow: emissive *_glow material + optional PointLight at head; bone dust on hit (not built)"
+  },
+  {
+   "horde": "bone_file",
+   "creature": "elite",
+   "name": "Ossuary Knight",
+   "glb": "hordes/bone_file/elite/elite.glb",
+   "thumb": "hordes/bone_file/elite/thumb.webp",
+   "height_m": 2.39,
+   "glb_kb": 276,
+   "materials": 2,
+   "license": "CC0 (KayKit, Poly Haven), restyled",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "damaged_tex": {
+    "albedo": "hordes/bone_file/elite/albedo_damaged.webp"
+   },
+   "vfx": "red-ember eye glow: emissive *_glow material + optional PointLight at head; bone dust on hit (not built)"
+  }
+ ],
+ "props": [
+  {
+   "prop": "dead_tree",
+   "name": "Dead Tree",
+   "glb": "props/dead_tree/dead_tree.glb",
+   "thumb": "props/dead_tree/thumb.webp",
+   "height_m": 5.5,
+   "glb_kb": 81,
+   "materials": 1,
+   "license": "CC0 (KayKit, Poly Haven), restyled",
+   "damaged_tex": {
+    "albedo": "props/dead_tree/albedo_damaged.webp"
+   }
+  },
+  {
+   "prop": "cottage",
+   "name": "Decrepit Cottage",
+   "glb": "props/cottage/cottage.glb",
+   "thumb": "props/cottage/thumb.webp",
+   "height_m": 6.0,
+   "glb_kb": 39,
+   "materials": 1,
+   "license": "CC0 (KayKit, Poly Haven), restyled",
+   "damaged_tex": {
+    "albedo": "props/cottage/albedo_damaged.webp"
+   }
+  },
+  {
+   "prop": "well",
+   "name": "Old Well",
+   "glb": "props/well/well.glb",
+   "thumb": "props/well/thumb.webp",
+   "height_m": 2.6,
+   "glb_kb": 52,
+   "materials": 1,
+   "license": "CC0 (KayKit, Poly Haven), restyled",
+   "damaged_tex": {
+    "albedo": "props/well/albedo_damaged.webp"
+   }
+  },
+  {
+   "prop": "gravestone",
+   "name": "Gravestone",
+   "glb": "props/gravestone/gravestone.glb",
+   "thumb": "props/gravestone/thumb.webp",
+   "height_m": 1.2,
+   "glb_kb": 29,
+   "materials": 1,
+   "license": "CC0 (KayKit, Poly Haven), restyled",
+   "damaged_tex": {
+    "albedo": "props/gravestone/albedo_damaged.webp"
+   }
+  }
+ ],
+ "notes": "Y-up, metres, origin at base, facing +Z. Draco: three.js GLTFLoader + DRACOLoader. Clips: idle, walk, attack, hit, death (AnimationMixer). Eyes use a separate emissive material named \"<Name>_glow\"."
+}
