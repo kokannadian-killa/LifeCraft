@@ -1,0 +1,30 @@
+{
+ "horde": "bone_file",
+ "creature": "grunt",
+ "name": "Skeleton Footman",
+ "height_m": 1.8,
+ "sprite": "sprite.png",
+ "atlas": "frames.json",
+ "rig": "rig.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "death"
+ ],
+ "vfx": {
+  "death": "bone_dust",
+  "eyes": "#ff2a1a"
+ },
+ "source": {
+  "concept": "web/assets/horde-bone.jpg",
+  "bbox": [
+   26,
+   176,
+   580,
+   810
+  ]
+ },
+ "views": {}
+}

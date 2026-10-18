@@ -1,0 +1,54 @@
+{
+ "cell": [
+  204,
+  271
+ ],
+ "cols": 8,
+ "rows": 5,
+ "atlas": [
+  1632,
+  1355
+ ],
+ "pivot_px": [
+  102.0,
+  271
+ ],
+ "clips": {
+  "idle": {
+   "start": 0,
+   "count": 8,
+   "fps": 8,
+   "loop": true
+  },
+  "walk": {
+   "start": 8,
+   "count": 8,
+   "fps": 10,
+   "loop": true
+  },
+  "attack": {
+   "start": 16,
+   "count": 8,
+   "fps": 12,
+   "loop": false
+  },
+  "hit": {
+   "start": 24,
+   "count": 4,
+   "fps": 12,
+   "loop": false
+  },
+  "death": {
+   "start": 28,
+   "count": 12,
+   "fps": 10,
+   "loop": false
+  }
+ },
+ "maps": {
+  "albedo": "atlas_albedo.webp",
+  "normal": "atlas_normal.webp",
+  "emissive": "atlas_emissive.webp"
+ },
+ "notes": "normal is tangent-space +Y up (OpenGL); alpha is in albedo; pivot = feet (bottom-centre of cell)"
+}
