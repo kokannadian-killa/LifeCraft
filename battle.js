@@ -8,10 +8,18 @@
 // ---- Tunables. Everything about Hordes and combat balance lives here. ----
 const HORDE_CONFIG = {
   count: 14,                 // hordes alive on the field at once
-  minRadius: 90,             // metres from the player, spawn ring
-  maxRadius: 700,
-  minGap: 60,                // metres between hordes / from player
-  triggerRange: 70,          // walk within this to open the gate
+  spawnMin: 40,              // metres from the player (uniform by area between min and max)
+  spawnMax: 400,
+  minGap: 70,                // metres between hordes
+  relaxGap: 0.6,             // fallback: gap multiplier after spawnTries misses
+  spawnTries: 60, spawnRelaxTries: 40,
+  respawnMove: 120,          // a respawn/relocation lands at least this far from the old spot
+  retryMs: 15000,            // re-try missing spawns later (e.g. map data still loading)
+  preferEdges: 0.6,          // share of candidates drawn from LifeCraftMap.edgePoints (roads/park edges); 0 = off
+  edgeRadius: 400,           // radius passed to edgePoints
+  revalidateSafeRange: 120,  // on map-data ready, don't relocate hordes this close to the player
+  seed: null, seedKey: "lifecraft.hordeSeed", // optional saved seed reproduces layouts
+  triggerRange: 30,          // walk within this to open the gate (must stay < spawnMin so spawns never ambush)
   levelOffsets: [-3, -2, -1, 0, 0, 1, 2, 3, 4], // picked uniformly, added to player level
   wanderMs: 6 * 60 * 1000,   // timer: one untouched horde (out of sight range) relocates
   wanderSafeRange: 150,      // never relocate a horde the player is standing near
@@ -24,9 +32,11 @@ const HORDE_CONFIG = {
   figures: [3, 6],
   // combat
   foeHpBase: 24, foeHpPerLvl: 7,
-  youHpBase: 22, youHpPerLvl: 5, youHpPerSkill: 2,
+  youHpBase: 60.7, youHpPerLvl: 13.8, youHpPerSkill: 5.5, // new player = 80 (was 22/5/2 = 29), x2.76
+  hpVersion: 2, oldHp: { base: 22, perLvl: 5, perSkill: 2 }, // for save migration
+  regenEveryMs: 3000, regenAmount: 1, // free-roam regen outside battle (rest bonus stacks on top)
   strikeBase: 3, strikePerLvl: 1, strikeRand: 3, strikePerSkill: 0.06,
-  foeDmgBase: 3, foeDmgPerLvl: 1.25, foeDmgRand: 3, foeDmgPerLvlDiff: 0.12,
+  foeDmgBase: 8.3, foeDmgPerLvl: 3.45, foeDmgRand: 8, foeDmgPerLvlDiff: 0.12, // x2.76 with player HP
   guardTaken: 0.25,          // fraction of a blow taken while guarding
   guardFocus: 1.7,           // next attack multiplier after a guard
   specialMult: 2.6, specialEvery: 3, // class move: ready every N turns
@@ -40,6 +50,7 @@ const HORDE_CONFIG = {
   restMoveMeters: 8,
   restRegenPerMin: 0.2,      // fraction of max HP regained per minute of rest
   animMs: 380,
+  battleFigures: 3,          // max figures drawn in the battle arena
   critChance: 0.12,               // snappy turn animations
   // rewards on a win (engine adds a random loot chest)
   xpBase: 24, xpPerLvl: 5, goldBase: 10, goldPerLvl: 2
@@ -101,35 +112,91 @@ let hordeSeq = 0;
 
 // ---- Field: spawn / respawn ----
 function hordeCenter() { return (typeof geo !== "undefined" && geo.fieldCenter) || FIELD_BASE; }
+// Seeded PRNG for spawn placement. A saved seed (HORDE_CONFIG.seed or localStorage
+// "lifecraft.hordeSeed") reproduces layouts; otherwise each load gets a fresh seed.
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hordeSeed() {
+  let saved = HORDE_CONFIG.seed;
+  try { if (saved == null) { const v = localStorage.getItem(HORDE_CONFIG.seedKey); if (v != null && v !== "") saved = Number(v); } } catch (e) {}
+  return Number.isFinite(saved) ? saved >>> 0 : (Math.random() * 4294967296) >>> 0;
+}
+let hordeRng = Math.random;
 function hordeLevel() {
   const o = HORDE_CONFIG.levelOffsets;
-  return Math.max(1, (state.level || 1) + o[Math.floor(Math.random() * o.length)]);
+  return Math.max(1, (state.level || 1) + o[Math.floor(hordeRng() * o.length)]);
 }
+// Map hooks from mapwalk.js (Lily). All optional and guarded; shapes accepted: {lat,lng} or [lat,lng].
+function mapPt(p) {
+  if (!p) return null;
+  const lat = Array.isArray(p) ? p[0] : p.lat, lng = Array.isArray(p) ? p[1] : (p.lng != null ? p.lng : p.lon);
+  return Number.isFinite(+lat) && Number.isFinite(+lng) ? { lat: +lat, lng: +lng } : null;
+}
+function mapEdgePoints(center, radius) {
+  const M = window.LifeCraftMap;
+  if (!M || typeof M.edgePoints !== "function") return [];
+  try { const r = M.edgePoints(center.lat, center.lng, radius); return Array.isArray(r) ? r.map(mapPt).filter(Boolean) : []; } catch (e) { return []; }
+}
+function mapRandomWalkable(center, minM, maxM) {
+  const M = window.LifeCraftMap;
+  if (!M || typeof M.randomWalkablePoint !== "function") return null;
+  try { return mapPt(M.randomWalkablePoint({ lat: center.lat, lng: center.lng }, minM, maxM)); } catch (e) { return null; }
+}
+function walkable(p) {
+  const M = window.LifeCraftMap;
+  if (!M || typeof M.isWalkable !== "function") return true; // map hook missing: accept
+  try { return M.isWalkable(p.lat, p.lng) !== false; } catch (e) { return true; }
+}
+// Rejection sampling (Poisson-disc style): uniform-by-area random bearing/distance in
+// [spawnMin, spawnMax] around the player, kept only if walkable and >= minGap from every
+// other horde (and, on respawn, >= respawnMove from the old spot). After spawnTries the gap is
+// relaxed to minGap*relaxGap for spawnRelaxTries more; then null (caller falls back).
 function hordeSpot(skip) {
-  const C = HORDE_CONFIG, c = hordeCenter(), me = stand();
+  const C = HORDE_CONFIG, c = hordeCenter(), me = stand(), rng = hordeRng;
   const others = FIELD.hordes.filter((h) => h !== skip);
-  let best = null;
-  for (let t = 0; t < 40; t++) {
-    const ang = Math.random() * Math.PI * 2;
-    const r = C.minRadius + Math.sqrt(Math.random()) * (C.maxRadius - C.minRadius);
-    const p = shift(me.lat, me.lng, Math.cos(ang) * r, Math.sin(ang) * r);
-    if (skip && meters(p, skip) < C.minGap * 2) continue; // respawn must move somewhere new
-    best = p;
-    if (others.every((h) => meters(p, h) >= C.minGap)) break;
+  const total = C.spawnTries + C.spawnRelaxTries;
+  const ok = (p, gap) => {
+    if (!p) return false;
+    const d = meters(me, p);
+    if (d < C.spawnMin || d > C.spawnMax) return false;
+    if (skip && meters(p, skip) < C.respawnMove) return false;
+    if (!others.every((h) => meters(p, h) >= gap)) return false;
+    return walkable(p);
+  };
+  // Road/park-edge candidates (shuffled with the seeded rng), mixed with random sampling.
+  const edges = C.preferEdges > 0 ? mapEdgePoints(me, C.edgeRadius) : [];
+  for (let i = edges.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [edges[i], edges[j]] = [edges[j], edges[i]]; }
+  let pick = null;
+  for (let t = 0; t < total && !pick; t++) {
+    const gap = t < C.spawnTries ? C.minGap : C.minGap * C.relaxGap;
+    let p;
+    if (edges.length && rng() < C.preferEdges) { p = edges.pop(); p.edge = true; }
+    else {
+      const ang = rng() * Math.PI * 2;
+      const r = Math.sqrt(C.spawnMin * C.spawnMin + rng() * (C.spawnMax * C.spawnMax - C.spawnMin * C.spawnMin));
+      p = shift(me.lat, me.lng, Math.sin(ang) * r, Math.cos(ang) * r);
+    }
+    if (ok(p, gap)) pick = p;
   }
+  // Fallback before giving up: ask the map for any walkable point in range (a few tries).
+  for (let t = 0; t < 5 && !pick; t++) { const p = mapRandomWalkable(me, C.spawnMin, C.spawnMax); if (ok(p, C.minGap * C.relaxGap)) { p.fallback = true; pick = p; } }
+  hordeSpot.misses = (hordeSpot.misses || 0) + (pick ? 0 : 1);
+  if (!pick) return null;
   const kx = Math.cos(c.lat * Math.PI / 180) * 111320;
-  return { lat: best.lat, lng: best.lng, _e: (best.lng - c.lng) * kx, _n: (best.lat - c.lat) * 111320 };
+  return { lat: pick.lat, lng: pick.lng, edge: !!pick.edge, fallback: !!pick.fallback, _e: (pick.lng - c.lng) * kx, _n: (pick.lat - c.lat) * 111320 };
 }
 function makeHorde(skip) {
-  const C = HORDE_CONFIG, k = C.kinds[Math.floor(Math.random() * C.kinds.length)];
+  const C = HORDE_CONFIG, k = C.kinds[Math.floor(hordeRng() * C.kinds.length)];
   const level = hordeLevel();
-  const count = C.figures[0] + Math.floor(Math.random() * (C.figures[1] - C.figures[0] + 1));
-  return { id: "h" + (++hordeSeq), kind: k.kind, base: k.name, name: k.name + " · Lvl " + level, level, count, img: k.img, ...hordeSpot(skip) };
+  const count = C.figures[0] + Math.floor(hordeRng() * (C.figures[1] - C.figures[0] + 1));
+  const spot = hordeSpot(skip);
+  if (!spot) return null;
+  return { id: "h" + (++hordeSeq), kind: k.kind, base: k.name, name: k.name + " · Lvl " + level, level, count, img: k.img, ...spot };
 }
 function respawnHorde(id) {
   const i = FIELD.hordes.findIndex((h) => h.id === id);
   if (i < 0) return null;
   const fresh = makeHorde(FIELD.hordes[i]);
+  if (!fresh) { FIELD.hordes.splice(i, 1); setTimeout(topUpHordes, HORDE_CONFIG.retryMs); return null; } // no valid spot now: drop it, retry later
   FIELD.hordes.splice(i, 1, fresh);
   return fresh;
 }
@@ -137,10 +204,38 @@ function initHordes() {
   if (initHordes.done || typeof FIELD === "undefined") return;
   initHordes.done = true;
   FIELD.hordes.length = 0;
-  for (let i = 0; i < HORDE_CONFIG.count; i++) FIELD.hordes.push(makeHorde());
+  hordeSeed.value = hordeSeed();
+  hordeRng = mulberry32(hordeSeed.value);
+  topUpHordes(true);
   setInterval(wanderHorde, HORDE_CONFIG.wanderMs);
   if (typeof paintWorld === "function") try { paintWorld(); } catch (e) {}
 }
+function topUpHordes(quiet) {
+  let guard = HORDE_CONFIG.count * 2;
+  while (FIELD.hordes.length < HORDE_CONFIG.count && guard-- > 0) { const h = makeHorde(); if (h) FIELD.hordes.push(h); }
+  if (FIELD.hordes.length < HORDE_CONFIG.count) setTimeout(topUpHordes, HORDE_CONFIG.retryMs); // e.g. map data still loading
+  if (!quiet && typeof paintWorld === "function") try { paintWorld(); } catch (e) {}
+}
+// When map data arrives, re-check placed hordes (not in battle, not near the player); relocate unwalkable ones.
+function revalidateHordes() {
+  if (typeof FIELD === "undefined" || !initHordes.done) return 0;
+  let moved = 0;
+  FIELD.hordes.slice().forEach((h) => {
+    if (battle && battle.id === h.id) return;
+    if (meters(stand(), h) < HORDE_CONFIG.revalidateSafeRange) return;
+    if (walkable(h)) return;
+    respawnHorde(h.id); moved++;
+  });
+  revalidateHordes.last = moved;
+  if (moved && typeof paintWorld === "function") try { paintWorld(); } catch (e) {}
+  return moved;
+}
+window.addEventListener("lifecraft:mapdata", () => revalidateHordes());
+(function watchReady() {
+  // Also catch dataReady flipping without an event (poll briefly, cheap).
+  let was = !!(window.LifeCraftMap && window.LifeCraftMap.dataReady);
+  setInterval(() => { const now = !!(window.LifeCraftMap && window.LifeCraftMap.dataReady); if (now && !was) revalidateHordes(); was = now; }, 2000);
+})();
 function wanderHorde() {
   if (battle) return;
   const far = FIELD.hordes.filter((h) => meters(stand(), h) > HORDE_CONFIG.wanderSafeRange);
@@ -223,7 +318,22 @@ const POLICIES = {
 
 // ---- Player HP, potions, rest (persisted on state; a defeat never touches xp/coins/items) ----
 function playerMaxHp() { return battleStats(state.level || 1, (state.skills || []).length, 1).youMax; }
-function playerHp() { const m = playerMaxHp(); if (state.hp == null || state.hp > m) state.hp = m; return state.hp; }
+// Save migration to the 80-HP scale. Idempotent via state.hpVer; keeps HP %, never lowers max.
+function migrateHp() {
+  const C = HORDE_CONFIG;
+  if ((state.hpVer || 1) >= C.hpVersion) return false;
+  const newMax = playerMaxHp();
+  if (state.hp != null) {
+    const L = Math.max(1, state.level || 1), sk = (state.skills || []).length, o = C.oldHp;
+    const oldMax = Math.max(1, Math.round(o.base + L * o.perLvl + sk * o.perSkill));
+    const pct = Math.max(0, Math.min(1, state.hp / oldMax));
+    state.hp = Math.max(1, Math.round(pct * Math.max(newMax, oldMax)));
+  }
+  state.hpVer = C.hpVersion;
+  if (typeof save === "function") try { save(); } catch (e) {}
+  return true;
+}
+function playerHp() { migrateHp(); const m = playerMaxHp(); if (state.hp == null || state.hp > m) state.hp = m; return state.hp; }
 function potions() { state.potions = state.potions || { heal: 1, fury: 0 }; return state.potions; }
 function buyPotion(kind) {
   const price = HORDE_CONFIG.potionPrice[kind];
@@ -242,15 +352,25 @@ function restTick() {
   const now = Date.now(), dt = now - rest.tick; rest.tick = now;
   const p = stand();
   if (!rest.last || meters(rest.last, p) > HORDE_CONFIG.restMoveMeters) { rest.last = { lat: p.lat, lng: p.lng }; rest.since = now; }
-  if (battle || !isResting()) return;
-  const m = playerMaxHp(), hp = playerHp();
+  if (battle) { rest.regenAcc = 0; return; }
+  const m = playerMaxHp();
+  // Free-roam regen: +regenAmount every regenEveryMs outside battle.
+  rest.regenAcc = (rest.regenAcc || 0) + dt;
+  if (rest.regenAcc >= HORDE_CONFIG.regenEveryMs) {
+    const n = Math.floor(rest.regenAcc / HORDE_CONFIG.regenEveryMs);
+    rest.regenAcc -= n * HORDE_CONFIG.regenEveryMs;
+    const hp0 = playerHp();
+    if (hp0 < m) { state.hp = Math.min(m, hp0 + n * HORDE_CONFIG.regenAmount); save(); paintSatchelBtn(); }
+  }
+  if (!isResting()) return;
+  const hp = playerHp();
   if (hp >= m) return;
   rest.acc = (rest.acc || 0) + m * HORDE_CONFIG.restRegenPerMin * dt / 60000;
   const gain = Math.floor(rest.acc);
   if (gain > 0) { rest.acc -= gain; state.hp = Math.min(m, hp + gain); save(); paintSatchelBtn(); }
 }
 window.addEventListener("devicemotion", (e) => { const a = e.accelerationIncludingGravity || e.acceleration; if (a && Math.hypot(a.x || 0, a.y || 0, a.z || 0) >= 13) rest.jolt = Date.now(); }, { passive: true });
-setInterval(restTick, 2000);
+setInterval(restTick, 1000);
 
 function paintSatchelBtn() {
   let b = document.getElementById("lc-satchel");
@@ -354,6 +474,16 @@ function attackFor(cls, level) {
   const skills = (state.skills || []).length;
   return { ...base, tier, motes: 4 + tier * 4 + skills };
 }
+// Life-size horde: N cut-out figures on depth rows, each with its own ground shadow, sway phase and
+// parallax depth. Phase classes on .cutscene drive lunge (answer), recoil (strike) and idle breathing.
+function hordeFigures(b) {
+  const src = String(b.img || "assets/horde-ash.png").replace(/(-cut)?\.png$/, "-cut.png");
+  const n = Math.max(1, Math.min(HORDE_CONFIG.battleFigures, Math.ceil((b.count || 3) / 2)));
+  // Horde art is a 16:9 group cut-out: one life-size front rank plus darker echo ranks behind for depth.
+  const slots = [[0, 0, 1], [-22, -70, 0.78], [24, -90, 0.72], [-40, -150, 0.6], [42, -170, 0.56]];
+  const figs = slots.slice(0, n).map(([x, z, s], i) => `<span class="lc-fig" style="--x:${x}%;--z:${z}px;--s:${s};--d:${(i * 0.37).toFixed(2)}s;z-index:${10 - i}"><i class="lc-shadow"></i><img src="${src}" alt=""></span>`).reverse().join("");
+  return `<div class="lc-horde">${figs}<i class="lc-embers"></i></div>`;
+}
 function paintBattle() {
   const modal = document.getElementById("modal");
   modal.hidden = false;
@@ -369,7 +499,7 @@ function paintBattle() {
   const fx = (battle.crit ? " crit" : "") + (battle.phase === "potion" ? " potion-" + battle.potion : "");
   const burst = battle.phase === "potion" ? `<div class="lc-burst">${Array.from({ length: 14 }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div>` : "";
   const heal = battle.phase === "potion" && battle.healed ? `<b class="dmg heal">+${battle.healed}</b>` : "";
-  modal.innerHTML = `<div class="cutscene hit gate lc3d${fx} phase-${phase} ${battle.struck && battle.phase !== "potion" ? "shake" : ""}" data-cls="${esc(state.className)}" data-gender="${esc(state.gender || "male")}"><img class="backdrop" src="assets/battle-gate.jpg" alt=""><div class="flash"></div><div class="eyebrow">HORDE GATE</div><h2>${esc(battle.name)}</h2><div class="lc-stage"><div class="lc-floor"></div><div class="lc-fog"></div>${burst}${heal}<div class="duel"><div class="duelist you"><img src="${charArt(state.className, state.level, state.gender)}" alt=""><b>You</b><small data-you-hp>${Math.max(0, battle.you)} / ${battle.youMax}</small><i style="width:${youPct}%"></i></div><div class="pack-wrap">${dmg}${sparks}<img class="pack" src="${frame}" alt=""></div><div class="duelist foe"><b>${esc(battle.name)}</b><small>${battle.count} figures · <span data-foe-hp>${Math.max(0, battle.foe)} / ${battle.foeMax}</span></small><i style="width:${foePct}%"></i></div></div></div><p class="note">${esc(battle.log)}</p><div class="actions"><button class="primary" data-act="special" ${battle.cd > 0 ? "disabled" : ""}>${sp}</button><button class="ghost" data-act="strike">Strike</button><button class="ghost" data-act="guard">Guard</button><button class="ghost" data-act="potion" data-id="heal" ${potions().heal > 0 ? "" : "disabled"}>Heal ×${potions().heal || 0}</button><button class="ghost" data-act="potion" data-id="fury" ${potions().fury > 0 ? "" : "disabled"}>Fury ×${potions().fury || 0}</button><button class="ghost" data-act="leave-battle">Leave</button></div><div class="lc-shop"><small>Turn ${battle.turn + 1}${battle.fury ? " · fury " + battle.fury : ""}${battle.focus ? " · focused" : ""} · Gold ${state.coins || 0}</small><button class="ghost" data-buy="heal">Buy heal ${HORDE_CONFIG.potionPrice.heal}g</button><button class="ghost" data-buy="fury">Buy fury ${HORDE_CONFIG.potionPrice.fury}g</button></div></div>`;
+  modal.innerHTML = `<div class="cutscene hit gate lc3d${fx} phase-${phase} ${battle.struck && battle.phase !== "potion" ? "shake" : ""}" data-cls="${esc(state.className)}" data-gender="${esc(state.gender || "male")}"><img class="backdrop" src="assets/battle-gate.jpg" alt=""><div class="flash"></div><div class="eyebrow">HORDE GATE</div><h2>${esc(battle.name)}</h2><div class="lc-stage"><div class="lc-floor"></div><div class="lc-fog"></div>${burst}${heal}<div class="duel"><div class="duelist you"><img src="${charArt(state.className, state.level, state.gender)}" alt=""><b>You</b><small data-you-hp>${Math.max(0, battle.you)} / ${battle.youMax}</small><i style="width:${youPct}%"></i></div><div class="pack-wrap">${dmg}${sparks}${hordeFigures(battle)}</div><div class="duelist foe"><b>${esc(battle.name)}</b><small>${battle.count} figures · <span data-foe-hp>${Math.max(0, battle.foe)} / ${battle.foeMax}</span></small><i style="width:${foePct}%"></i></div></div></div><p class="note">${esc(battle.log)}</p><div class="actions"><button class="primary" data-act="special" ${battle.cd > 0 ? "disabled" : ""}>${sp}</button><button class="ghost" data-act="strike">Strike</button><button class="ghost" data-act="guard">Guard</button><button class="ghost" data-act="potion" data-id="heal" ${potions().heal > 0 ? "" : "disabled"}>Heal ×${potions().heal || 0}</button><button class="ghost" data-act="potion" data-id="fury" ${potions().fury > 0 ? "" : "disabled"}>Fury ×${potions().fury || 0}</button><button class="ghost" data-act="leave-battle">Leave</button></div><div class="lc-shop"><small>Turn ${battle.turn + 1}${battle.fury ? " · fury " + battle.fury : ""}${battle.focus ? " · focused" : ""} · Gold ${state.coins || 0}</small><button class="ghost" data-buy="heal">Buy heal ${HORDE_CONFIG.potionPrice.heal}g</button><button class="ghost" data-buy="fury">Buy fury ${HORDE_CONFIG.potionPrice.fury}g</button></div></div>`;
 }
 function winBattle() {
   const b = battle;
@@ -403,4 +533,4 @@ function loseBattle() {
   SFX.play("defeat");
   document.getElementById("modal").innerHTML = `<div class="cutscene"><div class="eyebrow">YOU STEP BACK</div><h2>The horde still waits.</h2><p class="note">No XP, gold, level, or gear was taken. Guard to set up blows and use your class move. You can return later.</p><button class="primary" data-act="close">Leave the ground</button></div>`;
 }
-window.LCBattle = { SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };
+window.LCBattle = { revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };
