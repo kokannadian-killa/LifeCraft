@@ -335,6 +335,9 @@ with sync_playwright() as p:
         ok(f'3D realm {tag}: DPR capped (<= 1.5)', s3['dpr'] <= 1.5, s3['dpr'])
         ok(f'3D realm {tag}: DOM sprite art hidden under GL standees', pg.evaluate("document.getElementById('world').classList.contains('gl-figs')"))
         if mob:
+            # dataReady now waits for every z15 cell in the 650 m spawn radius (LifeCraftMap.coverage()); cells load lazily
+            try: pg.wait_for_function("LifeCraftMap.dataReady === true", timeout=60000, polling=250)
+            except Exception: print('   coverage', pg.evaluate("JSON.stringify(LifeCraftMap.coverage())"))
             api = pg.evaluate("""(()=>{const c={lat:53.46739,lng:-113.44159};const pts=[];for(let i=0;i<20;i++)pts.push(LifeCraftMap.randomWalkablePoint(c,30,200));
               const okp=pts.filter(Boolean).every(p=>{const d=meters(c,p);return d>=29&&d<=201&&LifeCraftMap.isWalkable(p.lat,p.lng)});
               const r=LifeCraftMap.nearestRoad(53.46739,-113.44159);const sp=LifeCraftMap.believableSpot(53.46739,-113.44159);
