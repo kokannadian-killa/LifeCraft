@@ -94,3 +94,81 @@ body:has(#modal:not([hidden])) #lc-satchel { display: none; }
 body.reduce .lc-fig, body.reduce .lc-fig img, body.reduce .lc-shadow, body.reduce .lc-embers { animation: none !important; }
 .lc-trait { display: inline-flex; align-items: center; gap: 4px; margin: 2px 0; padding: 1px 7px; border-radius: 10px; border: 1px solid rgba(226,59,120,.6); background: rgba(30,10,18,.75); color: #f6d6e2; font-size: 11px; cursor: help; }
 .lc-trait .lc-ticon { font-weight: normal; }
+
+/* ===== Rarity visual system (reusable anywhere: add `lc-rarity lc-rarity-<tier>`) =====
+   Tiers: common, uncommon, rare, epic, legendary, mythic. Optional art: set --lc-frame:url(...) for an ArtBot frame. */
+.lc-rarity { --rc: #b9b2a3; --rg: rgba(185,178,163,.0); --rb1: #2a2723; --rb2: #15130f; position: relative; }
+.lc-rarity-common    { --rc: #c9c2b2; --rg: rgba(201,194,178,.15); --rb1: #2c2a26; --rb2: #161411; }
+.lc-rarity-uncommon  { --rc: #6fd36a; --rg: rgba(111,211,106,.35); --rb1: #1e3a1c; --rb2: #0f1a0e; }
+.lc-rarity-rare      { --rc: #5fb0ff; --rg: rgba(95,176,255,.5);  --rb1: #13304f; --rb2: #0a1626; }
+.lc-rarity-epic      { --rc: #c36bff; --rg: rgba(195,107,255,.6); --rb1: #34144d; --rb2: #160822; }
+.lc-rarity-legendary { --rc: #ffa52e; --rg: rgba(255,140,30,.75); --rb1: #4d2606; --rb2: #1f0d02; }
+.lc-rarity-mythic    { --rc: #ff2d3d; --rg: rgba(200,0,30,.85);   --rb1: #3a0008; --rb2: #050003; }
+.lc-chip.lc-rarity, .lc-r-badge { border: 1px solid var(--rc) !important; box-shadow: 0 0 8px var(--rg), inset 0 0 6px var(--rg); background: linear-gradient(160deg, var(--rb1), var(--rb2)) !important; color: var(--rc) !important; }
+.lc-reveal .lc-r-name { position: relative; z-index: 3; opacity: 1 !important; color: var(--rc); text-shadow: 0 0 12px var(--rg), 0 2px 0 #000; }
+.lc-reveal .lc-r-item { border: 3px solid var(--rc); border-radius: 12px; box-shadow: 0 0 28px var(--rg), 0 10px 18px rgba(0,0,0,.6); background: radial-gradient(circle, var(--rb1), var(--rb2)); border-image: var(--lc-frame) 30 stretch; }
+.lc-r-badge { display: inline-flex; gap: 8px; align-items: center; padding: 3px 10px; border-radius: 99px; font: 700 12px/1.4 system-ui; letter-spacing: .12em; text-transform: uppercase; position: relative; z-index: 3; margin: 4px auto; }
+.lc-r-badge img { width: 18px; height: 18px; }
+.lc-r-badge small { color: #ddd; letter-spacing: 0; text-transform: none; font-weight: 500; }
+.lc-r-lines { list-style: none; padding: 0; margin: 6px auto; position: relative; z-index: 3; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.lc-r-lines li { padding: 3px 9px; border-radius: 6px; background: rgba(0,0,0,.55); border-left: 3px solid var(--rc); color: #f4efe4; font: 600 14px/1.3 system-ui; }
+.lc-r-overlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: screen; pointer-events: none; z-index: 2; }
+/* Rare+: shimmer sweep */
+.lc-rarity-rare.lc-chip, .lc-rarity-epic.lc-chip, .lc-rarity-legendary.lc-chip, .lc-rarity-mythic.lc-chip,
+.lc-reveal.lc-rarity-rare .lc-r-item, .lc-reveal.lc-rarity-epic .lc-r-item, .lc-reveal.lc-rarity-legendary .lc-r-item, .lc-reveal.lc-rarity-mythic .lc-r-item { overflow: hidden; }
+.lc-rarity-rare.lc-chip::after, .lc-rarity-epic.lc-chip::after, .lc-rarity-legendary.lc-chip::after, .lc-rarity-mythic.lc-chip::after,
+.lc-reveal.lc-rarity-rare .lc-r-badge::after, .lc-reveal.lc-rarity-epic .lc-r-badge::after, .lc-reveal.lc-rarity-legendary .lc-r-badge::after, .lc-reveal.lc-rarity-mythic .lc-r-badge::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.45) 50%, transparent 65%); background-size: 250% 100%; animation: lc-shimmer 2.2s linear infinite; }
+@keyframes lc-shimmer { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+/* Epic: pulsing embers/cracks */
+.lc-reveal.lc-rarity-epic .lc-r-item, .lc-reveal.lc-rarity-legendary .lc-r-item, .lc-reveal.lc-rarity-mythic .lc-r-item { animation: lc-pulse 1.4s ease-in-out infinite alternate; }
+.lc-reveal.lc-rarity-epic::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: repeating-linear-gradient(62deg, transparent 0 46px, rgba(195,107,255,.35) 47px 48px, transparent 49px 90px), radial-gradient(circle at 50% 60%, rgba(195,107,255,.25), transparent 60%); animation: lc-crack 1.6s ease-in-out infinite alternate; }
+@keyframes lc-pulse { from { box-shadow: 0 0 18px var(--rg); } to { box-shadow: 0 0 46px var(--rg), 0 0 90px var(--rg); } }
+@keyframes lc-crack { from { opacity: .35; } to { opacity: .9; } }
+/* Legendary: fiery aura + particle edge */
+.lc-reveal.lc-rarity-legendary::before, .lc-reveal.lc-rarity-mythic::before { content: ""; position: absolute; inset: -10%; pointer-events: none; z-index: 1;
+  background: radial-gradient(ellipse at 50% 75%, var(--rg), transparent 55%), conic-gradient(from 0deg, transparent, var(--rg), transparent 30%, var(--rg), transparent 60%);
+  filter: blur(14px); animation: lc-aura 3s linear infinite; }
+@keyframes lc-aura { to { transform: rotate(360deg); } }
+.lc-r-edge { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.lc-r-edge i { position: absolute; bottom: -6px; left: calc(var(--i) * 10% + 3%); width: 6px; height: 6px; border-radius: 50%; background: var(--rc); box-shadow: 0 0 10px var(--rc); animation: lc-ember 1.8s ease-in infinite; animation-delay: calc(var(--i) * -.19s); }
+@keyframes lc-ember { from { transform: translateY(0) scale(1); opacity: 1; } to { transform: translateY(-80vh) scale(.2); opacity: 0; } }
+/* Mythic: void lightning + screen-shake reveal */
+.lc-reveal.lc-rarity-mythic { background: radial-gradient(circle at 50% 50%, #2a0006, #000 70%); }
+.lc-reveal.lc-rarity-mythic .lc-r-name { color: #ff3b47; text-shadow: 0 0 6px #fff, 0 0 18px #ff0022, 0 0 40px #6b00ff; }
+.lc-r-bolt { position: absolute; top: 0; left: 18%; width: 34px; height: 70%; z-index: 2; pointer-events: none; background: linear-gradient(#fff, #ff1030 40%, #7a00ff); clip-path: polygon(0 0, 100% 0, 60% 30%, 100% 30%, 20% 100%, 45% 45%, 0 45%); opacity: 0; filter: drop-shadow(0 0 8px #ff0022); animation: lc-bolt 1.9s steps(1) infinite; }
+.lc-r-bolt.b2 { left: 78%; height: 55%; animation-delay: .7s; }
+@keyframes lc-bolt { 0%, 8% { opacity: 1; } 4%, 12%, 100% { opacity: 0; } }
+body.lc-mythic-shake #modal { animation: lc-mshake .6s cubic-bezier(.36,.07,.19,.97); }
+@keyframes lc-mshake { 10%, 90% { transform: translate(-2px, 1px); } 20%, 80% { transform: translate(5px, -3px); } 30%, 50%, 70% { transform: translate(-9px, 4px); } 40%, 60% { transform: translate(9px, -4px); } }
+@media (max-width: 600px) { .lc-reveal.lc-rarity-legendary::before, .lc-reveal.lc-rarity-mythic::before { filter: blur(8px); } .lc-r-edge i:nth-child(n+7) { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .lc-rarity::after, .lc-r-badge::after, .lc-reveal::before, .lc-r-item, .lc-r-edge i, .lc-r-bolt, body.lc-mythic-shake #modal { animation: none !important; }
+  .lc-r-edge, .lc-r-bolt { display: none; }
+}
+
+/* ===== ArtBot hooks: sprite sheets (additive), rarity frames, stat icons ===== */
+.lc-sprite { position: absolute; pointer-events: none; background-repeat: no-repeat; opacity: 0; transition: opacity .2s; }
+.lc-sprite.on { opacity: 1; }
+.lc-additive { mix-blend-mode: screen; mix-blend-mode: plus-lighter; }
+.lc-r-sprite { left: 50%; top: 52%; width: min(92vw, 420px); aspect-ratio: 1; transform: translate(-50%, -50%); z-index: 2; }
+.lc-r-wrap { position: relative; display: block; width: fit-content; margin: 0 auto; z-index: 3; }
+.lc-r-frame { position: absolute; inset: -7%; width: 114%; height: 114%; pointer-events: none; z-index: 4; }
+.lc-has-frame .lc-r-item { border-color: transparent; }
+.lc-r-icon { width: 18px; height: 18px; vertical-align: -4px; margin-right: 4px; }
+.lc-r-badge img { width: 20px; height: 20px; }
+/* ===== Weekly boss: bigger stage presence + aura; optional ArtBot overlay sprite on top ===== */
+.lc-boss .lc-horde { transform: scale(1.35) translateY(-4%); transform-origin: 50% 90%; }
+.lc-boss h2 { color: #ffcf5a; text-shadow: 0 0 14px rgba(255,90,20,.8), 0 2px 0 #000; }
+.lc-boss-aura { position: absolute; left: 50%; bottom: 6%; width: 120%; aspect-ratio: 2.2; transform: translateX(-50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 60%, rgba(255,120,30,.55), rgba(160,0,20,.25) 45%, transparent 70%); filter: blur(6px); animation: lc-bossaura 1.6s ease-in-out infinite alternate; z-index: 0; }
+@keyframes lc-bossaura { from { opacity: .55; transform: translateX(-50%) scale(.95); } to { opacity: 1; transform: translateX(-50%) scale(1.06); } }
+.lc-boss-overlay { left: 50%; bottom: 0; width: 115%; aspect-ratio: 1; transform: translateX(-50%); z-index: 12; }
+.lc-boss-overlay.on ~ .lc-horde .lc-embers, .lc-boss-overlay.on + .lc-boss-aura { opacity: .5; }
+/* map marker for the boss (app.js renders data-id="boss-...") */
+.horde[data-id^="boss-"] { --s: 1.35 !important; filter: drop-shadow(0 0 10px #ff7a1a) drop-shadow(0 0 3px #ffd34d); z-index: 5; }
+.horde[data-id^="boss-"] small { color: #ffd34d; font-weight: 800; }
+@media (max-width: 600px) { .lc-boss .lc-horde { transform: scale(1.2); } .lc-boss-aura { filter: blur(4px); } }
+@media (prefers-reduced-motion: reduce) { .lc-boss-aura { animation: none; } }
