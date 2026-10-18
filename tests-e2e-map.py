@@ -1,7 +1,8 @@
 """Map-first / geolocation suite for LifeCraft."""
 import math, sys
 from playwright.sync_api import sync_playwright
-URL = 'http://localhost:8765/'
+import os
+URL = os.environ.get('LC_URL', 'http://localhost:8765/')
 R = []
 def ok(name, cond, info=''):
     R.append((name, bool(cond))); print(('PASS ' if cond else 'FAIL ') + name + (('  ' + str(info)) if info else ''))
@@ -242,6 +243,8 @@ with sync_playwright() as p:
     note = pg.evaluate("document.querySelector('[data-geo-note]').textContent")
     ok('realm fallback: basic map + note when data fails', pg.evaluate("realm.failed && !document.getElementById('world').classList.contains('realm-on')") and "couldn't load" in note, note)
     ok('realm fallback: tiles still drawn', pg.evaluate("document.querySelectorAll('#world .ground img').length") > 4)
+    pg.evaluate("geo.target=null;setZoom(18)"); pg.wait_for_function("gl3d.full && gl3d.stats && !geo.raf", timeout=90000, polling=300)
+    ok('realm fallback: 3D view never empty (placeholder village while retrying)', pg.evaluate("gl3d.stats.houses > 20 && [...realm.cells.values()].some(c=>c.synthetic && c.retryAt > Date.now())"), pg.evaluate("gl3d.stats"))
     c.close()
     # Bundled fallback: default Lee Ridge spot shows the overlay even with every network source down
     c = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, geolocation={'latitude': 53.46739, 'longitude': -113.44159}, permissions=['geolocation'])
@@ -308,6 +311,7 @@ with sync_playwright() as p:
         c = b.new_context(viewport={'width': vw, 'height': vh}, is_mobile=mob, has_touch=mob, geolocation={'latitude': 53.46739, 'longitude': -113.44159}, permissions=['geolocation'])
         c.route('**/api/interpreter', realm_route); c.route('**/api/osm*', lambda r: r.fulfill(status=404, body='no'))
         pg = c.new_page(); pg.on('pageerror', lambda e: ERR.append(str(e)))
+        pg.add_init_script("addEventListener('lifecraft:mapdata',()=>{window.__mapEv=(window.__mapEv||0)+1})")
         boot(pg); pg.wait_for_function("realm.cells.size >= 3 && [...realm.cells.values()].every(c=>c.status==='ok')", timeout=30000)
         flat = pg.evaluate("[document.querySelectorAll('#world .ground img').length, getComputedStyle(document.querySelector('#world .ground')).visibility, document.getElementById('world').classList.contains('gl-on')]")
         if mob:
@@ -324,7 +328,17 @@ with sync_playwright() as p:
         ok(f'3D realm {tag}: WebGL world drawn over hidden tiles', st[1] == 'none' and float(st[2]) == 1, st[1:3])
         ok(f'3D realm {tag}: real OSM houses extruded (>100) with roads, trees, fences', s3['houses'] > 100 and s3['roads'] > 20 and s3['trees'] > 20, s3)
         ok(f'3D realm {tag}: roughly true heights (avg 4.5-9 m) and real footprints (avg 60-400 m2)', 4.5 <= s3['avgH'] <= 9 and 60 <= s3['avgFootprint'] <= 400, (s3['avgH'], s3['avgFootprint']))
-        ok(f'3D realm {tag}: merged draw calls (<= 14 meshes)', s3['draws'] <= 14, s3['kinds'])
+        ok(f'3D realm {tag}: batched draw calls (<= 40 meshes, culled by quadrant)', s3['draws'] <= 40 and s3['calls'] <= 60, (s3['draws'], s3['calls']))
+        ok(f'3D realm {tag}: figures drawn as depth-tested standees + ambient wanderers', s3['figures'] >= 3 and s3['wanderers'] >= 1, (s3['figures'], s3['wanderers']))
+        ok(f'3D realm {tag}: DPR capped (<= 1.5)', s3['dpr'] <= 1.5, s3['dpr'])
+        ok(f'3D realm {tag}: DOM sprite art hidden under GL standees', pg.evaluate("document.getElementById('world').classList.contains('gl-figs')"))
+        if mob:
+            api = pg.evaluate("""(()=>{const c={lat:53.46739,lng:-113.44159};const pts=[];for(let i=0;i<20;i++)pts.push(LifeCraftMap.randomWalkablePoint(c,30,200));
+              const okp=pts.filter(Boolean).every(p=>{const d=meters(c,p);return d>=29&&d<=201&&LifeCraftMap.isWalkable(p.lat,p.lng)});
+              const r=LifeCraftMap.nearestRoad(53.46739,-113.44159);const sp=LifeCraftMap.believableSpot(53.46739,-113.44159);
+              const ep=LifeCraftMap.edgePoints(53.46739,-113.44159,120);
+              return [pts.filter(Boolean).length, okp, !!r && r.meters < 200, sp===null || LifeCraftMap.isWalkable(sp.lat,sp.lng), LifeCraftMap.nearestPath===LifeCraftMap.nearestRoad, ep.length>20 && ep.every(p=>LifeCraftMap.isWalkable(p.lat,p.lng)&&meters(c,p)<=121), LifeCraftMap.dataReady, window.__mapEv||0]})()""")
+            ok('map API: randomWalkablePoint in ring & walkable, nearestRoad/nearestPath, believableSpot, edgePoints walkable, dataReady + lifecraft:mapdata events', api[0] >= 15 and all(api[1:7]) and api[7] > 0, api)
         ok(f'3D realm {tag}: life-size scale (plane px/m == figure --u)', abs(st[4] - st[5]) / st[5] < 0.01, st[3:])
         import io
         from PIL import Image
