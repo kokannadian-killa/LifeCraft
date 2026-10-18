@@ -599,7 +599,7 @@ export function frame(s) {
   try { FX.update(R, s, dtf); } catch (e) { if (!R.fxErr) { R.fxErr = String(e); console.warn("worldfx", e); } }
   try { HAUNT.update(R, s, dtf, FX.camera() || camera); } catch (e) { if (!R.hauntErr) { R.hauntErr = String(e); console.warn("haunts", e); } }
   window.__lcSprites.world = world;
-  try { R.stats.avatar3d = !FX.staged() && MS.avatar(R, s, dtf, me); if (FX.staged() && MS.avatar && window.__lcMapSprites.avatar) window.__lcMapSprites.avatar.node.visible = false; MS.updateProps(R, dtf); R.stats.sprites = MS.stats(); R.stats.ambient = AMB.update(R, s, dtf, me); } catch (e) { if (!R.msErr) { R.msErr = String(e); console.warn("mapsprites", e); } }
+  try { R.stats.avatar3d = !FX.staged() && MS.avatar(R, s, dtf, me); if (FX.staged() && MS.avatar && window.__lcMapSprites.avatar) window.__lcMapSprites.avatar.node.visible = false; MS.updateProps(R, dtf); R.stats.sprites = MS.stats(); R.stats.ambient = AMB.update(R, FX.staged() ? { ...s, u: 1 } : s, dtf, me); /* stage renders with an identity world matrix */ } catch (e) { if (!R.msErr) { R.msErr = String(e); console.warn("mapsprites", e); } }
   if (FX.staged()) { R.cutU.uCutOn.value = 0; placeFigures({ ...s, figures: [] }, me, p, b, true); } else placeFigures(s, me, p, b);
   // Labels / tap targets: which standees are hidden behind a house (throttled; the DOM layer reads stats.occluded).
   if (!R.occAt || nowMs - R.occAt > 120) {
