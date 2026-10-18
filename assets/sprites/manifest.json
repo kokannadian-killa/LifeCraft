@@ -1287,8 +1287,9 @@
   "player/avatar": {
    "category": "player",
    "name": "avatar",
+   "title": "Wanderer",
    "dir": "player/avatar/",
-   "frames": "directions.json",
+   "frames": "frames.json",
    "clips": [
     "idle",
     "walk",
@@ -1296,114 +1297,40 @@
     "attack",
     "hurt",
     "victory",
-    "injured"
+    "injured",
+    "death"
    ],
    "additive": false,
-   "directions": [
-    "S",
-    "SE",
-    "E",
-    "NE",
-    "N",
-    "SW",
-    "W",
-    "NW"
+   "views": [
+    "front",
+    "34",
+    "back"
    ],
-   "mirror": {
-    "SW": "SE",
-    "W": "E",
-    "NW": "NE"
-   },
-   "height_m": 1.8,
-   "kb": 293.0,
-   "thumb": "dirs/S/thumb.webp"
+   "height_m": 1.75,
+   "kb": 313.5,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
   },
   "npcs/moss": {
    "category": "npcs",
    "name": "moss",
+   "title": "Moss the Raven Keeper",
    "dir": "npcs/moss/",
-   "frames": "directions.json",
+   "frames": "frames.json",
    "clips": [
     "idle",
     "talk"
    ],
    "additive": false,
-   "directions": [
-    "S",
-    "SE",
-    "E",
-    "NE",
-    "N",
-    "SW",
-    "W",
-    "NW"
+   "views": [
+    "front",
+    "34",
+    "back"
    ],
-   "mirror": {
-    "SW": "SE",
-    "W": "E",
-    "NW": "NE"
-   },
-   "height_m": 1.8,
-   "kb": 103.2,
-   "thumb": "dirs/S/thumb.webp"
-  },
-  "npcs/villager_a": {
-   "category": "npcs",
-   "name": "villager_a",
-   "dir": "npcs/villager_a/",
-   "frames": "directions.json",
-   "clips": [
-    "idle",
-    "talk"
-   ],
-   "additive": false,
-   "directions": [
-    "S",
-    "SE",
-    "E",
-    "NE",
-    "N",
-    "SW",
-    "W",
-    "NW"
-   ],
-   "mirror": {
-    "SW": "SE",
-    "W": "E",
-    "NW": "NE"
-   },
-   "height_m": 1.8,
-   "kb": 74.1,
-   "thumb": "dirs/S/thumb.webp"
-  },
-  "npcs/villager_b": {
-   "category": "npcs",
-   "name": "villager_b",
-   "dir": "npcs/villager_b/",
-   "frames": "directions.json",
-   "clips": [
-    "idle",
-    "talk"
-   ],
-   "additive": false,
-   "directions": [
-    "S",
-    "SE",
-    "E",
-    "NE",
-    "N",
-    "SW",
-    "W",
-    "NW"
-   ],
-   "mirror": {
-    "SW": "SE",
-    "W": "E",
-    "NW": "NE"
-   },
-   "height_m": 1.8,
-   "kb": 78.7,
-   "thumb": "dirs/S/thumb.webp"
+   "height_m": 1.7,
+   "kb": 60.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
   },
   "props/grain_elevator": {
    "category": "props",
@@ -1556,6 +1483,48 @@
    "height_m": 4.0,
    "kb": 23.6,
    "thumb": "thumb.webp"
+  },
+  "npcs/warden": {
+   "category": "npcs",
+   "name": "warden",
+   "title": "Warden Ash",
+   "dir": "npcs/warden/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "talk"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.8,
+   "kb": 69.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "npcs/blacksmith": {
+   "category": "npcs",
+   "name": "blacksmith",
+   "title": "Brann the Blacksmith",
+   "dir": "npcs/blacksmith/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "talk"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.8,
+   "kb": 79.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
   }
  }
 }

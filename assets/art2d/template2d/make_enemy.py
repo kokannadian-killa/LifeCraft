@@ -132,7 +132,7 @@ def pose(L, t, clip, k, nf, W):
         if 'weapon' in o:   # real swing about the shoulder: raise back (-), then arc down and across (+), recover
             sw=(-45*math.sin(u/.35*math.pi/2) if u<.35 else (-45+130*math.sin((u-.35)/.2*math.pi/2) if u<.55 else 85*(1-(u-.55)/.45)))
             o['weapon'].update(angle=sw+o['upper']['angle'], dx=o['upper']['dx'], sx=o['upper']['sx'], sy=o['upper']['sy'])
-    elif clip=='hit':
+    elif clip in('hit','hurt'):
         e=math.sin(u*math.pi)*(1-u*.3)
         for n in L: o[n].update(dx=-e*W*.05)
         o['upper'].update(angle=7*e); o['head'].update(angle=12*e, dx=-e*W*.07); flash=max(0,1-u*1.3)
@@ -147,12 +147,27 @@ def pose(L, t, clip, k, nf, W):
         for n in L: o[n].update(dy=-abs(ph)*6, angle=2*ph)
         if 'weapon' in o: o['weapon'].update(angle=2*ph+6*math.sin(2*math.pi*k/nf+.5))
         o['head'].update(angle=-2*ph)
+    elif clip=='run':
+        ph=math.sin(2*math.pi*k/nf)
+        for n in L: o[n].update(dy=-abs(ph)*11, angle=4+3*ph, dx=W*.01)
+        o['upper'].update(angle=6+2*ph); o['head'].update(angle=-3*ph)
+        if 'weapon' in o: o['weapon'].update(angle=10+8*math.sin(2*math.pi*k/nf+.5))
+    elif clip=='talk':   # NPC: gentle nods and shoulder gesture
+        ph=math.sin(2*math.pi*k/nf); ph2=math.sin(4*math.pi*k/nf)
+        o['head'].update(angle=3*ph2, dy=-2*abs(ph2)); o['upper'].update(angle=1.5*ph, sy=1+.01*ph)
+        if 'weapon' in o: o['weapon'].update(angle=2*ph)
+    elif clip=='victory':   # rises tall, chest out, weapon up
+        e=math.sin(min(u/.5,1)*math.pi/2)
+        for n in L: o[n].update(dy=-8*e*(1-.3*math.sin(u*math.pi*3)))
+        o['upper'].update(angle=-3*e, sy=1+.03*e); o['head'].update(angle=-6*e, dy=-10*e)
+        if 'weapon' in o: o['weapon'].update(angle=-70*e, dy=-14*e)
     elif clip=='death':
         e=min(u/.4,1)
         o['upper'].update(angle=10*e,dy=8*e); o['head'].update(angle=22*e,dy=20*e,dx=-W*.04*e); dis=max(0,(u-.15)/.85)
         if 'weapon' in o: o['weapon'].update(angle=-60*e, dy=30*e, dx=-W*.06*e)   # scythe drops away
     return o,flash,dis
 
+CL=None
 CLIPS={'idle':(6,True,7),'walk':(6,True,9),'attack':(8,False,12),'hit':(4,False,12),'injured':(6,True,6),'death':(12,False,10)}   # frames, loop, fps
 GOLD=np.array([255,205,110]); SOUL=np.array([150,230,255])
 
@@ -174,7 +189,7 @@ def render(spec, base, D, N, Em, layers, out, cell_h):
     if spec.get('weapon_behind'): order=['weapon']+[n for n in order if n!='weapon']
     frames={}; tiles=[]; rng=np.random.default_rng(spec.get('seed',3)); noise=None; reward=spec.get('reward',True)
     sparks=[(rng.uniform(.15,.85),rng.uniform(.25,.9),rng.uniform(0,6.28),rng.uniform(.6,1.4)) for _ in range(26)]
-    for clip,(nf,loop,fps) in CLIPS.items():
+    for clip,(nf,loop,fps) in CL.items():
         frames[clip]={'start':len(tiles),'count':nf,'fps':fps,'loop':loop}
         for k in range(nf):
             u=k/max(nf-1,1); o,flash,dis=pose(order,0,clip,k,nf,cw); cols=[]
@@ -265,7 +280,8 @@ def build_view(spec, view, out):
     return fig,D,N,Em,layers,tiles,meta
 
 def main(spec_path):
-    spec=json.load(open(spec_path)); out=P(spec['out']); os.makedirs(out,exist_ok=True)
+    global CL
+    spec=json.load(open(spec_path)); CL={k:tuple(v) for k,v in spec['clips'].items()} if spec.get('clips') else dict(CLIPS); out=P(spec['out']); os.makedirs(out,exist_ok=True)
     spec['_pal']=palette_lut(spec)
     views=spec.get('angle_views')    # {'front':{src,bbox,...}, 'back':{...}, '34':{...}}
     if not views: views={'front':{}}
@@ -282,14 +298,14 @@ def main(spec_path):
     th=fig.copy(); th.thumbnail((256,256)); th.save(f'{out}/thumb.webp',quality=85)
     sz={v:sum(os.path.getsize(os.path.join(r,f)) for r,_,fs in os.walk(out if (v=='front' and len(views)==1) else f'{out}/views/{v}') for f in fs if f.startswith('atlas_')) for v in res}
     info={k:spec[k] for k in ('horde','creature','name','height_m') if k in spec}
-    info.update(sprite=('views/front/' if len(views)>1 else '')+'sprite.png',atlas='frames.json',clips=list(CLIPS),vfx=spec.get('vfx',{}),
+    info.update(sprite=('views/front/' if len(views)>1 else '')+'sprite.png',atlas='frames.json',clips=list(CL),vfx=spec.get('vfx',{}),
                 views=list(res),atlas_bytes=sz,atlas_total_kb=round(sum(sz.values())/1024,1),
                 source={'concept':spec.get('concept'),'views':{v:vd.get('src') for v,vd in views.items()}})
     json.dump(info,open(f'{out}/info.json','w'),indent=1)
     W=180; ims=[]
     for v,r in res.items(): ims+=[r[0]]
     ims+=[D.convert('RGBA'),N,Em]+[layers[n][0] for n in layers]
-    ims+=[tiles[i][0] for i in [0,meta['clips']['attack']['start']+2,meta['clips']['attack']['start']+4,meta['clips']['hit']['start'],meta['clips']['death']['start']+5,meta['clips']['death']['start']+9]]
+    mc=meta['clips']; ims+=[tiles[mc[c]['start']+min(o_,mc[c]['count']-1)][0] for c,o_ in (('idle',0),('attack',2),('attack',4),('hit',0),('death',5),('death',9),('talk',2),('run',2),('victory',4)) if c in mc]
     sheet=Image.new('RGB',(W*len(ims),int(W*1.4)),(38,36,42))
     for i,im in enumerate(ims):
         t=im.convert('RGBA'); t.thumbnail((W-6,int(W*1.4)-6)); sheet.paste(t,(i*W+3,3),t)
