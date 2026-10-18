@@ -250,7 +250,9 @@ with sync_playwright() as p:
     ok(tag+' heal potion used as turn', pg.evaluate("state.potions.heal===0") and lt['action']=='heal' and lt['healed']>0 and lt['youBefore']==5 and lt['youAfterAct']==5+lt['healed'] and lt['turn']==2, lt); pg.wait_for_timeout(600)
     # win: loot + xp + gold + relocation
     before=pg.evaluate("({xp:state.xp,lvl:state.level,coins:state.coins,inv:(state.inventory||[]).length+(state.trinkets||[]).length+(state.questItems||[]).length+(state.quests||[]).length+(state.owned||[]).length,id:battle.id,pos:[FIELD.hordes[0].lat,FIELD.hordes[0].lng]})")
-    pg.evaluate("battle.foe=1; battle.trait=null; battle.busy=false"); pg.evaluate("document.querySelector('[data-act=strike]').click()"); pg.wait_for_timeout(900)
+    pg.evaluate("battle.foe=1; battle.trait=null; battle.busy=false"); pg.evaluate("document.querySelector('[data-act=strike]').click()")
+    try: pg.wait_for_function(f"state.coins>{before['coins']} && !FIELD.hordes.some(h=>h.id==='{before['id']}')", timeout=8000)  # win resolves after the turn animation (slow under load)
+    except Exception: pass
     after=pg.evaluate("({xp:state.xp,lvl:state.level,coins:state.coins,inv:(state.inventory||[]).length+(state.trinkets||[]).length+(state.questItems||[]).length+(state.quests||[]).length+(state.owned||[]).length,ids:FIELD.hordes.map(h=>h.id),h:FIELD.hordes[0]})")
     ok(tag+' win gives loot+xp+gold', after['coins']>before['coins'] and after['inv']>before['inv'] and (after['xp']>before['xp'] or after['lvl']>before['lvl']), (before,after['coins'],after['inv']))
     moved=pg.evaluate(f"meters({{lat:{before['pos'][0]},lng:{before['pos'][1]}}}, FIELD.hordes[0])")
