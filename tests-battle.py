@@ -13,7 +13,7 @@ with sync_playwright() as p:
     pg.on('console',lambda m: m.type=='error' and 'Failed to load resource' not in m.text and errs.append(m.text))
     pg.goto(f'http://localhost:{PORT}/?dev=0'); pg.wait_for_timeout(500)
     pg.fill('form.create input[name=name]','Tess'); pg.click('.class-card[data-id=Sorcerer]',force=True); pg.click('form.create button[type=submit]',force=True); pg.wait_for_timeout(600)
-    pg.evaluate("state.toured=true; document.getElementById('modal').hidden=true; LCBattle.initHordes()")
+    pg.evaluate("state.toured=true; document.getElementById('modal').hidden=true; LifeCraftSpawns.off(); LCBattle.initHordes()")  # engine spawner under test; world spawns (app.js) covered by tests-spawns.py
     tag=f"[{vp['width']}]"
     C=pg.evaluate("LCBattle.HORDE_CONFIG")
     # --- new-player HP ---

@@ -1999,3 +1999,6 @@ body #lc-satchel { right: auto; left: 10px; bottom: calc(108px + env(safe-area-i
 /* WebGL standees replace the sprite pictures (depth-tested against houses); the DOM sprites stay for taps + labels. */
 #world.gl-figs .sprites .sprite img, #world.gl-figs .sprites img.sprite { opacity: 0 !important; }
 #world.gl-figs .sprites .sprite::before { display: none; }
+/* Rare loot cache (world spawns): violet glow, slightly larger */
+.field-cache.loot img { filter: hue-rotate(220deg) saturate(1.6) brightness(1.15); }
+.field-cache.loot .glow { background: radial-gradient(ellipse, rgba(170, 110, 255, 0.65), transparent 70%); }
