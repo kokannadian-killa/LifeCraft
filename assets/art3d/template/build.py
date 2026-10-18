@@ -6,24 +6,28 @@ import rigs, anims, parts, materials
 spec=json.load(open(sys.argv[sys.argv.index('--')+1])); OUT=os.path.join(HERE,'out',spec['id']); os.makedirs(OUT,exist_ok=True)
 random.seed(spec['id']); bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene
 H=spec['height_m']; body=spec.get('body','humanoid'); prop=spec.get('proportions',{})
-J={k:(x*H,y*H,z*H,p) for k,(x,y,z,p) in rigs.RIGS[body](prop).items()}
+import retarget
+UAL=spec.get('rig')=='ual'
+if UAL: rig,J=retarget.use_ual(spec.get('clips'),prop.get('head_ratio',1/7.5),H); arm=rig.data
+else: J={k:(x*H,y*H,z*H,p) for k,(x,y,z,p) in rigs.RIGS[body](prop).items()}
 class C: pass
 c=C(); c.H=H; c.J=J; c.hr=prop.get('head_ratio',1/7.5); c.P=lambda n: Vector(J[n][:3])
 # ---------- rig
-arm=bpy.data.armatures.new('rig'); rig=bpy.data.objects.new(spec['id']+'_rig',arm); S.collection.objects.link(rig)
-bpy.context.view_layer.objects.active=rig; bpy.ops.object.mode_set(mode='EDIT'); EB={}
-kids={k:[q for q in J if J[q][3]==k] for k in J}
-for k in J:
-    b=arm.edit_bones.new(k); b.head=c.P(k)
-    ch=[q for q in kids[k] if not q.endswith('.r') or k.endswith('.r')] or kids[k]
-    if k=='root': b.tail=b.head+Vector((0,0,.1*H))
-    elif ch and k not in('chest',): b.tail=c.P(ch[0]) if (c.P(ch[0])-b.head).length>1e-3 else b.head+Vector((0,0,.05*H))
-    elif k=='chest': b.tail=c.P('neck') if 'neck' in J else b.head+Vector((0,0,.1*H))
-    else: b.tail=b.head+((b.head-c.P(J[k][3])).normalized()*.05*H if J[k][3] else Vector((0,0,.05*H)))
-    EB[k]=b
-for k in J:
-    if J[k][3]: EB[k].parent=EB[J[k][3]]
-bpy.ops.object.mode_set(mode='OBJECT')
+if not UAL:
+  arm=bpy.data.armatures.new('rig')  ; rig=bpy.data.objects.new(spec['id']+'_rig',arm); S.collection.objects.link(rig)
+  bpy.context.view_layer.objects.active=rig; bpy.ops.object.mode_set(mode='EDIT'); EB={}
+  kids={k:[q for q in J if J[q][3]==k] for k in J}
+  for k in J:
+      b=arm.edit_bones.new(k); b.head=c.P(k)
+      ch=[q for q in kids[k] if not q.endswith('.r') or k.endswith('.r')] or kids[k]
+      if k=='root': b.tail=b.head+Vector((0,0,.1*H))
+      elif ch and k not in('chest',): b.tail=c.P(ch[0]) if (c.P(ch[0])-b.head).length>1e-3 else b.head+Vector((0,0,.05*H))
+      elif k=='chest': b.tail=c.P('neck') if 'neck' in J else b.head+Vector((0,0,.1*H))
+      else: b.tail=b.head+((b.head-c.P(J[k][3])).normalized()*.05*H if J[k][3] else Vector((0,0,.05*H)))
+      EB[k]=b
+  for k in J:
+      if J[k][3]: EB[k].parent=EB[J[k][3]]
+  bpy.ops.object.mode_set(mode='OBJECT')
 # ---------- parts
 objs=[]
 for pdef in spec['parts']:
@@ -37,7 +41,8 @@ def M(key,dmg=0):
 body_o=[o for o in objs if o['mat']!='glow']; glow_o=[o for o in objs if o['mat']=='glow']
 keys=sorted({o['mat'] for o in body_o})
 for o in objs:
-    vg=o.vertex_groups.new(name=o['bone']); vg.add(range(len(o.data.vertices)),1,'REPLACE')
+    bn=retarget.NAME_MAP.get(o['bone'],o['bone']) if UAL else o['bone']
+    vg=o.vertex_groups.new(name=bn); vg.add(range(len(o.data.vertices)),1,'REPLACE')
     o.data.materials.clear()
     if o['mat']!='glow': o.data.materials.append(bpy.data.materials.get('slot_'+o['mat']) or bpy.data.materials.new('slot_'+o['mat']))
 def join(lst,name):
@@ -66,7 +71,24 @@ def bake(kind,name,cs='sRGB'):
         n=slot.material.node_tree.nodes.new('ShaderNodeTexImage'); n.image=img; slot.material.node_tree.nodes.active=n
     S.render.bake.use_pass_direct=S.render.bake.use_pass_indirect=False; S.render.bake.use_pass_color=True
     bpy.ops.object.bake(type=kind); return img
-set_mats(0); alb=bake('DIFFUSE','albedo'); nrm=bake('NORMAL','normal','Non-Color'); emi=bake('EMIT','emissive')
+import detail
+set_mats(0); alb=bake('DIFFUSE','albedo'); emi=bake('EMIT','emissive')
+if spec.get('high_detail'):
+    for m in list(B.modifiers): m.show_render=m.show_viewport=False
+    hi=detail.make_high(B,H,spec['high_detail']); print('HIGH tris',sum(len(p.vertices)-2 for p in hi.data.polygons))
+    bpy.ops.object.select_all(action='DESELECT'); hi.select_set(True); B.select_set(True); bpy.context.view_layer.objects.active=B
+    S.render.bake.use_selected_to_active=True; S.render.bake.use_cage=False; S.render.bake.cage_extrusion=.012*H; S.render.bake.max_ray_distance=.04*H
+    nrm=bake('NORMAL','normal','Non-Color'); aoi=bake('AO','ao')
+    S.render.bake.use_selected_to_active=False; bpy.data.objects.remove(hi)
+    for m in B.modifiers: m.show_render=m.show_viewport=True
+    import numpy as np
+    cav,edge=detail.cavity_from_normal(nrm,spec['high_detail'].get('cavity',3))
+    A=np.array(alb.pixels[:]).reshape(R,R,4); O=np.array(aoi.pixels[:]).reshape(R,R,4)[...,0]
+    g=spec['high_detail'].get('grime',(.03,.018,.012)); A[...,:3]*= (.25+.75*O)[...,None]
+    A[...,:3]=A[...,:3]*(1-cav[...,None]*.8)+np.array(g)*cav[...,None]*.8
+    A[...,:3]=np.clip(A[...,:3]+edge[...,None]*np.array(spec['high_detail'].get('edge',(.25,.2,.17))),0,1)
+    alb.pixels[:]=A.ravel()
+else: nrm=bake('NORMAL','normal','Non-Color')
 set_mats(1); dalb=bake('DIFFUSE','albedo_damaged'); demi=bake('EMIT','emissive_damaged')
 S.render.image_settings.quality=80
 for im in (dalb,demi): im.filepath_raw=f'{OUT}/{im.name}.webp'; im.file_format='WEBP'; im.save()
@@ -78,10 +100,12 @@ if any(materials.LIB.get(k,{}).get('emit') for k in keys):
 B.data.materials.clear(); B.data.materials.append(fm)
 if E: E.data.materials.clear(); E.data.materials.append(M('glow'))
 # ---------- animations (shared set for body type)
-rig.animation_data_create(); PB=rig.pose.bones
-for pb in PB: pb.rotation_mode='XYZ'
+PB=rig.pose.bones
+if not UAL:
+  rig.animation_data_create()
+  for pb in PB: pb.rotation_mode='XYZ'
 fn=anims.SETS[body]; style=dict(attack=spec.get('attack_style','slash'),aggression=spec.get('aggression',1.0))
-for clip,(n,loop) in anims.CLIPS.items():
+for clip,(n,loop) in ({} if UAL else anims.CLIPS).items():
     act=bpy.data.actions.new(clip); act.use_fake_user=True; rig.animation_data.action=act
     step=4
     for f in list(range(0,n+1,step)):
@@ -115,5 +139,14 @@ cam=bpy.data.cameras.new('c'); cam.lens=50; co=bpy.data.objects.new('cam',cam); 
 co.location=(.9*H,-2.4*H,.55*H); co.rotation_mode='QUATERNION'; co.rotation_quaternion=(Vector((0,0,.48*H))-co.location).to_track_quat('-Z','Y')
 S.view_settings.view_transform='AgX'; S.view_settings.look='AgX - Medium High Contrast'
 S.render.filepath=f'{OUT}/thumb.png'; bpy.ops.render.render(write_still=True)
+rig.animation_data.action=bpy.data.actions['idle']; S.frame_set(10)
+import math as _m
+def shot(name,ang,el=.55,lens=50,dist=2.5,res=(480,600),look=.48,film=False):
+    co.location=(_m.sin(ang)*dist*H,-_m.cos(ang)*dist*H,el*H); cam.lens=lens; co.rotation_quaternion=(Vector((0,0,look*H))-co.location).to_track_quat('-Z','Y')
+    S.render.resolution_x,S.render.resolution_y=res; S.render.film_transparent=film; fl.hide_render=film; S.render.filepath=f'{OUT}/{name}.png'; bpy.ops.render.render(write_still=True)
+shot('view_front',0); shot('view_34',.7); shot('view_back',_m.pi)
+ov=spec.get('overlay',{}); shot('overlay',ov.get('yaw',.25),ov.get('el',.6),ov.get('lens',45),ov.get('dist',1.3),tuple(ov.get('res',(475,810))),ov.get('look',.72),True)
+S.eevee.taa_render_samples=16
+for i in range(spec.get('turntable',12)): shot(f'tt_{i:02d}',i/spec.get('turntable',12)*2*_m.pi,res=(240,300))
 bpy.context.view_layer.update()
 json.dump({'tris':sum(len(p.vertices)-2 for p in B.data.polygons),'height_m':round(H,2)},open(f'{OUT}/info.json','w'))

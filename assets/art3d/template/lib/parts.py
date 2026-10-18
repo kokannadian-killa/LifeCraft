@@ -184,3 +184,33 @@ def scythe(c,mat='rust_iron',hand='hand.r',length=1.25,blade=.55):
     out.append(_tag(o,hand,mat)); out+=spike(c,hand,top,Vector((.3,0,1)),H*.12,H*.015,mat)
     return out
 REG.update({k:globals()[k] for k in('chest_armour','fauld','heavy_pauldrons','gauntlets','hood','scythe')})
+
+# ---------- v6: model-sheet parts for horde-bone.png (spiked helm, giant asymmetric pauldron, carapace)
+def spiked_helm(c,mat='rust_iron',spikes=9,peak=.16):
+    p=c.P('head'); R=c.hr*c.H*.5; out=[]
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=14,ring_count=9,radius=R*1.12,location=p+Vector((0,R*.05,R*.12))); h=bpy.context.object; h.scale=(.92,1.0,1.05); _apply(h)
+    import bmesh; bm=bmesh.new(); bm.from_mesh(h.data); bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.y<-R*.45 and v.co.z<R*.25],context='VERTS'); bm.to_mesh(h.data); bm.free()
+    jag(h,R*.04); m=h.modifiers.new('s','SOLIDIFY'); m.thickness=c.H*.006; bpy.context.view_layer.objects.active=h; bpy.ops.object.modifier_apply(modifier='s'); out.append(_tag(h,'head',mat))
+    out+=spike(c,'head',p+Vector((0,R*.1,R*.9)),Vector((0,.15,1)),c.H*peak,R*.35,mat)            # central peak
+    for i in range(spikes):                                                                   # ridge spikes front-to-back + sides
+        a=-.9+1.8*i/(spikes-1); base=p+Vector((math.sin(a)*R*.9,R*.1,math.cos(a)*R*.85))
+        out+=spike(c,'head',base,Vector((math.sin(a)*1.2,random.uniform(-.2,.3),math.cos(a))),c.H*random.uniform(.04,.08),R*.13,mat)
+    return out
+def giant_pauldron(c,side='.l',mat='rust_iron',size=1.0,spikes=12,layers=5):
+    sx=1 if side=='.l' else -1; p=c.P('upperarm'+side)+Vector((sx*c.H*.02,0,c.H*.05)); out=[]
+    for i in range(layers):
+        out+=scrap(c,'upperarm'+side,p+Vector((sx*c.H*.02*i,c.H*random.uniform(-.01,.01),-c.H*.035*i)),(c.H*.2*size*(1-.1*i),c.H*.17*size),mat,(random.uniform(-.2,.2),sx*(.35+.18*i),0))
+    for i in range(spikes):
+        a=random.uniform(-1.2,1.2); out+=spike(c,'upperarm'+side,p+Vector((sx*c.H*random.uniform(0,.1)*size,c.H*math.sin(a)*.06,c.H*random.uniform(-.04,.04))),
+            Vector((sx*random.uniform(.4,1.2),math.sin(a)*.6,random.uniform(.3,1.1))),c.H*random.uniform(.07,.17)*size,c.H*.016*size,mat)
+    return out
+def carapace(c,mat='bone',rows=5,spikes=14):
+    out=[]; A,B=c.P('hips'),c.P('neck')
+    for i in range(rows):
+        t=i/(rows-1); p=A.lerp(B,.25+.7*t)+Vector((0,c.H*.07,0))
+        out+=scrap(c,'chest' if t>.4 else 'spine',p,(c.H*(.2-.05*abs(t-.6)),c.H*.1),mat,(math.pi/2-.4,0,0))
+    for i in range(spikes):
+        t=random.uniform(.3,1); p=A.lerp(B,t)+Vector((random.uniform(-.09,.09)*c.H,c.H*.09,0))
+        out+=spike(c,'chest' if t>.55 else 'spine',p,Vector((p.x*3,1,random.uniform(.2,.9))),c.H*random.uniform(.06,.14),c.H*.014,mat)
+    return out
+REG.update({k:globals()[k] for k in('spiked_helm','giant_pauldron','carapace')})

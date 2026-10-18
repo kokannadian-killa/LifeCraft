@@ -28,3 +28,8 @@
 - **Tests:** 4 critique rounds vs horde-bone.png (sheets viewed each round). Final: 229 KB Draco, 10.4k tris, 5 clips, 1.8 m; auto checks PASS (size, clips, brightness 53 vs 65, saturation 78 vs 80). Not loaded in three.js.
 - **Known issues:** not a close match: concept has dense fine spiky surface detail and a broad massed silhouette; ours is cleaner and narrower. Animations still procedural (no mocap retarget done).
 - **Ready to merge?** no - needs Ko's call
+
+---
+# Handoff Note (v6-wip, stopped by Ko's 2.5D change)
+- **What's in:** template now supports rig "ual" (Quaternius Universal Animation Library CC0 rig + clips: Sword_Idle/Walk_Loop/Sword_Attack/Hit_Chest/Death01), lib/retarget.py (UAL loader + generic rest-relative retarget, untested), lib/detail.py (geometry-nodes scales/spurs high-poly + selected-to-active normal/AO bake + cavity/edge from normal), parts spiked_helm/giant_pauldron/carapace, multi-view + turntable + camera-matched overlay renders. Footman v6 spec written from the horde-bone.png crop (palette sampled per region).
+- **Status:** never ran end to end (stopped mid first build). Untested; expect fixes needed. 3D enemies paused; enemies go 2.5D.
