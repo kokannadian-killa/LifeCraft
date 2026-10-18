@@ -46,3 +46,13 @@ If `art-drop/modelsheets/<horde>/<role>_<view>.png` sheets that are faithful to 
 - Phone size: `cell_h`, `webp_q`, `alpha_q`, `aux_scale` (half-res normal/emissive), `normal_q`, `emissive_q`, all also settable per view. `info.json.atlas_total_kb` reports the result.
 - Demo: `billboard_demo/footman.html` (`?cam=close|back&clip=...&shot&t=N`).
 - v7 is kept at `art/hordes2d/_archive/v7/` and `art/template2d/_archive/v7/`.
+
+## v8.1 colour transfer (`colortx.py`, spec key `color_transfer` + per-view `regions`)
+Each region pairs a polygon on the model sheet with a box on the concept crop (head→skull, torso/legs→armour, weapon/staff→blade). For each region:
+1. Sample the concept's lit surface, leaving out the black background and the red eyes.
+2. Quilt concept patches over the region (patch-based texture transfer).
+3. Match the L histogram and the a/b mean and standard deviation to the concept.
+4. Multiply by the ink lines, cavity AO and a form light taken from the silhouette volume.
+5. Apply a final monotone L curve onto a mix of the concept's full region (deep blacks) and its lit surface (`dark_mix`).
+
+`views/<v>/color_report.json` stores the LAB mean and standard deviation per region for the concept and the sprite. Gold is now used only in the reward FX.

@@ -41,7 +41,14 @@ def load_figure(spec, view=None):
     # crop is cut off at waist/thighs: fade the bottom into ground mist (the game draws mist there)
     fade=spec.get('mist_fade',.18); ys=np.linspace(0,1,h)[:,None]
     A=A*np.clip((1-ys)/fade,0,1)**1.3 if fade else A
-    pal=spec.get('_pal'); col=lut_tone(crop,A,pal,spec.get('lift',1.1)) if pal else cutout.tone(crop,spec.get('lift',1.12))
+    pal=spec.get('_pal')
+    if spec.get('color_transfer'):
+        import colortx; ct=spec['color_transfer']; cimg=np.array(Image.open(P(ct['image'])).convert('RGB')); cl,ctp,cr,cb=ct['bbox']; cc=cimg[ctp:cb,cl:cr]
+        cA=cutout.soft_alpha(cc,close=14,max_hole=40000)
+        col,rep=colortx.transfer(crop,A,cc,cA,spec['regions'],line_w=ct.get('line_w',.75),ao_w=ct.get('ao_w',.6),tex_w=ct.get('tex_w',.7))
+        v['_ct_report']=rep
+    elif pal: col=lut_tone(crop,A,pal,spec.get('lift',1.1))
+    else: col=cutout.tone(crop,spec.get('lift',1.12))
     rgba=np.dstack([col,(A*255).astype(np.uint8)])
     ys,xs=np.nonzero(rgba[...,3]>8); pad=12
     bb=(max(xs.min()-pad,0),max(ys.min()-pad,0),min(xs.max()+pad,w),min(ys.max()+pad,h))
@@ -173,11 +180,11 @@ def render(spec, base, D, N, Em, layers, out, cell_h):
             if clip=='attack' and 'weapon' in LS and .35<=u<=.6 and reward:      # swing smear: warm arc glow on the blade frames
                 wa=np.array(Image.fromarray(ca).getchannel('A')).astype(float)
             if flash:   # satisfying hit flash: warm gold-white body + bright emissive edge
-                f=flash; ca=ca.astype(float); ca[...,:3]=ca[...,:3]*(1-f*.5)+np.array([255,232,190])*f*.5; ca=ca.astype(np.uint8)
+                f=flash; ca=ca.astype(float); ca[...,:3]=ca[...,:3]*(1-f*.28)+np.array([250,240,225])*f*.28; ca=ca.astype(np.uint8)
                 A=ca[...,3]>40; edge=A&~nd.binary_erosion(A,iterations=3)
-                ea[...,:3][edge]=(GOLD*f).astype(np.uint8); ea[...,3][edge]=255
+                ea[...,:3][edge]=(np.array([255,225,170])*f*.6).astype(np.uint8); ea[...,3][edge]=255
                 ea[...,:3][A]=np.maximum(ea[...,:3][A],(np.array([255,180,90])*f*.18).astype(np.uint8))
-                for _ in range(6):  # impact sparks
+                for _ in range(3):  # impact sparks
                     x,y=cw*.5+rng.normal(0,cw*.12),ch*.45+rng.normal(0,ch*.1); _spark(ca,x,y,3+4*f,np.array([255,240,200])); _spark(ea,x,y,3+4*f,GOLD)
             if dis:
                 if noise is None: noise=nd.gaussian_filter(rng.random((ch,cw)),2.0); noise=(noise-noise.min())/(np.ptp(noise)+1e-6)
@@ -223,10 +230,12 @@ def build_view(spec, view, out):
     if fig.height>mh: s2=mh/fig.height; fig=fig.resize((int(fig.width*s2),mh),Image.LANCZOS)
     tf=lambda p: ((p[0]-ox0)*k*s2,(p[1]-oy0)*k*s2)
     vs=dict(spec,**{a:b for a,b in view.items() if a not in('src','bbox')})
+    vs['_ct_report']=view.get('_ct_report')
     if 'weapon_poly' in view:
         vs['_weapon_poly']=[tf(p) for p in view['weapon_poly']]; vs['_weapon_pivot']=tf(view['weapon_pivot'])
         bx=view.get('body_x',[0,1e9]); a,b=tf((bx[0],0))[0],tf((bx[1],0))[0]; vs['_body_cx']=(a+b)/2; vs['_body_hw']=(b-a)/2
     fig.save(f'{out}/sprite.png',optimize=True)
+    if vs.get('_ct_report'): json.dump(vs['_ct_report'],open(f'{out}/color_report.json','w'),indent=1)
     D,N,Em,Rim,glow=maps(fig,vs.get('depth_detail',.22))
     D.save(f'{out}/depth.png'); N.save(f'{out}/normal.png'); Em.save(f'{out}/emissive.png'); Rim.save(f'{out}/rim.png')
     layers,(cx,cy,hr,waist)=puppet(fig,glow,vs)
