@@ -74,8 +74,13 @@ with sync_playwright() as p:
         # spawned horde: win -> gone for its window, battle hooks intact
         pg.evaluate("HORDE_CONFIG.idleMs=1e6; document.getElementById('modal').hidden=true; world.gated='x'")
         hid = pg.evaluate("FIELD.hordes.find(h=>h.spawn).id")
+        pg.evaluate("window.__bc=null; addEventListener('lifecraft:battlecreature',e=>{__bc=e.detail.spawnId})")
         pg.evaluate(f"openBattle('{hid}')")
         ok(tag + ' spawned horde opens the battle', pg.evaluate("!!battle && battle.id") == hid)
+        ok(tag + ' spawned hordes use the 8-band roster', pg.evaluate("FIELD.hordes.filter(h=>h.spawn).every(h=>HORDE_ROSTER[h.hordeId]&&h.band!=null&&h.base===HORDE_ROSTER[h.hordeId].name)"))
+        cur = pg.evaluate("(()=>{const c=LCBattle.current;return c&&{spawnId:c.spawnId,hordeId:c.hordeId,creatureId:c.creatureId}})()")
+        ok(tag + ' LCBattle.current set for the spawned horde', cur and cur['spawnId'] == hid and cur['creatureId'], cur)
+        ok(tag + ' lifecraft:battlecreature fired', pg.evaluate("__bc") == hid)
         xp0 = pg.evaluate("state.xp+state.level*1e6")
         pg.evaluate("winBattle()")
         ok(tag + ' win pays, horde gone and stays used', pg.evaluate("state.xp+state.level*1e6") > xp0 and pg.evaluate(f"!FIELD.hordes.some(h=>h.id==='{hid}') && !!state.spawnsUsed['{hid}']"))
