@@ -56,7 +56,7 @@ export function loadBillboard(dir, opts = {}) {
     const meta = await getJSON(dir + (opts.frames || "frames.json")); if (!meta || !meta.cell) return null;
     const info = meta.height_m ? null : await getJSON(dir + "info.json");
     const views = {};
-    for (const [k, v] of Object.entries(meta.views || {})) {
+    for (const [k, v] of Object.entries(meta.views && typeof meta.views === "object" ? meta.views : {})) {
       if (!v) continue;
       if (v.cell && v.maps) { views[k] = sheet(dir, v); continue; } // inline view (legacy)
       if (!v.dir || v.mirror_of) continue;
