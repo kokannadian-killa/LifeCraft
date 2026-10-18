@@ -11,10 +11,10 @@
   512,
   512
  ],
- "cols": 8,
+ "cols": 1,
  "rows": 1,
  "atlas": [
-  4096,
+  512,
   512
  ],
  "pivot_px": [
@@ -27,7 +27,7 @@
   "emissive": "atlas_emissive.webp"
  },
  "notes": "pre-rendered (Blender Cycles), camera elev 35deg yaw 45deg ortho; normal = camera space (+X right,+Y up,+Z to camera); mirror x for the opposite side",
- "height_m": 10.8,
+ "height_m": 11.200000000000001,
  "thumb_clip": "idle",
  "views": {
   "34": "default (mirror x)"
