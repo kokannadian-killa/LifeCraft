@@ -77,7 +77,7 @@ def pose(f,c,u,stance):
         k=min(1,u*1.6); A={'L':(R_(10),R_(-10),0,R_(-15)),'R':(R_(-170*k),R_(10),0,R_(-10*k))}; hd=(R_(-15*k),0,0); z=.92+.04*math.sin(u*math.pi)
     elif c=='talk':
         g=math.sin(ph); A={'L':(R_(-35-15*g),R_(-15),0,R_(-70)),'R':(R_(-10),R_(10),0,R_(-20))}; hd=(R_(5*g),0,R_(8*math.sin(ph*2)))
-    if W in('staff','pitchfork') and c in('idle','talk'): A['R']=(R_(-20),R_(12),0,R_(-60))
+    if W in('staff','pitchfork') and c in('idle','talk'): A['R']=(R_(-8),R_(12),0,R_(-4))
     hips.location=(0,0,z); K.key(hips,'location',f,hips.location)
     torso.rotation_euler=(tor[0]+lean,tor[1],tor[2]); torso.keyframe_insert('rotation_euler',frame=f)
     head.rotation_euler=hd; head.keyframe_insert('rotation_euler',frame=f)

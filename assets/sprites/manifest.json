@@ -1344,7 +1344,7 @@
     "NW": "NE"
    },
    "height_m": 1.8,
-   "kb": 112.5,
+   "kb": 103.2,
    "thumb": "dirs/S/thumb.webp"
   },
   "npcs/villager_a": {
@@ -1402,7 +1402,7 @@
     "NW": "NE"
    },
    "height_m": 1.8,
-   "kb": 83.8,
+   "kb": 78.7,
    "thumb": "dirs/S/thumb.webp"
   }
  }
