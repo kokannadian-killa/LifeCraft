@@ -90,6 +90,22 @@ with sync_playwright() as p:
     chip=pg.evaluate("(()=>{const e=document.querySelector('#modal .lc-trait');return e&&[e.dataset.trait,e.title,e.textContent]})()")
     ok(tag+' trait chip shown in battle UI (icon + tooltip)', chip and chip[0]=='guardbreak' and 'Guard' in chip[1], chip)
     pg.evaluate("battle=null; document.getElementById('modal').hidden=true")
+    # --- haptics ---
+    pg.evaluate("window.__vib=[]; Object.defineProperty(navigator,'vibrate',{configurable:true,value:(p)=>{__vib.push(JSON.stringify(p));return true}}); LCBattle.HAPTICS.set(true)")
+    pg.evaluate("LCBattle.HORDE_CONFIG.idleMs=1e6; world.gated='x'; openBattle(FIELD.hordes[2].id); const cc=LCBattle.HORDE_CONFIG.critChance; LCBattle.HORDE_CONFIG.critChance=1; battle.busy=false; document.querySelector('[data-act=strike]').click(); LCBattle.HORDE_CONFIG.critChance=cc")
+    pg.evaluate("battle.busy=false; battle.foe=1; battle.youMax=battle.youMax; LCBattle.HORDE_CONFIG.critChance=0; document.querySelector('[data-act=strike]').click()")
+    pg.wait_for_function("LCBattle.HAPTICS.log.includes('victory')", timeout=5000)
+    v=pg.evaluate("__vib")
+    ok(tag+' haptics: short buzz on crit, pattern on victory', v[:1]==['[35]'] and '[40,40,90]' in v, v)
+    pg.evaluate("LCBattle.HORDE_CONFIG.critChance=0.12; document.getElementById('modal').hidden=true; LCBattle.HORDE_CONFIG.idleMs=200; openBattle(FIELD.hordes[3].id); battle.you=1")
+    pg.wait_for_function("LCBattle.HAPTICS.log.includes('defeat')", timeout=5000)
+    ok(tag+' haptics: pattern on defeat', '[90,60,90,60,180]' in pg.evaluate("__vib"))
+    pg.evaluate("LCBattle.HORDE_CONFIG.idleMs=1e6; document.getElementById('modal').hidden=true; __vib.length=0; LCBattle.openSatchel()")
+    pg.evaluate("document.querySelector('[data-vibrate]').click()")
+    off=pg.evaluate("[localStorage.getItem('lifecraft.vibrate'), LCBattle.HAPTICS.buzz('crit'), __vib.length]")
+    ok(tag+' vibration toggle in Satchel turns haptics off', off==['0', False, 0], off)
+    pg.evaluate("document.querySelector('[data-satchel-close]').click(); LCBattle.HAPTICS.set(true); Object.defineProperty(navigator,'vibrate',{configurable:true,value:undefined})")
+    ok(tag+' unsupported vibrate: silently skipped', pg.evaluate("LCBattle.HAPTICS.buzz('defeat')===false"))
     # --- map-2 hooks (stubbed) ---
     pg.evaluate("window.__LCM=Object.assign({},window.LifeCraftMap)")
     INIT="initHordes.done=false; LCBattle.initHordes(); FIELD.hordes.length"

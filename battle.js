@@ -153,6 +153,21 @@ function artFor(hordeId, creatureId) {
   const e = m && (m["horde_" + hordeId + "_" + creatureId] || m[hordeId + "/" + creatureId] || m["horde_" + hordeId]);
   return { dir, model: e && e.file ? "art/" + e.file : null, animated: !!(e && e.animated), fallback: (HORDE_ROSTER[hordeId] || {}).img || "assets/horde-ash.png" };
 }
+// ---- Haptics: navigator.vibrate on crits/defeat/victory. No vibration option existed, so battle.js owns one
+// (localStorage "lifecraft.vibrate", default on; toggle in the Satchel). Silently skipped where unsupported.
+const HAPTICS = {
+  patterns: { crit: [35], defeat: [90, 60, 90, 60, 180], victory: [40, 40, 90] },
+  get on() { try { return localStorage.getItem("lifecraft.vibrate") !== "0"; } catch (e) { return true; } },
+  set(on) { try { localStorage.setItem("lifecraft.vibrate", on ? "1" : "0"); } catch (e) {} },
+  log: [],
+  buzz(kind) {
+    const p = this.patterns[kind];
+    if (!p || !this.on) return false;
+    const nav = typeof navigator !== "undefined" ? navigator : null;
+    if (!nav || typeof nav.vibrate !== "function") return false;
+    try { nav.vibrate(p); this.log.push(kind); return true; } catch (e) { return false; }
+  }
+};
 let battle = null;
 const LCCurrent = { v: null }; // last encounter's creature (stays after the fight for UI/tests)
 // Soundtrack/SFX hooks (sound.js); silent no-ops when it is absent.
@@ -515,9 +530,11 @@ function openSatchel() {
   openSatchel.open = true;
   const p = potions(), P = HORDE_CONFIG.potionPrice;
   modal.hidden = false;
-  modal.innerHTML = `<div class="cutscene satchel"><div class="eyebrow">SATCHEL</div><h2>Potions</h2><p class="note">HP ${playerHp()} / ${playerMaxHp()}. Gold ${state.coins || 0}. Rest (stand still) to recover HP.</p><div class="lc-hp"><i style="width:${playerHp() / playerMaxHp() * 100}%"></i></div><p>Healing potion ×${p.heal || 0} · Fury potion ×${p.fury || 0}</p><div class="actions"><button class="ghost" data-buy="heal">Buy healing (${P.heal}g)</button><button class="ghost" data-buy="fury">Buy fury (${P.fury}g)</button><button class="primary" data-satchel-close>Close</button></div></div>`;
+  modal.innerHTML = `<div class="cutscene satchel"><div class="eyebrow">SATCHEL</div><h2>Potions</h2><p class="note">HP ${playerHp()} / ${playerMaxHp()}. Gold ${state.coins || 0}. Rest (stand still) to recover HP.</p><div class="lc-hp"><i style="width:${playerHp() / playerMaxHp() * 100}%"></i></div><p>Healing potion ×${p.heal || 0} · Fury potion ×${p.fury || 0}</p><div class="actions"><button class="ghost" data-buy="heal">Buy healing (${P.heal}g)</button><button class="ghost" data-buy="fury">Buy fury (${P.fury}g)</button><label class="toggle lc-vibe"><input type="checkbox" data-vibrate ${HAPTICS.on ? "checked" : ""}> Vibration (crits, wins, defeats)</label><button class="primary" data-satchel-close>Close</button></div></div>`;
 }
 document.addEventListener("click", (e) => {
+  const vib = e.target.closest && e.target.closest("[data-vibrate]");
+  if (vib) { e.stopPropagation(); HAPTICS.set(vib.checked); if (vib.checked) HAPTICS.buzz("crit"); return; }
   const buy = e.target.closest && e.target.closest("[data-buy]");
   if (buy) { e.stopPropagation(); buyPotion(buy.dataset.buy); return; }
   if (e.target.closest && e.target.closest("[data-satchel-close]")) { openSatchel.open = false; const m = document.getElementById("modal"); m.hidden = true; m.innerHTML = ""; }
@@ -568,7 +585,7 @@ function battleAct(action) {
   const atk = attackFor(state.className, state.level);
   const verb = r.action === "special" ? atk.name + " lands for " + r.dealt + "." : r.action === "strike" ? "You land a blow for " + r.dealt + "." : r.action === "guard" ? "You raise a guard." : r.action === "heal" ? "You drink a healing potion (+" + r.healed + " HP)." : r.action === "fury" ? "Fury burns: your next " + HORDE_CONFIG.furyTurns + " attacks hit harder." : "You hesitate.";
   b.crit = !!r.crit; b.healed = r.healed || 0;
-  if (r.dealt) { b.struck = true; b.phase = "strike"; b.lastHit = r.dealt; b.log = (r.crit ? "CRITICAL! " : "") + verb; SFX.play(r.crit ? "crit" : r.action === "special" ? "special" : "attack"); }
+  if (r.dealt) { b.struck = true; b.phase = "strike"; b.lastHit = r.dealt; b.log = (r.crit ? "CRITICAL! " : "") + verb; SFX.play(r.crit ? "crit" : r.action === "special" ? "special" : "attack"); if (r.crit) HAPTICS.buzz("crit"); }
   else if (r.action === "heal" || r.action === "fury") { b.phase = "potion"; b.potion = r.action; b.log = verb; SFX.play("potion"); }
   else { b.phase = r.action === "guard" ? "guard" : "open"; b.log = verb; if (r.action === "idle") SFX.play("miss"); }
   state.hp = Math.max(0, b.you);
@@ -660,7 +677,7 @@ function winBattle() {
   world.gated = "";
   const drop = result.success ? result.chest : null;
   revealRitual(drop ? drop.name : "You hold the ground", (drop && drop.img) || "assets/cache-open.jpg", `+${quest.xp} XP · +${quest.coins} gold. ${drop ? esc(drop.buff || "") : "The cache held a note."} ${potion ? "Found a " + (potion === "heal" ? "healing" : "fury") + " potion. " : ""}The horde scatters and gathers elsewhere.`, "THE HORDE BREAKS", quest.xp, drop && drop.rarity);
-  SFX.play("victory"); setTimeout(() => SFX.play(state.level > lvl0 ? "levelup" : "loot"), 450);
+  SFX.play("victory"); HAPTICS.buzz("victory"); setTimeout(() => SFX.play(state.level > lvl0 ? "levelup" : "loot"), 450);
   paintWorld();
 }
 function loseBattle() {
@@ -671,7 +688,7 @@ function loseBattle() {
   state.hp = Math.max(1, Math.round(playerMaxHp() * HORDE_CONFIG.defeatHpRestore));
   loseBattle.lastId = b ? b.id : null;
   save();
-  SFX.play("defeat");
+  SFX.play("defeat"); HAPTICS.buzz("defeat");
   const again = loseBattle.lastId && FIELD.hordes.some((h) => h.id === loseBattle.lastId) ? `<button class="primary" data-battle-refight="${esc(loseBattle.lastId)}">Fight again</button>` : "";
   document.getElementById("modal").innerHTML = `<div class="cutscene lc-defeat"><div class="eyebrow">NOT THIS TIME</div><h2>The horde holds. You're restored, try again!</h2><p class="note">HP fully restored. No XP, gold, items, or potions were lost. Tip: guard to set up a big blow and use your class move when it's ready.</p><div class="actions">${again}<button class="ghost" data-act="close">Back to the map</button></div></div>`;
   paintSatchelBtn();
@@ -683,4 +700,4 @@ document.addEventListener("click", (e) => {
   const m = document.getElementById("modal"); m.hidden = true; m.innerHTML = "";
   openBattle(btn.dataset.battleRefight);
 }, true);
-window.LCBattle = { get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };
+window.LCBattle = { HAPTICS, get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };
