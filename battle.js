@@ -46,6 +46,8 @@ const HORDE_CONFIG = {
 };
 
 let battle = null;
+// Soundtrack/SFX hooks (sound.js); silent no-ops when it is absent.
+const lcSound = (fn, arg) => { try { if (window.LifeCraftSound && window.LifeCraftSound[fn]) window.LifeCraftSound[fn](arg); } catch {} };
 
 // ---- Sound manager. Map event -> file under assets/sfx/. Missing files fall back to the
 // synth fanfare() voices from app.js, so it works before Ko's .wav files arrive. ----
@@ -253,6 +255,7 @@ function openBattle(id) {
   if (!horde || battle) return;
   openSatchel.open = false;
   battle = newBattle(horde, state.level || 1, (state.skills || []).length);
+  lcSound("music", "combat");
   battle.you = playerHp();
   battle.log = horde.name + " steps out. The field is " + scale().name + ". Strike, guard, or use your move. Standing idle invites a blow. A loss takes nothing.";
   paintBattle();
@@ -280,7 +283,7 @@ function battleAct(action) {
   const atk = attackFor(state.className, state.level);
   const verb = r.action === "special" ? atk.name + " lands for " + r.dealt + "." : r.action === "strike" ? "You land a blow for " + r.dealt + "." : r.action === "guard" ? "You raise a guard." : r.action === "heal" ? "You drink a healing potion (+" + r.healed + " HP)." : r.action === "fury" ? "Fury burns: your next " + HORDE_CONFIG.furyTurns + " attacks hit harder." : "You hesitate.";
   b.crit = !!r.crit; b.healed = r.healed || 0;
-  if (r.dealt) { b.struck = true; b.phase = "strike"; b.lastHit = r.dealt; b.log = (r.crit ? "CRITICAL! " : "") + verb; SFX.play(r.crit ? "crit" : "attack"); }
+  if (r.dealt) { b.struck = true; b.phase = "strike"; b.lastHit = r.dealt; b.log = (r.crit ? "CRITICAL! " : "") + verb; SFX.play(r.crit ? "crit" : "attack"); lcSound("play", "strike"); }
   else if (r.action === "heal" || r.action === "fury") { b.phase = "potion"; b.potion = r.action; b.log = verb; SFX.play("potion"); }
   else { b.phase = r.action === "guard" ? "guard" : "open"; b.log = verb; if (r.action === "idle") SFX.play("miss"); }
   state.hp = Math.max(0, b.you);
@@ -291,7 +294,7 @@ function battleAct(action) {
     b.phase = "answer"; b.lastHit = r.taken; state.hp = Math.max(0, b.you);
     b.log = verb + " They answer for " + r.taken + "." + (b.focus ? " Your guard sets up the next blow." : "");
     b.crit = false;
-    SFX.play("hit");
+    SFX.play("hit"); lcSound("play", "horde-answer"); if (r.taken > 0) setTimeout(() => lcSound("play", "injured"), 250);
     paintBattle();
     b.busy = false;
     if (r.over === "lose") return setTimeout(() => { if (battle === b) loseBattle(); }, HORDE_CONFIG.animMs);
@@ -356,7 +359,7 @@ function winBattle() {
   let potion = null;
   if (Math.random() < C.potionDropChance) { potion = Math.random() < 0.6 ? "heal" : "fury"; potions()[potion]++; }
   save();
-  battle = null;
+  battle = null; lcSound("music", "hub");
   respawnHorde(b.id);
   world.gated = "";
   const drop = result.success ? result.chest : null;
@@ -366,7 +369,7 @@ function winBattle() {
 }
 function loseBattle() {
   // A defeat takes NOTHING: state is never touched here. The player simply steps back.
-  battle = null;
+  battle = null; lcSound("music", "hub");
   state.hp = Math.max(1, Math.round(playerMaxHp() * HORDE_CONFIG.retreatHp)); // HP only; rest restores it
   save();
   SFX.play("defeat");

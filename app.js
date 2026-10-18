@@ -2596,7 +2596,7 @@ function onClick(e) {
   if (act === "guard") guardTurn();
   if (act === "special") specialTurn();
   if (act === "potion") potionTurn(id);
-  if (act === "leave-battle") { battle = null; document.getElementById("modal").hidden = true; toast("You leave. Nothing is lost."); }
+  if (act === "leave-battle") { battle = null; window.LifeCraftSound && window.LifeCraftSound.music("hub"); document.getElementById("modal").hidden = true; toast("You leave. Nothing is lost."); }
   if (act === "join-guild") { burst(b, "red"); if (!state.toured) setTimeout(() => advanceTour("join"), 200);
     const board = hall();
     const guild = board.guilds.find((g) => g.id === id);
