@@ -966,6 +966,102 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    }
+  },
+  "chests/chest_common": {
+   "category": "chests",
+   "name": "chest_common",
+   "dir": "chests/chest_common/",
+   "frames": "frames.json",
+   "clips": [
+    "closed",
+    "opening",
+    "open",
+    "loot_burst"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x)"
+   },
+   "height_m": 0.6,
+   "kb": 57.1,
+   "thumb": "thumb.webp"
+  },
+  "chests/chest_rare": {
+   "category": "chests",
+   "name": "chest_rare",
+   "dir": "chests/chest_rare/",
+   "frames": "frames.json",
+   "clips": [
+    "closed",
+    "opening",
+    "open",
+    "loot_burst"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x)"
+   },
+   "height_m": 0.6,
+   "kb": 63.3,
+   "thumb": "thumb.webp"
+  },
+  "chests/chest_epic": {
+   "category": "chests",
+   "name": "chest_epic",
+   "dir": "chests/chest_epic/",
+   "frames": "frames.json",
+   "clips": [
+    "closed",
+    "opening",
+    "open",
+    "loot_burst"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x)"
+   },
+   "height_m": 0.6,
+   "kb": 62.7,
+   "thumb": "thumb.webp"
+  },
+  "chests/mimic": {
+   "category": "chests",
+   "name": "mimic",
+   "dir": "chests/mimic/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "snap_open",
+    "chomp",
+    "hit",
+    "death"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x)"
+   },
+   "height_m": 0.6,
+   "kb": 55.4,
+   "thumb": "thumb.webp"
+  },
+  "chests/loot_cache": {
+   "category": "chests",
+   "name": "loot_cache",
+   "dir": "chests/loot_cache/",
+   "frames": "frames.json",
+   "clips": [
+    "hidden",
+    "found",
+    "found_loop",
+    "sealing"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x)"
+   },
+   "height_m": 0.5,
+   "kb": 46.1,
+   "thumb": "thumb.webp"
   }
  }
 }

@@ -70,3 +70,6 @@
 - **Tool:** template2d/build_horde.py <sheet_dir> <horde_id> (sources snapshotted, specs generated, horde_overrides.json for names, levels and weapon layers). Matting is rembg isnet-general-use on CPU (installed in .artvenv; model in ~/.rembg), which replaces the colour key and fixes dark-on-dark painted cutouts.
 - **Footman:** rebuilt from the painted sheets (canonical per Ko 14:33). It has the scythe-arm puppet layer on the front view; also copied to hordes2d/bone_file/grunt for the demo.
 - **Known issues:** atlases are 215-592 KB per enemy (3 views). That's over the 250 KB target; to shrink, drop the 34 or back views on low-end phones, use a smaller cell, or move to KTX2. Only the Footman has a separate weapon layer, so the others attack with body lunges. Demon-horde names are placeholders ("Fly Court Grunt" etc.) because MAPPING.md has no names for them. Iron's elite hammer and skirmisher whip are invented by the sheets, and Moss's caster is a new design (from New TaskBot's notes).
+
+## v11 chests (2026-10-18)
+chest_common/rare/epic (closed,opening,open,loot_burst), mimic (idle,snap_open,chomp,hit,death), loot_cache (hidden,found,found_loop,sealing). Blender src/chest.py, 46-63 KB each. Preview art/previews/v11_chests.png. Known: mimic teeth hard to read, epic bands read brown not gold. Phone atlases done (v10, 8.5 MB). FX next.
