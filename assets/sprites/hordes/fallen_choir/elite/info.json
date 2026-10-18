@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 133562,
-  "34": 96112,
-  "back": 110118
+  "front": 232650,
+  "34": 187716,
+  "back": 211340
  },
- "atlas_total_kb": 331.8,
+ "atlas_total_kb": 616.9,
  "source": {
   "concept": "art/template2d/sources/fallen_choir/elite_front.png",
   "views": {

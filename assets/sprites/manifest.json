@@ -16,12 +16,10 @@
     "injured"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x for the other side)"
-   },
    "height_m": 0.45,
    "kb": 77.2,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "ravens/raven_flock": {
    "category": "ravens",
@@ -32,12 +30,10 @@
     "flock_burst"
    ],
    "additive": false,
-   "views": {
-    "34": "default"
-   },
    "height_m": 1.6,
    "kb": 58.7,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "hordes/bone_file/grunt": {
    "category": "hordes",
@@ -60,7 +56,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 348.5,
+   "kb": 657.5,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -89,7 +85,7 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 350.0,
+   "kb": 661.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -118,7 +114,7 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 592.1,
+   "kb": 828.7,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -147,7 +143,7 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 275.5,
+   "kb": 513.3,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -408,7 +404,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 382.1,
+   "kb": 714.0,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -437,7 +433,7 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 404.7,
+   "kb": 767.7,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -466,7 +462,7 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 372.1,
+   "kb": 694.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -495,7 +491,7 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 416.2,
+   "kb": 762.4,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -524,7 +520,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 347.5,
+   "kb": 654.6,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -553,7 +549,7 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 294.9,
+   "kb": 556.8,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -582,7 +578,7 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 314.5,
+   "kb": 593.7,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -611,7 +607,7 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 331.8,
+   "kb": 616.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -756,7 +752,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 270.4,
+   "kb": 510.3,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -785,7 +781,7 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 307.5,
+   "kb": 582.1,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -814,7 +810,7 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 257.1,
+   "kb": 488.4,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -843,7 +839,7 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 342.8,
+   "kb": 639.2,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -872,7 +868,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 323.5,
+   "kb": 614.0,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -901,7 +897,7 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 258.9,
+   "kb": 490.8,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -930,7 +926,7 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 295.6,
+   "kb": 544.6,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -959,7 +955,7 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 333.9,
+   "kb": 629.8,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -979,12 +975,10 @@
     "loot_burst"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x)"
-   },
    "height_m": 0.6,
    "kb": 56.9,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "chests/chest_rare": {
    "category": "chests",
@@ -998,12 +992,10 @@
     "loot_burst"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x)"
-   },
    "height_m": 0.6,
    "kb": 64.0,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "chests/chest_epic": {
    "category": "chests",
@@ -1017,12 +1009,10 @@
     "loot_burst"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x)"
-   },
    "height_m": 0.6,
    "kb": 81.5,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "chests/mimic": {
    "category": "chests",
@@ -1037,12 +1027,10 @@
     "death"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x)"
-   },
    "height_m": 0.6,
    "kb": 64.5,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "chests/loot_cache": {
    "category": "chests",
@@ -1056,12 +1044,10 @@
     "sealing"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x)"
-   },
    "height_m": 0.5,
    "kb": 46.1,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "fx/loot_sparkle": {
    "category": "fx",
@@ -1151,7 +1137,7 @@
    ],
    "additive": true,
    "height_m": 1.0,
-   "kb": 15.7,
+   "kb": 97.8,
    "thumb": "thumb.webp"
   },
   "haunts/shadow_runner": {
@@ -1164,7 +1150,7 @@
    ],
    "additive": false,
    "height_m": 1.8,
-   "kb": 26.6,
+   "kb": 47.5,
    "thumb": "thumb.webp"
   },
   "haunts/ground_hands": {
@@ -1177,7 +1163,7 @@
    ],
    "additive": false,
    "height_m": 1.0,
-   "kb": 17.9,
+   "kb": 48.5,
    "thumb": "thumb.webp"
   },
   "haunts/red_eyes": {
@@ -1203,7 +1189,7 @@
    ],
    "additive": true,
    "height_m": 2.4,
-   "kb": 29.2,
+   "kb": 116.6,
    "thumb": "thumb.webp"
   },
   "haunts/ghost_wagon": {
@@ -1216,7 +1202,7 @@
    ],
    "additive": true,
    "height_m": 2.2,
-   "kb": 34.0,
+   "kb": 56.9,
    "thumb": "thumb.webp"
   },
   "haunts/cursed_lantern": {
@@ -1227,9 +1213,9 @@
    "clips": [
     "cursed_lantern"
    ],
-   "additive": true,
+   "additive": false,
    "height_m": 0.6,
-   "kb": 14.0,
+   "kb": 24.2,
    "thumb": "thumb.webp"
   },
   "haunts/wisp_trail": {
@@ -1255,7 +1241,7 @@
    ],
    "additive": true,
    "height_m": 6.0,
-   "kb": 44.3,
+   "kb": 156.8,
    "thumb": "thumb.webp"
   },
   "haunts/pumpjack_lurch": {
@@ -1307,7 +1293,7 @@
     "back"
    ],
    "height_m": 1.75,
-   "kb": 313.5,
+   "kb": 322.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -1328,7 +1314,7 @@
     "back"
    ],
    "height_m": 1.7,
-   "kb": 60.7,
+   "kb": 58.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -1341,12 +1327,10 @@
     "idle"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x)"
-   },
    "height_m": 11.200000000000001,
-   "kb": 13.0,
-   "thumb": "thumb.webp"
+   "kb": 9.9,
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "props/ruined_barn": {
    "category": "props",
@@ -1357,12 +1341,10 @@
     "idle"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x)"
-   },
    "height_m": 6.4,
-   "kb": 13.5,
-   "thumb": "thumb.webp"
+   "kb": 12.1,
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "props/grain_bins": {
    "category": "props",
@@ -1373,12 +1355,10 @@
     "idle"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x)"
-   },
    "height_m": 4.0,
-   "kb": 7.3,
-   "thumb": "thumb.webp"
+   "kb": 6.9,
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "props/pumpjack": {
    "category": "props",
@@ -1390,12 +1370,10 @@
     "lurch"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x)"
-   },
    "height_m": 4.0,
    "kb": 76.7,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "props/broken_fence": {
    "category": "props",
@@ -1406,12 +1384,10 @@
     "idle"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x)"
-   },
    "height_m": 2.5600000000000005,
-   "kb": 3.9,
-   "thumb": "thumb.webp"
+   "kb": 3.7,
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "props/shelterbelt_tree": {
    "category": "props",
@@ -1422,12 +1398,10 @@
     "sway"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x)"
-   },
    "height_m": 4.800000000000001,
    "kb": 23.9,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "props/hay_bale": {
    "category": "props",
@@ -1438,12 +1412,10 @@
     "idle"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x)"
-   },
    "height_m": 1.4400000000000002,
-   "kb": 2.2,
-   "thumb": "thumb.webp"
+   "kb": 2.1,
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "props/gravel_road_straight": {
    "category": "props",
@@ -1484,27 +1456,6 @@
    "kb": 23.6,
    "thumb": "thumb.webp"
   },
-  "npcs/warden": {
-   "category": "npcs",
-   "name": "warden",
-   "title": "Warden Ash",
-   "dir": "npcs/warden/",
-   "frames": "frames.json",
-   "clips": [
-    "idle",
-    "talk"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "back"
-   ],
-   "height_m": 1.8,
-   "kb": 69.4,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
-  },
   "npcs/blacksmith": {
    "category": "npcs",
    "name": "blacksmith",
@@ -1522,7 +1473,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 79.7,
+   "kb": 79.1,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   }

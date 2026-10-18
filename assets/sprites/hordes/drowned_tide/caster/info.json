@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 122344,
-  "34": 103262,
-  "back": 89272
+  "front": 222632,
+  "34": 198770,
+  "back": 175190
  },
- "atlas_total_kb": 307.5,
+ "atlas_total_kb": 582.6,
  "source": {
   "concept": "art/template2d/sources/drowned_tide/caster_front.png",
   "views": {

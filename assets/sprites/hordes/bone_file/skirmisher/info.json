@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 251808,
-  "34": 195284,
-  "back": 159192
+  "front": 329394,
+  "34": 279294,
+  "back": 239946
  },
- "atlas_total_kb": 592.1,
+ "atlas_total_kb": 828.7,
  "source": {
   "concept": "art/template2d/sources/bone_file/skirmisher_front.png",
   "views": {

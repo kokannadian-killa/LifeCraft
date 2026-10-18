@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 125706,
-  "34": 104970,
-  "back": 100590
+  "front": 229564,
+  "34": 202552,
+  "back": 199508
  },
- "atlas_total_kb": 323.5,
+ "atlas_total_kb": 616.8,
  "source": {
   "concept": "art/template2d/sources/velvet_masque/grunt_front.png",
   "views": {

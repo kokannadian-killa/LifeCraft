@@ -9,6 +9,7 @@
  "max_h": 1024,
  "mist_fade": 0,
  "matting": "isnet-general-use",
+ "fill_holes": true,
  "island_frac": 0.03,
  "cell_h": 144,
  "webp_q": 52,

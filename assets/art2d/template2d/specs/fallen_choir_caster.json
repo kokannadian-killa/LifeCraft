@@ -24,7 +24,30 @@
  },
  "angle_views": {
   "front": {
-   "src": "art/template2d/sources/fallen_choir/caster_front.png"
+   "src": "art/template2d/sources/fallen_choir/caster_front.png",
+   "weapon_poly": [
+    [
+     655,
+     395
+    ],
+    [
+     795,
+     395
+    ],
+    [
+     762,
+     722
+    ],
+    [
+     678,
+     722
+    ]
+   ],
+   "weapon_pivot": [
+    705,
+    700
+   ],
+   "weapon_grow": 14
   },
   "34": {
    "src": "art/template2d/sources/fallen_choir/caster_34.png",

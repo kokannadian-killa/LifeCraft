@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 138718,
-  "34": 103962,
-  "back": 114180
+  "front": 246500,
+  "34": 208036,
+  "back": 218698
  },
- "atlas_total_kb": 348.5,
+ "atlas_total_kb": 657.5,
  "source": {
   "concept": "art/template2d/sources/bone_file/grunt_front.png",
   "views": {

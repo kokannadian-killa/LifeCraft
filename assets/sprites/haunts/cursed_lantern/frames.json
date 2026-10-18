@@ -8,26 +8,26 @@
   }
  },
  "cell": [
-  96,
-  96
+  128,
+  128
  ],
  "cols": 8,
  "rows": 1,
  "atlas": [
-  768,
-  96
+  1024,
+  128
  ],
  "pivot_px": [
-  48.0,
-  48.0
+  64.0,
+  64.0
  ],
  "maps": {
   "albedo": "atlas_albedo.webp",
   "normal": "atlas_normal.webp",
   "emissive": "atlas_emissive.webp"
  },
- "additive": true,
+ "additive": false,
  "height_m": 0.6,
  "thumb_clip": "cursed_lantern",
- "notes": "procedural src/haunts.py"
+ "notes": "painted (Pollinations flux ref, free endpoint) + template matte/readability; src/haunts_painted.py"
 }

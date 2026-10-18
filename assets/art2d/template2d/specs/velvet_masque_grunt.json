@@ -24,7 +24,42 @@
  },
  "angle_views": {
   "front": {
-   "src": "art/template2d/sources/velvet_masque/grunt_front.png"
+   "src": "art/template2d/sources/velvet_masque/grunt_front.png",
+   "weapon_poly": [
+    [
+     80,
+     370
+    ],
+    [
+     225,
+     370
+    ],
+    [
+     262,
+     640
+    ],
+    [
+     325,
+     1300
+    ],
+    [
+     268,
+     1312
+    ],
+    [
+     178,
+     700
+    ],
+    [
+     88,
+     560
+    ]
+   ],
+   "weapon_pivot": [
+    240,
+    800
+   ],
+   "weapon_grow": 14
   },
   "34": {
    "src": "art/template2d/sources/velvet_masque/grunt_34.png",

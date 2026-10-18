@@ -94,5 +94,5 @@ for o in bpy.data.objects:
     if o.animation_data and o.animation_data.action:
         for fc in o.animation_data.action.fcurves:
             for k in fc.keyframe_points: k.interpolation='LINEAR'
-K.render_clips(clips,out,cell=int(os.environ.get('SK_CELL',160)),extra={'height_m':.6 if var!='cache' else .5,'views':{'34':'default (mirror x)'},'thumb_clip':clips[0][0]})
+K.render_clips(clips,out,cell=int(os.environ.get('SK_CELL',160)),extra={'height_m':.6 if var!='cache' else .5,'view_note':'single pre-rendered 3/4 view; mirror x for the other side','thumb_clip':clips[0][0]})
 print('CHEST DONE',var)

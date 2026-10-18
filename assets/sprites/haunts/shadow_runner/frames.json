@@ -4,22 +4,22 @@
    "start": 0,
    "count": 12,
    "fps": 14,
-   "loop": false
+   "loop": true
   }
  },
  "cell": [
-  128,
-  128
+  192,
+  192
  ],
  "cols": 8,
  "rows": 2,
  "atlas": [
-  1024,
-  256
+  1536,
+  384
  ],
  "pivot_px": [
-  64.0,
-  64.0
+  96.0,
+  96.0
  ],
  "maps": {
   "albedo": "atlas_albedo.webp",
@@ -29,5 +29,5 @@
  "additive": false,
  "height_m": 1.8,
  "thumb_clip": "shadow_runner",
- "notes": "procedural src/haunts.py"
+ "notes": "painted (Pollinations flux ref, free endpoint) + template matte/readability; src/haunts_painted.py"
 }

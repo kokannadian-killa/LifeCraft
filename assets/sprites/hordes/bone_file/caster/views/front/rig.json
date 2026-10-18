@@ -8,7 +8,7 @@
    "name": "lower",
    "file": "layers/lower.png",
    "offset": [
-    6,
+    8,
     533
    ],
    "pivot": [
@@ -39,12 +39,25 @@
     320.80194319880417,
     165.0709715994021
    ]
+  },
+  {
+   "name": "weapon",
+   "file": "layers/weapon.png",
+   "offset": [
+    6,
+    511
+   ],
+   "pivot": [
+    79.50539180445723,
+    554.3292595255213
+   ]
   }
  ],
  "draw_order": [
   "lower",
   "upper",
-  "head"
+  "head",
+  "weapon"
  ],
  "head": {
   "cx": 320.80194319880417,

@@ -14,13 +14,22 @@ def tex(name,base,tint=(1,1,1),scale=1.0,rough=.85,metal=0.,emit=None,es=0.):
         nt.links.new(mp.outputs['Vector'],n.inputs['Vector']); return n
     a=img(f'{base}_albedo.jpg'); mix=nt.nodes.new('ShaderNodeMix'); mix.data_type='RGBA'; mix.blend_type='MULTIPLY'; mix.inputs['Factor'].default_value=1
     nt.links.new(a.outputs['Color'],mix.inputs['A']); mix.inputs['B'].default_value=(*tint,1); nt.links.new(mix.outputs['Result'],b.inputs['Base Color'])
-    nm=img(f'{base}_normal.jpg',False); nn=nt.nodes.new('ShaderNodeNormalMap'); nn.inputs['Strength'].default_value=1.2; nt.links.new(nm.outputs['Color'],nn.inputs['Color']); nt.links.new(nn.outputs['Normal'],b.inputs['Normal'])
+    nm=img(f'{base}_normal.jpg',False); nn=nt.nodes.new('ShaderNodeNormalMap'); nn.inputs['Strength'].default_value=.7; nt.links.new(nm.outputs['Color'],nn.inputs['Color']); nt.links.new(nn.outputs['Normal'],b.inputs['Normal'])
     if emit: b.inputs['Emission Color'].default_value=(*emit,1); b.inputs['Emission Strength'].default_value=es
+    # weathering: ground grime (object z) * blotchy noise, multiplied over the albedo
+    geo=nt.nodes.new('ShaderNodeNewGeometry'); sep=nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'],sep.inputs[0])
+    rz=nt.nodes.new('ShaderNodeMapRange'); rz.inputs['From Min'].default_value=0; rz.inputs['From Max'].default_value=1.4; rz.inputs['To Min'].default_value=.45; rz.inputs['To Max'].default_value=1; nt.links.new(sep.outputs['Z'],rz.inputs['Value'])
+    nz=nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=3.5; nt.links.new(tc.outputs['Object'],nz.inputs['Vector'])
+    rn=nt.nodes.new('ShaderNodeMapRange'); rn.inputs['From Min'].default_value=.4; rn.inputs['From Max'].default_value=.65; rn.inputs['To Min'].default_value=.6; rn.inputs['To Max'].default_value=1; nt.links.new(nz.outputs['Fac'],rn.inputs['Value'])
+    mm=nt.nodes.new('ShaderNodeMath'); mm.operation='MULTIPLY'; nt.links.new(rz.outputs['Result'],mm.inputs[0]); nt.links.new(rn.outputs['Result'],mm.inputs[1])
+    g2=nt.nodes.new('ShaderNodeMix'); g2.data_type='RGBA'; g2.blend_type='MULTIPLY'; g2.inputs['Factor'].default_value=1
+    nt.links.new(mix.outputs['Result'],g2.inputs['A']); cv=nt.nodes.new('ShaderNodeCombineColor'); [nt.links.new(mm.outputs[0],cv.inputs[k]) for k in range(3)]; nt.links.new(cv.outputs[0],g2.inputs['B'])
+    nt.links.new(g2.outputs['Result'],b.inputs['Base Color'])
     return m
 plank=tex('plank','plank_wall',(.62,.56,.5),.5); barnred=tex('barnplank','plank_wall',(1.25,.42,.32),.5); shingle=tex('shingle','shingle_roof',(.8,.8,.82),.5)
 bark=tex('barkt','tree_bark',(1,1,1),1.0); hedge=tex('hedget','hedge',(.8,.85,.7),1.2); thatch=tex('thatcht','thatch_roof',(1.1,1,.8),1.4); stonew=tex('stonew','mossy_stone_wall',(1,1,1),.6)
 weath=K.mat('weath',(.32,.28,.24),rough=.9,noise=.5,noise_scale=6,col2=(.18,.15,.13)); red=K.mat('barnred',(.3,.08,.06),rough=.85,noise=.5,noise_scale=5,col2=(.16,.06,.05))
-tin=K.mat('tin',(.42,.44,.46),rough=.45,metal=.8,noise=.4,noise_scale=4,col2=(.3,.22,.16)); dk=K.mat('dk',(.05,.05,.06),rough=.8)
+tin=K.mat('tin',(.42,.44,.46),rough=.5,metal=.75,noise=.7,noise_scale=2.5,col2=(.32,.17,.08)); dk=K.mat('dk',(.05,.05,.06),rough=.8)
 warm=K.mat('warmwin',(1,.7,.3),emit=(1,.62,.28),es=5); rust=K.mat('rust',(.3,.14,.07),rough=.8,metal=.4)
 def box(sz,loc,m,rot=(0,0,0)):
     bpy.ops.mesh.primitive_cube_add(size=1,location=loc,rotation=rot); o=bpy.context.object; o.scale=sz; bpy.ops.object.transform_apply(scale=True); K.obj_mat(o,m); return o
@@ -35,12 +44,16 @@ def gable(w,d,h,loc,m,gambrel=False,hole=False):
     # prism roof along x: ridge at top; gambrel = prairie barn double-pitch profile
     prof=[(-d/2,0),(-d*.36,h*.62),(0,h),(d*.36,h*.62),(d/2,0)] if gambrel else [(-d/2,0),(0,h),(d/2,0)]
     me=bpy.data.meshes.new('roof'); bm=bmesh.new(); L=[bm.verts.new((-w/2,y,z)) for y,z in prof]; Rr=[bm.verts.new((w/2,y,z)) for y,z in prof]
+    hs=1 if gambrel else 0   # caved-in segment: the FRONT upper slope (faces the default camera)
     for i in range(len(prof)-1):
-        if hole and i==len(prof)-2: continue
+        if hole and i==hs: continue
         bm.faces.new((L[i],L[i+1],Rr[i+1],Rr[i]))
-    if hole:   # broken back slope: only the lower strip and a ragged half remain
-        i=len(prof)-2; m1=bm.verts.new((-w/2,*[(a+b)/2 for a,b in zip(prof[i],prof[i+1])])); m2=bm.verts.new((-w*.05,*[(a*.35+b*.65) for a,b in zip(prof[i],prof[i+1])]))
-        bm.faces.new((L[i+1],L[i],m1)) if False else None; bm.faces.new((L[i],m1,m2,Rr[i])); 
+    if hole:   # ragged remains: left 40% intact, a jagged tongue, right end strip
+        i=hs; P0,P1=prof[i],prof[i+1]
+        def V(x,f): return bm.verts.new((x,P0[0]+(P1[0]-P0[0])*f,P0[1]+(P1[1]-P0[1])*f))
+        a0,a1,a2,a3=V(-w/2,0),V(-w/2,1),V(-w*.1,1),V(-w*.18,.15); bm.faces.new((a0,a3,a2,a1))
+        b0,b1,b2,b3=V(w*.32,0),V(w*.38,1),V(w/2,1),V(w/2,0); bm.faces.new((b0,b3,b2,b1))
+        t0,t1,t2=V(-w*.18,.15),V(w*.05,.0),V(-.0,.55); bm.faces.new((t0,t1,t2))
     bm.to_mesh(me); bm.free(); o=bpy.data.objects.new('roof',me); bpy.context.scene.collection.objects.link(o); o.location=loc
     md=o.modifiers.new('s','SOLIDIFY'); md.thickness=.08; K.obj_mat(o,m); return o
 def endwall(w,d,h,loc,m,gambrel=False):
@@ -62,6 +75,12 @@ if var=='grain_elevator':
 elif var=='ruined_barn':
     # gambrel prairie barn, long axis x, gable end faces -x/-y diagonal toward camera; back slope partly caved in
     box((4.2,3,2.4),(0,0,1.2),barnred); gable(4.5,3.3,2.0,(0,0,2.4),shingle,gambrel=True,hole=True); endwall(4.2,3.0,1.95,(0,0,2.4),barnred,gambrel=True)
+    box((4.1,2.9,.05),(0,0,2.38),dk)   # dark loft floor seen through the hole
+    for x in (-.6,-.1,.4,.9,1.4):   # exposed rafters across the hole
+        box((.09,1.2,.09),(x,-.82,3.55),plank,(R_(-62),0,R_(random.uniform(-4,4))))
+    for i in range(5): box((.5,.05,.04),(random.uniform(-.5,1.5),-1.55-random.uniform(0,.4),.03),shingle,(0,0,R_(random.uniform(0,180))))  # fallen shingles
+    for x in (-1.6,-.4,.7): box((.18,.07,random.uniform(.5,1.4)),(x,-1.53,random.uniform(.6,1.6)),dk)   # missing wall planks
+    hayb=thatch; cyl(.42,.75,(-1.1,-2.0,.42),hayb,20,(0,R_(90),R_(15)))
     for x in (-2.12,2.12):   # white X-braced doors on the end walls
         box((.06,1.3,1.7),(x,0,.85),dk); 
         for a_ in (40,-40): box((.08,1.6,.1),(x*1.01,0,.85),K.mat('whitetrim',(.7,.66,.6),rough=.8),(R_(a_),0,0))
@@ -108,5 +127,6 @@ elif var=='pumpjack':
         u=(f-13)/7; piv.rotation_euler=(0,R_(-28*math.sin(u*math.pi)+4*math.sin(u*40)),0); piv.keyframe_insert('rotation_euler',frame=f)
         n=eye.node_tree.nodes['Principled BSDF'].inputs['Emission Strength']; n.default_value=10*math.sin(u*math.pi); n.keyframe_insert('default_value',frame=f)
     clips=[('pump',1,12,True,8),('lurch',13,20,False,12)]
-nfr=sum(c[2]-c[1]+1 for c in clips); K.render_clips(clips,out,cell=cell,cols=min(8,nfr),extra={'height_m':ortho*.8,'thumb_clip':clips[0][0],'views':{'34':'default (mirror x)'}})
+bpy.context.scene.cycles.use_denoising=True; bpy.context.scene.cycles.denoiser='OPENIMAGEDENOISE'
+nfr=sum(c[2]-c[1]+1 for c in clips); K.render_clips(clips,out,cell=cell,cols=min(8,nfr),extra={'height_m':ortho*.8,'thumb_clip':clips[0][0],'view_note':'single pre-rendered 3/4 view; mirror x for the other side'})
 print('PROP DONE',var)

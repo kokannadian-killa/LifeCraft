@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 119068,
-  "34": 94902,
-  "back": 88020
+  "front": 213938,
+  "34": 186926,
+  "back": 169754
  },
- "atlas_total_kb": 294.9,
+ "atlas_total_kb": 557.2,
  "source": {
   "concept": "art/template2d/sources/fallen_choir/caster_front.png",
   "views": {
