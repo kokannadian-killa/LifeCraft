@@ -1,0 +1,69 @@
+{
+ "clips": {
+  "idle": {
+   "start": 0,
+   "count": 4,
+   "fps": 6,
+   "loop": true
+  },
+  "walk": {
+   "start": 4,
+   "count": 8,
+   "fps": 10,
+   "loop": true
+  },
+  "run": {
+   "start": 12,
+   "count": 6,
+   "fps": 12,
+   "loop": true
+  },
+  "attack": {
+   "start": 18,
+   "count": 6,
+   "fps": 14,
+   "loop": false
+  },
+  "hurt": {
+   "start": 24,
+   "count": 3,
+   "fps": 10,
+   "loop": false
+  },
+  "victory": {
+   "start": 27,
+   "count": 6,
+   "fps": 8,
+   "loop": false
+  },
+  "injured": {
+   "start": 33,
+   "count": 6,
+   "fps": 8,
+   "loop": true
+  }
+ },
+ "cell": [
+  128,
+  128
+ ],
+ "cols": 8,
+ "rows": 5,
+ "atlas": [
+  1024,
+  640
+ ],
+ "pivot_px": [
+  64.0,
+  110.08
+ ],
+ "maps": {
+  "albedo": "atlas_albedo.webp",
+  "normal": "atlas_normal.webp",
+  "emissive": "atlas_emissive.webp"
+ },
+ "notes": "pre-rendered (Blender Cycles), camera elev 35deg yaw 45deg ortho; normal = camera space (+X right,+Y up,+Z to camera); mirror x for the opposite side",
+ "height_m": 1.8,
+ "direction": "E",
+ "thumb_clip": "idle"
+}

@@ -1283,6 +1283,127 @@
    "height_m": 0,
    "kb": 117.5,
    "thumb": "thumb.webp"
+  },
+  "player/avatar": {
+   "category": "player",
+   "name": "avatar",
+   "dir": "player/avatar/",
+   "frames": "directions.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "injured"
+   ],
+   "additive": false,
+   "directions": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "SW",
+    "W",
+    "NW"
+   ],
+   "mirror": {
+    "SW": "SE",
+    "W": "E",
+    "NW": "NE"
+   },
+   "height_m": 1.8,
+   "kb": 293.0,
+   "thumb": "dirs/S/thumb.webp"
+  },
+  "npcs/moss": {
+   "category": "npcs",
+   "name": "moss",
+   "dir": "npcs/moss/",
+   "frames": "directions.json",
+   "clips": [
+    "idle",
+    "talk"
+   ],
+   "additive": false,
+   "directions": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "SW",
+    "W",
+    "NW"
+   ],
+   "mirror": {
+    "SW": "SE",
+    "W": "E",
+    "NW": "NE"
+   },
+   "height_m": 1.8,
+   "kb": 112.5,
+   "thumb": "dirs/S/thumb.webp"
+  },
+  "npcs/villager_a": {
+   "category": "npcs",
+   "name": "villager_a",
+   "dir": "npcs/villager_a/",
+   "frames": "directions.json",
+   "clips": [
+    "idle",
+    "talk"
+   ],
+   "additive": false,
+   "directions": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "SW",
+    "W",
+    "NW"
+   ],
+   "mirror": {
+    "SW": "SE",
+    "W": "E",
+    "NW": "NE"
+   },
+   "height_m": 1.8,
+   "kb": 74.1,
+   "thumb": "dirs/S/thumb.webp"
+  },
+  "npcs/villager_b": {
+   "category": "npcs",
+   "name": "villager_b",
+   "dir": "npcs/villager_b/",
+   "frames": "directions.json",
+   "clips": [
+    "idle",
+    "talk"
+   ],
+   "additive": false,
+   "directions": [
+    "S",
+    "SE",
+    "E",
+    "NE",
+    "N",
+    "SW",
+    "W",
+    "NW"
+   ],
+   "mirror": {
+    "SW": "SE",
+    "W": "E",
+    "NW": "NE"
+   },
+   "height_m": 1.8,
+   "kb": 83.8,
+   "thumb": "dirs/S/thumb.webp"
   }
  }
 }
