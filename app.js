@@ -1023,7 +1023,7 @@ function tickXp(n) {
 }
 function openFieldCache(id) {
   const cache = FIELD.caches.find((item) => item.id === id);
-  if (!cache || state.claims["field-" + id] || spawnUsed(id)) return;
+  if (!cache || state.claims["field-" + id] || spawnUsed(id) || cache.tour) return;
   const loot = !!cache.loot;
   const quest = { id: "field-" + id, title: cache.name, pillar: "Body", type: "Personal", xp: loot ? 45 + state.level * 4 : 20 + state.level * 2, coins: loot ? 30 : 8, status: "active" };
   const result = LifeCraftEngine.completeQuest(state, quest, { seal: "cache" });
@@ -1373,7 +1373,16 @@ function syncSpawns(force) {
   const wantIds = new Set(want.map((s) => s.id));
   const inBattle = typeof battle !== "undefined" && battle ? battle.id : "";
   for (let i = FIELD.hordes.length - 1; i >= 0; i--) { const h = FIELD.hordes[i]; if (h.spawn && !wantIds.has(h.id) && h.id !== inBattle) { FIELD.hordes.splice(i, 1); changed = true; } }
-  for (let i = FIELD.caches.length - 1; i >= 0; i--) { const c = FIELD.caches[i]; if (c.spawn && !wantIds.has(c.id)) { FIELD.caches.splice(i, 1); changed = true; } }
+  for (let i = FIELD.caches.length - 1; i >= 0; i--) { const c = FIELD.caches[i]; if (c.spawn && !c.tour && !wantIds.has(c.id)) { FIELD.caches.splice(i, 1); changed = true; } }
+  // Tour: "press the glowing coffer" needs one close by; a practice chest ~25 m off until the tour ends.
+  const tourAt = FIELD.caches.findIndex((c) => c.tour);
+  if (!state.toured) {
+    const tc = FIELD.caches[tourAt];
+    if (!tc || meters(me, tc) > 60) {
+      let p = null; try { p = window.LifeCraftMap.randomWalkablePoint(me, 15, 35); } catch {}
+      if (p) { if (tc) FIELD.caches.splice(tourAt, 1); FIELD.caches.unshift({ id: "tour-chest", spawn: true, tour: true, name: "Practice coffer", lat: +p.lat, lng: +p.lng }); changed = true; }
+    }
+  } else if (tourAt >= 0) { FIELD.caches.splice(tourAt, 1); changed = true; }
   const have = new Map([...FIELD.hordes, ...FIELD.caches].map((x) => [x.id, x]));
   want.forEach((s) => {
     const cur = have.get(s.id);
@@ -2119,7 +2128,7 @@ function paintMarks() {
   NPCS.forEach((npc) => { const pt = project(npc.lat, npc.lng, z); icons.push({ kind: "npc", x: pt.x, y: pt.y, data: npc }); });
   const spaced = spread(icons, minDist);
   const houses = spaced.filter((i) => i.kind === "house").map((i) => `<img class="cottage deep bb" alt="" src="${i.i % 2 ? "assets/cottage-iron-cut.png" : "assets/cottage-ash-cut.png"}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}">`).join("");
-  const caches = spaced.filter((i) => i.kind === "cache").map((i) => `<button class="field-cache deep bb${i.data.loot ? " loot" : ""}" data-act="field-cache" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><i class="glow"></i><img src="assets/cache-deep-cut.png" alt=""><small>${esc(i.data.name)}</small></button>`).join("");
+  const caches = spaced.filter((i) => i.kind === "cache").map((i) => `<button class="field-cache deep bb${i.data.loot ? " loot" : ""}${i.data.tour ? " tour" : ""}" data-act="field-cache" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><i class="glow"></i><img src="assets/cache-deep-cut.png" alt=""><small>${esc(i.data.name)}</small></button>`).join("");
   const hordes = spaced.filter((i) => i.kind === "horde").map((i) => `<button class="horde deep bb" data-act="horde" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><i class="aura"></i><img src="${cut(i.data.img)}" alt=""><small>${esc(i.data.name)} · ${i.data.count}</small></button>`).join("");
   const life = spaced.filter((i) => i.kind === "life").map((i) => `<button class="life bb ${i.data.kind}" data-act="life" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><img src="${cut(i.data.img)}" alt=""><small>${esc(i.data.name)}</small></button>`).join("");
   const npcs = spaced.filter((i) => i.kind === "npc").map((i) => {

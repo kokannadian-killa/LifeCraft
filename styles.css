@@ -2002,3 +2002,5 @@ body #lc-satchel { right: auto; left: 10px; bottom: calc(108px + env(safe-area-i
 /* Rare loot cache (world spawns): violet glow, slightly larger */
 .field-cache.loot img { filter: hue-rotate(220deg) saturate(1.6) brightness(1.15); }
 .field-cache.loot .glow { background: radial-gradient(ellipse, rgba(170, 110, 255, 0.65), transparent 70%); }
+/* Tour practice coffer always sits on top so "press the glowing coffer" can't be blocked by a villager */
+.world .marks .field-cache.tour { z-index: 60 !important; }
