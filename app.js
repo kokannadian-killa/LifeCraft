@@ -1551,6 +1551,8 @@ function fxAmbient() {
   if (!(gl3d.full && window.__lcFxApi && __lcFxApi.animating && __lcFxApi.animating()) || document.hidden) return;
   geo.amb = setTimeout(() => requestAnimationFrame(() => { geo.amb = 0; if (geo.raf) return; try { applyCamera(); } catch {} fxAmbient(); }), 30);
 }
+// Haunt scheduler heartbeat: one frame a second while the 3D view rests (cheap), so haunts can start.
+setInterval(() => { try { if (gl3d.full && !geo.raf && !geo.amb && !document.hidden) { applyCamera(); fxAmbient(); } } catch {} }, 1000);
 function geoKick() { if (!geo.raf) { geo.last = performance.now(); geo.raf = requestAnimationFrame(geoFrame); } }
 function geoFrame(t) {
   geo.raf = 0;
@@ -1705,7 +1707,7 @@ function realmCellBox(cx, cy) {
 }
 function realmQuery(bb) {
   const B = `(${bb.s.toFixed(5)},${bb.w.toFixed(5)},${bb.n.toFixed(5)},${bb.e.toFixed(5)})`;
-  return `[out:json][timeout:60];(way["building"]${B};way["highway"]${B};way["leisure"~"park|garden|playground|pitch|nature_reserve"]${B};way["landuse"~"grass|forest|meadow|recreation_ground|cemetery"]${B};way["natural"~"wood|water|scrub|wetland"]${B};way["waterway"~"river|stream|canal"]${B};way["barrier"~"fence|hedge|wall"]${B};node["natural"="tree"]${B};node["amenity"~"place_of_worship|school|marketplace|cafe|restaurant|library|pub|community_centre"]${B};node["shop"]${B};);out geom qt;`;
+  return `[out:json][timeout:60];(way["building"]${B};way["highway"]${B};way["leisure"~"park|garden|playground|pitch|nature_reserve"]${B};way["landuse"~"grass|forest|meadow|recreation_ground|cemetery|farmland|farmyard|orchard"]${B};way["natural"~"wood|water|scrub|wetland|grassland|heath"]${B};node["man_made"~"silo|petroleum_well|storage_tank|water_tower"]${B};way["man_made"~"silo|petroleum_well|storage_tank"]${B};way["waterway"~"river|stream|canal"]${B};way["barrier"~"fence|hedge|wall"]${B};node["natural"="tree"]${B};node["amenity"~"place_of_worship|school|marketplace|cafe|restaurant|library|pub|community_centre"]${B};node["shop"]${B};);out geom qt;`;
 }
 const R5 = (v) => Math.round(v * 1e5) / 1e5;
 function realmParse(json) {
@@ -1714,6 +1716,10 @@ function realmParse(json) {
     const t = e.tags || {};
     if (e.type === "node") {
       if (t.natural === "tree") { out.push({ t: "t", c: [[R5(e.lat), R5(e.lon)]] }); continue; }
+      if (t.man_made) { // rural Alberta: pumpjacks, grain bins / elevators, tanks
+        const k = t.man_made === "petroleum_well" ? "pumpjack" : t.man_made === "water_tower" ? "elevator" : "bin";
+        out.push({ t: "p", k, n: t.name || "", c: [[R5(e.lat), R5(e.lon)]] }); continue;
+      }
       const k = t.amenity === "place_of_worship" ? "chapel" : (t.shop || /marketplace|cafe|restaurant|pub/.test(t.amenity || "")) ? "stall" : (t.amenity === "school" || t.amenity === "library") ? "hall" : "hall";
       out.push({ t: "p", k, n: t.name || "", c: [[R5(e.lat), R5(e.lon)]] });
       continue;
@@ -1721,8 +1727,10 @@ function realmParse(json) {
     if (!e.geometry || e.geometry.length < 2) continue;
     const c = e.geometry.map((g) => [R5(g.lat), R5(g.lon)]);
     let f = null;
+    if (t.man_made === "petroleum_well") { f = { t: "p", k: "pumpjack" }; f.n = ""; f.c = [c[0]]; out.push(f); continue; }
+    if (t.man_made === "silo" || t.man_made === "storage_tank" || /grain_silo|silo/.test(t.building || "")) { f = { t: "s", k: "silo", h: parseFloat(t.height) || 0 }; f.n = t.name || ""; f.c = c; out.push(f); continue; }
     if (t.building) {
-      f = { t: "b", k: t.amenity === "place_of_worship" || t.building === "church" ? "chapel" : t.building === "school" ? "hall" : "" };
+      f = { t: "b", k: t.amenity === "place_of_worship" || t.building === "church" ? "chapel" : t.building === "school" ? "hall" : /barn|farm_auxiliary|cowshed|stable|shed|greenhouse/.test(t.building) ? "barn" : /^(farm|house|detached|yes)$/.test(t.building) ? "home" : "" };
       // Height in metres: explicit height, else levels x 3 m, else a typical value for the building type.
       const hh = parseFloat(t.height), lv = parseFloat(t["building:levels"]);
       f.h = isFinite(hh) && hh > 1 ? Math.min(80, hh) : isFinite(lv) && lv > 0 ? Math.min(80, lv * 3 + 1) : /garage|shed|carport|roof/.test(t.building) ? 3 : /apartments|commercial|retail|school|church|industrial|office/.test(t.building) ? 9 : 0;
@@ -1733,8 +1741,9 @@ function realmParse(json) {
       const k = /motorway|trunk|primary|secondary|tertiary/.test(h) ? "major" : /residential|unclassified|living_street|service|road/.test(h) ? "minor" : /footway|path|cycleway|steps|pedestrian|track|bridleway/.test(h) ? "path" : "";
       if (!k) continue;
       f = { t: "r", k };
+      if (h === "track" || /gravel|unpaved|dirt|compacted|ground|fine_gravel/.test(t.surface || "") || (h === "unclassified" && !t.surface)) { f.gravel = 1; if (h === "track") f.k = "minor"; }
     } else if (t.natural === "water" || t.waterway || t.natural === "wetland") f = { t: "w", k: t.waterway ? "line" : "area" };
-    else if (t.leisure || t.landuse || t.natural) f = { t: "g", k: (t.natural === "wood" || t.landuse === "forest") ? "wood" : t.landuse === "cemetery" ? "grave" : "park" };
+    else if (t.leisure || t.landuse || t.natural) f = { t: "g", k: (t.natural === "wood" || t.landuse === "forest") ? "wood" : t.landuse === "cemetery" ? "grave" : /farmland|meadow|orchard/.test(t.landuse || "") || t.natural === "grassland" ? "field" : t.landuse === "farmyard" ? "yard" : /scrub|heath/.test(t.natural || "") ? "scrub" : "park" };
     if (!f) continue;
     f.n = t.name || ""; f.c = c; out.push(f);
   }

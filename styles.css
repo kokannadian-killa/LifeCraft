@@ -2033,3 +2033,12 @@ body #lc-satchel { right: auto; left: 10px; bottom: calc(108px + env(safe-area-i
 #world .fx-menu small { color: #a89078; }
 #world .fx-menu button { pointer-events: auto; padding: 8px 10px; text-align: left; color: #f3dcb4; background: linear-gradient(#3a140c, #1a0806); border: 1px solid #8a2a14; border-radius: 2px; font: 600 13px Georgia, serif; }
 #world .fx-menu button.x { background: transparent; border-color: #3a2a20; color: #a89078; }
+
+/* ---- Map Bot: haunts (haunts.js). No strobe: opacity only ever fades. ---- */
+#haunt-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 30; opacity: 0;
+  background: radial-gradient(ellipse at 50% 55%, transparent 35%, rgba(60, 0, 0, 0.55) 75%, rgba(10, 0, 0, 0.9) 100%); }
+.haunt-whisper { position: absolute; top: 46%; z-index: 31; pointer-events: none; opacity: 0; font-style: italic; letter-spacing: 0.08em;
+  color: #c9b8a8; text-shadow: 0 0 8px #600, 0 0 2px #000; font-size: 15px; max-width: 40%; }
+.haunt-whisper.left { left: 8px; } .haunt-whisper.right { right: 8px; text-align: right; }
+#world .fx-taps .haunt-tap { border-color: #7a1010; color: #ffb9a0; background: rgba(20, 4, 4, 0.85); }
+body.reduce #haunt-vignette { display: none; }

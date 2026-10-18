@@ -108,7 +108,7 @@ export async function loadArt(R) {
     // models used by the realm (trees, lamps, props); worldfx loads chests / camps / hordes on demand
     const MM = A.manifest.models || {}, PP = A.manifest.props || {};
     const up = (e) => e && e.size_m && e.size_m.y_up;
-    const want = { tree1: MM.dead_tree_1, tree2: MM.dead_tree_2, tree3: MM.dead_tree_3, lamp: PP.lantern_post || MM.lamp_post, grave: PP.gravestone, barrel: PP.barrel, cart: PP.cart, stall: MM.market_stall, well: PP.well || MM.well };
+    const want = { tree1: MM.dead_tree_1, tree2: MM.dead_tree_2, tree3: MM.dead_tree_3, lamp: PP.lantern_post || MM.lamp_post, grave: PP.gravestone, barrel: PP.barrel, cart: PP.cart, stall: MM.market_stall, well: PP.well || MM.well, fence: MM.fence_segment };
     const got = await Promise.all(Object.entries(want).map(async ([k, e]) => [k, e ? await loadGLB(e.file, up(e)) : null]));
     A.models = Object.fromEntries(got);
     A.ready = true; R.dirty = true; R.built = null; // rebuild once with instanced art props

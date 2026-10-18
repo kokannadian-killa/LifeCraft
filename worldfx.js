@@ -5,7 +5,7 @@
 // lifecraft:toofar, lifecraft:hordetapped); reward/spawn logic listens to those (see MAP-NOTES.md).
 import * as THREE from "./vendor/three.module.min.js";
 import { art, loadGLB, cloneModel } from "./art3d.js";
-import { loadSpriteManifest, entriesFor, makeSpriteCreature, useManifest, sprites } from "./sprites25d.js";
+import { manifest as spriteManifest, hordeCreature, makeBillboard, setDemo, sprites } from "./sprites25d.js";
 
 export const CFG = {
   chestRange: 25, cacheRange: 18, cacheRevealedRange: 25, ravenFeedRange: 30, ravenScoutRange: 60, scoutRadius: 250,
@@ -191,10 +191,21 @@ function makeCreature(pick, i) {
   play("idle"); mixer.update(Math.random() * 2);
   return cr;
 }
+// 2.5D billboards per horde (grunt, caster, skirmisher, elite) from ArtBot's atlases; [] = none, use the 3D fallback.
+const CREATURES = ["grunt", "caster", "skirmisher", "elite"];
+function hordeSprites(kind) {
+  const key = "sprites:" + kind; if (key in F.models) return F.models[key];
+  F.models[key] = undefined;
+  spriteManifest().then(() => Promise.all(CREATURES.map((c) => hordeCreature(artName(kind), c)))).then((defs) => {
+    F.models[key] = defs.filter(Boolean);
+    for (const h of F.hordes.values()) if (h.kind === kind) h.rebuild = true; if (F.stage && F.stage.kind === kind) F.stage.rebuild = true;
+  });
+  return undefined;
+}
 function creaturesFor(kind, n) {
-  if (sprites.manifest === undefined) { loadSpriteManifest().then(() => { for (const h of F.hordes.values()) h.rebuild = true; if (F.stage) F.stage.rebuild = true; }); return null; }
-  const se = entriesFor(artName(kind));
-  if (se && se.length) { const out = []; for (let i = 0; i < n; i++) out.push(makeSpriteCreature(se[i % se.length], i)); return out; }
+  const se = hordeSprites(kind);
+  if (se === undefined) return null; // still resolving: the DOM standee stays meanwhile
+  if (se.length) { const out = []; for (let i = 0; i < n; i++) out.push(makeBillboard(se[i % se.length], { i })); return out; }
   const ms = hordeModels(kind); if (!ms || !ms.length) return null;
   const out = []; for (let i = 0; i < n; i++) { const c = makeCreature(ms[i % ms.length], i); if (c) out.push(c); }
   return out;
@@ -501,11 +512,11 @@ export function owns(key) { return F.stage ? true : F.owned.has(key); }
 export function state() { return F; }
 
 export function openById(id) { const o = F.chests.get(String(id)) || F.caches.get(String(id)); if (!o) return false; openBox(o); return true; }
+// Procedural placeholder billboards for every horde (dev / tests; ArtBot atlases replace it as they land).
 export function spriteDemo(on = true) {
-  const done = () => { for (const k of Object.keys(F.models)) if (k.startsWith("horde:")) delete F.models[k]; for (const h of F.hordes.values()) h.rebuild = true; if (F.stage) F.stage.rebuild = true; };
-  if (!on) { useManifest({}); done(); return Promise.resolve(false); }
-  return fetch("assets/art3d/sprites/_demo/demo.json").then((r) => r.json()).then((m) => { useManifest(m); done(); return true; });
+  setDemo(on); for (const k of Object.keys(F.models)) if (k.startsWith("sprites:") || k.startsWith("horde:")) delete F.models[k];
+  for (const h of F.hordes.values()) h.rebuild = true; if (F.stage) F.stage.rebuild = true; return Promise.resolve(!!on);
 }
 // Does the 3D layer need continuous frames? (stage, reveals, particles, flying ravens, visible hordes)
-export function animating() { return !!(F.stage || F.opening.size || bursts.length || F.hordes.size || F.ravens.size); }
+export function animating() { return !!(F.stage || F.opening.size || bursts.length || F.hordes.size || F.ravens.size || (window.__lcHaunt && window.__lcHaunt.live.length)); }
 window.__lcFxApi = { animating, spriteDemo, openById, stageBattle, endStage, feedRaven, scoutRaven, revealCaches, staged, CFG, state: () => F, stage: F.stageApi };

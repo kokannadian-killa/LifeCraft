@@ -98,12 +98,11 @@ with serve(WEB) as port:
         pg.evaluate("LifeCraftMap.endStage()"); pg.wait_for_timeout(300)
         ok('battle stage: endStage restores map', pg.evaluate("!LifeCraftMap.stage.active && !document.getElementById('world').classList.contains('staging')"))
         # 2.5D billboard enemies (sprite atlas + normal map) with GLB fallback
-        fb = pg.evaluate("LifeCraftMap.stageBattle({horde:{id:'fb',kind:'bone',count:2}}), 0")
+        fb = pg.evaluate("LifeCraftMap.stageBattle({horde:{id:'fb',kind:'ash',count:2}}), 0")
         pg.wait_for_function("__lcFx.stage && __lcFx.stage.crs && __lcFx.stage.crs.length", timeout=30000, polling=300)
-        ok('2.5D: no sprite manifest -> horde GLB / procedural fallback', pg.evaluate("__lcFx.stage.crs.every(c=>!c.sprite)"))
+        ok('2.5D: horde without atlases (ash) -> horde GLB / procedural fallback', pg.evaluate("__lcFx.stage.crs.every(c=>!c.sprite)"))
         pg.evaluate("LifeCraftMap.endStage()")
-        pg.evaluate("LifeCraftMap.spriteDemo(true)"); pg.wait_for_timeout(500)
-        pg.evaluate("LifeCraftMap.stageBattle({horde:{id:'sp',kind:'bone',count:3}})")
+        pg.evaluate("LifeCraftMap.stageBattle({horde:{id:'sp',kind:'bone',count:3}})")  # ArtBot's real Bone File atlases
         pg.wait_for_function("__lcFx.stage && __lcFx.stage.crs && __lcFx.stage.crs.length===3 && __lcFx.stage.crs[0].sprite", timeout=30000, polling=300)
         pg.wait_for_timeout(1500)
         bb = pg.evaluate("""(()=>{const st=__lcFx.stage,T=gl3d.mod.api().THREE,cam=st.cam.position;return st.crs.map(c=>{const n=new T.Vector3(0,-1,0).applyQuaternion(c.mesh.getWorldQuaternion(new T.Quaternion()));const w=c.node.getWorldPosition(new T.Vector3());const d=new T.Vector3(cam.x-w.x,cam.y-w.y,0).normalize();n.z=0;n.normalize();return [+n.dot(d).toFixed(2), !!c.mat.normalMap, c.mat.isMeshLambertMaterial]})})()""")
@@ -115,6 +114,7 @@ with serve(WEB) as port:
         ok('2.5D: injured (<50% HP) swaps to hurt atlas, attack anim plays', pg.evaluate("__lcFx.stage.crs.every(c=>c.injured) && __lcFx.stage.crs.some(c=>c.curAnim==='attack')"))
         pg.screenshot(path=str(SHOTS / f'map3d-battle-sprites-{spot}.png'))
         pg.evaluate("LifeCraftMap.stage.victory()"); pg.wait_for_timeout(1500)
+        ok('2.5D: atlas clips from frames.json (idle 8 frames, death clip)', pg.evaluate("!__lcFx.stage || (__lcFx.stage.crs[0].def.meta.clips.idle.count>=4 && !!__lcFx.stage.crs[0].clip)"))
         ok('2.5D: death anim on victory', pg.evaluate("!__lcFx.stage || __lcFx.stage.crs.every(c=>c.curAnim==='death')"))
         pg.evaluate("LifeCraftMap.endStage()")
         # avatar: idle vs walking + facing

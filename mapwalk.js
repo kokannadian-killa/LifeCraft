@@ -12,7 +12,7 @@
     realm.cells.forEach((cell) => {
       if (!cell || cell.status !== "ok") return;
       for (const f of cell.feats) {
-        if (f.syn || !(f.t === "b" || (f.t === "w" && f.k === "area")) || !f.c || f.c.length < 3) continue;
+        if (f.syn || !(f.t === "b" || f.t === "s" || (f.t === "w" && f.k === "area")) || !f.c || f.c.length < 3) continue;
         const id = f.t + f.c[0].join() + f.c.length; if (seen.has(id)) continue; seen.add(id);
         let s = 90, n = -90, w = 180, e = -180;
         for (const p of f.c) { if (p[0] < s) s = p[0]; if (p[0] > n) n = p[0]; if (p[1] < w) w = p[1]; if (p[1] > e) e = p[1]; }
@@ -30,7 +30,7 @@
     return hit;
   }
   function blockedBy(lat, lng) {
-    for (const p of index()) if (lat >= p.s && lat <= p.n && lng >= p.w && lng <= p.e && inside(p.c, lat, lng)) return p.t === "b" ? "building" : "water";
+    for (const p of index()) if (lat >= p.s && lat <= p.n && lng >= p.w && lng <= p.e && inside(p.c, lat, lng)) return p.t === "b" || p.t === "s" ? "building" : "water";
     return null;
   }
   const M_LAT = 111320, mLng = (lat) => 111320 * Math.cos(lat * Math.PI / 180);
@@ -230,6 +230,13 @@
   Object.assign(api, {
     ravensNear, mapProps, crumbQuestId, tileOf,
     stageBattle, endStage, stage: stageProxy,
+    // haunts (haunts.js, loaded with the 3D view). setScareLevel works before that: the level is stored.
+    setScareLevel: (n) => { const h = window.__lcHauntApi; if (h) return h.setScareLevel(n); const v = Math.max(0, Math.min(3, Math.round(+n) || 0)); try { localStorage.setItem("lc.scareLevel", String(v)); } catch {} return v; },
+    scareLevel: () => { const h = window.__lcHauntApi; if (h) return h.scareLevel(); try { const v = localStorage.getItem("lc.scareLevel"); return v == null ? 2 : +v; } catch { return 2; } },
+    debugHaunt: (type) => { const h = window.__lcHauntApi; return h ? h.debugHaunt(type) : { error: "3D view not loaded" }; },
+    claimHaunt: (id) => !!(window.__lcHauntApi && __lcHauntApi.claim(id, "tap")),
+    hauntState: () => window.__lcHauntApi && __lcHauntApi.state(),
+    hauntTypes: () => window.__lcHauntApi ? __lcHauntApi.HAUNT_TYPES.slice() : [],
     spriteDemo: (on) => fx() && fx().spriteDemo(on),
     openChest: (id) => !!(fx() && fx().openById(id)),
     feedRaven: (id) => !!(fx() && fx().feedRaven(id)),

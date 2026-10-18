@@ -1,0 +1,30 @@
+{
+ "horde": "bone_file",
+ "creature": "elite",
+ "name": "Ossuary Knight",
+ "height_m": 2.4,
+ "sprite": "sprite.png",
+ "atlas": "frames.json",
+ "rig": "rig.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "death"
+ ],
+ "vfx": {
+  "death": "bone_dust",
+  "eyes": "#ff2a1a"
+ },
+ "source": {
+  "concept": "web/assets/horde-bone.jpg",
+  "bbox": [
+   948,
+   105,
+   1431,
+   810
+  ]
+ },
+ "views": {}
+}

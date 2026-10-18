@@ -4,6 +4,9 @@
 // bearing), so DOM sprites (NPCs, caches, hordes, the hero) stay glued to the same ground points.
 import * as THREE from "./vendor/three.module.min.js";
 import * as FX from "./worldfx.js";
+import * as RURAL from "./rural3d.js";
+import * as HAUNT from "./haunts.js";
+window.__lcRuralMats = RURAL.ruralMats;
 
 const RADIUS = 210;          // metres of world built around the player (fog hides everything past ~150 m)
 const LOD_NEAR = 110;        // houses beyond this get flat roofs and no lit windows
@@ -396,17 +399,20 @@ function build(s, cx, cy, skip) {
   const trees = [], spots = { lamp: [], grave: [], stall: [], barrel: [], cart: [], well: [] };
   let houses = 0, roads = 0, nearHouses = [];
   const near = (pts) => pts.some((p) => (p[0] - cx) ** 2 + (p[1] - cy) ** 2 < R2);
-  const seen = new Set();
+  const gravel = [], seen = new Set(), RL = RURAL.lists(), rctx = { cx, cy, near2: PROP_R2, far2: R2, pointIn, area, hashStr };
   for (const f of s.feats) {
     const id = f.t + f.c[0][0] + "," + f.c[0][1] + "," + f.c.length;
     if (seen.has(id)) continue; seen.add(id); // features straddling two cells come twice
     const pts = f.c.map((q) => toM(q[0], q[1]));
     if (!near(pts)) continue;
     B = Q[quad(pts)];
+    if (f.t === "g" && (f.k === "field" || f.k === "yard" || f.k === "scrub")) flatPoly(B.grass, pts, 0.01, 10, f.k === "field" ? [0.95, 0.72, 0.42] : f.k === "yard" ? [0.7, 0.6, 0.5] : [0.75, 0.7, 0.55]);
+    if (RURAL.scatter(f, pts, id, RL, rctx)) continue;
     if (f.t === "b") nearHouses.push([f, pts, Math.min(...pts.map((p) => (p[0] - cx) ** 2 + (p[1] - cy) ** 2))]);
     else if (f.t === "r") {
       roads++;
       if (f.k === "path") ribbon(B.path, pts, 2.4, 0.06, 4, [0.9, 0.85, 0.8]);
+      else if (f.gravel) { ribbon(B.dirt, pts, 7, 0.04, 6, [0.85, 0.8, 0.72]); for (let i = 0; i < pts.length - 1 && gravel.length < 60; i++) if (Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) > 25) gravel.push([pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]]); continue; } // gravel range road: no lanterns, no verge trees
       else {
         const w = f.k === "major" ? 11 : 7.5; ribbon(B.dirt, pts, w + 3.6, 0.03, 6, [0.8, 0.75, 0.7]); ribbon(B.cobble, pts, w, 0.05, 3, [1, 1, 1]);
         for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 8 && Math.hypot((a[0] + b[0]) / 2 - cx, (a[1] + b[1]) / 2 - cy) < 70) { const o = w / 2 + 0.9; const nx = -(b[1] - a[1]) / L * o, ny = (b[0] - a[0]) / L * o; walkways.push([a[0] + nx, a[1] + ny, b[0] + nx, b[1] + ny], [a[0] - nx, a[1] - ny, b[0] - nx, b[1] - ny]); } }
@@ -465,6 +471,7 @@ function build(s, cx, cy, skip) {
       else if (f.k !== "stall" && r < 0.5 && spots.well.length < 20) spots.well.push(q);
     }
   }
+  RL.trees.forEach((t) => { if (trees.length < MAX_TREES) trees.push(t); }); // shelterbelts + lone field trees
   // Houses nearest first, capped for phones.
   nearHouses.sort((a, b) => a[2] - b[2]);
   let sumH = 0, sumA = 0;
@@ -515,9 +522,12 @@ function build(s, cx, cy, skip) {
     if (!R.lampGeo) { const post = new THREE.BoxGeometry(0.14, 0.14, 3).translate(0, 0, 1.5), lan = new THREE.BoxGeometry(0.32, 0.32, 0.42).translate(0, 0.25, 2.8); R.lampGeo = [post, lan]; R.lampMat = [cutMat(new THREE.MeshLambertMaterial({ color: 0x1c1712 })), new THREE.MeshBasicMaterial({ color: 0xff9a40, fog: true })]; }
     propCount += instance([{ geo: R.lampGeo[0], mat: R.lampMat[0] }, { geo: R.lampGeo[1], mat: R.lampMat[1] }], spots.lamp, () => 1, "lamps");
   }
+  const fenceParts = A && A.fence ? R.mergedParts(A.fence) : null;
+  const rb = RURAL.buildRural(group, RL, cutMat, fenceParts);
+  R.rural = rb.counts; R.gravel = gravel; R.ruralSpots = { elev: RL.elev, pump: RL.pump, bin: RL.bin };
   R.spots = spots;
   R.world.add(group); R.group = group;
-  R.stats = { houses, roads, trees: trees.length, props: propCount, draws: group.children.length + 1, avgH: houses ? +(sumH / houses).toFixed(1) : 0, avgFootprint: houses ? Math.round(sumA / houses) : 0, kinds: [...new Set(group.children.map((m) => m.name))], skipped: skip || "" };
+  R.stats = { rural: R.rural, houses, roads, trees: trees.length, props: propCount, draws: group.children.length + 1, avgH: houses ? +(sumH / houses).toFixed(1) : 0, avgFootprint: houses ? Math.round(sumA / houses) : 0, kinds: [...new Set(group.children.map((m) => m.name))], skipped: skip || "" };
 }
 function pointIn(poly, x, y) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
 
@@ -564,6 +574,7 @@ export function frame(s) {
   const t0 = performance.now();
   const nowMs = performance.now(), dtf = Math.min(0.25, (nowMs - (R.lastFx || nowMs)) / 1000); R.lastFx = nowMs;
   try { FX.update(R, s, dtf); } catch (e) { if (!R.fxErr) { R.fxErr = String(e); console.warn("worldfx", e); } }
+  try { HAUNT.update(R, s, dtf, FX.camera() || camera); } catch (e) { if (!R.hauntErr) { R.hauntErr = String(e); console.warn("haunts", e); } }
   if (FX.staged()) { R.cutU.uCutOn.value = 0; placeFigures({ ...s, figures: [] }, me, p, b, true); } else placeFigures(s, me, p, b);
   // Labels / tap targets: which standees are hidden behind a house (throttled; the DOM layer reads stats.occluded).
   if (!R.occAt || nowMs - R.occAt > 120) {
@@ -572,6 +583,7 @@ export function frame(s) {
     R.stats.occluded = hid;
     if (s.heading != null) R.stats.wallAhead = wallAhead(me, s.heading, 18);
   }
+  if (!FX.staged()) HAUNT.cameraFx(camera, dtf); else if (camera.zoom !== 1) { camera.zoom = 1; camera.updateProjectionMatrix(); }
   renderer.render(R.scene, FX.camera() || camera);
   adaptResolution(performance.now() - t0);
   R.stats.dpr = R.dpr; R.stats.figures = R.figMeshes.size; R.stats.wanderers = R.wanderers.length;
