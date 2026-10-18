@@ -70,6 +70,8 @@ with sync_playwright() as p:
       pg.wait_for_timeout(300)
       ok(tag+' no manifest -> 2D art fallback', pg.evaluate("LCBattle.ART.manifest===null && LCBattle.artFor('fly_court','grunt').model===null && /assets\/horde-.*\.png/.test(LCBattle.artFor('fly_court','grunt').fallback)"))
     ok(tag+' max HP still 80 (hpVer 2)', pg.evaluate("LCBattle.playerMaxHp()===80 && LCBattle.HORDE_CONFIG.hpVersion===2"))
+    el=pg.evaluate("Object.keys(LCBattle.HORDE_ROSTER).every(h=>{const e=LCBattle.creatureStats(h,'elite',1),g=LCBattle.creatureStats(h,'grunt',1);return e.hp>g.hp&&e.atk>g.atk})")
+    ok(tag+' elites stay tougher than grunts after tune-down', el)
     # --- horde traits ---
     tr=pg.evaluate("Object.keys(LCBattle.HORDE_ROSTER).map(h=>{const t=LCBattle.HORDE_CONFIG.traits[h];return [h,t&&t.id,!!(t&&t.icon&&t.tip&&t.tip.length>20)]})")
     ok(tag+' 8 distinct traits with icon + tooltip', len(set(x[1] for x in tr))==8 and all(x[2] for x in tr), tr)

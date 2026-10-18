@@ -51,6 +51,13 @@ const HORDE_CONFIG = {
   // Gear (read-only from the save via LifeCraftEngine.totals): class main stat -> attack, Ward -> damage reduction.
   // A full on-level 6-slot set (~5.7 x (1 + level/8) main stat) gives ~+12% attack; Ward gives 2%/point.
   gear: { atkPerSet: 0.12, atkCap: 0.15, defPerWard: 0.02, defCap: 0.10 },
+  // Per-horde creature multipliers (on top of CREATURE_BASE), used to even out trait/elite combos.
+  creatureTune: {
+    moss_court: { elite: { hp: 0.95, atk: 1.0 } },   // Regrow stretches long elite fights
+    fly_court: { elite: { hp: 0.98, atk: 0.98 } },     // Swarm extra hits
+    drowned_tide: { elite: { hp: 0.99, atk: 1.0 } },
+    velvet_masque: { elite: { hp: 0.9, atk: 0.97 } } // Veil dodges + top-band scaling
+  },
   creatureWeights: { grunt: 45, caster: 25, skirmisher: 22, elite: 8 },
   // 3D art manifest URL. Ko's art lives in /workspace/lifecraft/art (not under the site root yet), so this stays
   // null (no request, no 404) until it's served; then set "art/manifest.json". Falls back to 2D art either way.
@@ -141,7 +148,8 @@ function pickCreature(rng) { return weighted(CREATURE_IDS.map((id) => [id, HORDE
 function creatureStats(hordeId, creatureId, band) {
   const H = HORDE_ROSTER[hordeId] || HORDE_ROSTER.ash_walkers, c = H.creatures[creatureId] || H.creatures.grunt, a = CREATURE_BASE[creatureId] || CREATURE_BASE.grunt;
   const k = 1 + HORDE_CONFIG.bandScale * Math.max(0, (band || 1) - 1);
-  return { hordeId, creatureId, name: c.name, attacks: c.attacks, hp: a.hp * k, atk: a.atk * k, def: a.def, speed: a.speed };
+  const t = ((HORDE_CONFIG.creatureTune || {})[hordeId] || {})[creatureId] || {};
+  return { hordeId, creatureId, name: c.name, attacks: c.attacks, hp: a.hp * k * (t.hp || 1), atk: a.atk * k * (t.atk || 1), def: a.def, speed: a.speed };
 }
 // Optional 3D art manifest (Ko's art/manifest.json), read once at runtime, fully guarded.
 const ART = { manifest: null, tried: false };
