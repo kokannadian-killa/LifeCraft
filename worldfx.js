@@ -9,9 +9,9 @@ import { manifest as spriteManifest, hordeCreature, makeBillboard, setDemo, spri
 
 export const CFG = {
   chestRange: 25, cacheRange: 18, cacheRevealedRange: 25, ravenFeedRange: 30, ravenScoutRange: 60, scoutRadius: 250,
-  cacheSpotRange: 30,  // an unrevealed loot cache only shows its faint glow inside this range
+  cacheSpotRange: 25,  // an unrevealed loot cache stays subtle; inside this range a rune pulse shows
   hordeNear: 110, hordeAnimated: 3, maxCreatures: 3, chestDraw: 140, ravenDraw: 230,
-  rarity: { common: 0xcfc4b0, rare: 0xc0182a, epic: 0x8a2ad0, legendary: 0xffa31a }
+  rarity: { common: 0x9c9890, uncommon: 0x9c9890, rare: 0x2f6bff, epic: 0xe0482a, legendary: 0xffb020 } // common grey, rare blue, epic red-gold
 };
 const FACE = Math.PI / 2; // Y-up glTF models face +Z, which is -y in our Z-up scene
 const HORDE_ART = { ash: "ash_walkers", bone: "bone_file", iron: "iron_shades", moss: "moss_court", drowned: "drowned_tide", choir: "fallen_choir", fly: "fly_court", velvet: "velvet_masque" };
@@ -26,6 +26,7 @@ function tickFx(dt) { for (let i = fxLive.length - 1; i >= 0; i--) { const b = f
 const F = { chests: new Map(), caches: new Map(), hordes: new Map(), ravens: new Map(), owned: new Set(), revealed: new Set(), opening: new Map(), stage: null, taps: null, R: null, s: null, t: 0, models: {}, menu: null };
 window.__lcFx = F;
 const emit = (type, detail) => { const e = new CustomEvent("lifecraft:" + type, { detail, cancelable: true }); window.dispatchEvent(e); return e; };
+const sfx = (n) => { try { const S = window.LifeCraftSound; if (S && S.events && S.events.includes(n)) S.play(n); } catch {} }; // only names sound.js knows (footstep/creak join when added)
 const say = (msg) => { try { if (typeof window.toast === "function") window.toast(msg); } catch {} };
 const ease = (k) => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 
@@ -79,7 +80,7 @@ function buildChest(o, cache) {
   const S = shared(), g = new THREE.Group(); let lid = null, lidPivot = new THREE.Group(), sp = null;
   const m = F.models.chest, sdef = peek("chests", cache ? "loot_cache" : CHEST_ART[o.rarity] || "chest_common", () => { o.rebuild = true; });
   if (sdef) { // ArtBot 2.5D chest / loot cache (closed -> opening -> open + loot_burst; cache hidden -> found -> found_loop -> sealing)
-    sp = makeBillboard(sdef, { height: cache ? 0.9 : 1.05, i: o.seed * 10, faceMirror: true, puppet: { bob: 0 } }); sp.face = o.seed * 6.28;
+    sp = makeBillboard(sdef, { i: o.seed * 10, /* real height from the manifest (chest 0.6 m, cache 0.5 m) */ faceMirror: true, puppet: { bob: 0 } }); sp.face = o.seed * 6.28;
     sp.play(cache ? "hidden" : "closed"); g.add(sp.node);
   } else if (m) {
     const c = cloneModel(m), inner = c.children[0];
@@ -132,7 +133,7 @@ function animateBox(o, cache) {
   if (cache) {
     const rev = F.revealed.has(o.id);
     v.pillar.visible = rev; v.glow.visible = rev || d < CFG.cacheSpotRange;
-    v.glow.material.opacity = rev ? 0.8 : 0.18 + 0.14 * Math.sin(t * 2.2 + o.seed * 9);
+    v.glow.material.opacity = rev ? 0.8 : d < CFG.cacheSpotRange ? 0.3 + 0.28 * Math.max(0, Math.sin(t * 3.4 + o.seed * 9)) ** 2 : 0; // rune pulse when close
     if (rev) v.pillar.scale.z = 6 + Math.sin(t * 3) * 0.6;
   } else {
     v.glow.material.opacity = 0.55 + 0.2 * Math.sin(t * 3 + o.seed * 7);
@@ -141,7 +142,7 @@ function animateBox(o, cache) {
   if (v.sp) { // sprite chest: clip state machine; glow/pillar as before
     const sp = v.sp, want = op ? null : cache ? (F.revealed.has(o.id) ? (sp.curAnim === "found" && !sp.done ? "found" : sp.curAnim === "hidden" ? "found" : "found_loop") : "hidden") : "closed";
     if (want && sp.curAnim !== want) sp.play(want, want === "found");
-    if (op && !op.sp) { op.sp = 1; sp.play(cache ? "sealing" : "opening", true); }
+    if (op && !op.sp) { const k0 = (performance.now() - op.t0) / op.ms; sp.node.position.x = Math.sin(k0 * 90) * 0.04 * (k0 < 0.3 ? 1 : 0); if (k0 >= 0.3) { op.sp = 1; sp.node.position.x = 0; sp.play(cache ? "sealing" : "opening", true); flash(o.x, o.y, op.col); } } // anticipation shake, then the lid
     if (op && op.sp === 1 && !cache && sp.done) { op.sp = 2; sp.play("loot_burst", true); }
     if (op && op.sp === 2 && sp.done) { op.sp = 3; sp.play("open"); }
     sp.update(F.dt, camW());
@@ -156,6 +157,10 @@ function animateBox(o, cache) {
     if (k >= 1 && !op.done) { op.done = true; op.finish(); }
   }
 }
+// One shared point light for chest-opening bursts (moved to the chest, fades out).
+let FL = null;
+function flash(x, y, col) { if (!F.R) return; if (!FL) { FL = { l: new THREE.PointLight(0xffc070, 0, 14, 1.4), t0: 0 }; } if (!FL.l.parent) F.R.world.add(FL.l); FL.l.color.setHex(col || 0xffc070); FL.l.position.set(x, y, 1.2); FL.t0 = performance.now(); sfx("creak"); }
+function tickFlash() { if (!FL || !FL.l.parent) return; const k = (performance.now() - FL.t0) / 900; FL.l.intensity = k < 1 ? 60 * Math.sin(Math.min(1, k * 3) * Math.PI / 2) * (1 - k) : 0; }
 // Ember / gold burst particles (one Points object, short-lived).
 const bursts = [];
 function burst(x, y, z, col, n) {
@@ -256,14 +261,18 @@ function syncHordes(list) {
   }
   for (const [id, o] of F.hordes) if (!seen.has(id)) { R.world.remove(o.root); o.crs.forEach((c) => c.release && c.release()); F.hordes.delete(id); }
   // animate only the nearest few (phones)
-  for (const o of F.hordes.values()) for (const c of o.crs) if (c.sprite) c.face = Math.atan2(me[1] - o.y, me[0] - o.x);
+  for (const o of F.hordes.values()) o.crs.forEach((c, i) => { if (!c.sprite) return; // turn toward the player, idle shuffle in place
+    const s0 = hashId(o.id) * 9 + i * 2.3; c.face = Math.atan2(me[1] - o.y, me[0] - o.x) + Math.sin(F.t * 0.4 + s0) * 0.35;
+    if (!c.home0) c.home0 = [c.node.position.x, c.node.position.y];
+    const sh = Math.sin(F.t * 0.55 + s0), step = Math.abs(sh) > 0.92; c.node.position.set(c.home0[0] + sh * 0.35, c.home0[1] + Math.cos(F.t * 0.37 + s0) * 0.25, 0);
+    const want = step && c.has("walk") ? "walk" : "idle"; if (c.curAnim !== want && (c.curAnim === "idle" || c.curAnim === "walk" || c.curAnim === "injured")) c.play(want); });
   [...F.hordes.values()].sort((a, b) => a.d - b.d).forEach((o, k) => o.crs.forEach((c) => { if (c.sprite) c.update(k < CFG.hordeAnimated ? F.dt : 0, camW()); else if (k < CFG.hordeAnimated) c.mixer.update(F.dt); }));
 }
 
 // ---------- ravens ----------
 function makeRaven(o) {
   const def = peek("ravens", "raven", () => { for (const r of F.ravens.values()) if (!r.m.sp) r.remake = true; });
-  if (def) { const sp = makeBillboard(def, { height: 0.75, i: Math.random() * 9, puppet: { bob: 0 } }); const g = new THREE.Group(); g.add(sp.node); sp.play("perch_idle"); return { g, sp, body: g, wl: null, wr: null }; }
+  if (def) { const sp = makeBillboard(def, { height: 0.55, i: Math.random() * 9, puppet: { bob: 0 } }); const g = new THREE.Group(); g.add(sp.node); sp.play("perch_idle"); return { g, sp, body: g, wl: null, wr: null }; }
   void o; const S = shared(), g = new THREE.Group(), body = new THREE.Group();
   const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); body.add(m); return m; };
   add(S.body, S.ravenMat); add(S.head, S.ravenMat); add(S.beak, S.ravenMat); add(S.tail, S.ravenMat); add(S.legs, S.ravenMat);
@@ -315,6 +324,10 @@ function stepRaven(o) {
   if (m.sp) { // sprite raven: perch_idle / peck (feeding) / take_off / fly / glide / land; facing = travel direction
     const sp = m.sp, z = o.z, want = o.mode === "perch" ? (o.feed ? "peck" : z > 0.3 ? "land" : "perch_idle") : flap === 0.3 ? "land" : o.mode === "circle" ? (Math.sin(t * 0.5 + o.seed * 7) > 0.3 ? "glide" : "fly") : (z < 1.2 && o.to && o.to[2] > 0.5 ? "take_off" : "fly");
     if (sp.curAnim !== want) sp.play(want);
+    // perched: small bob + an occasional preen (tilt) so it reads alive; the contact shadow stays on the ground
+    if (o.mode === "perch" && !o.feed) { sp.tilt.rotation.x = Math.max(0, Math.sin(t * 0.7 + o.seed * 11) - 0.85) * 2.2; sp.node.position.z = Math.abs(Math.sin(t * 2.1 + o.seed * 5)) * 0.03; } else { sp.tilt.rotation.x = 0; sp.node.position.z = 0; }
+    if (sp.shadow) { sp.shadow.position.z = 0.025 - o.z; sp.shadow.visible = o.z < 9; sp.shadow.material.opacity = 1; }
+    if (want === "take_off" && o.lastAnim !== "take_off") sfx("raven-flying"); o.lastAnim = want;
     sp.face = o.h + Math.PI / 2; sp.update(F.dt, camW()); return;
   }
   m.g.rotation.z = o.h;
@@ -367,6 +380,7 @@ export function stageBattle(opts) {
   R.world.add(st.root);
   F.stage = st; st.rebuild = true;
   st.cam = new THREE.PerspectiveCamera(55, 1, 0.3, 400);
+  if (R.camW) { const dx0 = R.camW[0] - me[0], dy0 = R.camW[1] - me[1], L0 = Math.hypot(dx0, dy0) || 1, k0 = Math.min(1, 14 / L0); st.camFrom = [me[0] + dx0 * k0, me[1] + dy0 * k0, 9]; } // map camera pose, pulled in
   emit("stage", { type: "start", hordeId: st.hordeId });
   return F.stageApi;
 }
@@ -429,6 +443,8 @@ function stageTick(st) {
   const vx = -st.dir[0] * back + side[0] * off / dist, vy = -st.dir[1] * back + side[1] * off / dist;
   const sh = st.shake * 0.25;
   st.cam.position.set(st.p[0] + vx * dist + (Math.random() - 0.5) * sh, st.p[1] + vy * dist + (Math.random() - 0.5) * sh, 4.2 - st.victory * 1.2);
+  const ek = Math.min(1, (t - st.t0) / 0.9), e = ease(ek); // camera eases in from the map camera when the battle stages
+  if (ek < 1 && st.camFrom) { st.cam.position.set(st.camFrom[0] + (st.cam.position.x - st.camFrom[0]) * e, st.camFrom[1] + (st.cam.position.y - st.camFrom[1]) * e, st.camFrom[2] + (st.cam.position.z - st.camFrom[2]) * e); }
   st.cam.up.set(0, 0, 1); st.cam.lookAt(mid[0], mid[1], 1.1);
   st.cam.aspect = F.s.W / F.s.H; st.cam.updateProjectionMatrix();
   R.world.matrix.identity(); R.world.matrixWorldNeedsUpdate = true;
@@ -514,7 +530,7 @@ function paintTaps(occludedAt) {
   for (const [kind, o, z, tag] of items) {
     const k = kind + ":" + o.id; keep.add(k);
     let b = L.querySelector(`[data-k="${CSS.escape(k)}"]`);
-    if (!b) { b = document.createElement("button"); b.type = "button"; b.dataset.k = k; b.dataset.fx = kind; b.dataset.id = o.id; b.className = "fx-tap " + kind; b.innerHTML = `<small>${kind === "chest" ? (o.rarity[0].toUpperCase() + o.rarity.slice(1)) + " chest" : kind === "cache" ? "Loot cache" : kind === "raven" ? "Raven" : "Horde"}</small>`; L.appendChild(b); }
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.dataset.k = k; b.dataset.fx = kind; b.dataset.id = o.id; b.className = "fx-tap fx-" + kind; /* fx- prefix: a global .cache panel style would paint parchment */ b.innerHTML = `<small>${kind === "chest" ? (o.rarity[0].toUpperCase() + o.rarity.slice(1)) + " chest" : kind === "cache" ? "Loot cache" : kind === "raven" ? "Raven" : "Horde"}</small>`; L.appendChild(b); }
     const p = F.stage ? null : screenOf(o.x, o.y, z);
     const occ = !!(p && !(kind === "raven" && o.z > 2) && occludedAt(o.x, o.y, z + 0.3));
     b.hidden = !p; b.classList.toggle("occluded", occ); b.dataset.tag = tag;
@@ -540,7 +556,7 @@ export function update(R, s, dt) {
   syncHordes(props.hordes);
   syncRavens(props.ravens);
   if (F.stage) stageTick(F.stage);
-  tickBursts(dt); tickFx(dt);
+  tickBursts(dt); tickFx(dt); tickFlash();
   if (!F.tapAt || performance.now() - F.tapAt > 90) { F.tapAt = performance.now(); if (occFn) paintTaps(occFn); }
   R.stats.fx = { chests: F.chests.size, caches: F.caches.size, hordes: F.hordes.size, ravens: F.ravens.size, revealed: F.revealed.size, staged: !!F.stage, art: art.ready, failed: art.failed.length, sprites: { defs: sprites.defs.size, tex: sprites.tex.size, phone: sprites.phone, disposed: sprites.disposed, chests: [...F.chests.values(), ...F.caches.values()].filter((o) => o.v.sp).length, ravens: [...F.ravens.values()].filter((o) => o.m.sp).length, hordes: [...F.hordes.values()].filter((o) => o.crs.some((c) => c.sprite)).length, hero: !!(F.stage && F.stage.heroSp) } };
   R.stats.fxOwned = [...F.owned];

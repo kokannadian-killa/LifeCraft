@@ -26,6 +26,7 @@ export function avatar(R, s, dt, me) {
   if (s.moveHeading != null) a.face = headingToWorld(s.moveHeading);
   if (a.curAnim !== want) a.play(want);
   a.node.position.set(me[0], me[1], 0); a.update(dt, camP(R));
+  if (walking) { M.stepT = (M.stepT || 0) + dt; if (M.stepT > (run ? 0.32 : 0.48)) { M.stepT = 0; try { const S = window.LifeCraftSound; if (S && S.events && S.events.includes("footstep")) S.play("footstep"); } catch {} } } // footstep hook
   M.stats.avatar = { dir: a.dir, clip: a.curAnim };
   return true;
 }

@@ -7,6 +7,7 @@ import * as FX from "./worldfx.js";
 import * as RURAL from "./rural3d.js";
 import * as HAUNT from "./haunts.js";
 import * as MS from "./mapsprites.js";
+import * as AMB from "./ambient3d.js";
 import { peek as peekSprite } from "./sprites25d.js";
 window.__lcRuralMats = RURAL.ruralMats;
 
@@ -39,6 +40,11 @@ function canvasTex(w, h, draw, repeat = true) {
 function noise(g, w, h, n, a, light) {
   for (let i = 0; i < n; i++) { const v = light ? 255 : 0; g.fillStyle = `rgba(${v},${v},${v},${Math.random() * a})`; g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2); }
 }
+function cracks(g, w, h, n, col) { // branching hairline cracks (canvas, baked once)
+  g.strokeStyle = col; g.lineCap = "round";
+  for (let i = 0; i < n; i++) { let x = Math.random() * w, y = Math.random() * h, a = Math.random() * 6.28; g.lineWidth = 0.8 + Math.random() * 0.8; g.beginPath(); g.moveTo(x, y);
+    for (let k = 0; k < 7; k++) { a += (Math.random() - 0.5) * 1.1; x += Math.cos(a) * (5 + Math.random() * 7); y += Math.sin(a) * (5 + Math.random() * 7); g.lineTo(x, y); if (Math.random() < 0.25) { g.moveTo(x, y); } } g.stroke(); }
+}
 function makeTextures() {
   const T = {};
   // Cobblestone: irregular rounded stones in dark grey-brown with moss in the joints.
@@ -52,12 +58,16 @@ function makeTextures() {
     }
     noise(g, w, h, 2500, 0.25, false); noise(g, w, h, 900, 0.08, true);
     g.fillStyle = "rgba(40,60,30,0.25)"; for (let i = 0; i < 40; i++) g.fillRect(Math.random() * w, Math.random() * h, 6, 2);
+    // wear: a few missing / sunken stones (dark mud pockets) and hairline cracks across stones
+    for (let i = 0; i < 9; i++) { g.fillStyle = "rgba(12,10,8,0.85)"; g.beginPath(); g.ellipse(Math.random() * w, Math.random() * h, 8 + Math.random() * 5, 5 + Math.random() * 3, Math.random(), 0, 7); g.fill(); }
+    cracks(g, w, h, 14, "rgba(8,7,6,0.7)");
   });
   // Dirt: packed earth with ruts and pebbles.
   T.dirt = canvasTex(256, 256, (g, w, h) => {
     g.fillStyle = "#3a2c1f"; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(${20 + Math.random() * 40},${15 + Math.random() * 25},${8 + Math.random() * 15},0.35)`; g.beginPath(); g.ellipse(Math.random() * w, Math.random() * h, 8 + Math.random() * 24, 4 + Math.random() * 10, Math.random() * 3, 0, 7); g.fill(); }
     noise(g, w, h, 3000, 0.3, false); noise(g, w, h, 600, 0.12, true);
+    cracks(g, w, h, 10, "rgba(10,7,4,0.6)"); // dried, cracked walkways
   });
   // Dead grass: dark olive-brown blades.
   T.grass = canvasTex(256, 256, (g, w, h) => {
@@ -502,7 +512,7 @@ function build(s, cx, cy, skip) {
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), p = new THREE.Vector3();
     for (const part of parts) {
       const inst = new THREE.InstancedMesh(part.geo, cutMat(part.mat), list.length); inst.name = name;
-      list.forEach((t, i) => { const k = scaleOf(t); e.set(0, 0, t[2]); q.setFromEuler(e); sc.set(k, k, k); p.set(t[0], t[1], 0); m.compose(p, q, sc); inst.setMatrixAt(i, m); });
+      list.forEach((t, i) => { const k = scaleOf(t), lean = name === "lamps" ? (hash(t[0] * 0.37 + t[1]) - 0.5) * 0.16 : 0; e.set(lean, lean * 0.6, t[2]); /* lamp posts lean a little */ q.setFromEuler(e); sc.set(k, k, k); p.set(t[0], t[1], 0); m.compose(p, q, sc); inst.setMatrixAt(i, m); });
       inst.computeBoundingSphere(); group.add(inst);
     }
     return list.length;
@@ -579,6 +589,7 @@ export function frame(s) {
   R.ground.position.set(sx, sy, 0); R.ground.scale.set(G, G, 1);
   R.T.ground.repeat.set(G / (R.groundTile || 8), G / (R.groundTile || 8));
   R.torch.position.set(me[0], me[1], 2.6); R.torch.distance = 28 * s.u;
+  if (R.camW) { const dx = R.camW[0] - me[0], dy = R.camW[1] - me[1], L = Math.hypot(dx, dy) || 1; R.torch.position.set(me[0] + dx / L * 1.4, me[1] + dy / L * 1.4, 2.4); } // held a step toward the camera so the avatar's back is lit
   // Camera position in world metres (for the cutaway corridor and occlusion rays).
   const inv = new THREE.Matrix4().copy(world.matrix).invert(), cw = new THREE.Vector3(0, 0, s.persp).applyMatrix4(inv);
   R.camW = [cw.x, cw.y, cw.z]; R.me = me;
@@ -588,7 +599,7 @@ export function frame(s) {
   try { FX.update(R, s, dtf); } catch (e) { if (!R.fxErr) { R.fxErr = String(e); console.warn("worldfx", e); } }
   try { HAUNT.update(R, s, dtf, FX.camera() || camera); } catch (e) { if (!R.hauntErr) { R.hauntErr = String(e); console.warn("haunts", e); } }
   window.__lcSprites.world = world;
-  try { R.stats.avatar3d = !FX.staged() && MS.avatar(R, s, dtf, me); if (FX.staged() && MS.avatar && window.__lcMapSprites.avatar) window.__lcMapSprites.avatar.node.visible = false; MS.updateProps(R, dtf); R.stats.sprites = MS.stats(); } catch (e) { if (!R.msErr) { R.msErr = String(e); console.warn("mapsprites", e); } }
+  try { R.stats.avatar3d = !FX.staged() && MS.avatar(R, s, dtf, me); if (FX.staged() && MS.avatar && window.__lcMapSprites.avatar) window.__lcMapSprites.avatar.node.visible = false; MS.updateProps(R, dtf); R.stats.sprites = MS.stats(); R.stats.ambient = AMB.update(R, s, dtf, me); } catch (e) { if (!R.msErr) { R.msErr = String(e); console.warn("mapsprites", e); } }
   if (FX.staged()) { R.cutU.uCutOn.value = 0; placeFigures({ ...s, figures: [] }, me, p, b, true); } else placeFigures(s, me, p, b);
   // Labels / tap targets: which standees are hidden behind a house (throttled; the DOM layer reads stats.occluded).
   if (!R.occAt || nowMs - R.occAt > 120) {

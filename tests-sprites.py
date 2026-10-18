@@ -18,8 +18,8 @@ def ok(name, cond, info=''):
 
 PROPS = """(()=>{const me=stand(),k=1/111320,kl=1/(111320*Math.cos(me.lat*Math.PI/180));
   const at=(dx,dy)=>({lat:me.lat+dy*k,lng:me.lng+dx*kl});
-  window.__testProps={chests:[{id:'sc-1',rarity:'epic',...at(4,7)},{id:'sc-2',rarity:'rare',...at(-4,8)},{id:'sc-3',rarity:'common',...at(7,12)}],
-    caches:[{id:'sk-1',...at(-6,4)}], hordes:[{id:'sh-1',kind:'bone',count:3,...at(2,16)}], ravens:[{id:'sr-1',...at(5,3)},{id:'sr-2',...at(-3,5)}]};
+  window.__testProps={chests:[{id:'sc-1',rarity:'epic',...at(1.6,7)},{id:'sc-2',rarity:'rare',...at(-2,9)},{id:'sc-3',rarity:'common',...at(2.8,12)}],
+    caches:[{id:'sk-1',...at(-1.4,5)}], hordes:[{id:'sh-1',kind:'bone',count:3,...at(0.5,17)}], ravens:[{id:'sr-1',...at(1.8,4.5)},{id:'sr-2',...at(-1.6,6)}]}; // in the portrait frame (camera faces north)
   LifeCraftMap.mapProps=()=>window.__testProps; LifeCraftMap.revealCaches(['sk-1']); setZoom(19)})()"""
 STREETS = "gl3d.full && gl3d.stats && (gl3d.stats.roads>=1 || gl3d.stats.prairie>0) && !geo.raf"
 

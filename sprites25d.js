@@ -135,7 +135,7 @@ function sweep() {
 setInterval(sweep, 10000);
 export function _sweepNow(ageMs = 0) { for (const rec of S.defs.values()) rec.last = Math.min(rec.last, performance.now() - 30000 - ageMs); sweep(); }
 
-let PLANE = null, FLAT = null;
+let PLANE = null, FLAT = null, SHADOW = null;
 const V = new THREE.Vector3();
 const DIR8 = ["S", "SE", "E", "NE", "N", "NW", "W", "SW"];
 const wrap = (a) => ((a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
@@ -161,6 +161,12 @@ export function makeBillboard(def, opts = {}) {
   mesh.renderOrder = add ? 3 : mesh.renderOrder;
   const tilt = new THREE.Group(); tilt.add(mesh);
   const node = new THREE.Group(); node.add(tilt); node.userData.billboard = true;
+  let shadow = null; // soft contact shadow under the feet (shared geometry + material), so sprites sit on the ground
+  if (!opts.flat && !add && opts.shadow !== false) {
+    if (!SHADOW) { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), gr = g.createRadialGradient(32, 32, 1, 32, 32, 31); gr.addColorStop(0, "rgba(0,0,0,0.7)"); gr.addColorStop(0.55, "rgba(0,0,0,0.35)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+      SHADOW = { geo: new THREE.PlaneGeometry(1, 1), mat: new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, fog: true, polygonOffset: true, polygonOffsetFactor: -4 }) }; }
+    shadow = new THREE.Mesh(SHADOW.geo, SHADOW.mat); const sw = Math.min(w, h * 0.7) * (opts.shadowScale || 0.95); shadow.scale.set(sw, sw * 0.42, 1); shadow.position.z = 0.025; shadow.renderOrder = 1; node.add(shadow);
+  }
   const seed = (opts.i || 0) * 1.7, pup = Object.assign({ bob: def.dirs || opts.flat || opts.shared ? 0 : 0.03, lean: 0.12 }, opts.puppet || {});
   let cur = def.sheet, curKey = def.dirs ? "S" : "front", mirrored = false;
   const sheetT = new Map([[curKey, { T, mat }]]);
@@ -170,7 +176,7 @@ export function makeBillboard(def, opts = {}) {
     if (!s) { const T2 = tex(sh), m2 = mkMat(T2); if (!add && T2.normalMap) m2.normalScale = new THREE.Vector2(1.2, 1.2); s = { T: T2, mat: m2 }; sheetT.set(k, s); }
     curKey = k; cur = sh; T = s.T; mesh.material = s.mat; cr.mat = s.mat; cr.clip = clipOf(cr.curAnim) || clipOf("idle") || cr.clip;
   };
-  const cr = { node, sprite: true, mixer: null, mat, mesh, tilt, def, injured: false, curAnim: "idle", clip: null, t: seed, once: false, done: false, face: 0, view: curKey, released: false,
+  const cr = { node, shadow, sprite: true, mixer: null, mat, mesh, tilt, def, injured: false, curAnim: "idle", clip: null, t: seed, once: false, done: false, face: 0, view: curKey, released: false,
     has: (n) => !!clipOf(n),
     play(name, once) {
       if (name === "idle" && cr.injured && clipOf("injured")) name = "injured";

@@ -2036,6 +2036,7 @@ function applyCamera() {
     hero.style.setProperty("--hs", (0.8 + 0.2 * lift).toFixed(3));
   }
   if (pin) pin.style.opacity = lift > 0.35 ? 0 : 1;
+  el.classList.toggle("avatar3d", !!(gl3d.full && gl3d.stats && gl3d.stats.avatar3d)); // 3D torch light replaces the DOM torch glow (it washed out the avatar)
   placeSprites(el, cam, me);
   // World scale for the close view: px per metre, so a 1.8 m figure is ~22% of the screen at zoom 18.
   // Close view: the player is ~24% of the screen at z18 and grows ~6% per zoom step (chase camera).
