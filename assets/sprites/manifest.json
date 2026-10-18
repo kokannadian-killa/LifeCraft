@@ -1345,7 +1345,7 @@
     "34": "default (mirror x)"
    },
    "height_m": 11.200000000000001,
-   "kb": 13.0,
+   "kb": 9.9,
    "thumb": "thumb.webp"
   },
   "props/ruined_barn": {
@@ -1361,7 +1361,7 @@
     "34": "default (mirror x)"
    },
    "height_m": 6.4,
-   "kb": 13.5,
+   "kb": 12.1,
    "thumb": "thumb.webp"
   },
   "props/grain_bins": {
@@ -1377,7 +1377,7 @@
     "34": "default (mirror x)"
    },
    "height_m": 4.0,
-   "kb": 7.3,
+   "kb": 6.9,
    "thumb": "thumb.webp"
   },
   "props/pumpjack": {
@@ -1410,7 +1410,7 @@
     "34": "default (mirror x)"
    },
    "height_m": 2.5600000000000005,
-   "kb": 3.9,
+   "kb": 3.7,
    "thumb": "thumb.webp"
   },
   "props/shelterbelt_tree": {
@@ -1442,7 +1442,7 @@
     "34": "default (mirror x)"
    },
    "height_m": 1.4400000000000002,
-   "kb": 2.2,
+   "kb": 2.1,
    "thumb": "thumb.webp"
   },
   "props/gravel_road_straight": {
