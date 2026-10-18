@@ -56,3 +56,13 @@ helper `LCBattle.rarityClass(rarity)` returns the string). Then:
 - `revealRitual` (app.js:985): battle.js post-decorates it via `LCBattle.decorateReveal(drop)`; for caches/places call the same after `revealRitual(...)` so every reveal gets classes `lc-reveal lc-rarity-<tier>`, badge, lines, legendary edge particles, mythic lightning + `body.lc-mythic-shake` + `mythic` sound.
 - Optional art: ArtBot manifest keys `battle.rarity_<tier>_frame|_overlay|_badge` are picked up automatically (CSS fallback otherwise).
 Respects `prefers-reduced-motion`; phones get smaller blur and fewer particles.
+
+## 7. Weekly boss + ArtBot battle UI hooks (battle.js, no app.js change needed)
+- Boss: `LCBattle.weeklyBoss()` returns `{week:"2026-W42", hordeId, name}`; spawn id `boss-<week>`, `horde.boss=true`.
+  Wins recorded in `state.bossWins[week] = timestamp` (once per ISO week). Boss jewels go to `state.trinkets`
+  without auto-equipping. Map marker styled via battle.css `.horde[data-id^="boss-"]` (no map-file edits).
+- Art lookup order: `manifest.battle_ui[key]` (string or `{file|path|dir}`), else default `assets/battle/` (artbot 203ca4a layout):
+  `frame_<tier>.webp`, `badge_<tier>.webp`, `icon_{attack,ward,crit,max_hp,dodge}.webp`, `loot_{epic,legendary,mythic}/` (atlas + frames.json),
+  `boss_overlay` -> `assets/battle/boss_overlay/`. Change `HORDE_CONFIG.battleUi` if merged paths become `art/battle/` and `art/hordes/_boss_overlay/`.
+  Sprite sheets play `reveal` once then `loop` (boss: `loop` only), additive via `mix-blend-mode: plus-lighter` (screen fallback).
+  Phones use `frames.json.mobile = {atlas: "atlas_128.webp"}` if ArtBot adds 128px cells.
