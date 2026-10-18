@@ -83,5 +83,8 @@
    "mirror_of": null
   }
  },
- "view_rule": "angle = camera direction relative to the enemy facing (+Z): |a|<=60 front, 60-120 34 (mirror x for the other side), >120 back; missing views fall back to the nearest"
+ "view_rule": "angle = camera direction relative to the enemy facing (+Z): |a|<=60 front, 60-120 34 (mirror x for the other side), >120 back; missing views fall back to the nearest",
+ "phone": {
+  "note": "views/<v>/phone/ has the same frames.json/maps with cells <=128 px; load dir+view.dir+\"phone/\""
+ }
 }

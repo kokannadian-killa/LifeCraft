@@ -10,8 +10,8 @@ export class Enemy2D {
     if (!meta.views) return new Enemy2D(THREE, meta, await set(meta.maps, ''), opts);
     // per-angle views: each has its own frames.json + atlases; the runtime picks one from the camera direction
     const V = {};
-    for (const [k, v] of Object.entries(meta.views)) { const m = await (await fetch(dir + v.dir + 'frames.json')).json();
-      const t = await set(Object.fromEntries(Object.entries(m.maps).map(([a, b]) => [a, b])), v.dir); V[k] = { meta: m, T: t }; }
+    for (const [k, v] of Object.entries(meta.views)) { const vd = v.dir + (opts.phone ? 'phone/' : ''); const m = await (await fetch(dir + vd + 'frames.json')).json();
+      const t = await set(Object.fromEntries(Object.entries(m.maps).map(([a, b]) => [a, b])), vd); V[k] = { meta: m, T: t }; }
     const e = new Enemy2D(THREE, V.front.meta, V.front.T, opts); e.V = V; return e;
   }
   constructor(THREE, meta, T, opts) {
