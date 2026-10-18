@@ -1,0 +1,39 @@
+{
+ "horde": "fallen_choir",
+ "creature": "skirmisher",
+ "name": "Fallen Choir Skirmisher",
+ "height_m": 1.2,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "injured",
+  "death"
+ ],
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 225432,
+  "34": 192652,
+  "back": 189822
+ },
+ "atlas_total_kb": 593.7,
+ "source": {
+  "concept": "art/template2d/sources/fallen_choir/skirmisher_front.png",
+  "views": {
+   "front": "art/template2d/sources/fallen_choir/skirmisher_front.png",
+   "34": "art/template2d/sources/fallen_choir/skirmisher_34.png",
+   "back": "art/template2d/sources/fallen_choir/skirmisher_back.png"
+  }
+ }
+}

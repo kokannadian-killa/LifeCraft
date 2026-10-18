@@ -1,0 +1,69 @@
+{
+ "format": "LifeCraft site art manifest (battle.js HORDE_CONFIG.artManifest). Built by Lily from ArtBot's /workspace/lifecraft/art/manifest.json battle_ui; paths under assets/battle/. Enemies are 2.5D sprites (assets/sprites/manifest.json), so no horde GLBs.",
+ "hordes": {},
+ "sprites": "assets/sprites/manifest.json",
+ "battle_ui": {
+  "frames": {
+   "common": "assets/battle/frame_common.webp",
+   "uncommon": "assets/battle/frame_uncommon.webp",
+   "rare": "assets/battle/frame_rare.webp",
+   "epic": "assets/battle/frame_epic.webp",
+   "legendary": "assets/battle/frame_legendary.webp",
+   "mythic": "assets/battle/frame_mythic.webp"
+  },
+  "badges": {
+   "common": "assets/battle/badge_common.webp",
+   "uncommon": "assets/battle/badge_uncommon.webp",
+   "rare": "assets/battle/badge_rare.webp",
+   "epic": "assets/battle/badge_epic.webp",
+   "legendary": "assets/battle/badge_legendary.webp",
+   "mythic": "assets/battle/badge_mythic.webp"
+  },
+  "loot_reveal": {
+   "epic": {
+    "dir": "assets/battle/loot_epic",
+    "atlas": "assets/battle/loot_epic/atlas.webp",
+    "frames": "assets/battle/loot_epic/frames.json"
+   },
+   "legendary": {
+    "dir": "assets/battle/loot_legendary",
+    "atlas": "assets/battle/loot_legendary/atlas.webp",
+    "frames": "assets/battle/loot_legendary/frames.json"
+   },
+   "mythic": {
+    "dir": "assets/battle/loot_mythic",
+    "atlas": "assets/battle/loot_mythic/atlas.webp",
+    "frames": "assets/battle/loot_mythic/frames.json"
+   }
+  },
+  "stat_icons": {
+   "attack": "assets/battle/icon_attack.webp",
+   "ward": "assets/battle/icon_ward.webp",
+   "crit": "assets/battle/icon_crit.webp",
+   "max_hp": "assets/battle/icon_max_hp.webp",
+   "dodge": "assets/battle/icon_dodge.webp"
+  },
+  "boss_overlay": {
+   "dir": "art/hordes/_boss_overlay",
+   "atlas": "art/hordes/_boss_overlay/atlas.webp",
+   "frames": "art/hordes/_boss_overlay/frames.json"
+  },
+  "preview": "assets/battle/preview.png",
+  "notes": "ArtBot procedural battle UI; frames 256px RGBA transparent centre; badges/icons 64px; loot/boss atlases additive (black=none), frames.json per dir; source battle/build_battle_ui.py",
+  "loot_epic_128": {
+   "dir": "assets/battle/loot_epic",
+   "atlas": "assets/battle/loot_epic/atlas_128.webp",
+   "frames": "assets/battle/loot_epic/frames_128.json"
+  },
+  "loot_legendary_128": {
+   "dir": "assets/battle/loot_legendary",
+   "atlas": "assets/battle/loot_legendary/atlas_128.webp",
+   "frames": "assets/battle/loot_legendary/frames_128.json"
+  },
+  "loot_mythic_128": {
+   "dir": "assets/battle/loot_mythic",
+   "atlas": "assets/battle/loot_mythic/atlas_128.webp",
+   "frames": "assets/battle/loot_mythic/frames_128.json"
+  }
+ }
+}

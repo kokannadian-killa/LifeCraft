@@ -189,7 +189,7 @@ export function makeBillboard(def, opts = {}) {
     update(dt, camPos) {
       cr.t += dt;
       if (camPos && !opts.flat) {
-        node.getWorldPosition(V); if (S.world && S.world.matrixWorld) S.world.worldToLocal(V); /* camPos is in world-group metres */ const a = Math.atan2(camPos.y - V.y, camPos.x - V.x), rel = wrap(cr.face - a);
+        node.updateWorldMatrix(true, false); node.getWorldPosition(V); if (S.world && S.world.matrixWorld) S.world.worldToLocal(V); /* camPos is in world-group metres */ const a = Math.atan2(camPos.y - V.y, camPos.x - V.x), rel = wrap(cr.face - a);
         let mir = !!opts.mirror;
         if (def.dirs) { // 8 directions from 5 drawn + mirrors: rel 0 = facing the camera (S), +pi/2 = screen right (E)
           const d8 = DIR8[((Math.round(rel / (Math.PI / 4)) % 8) + 8) % 8], src = def.mirror[d8] || d8, sh = def.dirs[src] || def.dirs.S;

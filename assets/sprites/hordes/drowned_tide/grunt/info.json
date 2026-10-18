@@ -1,0 +1,39 @@
+{
+ "horde": "drowned_tide",
+ "creature": "grunt",
+ "name": "Drowned Tide Grunt",
+ "height_m": 1.8,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "injured",
+  "death"
+ ],
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 197624,
+  "34": 152248,
+  "back": 172704
+ },
+ "atlas_total_kb": 510.3,
+ "source": {
+  "concept": "art/template2d/sources/drowned_tide/grunt_front.png",
+  "views": {
+   "front": "art/template2d/sources/drowned_tide/grunt_front.png",
+   "34": "art/template2d/sources/drowned_tide/grunt_34.png",
+   "back": "art/template2d/sources/drowned_tide/grunt_back.png"
+  }
+ }
+}

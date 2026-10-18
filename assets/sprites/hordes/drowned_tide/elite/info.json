@@ -1,0 +1,39 @@
+{
+ "horde": "drowned_tide",
+ "creature": "elite",
+ "name": "Drowned Tide Elite",
+ "height_m": 2.4,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "injured",
+  "death"
+ ],
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 244110,
+  "34": 209468,
+  "back": 200930
+ },
+ "atlas_total_kb": 639.2,
+ "source": {
+  "concept": "art/template2d/sources/drowned_tide/elite_front.png",
+  "views": {
+   "front": "art/template2d/sources/drowned_tide/elite_front.png",
+   "34": "art/template2d/sources/drowned_tide/elite_34.png",
+   "back": "art/template2d/sources/drowned_tide/elite_back.png"
+  }
+ }
+}

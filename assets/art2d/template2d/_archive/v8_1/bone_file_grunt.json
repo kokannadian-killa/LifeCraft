@@ -1,0 +1,375 @@
+{
+ "horde": "bone_file",
+ "concept": "web/assets/horde-bone.jpg",
+ "vfx": {
+  "death": "bone_dust",
+  "eyes": "#ff2a1a"
+ },
+ "creature": "grunt",
+ "name": "Skeleton Footman",
+ "height_m": 1.8,
+ "head_r": 0.075,
+ "waist": 0.55,
+ "out": "art/hordes2d/bone_file/grunt",
+ "close": 10,
+ "max_hole": 5000,
+ "mist_fade": 0,
+ "island_frac": 0.02,
+ "cell_h": 168,
+ "webp_q": 55,
+ "alpha_q": 50,
+ "aux_scale": 0.5,
+ "normal_q": 60,
+ "emissive_q": 45,
+ "upscale": 1,
+ "max_h": 1024,
+ "angle_views": {
+  "front": {
+   "src": "art-drop/modelsheets/bone/grunt_front_alt_kontext.png",
+   "weapon_poly": [
+    [
+     395,
+     290
+    ],
+    [
+     300,
+     290
+    ],
+    [
+     90,
+     400
+    ],
+    [
+     90,
+     690
+    ],
+    [
+     345,
+     690
+    ],
+    [
+     345,
+     560
+    ],
+    [
+     395,
+     540
+    ]
+   ],
+   "weapon_pivot": [
+    372,
+    330
+   ],
+   "body_x": [
+    300,
+    640
+   ],
+   "regions": {
+    "head": {
+     "concept": [
+      265,
+      20,
+      400,
+      200
+     ],
+     "sheet": [
+      [
+       405,
+       110
+      ],
+      [
+       565,
+       110
+      ],
+      [
+       565,
+       295
+      ],
+      [
+       405,
+       295
+      ]
+     ],
+     "patch": 32
+    },
+    "weapon": {
+     "concept": [
+      30,
+      430,
+      340,
+      610
+     ],
+     "sheet": [
+      [
+       395,
+       290
+      ],
+      [
+       300,
+       290
+      ],
+      [
+       90,
+       400
+      ],
+      [
+       90,
+       690
+      ],
+      [
+       345,
+       690
+      ],
+      [
+       345,
+       560
+      ],
+      [
+       395,
+       540
+      ]
+     ],
+     "concept_min_L": 12,
+     "patch": 32
+    },
+    "staff": {
+     "concept": [
+      30,
+      430,
+      340,
+      610
+     ],
+     "sheet": [
+      [
+       600,
+       0
+      ],
+      [
+       800,
+       0
+      ],
+      [
+       800,
+       760
+      ],
+      [
+       600,
+       760
+      ]
+     ],
+     "concept_min_L": 12,
+     "patch": 32
+    },
+    "torso": {
+     "concept": [
+      250,
+      200,
+      554,
+      450
+     ],
+     "sheet": [
+      [
+       280,
+       260
+      ],
+      [
+       660,
+       260
+      ],
+      [
+       660,
+       700
+      ],
+      [
+       280,
+       700
+      ]
+     ],
+     "patch": 48
+    },
+    "legs": {
+     "concept": [
+      380,
+      330,
+      554,
+      634
+     ],
+     "sheet": [
+      [
+       230,
+       680
+      ],
+      [
+       730,
+       680
+      ],
+      [
+       730,
+       1104
+      ],
+      [
+       230,
+       1104
+      ]
+     ],
+     "patch": 48
+    }
+   }
+  },
+  "back": {
+   "src": "art-drop/modelsheets/bone/grunt_back.png",
+   "webp_q": 45,
+   "alpha_q": 40,
+   "regions": {
+    "head": {
+     "concept": [
+      265,
+      20,
+      400,
+      200
+     ],
+     "sheet": [
+      [
+       380,
+       170
+      ],
+      [
+       560,
+       170
+      ],
+      [
+       560,
+       350
+      ],
+      [
+       380,
+       350
+      ]
+     ],
+     "patch": 32
+    },
+    "staff": {
+     "concept": [
+      30,
+      430,
+      340,
+      610
+     ],
+     "sheet": [
+      [
+       110,
+       60
+      ],
+      [
+       360,
+       60
+      ],
+      [
+       360,
+       560
+      ],
+      [
+       110,
+       560
+      ]
+     ],
+     "patch": 32
+    },
+    "weapon": {
+     "concept": [
+      30,
+      430,
+      340,
+      610
+     ],
+     "sheet": [
+      [
+       600,
+       480
+      ],
+      [
+       900,
+       480
+      ],
+      [
+       900,
+       740
+      ],
+      [
+       600,
+       740
+      ]
+     ],
+     "patch": 32
+    },
+    "torso": {
+     "concept": [
+      250,
+      200,
+      554,
+      450
+     ],
+     "sheet": [
+      [
+       200,
+       300
+      ],
+      [
+       740,
+       300
+      ],
+      [
+       740,
+       870
+      ],
+      [
+       200,
+       870
+      ]
+     ],
+     "patch": 48
+    },
+    "legs": {
+     "concept": [
+      380,
+      330,
+      554,
+      634
+     ],
+     "sheet": [
+      [
+       200,
+       860
+      ],
+      [
+       760,
+       860
+      ],
+      [
+       760,
+       1536
+      ],
+      [
+       200,
+       1536
+      ]
+     ],
+     "patch": 48
+    }
+   }
+  }
+ },
+ "notes": "v8: full body from New TaskBot i2i sheets (front_alt_kontext + back), re-toned with the concept palette; 3/4 (grunt_side.png) skipped: it holds a sword",
+ "color_transfer": {
+  "image": "web/assets/horde-bone.jpg",
+  "bbox": [
+   26,
+   176,
+   580,
+   810
+  ],
+  "line_w": 0.9,
+  "ao_w": 0.75,
+  "tex_w": 0.55
+ }
+}

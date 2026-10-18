@@ -1,0 +1,34 @@
+{
+ "cell": [
+  256,
+  256
+ ],
+ "cols": 8,
+ "rows": 4,
+ "atlas": [
+  2048,
+  1024
+ ],
+ "pivot_px": [
+  128,
+  128
+ ],
+ "clips": {
+  "reveal": {
+   "start": 0,
+   "count": 16,
+   "fps": 24,
+   "loop": false
+  },
+  "loop": {
+   "start": 16,
+   "count": 16,
+   "fps": 12,
+   "loop": true
+  }
+ },
+ "maps": {
+  "albedo": "atlas.webp"
+ },
+ "additive": true
+}

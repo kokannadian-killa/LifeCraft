@@ -1,0 +1,39 @@
+{
+ "horde": "bone_file",
+ "creature": "skirmisher",
+ "name": "Marrow Crawler",
+ "height_m": 1.0,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "injured",
+  "death"
+ ],
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 329394,
+  "34": 279294,
+  "back": 239946
+ },
+ "atlas_total_kb": 828.7,
+ "source": {
+  "concept": "art/template2d/sources/bone_file/skirmisher_front.png",
+  "views": {
+   "front": "art/template2d/sources/bone_file/skirmisher_front.png",
+   "34": "art/template2d/sources/bone_file/skirmisher_34.png",
+   "back": "art/template2d/sources/bone_file/skirmisher_back.png"
+  }
+ }
+}

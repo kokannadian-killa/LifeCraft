@@ -1,0 +1,438 @@
+{
+ "textures": {
+  "cobblestone": {
+   "albedo": "textures/cobblestone_albedo.jpg",
+   "normal": "textures/cobblestone_normal.jpg",
+   "roughness": "textures/cobblestone_roughness.jpg",
+   "tile_m": 2.0,
+   "px": 512,
+   "kb": {
+    "albedo": 40.1,
+    "normal": 106.0,
+    "roughness": 39.4
+   }
+  },
+  "dirt_path": {
+   "albedo": "textures/dirt_path_albedo.jpg",
+   "normal": "textures/dirt_path_normal.jpg",
+   "roughness": "textures/dirt_path_roughness.jpg",
+   "tile_m": 2.0,
+   "px": 512,
+   "kb": {
+    "albedo": 35.1,
+    "normal": 137.6,
+    "roughness": 43.7
+   }
+  },
+  "dead_grass": {
+   "albedo": "textures/dead_grass_albedo.jpg",
+   "normal": "textures/dead_grass_normal.jpg",
+   "roughness": "textures/dead_grass_roughness.jpg",
+   "tile_m": 3.0,
+   "px": 512,
+   "kb": {
+    "albedo": 35.0,
+    "normal": 138.4,
+    "roughness": 47.1
+   }
+  },
+  "marsh_water": {
+   "albedo": "textures/marsh_water_albedo.jpg",
+   "normal": "textures/marsh_water_normal.jpg",
+   "roughness": "textures/marsh_water_roughness.jpg",
+   "tile_m": 4.0,
+   "px": 512,
+   "kb": {
+    "albedo": 25.9,
+    "normal": 45.3,
+    "roughness": 15.4
+   }
+  },
+  "plank_wall": {
+   "albedo": "textures/plank_wall_albedo.jpg",
+   "normal": "textures/plank_wall_normal.jpg",
+   "roughness": "textures/plank_wall_roughness.jpg",
+   "tile_m": 2.0,
+   "px": 512,
+   "kb": {
+    "albedo": 24.8,
+    "normal": 66.8,
+    "roughness": 22.4
+   }
+  },
+  "mossy_stone_wall": {
+   "albedo": "textures/mossy_stone_wall_albedo.jpg",
+   "normal": "textures/mossy_stone_wall_normal.jpg",
+   "roughness": "textures/mossy_stone_wall_roughness.jpg",
+   "tile_m": 2.0,
+   "px": 512,
+   "kb": {
+    "albedo": 57.9,
+    "normal": 93.0,
+    "roughness": 29.7
+   }
+  },
+  "shingle_roof": {
+   "albedo": "textures/shingle_roof_albedo.jpg",
+   "normal": "textures/shingle_roof_normal.jpg",
+   "roughness": "textures/shingle_roof_roughness.jpg",
+   "tile_m": 2.0,
+   "px": 512,
+   "kb": {
+    "albedo": 39.3,
+    "normal": 104.2,
+    "roughness": 35.1
+   }
+  },
+  "thatch_roof": {
+   "albedo": "textures/thatch_roof_albedo.jpg",
+   "normal": "textures/thatch_roof_normal.jpg",
+   "roughness": "textures/thatch_roof_roughness.jpg",
+   "tile_m": 2.0,
+   "px": 512,
+   "kb": {
+    "albedo": 52.5,
+    "normal": 109.5,
+    "roughness": 53.8
+   }
+  },
+  "window_boarded": {
+   "albedo": "textures/window_boarded_albedo.webp",
+   "normal": "textures/window_boarded_normal.jpg",
+   "roughness": "textures/window_boarded_roughness.jpg",
+   "tile_m": 1.0,
+   "px": 512,
+   "kb": {
+    "albedo": 8.5,
+    "normal": 18.6,
+    "roughness": 8.2
+   }
+  },
+  "window_candlelit": {
+   "albedo": "textures/window_candlelit_albedo.webp",
+   "normal": "textures/window_candlelit_normal.jpg",
+   "roughness": "textures/window_candlelit_roughness.jpg",
+   "tile_m": 1.0,
+   "px": 512,
+   "kb": {
+    "albedo": 2.7,
+    "normal": 12.9,
+    "roughness": 5.5
+   }
+  }
+ },
+ "models": {
+  "dead_tree_1": {
+   "file": "models/dead_tree_1.glb",
+   "type": "glb model",
+   "size_m": {
+    "x": 1.1,
+    "y_up": 4.6,
+    "z": 2.61
+   },
+   "kb": 87.1,
+   "animated": false
+  },
+  "dead_tree_2": {
+   "file": "models/dead_tree_2.glb",
+   "type": "glb model",
+   "size_m": {
+    "x": 2.03,
+    "y_up": 5.5,
+    "z": 2.53
+   },
+   "kb": 87.1,
+   "animated": false
+  },
+  "dead_tree_3": {
+   "file": "models/dead_tree_3.glb",
+   "type": "glb model",
+   "size_m": {
+    "x": 1.91,
+    "y_up": 6.5,
+    "z": 2.2
+   },
+   "kb": 87.1,
+   "animated": false
+  },
+  "fence_segment": {
+   "file": "models/fence_segment.glb",
+   "type": "glb model",
+   "size_m": {
+    "x": 2.1,
+    "y_up": 1.1,
+    "z": 0.1
+   },
+   "kb": 137.2,
+   "animated": false
+  },
+  "hedge": {
+   "file": "models/hedge.glb",
+   "type": "glb model",
+   "size_m": {
+    "x": 2.0,
+    "y_up": 1.2,
+    "z": 0.8
+   },
+   "kb": 82.9,
+   "animated": false
+  },
+  "lamp_post": {
+   "file": "models/lamp_post.glb",
+   "type": "glb model",
+   "size_m": {
+    "x": 0.74,
+    "y_up": 3.0,
+    "z": 0.25
+   },
+   "kb": 97.6,
+   "animated": false
+  },
+  "well": {
+   "file": "models/well.glb",
+   "type": "glb model",
+   "size_m": {
+    "x": 2.2,
+    "y_up": 2.6,
+    "z": 1.95
+   },
+   "kb": 275.8,
+   "animated": false
+  },
+  "market_stall": {
+   "file": "models/market_stall.glb",
+   "type": "glb model",
+   "size_m": {
+    "x": 2.4,
+    "y_up": 2.8,
+    "z": 1.5
+   },
+   "kb": 152.7,
+   "animated": false
+  },
+  "chapel": {
+   "file": "models/chapel.glb",
+   "type": "glb model",
+   "size_m": {
+    "x": 9.15,
+    "y_up": 12.0,
+    "z": 5.6
+   },
+   "kb": 223.7,
+   "animated": false
+  },
+  "cache_chest": {
+   "file": "models/cache_chest.glb",
+   "type": "glb model",
+   "size_m": {
+    "x": 1.04,
+    "y_up": 0.8,
+    "z": 0.64
+   },
+   "kb": 188.0,
+   "animated": false
+  },
+  "horde_camp": {
+   "file": "models/horde_camp.glb",
+   "type": "glb model",
+   "size_m": {
+    "x": 5.6,
+    "y_up": 2.6,
+    "z": 3.28
+   },
+   "kb": 287.6,
+   "animated": false
+  }
+ },
+ "hordes": {
+  "horde_ash_walkers": {
+   "file": "hordes/horde_ash_walkers.glb",
+   "type": "glb horde (separate parts + idle anim)",
+   "size_m": {
+    "x": 0.84,
+    "y_up": 1.98,
+    "z": 0.44
+   },
+   "kb": 214.0,
+   "animated": true
+  },
+  "horde_bone_file": {
+   "file": "hordes/horde_bone_file.glb",
+   "type": "glb horde (separate parts + idle anim)",
+   "size_m": {
+    "x": 1.33,
+    "y_up": 2.2,
+    "z": 0.35
+   },
+   "kb": 265.1,
+   "animated": true
+  },
+  "horde_iron_shades": {
+   "file": "hordes/horde_iron_shades.glb",
+   "type": "glb horde (separate parts + idle anim)",
+   "size_m": {
+    "x": 0.99,
+    "y_up": 2.17,
+    "z": 0.43
+   },
+   "kb": 212.8,
+   "animated": true
+  },
+  "horde_moss_court": {
+   "file": "hordes/horde_moss_court.glb",
+   "type": "glb horde (separate parts + idle anim)",
+   "size_m": {
+    "x": 0.88,
+    "y_up": 2.32,
+    "z": 0.38
+   },
+   "kb": 178.7,
+   "animated": true
+  }
+ },
+ "horde_creatures": [
+  {
+   "horde": "bone_file",
+   "creature": "grunt",
+   "name": "Skeleton Footman",
+   "glb": "hordes/bone_file/grunt/grunt.glb",
+   "thumb": "hordes/bone_file/grunt/thumb.webp",
+   "height_m": 1.71,
+   "glb_kb": 250,
+   "materials": 2,
+   "license": "CC0 (KayKit, Poly Haven), restyled",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "damaged_tex": {
+    "albedo": "hordes/bone_file/grunt/albedo_damaged.webp"
+   },
+   "vfx": "red-ember eye glow: emissive *_glow material + optional PointLight at head; bone dust on hit (not built)"
+  },
+  {
+   "horde": "bone_file",
+   "creature": "skirmisher",
+   "name": "Marrow Crawler",
+   "glb": "hordes/bone_file/skirmisher/skirmisher.glb",
+   "thumb": "hordes/bone_file/skirmisher/thumb.webp",
+   "height_m": 1.75,
+   "glb_kb": 263,
+   "materials": 2,
+   "license": "CC0 (KayKit, Poly Haven), restyled",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "damaged_tex": {
+    "albedo": "hordes/bone_file/skirmisher/albedo_damaged.webp"
+   },
+   "vfx": "red-ember eye glow: emissive *_glow material + optional PointLight at head; bone dust on hit (not built)"
+  },
+  {
+   "horde": "bone_file",
+   "creature": "caster",
+   "name": "Bone Archer",
+   "glb": "hordes/bone_file/caster/caster.glb",
+   "thumb": "hordes/bone_file/caster/thumb.webp",
+   "height_m": 1.79,
+   "glb_kb": 244,
+   "materials": 2,
+   "license": "CC0 (KayKit, Poly Haven), restyled",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "damaged_tex": {
+    "albedo": "hordes/bone_file/caster/albedo_damaged.webp"
+   },
+   "vfx": "red-ember eye glow: emissive *_glow material + optional PointLight at head; bone dust on hit (not built)"
+  },
+  {
+   "horde": "bone_file",
+   "creature": "elite",
+   "name": "Ossuary Knight",
+   "glb": "hordes/bone_file/elite/elite.glb",
+   "thumb": "hordes/bone_file/elite/thumb.webp",
+   "height_m": 2.39,
+   "glb_kb": 276,
+   "materials": 2,
+   "license": "CC0 (KayKit, Poly Haven), restyled",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "damaged_tex": {
+    "albedo": "hordes/bone_file/elite/albedo_damaged.webp"
+   },
+   "vfx": "red-ember eye glow: emissive *_glow material + optional PointLight at head; bone dust on hit (not built)"
+  }
+ ],
+ "props_v2": [
+  {
+   "prop": "dead_tree",
+   "name": "Dead Tree",
+   "glb": "props_v2/dead_tree/dead_tree.glb",
+   "thumb": "props_v2/dead_tree/thumb.webp",
+   "height_m": 5.5,
+   "glb_kb": 81,
+   "materials": 1,
+   "license": "CC0 (KayKit, Poly Haven), restyled",
+   "damaged_tex": {
+    "albedo": "props_v2/dead_tree/albedo_damaged.webp"
+   }
+  },
+  {
+   "prop": "cottage",
+   "name": "Decrepit Cottage",
+   "glb": "props_v2/cottage/cottage.glb",
+   "thumb": "props_v2/cottage/thumb.webp",
+   "height_m": 6.0,
+   "glb_kb": 39,
+   "materials": 1,
+   "license": "CC0 (KayKit, Poly Haven), restyled",
+   "damaged_tex": {
+    "albedo": "props_v2/cottage/albedo_damaged.webp"
+   }
+  },
+  {
+   "prop": "well",
+   "name": "Old Well",
+   "glb": "props_v2/well/well.glb",
+   "thumb": "props_v2/well/thumb.webp",
+   "height_m": 2.6,
+   "glb_kb": 52,
+   "materials": 1,
+   "license": "CC0 (KayKit, Poly Haven), restyled",
+   "damaged_tex": {
+    "albedo": "props_v2/well/albedo_damaged.webp"
+   }
+  },
+  {
+   "prop": "gravestone",
+   "name": "Gravestone",
+   "glb": "props_v2/gravestone/gravestone.glb",
+   "thumb": "props_v2/gravestone/thumb.webp",
+   "height_m": 1.2,
+   "glb_kb": 29,
+   "materials": 1,
+   "license": "CC0 (KayKit, Poly Haven), restyled",
+   "damaged_tex": {
+    "albedo": "props_v2/gravestone/albedo_damaged.webp"
+   }
+  }
+ ],
+ "ash_walkers_v1_rejected": "art/hordes/ash_walkers (code-built, rejected by Ko; kept for reference)"
+}

@@ -1,0 +1,51 @@
+{
+ "clips": {
+  "hidden": {
+   "start": 0,
+   "count": 4,
+   "fps": 4,
+   "loop": true
+  },
+  "found": {
+   "start": 4,
+   "count": 8,
+   "fps": 10,
+   "loop": false
+  },
+  "found_loop": {
+   "start": 12,
+   "count": 6,
+   "fps": 8,
+   "loop": true
+  },
+  "sealing": {
+   "start": 18,
+   "count": 8,
+   "fps": 10,
+   "loop": false
+  }
+ },
+ "cell": [
+  160,
+  160
+ ],
+ "cols": 8,
+ "rows": 4,
+ "atlas": [
+  1280,
+  640
+ ],
+ "pivot_px": [
+  80.0,
+  137.6
+ ],
+ "maps": {
+  "albedo": "atlas_albedo.webp",
+  "normal": "atlas_normal.webp",
+  "emissive": "atlas_emissive.webp"
+ },
+ "notes": "pre-rendered (Blender Cycles), camera elev 35deg yaw 45deg ortho; normal = camera space (+X right,+Y up,+Z to camera); mirror x for the opposite side",
+ "height_m": 0.5,
+ "thumb_clip": "hidden",
+ "view_note": "single pre-rendered 3/4 view; mirror x for the other side"
+}

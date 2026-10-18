@@ -1,0 +1,77 @@
+{
+ "horde": "velvet_masque",
+ "creature": "grunt",
+ "name": "Velvet Masque Grunt",
+ "height_m": 1.8,
+ "out": "art/sprites/hordes/velvet_masque/grunt",
+ "concept": "art/template2d/sources/velvet_masque/grunt_front.png",
+ "upscale": 1,
+ "max_h": 1024,
+ "mist_fade": 0,
+ "matting": "isnet-general-use",
+ "island_frac": 0.03,
+ "cell_h": 144,
+ "webp_q": 52,
+ "alpha_q": 45,
+ "aux_scale": 0.5,
+ "normal_q": 60,
+ "emissive_q": 45,
+ "head_r": 0.075,
+ "waist": 0.55,
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "angle_views": {
+  "front": {
+   "src": "art/template2d/sources/velvet_masque/grunt_front.png",
+   "weapon_poly": [
+    [
+     80,
+     370
+    ],
+    [
+     225,
+     370
+    ],
+    [
+     262,
+     640
+    ],
+    [
+     325,
+     1300
+    ],
+    [
+     268,
+     1312
+    ],
+    [
+     178,
+     700
+    ],
+    [
+     88,
+     560
+    ]
+   ],
+   "weapon_pivot": [
+    240,
+    800
+   ],
+   "weapon_grow": 14
+  },
+  "34": {
+   "src": "art/template2d/sources/velvet_masque/grunt_34.png",
+   "webp_q": 44,
+   "alpha_q": 36,
+   "cell_h": 128
+  },
+  "back": {
+   "src": "art/template2d/sources/velvet_masque/grunt_back.png",
+   "webp_q": 44,
+   "alpha_q": 36,
+   "cell_h": 128
+  }
+ }
+}

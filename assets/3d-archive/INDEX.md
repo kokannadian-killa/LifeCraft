@@ -1,0 +1,15 @@
+# LifeCraft 3D archive (all iterations, 2026-10-18, times MDT). Copies only; originals untouched.
+Rebuild needs: /workspace/lifecraft/.artvenv (python: trimesh numpy pillow pygltflib matplotlib), Blender 4.2.3 at /opt (`blender`), gltf-transform at /workspace/lifecraft/.gltft, sources in /workspace/lifecraft/art/sources (KayKit, Poly Haven, Quaternius UAL - see SOURCES.md, licenses/).
+
+| Version | Time | What | Preview | Ko's verdict | Rebuild |
+|---|---|---|---|---|---|
+| v1 blockouts | ~12:25 | trimesh flat-colour cottages/props/hero/hordes + 8 procedural textures | v1_blockouts_art-new-3d/preview.png | superseded (no UVs) | `.artvenv/bin/python build.py` in that folder |
+| v1.5 UV models + map pack | ~12:30 | UV-textured GLBs (trees, fence, well, chapel, stall, chest, camp), 4 box hordes w/ idle anim, 10/18 tiling textures, map-pack props | previews/models.png, hordes.png, textures.png | "current 3D doesn't look great" | `art/build.py` (run in art/) |
+| v1.6 Ash Walkers (Blender) | 12:40 | skin-modifier creatures, baked ember-crack textures, code anims | previews/ash_walkers_sheet.png | rejected: "not good enough" | `blender -b -P creature.py -- <role> <out>` |
+| v2 KayKit restyle | 12:47 | CC0 KayKit skeletons + props restyled (sepia) | previews/v2_sheet.png (files overwritten by v3) | too sepia | restyle.py + JSON jobs |
+| v3 cozy-grim | 13:10 | KayKit Bone File w/ red eyes, 2 mats, <300KB; tree/cottage/well/gravestone | previews/v3_sheet.png | "too friendly, closer to concept" | `blender -b -P restyle_v2.py -- '<json>'` then gltf-transform resample/prune/draco |
+| v4 KayKit reshape | 13:25 | bone rescale/spikes on KayKit | v4_kaykit_reshape/hordes_v4/bone_file/grunt/thumb.png | failed (still chibi) | restyle_v3.py |
+| v4 template Footman | 13:35 | spec->GLB template, procedural rig/parts/materials/anims | previews/v4_sheet.png | "doesn't match yet" | `v4-v6_template/template/make_character.sh specs/...` (v4 spec lost: overwritten by v5/v6) |
+| v5 template Footman | 13:45 | armour layers, solid scythe, smooth normals, eased anims; 4 critique rounds | previews/v5_sheet.png | "Try harder" | same script, git artbot @16acb1a has v5 spec |
+| v6-wip | 13:52 | UAL rig + clips, high->low detail bake, model-sheet parts | none (never completed) | stopped: Ko switched enemies to 2.5D | same script with current spec (untested) |
+Git: branch artbot in /workspace/lifecraft/web-art (assets/art3d) holds v3 (11bc424), template v4 (55b366a), v5 (16acb1a), v6-wip (4d4f63a).

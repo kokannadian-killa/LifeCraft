@@ -24,6 +24,7 @@ with sync_playwright() as p:
     FAKE_MANIFEST='{"hordes":{"horde_ash_walkers":{"file":"hordes/horde_ash_walkers.glb","animated":true},"horde_bone_file":{"file":"hordes/horde_bone_file.glb","animated":true}}}'
     if vp['width']==1366: c.route('**/art/manifest.json', lambda r: r.fulfill(status=200, content_type='application/json', body=FAKE_MANIFEST))
     else: c.route('**/art/manifest.json', lambda r: r.fulfill(status=404, body='nope'))
+    c.route('**/assets/osm/*', lambda r: r.fulfill(status=404, body=''))  # no bundled OSM tiles: map data never flips mid-test (spawn stubs stay in force)
     pg=c.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.on('console',lambda m: m.type=='error' and 'Failed to load resource' not in m.text and errs.append(m.text))
     pg.goto(f'{BASE}/?dev=0'); pg.wait_for_timeout(500)
@@ -35,7 +36,7 @@ with sync_playwright() as p:
     ok(tag+' new player max HP 80, starts full', pg.evaluate("[LCBattle.playerMaxHp(), LCBattle.playerHp()]")==[80,80], pg.evaluate("[LCBattle.playerMaxHp(), state.hp]"))
     # --- spawn rules (walkable stub: only north of the player is walkable) ---
     REINIT="LifeCraftMap.isWalkable=(lat,lng)=>%s; initHordes.done=false; LCBattle.initHordes(); FIELD.hordes.map(h=>[h.lat,h.lng])"
-    pg.evaluate("window.LifeCraftMap=window.LifeCraftMap||{}")
+    pg.evaluate("window.LifeCraftMap=window.LifeCraftMap||{}; LCBattle.HORDE_CONFIG.boss.enabled=false")  # boss tested separately
     pg.evaluate(REINIT % "lat>stand().lat")
     d=pg.evaluate("FIELD.hordes.map(h=>meters(stand(),h))")
     ok(tag+' spawn distance within 40-400 m', len(d)==C['count'] and min(d)>=C['spawnMin']-1 and max(d)<=C['spawnMax']+1, (min(d),max(d),len(d)))
@@ -46,6 +47,7 @@ with sync_playwright() as p:
     ok(tag+' respawn obeys walkable + moves', pg.evaluate("FIELD.hordes.every(h=>h.lat>stand().lat) && FIELD.hordes.length===LCBattle.HORDE_CONFIG.count && meters({lat:__old[0],lng:__old[1]}, FIELD.hordes[0])>=LCBattle.HORDE_CONFIG.respawnMove-1"))
     pg.evaluate("LifeCraftMap.isWalkable=()=>false; window.__n=FIELD.hordes.length; LCBattle.respawnHorde(FIELD.hordes[1].id)")
     ok(tag+' no walkable spot: graceful (dropped, no crash)', pg.evaluate("FIELD.hordes.length===__n-1"))
+    pg.evaluate("LifeCraftMap.isWalkable=()=>true; LCBattle.topUpHordes(true)")  # un-stub: master's bundled OSM tiles flip dataReady later and revalidate would drop every horde under the all-blocked stub
     # --- roster: 8 hordes x 4 creatures, bands, encounter exposure, art ---
     R=pg.evaluate("LCBattle.HORDE_ROSTER")
     ids=['ash_walkers','bone_file','iron_shades','moss_court','fallen_choir','fly_court','drowned_tide','velvet_masque']
@@ -58,9 +60,20 @@ with sync_playwright() as p:
     w=pg.evaluate("(()=>{const n={};for(let i=0;i<4000;i++){const c=LCBattle.pickCreature();n[c]=(n[c]||0)+1}return n})()")
     ok(tag+' spawn weights: elite rarest', w.get('elite',0)>0 and w['elite']==min(w.values()) and w['elite']<4000*0.15, w)
     pg.evaluate("LCBattle.HORDE_CONFIG.artManifest='art/manifest.json'; LCBattle.ART.tried=false; window.__ev=null; addEventListener('lifecraft:battlecreature',e=>__ev=e.detail,{once:true}); LCBattle.HORDE_CONFIG.idleMs=1e6; world.gated='x'; const h=FIELD.hordes[0]; h.hordeId='bone_file'; h.kind='bone_file'; openBattle(h.id)")
+    tu=pg.evaluate("""(()=>{const el=document.getElementById('lc-tut');return {shown:!!el&&!el.hidden,steps:LCBattle.TUTORIAL.length,paused:battle&&battle.paused,txt:el&&el.textContent}})()""")
+    ok(tag+' first fight shows tutorial (<=4 steps), horde auto-attack paused', tu['shown'] and 3<=tu['steps']<=4 and tu['paused'] and 'Health' in tu['txt'], tu)
+    pg.evaluate("LCBattle.HORDE_CONFIG.idleMs=150; armIdle()"); pg.wait_for_timeout(450)
+    ok(tag+' no idle hit while tutorial open', pg.evaluate("battle.turn===0 && battle.you===battle.youMax"), pg.evaluate("[battle.turn,battle.you,battle.youMax]"))
+    pg.evaluate("document.querySelector('[data-tut-next]').click()")
+    ok(tag+' tutorial Next advances', pg.evaluate("document.getElementById('lc-tut').dataset.step==='1'"))
+    pg.evaluate("LCBattle.HORDE_CONFIG.idleMs=1e6; document.querySelector('[data-tut-skip]').click()")
+    ok(tag+' skip closes, resumes idle timer, saved (state + localStorage)', pg.evaluate("document.getElementById('lc-tut').hidden && !battle.paused && state.battleTutorial===1 && localStorage.getItem('lifecraft.battleTutorial')==='1' && LCBattle.tutorialSeen()"))
+    pg.evaluate("document.querySelector('[data-tut]').click()")
+    ok(tag+' replay from battle "?" button', pg.evaluate("!document.getElementById('lc-tut').hidden && battle.paused"))
+    pg.evaluate("document.querySelector('[data-tut-skip]').click()")
     pg.wait_for_function("LCBattle.ART.tried")
     cur=pg.evaluate("LCBattle.current"); ev=pg.evaluate("__ev")
-    ok(tag+' encounter exposes horde+creature (LCBattle.current + event)', cur and cur['hordeId']=='bone_file' and cur['creatureId'] in ['grunt','caster','skirmisher','elite'] and ev and ev['creatureId']==cur['creatureId'] and cur['art']['dir']==f"art/hordes/bone_file/{cur['creatureId']}/", cur)
+    ok(tag+' encounter exposes horde+creature (LCBattle.current + event)', cur and cur['hordeId']=='bone_file' and cur['creatureId'] in ['grunt','caster','skirmisher','elite'] and ev and ev['creatureId']==cur['creatureId'] and cur['art']['dir']==f"assets/sprites/hordes/bone_file/{cur['creatureId']}/", cur)
     ok(tag+' creature name shown in battle UI', cur['creatureName'] in pg.inner_text('#modal'))
     pg.evaluate("battle=null; document.getElementById('modal').hidden=true")
     if vp['width']==1366:
@@ -70,6 +83,8 @@ with sync_playwright() as p:
       pg.wait_for_timeout(300)
       ok(tag+' no manifest -> 2D art fallback', pg.evaluate("LCBattle.ART.manifest===null && LCBattle.artFor('fly_court','grunt').model===null && /assets\/horde-.*\.png/.test(LCBattle.artFor('fly_court','grunt').fallback)"))
     ok(tag+' max HP still 80 (hpVer 2)', pg.evaluate("LCBattle.playerMaxHp()===80 && LCBattle.HORDE_CONFIG.hpVersion===2"))
+    el=pg.evaluate("Object.keys(LCBattle.HORDE_ROSTER).every(h=>{const e=LCBattle.creatureStats(h,'elite',1),g=LCBattle.creatureStats(h,'grunt',1);return e.hp>g.hp&&e.atk>g.atk})")
+    ok(tag+' elites stay tougher than grunts after tune-down', el)
     # --- horde traits ---
     tr=pg.evaluate("Object.keys(LCBattle.HORDE_ROSTER).map(h=>{const t=LCBattle.HORDE_CONFIG.traits[h];return [h,t&&t.id,!!(t&&t.icon&&t.tip&&t.tip.length>20)]})")
     ok(tag+' 8 distinct traits with icon + tooltip', len(set(x[1] for x in tr))==8 and all(x[2] for x in tr), tr)
@@ -106,6 +121,54 @@ with sync_playwright() as p:
     ok(tag+' vibration toggle in Satchel turns haptics off', off==['0', False, 0], off)
     pg.evaluate("document.querySelector('[data-satchel-close]').click(); LCBattle.HAPTICS.set(true); Object.defineProperty(navigator,'vibrate',{configurable:true,value:undefined})")
     ok(tag+' unsupported vibrate: silently skipped', pg.evaluate("LCBattle.HAPTICS.buzz('defeat')===false"))
+    rp=pg.evaluate("""(()=>{const C=LCBattle.HORDE_CONFIG,cc=C.critChance;C.critChance=0;const r=()=>0.5;const mk=(g)=>{const b=LCBattle.newBattle({id:'t',level:100,hordeId:'velvet_masque'},100,0,'grunt');b.gear=g;b.foe=b.foeMax=1e6;b.trait=null;return b};
+      const run=(g)=>{const b=mk(g);const t=[];for(let i=0;i<3;i++){b.you=b.youMax=1e6;t.push(LCBattle.battleStep(b,'strike',r).taken)}return t};
+      const cap={atk:LCBattle.atkCurve(100)*1.05,def:0},typ={atk:LCBattle.typicalGear(100).atk,def:0};const a=run(cap),b=run(typ),n=run(null);C.critChance=cc;return {a,b,n}})()""")
+    ok(tag+' reckless pressure: back-to-back strikes hurt only over-geared players', rp['a'][2]>rp['a'][0]*1.05 and abs(rp['b'][2]-rp['b'][0])<=1 and abs(rp['n'][2]-rp['n'][0])<=1, rp)
+    # --- weekly boss ---
+    pg.evaluate("LCBattle.HORDE_CONFIG.boss.enabled=true; if(window.LifeCraftMap) LifeCraftMap.isWalkable=()=>true; FIELD.hordes.splice(0,2)")
+    wb=pg.evaluate("""(()=>{const a=LCBattle.weeklyBoss(new Date(2026,9,18)),b=LCBattle.weeklyBoss(new Date(2026,9,14)),c=LCBattle.weeklyBoss(new Date(2026,9,25));
+      const wk=new Set();for(let i=0;i<20;i++)wk.add(LCBattle.weeklyBoss(new Date(2026,0,1+7*i)).hordeId);
+      return {a,b,c,var:wk.size,iso:LCBattle.isoWeek(new Date(2026,0,1))}})()""")
+    ok(tag+' weekly boss deterministic per ISO week, varies across weeks', wb['a']==wb['b'] and wb['a']['week']=='2026-W42' and wb['c']['week']=='2026-W43' and wb['var']>=3 and wb['iso']=='2026-W01', wb)
+    bs=pg.evaluate("""(()=>{const st=JSON.stringify(state);LCBattle.initHordes();const h=LCBattle.ensureBoss();const n=FIELD.hordes.filter(x=>x.boss).length;LCBattle.ensureBoss();const n2=FIELD.hordes.filter(x=>x.boss).length;
+      const reg=LCBattle.newBattle({id:'r',level:20,hordeId:h?h.hordeId:'ash_walkers'},20,0,'elite'),bb=LCBattle.newBattle({id:'b',level:20,hordeId:h?h.hordeId:'ash_walkers',boss:true},20,0);
+      return {h:!!h,id:h&&h.id,n,n2,name:h&&h.name,bigger:bb.foeMax>reg.foeMax,boss:bb.boss}})()""")
+    ok(tag+' boss spawns once, marked on the map, more HP', bs['h'] and bs['n']==1 and bs['n2']==1 and bs['id'].startswith('boss-') and 'Weekly Boss' in bs['name'] and bs['bigger'] and bs['boss'], bs)
+    bw=pg.evaluate("""(()=>{const h=FIELD.hordes.find(x=>x.boss);const xp0=state.xp,c0=state.coins,lv=state.level;LCBattle.HORDE_CONFIG.idleMs=1e9;
+      document.getElementById('modal').hidden=true;openBattle(h.id);const cur=LCBattle.current;const boss=document.querySelector('#modal .lc-boss .lc-boss-aura')!==null;
+      battle.foe=1;battle.cd=0;document.querySelector('[data-act=special]').click();return new Promise(r=>setTimeout(()=>{const el=document.querySelector('#modal .cutscene.ritual');
+      r({cur,boss,rar:el&&el.dataset.rarity,eyebrow:el&&el.querySelector('.eyebrow').textContent,beaten:LCBattle.bossBeaten(),left:FIELD.hordes.some(x=>x.boss),again:!!LCBattle.ensureBoss(),gold:state.coins-c0})},1500))})()""")
+    ok(tag+' boss fight: boss stage, Epic+ reveal, recorded once/week, gone after win', bw['cur']['creatureId']=='boss' and bw['boss'] and bw['rar'] in ('epic','legendary','mythic') and 'BOSS' in bw['eyebrow'] and bw['beaten'] and not bw['left'] and not bw['again'] and bw['gold']>0, bw)
+    pg.evaluate("document.getElementById('modal').hidden=true")
+    ua=pg.evaluate("""(()=>{const keep=LCBattle.ART.manifest;LCBattle.ART.manifest={battle_ui:{frames:{epic:'art/battle/frame_epic.webp'},badges:{epic:'art/battle/badge_epic.webp'},stat_icons:{crit:'art/battle/icon_crit.webp'},
+      loot_reveal:{epic:{dir:'art/battle/loot_epic',atlas:'art/battle/loot_epic/atlas.webp',frames:'art/battle/loot_epic/frames.json'}},loot_epic_128:{dir:'art/battle/loot_epic',atlas:'art/battle/loot_epic/atlas_128.webp',frames:'art/battle/loot_epic/frames_128.json'},
+      boss_overlay:{dir:'art/hordes/_boss_overlay',atlas:'art/hordes/_boss_overlay/atlas.webp',frames:'art/hordes/_boss_overlay/frames.json'}}};
+      const r={f:LCBattle.uiArt('frame_epic'),b:LCBattle.uiArt('badge_epic'),i:LCBattle.uiArt('icon_crit'),l:LCBattle.uiArt('loot_epic'),o:LCBattle.uiArt('boss_overlay')};LCBattle.ART.manifest=null;
+      r.fb=LCBattle.uiArt('frame_epic');r.fl=LCBattle.uiArt('loot_mythic');LCBattle.ART.manifest=keep;r.small=innerWidth<600;return r})()""")
+    ok(tag+' battle_ui manifest lookup (128px loot on phones) + default-path fallback', ua['f']=='art/battle/frame_epic.webp' and ua['i'].endswith('icon_crit.webp') and ua['o']['atlas'].endswith('_boss_overlay/atlas.webp')
+       and ua['l']['atlas'].endswith('atlas_128.webp' if ua['small'] else 'loot_epic/atlas.webp') and ua['fb']=='assets/battle/frame_epic.webp' and ua['fl']['frames'].endswith('frames_128.json' if ua['small'] else '/frames.json'), ua)
+    # --- randomized gear drops + rarity visuals ---
+    rg=pg.evaluate("""(()=>{let s=1;const r=()=>{s=(s*16807)%2147483647;return s/2147483647};const L=40,out=[];for(let i=0;i<400;i++)out.push(LCBattle.rollGear(L,r));
+      const C=LCBattle.HORDE_CONFIG.loot,cnt=Object.fromEntries(C.rarities.map(x=>[x.id,x.rolls]));
+      const lvOk=out.every(g=>g.ilvl>=Math.max(1,L+C.ilvlBelow)&&g.ilvl<=L+C.ilvlAbove), cOk=out.every(g=>g.rolls.length===cnt[g.rarity]&&g.lines.length===g.rolls.length);
+      const fmt=out.every(g=>g.lines.every(l=>/^\+\d+(% (Attack|Crit|Dodge)| (Ward|Max HP))$/.test(l)));
+      const low=Array.from({length:200},()=>LCBattle.rollGear(1,r).ilvl).every(v=>v>=1);
+      const ilvls=new Set(out.map(g=>g.ilvl)).size, rars=new Set(out.map(g=>g.rarity)).size;
+      const boss=LCBattle.rollGear(20,r,{minRarity:'Epic'});
+      return {above:out.some(g=>g.ilvl>L)&&C.ilvlAbove===10&&C.ilvlBelow===-10,lvOk,cOk,fmt,low,ilvls,rars,boss:LCBattle.RARITY_ORDER.indexOf(boss.rarity)>=3,sample:out[0].lines}})()""")
+    ok(tag+' gear drop ilvl within player level -10..+10, clamped >=1, some above level', rg['lvOk'] and rg['low'] and rg['ilvls']>12 and rg['above'], rg)
+    ok(tag+' gear drop roll count by rarity, readable lines', rg['cOk'] and rg['fmt'] and rg['rars']>=4, rg['sample'])
+    ok(tag+' minRarity option (boss) honoured', rg['boss'])
+    rb=pg.evaluate("""(()=>{const st=JSON.parse(JSON.stringify(state));const E=LifeCraftEngine;const g=E.GEAR.find(x=>x.kind!=='rune'&&x.slot!=='rune');
+      const d={type:'GEAR',kind:'armor',baseItemID:g.id,slot:g.slot};const save=state;state={...st,gearRolls:{}};LCBattle.randomizeDrop(d,10);
+      state.gearRolls[g.id]={rolls:[{k:'atk',v:5},{k:'crit',v:99},{k:'hp',v:12},{k:'dodge',v:3}]};const u={...state,level:10,equipped:{[g.slot]:g.id},runes:[],trinkets:[]};
+      const b=LCBattle.gearBonus(u), b0=LCBattle.gearBonus({...u,gearRolls:{}}); state=save; return {d:!!(d.randomized&&d.lines&&d.buff),b,b0}})()""")
+    ok(tag+' randomized drop decorated; battle gear reads rolls (crit capped)', rb['d'] and rb['b']['atk']>rb['b0']['atk'] and rb['b']['crit']==0.15 and rb['b']['hp']==12 and rb['b']['dodge']==0.03, rb)
+    rv=pg.evaluate("""(()=>{const out={};for(const r of LCBattle.RARITY_ORDER){revealRitual('Test','assets/cache-open.jpg','n','THE HORDE BREAKS',0,r);LCBattle.decorateReveal({rarity:r,ilvl:7,lines:['+12% Attack','+5 Ward']});
+      const el=document.querySelector('#modal .cutscene.ritual');out[r]=[el.classList.contains('lc-rarity-'+r.toLowerCase()),el.querySelectorAll('.lc-r-lines li').length,getComputedStyle(el.querySelector('.lc-r-name')).color]}
+      document.getElementById('modal').hidden=true;return out})()""")
+    ok(tag+' rarity reveal classes + lines for all 6 tiers, distinct colours', all(v[0] and v[1]==2 for v in rv.values()) and len(set(v[2] for v in rv.values()))==6, rv)
     # --- gear (read-only) ---
     g=pg.evaluate('''(()=>{const E=LifeCraftEngine,cls=state.className,set=E.CLASSES[cls];const snap=JSON.stringify(state);
       const u0={...state,equipped:{},runes:[],trinkets:[]};const g0=LCBattle.gearBonus(u0);
@@ -114,8 +177,12 @@ with sync_playwright() as p:
       const typ=LCBattle.gearBonus({...state,level:10,equipped:Object.fromEntries(E.GEAR.filter(x=>x.class===cls&&x.level===10).map(p=>[p.slot,p.id])),runes:[],trinkets:[]});
       return {g0,big,typ,unchanged:snap===JSON.stringify(state),caps:LCBattle.HORDE_CONFIG.gear}})()''')
     ok(tag+' gear: none = no bonus; save not modified', g['g0']['atk']==0 and g['g0']['def']==0 and g['unchanged'], g['g0'])
-    ok(tag+' gear: bonuses capped', g['big']['atk']<=g['caps']['atkCap']+1e-9 and g['big']['def']<=g['caps']['defCap']+1e-9 and g['big']['atk']>0, g['big'])
-    ok(tag+' gear: on-level set gives modest bonus', 0.08<=g['typ']['atk']<=0.15, g['typ'])
+    ok(tag+' gear: bonuses capped by level curve', g['big']['atk']<=0.15*g['caps']['capOver']+1e-9 and g['big']['def']<=0.08*g['caps']['capOver']+1e-9 and g['big']['atk']>0, g['big'])
+    cv=pg.evaluate("[1,10,50,100].map(L=>[LCBattle.atkCurve(L),LCBattle.defCurve(L)])")
+    ok(tag+' gear curve: ~+15% at L1-10, >+100% at L100, ward modest', abs(cv[0][0]-0.15)<0.01 and abs(cv[1][0]-0.15)<0.01 and 1.1<=cv[3][0]<=1.2 and cv[0][0]<cv[2][0]<cv[3][0] and cv[3][1]<=0.35, cv)
+    hs=pg.evaluate("[LCBattle.battleStats(100,0,100).foeMax, Math.round(LCBattle.HORDE_CONFIG.foeHpBase+100*LCBattle.HORDE_CONFIG.foeHpPerLvl)]")
+    ok(tag+' hordes compensate for typical gear at high level', hs[0]>hs[1], hs)
+    ok(tag+' gear: on-level set gives modest bonus', 0.08<=g['typ']['atk']<=0.16, g['typ'])
     d=pg.evaluate("(()=>{const C=LCBattle.HORDE_CONFIG,cc=C.critChance;C.critChance=0;const mk=()=>{const b=LCBattle.newBattle({id:'t',level:5,hordeId:'fallen_choir'},5,0,'grunt');return b};const a=mk(),b=mk();b.gear={atk:0.15,def:0.1};const r=()=>0.99;const ra=LCBattle.battleStep(a,'strike',r),rb=LCBattle.battleStep(b,'strike',r);C.critChance=cc;return [ra.dealt,rb.dealt,ra.taken,rb.taken]})()")
     ok(tag+' gear applied in combat (more dealt, less taken)', d[1]>d[0] and d[3]<d[2], d)
     # --- map-2 hooks (stubbed) ---
@@ -174,7 +241,7 @@ with sync_playwright() as p:
     # turn flow
     pg.evaluate("world.gated='x'; LCBattle.HORDE_CONFIG.idleMs=60000; openBattle(FIELD.hordes[0].id)")
     ok(tag+' battle open with two HP bars', pg.locator('.duelist i').count()==2)
-    ok(tag+' 3D horde figures with ground shadows', pg.locator('.lc-horde .lc-fig .lc-shadow').count()>=1 and pg.locator('.lc-horde .lc-fig img:visible').count()>=1, pg.locator('.lc-fig img:visible').count())
+    ok(tag+' 3D horde figures with ground shadows', pg.locator('.lc-horde .lc-fig .lc-shadow').count()>=1 and (pg.locator('.lc-horde .lc-fig img:visible').count()>=1 or pg.locator('.lc-horde .lc-fig .lc-enemy-sprite.on').count()>=1), pg.locator('.lc-fig img:visible').count())  # cut-out or ArtBot sprite
     hp0=pg.evaluate("battle.foe"); pg.evaluate("document.querySelector('[data-act=strike]').click()"); pg.wait_for_timeout(900)
     ok(tag+' strike lowers foe HP, foe answers', pg.evaluate("battle.foe")<hp0 and pg.evaluate("battle.you<battle.youMax"), pg.evaluate("[battle.foe,battle.you,battle.turn]"))
     # potion buy + use
@@ -184,9 +251,11 @@ with sync_playwright() as p:
     lt=pg.evaluate("LCBattle.lastTurn")  # read synchronously from the engine hook: HP after the heal, before the counter-hit
     ok(tag+' heal potion used as turn', pg.evaluate("state.potions.heal===0") and lt['action']=='heal' and lt['healed']>0 and lt['youBefore']==5 and lt['youAfterAct']==5+lt['healed'] and lt['turn']==2, lt); pg.wait_for_timeout(600)
     # win: loot + xp + gold + relocation
-    before=pg.evaluate("({xp:state.xp,lvl:state.level,coins:state.coins,inv:(state.inventory||[]).length,id:battle.id,pos:[FIELD.hordes[0].lat,FIELD.hordes[0].lng]})")
-    pg.evaluate("battle.foe=1; battle.trait=null; battle.busy=false"); pg.evaluate("document.querySelector('[data-act=strike]').click()"); pg.wait_for_timeout(900)
-    after=pg.evaluate("({xp:state.xp,lvl:state.level,coins:state.coins,inv:(state.inventory||[]).length,ids:FIELD.hordes.map(h=>h.id),h:FIELD.hordes[0]})")
+    before=pg.evaluate("({xp:state.xp,lvl:state.level,coins:state.coins,inv:(state.inventory||[]).length+(state.trinkets||[]).length+(state.questItems||[]).length+(state.quests||[]).length+(state.owned||[]).length,id:battle.id,pos:[FIELD.hordes[0].lat,FIELD.hordes[0].lng]})")
+    pg.evaluate("battle.foe=1; battle.trait=null; battle.busy=false"); pg.evaluate("document.querySelector('[data-act=strike]').click()")
+    try: pg.wait_for_function(f"state.coins>{before['coins']} && !FIELD.hordes.some(h=>h.id==='{before['id']}')", timeout=8000)  # win resolves after the turn animation (slow under load)
+    except Exception: pass
+    after=pg.evaluate("({xp:state.xp,lvl:state.level,coins:state.coins,inv:(state.inventory||[]).length+(state.trinkets||[]).length+(state.questItems||[]).length+(state.quests||[]).length+(state.owned||[]).length,ids:FIELD.hordes.map(h=>h.id),h:FIELD.hordes[0]})")
     ok(tag+' win gives loot+xp+gold', after['coins']>before['coins'] and after['inv']>before['inv'] and (after['xp']>before['xp'] or after['lvl']>before['lvl']), (before,after['coins'],after['inv']))
     moved=pg.evaluate(f"meters({{lat:{before['pos'][0]},lng:{before['pos'][1]}}}, FIELD.hordes[0])")
     ok(tag+' defeated horde respawns elsewhere', before['id'] not in after['ids'] and moved>60 and len(after['ids'])==n, moved)
@@ -223,6 +292,19 @@ with sync_playwright() as p:
     t=pg.evaluate("""new Promise(r=>{let f=0,s=performance.now(),w=0,last=s;function k(n){f++;w=Math.max(w,n-last);last=n;if(n-s<1500)requestAnimationFrame(k);else r({fps:f/1.5,worst:w})}document.querySelector('[data-act=strike]').click();requestAnimationFrame(k)})""")
     t['map_only_fps']=base; ok(tag+' battle animation fps ok (>=20 or >=60% of map alone; headless/shared CPU)', t['fps']>=20 or t['fps']>=0.6*base, t)
     pg.screenshot(path=f"/workspace/lifecraft/shots/battle-{vp['width']}.png")
+    bsx=pg.evaluate("""(()=>{const st=LCBattle.battleStatsState();return {w:st.wins,l:st.losses,v:st.v,b:st.bosses,r:st.recent.length,xp:st.xp,rare:st.rarest&&st.rarest.rarity,best:st.best}})()""")
+    ok(tag+' battle record tracks wins/losses/boss/xp/rarest', bsx['v']==1 and bsx['w']>=2 and bsx['l']>=1 and bsx['b']>=1 and bsx['xp']>0 and bsx['r']>=3 and bsx['rare'] and bsx['best']>=1, bsx)
+    mg=pg.evaluate("""(()=>{const keep=state.battleStats;state.battleStats={wins:3,recent:'bad'};const s=LCBattle.battleStatsState();const r={wins:s.wins,losses:s.losses,arr:Array.isArray(s.recent),v:s.v};
+      for(let i=0;i<15;i++)LCBattle.recordFight({hordeId:'ash_walkers',level:3,turn:4,creature:{name:'x'}},i%3?'win':'lose',{xp:5,gold:2});r.cap=s.recent.length;r.streak=s.streak;r.best=s.best;state.battleStats=keep;return r})()""")
+    ok(tag+' stats migration keeps data, fills fields; last 10 kept; streaks', mg['wins']==3 and mg['losses']==0 and mg['arr'] and mg['v']==1 and mg['cap']==10 and mg['best']>=2, mg)
+    pg.evaluate("document.getElementById('modal').hidden=true; battle=null; openSatchel()"); pg.wait_for_timeout(150)
+    pg.evaluate("document.querySelector('[data-stats]').click()"); pg.wait_for_timeout(150)
+    sp=pg.evaluate("""(()=>{const m=document.querySelector('#modal .lc-stats');return m&&{tiles:m.querySelectorAll('.lc-st-grid div').length,hordes:m.querySelectorAll('.lc-st-hordes li').length,recent:m.querySelectorAll('.lc-st-recent li').length,rare:!!m.querySelector('.lc-st-rare.lc-rarity')}})()""")
+    ok(tag+' stats panel opens from Satchel with rarity-styled rarest drop', sp and sp['tiles']==8 and sp['hordes']==8 and sp['recent']>=3 and sp['rare'], sp)
+    pg.evaluate("document.querySelector('[data-stats-back]').click()"); pg.wait_for_timeout(100)
+    pg.evaluate("document.querySelector('.satchel [data-tut]').click()")
+    ok(tag+' tutorial replay from Satchel', pg.evaluate("!document.getElementById('lc-tut').hidden"))
+    pg.evaluate("document.querySelector('[data-tut-skip]').click(); document.querySelector('[data-satchel-close]').click()")
     c.close()
   ok('no console/page errors', not errs, errs[:5])
   b.close()
