@@ -222,7 +222,7 @@ function buildShell() {
   scrim.id = "drawer-scrim"; scrim.dataset.act = "dock"; scrim.dataset.id = "map";
   document.body.appendChild(scrim);
   const hash = location.hash.replace("#", "");
-  sheetOpen(!isPhone() || ["sanctum", "skills", "profile", "options", "lens", "armory", "guilds", "market"].includes(hash));
+  sheetOpen(!isPhone() || ["sanctum", "skills", "profile", "options", "lens", "armory", "guilds", "market"].concat(window.LifeCraftStory ? LifeCraftStory.ids : []).includes(hash));
 }
 function sheetOpen(open) {
   ui.sheet = !!open;
@@ -235,11 +235,11 @@ function sheetOpen(open) {
 function render() {
   document.body.classList.toggle("reduce", !state.motion);
   const hash = location.hash.replace("#", "");
-  if (["sanctum", "skills", "profile", "options", "lens", "armory", "guilds", "market"].includes(hash)) ui.view = hash;
+  if (["sanctum", "skills", "profile", "options", "lens", "armory", "guilds", "market"].concat(window.LifeCraftStory ? LifeCraftStory.ids : []).includes(hash)) ui.view = hash;
   document.getElementById("side").innerHTML = side();
   document.getElementById("top").innerHTML = mast();
   window.LifeCraftSound && (LifeCraftSound.setGate(() => !!state.sound), LifeCraftSound.music(ui.sheet && ui.view === "guilds" ? "guild" : "hub"));
-  const views = { sanctum: viewSanctum, skills: viewSkills, profile: viewProfile, options: viewOptions, lens: viewLens, armory: viewArmory, guilds: viewGuilds, market: viewMarket };
+  const views = { sanctum: viewSanctum, skills: viewSkills, profile: viewProfile, options: viewOptions, lens: viewLens, armory: viewArmory, guilds: viewGuilds, market: viewMarket, ...(window.LifeCraftStory ? LifeCraftStory.views : {}) }; // story hook
   try {
     const view = document.getElementById("view");
     view.innerHTML = views[ui.view]();
@@ -247,7 +247,7 @@ function render() {
   } catch (error) {
     document.getElementById("view").innerHTML = `<section class="panel"><h2>The scroll snagged.</h2><p>${esc(error.message)}</p></section>`;
   }
-  const names = { sanctum: "Sanctum", lens: "Field Lens", armory: "Armory", guilds: "Guilds", market: "Market", skills: "Skill tree", profile: "Profile", options: "Options" };
+  const names = { sanctum: "Sanctum", lens: "Field Lens", armory: "Armory", guilds: "Guilds", market: "Market", skills: "Skill tree", profile: "Profile", options: "Options" }; Object.assign(names, window.LifeCraftStory ? LifeCraftStory.names : {}); // story hook
   const title = document.querySelector("[data-pane-title]");
   if (title) title.textContent = names[ui.view] || "";
   document.querySelectorAll("#dock button").forEach((b) => b.classList.toggle("on", ui.sheet ? b.dataset.id === ui.view : b.dataset.id === "map"));
@@ -262,9 +262,10 @@ function side() {
     ["market", "Market", "Trade gear, gold at half"],
     ["skills", "Skill tree", "Shape your build"],
     ["profile", "Profile", "Your progress"],
-    ["options", "Options", "Tune the interface"]
+    ["options", "Options", "Tune the interface"],
+    ...(window.LifeCraftStory ? LifeCraftStory.navItems : []) // story hook
   ];
-  const icons = { sanctum: "◎", lens: "⌖", armory: "▣", guilds: "⚑", market: "◈", skills: "✧", profile: "☺", options: "⚙" };
+  const icons = { sanctum: "◎", lens: "⌖", armory: "▣", guilds: "⚑", market: "◈", skills: "✧", profile: "☺", options: "⚙", ...(window.LifeCraftStory ? LifeCraftStory.icons : {}) };
   return `
     <div class="brand"><div class="logo">✦</div><div><strong>LifeCraft</strong><small>REAL LIFE · RPG</small></div></div>
     <div>
@@ -274,7 +275,7 @@ function side() {
     <button class="player" data-act="view" data-id="profile"><span class="avatar-sm">${state.begun && state.className ? `<img class="char-portrait" data-cls="${esc(state.className)}" src="${portrait()}" alt="">` : initials(state.name)}</span><span>${esc(state.name)}<small>Level ${state.level} ${esc(state.title)}</small><i class="lvl" style="width:${Math.min(100, Math.round((state.xp % Math.max(1, state.xpToNext || 100)) / Math.max(1, state.xpToNext || 100) * 100))}%"></i></span></button>`;
 }
 function mast() {
-  const names = { sanctum: "Sanctum", lens: "Field Lens", armory: "Armory", guilds: "Guilds", market: "Market", skills: "Skill tree", profile: "Profile", options: "Options" };
+  const names = { sanctum: "Sanctum", lens: "Field Lens", armory: "Armory", guilds: "Guilds", market: "Market", skills: "Skill tree", profile: "Profile", options: "Options" }; Object.assign(names, window.LifeCraftStory ? LifeCraftStory.names : {}); // story hook
   const nxt = Math.max(1, state.xpToNext || need(state.level));
   const into = state.xp % nxt;
   const pct = Math.min(100, Math.round(into / nxt * 100));
@@ -454,7 +455,7 @@ function showTalk(npc, nodeId) {
   const text = typeof node.text === "function" ? node.text(mem) : node.text;
   const choices = (node.choices || []).map((choice, i) => `<button type="button" class="${i === 0 ? "primary" : "ghost"}" data-act="talk-choice" data-id="${esc(npc.id)}" data-next="${esc(choice.next)}" data-choice="${esc(choice.id)}"><b>${esc(choice.label)}</b><small>What happens · ${esc(choice.stake || "You lose nothing.")}</small></button>`).join("");
   modal.hidden = false;
-  modal.innerHTML = `<div class="cache dialogue"><img class="npc-face npc-figure" src="${figureOf(npc)}" alt=""><div class="eyebrow">${esc(npc.role)}</div><h2>${esc(npc.name)}</h2><p class="note">${esc(text)}</p>${pending ? `<p class="stake"><b>WHAT CHANGED</b>${esc(pending)}</p>` : ""}${memoryLine(npc, nodeId)}<div class="actions talk-choices">${choices}<button type="button" class="ghost" data-act="talk-choice" data-id="${esc(npc.id)}" data-next="leave" data-choice=""><b>Bye for now</b><small>What happens · You leave the chat. You lose nothing.</small></button></div></div>`;
+  modal.innerHTML = `<div class="cache dialogue"><img class="npc-face npc-figure" src="${figureOf(npc)}" alt=""><div class="eyebrow">${esc(npc.role)}</div><h2>${esc(npc.name)}</h2><p class="note">${esc(text)}</p>${pending ? `<p class="stake"><b>WHAT CHANGED</b>${esc(pending)}</p>` : ""}${memoryLine(npc, nodeId)}${window.LifeCraftStory ? LifeCraftStory.npcAside(npc) : ""}<div class="actions talk-choices">${choices}<button type="button" class="ghost" data-act="talk-choice" data-id="${esc(npc.id)}" data-next="leave" data-choice=""><b>Bye for now</b><small>What happens · You leave the chat. You lose nothing.</small></button></div></div>`;
   if (pending) save();
 }
 function applyTalkChoice(npc, choice) {
@@ -2302,6 +2303,7 @@ function viewSanctum() {
           <div class="fine"><span>EARNED EXPERIENCE</span><span>${pct}% FORGED</span></div>
         </div>
         ${nextMove()}
+        ${window.LifeCraftStory ? LifeCraftStory.sanctumCard() : ""}
       </div>
       <aside class="figure-card ${glow()}">
         <div class="vials"><b>WILLPOWER</b><b>FOCUS</b></div>
