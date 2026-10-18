@@ -16,12 +16,10 @@
     "injured"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x for the other side)"
-   },
    "height_m": 0.45,
    "kb": 77.2,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "ravens/raven_flock": {
    "category": "ravens",
@@ -32,12 +30,10 @@
     "flock_burst"
    ],
    "additive": false,
-   "views": {
-    "34": "default"
-   },
    "height_m": 1.6,
    "kb": 58.7,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "hordes/bone_file/grunt": {
    "category": "hordes",
@@ -979,12 +975,10 @@
     "loot_burst"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x)"
-   },
    "height_m": 0.6,
    "kb": 56.9,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "chests/chest_rare": {
    "category": "chests",
@@ -998,12 +992,10 @@
     "loot_burst"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x)"
-   },
    "height_m": 0.6,
    "kb": 64.0,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "chests/chest_epic": {
    "category": "chests",
@@ -1017,12 +1009,10 @@
     "loot_burst"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x)"
-   },
    "height_m": 0.6,
    "kb": 81.5,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "chests/mimic": {
    "category": "chests",
@@ -1037,12 +1027,10 @@
     "death"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x)"
-   },
    "height_m": 0.6,
    "kb": 64.5,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "chests/loot_cache": {
    "category": "chests",
@@ -1056,12 +1044,10 @@
     "sealing"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x)"
-   },
    "height_m": 0.5,
    "kb": 46.1,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "fx/loot_sparkle": {
    "category": "fx",
@@ -1341,12 +1327,10 @@
     "idle"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x)"
-   },
    "height_m": 11.200000000000001,
    "kb": 9.9,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "props/ruined_barn": {
    "category": "props",
@@ -1357,12 +1341,10 @@
     "idle"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x)"
-   },
    "height_m": 6.4,
    "kb": 12.1,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "props/grain_bins": {
    "category": "props",
@@ -1373,12 +1355,10 @@
     "idle"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x)"
-   },
    "height_m": 4.0,
    "kb": 6.9,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "props/pumpjack": {
    "category": "props",
@@ -1390,12 +1370,10 @@
     "lurch"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x)"
-   },
    "height_m": 4.0,
    "kb": 76.7,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "props/broken_fence": {
    "category": "props",
@@ -1406,12 +1384,10 @@
     "idle"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x)"
-   },
    "height_m": 2.5600000000000005,
    "kb": 3.7,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "props/shelterbelt_tree": {
    "category": "props",
@@ -1422,12 +1398,10 @@
     "sway"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x)"
-   },
    "height_m": 4.800000000000001,
    "kb": 23.9,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "props/hay_bale": {
    "category": "props",
@@ -1438,12 +1412,10 @@
     "idle"
    ],
    "additive": false,
-   "views": {
-    "34": "default (mirror x)"
-   },
    "height_m": 1.4400000000000002,
    "kb": 2.1,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "view_note": "single 3/4 view, mirror x"
   },
   "props/gravel_road_straight": {
    "category": "props",

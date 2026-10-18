@@ -128,5 +128,5 @@ elif var=='pumpjack':
         n=eye.node_tree.nodes['Principled BSDF'].inputs['Emission Strength']; n.default_value=10*math.sin(u*math.pi); n.keyframe_insert('default_value',frame=f)
     clips=[('pump',1,12,True,8),('lurch',13,20,False,12)]
 bpy.context.scene.cycles.use_denoising=True; bpy.context.scene.cycles.denoiser='OPENIMAGEDENOISE'
-nfr=sum(c[2]-c[1]+1 for c in clips); K.render_clips(clips,out,cell=cell,cols=min(8,nfr),extra={'height_m':ortho*.8,'thumb_clip':clips[0][0],'views':{'34':'default (mirror x)'}})
+nfr=sum(c[2]-c[1]+1 for c in clips); K.render_clips(clips,out,cell=cell,cols=min(8,nfr),extra={'height_m':ortho*.8,'thumb_clip':clips[0][0],'view_note':'single pre-rendered 3/4 view; mirror x for the other side'})
 print('PROP DONE',var)
