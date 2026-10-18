@@ -1,0 +1,43 @@
+import os
+from playwright.sync_api import sync_playwright
+URL=os.environ.get('LC_URL','http://localhost:8765'); R=[]; errs=[]
+def ok(n,c,i=''): R.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n, i)
+STUB="""(()=>{window.__aud=[];class FA{constructor(s){this.src=s||'';this.volume=1;this.loop=false;this.paused=true;this.currentTime=0}
+play(){this.paused=false;window.__aud.push({src:this.src,loop:this.loop});return Promise.resolve()}pause(){this.paused=true}cloneNode(){const a=new FA(this.src);return a}}
+window.Audio=FA;})()"""
+def plays(pg): return pg.evaluate("window.__aud.map(a=>a.src.split('/').slice(-2).join('/'))")
+with sync_playwright() as p:
+    b=p.chromium.launch(); c=b.new_context(viewport={'width':1280,'height':720})
+    c.add_init_script(STUB)
+    c.route('**/api/interpreter', lambda r: r.fulfill(status=200, content_type='application/json', body='{"elements":[]}'))
+    c.route('**/api/osm*', lambda r: r.fulfill(status=200, content_type='application/json', body='{"f":[]}'))
+    pg=c.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.goto(URL+'/?dev=0&intro=0'); pg.wait_for_timeout(400)
+    ok('api exposed', pg.evaluate("!!window.LifeCraftSound && LifeCraftSound.events.includes('strike') && LifeCraftSound.tracks.includes('combat')"))
+    pg.evaluate("LifeCraftSound.play('quest-complete')")
+    ok('locked before gesture', plays(pg)==[], plays(pg))
+    pg.fill('form.create input[name=name]','Au'); pg.click('.class-card[data-id=Sorcerer]',force=True); pg.click('form.create button[type=submit]',force=True); pg.wait_for_timeout(300)
+    pg.evaluate("state.toured=true;save();document.getElementById('modal').hidden=true;render()")
+    ok('hub music after gesture', any(s.startswith('music/sanctum-hub') for s in plays(pg)), plays(pg))
+    ok('hub music loops', pg.evaluate("window.__aud.some(a=>a.loop)"))
+    pg.evaluate("window.__aud=[];record(state.quests.find(q=>q.status==='active').id)")
+    ok('quest complete sfx', 'sfx/quest-complete.mp3' in plays(pg) or 'sfx/quest-complete-2.mp3' in plays(pg), plays(pg))
+    pg.evaluate("window.__aud=[];reveal()")
+    pp=plays(pg); ok('cache reveal + xp + gold', 'sfx/cache-gold-reveal.mp3' in pp and 'sfx/xp-tick-gain.mp3' in pp and any('gold-gain' in s for s in pp), pp)
+    pg.evaluate("window.__aud=[];location.hash='guilds';ui.view='guilds';sheetOpen(true);render()"); pg.wait_for_timeout(100)
+    ok('guild hearth music', any(s.startswith('music/guild-hearth') for s in plays(pg)), plays(pg))
+    pg.evaluate("window.__aud=[];for(let i=0;i<20;i++)LifeCraftSound.play('strike')")
+    v=set(plays(pg)); ok('strike variants', len(v)>=2 and all('user-strike-lunge' in s for s in v), v)
+    pg.evaluate("window.__aud=[];LifeCraftSound.music('combat')"); ok('combat music', plays(pg)==['music/one-more-pull.mp3'], plays(pg))
+    pg.evaluate("window.__aud=[];state.sound=false;save();LifeCraftSound.refresh();LifeCraftSound.play('gold-gain');LifeCraftSound.music('hub')")
+    ok('sound off gates everything', plays(pg)==[], plays(pg))
+    pg.evaluate("state.sound=true;save();LifeCraftSound.refresh()")
+    pg.evaluate("window.__aud=[];const r=document.createElement('div');document.body.appendChild(r);window.lifecraftIntro={root:r};LifeCraftSound.stop();LifeCraftSound.play('loot');LifeCraftSound.music('hub')")
+    ok('silent during intro', plays(pg)==[], plays(pg))
+    pg.evaluate("lifecraftIntro.root.remove();window.dispatchEvent(new Event('lifecraft:intro-done'))")
+    ok('music resumes after intro', any('sanctum-hub' in s for s in plays(pg)), plays(pg))
+    ok('options label', pg.evaluate("viewOptions().includes('Sound and music')"))
+    ok('files exist', all(os.path.exists('assets/audio/'+s) for s in ['sfx/raven-flyby-call-4.mp3','music/blade-loop.mp3','music/strings-ruin-of-the-old-hall.mp3']))
+    ok('no page errors', not errs, errs)
+    b.close()
+print(f'{sum(R)}/{len(R)} passed')
