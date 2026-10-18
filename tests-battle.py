@@ -146,6 +146,19 @@ with sync_playwright() as p:
       r.fb=LCBattle.uiArt('frame_epic');r.fl=LCBattle.uiArt('loot_mythic');LCBattle.ART.manifest=keep;r.small=innerWidth<600;return r})()""")
     ok(tag+' battle_ui manifest lookup (128px loot on phones) + default-path fallback', ua['f']=='art/battle/frame_epic.webp' and ua['i'].endswith('icon_crit.webp') and ua['o']['atlas'].endswith('_boss_overlay/atlas.webp')
        and ua['l']['atlas'].endswith('atlas_128.webp' if ua['small'] else 'loot_epic/atlas.webp') and ua['fb']=='assets/battle/frame_epic.webp' and ua['fl']['frames'].endswith('frames_128.json' if ua['small'] else '/frames.json'), ua)
+    bsx=pg.evaluate("""(()=>{const st=LCBattle.battleStatsState();return {w:st.wins,l:st.losses,v:st.v,b:st.bosses,r:st.recent.length,xp:st.xp,rare:st.rarest&&st.rarest.rarity,best:st.best}})()""")
+    ok(tag+' battle record tracks wins/losses/boss/xp/rarest', bsx['v']==1 and bsx['w']>=2 and bsx['l']>=1 and bsx['b']>=1 and bsx['xp']>0 and bsx['r']>=3 and bsx['rare'] and bsx['best']>=1, bsx)
+    mg=pg.evaluate("""(()=>{const keep=state.battleStats;state.battleStats={wins:3,recent:'bad'};const s=LCBattle.battleStatsState();const r={wins:s.wins,losses:s.losses,arr:Array.isArray(s.recent),v:s.v};
+      for(let i=0;i<15;i++)LCBattle.recordFight({hordeId:'ash_walkers',level:3,turn:4,creature:{name:'x'}},i%3?'win':'lose',{xp:5,gold:2});r.cap=s.recent.length;r.streak=s.streak;r.best=s.best;state.battleStats=keep;return r})()""")
+    ok(tag+' stats migration keeps data, fills fields; last 10 kept; streaks', mg['wins']==3 and mg['losses']==0 and mg['arr'] and mg['v']==1 and mg['cap']==10 and mg['best']>=2, mg)
+    pg.evaluate("document.getElementById('modal').hidden=true; battle=null; openSatchel()"); pg.wait_for_timeout(150)
+    pg.evaluate("document.querySelector('[data-stats]').click()"); pg.wait_for_timeout(150)
+    sp=pg.evaluate("""(()=>{const m=document.querySelector('#modal .lc-stats');return m&&{tiles:m.querySelectorAll('.lc-st-grid div').length,hordes:m.querySelectorAll('.lc-st-hordes li').length,recent:m.querySelectorAll('.lc-st-recent li').length,rare:!!m.querySelector('.lc-st-rare.lc-rarity')}})()""")
+    ok(tag+' stats panel opens from Satchel with rarity-styled rarest drop', sp and sp['tiles']==8 and sp['hordes']==8 and sp['recent']>=3 and sp['rare'], sp)
+    pg.evaluate("document.querySelector('[data-stats-back]').click()"); pg.wait_for_timeout(100)
+    pg.evaluate("document.querySelector('.satchel [data-tut]').click()")
+    ok(tag+' tutorial replay from Satchel', pg.evaluate("!document.getElementById('lc-tut').hidden"))
+    pg.evaluate("document.querySelector('[data-tut-skip]').click(); document.querySelector('[data-satchel-close]').click()")
     # --- randomized gear drops + rarity visuals ---
     rg=pg.evaluate("""(()=>{let s=1;const r=()=>{s=(s*16807)%2147483647;return s/2147483647};const L=40,out=[];for(let i=0;i<400;i++)out.push(LCBattle.rollGear(L,r));
       const C=LCBattle.HORDE_CONFIG.loot,cnt=Object.fromEntries(C.rarities.map(x=>[x.id,x.rolls]));
