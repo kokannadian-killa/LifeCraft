@@ -44,6 +44,18 @@ with sync_playwright() as p:
     pg.evaluate("document.getElementById('modal').hidden=true; state.hp=2; LCBattle.rest.debug=true; LCBattle.HORDE_CONFIG.restRegenPerMin=60; LCBattle.restTick()")
     pg.wait_for_timeout(2500); pg.evaluate("LCBattle.restTick()")
     ok(tag+' rest regenerates HP', pg.evaluate("state.hp")>2, pg.evaluate("state.hp"))
+    # sound delegation to Ko's sound.js (spy on LifeCraftSound)
+    pg.evaluate("document.getElementById('modal').hidden=true; LCBattle.rest.debug=false; state.sound=true; window.__snd=[]; const L=window.LifeCraftSound; if(L){['play','music'].forEach(f=>{const o=L[f]; L[f]=(a)=>{__snd.push(f+':'+a); try{return o(a)}catch(e){}}})}")
+    if pg.evaluate("!!window.LifeCraftSound"):
+      pg.evaluate("openBattle(FIELD.hordes[3].id); battle.cd=0"); pg.evaluate("document.querySelector('[data-act=special]').click()"); pg.wait_for_timeout(900); pg.evaluate("render()"); want=pg.evaluate("LifeCraftSound._state().wanted")
+      pg.evaluate("battle.foe=1; battle.busy=false; document.querySelector('[data-act=strike]').click()"); pg.wait_for_timeout(1200)
+      snd=pg.evaluate("__snd")
+      ok(tag+' battle sounds delegate to LifeCraftSound', all(x in snd for x in ['music:combat','play:strike','play:horde-answer','play:quest-complete','music:hub']), snd)
+      i=snd.index('play:quest-complete') if 'play:quest-complete' in snd else len(snd)
+      ok(tag+' combat music kept mid-fight (after app render)', want=='combat', want)
+      ok(tag+' hub music after win', pg.evaluate("LifeCraftSound._state().wanted")=='hub')
+      ok(tag+' no unknown sound events', all(x.split(':')[1] in pg.evaluate("LifeCraftSound.events.concat(LifeCraftSound.tracks)") for x in snd), snd)
+      pg.evaluate("document.getElementById('modal').hidden=true")
     # perf: per-turn frame budget on this viewport
     base=pg.evaluate("new Promise(r=>{let f=0,s=performance.now();function k(n){f++;if(n-s<1500)requestAnimationFrame(k);else r(f/1.5)}requestAnimationFrame(k)})")
     pg.evaluate("LCBattle.rest.debug=false; openBattle(FIELD.hordes[2].id)")

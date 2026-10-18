@@ -47,20 +47,48 @@ const HORDE_CONFIG = {
 
 let battle = null;
 // Soundtrack/SFX hooks (sound.js); silent no-ops when it is absent.
+// Keep combat music during a fight: app.js render() re-requests "hub"/"guild" on every repaint.
+// Additive wrapper around sound.js's music(); a no-op when sound.js is absent.
+function guardCombatMusic() {
+  const LS = window.LifeCraftSound;
+  if (!LS || LS._battleGuard) return;
+  const music = LS.music;
+  LS.music = function (track) { if (battle && track !== "combat" && track !== "combat-loop") return; return music.apply(this, arguments); };
+  LS._battleGuard = true;
+}
+document.addEventListener("DOMContentLoaded", guardCombatMusic);
 const lcSound = (fn, arg) => { try { if (window.LifeCraftSound && window.LifeCraftSound[fn]) window.LifeCraftSound[fn](arg); } catch {} };
 
 // ---- Sound manager. Map event -> file under assets/sfx/. Missing files fall back to the
 // synth fanfare() voices from app.js, so it works before Ko's .wav files arrive. ----
 const SFX = {
   files: { attack: null, hit: null, crit: null, miss: null, potion: null, victory: null, defeat: null, loot: null, levelup: null },
-  fallback: { attack: "hit", hit: "startle", crit: "level", miss: "croak", potion: "win", victory: "win", defeat: "croak", loot: "win", levelup: "level" },
+  fallback: { special: "hit", injured: null, buy: "win", attack: "hit", hit: "startle", crit: "level", miss: "croak", potion: "win", victory: "win", defeat: "croak", loot: "win", levelup: "level" },
   volume: Number(localStorage.getItem("lifecraft.sfx.vol") || 0.8),
   muted: localStorage.getItem("lifecraft.sfx.mute") === "1",
   cache: {}, unlocked: false,
   preload() { Object.entries(this.files).forEach(([k, f]) => { if (f && !this.cache[k]) { const a = new Audio(f); a.preload = "auto"; this.cache[k] = a; } }); },
   unlock() { if (this.unlocked) return; this.unlocked = true; this.preload(); Object.values(this.cache).forEach((a) => { a.muted = true; a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; }); }); },
+  // Battle event -> Ko's sounds in sound.js (window.LifeCraftSound). Arrays play together.
+  // Voice clips (~3 s) are kept to crits/specials so quick turns don't pile up.
+  ko: {
+    attack: ["strike"], special: ["strike", "@attack"], crit: ["strike", "@attack"],
+    hit: ["horde-answer"], injured: ["@injured"], miss: [], potion: ["xp-gain"],
+    victory: ["quest-complete"], defeat: ["@injured"], loot: ["loot"], levelup: ["xp-gain", "gold-gain"], buy: ["item-sold"]
+  },
+  koName(n) {
+    const male = typeof state === "undefined" || (state.gender || "male") !== "female";
+    if (n === "@attack") return male ? "male-attack" : null;
+    if (n === "@injured") return male ? "male-injured" : "injured";
+    return n;
+  },
   play(ev) {
     if (this.muted || (typeof state !== "undefined" && state.sound === false)) return;
+    const LS = window.LifeCraftSound;
+    if (LS && this.ko[ev]) { // delegate; sound.js applies its own gate/unlock
+      this.ko[ev].forEach((n) => { const k = this.koName(n); if (k && (LS.events || []).includes(k)) try { LS.play(k); } catch (e) {} });
+      return;
+    }
     const a = this.cache[ev];
     if (a) { const c = a.cloneNode(); c.volume = this.volume; c.play().catch(() => {}); return; }
     if (typeof fanfare === "function" && this.fallback[ev]) try { fanfare(this.fallback[ev]); } catch (e) {}
@@ -201,7 +229,7 @@ function buyPotion(kind) {
   const price = HORDE_CONFIG.potionPrice[kind];
   if (!price) return false;
   if ((state.coins || 0) < price) { if (typeof toast === "function") toast("Not enough gold. Nothing is lost."); return false; }
-  state.coins -= price; potions()[kind] = (potions()[kind] || 0) + 1; save();
+  state.coins -= price; potions()[kind] = (potions()[kind] || 0) + 1; save(); SFX.play("buy");
   if (typeof toast === "function") toast((kind === "heal" ? "Healing" : "Fury") + " potion bought for " + price + " gold.");
   if (battle) paintBattle(); else if (openSatchel.open) openSatchel();
   return true;
@@ -255,7 +283,7 @@ function openBattle(id) {
   if (!horde || battle) return;
   openSatchel.open = false;
   battle = newBattle(horde, state.level || 1, (state.skills || []).length);
-  lcSound("music", "combat");
+  guardCombatMusic(); lcSound("music", "combat");
   battle.you = playerHp();
   battle.log = horde.name + " steps out. The field is " + scale().name + ". Strike, guard, or use your move. Standing idle invites a blow. A loss takes nothing.";
   paintBattle();
@@ -269,7 +297,7 @@ function armIdle() {
   b.idleTimer = setTimeout(() => {
     if (battle !== b) return;
     const m = document.getElementById("modal");
-    if (m.hidden || !m.querySelector(".lc3d")) { battle = null; return; } // battle screen was closed elsewhere
+    if (m.hidden || !m.querySelector(".lc3d")) { battle = null; lcSound("music", "hub"); return; } // battle screen was closed elsewhere
     if (!b.busy) battleAct("idle");
   }, HORDE_CONFIG.idleMs);
 }
@@ -283,7 +311,7 @@ function battleAct(action) {
   const atk = attackFor(state.className, state.level);
   const verb = r.action === "special" ? atk.name + " lands for " + r.dealt + "." : r.action === "strike" ? "You land a blow for " + r.dealt + "." : r.action === "guard" ? "You raise a guard." : r.action === "heal" ? "You drink a healing potion (+" + r.healed + " HP)." : r.action === "fury" ? "Fury burns: your next " + HORDE_CONFIG.furyTurns + " attacks hit harder." : "You hesitate.";
   b.crit = !!r.crit; b.healed = r.healed || 0;
-  if (r.dealt) { b.struck = true; b.phase = "strike"; b.lastHit = r.dealt; b.log = (r.crit ? "CRITICAL! " : "") + verb; SFX.play(r.crit ? "crit" : "attack"); lcSound("play", "strike"); }
+  if (r.dealt) { b.struck = true; b.phase = "strike"; b.lastHit = r.dealt; b.log = (r.crit ? "CRITICAL! " : "") + verb; SFX.play(r.crit ? "crit" : r.action === "special" ? "special" : "attack"); }
   else if (r.action === "heal" || r.action === "fury") { b.phase = "potion"; b.potion = r.action; b.log = verb; SFX.play("potion"); }
   else { b.phase = r.action === "guard" ? "guard" : "open"; b.log = verb; if (r.action === "idle") SFX.play("miss"); }
   state.hp = Math.max(0, b.you);
@@ -294,7 +322,7 @@ function battleAct(action) {
     b.phase = "answer"; b.lastHit = r.taken; state.hp = Math.max(0, b.you);
     b.log = verb + " They answer for " + r.taken + "." + (b.focus ? " Your guard sets up the next blow." : "");
     b.crit = false;
-    SFX.play("hit"); lcSound("play", "horde-answer"); if (r.taken > 0) setTimeout(() => lcSound("play", "injured"), 250);
+    SFX.play("hit"); if (r.taken >= Math.max(1, b.youMax * 0.15) || r.over === "lose") setTimeout(() => SFX.play("injured"), 250);
     paintBattle();
     b.busy = false;
     if (r.over === "lose") return setTimeout(() => { if (battle === b) loseBattle(); }, HORDE_CONFIG.animMs);
