@@ -786,6 +786,7 @@ function armIdle() {
 function battleAct(action) {
   const b = battle;
   if (!b || b.busy) return;
+  if (b.paused && action !== "idle") { const el = document.getElementById("lc-tut"); if (el && !el.hidden) closeTutorial(); } // acting ends the tutorial
   clearTimeout(b.idleTimer);
   if (action === "heal" || action === "fury") { const p = potions(); if (!(p[action] > 0)) return; p[action]--; }
   b.busy = true;
@@ -1007,6 +1008,8 @@ function openTutorial(step) {
   el.innerHTML = `<div class="lc-tut-card"><div class="lc-tut-dots">${TUTORIAL.map((_, i) => `<i class="${i === step ? "on" : ""}"></i>`).join("")}</div><small>HOW BATTLES WORK · ${step + 1}/${TUTORIAL.length}</small><h3>${esc(s.t)}</h3><p>${esc(s.b)}</p><div class="lc-tut-actions"><button class="ghost" data-tut-skip>Skip</button><button class="primary" data-tut-next>${last ? "Got it" : "Next"}</button></div></div>`;
   el.hidden = false;
 }
+// Close the tutorial if the battle screen goes away (other modals must never sit under it).
+document.addEventListener("DOMContentLoaded", () => { const m = document.getElementById("modal"); if (m && typeof MutationObserver === "function") new MutationObserver(() => { const el = document.getElementById("lc-tut"); if (el && !el.hidden && (m.hidden || !m.querySelector(".lc3d"))) closeTutorial(); }).observe(m, { childList: true, attributes: true, attributeFilter: ["hidden"] }); });
 function closeTutorial() {
   const el = document.getElementById("lc-tut"); if (el) { el.hidden = true; el.innerHTML = ""; }
   markTutorialSeen();
