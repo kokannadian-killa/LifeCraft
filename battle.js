@@ -66,7 +66,7 @@ const HORDE_CONFIG = {
   creatureWeights: { grunt: 45, caster: 25, skirmisher: 22, elite: 8 },
   // 3D art manifest URL. Ko's art lives in /workspace/lifecraft/art (not under the site root yet), so this stays
   // null (no request, no 404) until it's served; then set "art/manifest.json". Falls back to 2D art either way.
-  artManifest: null, artRoot: "art/hordes/",
+  artManifest: "art/manifest.json", artRoot: "assets/sprites/hordes/", // site-root manifest (battle_ui art under assets/battle/)
   figures: [3, 6],
   // combat
   foeHpBase: 28, foeHpPerLvl: 7,
@@ -656,9 +656,10 @@ function equippedRolls(user) {
   const eq = user.equipped || {}, add = (rs) => (rs || []).forEach((r) => { if (out[r.k] !== undefined) out[r.k] += r.v; });
   for (const [slot, id] of Object.entries(eq)) {
     const t = (user.trinkets || []).find((p) => p.slot === slot && (p.id || p.baseItemID) === id);
-    if (t) add(t.rolls); else if (user.gearRolls && user.gearRolls[id]) add(user.gearRolls[id].rolls);
+    const copy = user.gearEquip && user.gearItems && user.gearItems[user.gearEquip[slot]]; // per-copy gear (app.js)
+    if (t) add(t.rolls); else if (copy && copy.baseItemID === id) add(copy.rolls); else if (user.gearRolls && user.gearRolls[id]) add(user.gearRolls[id].rolls);
   }
-  for (const id of user.runes || []) if (user.gearRolls && user.gearRolls[id]) add(user.gearRolls[id].rolls);
+  for (const id of user.runes || []) { const c = user.gearEquip && user.gearItems && user.gearItems[user.gearEquip["rune:" + id]]; if (c) add(c.rolls); else if (user.gearRolls && user.gearRolls[id]) add(user.gearRolls[id].rolls); }
   return out;
 }
 // ---- Player HP, potions, rest (persisted on state; a defeat never touches xp/coins/items) ----

@@ -172,3 +172,8 @@ body.lc-mythic-shake #modal { animation: lc-mshake .6s cubic-bezier(.36,.07,.19,
 .horde[data-id^="boss-"] small { color: #ffd34d; font-weight: 800; }
 @media (max-width: 600px) { .lc-boss .lc-horde { transform: scale(1.2); } .lc-boss-aura { filter: blur(4px); } }
 @media (prefers-reduced-motion: reduce) { .lc-boss-aura { animation: none; } }
+/* ArtBot 2.5D enemy sprite in the battle (app.js decorateEnemySprites); the cut-out is the fallback */
+.lc-fig .lc-enemy-sprite { position: absolute; left: 50%; bottom: 0; height: 100%; aspect-ratio: 112 / 161; transform: translateX(-50%) scale(1.25); transform-origin: 50% 100%;
+  background-repeat: no-repeat; display: none; filter: drop-shadow(0 0 10px rgba(160, 20, 10, 0.45)); }
+.lc-fig .lc-enemy-sprite.on { display: block; }
+.lc-fig.has-sprite img { visibility: hidden; }

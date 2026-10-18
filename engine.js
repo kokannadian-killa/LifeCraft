@@ -164,7 +164,20 @@ const LifeCraftEngine = (() => {
     }
   }
 
+  // GEAR-RANDOM-SPEC §5.1: every gear/jewel drop gets a per-copy roll (ilvl -10..+10, 6 tiers, stat lines) from
+  // battle.js LCBattle.rollGear when it is loaded; quest items / quests are unchanged. (Lily)
   function generateLoot(user, quest) {
+    const drop = generateLootBase(user, quest);
+    try {
+      const B = typeof window !== "undefined" && window.LCBattle;
+      if (B && typeof B.rollGear === "function" && drop && (drop.type === "GEAR" || drop.type === "JEWEL")) {
+        const g = B.rollGear((user && user.level) || 1, null, quest && quest.boss ? { minRarity: "Epic" } : undefined);
+        Object.assign(drop, { ilvl: g.ilvl, itemLevel: g.ilvl, rarity: g.rarity, rolls: g.rolls, lines: g.lines, buff: g.lines.join(" · "), randomized: 1 });
+      }
+    } catch (e) {}
+    return drop;
+  }
+  function generateLootBase(user, quest) {
     const mates = Object.entries(CLASSES).filter(([, info]) => info.pillar === quest.pillar).map(([name]) => name);
     const wanted = mates[Math.floor(Math.random() * mates.length)] || classFor(quest.pillar);
     const difficulty = quest.type === "Main" ? 1.3 : quest.type === "Weekly" ? 1.15 : 1;

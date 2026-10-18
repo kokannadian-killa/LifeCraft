@@ -11,6 +11,7 @@
 import * as THREE from "./vendor/three.module.min.js";
 
 const ROOT = "assets/art2d/";
+const PHONE = typeof innerWidth === "number" && (innerWidth < 600 || (typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches));
 const S = { defs: new Map(), manifest: undefined, man: null, demo: false };
 export const sprites = S;
 const texL = new THREE.TextureLoader();
@@ -27,8 +28,21 @@ export function loadBillboard(dir, opts = {}) {
     if (!meta || !meta.cell) return null;
     let info = null; try { const r = await fetch(dir + "info.json"); if (r.ok) info = await r.json(); } catch {}
     const views = {};
-    for (const [k, v] of Object.entries(meta.views || {})) if (v && v.cell) views[k] = { meta: v, maps: mapsOf(dir, v) };
-    return { dir, meta, maps: mapsOf(dir, meta), views, height: opts.height_m || (info && info.height_m) || meta.height_m || 1.8 };
+    // ArtBot frames.json v1 (assets/sprites/): views {front|34|back: {dir, cell}}, each view dir holds its own
+    // frames.json + atlases, and <view>/phone/ the same at <=128 px cells (used on phones). (Lily, merge glue)
+    const sub = async (vd) => {
+      for (const d of (PHONE ? [vd + "phone/", vd] : [vd])) {
+        try { const r = await fetch(d + "frames.json"); if (r.ok) { const m = await r.json(); if (m && m.cell) return { meta: m, maps: mapsOf(d, m) }; } } catch {}
+      }
+      return null;
+    };
+    for (const [k, v] of Object.entries(meta.views || {})) {
+      if (v && v.dir) { const sv = await sub(dir + String(v.dir).replace(/\/?$/, "/")); if (sv) views[k] = sv; }
+      else if (v && v.cell) views[k] = { meta: v, maps: mapsOf(dir, v) };
+    }
+    const front = views.front && meta.views && meta.views.front && meta.views.front.dir ? views.front : null;
+    const top = front ? front.meta : meta;
+    return { dir, meta: top, maps: front ? front.maps : mapsOf(dir, meta), views, phone: PHONE && !!front, height: opts.height_m || (info && info.height_m) || meta.height_m || 1.8 };
   });
   S.defs.set(dir, p);
   return p;

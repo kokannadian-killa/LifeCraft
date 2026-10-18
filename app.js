@@ -1038,6 +1038,7 @@ function openFieldCache(id) {
   save();
   const drop = result.success ? result.chest : null;
   revealRitual(drop ? drop.name : cache.name, (drop && drop.img) || "assets/cache-burst.jpg", `+${quest.xp} XP · +${quest.coins} gold. ${drop ? esc(drop.name) + " · " + esc(drop.buff || "") : "A note."} The drop stays at or under your level.`, loot ? "LOOT CACHE" : "FIELD CACHE", quest.xp, drop && drop.rarity);
+  decorateDrop(drop);
   paintWorld();
 }
 const abyssCache = new Map();
@@ -2377,7 +2378,7 @@ function viewArmory() {
       <h2>${attune ? attune + " attuned" : "No single lead"}</h2>
       <div class="bars">${bars}</div>
       <p class="note">Armor, weapons, relics, and runes keep their class. A cache can also drop a ring, a necklace, a quest item, or another quest. Jewel buffs are small and never required. An empty ring or socket costs nothing.</p>
-      <div class="wardrobe">${wardrobe}<div class="class-set"><b>Runes · ${(state.runes || []).length}/3</b><div class="slot-row"><i>rune</i>${runes}</div></div><div class="class-set"><b>Jewels</b>${(state.trinkets || []).slice(0, 4).map((item) => `<button class="ward ${state.equipped[item.slot] === item.baseItemID ? "on" : ""}" data-act="wear-jewel" data-id="${item.baseItemID}"><img src="${item.img}" alt=""><small>${esc(item.name)}</small><em>${esc(item.slot)} · ${esc(item.buff)}</em></button>`).join("") || "<p class=\"note\">Rings and necklaces arrive in a sealed cache.</p>"}</div><div class="class-set"><b>Quest items</b>${(state.questItems || []).map((item) => `<div class="win"><span>${esc(item.name)}</span><b>${esc(item.text)}</b></div>`).join("") || "<p class=\"note\">Quest items stay after a cache is opened. A first word with someone in the hall leaves a keepsake, not a score.</p>"}</div></div>
+      <div class="wardrobe">${wardrobe}<div class="class-set"><b>Runes · ${(state.runes || []).length}/3</b><div class="slot-row"><i>rune</i>${runes}</div></div><div class="class-set"><b>Jewels</b>${(state.trinkets || []).slice(0, 4).map((item) => `<button class="ward ${rarityCls(item.rarity)} lc-chip ${state.equipped[item.slot] === item.baseItemID ? "on" : ""}" data-act="wear-jewel" data-id="${item.baseItemID}"><img src="${item.img}" alt=""><small>${esc(item.name)}</small><em>${esc(item.slot)} · ${esc(item.buff)}</em></button>`).join("") || "<p class=\"note\">Rings and necklaces arrive in a sealed cache.</p>"}</div><div class="class-set gear-copies"><b>Gear copies · ${Object.keys(state.gearItems || {}).length}</b>${Object.values(state.gearItems || {}).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 12).map((c) => itemTile(c, { wear: true, on: (state.gearEquip || {})[c.kind === "rune" ? "rune:" + c.baseItemID : c.slot] === c.uniqueItemID })).join("") || "<p class=\"note\">Each drop is its own copy with its own rolls.</p>"}</div><div class="class-set"><b>Quest items</b>${(state.questItems || []).map((item) => `<div class="win"><span>${esc(item.name)}</span><b>${esc(item.text)}</b></div>`).join("") || "<p class=\"note\">Quest items stay after a cache is opened. A first word with someone in the hall leaves a keepsake, not a score.</p>"}</div></div>
     </aside>
   </section>`;
 }
@@ -2476,9 +2477,70 @@ function keepDrop(drop) {
   if (drop.baseItemID && !state.owned.includes(drop.baseItemID)) state.owned.push(drop.baseItemID);
   const gear = GEAR.find((item) => item.id === drop.baseItemID);
   if (!gear) return;
+  // Per-copy gear (GEAR-RANDOM-SPEC §5.2): every copy keeps its own rolls, keyed by uniqueItemID.
+  state.gearItems = state.gearItems || {}; state.gearEquip = state.gearEquip || {};
+  if (drop.uniqueItemID) state.gearItems[drop.uniqueItemID] = { uniqueItemID: drop.uniqueItemID, baseItemID: drop.baseItemID, name: drop.name, slot: gear.slot, kind: gear.kind, img: drop.img || gear.img, rarity: drop.rarity || gear.rarity || "Common", ilvl: drop.ilvl || gear.level, rolls: drop.rolls || [], lines: drop.lines || [], at: Date.now() };
+  if (state.gearRolls) delete state.gearRolls[drop.baseItemID]; // superseded by the copy
   const result = LifeCraftEngine.claimGear(state, gear.id);
-  if (result.success) state = { ...state, ...result.updatedUser };
+  if (result.success) {
+    state = { ...state, ...result.updatedUser };
+    if (drop.uniqueItemID) wearCopySlot(drop.uniqueItemID);
+  }
 }
+// The equipped copy per slot (runes: "rune:<id>"); the engine still equips by baseItemID.
+function wearCopySlot(uid) {
+  const c = state.gearItems && state.gearItems[uid]; if (!c) return;
+  state.gearEquip = state.gearEquip || {};
+  if (c.kind === "rune") { if ((state.runes || []).includes(c.baseItemID)) state.gearEquip["rune:" + c.baseItemID] = uid; return; }
+  if ((state.equipped || {})[c.slot] === c.baseItemID) state.gearEquip[c.slot] = uid;
+}
+function wearCopy(uid) {
+  const c = state.gearItems && state.gearItems[uid]; if (!c) return;
+  if (c.kind !== "rune" && (state.equipped || {})[c.slot] !== c.baseItemID) {
+    const r = LifeCraftEngine.equip(state, GEAR.find((g) => g.id === c.baseItemID));
+    if (r && !r.success) return toast(r.error);
+    if (r && r.success) state = { ...state, ...r.updatedUser };
+  }
+  wearCopySlot(uid); save(); render();
+}
+function rarityCls(r) { return window.LCBattle && LCBattle.rarityClass ? LCBattle.rarityClass(r) : "lc-rarity lc-rarity-" + String(r || "common").toLowerCase(); }
+function itemTile(item, opts) {
+  const lines = (item.lines || []).length ? `<ul class="lc-r-lines">${item.lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : "";
+  const lvl = item.ilvl || item.itemLevel;
+  return `<div class="win lc-chip ${rarityCls(item.rarity)} inv-item" data-uid="${esc(item.uniqueItemID || item.id || "")}"><span class="lc-r-name">${esc(item.name)}</span><span class="lc-r-badge">${esc(item.rarity || "Common")}${lvl ? ` <small>Item level ${lvl}</small>` : ""}</span>${lines}${opts && opts.wear ? `<button class="ghost" data-act="wear-copy" data-id="${esc(item.uniqueItemID)}">${opts.on ? "Worn" : "Wear this copy"}</button>` : ""}</div>`;
+}
+// Save migration gearVer 1 (GEAR-RANDOM-SPEC §5.5), idempotent: every gear/jewel without rolls gets one deterministic
+// roll seeded from its id at ilvl = its level, keeping its rarity; gearRolls move into gearItems copies.
+function migrateGear(s) {
+  if (!s || s.gearVer >= 1) return s;
+  const B = window.LCBattle; if (!B || !B.rollGear || !B.mulberry32) return s;
+  const hash = (t) => { let h = 2166136261; t = String(t); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const fill = (it, lvl) => {
+    if (!it || (it.rolls && it.rolls.length)) return;
+    const rar = (B.RARITY_ORDER || []).includes(it.rarity) ? it.rarity : "Common";
+    const C = B.HORDE_CONFIG.loot, below = C.ilvlBelow, above = C.ilvlAbove; C.ilvlBelow = 0; C.ilvlAbove = 0;
+    let g; try { g = B.rollGear(lvl || 1, B.mulberry32(hash(it.uniqueItemID || it.id || it.baseItemID || it.name)), { rarity: rar }); } finally { C.ilvlBelow = below; C.ilvlAbove = above; }
+    Object.assign(it, { ilvl: g.ilvl, itemLevel: g.ilvl, rarity: rar, rolls: g.rolls, lines: g.lines, randomized: 1 });
+  };
+  s.gearItems = s.gearItems || {}; s.gearEquip = s.gearEquip || {};
+  (s.trinkets || []).forEach((t) => fill(t, t.level || s.level));
+  (s.inventory || []).forEach((d) => { if (d && (d.type === "GEAR" || d.type === "JEWEL")) fill(d, d.level || s.level); });
+  // one copy per owned catalog gear piece (equipped ones become the worn copy)
+  (s.owned || []).forEach((id) => {
+    const g = GEAR.find((x) => x.id === id); if (!g) return;
+    if (Object.values(s.gearItems).some((c) => c.baseItemID === id)) return;
+    const uid = "mig-" + id, prev = s.gearRolls && s.gearRolls[id];
+    const c = { uniqueItemID: uid, baseItemID: id, name: g.name, slot: g.slot, kind: g.kind, img: g.img, rarity: (prev && prev.rarity) || g.rarity || "Common", ilvl: (prev && prev.ilvl) || g.level || 1, rolls: (prev && prev.rolls) || [], lines: [], at: 0 };
+    if (prev && prev.rolls) c.lines = prev.rolls.map((r) => { const S = B.HORDE_CONFIG.loot.stats[r.k]; return S ? `+${r.v}${S.unit} ${S.label}` : ""; }).filter(Boolean);
+    else fill(c, g.level || 1);
+    s.gearItems[uid] = c;
+    if (g.kind === "rune" ? (s.runes || []).includes(id) : (s.equipped || {})[g.slot] === id) s.gearEquip[g.kind === "rune" ? "rune:" + id : g.slot] = uid;
+  });
+  delete s.gearRolls;
+  s.gearVer = 1;
+  return s;
+}
+function decorateDrop(drop) { try { if (drop && window.LCBattle && LCBattle.decorateReveal) LCBattle.decorateReveal(drop); } catch {} }
 function today() { return new Date().toISOString().slice(0, 10); }
 function finishPlace(id, seal) {
   const p = placeLens().find((item) => item.id === id);
@@ -2698,7 +2760,7 @@ function viewProfile() {
     </div>
     <div class="two">
       <section class="panel"><div class="eyebrow">RECENT WINS</div>${state.history.slice(0, 4).map((h) => `<div class="win"><span>${esc(h.title)}</span><b class="gold">+${h.xp} XP</b></div>`).join("")}</section>
-      <section class="panel"><div class="eyebrow">CACHES</div>${(state.inventory || []).slice(0, 4).map((item) => `<div class="win"><span>${esc(item.name)}</span><b class="gold">${esc(item.rarity)}</b></div>`).join("") || `<p class="note">No cache opened yet. Record a quest to forge one.</p>`}</section>
+      <section class="panel"><div class="eyebrow">CACHES</div>${(state.inventory || []).slice(0, 4).map((item) => itemTile(item)).join("") || `<p class="note">No cache opened yet. Record a quest to forge one.</p>`}</section>
       <section class="panel"><div class="eyebrow">MILESTONES</div>
         <div class="mile"><span>Keep returning<br><small>Log actions at your own pace</small></span><b>${Math.min(100, wins() * 7)}%</b></div>
         <div class="mile"><span>First clear<br><small>Complete your first quest</small></span><b>${state.history.length ? "100%" : "0%"}</b></div>
@@ -2782,6 +2844,7 @@ function reveal() {
   window.__lcLevels = grant.levels || 0;
   window.__lcGold = grant.coins || 0;
   revealRitual(title, img, `+${grant.xp} XP${grant.bonus ? " · class tint +" + grant.bonus : ""} · +${grant.coins} gold. ${esc(drop.buff || "")}. ${esc(drop.text || "")}`, (grant.levels ? "LEVEL " + (state.level) + " · " : "") + (drop.rarity || "CACHE") + " REVEAL", grant.xp, drop.rarity);
+  decorateDrop(drop);
   if (gear) {
     const wear = document.querySelector(".cutscene");
     if (wear) wear.insertAdjacentHTML("beforeend", `<button class="ghost" data-act="wear" data-id="${gear.id}">Dress the character</button>`);
@@ -2995,6 +3058,7 @@ function onClick(e) {
     const result = LifeCraftEngine.equip(state, gear);
     if (!result.success) return toast(result.error);
     state = { ...state, ...result.updatedUser };
+    { const latest = Object.values(state.gearItems || {}).filter((c) => c.baseItemID === id).sort((a, b) => (b.at || 0) - (a.at || 0))[0]; if (latest) wearCopySlot(latest.uniqueItemID); } // newest copy of that piece
     save();
     toast(gear.kind === "rune" ? ((state.runes || []).includes(gear.id) ? gear.name + " set. The buff is on the sheet." : gear.name + " lifted. It stays in the armory.") : gear.name + " worn. " + gear.class + " stats are on the sheet.");
     document.getElementById("modal").hidden = true;
@@ -3036,6 +3100,7 @@ function onClick(e) {
   if (act === "watch") return askSensor(sensorPlan(state.quests.find((q) => q.id === id) || {}).kind === "motion" ? "motion" : "motion", (ok) => ok ? watchQuest(id) : toast("Declined. The seal stays open. Leaving costs nothing."));
   if (act === "record") { burst(b, "gold"); record(id); }
   if (act === "open-cache") return reveal();
+  if (act === "wear-copy") return wearCopy(id);
   if (act === "skip") {
     const result = LifeCraftEngine.setAside(state, id);
     if (!result.success) return toast(result.error);
@@ -3368,3 +3433,33 @@ setInterval(() => { if (state && state.begun) save(); }, 15000);
 document.addEventListener("visibilitychange", () => { if (document.hidden && state) save(); });
 window.addEventListener("beforeunload", () => { if (state) save(); });
 window.addEventListener("storage", () => { if (document.getElementById("world")) paintWorld(); });
+// ---------------------------------------------------------------------------
+// Battle enemy as ArtBot's 2.5D sprite (assets/sprites/hordes/<horde>/<creature>/views/front/, phone/ atlas on
+// small screens), playing its idle clip; the 2D cut-out stays as the fallback until/unless the atlas loads.
+// battle.js still owns the battle; this only decorates the figures after each paint. (Lily)
+// ---------------------------------------------------------------------------
+function enemySpriteDir(hordeId, creatureId) {
+  const root = (typeof HORDE_CONFIG !== "undefined" && HORDE_CONFIG.artRoot) || "assets/sprites/hordes/";
+  const phone = typeof innerWidth === "number" && innerWidth < 600;
+  return root + hordeId + "/" + creatureId + "/views/front/" + (phone ? "phone/" : "");
+}
+function decorateEnemySprites() {
+  const b = typeof battle !== "undefined" ? battle : null;
+  if (!b || !b.hordeId || !b.creatureId || !window.LCBattle || !LCBattle.spriteSheet) return;
+  const dir = enemySpriteDir(b.hordeId, b.creatureId);
+  document.querySelectorAll("#modal .lc-horde .lc-fig").forEach((fig) => {
+    if (fig.querySelector(".lc-enemy-sprite")) return;
+    const el = document.createElement("i"); el.className = "lc-sprite lc-enemy-sprite"; el.dataset.dir = dir;
+    fig.appendChild(el);
+    LCBattle.spriteSheet(el, { dir, frames: dir + "frames.json", atlas: dir + "atlas_albedo.webp" }, ["idle"]);
+    // spriteSheet marks loaded sheets "on"; these atlases are lit art (not additive), and the cut-out hides once on.
+    const t0 = Date.now(), watch = () => { if (!el.isConnected) return; if (el.classList.contains("on")) { el.classList.remove("lc-additive"); fig.classList.add("has-sprite"); } else if (Date.now() - t0 < 8000) setTimeout(watch, 120); };
+    watch();
+  });
+}
+if (typeof paintBattle === "function") {
+  const basePaintBattle = paintBattle;
+  paintBattle = function () { const r = basePaintBattle.apply(this, arguments); try { decorateEnemySprites(); } catch {} return r; };
+}
+
+document.addEventListener("DOMContentLoaded", () => { try { if (typeof state !== "undefined" && state && !(state.gearVer >= 1)) { migrateGear(state); save(); } } catch {} });
