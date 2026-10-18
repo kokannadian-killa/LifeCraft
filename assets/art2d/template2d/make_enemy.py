@@ -102,6 +102,8 @@ def puppet(img, glow, spec):
     if spec.get('_weapon_poly'):
         from PIL import ImageDraw
         wm=Image.new('L',(w,h),0); ImageDraw.Draw(wm).polygon([tuple(p) for p in spec['_weapon_poly']],fill=255)
+        g_=int(spec.get('weapon_grow',0))
+        if g_: wm=wm.filter(ImageFilter.MaxFilter(2*g_+1))
         wm=np.array(wm.filter(ImageFilter.GaussianBlur(2)))/255.
         whole=np.maximum(head_m,0); hole2=(wm>.05)
         idx=nd.distance_transform_edt(~((~hole2)&(A>.6)),return_distances=False,return_indices=True)

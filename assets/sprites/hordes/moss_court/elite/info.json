@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 174160,
-  "34": 122762,
-  "back": 129242
+  "front": 298490,
+  "34": 233276,
+  "back": 248898
  },
- "atlas_total_kb": 416.2,
+ "atlas_total_kb": 762.4,
  "source": {
   "concept": "art/template2d/sources/moss_court/elite_front.png",
   "views": {

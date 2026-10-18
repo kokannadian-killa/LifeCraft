@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 129302,
-  "34": 96848,
-  "back": 95868
+  "front": 225432,
+  "34": 192652,
+  "back": 189822
  },
- "atlas_total_kb": 314.5,
+ "atlas_total_kb": 593.7,
  "source": {
   "concept": "art/template2d/sources/fallen_choir/skirmisher_front.png",
   "views": {

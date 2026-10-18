@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 111118,
-  "34": 77674,
-  "back": 88080
+  "front": 197624,
+  "34": 152248,
+  "back": 172704
  },
- "atlas_total_kb": 270.4,
+ "atlas_total_kb": 510.3,
  "source": {
   "concept": "art/template2d/sources/drowned_tide/grunt_front.png",
   "views": {

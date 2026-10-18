@@ -39,12 +39,25 @@
     464.0,
     318.92
    ]
+  },
+  {
+   "name": "weapon",
+   "file": "layers/weapon.png",
+   "offset": [
+    478,
+    137
+   ],
+   "pivot": [
+    537.6610978520287,
+    404.87509944311853
+   ]
   }
  ],
  "draw_order": [
   "lower",
   "upper",
-  "head"
+  "head",
+  "weapon"
  ],
  "head": {
   "cx": 464.0,

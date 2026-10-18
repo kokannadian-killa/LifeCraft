@@ -5,21 +5,21 @@
   0.114
  ],
  "eye_px_per_atlas": {
-  "caster/views/34": 795,
-  "caster/views/34/phone": 342,
-  "caster/views/front": 1042,
-  "caster/views/front/phone": 602,
-  "elite/views/34": 145,
-  "elite/views/34/phone": 28,
-  "elite/views/front": 521,
-  "elite/views/front/phone": 244,
-  "grunt/views/34": 474,
-  "grunt/views/34/phone": 191,
-  "grunt/views/front": 464,
-  "grunt/views/front/phone": 392,
+  "caster/views/34": 819,
+  "caster/views/34/phone": 381,
+  "caster/views/front": 967,
+  "caster/views/front/phone": 606,
+  "elite/views/34": 128,
+  "elite/views/34/phone": 33,
+  "elite/views/front": 575,
+  "elite/views/front/phone": 221,
+  "grunt/views/34": 476,
+  "grunt/views/34/phone": 197,
+  "grunt/views/front": 318,
+  "grunt/views/front/phone": 516,
   "skirmisher/views/34": 1,
   "skirmisher/views/34/phone": 0,
-  "skirmisher/views/front": 16,
-  "skirmisher/views/front/phone": 3
+  "skirmisher/views/front": 12,
+  "skirmisher/views/front/phone": 1
  }
 }

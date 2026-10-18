@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 114136,
-  "34": 92330,
-  "back": 96244
+  "front": 198016,
+  "34": 176644,
+  "back": 182972
  },
- "atlas_total_kb": 295.6,
+ "atlas_total_kb": 544.6,
  "source": {
   "concept": "art/template2d/sources/velvet_masque/skirmisher_front.png",
   "views": {
