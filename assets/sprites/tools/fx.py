@@ -43,10 +43,15 @@ def ember(t,r,S):
         ph=(t+rr.random())%1; px=rr.uniform(-.6,.6)+.12*math.sin(ph*9+i); py=-.9+1.8*ph
         a=a+blob(x,y,px,py,.035)*math.sin(ph*math.pi)
     return mix(rgba((1,.42,.1),a*1.4),rgba((1,.85,.5),a**2))
+def tnoise(S,seed,oct=4):   # horizontally tileable fBm (wraps in x) so np.roll loops seamlessly
+    r=np.random.default_rng(seed); out=np.zeros((S,S))
+    for o in range(oct):
+        n=2**(o+2); g=r.random((n+1,n)); g3=np.hstack([g,g,g]); im=np.array(Image.fromarray((g3*255).astype(np.uint8)).resize((3*S,S),Image.BICUBIC))/255
+        out+=im[:,S:2*S]/2**o
+    return out/1.9
 def fog_wisp(t,r,S):
-    x,y=grid(S); n=noise(S,11); n2=noise(S,12)
-    sh=int(t*S); n=np.roll(n,sh,1)*(1-t)+np.roll(n2,sh-S,1)*t
-    a=np.clip((n-.42)*2.2,0,1)*np.exp(-(y/.45)**2)*np.exp(-(x/.9)**4)
+    x,y=grid(S); n=np.roll(tnoise(S,11),int(round(t*S)),1)*.6+np.roll(tnoise(S,12),-int(round(t*S))*2%S,1)*.4
+    a=np.clip((n-.3)*1.8,0,1)*np.exp(-(y/.5)**2)*np.exp(-(x/.85)**4)
     return rgba((.62,.68,.78),a*.45)
 def shrine_glow(t,r,S):
     x,y=grid(S); p=.8+.2*math.sin(t*6.283)

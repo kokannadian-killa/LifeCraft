@@ -81,3 +81,11 @@ chest_common/rare/epic (closed,opening,open,loot_burst), mimic (idle,snap_open,c
 - v15 npcs/: moss (staff with light, raven on shoulder, lantern), villager_a (hat), villager_b (pitchfork); idle, talk; same 5-dir layout.
 - v16 props/ (src/props.py, src/road_decals.py): grain_elevator, ruined_barn, grain_bins, pumpjack (pump loop + lurch with red glow), broken_fence, shelterbelt_tree (sway), hay_bale, gravel_road_{straight,end,puddle} (top-down decals).
 - Bone File kit detail (tools/bone_kit_detail.py): eye colour sampled from KIT_PARTS.jpg "Glowing red eyes"; added to emissive only where painted albedo has small red specks in the head band, front/34 views (+phone). Painted sheets remain the base; grunt_front.png canonical; nothing else from the kit applied. Originals: hordes/bone_file/_archive/pre_kit_detail/. Log: hordes/bone_file/_kit_detail.json.
+## v17–v19 polish (2026-10-18 ~3:20–3:50 PM MDT)
+- v17 avatar + NPCs are now painted 2.5D (template2d/build_char.py → make_enemy.py, readability lift by default). make_enemy.py accepts spec "clips" and new poses run/talk/victory/hurt (old in template2d/_archive/v16).
+  - player/avatar: front/34/back from 3 free Pollinations flux text-to-image refs (art-drop/artbot-gen/avatar_*.jpg, watermark cropped; no key used, nothing uploaded). Views are only loosely consistent; no sword in front view. Clips idle, walk, run, attack, hurt, victory, injured, death. Directions: view rule (front/34 mirrored/back), no longer 5 rendered dirs.
+  - npcs/moss = healer turnaround + our raven render composited on the shoulder; npcs/warden (Warden Ash), npcs/blacksmith (Brann) from New TaskBot turnarounds. idle + talk.
+  - Blender v15 player/npcs (incl. villager_a/b) archived in sprites/_archive/v15_blender/.
+- v18 haunts: ground_hands with forearm+palm+jointed fingers+thumb, shadow_runner as hooded cloaked runner with tattered cloak and red eye; fog_wisp uses tileable noise rolled a full period (seamless loop). v13 haunts / v12 fog in sprites/_archive/.
+- v19 props: map-pack textures (plank, shingle, bark, hedge, thatch), gambrel barn roof with endwalls, X doors, weathervane; elevator with gabled headhouse, spire, leg, sign; unclipped. One-frame atlases packed (cols=frame count). v16 in sprites/_archive/v16_props.
+- Not yet checked in a three.js scene: v17–v19.

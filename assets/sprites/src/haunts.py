@@ -7,20 +7,43 @@ def window_face(t,r,S):
     face=ell(x,y,0,.05,.42,.58)-ell(x,y,-.17,.18,.1,.13)-ell(x,y,.17,.18,.1,.13)-ell(x,y,0,-.28,.09,.15*(.6+.4*f))
     a=np.clip(face,0,1)*.55*f*(1-.2*noise(S,4))
     return mix(rgba(GH,a),rgba(RED,(ell(x,y,-.17,.18,.04,.04)+ell(x,y,.17,.18,.04,.04))*f))
+def seg(x,y,p0,p1,r,soft=.02):
+    px,py=x-p0[0],y-p0[1]; dx,dy=p1[0]-p0[0],p1[1]-p0[1]; h=np.clip((px*dx+py*dy)/(dx*dx+dy*dy+1e-9),0,1)
+    d=np.hypot(px-dx*h,py-dy*h); return np.clip((r-d)/soft,0,1)
+def runner(x,y,cx,ph):
+    s=math.sin(ph*6.283); c=math.cos(ph*6.283); lean=.12
+    hip=(cx,-.12+.03*abs(s)); sh=(cx+lean,.38+.03*abs(s)); hd=(cx+lean+.05,.6)
+    a=ell(x,y,hd[0],hd[1],.12,.13)+seg(x,y,hip,sh,.17)+ell(x,y,cx+lean*.6,.2,.2,.3)
+    a=a+seg(x,y,(hd[0]-.05,hd[1]+.05),(hd[0]-.25,hd[1]-.05),.07)   # hood tail
+    for sg in (1,-1):
+        kn=(hip[0]+.25*s*sg,hip[1]-.38+.06*max(0,-c*sg)); ft=(kn[0]-.12-.12*max(0,c*sg),-.92+.18*max(0,c*sg))
+        a=a+seg(x,y,hip,kn,.085)+seg(x,y,kn,ft,.07)+seg(x,y,ft,(ft[0]+.1,ft[1]-.02),.045)
+        el=(sh[0]-.22*s*sg,sh[1]-.28); hn=(el[0]+.12,el[1]-.2+.1*s*sg)
+        a=a+seg(x,y,sh,el,.07)+seg(x,y,el,hn,.06)
+    cl=0
+    for k in range(5):   # tattered cloak fanning out behind, tapering strips
+        tip=(cx-.35-.12*k*.5-.08*math.sin(ph*6.283+k),.25-.17*k+.04*c); cl=cl+seg(x,y,(sh[0]-.06,sh[1]-.04*k),tip,.11-.015*k)
+    return np.clip(a+cl*.95,0,1)
 def figure(x,y,cx,ph,s=1):
     leg=math.sin(ph*6.283)*.25
     return np.clip(ell(x,y,cx,.55*s,.11,.13)+ell(x,y,cx,.15*s,.16,.32)+ell(x,y,cx+leg,-.45,.06,.32)+ell(x,y,cx-leg,-.45,.06,.32)+ell(x,y,cx-leg*.8,.15,.05,.3),0,1)
 def shadow_runner(t,r,S):
-    x,y=grid(S); a=figure(x,y,-.6+1.2*t,t*2)
-    rim=np.clip(a-np.roll(a,3,1),0,1)
-    return mix(rgba((.03,.03,.05),a*.92),rgba((.5,.6,.85),rim))
+    x,y=grid(S); a=runner(x,y,-.25+.5*t,t*2)
+    rim=np.clip(a-np.roll(np.roll(a,-3,1),3,0),0,1)
+    eye=ell(x,y,-.25+.5*t+.2,.62,.025,.015)
+    return mix(rgba((.03,.03,.05),a*.94),rgba((.5,.62,.9),rim*.9),rgba((1,.15,.08),eye))
 def ground_hands(t,r,S):
     x,y=grid(S); a=0; e=min(1,t*1.4)
     for cx,ph in ((-.4,0),(.15,.3),(.5,.15)):
-        h=max(0,e-ph)*1.3; base=-.95+h*.9; a=a+ell(x,y,cx,base,.09,.35)
-        for k in range(4): a=a+ell(x,y,cx-.09+k*.06,base+.38+(.04 if k%3 else 0)+.04*math.sin(t*9+k),.022,.11)
+        h=min(1,max(0,e-ph)*1.3); top=-.95+h*.95; wr=(cx,top-.1)   # forearm from the soil up to the wrist
+        a=a+seg(x,y,(cx-.03,-1.1),wr,.075)+ell(x,y,cx,top+.04,.13,.12)       # palm overlaps wrist
+        for k in range(4):
+            fx=cx-.1+k*.066; ln=(.3 if k in(1,2) else .25)*(.8+.2*math.sin(t*9+k+ph*5)); cur=.04*math.sin(t*7+k)
+            a=a+seg(x,y,(fx,top+.02),(fx+cur*.5-.02*(1.5-k),top+ln*.6),.036)+seg(x,y,(fx+cur*.5-.02*(1.5-k),top+ln*.6),(fx+cur-.04*(1.5-k),top+ln),.03)
+        a=a+seg(x,y,(cx+.1,top),(cx+.24,top+.13),.035)   # thumb
     a=np.clip(a,0,1)*(y>-.95); rim=np.clip(a-np.roll(a,-3,0),0,1)
-    return mix(rgba((.05,.04,.04),a),rgba((.55,.65,.85),rim*.9))
+    dirt=np.clip(1-np.abs(y+.95)/.05,0,1)*np.exp(-(x/.8)**2)*.8
+    return mix(rgba((.07,.055,.05),a),rgba((.55,.65,.85),rim*.9),rgba((.16,.12,.09),dirt))
 def red_eyes(t,r,S):
     x,y=grid(S); a=0; rr=np.random.default_rng(2)
     for i in range(4):
