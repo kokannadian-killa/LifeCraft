@@ -55,7 +55,7 @@ const HORDE_CONFIG = {
   // Hordes compensate for *typical* gear (typical x curve) so geared fights stay ~5 turns; no-gear players
   // still win at their level, just less often.
   gear: { atkLow: 0.15, atkHigh: 1.15, atkPow: 1.3, defLow: 0.08, defHigh: 0.30, capOver: 1.05,
-    typical: 0.8, hpComp: 0.45, dmgComp: 0.3 },
+    typical: 0.8, hpComp: 0.45, dmgComp: 1.8, eliteEase: 0.22 },
   // Per-horde creature multipliers (on top of CREATURE_BASE), used to even out trait/elite combos.
   creatureTune: {
     moss_court: { elite: { hp: 0.95, atk: 1.0 } },   // Regrow stretches long elite fights
@@ -423,7 +423,9 @@ function newBattle(horde, playerLevel, skills, creatureId, rng) {
   const hordeId = horde.hordeId || horde.kind || "ash_walkers";
   const cid = creatureId || pickCreature(rng);
   const cr = creatureStats(hordeId, cid, horde.band || bandFor(level).band);
-  const foeMax = Math.round(s.foeMax * cr.hp);
+  // High-level elites ease off a little so ungeared-but-engaged players keep a real chance (gear.eliteEase).
+  const ease = cid === "elite" ? 1 - (HORDE_CONFIG.gear.eliteEase || 0) * Math.max(0, Math.min(1, (level - 30) / 70)) : 1;
+  const foeMax = Math.round(s.foeMax * cr.hp * ease);
   const dmgScale = s.dmgScale;
   const trait = HORDE_CONFIG.traits[hordeId] || null;
   return { dmgScale, trait, burn: 0, id: horde.id, name: horde.name, count: horde.count, img: horde.img, level, hordeId, creatureId: cid, creature: cr,
