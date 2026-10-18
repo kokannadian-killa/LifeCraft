@@ -120,7 +120,7 @@ function freshState(name, cls) {
     motion: true,
     reminder: false,
     inventory: [],
-    owned: [],
+    owned: ["rune-light"],
     equipped: {},
     runes: [],
     trinkets: [],
@@ -162,7 +162,7 @@ function markSaved() {
   markSaved.t = setTimeout(() => el.classList.remove("on"), 1200);
 }
 function need(level) { return LifeCraftEngine.xpToNext(level); }
-function wins() { return state.history.length + 10; }
+function wins() { return (state.history || []).length; }
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => {
     if (c === "&") return "&" + "amp;";
@@ -1522,7 +1522,7 @@ function openSeal(id) {
   const modal = document.getElementById("modal");
   modal.hidden = false;
   modal.dataset.quest = id;
-  modal.innerHTML = `<div class="cache"><div class="eyebrow">CACHE SEAL · ${plan.kind.toUpperCase()}</div><h2>${esc(q.title)}</h2><p class="note">${esc(q.text)} ${plan.note} Accept starts the measure. Decline leaves the seal open and costs nothing.</p><div class="sense"><i data-sense style="width:0%"></i></div><p class="seal-read" data-seal>Waiting</p><div class="actions"><button class="ghost" data-act="decline-seal" data-id="${id}">Decline</button><button class="primary" data-act="accept-seal" data-id="${id}">Accept</button></div></div>`;
+  modal.innerHTML = `<div class="cache"><div class="eyebrow">CACHE SEAL · ${plan.kind.toUpperCase()}</div><h2>${esc(q.title)}</h2><p class="note">${esc(q.text)} ${plan.note} Accept starts the measure. Decline leaves the seal open and costs nothing.</p><div class="sense"><i data-sense style="width:0%"></i></div><p class="seal-read" data-seal>Waiting</p><div class="actions"><button class="ghost" data-act="decline-seal" data-id="${id}">Decline</button><button class="ghost" data-act="accept-seal" data-id="${id}">Accept</button><button class="primary" data-act="record" data-id="${id}">I did it · record</button></div><p class="note">No sensor needed. The manual record always counts in full.</p></div>`;
 }
 function askSensor(kind, then) {
   state.sensors = state.sensors || { place: null, motion: null, camera: null };
@@ -1949,13 +1949,19 @@ function onClick(e) {
     if (hidden) hidden.value = id;
     return;
   }
+  if (act === "pick-gender") {
+    document.querySelectorAll(".gender-row button").forEach((el) => el.classList.toggle("on", el === b));
+    const hidden = document.querySelector(".create input[name=gender]");
+    if (hidden) hidden.value = id;
+    return;
+  }
   if (act === "tour-practice") {
     document.getElementById("modal").hidden = true;
     revealRitual("Practice cache", "assets/cache-burst.jpg", "A rehearsal. It paid nothing. A real seal always pays in full.", "PRACTICE", 0);
     setTimeout(() => advanceTour("practice"), 1600);
     return;
   }
-  if (act === "selfie") return takeSelfie();
+  if (act === "selfie") { const f = document.querySelector(".create"); if (f) openCreate.draft = Object.fromEntries(new FormData(f)); return takeSelfie(); }
   if (act === "selfie-cancel") { const m = document.getElementById("modal"); if (m._stream) m._stream.getTracks().forEach((t) => t.stop()); return openCreate(); }
   if (act === "selfie-take") {
     const video = document.querySelector(".ar video");
@@ -2343,6 +2349,10 @@ function openCreate() {
   modal.hidden = false;
   const cards = CLASSES_UI.map((c) => `<button type="button" class="class-card" data-act="pick-class" data-id="${c.id}"><b>${c.id}</b><small>${c.line}</small></button>`).join("");
   modal.innerHTML = `<form class="sheet create" data-act="save-create"><div class="eyebrow">A NEW TRAVELER</div><h2>Name yourself. Choose a path.</h2><p class="note">You begin at level 0, with nothing worn and nothing owed. A class tints a matching action. It never reduces another. After this, a short tour. Then the Sanctum opens.</p><label class="field">Name<input name="name" required maxlength="24" placeholder="Your name"></label><div class="gender-row"><button type="button" class="ghost" data-act="pick-gender" data-id="male">Male</button><button type="button" class="ghost" data-act="pick-gender" data-id="female">Female</button></div><input type="hidden" name="gender" value="male"><div class="class-grid">${cards}</div><input type="hidden" name="className" value=""><div class="actions"><button type="button" class="ghost" data-act="selfie">Add your face</button><button class="primary" type="submit">Begin the tour</button></div><p class="note">A face is optional. Skip leaves the iron portrait. Nothing is taken either way.</p></form>`;
+  const d = { gender: "male", ...(openCreate.draft || {}) };
+  if (d.name) modal.querySelector("input[name=name]").value = d.name;
+  if (d.gender) { modal.querySelector("input[name=gender]").value = d.gender; const g = modal.querySelector(`[data-act=pick-gender][data-id="${d.gender}"]`); if (g) g.classList.add("on"); }
+  if (d.className) { modal.querySelector("input[name=className]").value = d.className; const c = modal.querySelector(`.class-card[data-id="${d.className}"]`); if (c) c.classList.add("on"); }
 }
 function openTour(step) {
   tourStep = step || 0;
@@ -2414,7 +2424,9 @@ document.addEventListener("submit", (e) => {
   fresh.gender = gender;
   fresh.playerId = state.playerId || ("p" + Math.random().toString(36).slice(2, 8));
   state = fresh;
+  openCreate.draft = null;
   save();
+  render();
   openTour(0);
 });
 document.addEventListener("keydown", (e) => {

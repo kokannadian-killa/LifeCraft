@@ -43,7 +43,7 @@ aside {
   display: grid; place-items: center; font-weight: 720; box-shadow: 0 0 24px rgba(255, 122, 46, 0.35);
 }
 .brand strong { display: block; font-size: 20px; letter-spacing: -0.03em; }
-.brand small { color: var(--dim); letter-spacing: 0.12em; font-size: 10px; white-space: nowrap; }
+.brand small { color: var(--dim); letter-spacing: 0.12em; font-size: 11.5px; white-space: nowrap; }
 .nav .ico { width: 22px; height: 22px; display: grid; place-items: center; color: var(--ember); flex: none; }
 .nav-label { color: var(--dim); font-size: 11px; letter-spacing: 0.18em; padding: 0 10px; }
 .nav { display: grid; gap: 6px; }
@@ -381,7 +381,7 @@ body.reduce .abyss-ash, body.reduce .abyss-fog, body.reduce .abyss-embers { anim
   background: radial-gradient(circle at 40% 30%, #ffb078, var(--ember));
   color: #1a0e08; font-weight: 720; box-shadow: 0 0 0 6px rgba(255,122,46,0.12);
 }
-.lvl small { display: block; font-size: 10px; letter-spacing: 0.08em; }
+.lvl small { display: block; font-size: 11.5px; letter-spacing: 0.08em; }
 .who strong { font-size: 18px; }
 .who span { color: var(--muted); font-size: 13px; }
 .forge-card, .figure-card, .stat, .panel, .skill, .balance article, .mile, .win, .quest {
@@ -407,7 +407,7 @@ body.reduce .abyss-ash, body.reduce .abyss-fog, body.reduce .abyss-embers { anim
 .chip { display: inline-flex; gap: 6px; border: 1px solid var(--line); border-radius: 99px; padding: 6px 10px; font-size: 11px; letter-spacing: 0.12em; color: var(--gold); }
 .figure-card p { color: var(--muted); font-size: 12px; line-height: 1.4; }
 .vials { display: flex; justify-content: space-between; margin-top: -8px; }
-.vials b { font-size: 10px; letter-spacing: 0.14em; color: var(--dim); }
+.vials b { font-size: 11.5px; letter-spacing: 0.14em; color: var(--dim); }
 
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0; }
 .stat { padding: 16px; }
@@ -448,7 +448,7 @@ body.reduce .abyss-ash, body.reduce .abyss-fog, body.reduce .abyss-embers { anim
 .gear-row button { background: #100f16; border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
 .gear-row button.on { border-color: var(--gold); }
 .gear-row img { height: 46px; width: 100%; object-fit: contain; }
-.gear-row small { display: block; color: var(--dim); font-size: 10px; letter-spacing: 0.06em; }
+.gear-row small { display: block; color: var(--dim); font-size: 11.5px; letter-spacing: 0.06em; }
 .quest .rail { width: 4px; align-self: stretch; border-radius: 99px; background: var(--ember); }
 .quest.mind .rail { background: var(--mind); }
 .quest.body .rail { background: var(--body); }
@@ -456,7 +456,7 @@ body.reduce .abyss-ash, body.reduce .abyss-fog, body.reduce .abyss-embers { anim
 .quest.connect .rail { background: var(--connect); }
 .quest h3 { margin: 0 0 4px; font-size: 16px; }
 .quest p { margin: 0; color: var(--muted); font-size: 13px; }
-.tag { font-size: 10px; letter-spacing: 0.12em; color: var(--dim); }
+.tag { font-size: 11.5px; letter-spacing: 0.12em; color: var(--dim); }
 .actions { display: flex; gap: 6px; }
 .empty { padding: 28px; text-align: center; color: var(--muted); }
 
@@ -559,7 +559,7 @@ body.reduce .abyss-ash, body.reduce .abyss-fog, body.reduce .abyss-embers { anim
   border: 3px solid #1a140e; color: #1a140e;
 }
 .talent-orb b { font-family: var(--serif); font-size: 22px; line-height: 1; }
-.talent-orb small { font-size: 10px; letter-spacing: 0.08em; }
+.talent-orb small { font-size: 11.5px; letter-spacing: 0.08em; }
 .plate {
   position: absolute; top: 90px; left: 50%; transform: translateX(-50%);
   display: block; background: rgba(20, 16, 12, 0.88); color: #f3e6cf;
@@ -649,7 +649,7 @@ body, button, input, select, textarea, label, small, strong, h2, h3, p, span {
 .fog { position: absolute; inset: 0; background: radial-gradient(circle at 48% 48%, transparent 32%, rgba(20,16,12,0.72) 78%); pointer-events: none; }
 .poi { position: absolute; transform: translate(-50%, -50%); background: transparent; border: 0; color: #2a1c12; text-align: center; }
 .poi em { display: block; width: 14px; height: 14px; margin: 0 auto 2px; border-radius: 50%; background: #9a3b16; box-shadow: 0 0 0 4px rgba(154,59,22,0.25); }
-.poi small { display: block; font-size: 10px; letter-spacing: 0.02em; background: rgba(244,232,206,0.9); padding: 1px 4px; white-space: nowrap; }
+.poi small { display: block; font-size: 11.5px; letter-spacing: 0.02em; background: rgba(244,232,206,0.9); padding: 1px 4px; white-space: nowrap; }
 .you { position: absolute; left: 48%; top: 48%; color: #1a120c; font-size: 11px; letter-spacing: 0.08em; }
 .lens-bar { gap: 12px; }
 .globe { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; color: #f6f3ee; font-size: 11px; border: 3px solid #2a2118; }
@@ -724,7 +724,7 @@ body, button, input, select, textarea, label, small, strong, h2, h3, p, span {
 .ward.locked { opacity: 0.62; }
 
 .slot-row { display: flex; gap: 8px; align-items: stretch; overflow: auto; margin: 8px 0; }
-.slot-row i { writing-mode: vertical-rl; transform: rotate(180deg); font-style: normal; letter-spacing: 0.12em; text-transform: uppercase; font-size: 10px; color: #d7b56d; align-self: center; }
+.slot-row i { writing-mode: vertical-rl; transform: rotate(180deg); font-style: normal; letter-spacing: 0.12em; text-transform: uppercase; font-size: 11.5px; color: #d7b56d; align-self: center; }
 
 /* Scrolls: torn edge stays on the rim, words stay on the parchment. */
 .hero {
@@ -1398,7 +1398,7 @@ body.reduce .ring { display: none; }
 .player-pin.char .fig::before { left: 2px; animation: leg-a 0.9s ease-in-out infinite; }
 .player-pin.char .fig::after { right: 2px; animation: leg-b 0.9s ease-in-out infinite; }
 .player-pin.char small {
-  display: block; margin-top: 2px; font-size: 10px; color: #f6e7c8;
+  display: block; margin-top: 2px; font-size: 11.5px; color: #f6e7c8;
   background: rgba(18,10,8,0.8); padding: 1px 4px; border-radius: 2px;
   white-space: nowrap;
 }
@@ -1643,3 +1643,4 @@ html:not(.art-ok) .sheet, html:not(.art-ok) .cache { padding: 32px 28px !importa
 html:not(.art-ok) .panel, html:not(.art-ok) .page-head, html:not(.art-ok) .constellation,
 html:not(.art-ok) .lens-key, html:not(.art-ok) .stat { padding: 22px 24px !important; }
 img.art-missing { object-fit: contain; background: #1a140e; }
+.gender-row button.on { border-color: #6a4520; color: #1c140e; background: #f0d7a2; box-shadow: inset 0 -2px 0 #9a2a4a; }
