@@ -1140,6 +1140,149 @@
    "height_m": 1.0,
    "kb": 58.0,
    "thumb": "thumb.webp"
+  },
+  "haunts/window_face": {
+   "category": "haunts",
+   "name": "window_face",
+   "dir": "haunts/window_face/",
+   "frames": "frames.json",
+   "clips": [
+    "window_face"
+   ],
+   "additive": true,
+   "height_m": 1.0,
+   "kb": 15.7,
+   "thumb": "thumb.webp"
+  },
+  "haunts/shadow_runner": {
+   "category": "haunts",
+   "name": "shadow_runner",
+   "dir": "haunts/shadow_runner/",
+   "frames": "frames.json",
+   "clips": [
+    "shadow_runner"
+   ],
+   "additive": false,
+   "height_m": 1.8,
+   "kb": 16.6,
+   "thumb": "thumb.webp"
+  },
+  "haunts/ground_hands": {
+   "category": "haunts",
+   "name": "ground_hands",
+   "dir": "haunts/ground_hands/",
+   "frames": "frames.json",
+   "clips": [
+    "ground_hands"
+   ],
+   "additive": false,
+   "height_m": 1.0,
+   "kb": 16.4,
+   "thumb": "thumb.webp"
+  },
+  "haunts/red_eyes": {
+   "category": "haunts",
+   "name": "red_eyes",
+   "dir": "haunts/red_eyes/",
+   "frames": "frames.json",
+   "clips": [
+    "red_eyes"
+   ],
+   "additive": true,
+   "height_m": 1.0,
+   "kb": 6.0,
+   "thumb": "thumb.webp"
+  },
+  "haunts/headless_rider": {
+   "category": "haunts",
+   "name": "headless_rider",
+   "dir": "haunts/headless_rider/",
+   "frames": "frames.json",
+   "clips": [
+    "headless_rider"
+   ],
+   "additive": true,
+   "height_m": 2.4,
+   "kb": 29.2,
+   "thumb": "thumb.webp"
+  },
+  "haunts/ghost_wagon": {
+   "category": "haunts",
+   "name": "ghost_wagon",
+   "dir": "haunts/ghost_wagon/",
+   "frames": "frames.json",
+   "clips": [
+    "ghost_wagon"
+   ],
+   "additive": true,
+   "height_m": 2.2,
+   "kb": 34.0,
+   "thumb": "thumb.webp"
+  },
+  "haunts/cursed_lantern": {
+   "category": "haunts",
+   "name": "cursed_lantern",
+   "dir": "haunts/cursed_lantern/",
+   "frames": "frames.json",
+   "clips": [
+    "cursed_lantern"
+   ],
+   "additive": true,
+   "height_m": 0.6,
+   "kb": 14.0,
+   "thumb": "thumb.webp"
+  },
+  "haunts/wisp_trail": {
+   "category": "haunts",
+   "name": "wisp_trail",
+   "dir": "haunts/wisp_trail/",
+   "frames": "frames.json",
+   "clips": [
+    "wisp_trail"
+   ],
+   "additive": true,
+   "height_m": 1.0,
+   "kb": 21.4,
+   "thumb": "thumb.webp"
+  },
+  "haunts/elevator_scream": {
+   "category": "haunts",
+   "name": "elevator_scream",
+   "dir": "haunts/elevator_scream/",
+   "frames": "frames.json",
+   "clips": [
+    "elevator_scream"
+   ],
+   "additive": true,
+   "height_m": 6.0,
+   "kb": 44.3,
+   "thumb": "thumb.webp"
+  },
+  "haunts/pumpjack_lurch": {
+   "category": "haunts",
+   "name": "pumpjack_lurch",
+   "dir": "haunts/pumpjack_lurch/",
+   "frames": "frames.json",
+   "clips": [
+    "pumpjack_lurch"
+   ],
+   "additive": true,
+   "height_m": 2.0,
+   "kb": 24.7,
+   "thumb": "thumb.webp"
+  },
+  "haunts/whisper_vignette": {
+   "category": "haunts",
+   "name": "whisper_vignette",
+   "dir": "haunts/whisper_vignette/",
+   "frames": "frames.json",
+   "clips": [
+    "whisper_vignette"
+   ],
+   "additive": false,
+   "height_m": 0,
+   "kb": 117.5,
+   "thumb": "thumb.webp"
   }
  }
 }
