@@ -220,8 +220,7 @@
   "height_m": 2.0
  },
  "haunts/whisper_vignette": {
-  "dir": "assets/sprites/haunts/whisper_vignette/",
-  "height_m": 0
+  "dir": "assets/sprites/haunts/whisper_vignette/"
  },
  "player/avatar": {
   "dir": "assets/sprites/player/avatar/",
@@ -233,11 +232,11 @@
  },
  "props/grain_elevator": {
   "dir": "assets/sprites/props/grain_elevator/",
-  "height_m": 10.8
+  "height_m": 11.200000000000001
  },
  "props/ruined_barn": {
   "dir": "assets/sprites/props/ruined_barn/",
-  "height_m": 5.6000000000000005
+  "height_m": 6.4
  },
  "props/grain_bins": {
   "dir": "assets/sprites/props/grain_bins/",
@@ -304,8 +303,7 @@
   "height_m": 6.0
  },
  "haunts/whisper": {
-  "dir": "assets/sprites/haunts/whisper_vignette/",
-  "height_m": 0
+  "dir": "assets/sprites/haunts/whisper_vignette/"
  },
  "haunts/lantern": {
   "dir": "assets/sprites/haunts/cursed_lantern/",
