@@ -1544,6 +1544,13 @@ function zp() {
 }
 function pitchFor(z) { return Math.min(73, PITCH3D + 3 * (z - Z3D)); }
 function chaseHeading() { return geo.manualBearing != null ? geo.manualBearing : (geo.compass != null ? geo.compass : (geo.heading != null ? geo.heading : (geo.moveHeading || 0))); }
+// Ambient 3D life (hordes idling, ravens, battle stage, chest reveals) keeps drawing while the camera rests, capped at
+// ~30 fps for phones. Separate from geo.raf so "camera settled" (!geo.raf) still means what it did.
+function fxAmbient() {
+  if (geo.amb || geo.raf) return;
+  if (!(gl3d.full && window.__lcFxApi && __lcFxApi.animating && __lcFxApi.animating()) || document.hidden) return;
+  geo.amb = setTimeout(() => requestAnimationFrame(() => { geo.amb = 0; if (geo.raf) return; try { applyCamera(); } catch {} fxAmbient(); }), 30);
+}
 function geoKick() { if (!geo.raf) { geo.last = performance.now(); geo.raf = requestAnimationFrame(geoFrame); } }
 function geoFrame(t) {
   geo.raf = 0;
@@ -1569,6 +1576,8 @@ function geoFrame(t) {
   applyCamera();
   if (t - geo.lastCheck > 350) { geo.lastCheck = t; checkHorde(); checkStartle(); }
   if (busy) geo.raf = requestAnimationFrame(geoFrame);
+  // Ambient 3D life (hordes idling, ravens, battle stage, chest reveals): keep drawing, capped at ~30 fps for phones.
+  else fxAmbient();
 }
 function setZoom(z) {
   z = Math.min(ZMAX, Math.max(ZMIN, z));

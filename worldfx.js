@@ -506,4 +506,6 @@ export function spriteDemo(on = true) {
   if (!on) { useManifest({}); done(); return Promise.resolve(false); }
   return fetch("assets/art3d/sprites/_demo/demo.json").then((r) => r.json()).then((m) => { useManifest(m); done(); return true; });
 }
-window.__lcFxApi = { spriteDemo, openById, stageBattle, endStage, feedRaven, scoutRaven, revealCaches, staged, CFG, state: () => F, stage: F.stageApi };
+// Does the 3D layer need continuous frames? (stage, reveals, particles, flying ravens, visible hordes)
+export function animating() { return !!(F.stage || F.opening.size || bursts.length || F.hordes.size || F.ravens.size); }
+window.__lcFxApi = { animating, spriteDemo, openById, stageBattle, endStage, feedRaven, scoutRaven, revealCaches, staged, CFG, state: () => F, stage: F.stageApi };
