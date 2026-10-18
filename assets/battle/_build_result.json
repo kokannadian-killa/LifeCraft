@@ -1,0 +1,48 @@
+{
+ "frames": {
+  "common": "/workspace/lifecraft/art/battle/frame_common.webp",
+  "uncommon": "/workspace/lifecraft/art/battle/frame_uncommon.webp",
+  "rare": "/workspace/lifecraft/art/battle/frame_rare.webp",
+  "epic": "/workspace/lifecraft/art/battle/frame_epic.webp",
+  "legendary": "/workspace/lifecraft/art/battle/frame_legendary.webp",
+  "mythic": "/workspace/lifecraft/art/battle/frame_mythic.webp"
+ },
+ "badges": {
+  "common": "/workspace/lifecraft/art/battle/badge_common.webp",
+  "uncommon": "/workspace/lifecraft/art/battle/badge_uncommon.webp",
+  "rare": "/workspace/lifecraft/art/battle/badge_rare.webp",
+  "epic": "/workspace/lifecraft/art/battle/badge_epic.webp",
+  "legendary": "/workspace/lifecraft/art/battle/badge_legendary.webp",
+  "mythic": "/workspace/lifecraft/art/battle/badge_mythic.webp"
+ },
+ "loot_reveal": {
+  "epic": {
+   "dir": "/workspace/lifecraft/art/battle/loot_epic",
+   "atlas": "/workspace/lifecraft/art/battle/loot_epic/atlas.webp",
+   "frames": "/workspace/lifecraft/art/battle/loot_epic/frames.json"
+  },
+  "legendary": {
+   "dir": "/workspace/lifecraft/art/battle/loot_legendary",
+   "atlas": "/workspace/lifecraft/art/battle/loot_legendary/atlas.webp",
+   "frames": "/workspace/lifecraft/art/battle/loot_legendary/frames.json"
+  },
+  "mythic": {
+   "dir": "/workspace/lifecraft/art/battle/loot_mythic",
+   "atlas": "/workspace/lifecraft/art/battle/loot_mythic/atlas.webp",
+   "frames": "/workspace/lifecraft/art/battle/loot_mythic/frames.json"
+  }
+ },
+ "stat_icons": {
+  "attack": "/workspace/lifecraft/art/battle/icon_attack.webp",
+  "ward": "/workspace/lifecraft/art/battle/icon_ward.webp",
+  "crit": "/workspace/lifecraft/art/battle/icon_crit.webp",
+  "max_hp": "/workspace/lifecraft/art/battle/icon_max_hp.webp",
+  "dodge": "/workspace/lifecraft/art/battle/icon_dodge.webp"
+ },
+ "boss_overlay": {
+  "dir": "/workspace/lifecraft/art/hordes/_boss_overlay",
+  "atlas": "/workspace/lifecraft/art/hordes/_boss_overlay/atlas.webp",
+  "frames": "/workspace/lifecraft/art/hordes/_boss_overlay/frames.json"
+ },
+ "preview": "/workspace/lifecraft/art/battle/preview.png"
+}
