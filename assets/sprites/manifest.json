@@ -154,6 +154,122 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    }
+  },
+  "hordes/ash_walkers/grunt": {
+   "category": "hordes",
+   "horde": "ash_walkers",
+   "creature": "grunt",
+   "name": "Cinder Husk",
+   "dir": "hordes/ash_walkers/grunt/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.8,
+   "kb": 249.7,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/ash_walkers/caster": {
+   "category": "hordes",
+   "horde": "ash_walkers",
+   "creature": "caster",
+   "name": "Ember Speaker",
+   "dir": "hordes/ash_walkers/caster/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "kb": 297.4,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/ash_walkers/skirmisher": {
+   "category": "hordes",
+   "horde": "ash_walkers",
+   "creature": "skirmisher",
+   "name": "Soot Runner",
+   "dir": "hordes/ash_walkers/skirmisher/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.2,
+   "kb": 214.6,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/ash_walkers/elite": {
+   "category": "hordes",
+   "horde": "ash_walkers",
+   "creature": "elite",
+   "name": "Pyre Warden",
+   "dir": "hordes/ash_walkers/elite/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 2.4,
+   "kb": 256.6,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
   }
  }
 }

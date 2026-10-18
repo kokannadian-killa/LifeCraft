@@ -1,12 +1,4 @@
 {
- "ash": {
-  "*": {
-   "levels": {
-    "gamma": 1.45,
-    "gain": 1.12
-   }
-  }
- },
  "bone_file": {
   "grunt": {
    "name": "Skeleton Footman",
@@ -55,6 +47,14 @@
   },
   "elite": {
    "name": "Ossuary Knight"
+  }
+ },
+ "ash_walkers": {
+  "*": {
+   "levels": {
+    "gamma": 1.45,
+    "gain": 1.12
+   }
   }
  }
 }
