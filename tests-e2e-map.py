@@ -12,6 +12,7 @@ def boot(pg):
     pg.click('form.create button[type=submit]', force=True); pg.wait_for_timeout(400)
     pg.evaluate("state.toured=true;save();document.getElementById('modal').hidden=true;const k=document.getElementById('coach');if(k)k.hidden=true;sheetOpen(false)")
     pg.wait_for_timeout(300)
+    pg.evaluate("if (typeof HORDE_CONFIG !== 'undefined') HORDE_CONFIG.triggerRange = -1")  # map suite: no battle gates (tests-battle covers them)
 
 def clear_modal(pg):
     pg.evaluate("try{battle=null}catch(e){};const m=document.getElementById('modal');if(m)m.hidden=true;world.gated=''")

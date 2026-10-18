@@ -1993,3 +1993,6 @@ html.intro-on, html.intro-on body { overflow: hidden; }
 #world.deep .stage .ground, #world.deep .stage .geo-overlay, #world.deep .stage .realm { display: none; }
 #world.deep .stage { background: radial-gradient(ellipse at 50% 75%, #2a221b 0%, #120e0b 70%); }
 #world.gl-full .abyss-ink { opacity: 0.55; }
+/* Satchel chip (battle.js) sits bottom-left so it never covers the map zoom/recenter/street-name buttons. */
+body #lc-satchel { right: auto; left: 10px; bottom: calc(108px + env(safe-area-inset-bottom)); }
+@media (min-width: 900px) { body #lc-satchel { left: auto; right: 70px; bottom: 24px; } }
