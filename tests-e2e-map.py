@@ -338,6 +338,8 @@ with sync_playwright() as p:
               const r=LifeCraftMap.nearestRoad(53.46739,-113.44159);const sp=LifeCraftMap.believableSpot(53.46739,-113.44159);
               const ep=LifeCraftMap.edgePoints(53.46739,-113.44159,120);
               return [pts.filter(Boolean).length, okp, !!r && r.meters < 200, sp===null || LifeCraftMap.isWalkable(sp.lat,sp.lng), LifeCraftMap.nearestPath===LifeCraftMap.nearestRoad, ep.length>20 && ep.every(p=>LifeCraftMap.isWalkable(p.lat,p.lng)&&meters(c,p)<=121), LifeCraftMap.dataReady, window.__mapEv||0]})()""")
+            lg = pg.evaluate("(()=>{if(!window.LifeCraftStory)return 'nostory';let n=0,arg=null;const o=LifeCraftStory.placeVisit;LifeCraftStory.placeVisit=v=>{n++;arg=v};const t=Date.now();LifeCraftMap.linger.at=null;LifeCraftMap.lingerCheck(t);LifeCraftMap.lingerCheck(t+60000);const a=n;LifeCraftMap.lingerCheck(t+6*60000);LifeCraftMap.lingerCheck(t+7*60000);LifeCraftStory.placeVisit=o;return [a,n,!!arg&&isFinite(arg.lat)]})()")
+            ok('place lore: lingering 5 min reports one placeVisit({lat,lng,tags})', lg == [0, 1, True], lg)
             ok('map API: randomWalkablePoint in ring & walkable, nearestRoad/nearestPath, believableSpot, edgePoints walkable, dataReady + lifecraft:mapdata events', api[0] >= 15 and all(api[1:7]) and api[7] > 0, api)
         ok(f'3D realm {tag}: life-size scale (plane px/m == figure --u)', abs(st[4] - st[5]) / st[5] < 0.01, st[3:])
         import io

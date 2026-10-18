@@ -132,4 +132,23 @@
     blockedBy
   });
   Object.defineProperty(api, "dataReady", { get: hasData, configurable: true, enumerable: true });
+  // Place lore: when the player lingers (stays within LINGER_M for LINGER_MS) the map reports the spot once to
+  // LifeCraftStory.placeVisit({lat, lng, tags, name}); it reports again only after leaving and lingering elsewhere.
+  const LINGER_M = 40, LINGER_MS = 5 * 60 * 1000;
+  const linger = { at: null, since: 0, sent: false };
+  function lingerCheck(nowMs) {
+    try {
+      if (typeof stand !== "function" || !window.LifeCraftStory || typeof LifeCraftStory.placeVisit !== "function") return null;
+      const p = stand(), t = nowMs || Date.now(); if (!p || !isFinite(p.lat)) return null;
+      const far = !linger.at || Math.hypot((p.lat - linger.at.lat) * M_LAT, (p.lng - linger.at.lng) * mLng(p.lat)) > LINGER_M;
+      if (far) { linger.at = { lat: p.lat, lng: p.lng }; linger.since = t; linger.sent = false; return null; }
+      if (linger.sent || t - linger.since < LINGER_MS) return null;
+      linger.sent = true;
+      const r = nearestRoad(p.lat, p.lng, 80), tags = {};
+      if (r) { tags.highway = r.kind || "road"; }
+      return LifeCraftStory.placeVisit({ lat: p.lat, lng: p.lng, tags }); // story picks the nearest park/landuse feature (and its name) itself
+    } catch { return null; }
+  }
+  api.lingerCheck = lingerCheck; api.linger = linger;
+  setInterval(() => { if (!document.hidden) lingerCheck(); }, 30000);
 })();
