@@ -50,7 +50,12 @@ const HORDE_CONFIG = {
   },
   // Gear (read-only from the save via LifeCraftEngine.totals): class main stat -> attack, Ward -> damage reduction.
   // A full on-level 6-slot set (~5.7 x (1 + level/8) main stat) gives ~+12% attack; Ward gives 2%/point.
-  gear: { atkPerSet: 0.12, atkCap: 0.15, defPerWard: 0.02, defCap: 0.10 },
+  // Gear scales with level: a full level-appropriate set gives atkCurve(L) attack (about +15% at L1-10 rising
+  // smoothly to about +115% at L100) and defCurve(L) damage reduction (8% -> 30%). The caps rise with level too.
+  // Hordes compensate for *typical* gear (typical x curve) so geared fights stay ~5 turns; no-gear players
+  // still win at their level, just less often.
+  gear: { atkLow: 0.15, atkHigh: 1.15, atkPow: 1.3, defLow: 0.08, defHigh: 0.30, capOver: 1.05,
+    typical: 0.8, hpComp: 0.45, dmgComp: 0.3 },
   // Per-horde creature multipliers (on top of CREATURE_BASE), used to even out trait/elite combos.
   creatureTune: {
     moss_court: { elite: { hp: 0.95, atk: 1.0 } },   // Regrow stretches long elite fights
@@ -387,10 +392,14 @@ function scale() {
   const name = state.level >= 70 ? "Deep" : state.level >= 30 ? "Rising" : "Calm";
   return { name };
 }
+function atkCurve(L) { const G = HORDE_CONFIG.gear, x = Math.max(0, Math.min(1, (L - 10) / 90)); return G.atkLow + (G.atkHigh - G.atkLow) * Math.pow(x, G.atkPow); }
+function defCurve(L) { const G = HORDE_CONFIG.gear, x = Math.max(0, Math.min(1, (L - 1) / 99)); return G.defLow + (G.defHigh - G.defLow) * x; }
+function typicalGear(L) { const t = HORDE_CONFIG.gear.typical; return { atk: atkCurve(L) * t, def: defCurve(L) * t }; }
 function battleStats(playerLevel, skills, foeLevel) {
-  const C = HORDE_CONFIG;
+  const C = HORDE_CONFIG, tg = typicalGear(foeLevel);
   return {
-    foeMax: Math.round(C.foeHpBase + foeLevel * C.foeHpPerLvl),
+    foeMax: Math.round((C.foeHpBase + foeLevel * C.foeHpPerLvl) * (1 + C.gear.hpComp * tg.atk)),
+    dmgScale: 1 + C.gear.dmgComp * tg.def,
     youMax: Math.round(C.youHpBase + playerLevel * C.youHpPerLvl + skills * C.youHpPerSkill)
   };
 }
@@ -401,8 +410,9 @@ function newBattle(horde, playerLevel, skills, creatureId, rng) {
   const cid = creatureId || pickCreature(rng);
   const cr = creatureStats(hordeId, cid, horde.band || bandFor(level).band);
   const foeMax = Math.round(s.foeMax * cr.hp);
+  const dmgScale = s.dmgScale;
   const trait = HORDE_CONFIG.traits[hordeId] || null;
-  return { trait, burn: 0, id: horde.id, name: horde.name, count: horde.count, img: horde.img, level, hordeId, creatureId: cid, creature: cr,
+  return { dmgScale, trait, burn: 0, id: horde.id, name: horde.name, count: horde.count, img: horde.img, level, hordeId, creatureId: cid, creature: cr,
     pl: playerLevel, skills, foe: foeMax, foeMax, you: s.youMax, youMax: s.youMax, turn: 0, focus: false, cd: 0, fury: 0 };
 }
 // action: "strike" | "special" | "guard" | "idle". Returns { dealt, taken, over: "win"|"lose"|null }
@@ -437,6 +447,7 @@ function battleStep(b, action, rng) {
   const diff = b.level - b.pl;
   let back = (C.foeDmgBase + b.level * C.foeDmgPerLvl + Math.floor(rng() * C.foeDmgRand)) * Math.max(0.4, 1 + diff * C.foeDmgPerLvlDiff);
   let atkName = null;
+  back *= b.dmgScale || 1;
   if (b.creature) {
     const atk = weighted(b.creature.attacks.map((a) => [a, a.w == null ? 1 : a.w]), rng);
     back *= b.creature.atk * atk.mult; atkName = atk.name;
@@ -473,7 +484,9 @@ const POLICIES = {
 };
 
 function gearBonus(user) {
-  const G = HORDE_CONFIG.gear, out = { atk: 0, def: 0, main: 0, ward: 0 };
+  // Read-only: equipped gear stats via LifeCraftEngine.totals, scaled by level curves. Ratio 1 = a full
+  // level-appropriate set (~5.7 x (1 + L/8) main stat; Ward ~ 1 + L/25 from boots/side stats).
+  const G = HORDE_CONFIG.gear, out = { atk: 0, def: 0, main: 0, ward: 0, crit: 0, hp: 0, dodge: 0 };
   try {
     const E = typeof LifeCraftEngine !== "undefined" ? LifeCraftEngine : null;
     if (!E || typeof E.totals !== "function" || !user) return out;
@@ -481,8 +494,9 @@ function gearBonus(user) {
     const cls = (E.CLASSES || {})[user.className];
     const L = Math.max(1, user.level || 1);
     out.main = (cls && st[cls.stat]) || 0; out.ward = st.Ward || 0;
-    out.atk = Math.min(G.atkCap, Math.max(0, G.atkPerSet * out.main / (5.7 * (1 + L / 8))));
-    out.def = Math.min(G.defCap, Math.max(0, G.defPerWard * out.ward));
+    const ar = out.main / (5.7 * (1 + L / 8)), wr = out.ward / (1 + L / 25);
+    out.atk = Math.min(atkCurve(L) * G.capOver, Math.max(0, atkCurve(L) * ar));
+    out.def = Math.min(defCurve(L) * G.capOver, Math.max(0, defCurve(L) * Math.min(1, wr)));
   } catch (e) {}
   return out;
 }
@@ -726,4 +740,4 @@ document.addEventListener("click", (e) => {
   const m = document.getElementById("modal"); m.hidden = true; m.innerHTML = "";
   openBattle(btn.dataset.battleRefight);
 }, true);
-window.LCBattle = { gearBonus, HAPTICS, get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };
+window.LCBattle = { atkCurve, defCurve, typicalGear, battleStats, gearBonus, HAPTICS, get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };

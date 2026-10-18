@@ -116,8 +116,12 @@ with sync_playwright() as p:
       const typ=LCBattle.gearBonus({...state,level:10,equipped:Object.fromEntries(E.GEAR.filter(x=>x.class===cls&&x.level===10).map(p=>[p.slot,p.id])),runes:[],trinkets:[]});
       return {g0,big,typ,unchanged:snap===JSON.stringify(state),caps:LCBattle.HORDE_CONFIG.gear}})()''')
     ok(tag+' gear: none = no bonus; save not modified', g['g0']['atk']==0 and g['g0']['def']==0 and g['unchanged'], g['g0'])
-    ok(tag+' gear: bonuses capped', g['big']['atk']<=g['caps']['atkCap']+1e-9 and g['big']['def']<=g['caps']['defCap']+1e-9 and g['big']['atk']>0, g['big'])
-    ok(tag+' gear: on-level set gives modest bonus', 0.08<=g['typ']['atk']<=0.15, g['typ'])
+    ok(tag+' gear: bonuses capped by level curve', g['big']['atk']<=0.15*g['caps']['capOver']+1e-9 and g['big']['def']<=0.08*g['caps']['capOver']+1e-9 and g['big']['atk']>0, g['big'])
+    cv=pg.evaluate("[1,10,50,100].map(L=>[LCBattle.atkCurve(L),LCBattle.defCurve(L)])")
+    ok(tag+' gear curve: ~+15% at L1-10, >+100% at L100, ward modest', abs(cv[0][0]-0.15)<0.01 and abs(cv[1][0]-0.15)<0.01 and 1.1<=cv[3][0]<=1.2 and cv[0][0]<cv[2][0]<cv[3][0] and cv[3][1]<=0.35, cv)
+    hs=pg.evaluate("[LCBattle.battleStats(100,0,100).foeMax, Math.round(LCBattle.HORDE_CONFIG.foeHpBase+100*LCBattle.HORDE_CONFIG.foeHpPerLvl)]")
+    ok(tag+' hordes compensate for typical gear at high level', hs[0]>hs[1], hs)
+    ok(tag+' gear: on-level set gives modest bonus', 0.08<=g['typ']['atk']<=0.16, g['typ'])
     d=pg.evaluate("(()=>{const C=LCBattle.HORDE_CONFIG,cc=C.critChance;C.critChance=0;const mk=()=>{const b=LCBattle.newBattle({id:'t',level:5,hordeId:'fallen_choir'},5,0,'grunt');return b};const a=mk(),b=mk();b.gear={atk:0.15,def:0.1};const r=()=>0.99;const ra=LCBattle.battleStep(a,'strike',r),rb=LCBattle.battleStep(b,'strike',r);C.critChance=cc;return [ra.dealt,rb.dealt,ra.taken,rb.taken]})()")
     ok(tag+' gear applied in combat (more dealt, less taken)', d[1]>d[0] and d[3]<d[2], d)
     # --- map-2 hooks (stubbed) ---
