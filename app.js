@@ -1313,7 +1313,8 @@ function walkTo(dest, opts) {
   opts = opts || {};
   const from = stand();
   const d = meters(from, dest);
-  if (d > 2) geo.moveHeading = bearingTo(from, dest);
+  // GPS fixes wander by several metres while standing still: only a real move (> 6 m or half the accuracy) turns the camera.
+  if (d > (opts.fromGps ? Math.max(6, ((geo.gps && geo.gps.acc) || 0) * 0.5) : 2)) geo.moveHeading = bearingTo(from, dest);
   const dur = opts.dur != null ? opts.dur : Math.min(4000, Math.max(260, d / 32 * 1000));
   if (!dur) { geo.pos = { lat: dest.lat, lng: dest.lng }; geo.walk = null; }
   else geo.walk = { from: { ...from }, to: { lat: dest.lat, lng: dest.lng }, t0: performance.now(), dur };
@@ -1426,8 +1427,32 @@ function buildSprites(el) {
   if (!layer) return;
   const src = [...el.querySelectorAll(".marks .bb:not([data-pin])")];
   layer.innerHTML = "";
-  src.forEach((m) => { const c = m.cloneNode(true); c.classList.remove("bb"); c.classList.add("sprite"); c.style.left = "0px"; c.style.top = "0px"; c._gx = parseFloat(m.style.left) || 0; c._gy = parseFloat(m.style.top) || 0; layer.appendChild(c); });
+  src.forEach((m) => { const c = m.cloneNode(true); c.classList.remove("bb"); c.classList.add("sprite"); c.style.left = "0px"; c.style.top = "0px"; c._gx = parseFloat(m.style.left) || 0; c._gy = parseFloat(m.style.top) || 0; spotFor(c); layer.appendChild(c); });
+  buildSprites.ver = realm.ver;
 }
+// Villagers never stand inside a house or a pond in the close view: move them to the street edge.
+function spotFor(c) {
+  if (!c.classList.contains("npc") || !geo.anchor || !window.LifeCraftMap || !LifeCraftMap.believableSpot) return;
+  const z = zp(), ll = unproject(geo.anchor.x + c._gx, geo.anchor.y + c._gy, z), q = LifeCraftMap.believableSpot(ll.lat, ll.lng);
+  if (!q) return;
+  const P = project(q.lat, q.lng, z); c._gx = P.x - geo.anchor.x; c._gy = P.y - geo.anchor.y;
+}
+// Sprite height in metres (matches the --u CSS sizes), used by the WebGL standees.
+function spriteMeters(n) {
+  const c = n.classList;
+  return c.contains("npc") ? 1.8 : c.contains("horde") ? 1.9 : c.contains("field-cache") ? 0.8 : c.contains("gate") ? 3.2 : c.contains("bell") ? 2.2 : c.contains("life") ? 1.2 : c.contains("cottage") ? 5.5 : 1.6;
+}
+function glFigures() {
+  const out = [], z = zp();
+  document.querySelectorAll("#world .sprites .sprite").forEach((n, i) => {
+    if (n.classList.contains("realm-house") || n.style.display === "none") return;
+    const img = n.tagName === "IMG" ? n : n.querySelector("img"); if (!img || !img.getAttribute("src")) return;
+    const ll = unproject(geo.anchor.x + n._gx, geo.anchor.y + n._gy, z);
+    out.push({ key: (n.dataset.act || "") + ":" + (n.dataset.id || i), src: img.getAttribute("src"), lat: ll.lat, lng: ll.lng, h: spriteMeters(n) });
+  });
+  return out;
+}
+const WANDER_ART = ["assets/npc-friend.png", "assets/npc-mara.png", "assets/npc-jon.png", "assets/npc-brann.png", "assets/npc-moss.png"];
 function placeSprites(el, cam, me) {
   const layer = el.querySelector(".sprites");
   if (!layer) return;
@@ -1526,7 +1551,8 @@ function realmStore(key, feats) {
 }
 async function realmFetch(key, cx, cy) {
   realm.busy = true; realm.last = Date.now();
-  realm.cells.set(key, { status: "loading", feats: [] });
+  const prev = realm.cells.get(key);
+  if (!(prev && prev.synthetic)) realm.cells.set(key, { status: "loading", feats: [] }); // a placeholder stays visible while retrying
   const bb = realmCellBox(cx, cy);
   const body = "data=" + encodeURIComponent(realmQuery(bb));
   const timed = async (url, opts, ms) => { const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), ms); try { return await fetch(url, { ...opts, signal: ctl.signal }); } finally { clearTimeout(tm); } };
@@ -1541,7 +1567,7 @@ async function realmFetch(key, cx, cy) {
         // Worker passes raw Overpass JSON through ({elements}); {f, degraded} means "upstream down, use fallbacks".
         if (Array.isArray(j.elements)) { realmStore(key, realmParse(j)); ok = true; realm.source = "proxy"; }
         else if (Array.isArray(j.f) && !j.degraded) { realmStore(key, j.f); ok = true; realm.source = "proxy"; }
-        else realm.proxyDegraded = true;
+        else { realm.proxyDegraded = true; if (j.warming) realm.warming = true; }
       }
       else if (res.status === 404 || !type.includes("json")) realm.noProxy = true; // static host without the worker
     } catch {}
@@ -1554,8 +1580,8 @@ async function realmFetch(key, cx, cy) {
       if (realm.bundled.includes(id)) { const j = await (await fetch(`assets/osm/${id.replace(/\//g, "_")}.json`)).json(); realm.cells.set(key, { status: "ok", feats: j.f }); ok = true; realm.source = "bundled"; }
     } catch {}
   }
-  // 3) Public Overpass mirrors directly.
-  if (!ok) for (const url of REALM_ENDPOINTS) {
+  // 3) Public Overpass mirrors directly (skipped while the proxy is warming its cache: browsers mostly get CORS/504 there).
+  if (!ok && !realm.warming) for (const url of REALM_ENDPOINTS) {
     try {
       const res = await timed(url, { method: "POST", body, headers: { "Content-Type": "application/x-www-form-urlencoded" } }, 15000);
       if (!res.ok) continue;
@@ -1563,13 +1589,22 @@ async function realmFetch(key, cx, cy) {
       ok = true; realm.source = "mirror"; break;
     } catch {}
   }
-  if (!ok) { realm.cells.delete(key); realm.failUntil = Date.now() + 30000; realm.failed = true; }
-  else realm.failed = false;
+  if (!ok) {
+    // Never an empty world: a generated placeholder village fills the cell, and the cell is retried with
+    // backoff (20 s, 40 s, 80 s, then every 160 s) so a warmed proxy cache replaces it.
+    const n = prev && prev.synthetic ? prev.tries + 1 : 0;
+    const feats = window.LifeCraftMap && LifeCraftMap.syntheticCell ? LifeCraftMap.syntheticCell(cx, cy) : [];
+    realm.cells.set(key, { status: "ok", feats, synthetic: true, tries: n, retryAt: Date.now() + 20000 * 2 ** Math.min(3, n) });
+    realm.failed = true; realm.source = realm.source || "synthetic";
+  } else { realm.failed = false; realm.warming = false; }
   realm.busy = false; realm.ver++;
+  // Other modules (battle spawns) listen for this: fired whenever OSM data loads or changes; LifeCraftMap.dataReady
+  // is true once any real (non-placeholder) cell is loaded.
+  try { window.dispatchEvent(new CustomEvent("lifecraft:mapdata", { detail: { cell: key, real: !!ok, ver: realm.ver, ready: !!(window.LifeCraftMap && LifeCraftMap.dataReady) } })); } catch {}
   if (typeof paintNote === "function") paintNote();
   geoKick();
   // Keep filling the neighbouring cells, one request at a time.
-  clearTimeout(realm.next); realm.next = setTimeout(() => { realm.drawKey = ""; geoKick(); }, ok ? 1600 : 30500);
+  clearTimeout(realm.next); realm.next = setTimeout(() => { realm.drawKey = ""; geoKick(); }, 1600);
 }
 // Ask for the cells around the player (3x3 at most). One request in flight, 1.5 s apart, back off after a failure.
 function realmWant() {
@@ -1582,7 +1617,8 @@ function realmWant() {
     const k = (cx + dx) + "/" + (cy + dy);
     if (keys.includes(k)) continue;
     keys.push(k);
-    if (realmLoadCell(k)) continue;
+    const have = realmLoadCell(k);
+    if (have && !(have.synthetic && Date.now() > have.retryAt)) continue;
     if (!holdForFix && !realm.busy && Date.now() > realm.failUntil && Date.now() - realm.last > 1500) realmFetch(k, cx + dx, cy + dy);
     else if (!realm.busy) { clearTimeout(realm.next); realm.next = setTimeout(() => { realm.drawKey = ""; geoKick(); }, 1600); }
   }
@@ -1603,12 +1639,15 @@ function glFrame(el, cam) {
   }
   try {
     const u = 2 ** zp() / (156543.03392 * Math.cos(HERE.lat * Math.PI / 180));
-    gl3d.stats = gl3d.mod.frame({ canvas: cv, W: cam.W, H: cam.H, ps: cam.ps, pitch: geo.pitch, bearing: geo.bearing, persp: PERSP, u, origin: { lat: HERE.lat, lng: HERE.lng }, me: stand(), feats: realmFeatures(), ver: realm.ver + ":" + realm.cells.size });
+    if (buildSprites.ver !== realm.ver) { buildSprites(el); placeSprites(el, cam, planePoint(stand().lat, stand().lng)); }
+    gl3d.stats = gl3d.mod.frame({ canvas: cv, W: cam.W, H: cam.H, ps: cam.ps, pitch: geo.pitch, bearing: geo.bearing, persp: PERSP, u, origin: { lat: HERE.lat, lng: HERE.lng }, me: stand(), feats: realmFeatures(), ver: realm.ver + ":" + realm.cells.size, figures: glFigures(), wanderArt: document.body.classList.contains("reduce") ? [] : WANDER_ART });
+    // Ambient life (wanderers, late textures) redraws at ~12 fps on its own timer, never through geo.raf.
+    if (!gl3d.tick) gl3d.tick = setInterval(() => { const w = document.getElementById("world"); if (gl3d.full && w && !document.hidden && !geo.raf) applyCamera(); }, 85);
   } catch (e) { gl3d.failed = true; console.warn("3D realm off:", e); el.classList.remove("gl-on", "gl-full"); return false; }
   const a = Math.min(1, geo.pitch / 30);
   cv.style.opacity = a.toFixed(2);
   gl3d.full = a >= 1;
-  el.classList.add("gl-on"); el.classList.toggle("gl-full", gl3d.full);
+  el.classList.add("gl-on"); el.classList.toggle("gl-full", gl3d.full); el.classList.toggle("gl-figs", gl3d.full);
   return gl3d.full;
 }
 function realmFeatures() {
@@ -1628,7 +1667,7 @@ function drawRealm(el, view) {
   const key = [z, A.x, A.y, realm.ver, realm.names, Math.round(view.minX / q), Math.round(view.minY / q), Math.round(view.maxX / q), Math.round(view.maxY / q)].join(",");
   if (key === realm.drawKey) return;
   realm.drawKey = key;
-  const feats = realmFeatures();
+  const feats = realmFeatures().filter((f) => !f.syn);
   el.classList.toggle("realm-on", feats.length > 0);
   if (!feats.length) { svg.innerHTML = ""; realm.shown = { b: 0, r: 0, g: 0, w: 0, p: 0 }; realm.houses = []; return; }
   const x0 = view.minX - pad, x1 = view.maxX + pad, y0 = view.minY - pad, y1 = view.maxY + pad;
@@ -1639,7 +1678,7 @@ function drawRealm(el, view) {
   const layers = { g: [], w: [], wl: [], r: { major: [], minor: [], path: [] }, b: [], bs: [], p: [], lab: [] };
   const seenName = new Set(); const houses = [];
   for (const f of feats) {
-    if (!caps[f.t] || shown[f.t] >= caps[f.t]) continue;
+    if (f.syn || !caps[f.t] || shown[f.t] >= caps[f.t]) continue; // placeholder village is 3D-only
     const pts = f.c.map(pt);
     let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
     for (const [x, y] of pts) { if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; }
@@ -1844,7 +1883,7 @@ function paintNote() {
   const n = document.querySelector("#world [data-geo-note]");
   if (!n) return;
   const mode = geoMode();
-  const realmNote = realm.failed && !document.querySelector("#world.realm-on") ? " Map details couldn't load, so you see the basic map. Retrying soon." : "";
+  const realmNote = realm.failed && !document.querySelector("#world.realm-on") ? " Map details couldn't load, so you see the basic map. Retrying soon." + (geo.third ? " The close view shows a placeholder village meanwhile." : "") : "";
   n.textContent = (mode === "sim" ? "DEV · simulated walking: arrows / WASD / pad, or tap to walk. " + (geo.gps ? "GPS seen." : "") : geo.note) + realmNote;
   n.dataset.mode = mode;
   const f = document.querySelector("#world [data-act=geo-follow]");
