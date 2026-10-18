@@ -36,7 +36,7 @@
   const M_LAT = 111320, mLng = (lat) => 111320 * Math.cos(lat * Math.PI / 180);
   function hasData() { return typeof realm !== "undefined" && [...realm.cells.values()].some((c) => c && c.status === "ok" && !c.synthetic); }
   // Coverage of the spawn radius: every z15 cell overlapping a SPAWN_R box around the player must be resolved
-  // (real data, or a placeholder whose fetch already failed at least twice) before dataReady turns true.
+  // (real data, or a placeholder whose fetch already failed) before dataReady turns true.
   const SPAWN_R = 650;
   function coverage(lat, lng, radiusM) {
     const out = { need: 0, real: 0, synthetic: 0, loading: 0, cells: [] };
@@ -48,7 +48,7 @@
       const k = x + "/" + y, c = realm.cells.get(k) || (typeof realmLoadCell === "function" ? realmLoadCell(k) : null);
       out.need++; out.cells.push(k);
       if (c && c.status === "ok" && !c.synthetic) out.real++;
-      else if (c && c.synthetic && (c.tries || 0) >= 1) out.synthetic++;
+      else if (c && c.synthetic) out.synthetic++; // fetch already failed once: placeholder, retried with backoff
       else out.loading++;
     }
     out.ready = out.need > 0 && out.loading === 0 && out.real > 0;

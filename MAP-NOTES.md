@@ -26,3 +26,10 @@
 - 8 of the 64 cells in the planned 8x8 bundle failed to fetch (Overpass 504s), so the bundle has 56. Re-run `tools/fetch_cells.mjs` and `WEB=web node tools/build_osm_fallback.mjs`.
 - Perf has only been checked in headless Chromium (software GL). It has not been profiled on a real phone with CPU throttling.
 - Heading uses a 6 m / half-accuracy threshold on GPS moves. It has not been tested with real GPS noise.
+
+## Map Bot, 2026-10-18: data readiness (geo harness fixes)
+- `LifeCraftMap.dataReady` is now true only when **every z15 cell overlapping a 650 m box around the player** (`LifeCraftMap.SPAWN_R`) has resolved: real data, or a placeholder whose fetch already failed (retried with backoff). `LifeCraftMap.coverage(lat?, lng?, r?)` returns `{need, real, synthetic, loading, cells, ready}`. `LifeCraftMap.anyData()` keeps the old "any real cell" meaning.
+- `randomWalkablePoint` returns `null` while there's no real data. Callers should retry on `lifecraft:mapdata`. `isWalkable` with no data is unchanged (true), since tests depend on it.
+- A 404 or non-JSON response from `/api/osm` no longer disables the proxy for the whole session: `realm.noProxyUntil` backs off 30 s, 60 s, ... up to 10 min, and any OK response clears it.
+- Cells are fetched every 250 ms while the spawn radius isn't covered yet (1.6 s after that), and the streets are painted as soon as each cell lands.
+- The `deep` themed-ground fallback (no streets) is only used when WebGL can't take over.
