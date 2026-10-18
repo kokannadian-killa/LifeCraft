@@ -27,7 +27,7 @@ def skull(c,variant='human',mat='bone',eye=True):
     for sx in(-1,1):   # dark sockets + glowing eyes
         bpy.ops.mesh.primitive_uv_sphere_add(segments=8,ring_count=6,radius=R*.26,location=p+Vector((sx*R*.33,-R*.78,R*.08))); so=bpy.context.object; so.scale=(1,.5,.85); _apply(so); out.append(_tag(so,'head','socket'))
         if eye:
-            bpy.ops.mesh.primitive_uv_sphere_add(segments=8,ring_count=6,radius=R*.11,location=p+Vector((sx*R*.33,-R*.92,R*.06))); e=bpy.context.object; out.append(_tag(e,'head','glow'))
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=8,ring_count=6,radius=R*.15,location=p+Vector((sx*R*.33,-R*.9,R*.06))); e=bpy.context.object; out.append(_tag(e,'head','glow'))
     if variant=='horned':
         for sx in(-1,1): out+=spike(c,'head',p+Vector((sx*R*.6,0,R*.5)),Vector((sx*.6,.3,1)),R*1.6,R*.25)
     return out
@@ -123,3 +123,64 @@ def weapon(c,kind='scythe',mat='rust_iron',hand='hand.r'):
         out.append(_tag(o,'hand.l','wood'))
     return out
 REG={k:v for k,v in globals().items() if callable(v) and not k.startswith('_') and k not in('jag','bone_seg','spike','scrap','Vector','Matrix')}
+
+# ---------- v5 additions: mass + layered armour + solid scythe
+def plate_stack(c,bone,center,w,h,layers=3,mat='rust_iron',spikes=0,tilt=(0,0,0),facing=-1):
+    out=[]; center=c.P(center) if isinstance(center,str) else Vector(center)
+    for i in range(layers):
+        off=Vector((0,facing*c.H*.012*i,-h*.28*i)); out+=scrap(c,bone,center+off,(w*(1-.08*i),h*.55),mat,(tilt[0]+math.pi/2*(1 if facing<0 else -1)*.0+tilt[0],tilt[1],tilt[2]))
+        for o in out[-1:]:
+            o.rotation_euler=(math.pi/2,0,0); _apply(o)
+    for i in range(spikes):
+        out+=spike(c,bone,center+Vector((random.uniform(-w,w)*.4,facing*c.H*.02,random.uniform(-h,h)*.3)),Vector((random.uniform(-.4,.4),facing,random.uniform(0,.6))),c.H*random.uniform(.05,.1),c.H*.012,mat)
+    return out
+def chest_armour(c,mat='rust_iron',layers=3,spikes=6):
+    ch=c.P('chest'); W=c.H*.11
+    out=plate_stack(c,'chest',ch+Vector((0,-c.H*.075,-c.H*.02)),W,c.H*.16,layers,mat,spikes,facing=-1)
+    out+=plate_stack(c,'chest',ch+Vector((0,c.H*.06,-c.H*.03)),W*1.1,c.H*.18,layers,mat,spikes+3,facing=1)
+    return out
+def fauld(c,mat='rust_iron',n=6):
+    out=[]; p=c.P('hips')
+    for i in range(n):
+        a=math.pi*(i/(n-1))+math.pi; r=c.H*.085
+        out+=scrap(c,'hips',p+Vector((math.cos(a)*r,math.sin(a)*r*.8,-c.H*.06)),(c.H*.06,c.H*.11),mat,(math.pi/2,0,a+math.pi/2))
+    return out
+def heavy_pauldrons(c,mat='rust_iron',layers=3,spikes=4):
+    out=[]
+    for sd,sx in(('.l',1),('.r',-1)):
+        p=c.P('upperarm'+sd)+Vector((sx*c.H*.01,0,c.H*.03))
+        for i in range(layers):
+            out+=scrap(c,'upperarm'+sd,p+Vector((sx*c.H*.012*i,0,-c.H*.03*i)),(c.H*(.17-.015*i),c.H*.15),mat,(0,sx*(.45+.15*i),0))
+        for i in range(spikes): out+=spike(c,'upperarm'+sd,p+Vector((sx*c.H*.03,random.uniform(-.03,.03)*c.H,c.H*.02)),Vector((sx*random.uniform(.3,.9),random.uniform(-.3,.3),1)),c.H*random.uniform(.08,.15),c.H*.014,mat)
+    return out
+def gauntlets(c,mat='rust_iron'):
+    out=[]
+    for sd in('.l','.r'):
+        a,b=c.P('lowerarm'+sd),c.P('hand'+sd); bpy.ops.mesh.primitive_cone_add(vertices=7,radius1=c.H*.03,radius2=c.H*.022,depth=(b-a).length*.8); o=bpy.context.object; _align(o,a.lerp(b,.15),b); _apply(o); jag(o,c.H*.004); out.append(_tag(o,'lowerarm'+sd,mat))
+        for i in range(2): out+=spike(c,'lowerarm'+sd,a.lerp(b,.3+.3*i),Vector((0,.5,.3)),c.H*.05,c.H*.008,mat)
+    for sd in('.l','.r'):
+        a,b=c.P('lowerleg'+sd),c.P('foot'+sd); bpy.ops.mesh.primitive_cone_add(vertices=7,radius1=c.H*.03,radius2=c.H*.035,depth=(b-a).length*.8); o=bpy.context.object; _align(o,a,b); _apply(o); jag(o,c.H*.004); out.append(_tag(o,'lowerleg'+sd,mat))
+    return out
+def hood(c,mat='cloth'):
+    p=c.P('head'); R=c.hr*c.H*.5
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=8,radius=R*1.35,location=p+Vector((0,R*.15,R*.05))); o=bpy.context.object; o.scale=(1,1.05,1.15); _apply(o)
+    import bmesh; bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.y<-R*.35],context='VERTS'); bm.to_mesh(o.data); bm.free()
+    for v in o.data.vertices:
+        if v.co.z<-R*.5: v.co.z-=random.uniform(0,R*1.5)
+    jag(o,R*.06); m=o.modifiers.new('s','SOLIDIFY'); m.thickness=c.H*.004; bpy.context.view_layer.objects.active=o; bpy.ops.object.modifier_apply(modifier='s'); return [_tag(o,'head',mat)]
+def scythe(c,mat='rust_iron',hand='hand.r',length=1.25,blade=.55):
+    import bmesh
+    h=c.P(hand); H=c.H; L=H*length; out=[]
+    bpy.ops.mesh.primitive_cylinder_add(vertices=6,radius=H*.012,depth=L,location=h+Vector((0,0,L*.2))); s=bpy.context.object; jag(s,H*.002); out.append(_tag(s,hand,'wood'))
+    top=h+Vector((0,0,L*.7)); bm=bmesh.new(); n=14; Bl=H*blade; prev=None
+    for i in range(n+1):
+        t=i/n; ang=t*1.25; p=Vector((-math.sin(ang)*Bl*.8,0,-(1-math.cos(ang))*Bl*.55)); w=H*.075*(1-t)**.8+H*.004
+        nrm=Vector((0,-math.sin(ang+math.pi/2),-(math.cos(ang+math.pi/2)-0)))*0+Vector((0,math.sin(ang)*.0,1)).normalized()
+        a=bm.verts.new(top+p); b=bm.verts.new(top+p+Vector((0,0,-w)).normalized()*w if False else top+p+Vector((-math.sin(ang)*w*.2,0,-w)))
+        if prev: bm.faces.new((prev[0],prev[1],b,a))
+        prev=(a,b)
+    me=bpy.data.meshes.new('blade'); bm.to_mesh(me); bm.free(); o=bpy.data.objects.new('blade',me); bpy.context.collection.objects.link(o)
+    bpy.context.view_layer.objects.active=o; m=o.modifiers.new('s','SOLIDIFY'); m.thickness=H*.008; m.offset=0; bpy.ops.object.modifier_apply(modifier='s'); jag(o,H*.002)
+    out.append(_tag(o,hand,mat)); out+=spike(c,hand,top,Vector((.3,0,1)),H*.12,H*.015,mat)
+    return out
+REG.update({k:globals()[k] for k in('chest_armour','fauld','heavy_pauldrons','gauntlets','hood','scythe')})

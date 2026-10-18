@@ -37,8 +37,8 @@ def surface(name,pal,damage=0,scale=8,crack=.03,rough=.8,metal=0,emit=None):
     if emit: b.inputs['Emission Color'].default_value=emit+(1,); L.new(ck.outputs[0],b.inputs['Emission Strength'])
     return m
 LIB={
- 'bone':      dict(scale=9, crack=.025,rough=.75,pal=dict(dark=(.20,.16,.11),mid=(.42,.36,.26),light=(.62,.55,.42),edge=(.75,.70,.58),crevice=(.03,.02,.015),stain=(.30,.10,.06))),
- 'rust_iron': dict(scale=6, crack=.015,rough=.6,metal=.6,pal=dict(dark=(.10,.05,.03),mid=(.30,.12,.05),light=(.42,.30,.24),edge=(.55,.52,.5),crevice=(.02,.01,.01),stain=(.25,.08,.02))),
+ 'bone':      dict(scale=9, crack=.025,rough=.55,pal=dict(dark=(.20,.16,.11),mid=(.42,.36,.26),light=(.62,.55,.42),edge=(.75,.70,.58),crevice=(.03,.02,.015),stain=(.30,.10,.06))),
+ 'rust_iron': dict(scale=6, crack=.015,rough=.42,metal=.75,pal=dict(dark=(.10,.05,.03),mid=(.30,.12,.05),light=(.42,.30,.24),edge=(.55,.52,.5),crevice=(.02,.01,.01),stain=(.25,.08,.02))),
  'cloth':     dict(scale=14,crack=.0, rough=.95,pal=dict(dark=(.05,.035,.03),mid=(.12,.06,.05),light=(.22,.12,.09),edge=(.25,.2,.18),crevice=(.01,.01,.01),stain=(.25,.03,.02))),
  'ash':       dict(scale=8, crack=.03,rough=.9,emit=(1,.25,.03),pal=dict(dark=(.02,.02,.02),mid=(.07,.06,.055),light=(.16,.14,.12),edge=(.3,.27,.24),crevice=(.6,.12,.02),stain=(.05,.05,.05))),
  'moss_bark': dict(scale=7, crack=.02,rough=.9,pal=dict(dark=(.04,.05,.02),mid=(.12,.16,.06),light=(.22,.26,.12),edge=(.35,.33,.25),crevice=(.01,.015,.01),stain=(.05,.08,.02))),

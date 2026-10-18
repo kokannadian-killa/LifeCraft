@@ -19,3 +19,12 @@
 - **Tests run and results:** make_character.sh run end to end: 242 KB Draco GLB, 6.7k tris, 5 clips (idle/walk/attack/hit/death), 1.8 m; automatic critique PASS on size, clips, brightness, saturation. Not yet loaded in three.js.
 - **Known issues / follow-ups:** silhouette thinner and bone lighter/cleaner than the concept; scythe blade renders as disconnected segments; procedural (keyframed-by-code) animations are stiff; flat shading. Other Bone File roles and hordes pending Ko's review.
 - **Ready to merge?** no - review first
+
+---
+# Handoff Note (v5 Footman)
+- **Bot:** ArtBot  - **Branch:** artbot (web-art)
+- **What changed:** template libs improved for all future characters: parts.py adds chest_armour (layered plates front+back with spikes), heavy_pauldrons, gauntlets/greaves, fauld, hood, solid curved scythe; build.py smooth-by-angle + weighted normals, harder key light, darker floor; materials.py lower roughness/metal for rust highlights; anims.py smoothstep easing, overlap/follow-through in attack, crouched guard idle, staggered death. Footman spec: darker rust-brown bone, 11-spike crown, arm rags, bulkier shoulders.
+- **Files:** assets/art3d/template/**, assets/art3d/template_out/bone_file_grunt/*, previews/v5_sheet.png
+- **Tests:** 4 critique rounds vs horde-bone.png (sheets viewed each round). Final: 229 KB Draco, 10.4k tris, 5 clips, 1.8 m; auto checks PASS (size, clips, brightness 53 vs 65, saturation 78 vs 80). Not loaded in three.js.
+- **Known issues:** not a close match: concept has dense fine spiky surface detail and a broad massed silhouette; ours is cleaner and narrower. Animations still procedural (no mocap retarget done).
+- **Ready to merge?** no - needs Ko's call

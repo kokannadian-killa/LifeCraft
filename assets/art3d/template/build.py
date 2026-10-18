@@ -47,7 +47,11 @@ def join(lst,name):
 B=join(body_o,spec['name']); E=join(glow_o,spec['name']+'_eyes') if glow_o else None
 for o in [B]+([E] if E else []):
     o.parent=rig; m=o.modifiers.new('Armature','ARMATURE'); m.object=rig
-bpy.context.view_layer.objects.active=B; bpy.ops.object.shade_flat()
+bpy.context.view_layer.objects.active=B; B.select_set(True)
+try: bpy.ops.object.shade_smooth_by_angle(angle=0.6)
+except Exception: bpy.ops.object.shade_smooth()
+wn=B.modifiers.new('wn','WEIGHTED_NORMAL'); wn.keep_sharp=True
+bpy.ops.object.modifier_move_to_index(modifier='wn',index=0); bpy.ops.object.modifier_apply(modifier='wn')
 # ---------- bake
 bpy.ops.object.select_all(action='DESELECT'); B.select_set(True); bpy.context.view_layer.objects.active=B
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=1.15,island_margin=.01); bpy.ops.object.mode_set(mode='OBJECT')
@@ -99,16 +103,16 @@ rig.animation_data.action=bpy.data.actions['idle']; S.frame_set(12)
 S.render.engine='BLENDER_EEVEE_NEXT'; S.eevee.taa_render_samples=64; S.render.resolution_x=640; S.render.resolution_y=800
 lt=spec.get('lighting',{}); w=bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=tuple(lt.get('bg',(.012,.012,.016)))+(1,)
 vol=w.node_tree.nodes.new('ShaderNodeVolumePrincipled'); vol.inputs['Density'].default_value=.004/H; w.node_tree.links.new(vol.outputs[0],w.node_tree.nodes['World Output'].inputs['Volume'])
-bpy.ops.mesh.primitive_plane_add(size=12*H); fl=bpy.context.object; fmat=materials.make('wood',0,dict(dark=(.02,.02,.022),mid=(.05,.05,.055),light=(.09,.09,.1))); fl.data.materials.append(fmat)
+bpy.ops.mesh.primitive_plane_add(size=12*H); fl=bpy.context.object; fmat=materials.make('wood',0,dict(dark=(.01,.01,.012),mid=(.025,.024,.026),light=(.05,.048,.05))); fl.data.materials.append(fmat)
 def light(nm,e,loc,col,size):
     l=bpy.data.lights.new(nm,'AREA'); l.energy=e*H*H; l.color=col; l.size=size*H; o=bpy.data.objects.new(nm,l); S.collection.objects.link(o); o.location=Vector(loc)*H
     o.rotation_mode='QUATERNION'; o.rotation_quaternion=(Vector((0,0,.5*H))-o.location).to_track_quat('-Z','Y')
-light('key',lt.get('key_e',45),(1.3,-1.5,1.6),tuple(lt.get('key',(1,.85,.7))),.4); light('fill',lt.get('fill_e',18),(-2,-1.2,1.2),tuple(lt.get('fill',(.5,.6,.9))),1.5)
-light('rim',lt.get('rim_e',160),(-.6,1.8,1.7),tuple(lt.get('rim',(1,.2,.1))),.4)
+light('key',lt.get('key_e',45),(1.3,-1.5,1.6),tuple(lt.get('key',(1,.85,.7))),.15); light('fill',lt.get('fill_e',18),(-2,-1.2,1.2),tuple(lt.get('fill',(.5,.6,.9))),1.5)
+light('rim',lt.get('rim_e',160),(-.5,1.4,2.4),tuple(lt.get('rim',(1,.2,.1))),.4)
 if E:
     pl=bpy.data.lights.new('eyes','POINT'); pl.energy=.5*H; pl.color=spec['eye_glow']; po=bpy.data.objects.new('eyes',pl); S.collection.objects.link(po); po.location=c.P('head')+Vector((0,-c.hr*H*.7,0))
 cam=bpy.data.cameras.new('c'); cam.lens=50; co=bpy.data.objects.new('cam',cam); S.collection.objects.link(co); S.camera=co
-co.location=(1.0*H,-2.5*H,.75*H); co.rotation_mode='QUATERNION'; co.rotation_quaternion=(Vector((0,0,.48*H))-co.location).to_track_quat('-Z','Y')
+co.location=(.9*H,-2.4*H,.55*H); co.rotation_mode='QUATERNION'; co.rotation_quaternion=(Vector((0,0,.48*H))-co.location).to_track_quat('-Z','Y')
 S.view_settings.view_transform='AgX'; S.view_settings.look='AgX - Medium High Contrast'
 S.render.filepath=f'{OUT}/thumb.png'; bpy.ops.render.render(write_still=True)
 bpy.context.view_layer.update()
