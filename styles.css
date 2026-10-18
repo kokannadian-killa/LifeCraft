@@ -1718,3 +1718,15 @@ body:has(#modal:not([hidden])) .toast { top: max(10px, env(safe-area-inset-top))
 .toast { max-width: calc(100vw - 24px); box-sizing: border-box; }
 /* Parchment sheets are masked at the edges: keep their action rows in normal flow (they scroll into view) instead of sticking into the torn rim. */
 .modal > .sheet .actions, .modal > .cache .actions { position: static !important; background: none !important; }
+/* Reward reveal: a scroll/parchment drop carries its words on the scroll (it read as a blank scroll before),
+   and the reward line under the art is bright and readable. */
+.loot-scroll { position: relative; display: block; width: min(560px, 100%); margin: 8px auto; }
+.loot-scroll img { display: block; width: 100%; height: auto; max-height: 42dvh; object-fit: contain; }
+.loot-scroll .scroll-text { position: absolute; inset: 18% 22%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; color: #2a1a0c; text-shadow: 0 1px 0 rgba(255,244,214,.75); overflow: hidden; }
+.loot-scroll .scroll-text b { font-family: Cinzel, Georgia, serif; font-size: clamp(15px, 3.6vw, 24px); line-height: 1.15; }
+.loot-scroll .scroll-text span { font-size: clamp(12px, 2.6vw, 16px); line-height: 1.35; font-weight: 600; }
+.cutscene .reward-note { color: #f6e7c8 !important; font-size: 15px; line-height: 1.45; position: relative; z-index: 2; text-shadow: 0 1px 3px #000; }
+/* Tour hint bar ("Tour step 2 / 5"): sits under popups and hides while any popup is open, so it never blocks a popup button. */
+#coach { z-index: 4 !important; max-width: calc(100vw - 24px); box-sizing: border-box; bottom: max(12px, env(safe-area-inset-bottom)) !important; flex-wrap: wrap; }
+body:has(#modal:not([hidden])) #coach { display: none !important; }
+#coach .tiny { margin-left: auto; }

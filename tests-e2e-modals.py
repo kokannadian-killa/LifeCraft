@@ -42,6 +42,23 @@ with sync_playwright() as p:
             if r.get('hidden') or r.get('empty'): ok(f'{w}x{h} {name} opens',False,str(r)); continue
             ok(f'{w}x{h} {name} fits viewport + buttons reachable', r['inside'] and not r['bad'], json.dumps(r))
             if name in ('create','cache-reveal','npc','horde','place-seal'): pg.screenshot(path=S+f'fit-{w}x{h}-{name}.png')
+        # completion scroll with the tour hint bar active
+        pg.evaluate("(()=>{const m=document.getElementById('modal');m.hidden=true;m.innerHTML='';state.toured=false;openTour(1);})()"); pg.wait_for_timeout(300)
+        ok(f'{w}x{h} tour hint bar labeled', pg.is_visible('#coach') and 'Tour step 2 / 5' in pg.inner_text('#coach'), pg.inner_text('#coach') if pg.query_selector('#coach') else '')
+        pg.evaluate("(()=>{state.toured=true;const q=state.quests.find(q=>q.status==='active');record(q.id);const g=JSON.parse(document.getElementById('modal').dataset.grant);g.item='x';document.getElementById('modal').dataset.grant=JSON.stringify(g);reveal();})()"); pg.wait_for_timeout(1500)
+        r=pg.evaluate("""(()=>{const b=document.querySelector('#modal [data-act=close]');b.scrollIntoView({block:'center'});const q=b.getBoundingClientRect();const t=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);
+          const vis=e=>{if(!e)return false;const r=e.getBoundingClientRect();const cs=getComputedStyle(e);return r.width>0&&r.height>0&&cs.visibility!=='hidden'&&cs.opacity!=='0'&&r.bottom>0&&r.top<innerHeight};
+          const note=document.querySelector('#modal .reward-note');const st=document.querySelector('#modal .scroll-text');
+          return {top:t===b||b.contains(t),by:t&&(t.id||t.className),coach:!!document.getElementById('coach')&&getComputedStyle(document.getElementById('coach')).display!=='none',
+            note:note&&vis(note)?note.innerText.trim():'',scroll:st?(vis(st)?st.innerText.trim():'HIDDEN'):'n/a',noteColor:note&&getComputedStyle(note).color}})()""")
+        ok(f'{w}x{h} completion close button on top (not blocked)', r['top'] and not r['coach'], json.dumps(r))
+        ok(f'{w}x{h} completion text visible + non-empty', len(r['note'])>10 and r['scroll']!='HIDDEN' and (r['scroll']=='n/a' or len(r['scroll'])>10), json.dumps(r))
+        pg.evaluate("revealRitual('Iron nail','assets/scroll.jpg','+40 XP · +12 gold. Quest item. A small proof the work was finished.','Common REVEAL',40)"); pg.wait_for_timeout(1200)
+        r2=pg.evaluate("(()=>{const st=document.querySelector('#modal .scroll-text');const b=document.querySelector('#modal [data-act=close]');b.scrollIntoView({block:'center'});const q=b.getBoundingClientRect();const t=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);st.scrollIntoView({block:'center'});const r=st.getBoundingClientRect();return {text:st.innerText.trim(),inview:r.top>=0&&r.bottom<=innerHeight&&r.width>40,color:getComputedStyle(st).color,closeTop:t===b||b.contains(t)}})()")
+        ok(f'{w}x{h} scroll reward shows its words', len(r2['text'])>20 and r2['inview'] and r2['closeTop'], json.dumps(r2))
+        pg.screenshot(path=S+f'fit-{w}x{h}-completion.png')
+        pg.evaluate("(()=>{const q=state.quests.find(q=>q.status==='active');record(q.id);reveal();})()"); pg.wait_for_timeout(1500)
+        pg.click('#modal [data-act=close]'); pg.wait_for_timeout(300); ok(f'{w}x{h} completion closes by click', pg.evaluate("document.getElementById('modal').hidden"))
         c.close()
     ok('no JS errors', not errs, str(errs[:5]))
     b.close()

@@ -41,7 +41,9 @@ with sync_playwright() as p:
     # dev mode
     c=b.new_context(viewport={'width':1366,'height':900}); pg=c.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto('http://localhost:8765/'); pg.wait_for_timeout(300)
-    ok('dev badge off by default', 'on' not in (pg.get_attribute('#dev-badge','class') or ''))
+    ok('public visitor: no floating dev button', pg.query_selector('#dev-badge') is None)
+    pg.evaluate("document.getElementById('modal').hidden=true;ui.view='options';render()"); pg.wait_for_timeout(200)
+    ok('public visitor: no Options dev toggle', pg.query_selector('.dev-opt') is None and 'Dev mode' not in pg.inner_text('#view'))
     pg.goto('http://localhost:8765/?dev=1'); pg.wait_for_timeout(300)
     pg.fill('form.create input[name=name]','D'); pg.click('.class-card[data-id=Barbarian]'); pg.click('form.create button[type=submit]'); pg.wait_for_timeout(300)
     ok('DEV badge shown', pg.inner_text('#dev-badge')=='DEV' and 'on' in pg.get_attribute('#dev-badge','class'))
@@ -62,7 +64,9 @@ with sync_playwright() as p:
     pg.evaluate("document.getElementById('modal').hidden=true;const c=document.getElementById('coach');if(c)c.hidden=true"); pg.click('[data-act=view][data-id=options] >> nth=0'); pg.wait_for_timeout(200)
     pg.click('#view .dev-opt'); pg.wait_for_timeout(200); ok('Options toggle turns on', pg.inner_text('#dev-badge')=='DEV' and 'ON' in pg.inner_text('#view .dev-opt'))
     pg.screenshot(path=S+'15-options-dev.png')
-    pg.evaluate('state.toured=true;save()'); pg.goto('http://localhost:8765/?dev=0'); pg.wait_for_timeout(300); ok('?dev=0 turns off', pg.inner_text('#dev-badge')=='Dev')
+    pg.evaluate('state.toured=true;save()'); pg.goto('http://localhost:8765/?dev=0'); pg.wait_for_timeout(300); ok('?dev=0 turns off and hides dev UI', pg.query_selector('#dev-badge') is None and pg.evaluate("localStorage.getItem('lifecraft.devUnlocked')") is None)
+    pg.evaluate("document.getElementById('modal').hidden=true;ui.view='options';render()"); pg.wait_for_timeout(200); ok('?dev=0: Options toggle hidden', pg.query_selector('.dev-opt') is None)
+    pg.goto('http://localhost:8765/'); pg.wait_for_timeout(300); ok('dev UI stays hidden after reload', pg.query_selector('#dev-badge') is None)
     # normal mode unchanged: accept seal does not complete instantly
     q=[q for q in st(pg)['quests'] if q['status']=='active'][0]
     pg.evaluate("document.getElementById('modal').hidden=true")

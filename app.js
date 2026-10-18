@@ -64,11 +64,14 @@ const SHARED = [
 // Dev mode: ?dev=1 turns it on (kept in localStorage), ?dev=0 turns it off.
 // While on, sensor/location/camera checks auto-pass and any quest can be recorded instantly.
 const DEV_KEY = "lifecraft.dev";
+const DEV_UNLOCK = "lifecraft.devUnlocked"; // dev UI exists only after ?dev=1
+function devUnlocked() { try { return localStorage.getItem(DEV_UNLOCK) === "1"; } catch { return false; } }
 let DEV = (() => {
   try {
     const q = new URLSearchParams(location.search).get("dev");
-    if (q === "1") localStorage.setItem(DEV_KEY, "1");
-    if (q === "0") localStorage.removeItem(DEV_KEY);
+    if (q === "1") { localStorage.setItem(DEV_KEY, "1"); localStorage.setItem(DEV_UNLOCK, "1"); }
+    if (q === "0") { localStorage.removeItem(DEV_KEY); localStorage.removeItem(DEV_UNLOCK); }
+    if (localStorage.getItem(DEV_UNLOCK) !== "1") { localStorage.removeItem(DEV_KEY); return false; }
     return localStorage.getItem(DEV_KEY) === "1";
   } catch { return false; }
 })();
@@ -988,7 +991,7 @@ function revealRitual(title, img, note, eyebrow, xp, rarity) {
   const backdrop = eyebrow && String(eyebrow).indexOf("HORDE") >= 0 ? "assets/battle-break.jpg" : "assets/cache-burst.jpg";
   const count = rank === "Epic" ? 22 : rank === "Rare" ? 16 : 10;
   const motes = Array.from({ length: count }, (_, i) => `<i class="mote" style="--d:${i}"></i>`).join("");
-  modal.innerHTML = `<div class="cutscene ritual rush rarity-${rank.toLowerCase()}"><img class="backdrop" src="${backdrop}" alt=""><img class="surge" src="assets/gold-metal.jpg" alt=""><div class="flash"></div><div class="flash late"></div>${motes}<b class="xp-count" data-xp>+0 XP</b><b class="gold-count" data-gold></b><div class="eyebrow">${esc(eyebrow || "REWARD")}</div><h2>${esc(title)}</h2><img class="loot-pop" src="${img}" alt=""><p class="note">${note}</p><button class="primary" data-act="close">Keep the reward</button></div>`;
+  modal.innerHTML = `<div class="cutscene ritual rush rarity-${rank.toLowerCase()}"><img class="backdrop" src="${backdrop}" alt=""><img class="surge" src="assets/gold-metal.jpg" alt=""><div class="flash"></div><div class="flash late"></div>${motes}<b class="xp-count" data-xp>+0 XP</b><b class="gold-count" data-gold></b><div class="eyebrow">${esc(eyebrow || "REWARD")}</div><h2>${esc(title)}</h2>${/scroll|parchment/.test(String(img)) ? `<div class="loot-scroll loot-pop"><img src="${img}" alt=""><div class="scroll-text"><b>${esc(title)}</b><span>${note}</span></div></div>` : `<img class="loot-pop" src="${img}" alt="">`}<p class="note reward-note">${note}</p><button class="primary" data-act="close">Keep the reward</button></div>`;
   fanfare(rank === "Epic" || (eyebrow && String(eyebrow).indexOf("HORDE") >= 0) || (window.__lcLevels > 0) ? "level" : "win");
   tickXp(xp || 0);
   tickGold(window.__lcGold || 0);
@@ -1874,7 +1877,7 @@ function viewOptions() {
       <label class="toggle"><input type="checkbox" data-act="sensor-pref" data-id="camera" ${state.sensors && state.sensors.camera === "granted" ? "checked" : ""}> Allow camera</label>
       <p class="note">A place fix or a motion seal finishes a quest cache. The compass reads magnetic north. Declining either still leaves a manual record, and nothing already earned is taken back.</p>
       <div class="eyebrow">ACCOUNT TOOLS</div>
-      <div class="actions"><button class="ghost" data-act="preview">Preview the app</button><button class="ghost" data-act="export-save">Export save</button><button class="ghost" data-act="clear-sensors">Clear sensor grants</button><button class="ghost" data-act="new-game">New game</button><button class="ghost" data-act="reset">Reset this character</button><button class="ghost dev-opt" data-act="dev-toggle" aria-pressed="${DEV}">Dev mode: ${DEV ? "ON" : "off"}</button></div><p class="note privacy-note">Camera, location and motion are optional; declining never costs progress. Saves stay in this browser only. <a href="privacy.html" target="_blank" rel="noopener">Read the privacy note</a>.</p>
+      <div class="actions"><button class="ghost" data-act="preview">Preview the app</button><button class="ghost" data-act="export-save">Export save</button><button class="ghost" data-act="clear-sensors">Clear sensor grants</button><button class="ghost" data-act="new-game">New game</button><button class="ghost" data-act="reset">Reset this character</button>${devUnlocked() ? `<button class="ghost dev-opt" data-act="dev-toggle" aria-pressed="${DEV}">Dev mode: ${DEV ? "ON" : "off"}</button>` : ""}</div><p class="note privacy-note">Camera, location and motion are optional; declining never costs progress. Saves stay in this browser only. <a href="privacy.html" target="_blank" rel="noopener">Read the privacy note</a>.</p>
       <p class="note">New game and Reset both clear this browser save and return you to character creation at level 0. Nothing is kept.</p>
       <p class="note">V1.0 Sanctum is local. A place fix, a motion seal, guilds, the market, and the map hordes are in this build. Cash checkout is not collected. Nothing already earned is taken back.</p>
     </section>`;
@@ -1973,6 +1976,7 @@ function onClick(e) {
   const act = b.dataset.act;
   const id = b.dataset.id;
   tone(act === "view" ? "tab" : act === "open-cache" || act === "record" ? "cache" : act === "take-loot" ? "loot" : "click");
+  if (act === "dev-toggle" && !devUnlocked()) return;
   if (act === "dev-toggle") { setDev(!DEV); toast(DEV ? "Dev mode on. Sensor checks auto-pass." : "Dev mode off. Normal play."); return render(); }
   if (act === "pick-class") {
     document.querySelectorAll(".class-card").forEach((el) => el.classList.remove("on"));
@@ -2006,7 +2010,7 @@ function onClick(e) {
   if (act === "sensor-yes") { state.sensors[id] = "granted"; save(); document.getElementById("modal").hidden = true; if (askSensor.pending) askSensor.pending(true); return; }
   if (act === "sensor-no") { state.sensors[id] = "declined"; save(); document.getElementById("modal").hidden = true; if (askSensor.pending) askSensor.pending(false); return; }
   if (act === "tour-next") return openTour(Number(id));
-  if (act === "tour-skip") { state.toured = true; save(); document.getElementById("modal").hidden = true; return render(); }
+  if (act === "tour-skip") { state.toured = true; save(); document.getElementById("modal").hidden = true; const cb = document.getElementById("coach"); if (cb) cb.hidden = true; return render(); }
   if (act === "close") {
     const modal = document.getElementById("modal");
     modal.hidden = true;
@@ -2407,7 +2411,7 @@ function paintCoach() {
   let bar = document.getElementById("coach");
   if (!bar) { bar = document.createElement("div"); bar.id = "coach"; document.body.appendChild(bar); }
   bar.hidden = false;
-  bar.innerHTML = `<b>${card.eyebrow} · ${tourStep + 1} / ${TOUR.length}</b><span>${card.text}</span>`;
+  bar.innerHTML = `<b>Tour step ${tourStep + 1} / ${TOUR.length} · ${card.eyebrow}</b><span>${card.text}</span><button type="button" class="tiny" data-act="tour-skip">Skip tour</button>`;
 }
 function advanceTour(need) {
   const card = TOUR[tourStep];
@@ -2477,12 +2481,14 @@ document.addEventListener("keydown", (e) => {
   modal.hidden = true;
 });
 function setDev(on) {
+  if (!devUnlocked()) { DEV = false; return paintDev(); }
   DEV = !!on;
   try { if (DEV) localStorage.setItem(DEV_KEY, "1"); else localStorage.removeItem(DEV_KEY); } catch {}
   paintDev();
 }
 function paintDev() {
   let badge = document.getElementById("dev-badge");
+  if (!devUnlocked()) { if (badge) badge.remove(); return; }
   if (!badge) { badge = document.createElement("button"); badge.id = "dev-badge"; badge.type = "button"; badge.dataset.act = "dev-toggle"; document.body.appendChild(badge); }
   badge.classList.toggle("on", DEV);
   badge.textContent = DEV ? "DEV" : "Dev";
