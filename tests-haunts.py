@@ -1,73 +1,76 @@
-# Haunts: Playwright checks for haunts.js. Uses BASE_URL if set; otherwise serves this folder on a free port.
-import os, sys, threading, functools, http.server, socketserver
-from playwright.sync_api import sync_playwright
-errs=[]; res=[]
-BASE=os.environ.get('BASE_URL','').rstrip('/')
-srv=None
-if not BASE:
-  class Q(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a): pass
-  socketserver.TCPServer.allow_reuse_address=True
-  srv=socketserver.ThreadingTCPServer(('127.0.0.1',0), functools.partial(Q, directory=os.path.dirname(os.path.abspath(__file__))))
-  srv.daemon_threads=True
-  threading.Thread(target=srv.serve_forever, daemon=True).start()
-  BASE=f'http://127.0.0.1:{srv.server_address[1]}'
-print('BASE', BASE)
-def ok(n,c,i=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n, i)
-FIRE="((d)=>window.dispatchEvent(new CustomEvent('%s',{detail:d})))"
-with sync_playwright() as p:
-  b=p.chromium.launch()
-  for vp in [{'width':1366,'height':900},{'width':390,'height':844}]:
-    tag=f"[{vp['width']}]"
-    c=b.new_context(viewport=vp)
-    c.route('**/api/osm*', lambda r: r.fulfill(status=200, content_type='application/json', body='{"f":[]}'))
-    c.route('**/api/interpreter', lambda r: r.fulfill(status=200, content_type='application/json', body='{"elements":[]}'))
-    c.add_init_script("window.__scare=[]; Object.defineProperty(window,'LifeCraftMap',{configurable:true,get(){return this.__lcm},set(v){if(v&&!v.__stubbed){v.setScareLevel=(n)=>window.__scare.push(n);v.__stubbed=1}this.__lcm=v}});")
-    pg=c.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
-    pg.on('console',lambda m: m.type=='error' and 'Failed to load resource' not in m.text and errs.append(m.text))
-    pg.goto(f'{BASE}/?dev=0'); pg.wait_for_timeout(500)
-    pg.fill('form.create input[name=name]','Tess'); pg.click('.class-card[data-id=Sorcerer]',force=True); pg.click('form.create button[type=submit]',force=True); pg.wait_for_timeout(800)
-    pg.evaluate("state.toured=true; state.level=12; document.getElementById('modal').hidden=true; save()")
-    ok(tag+' haunts.js loaded', pg.evaluate("!!window.LCHaunts"))
-    ok(tag+' scare level applied on load (default Medium=2)', pg.evaluate("window.__scare.length>0 && window.__scare[window.__scare.length-1]===2"), pg.evaluate("window.__scare"))
-    cnt="(state.inventory||[]).length+(state.trinkets||[]).length+(state.questItems||[]).length+(state.quests||[]).length+(state.owned||[]).length"
-    n0=pg.evaluate(cnt)
-    pg.evaluate((FIRE%'lifecraft:haunt')+"({id:'h-mimic-1',type:'mimic chest',lootable:true,pos:{lat:53.5,lng:-113.4}})")
-    pg.evaluate((FIRE%'lifecraft:hauntclaimed')+"({id:'h-mimic-1',type:'mimic chest'})")
-    last=pg.evaluate("LCHaunts.last")
-    n1=pg.evaluate(cnt)
-    ok(tag+' lootable haunt grants loot (lootable remembered from haunt event)', last and last['lootable'] and last['drop'] and n1>n0, (n0,n1,last and last['drop'] and last['drop'].get('name')))
-    ok(tag+' loot ilvl at or below player level', last['drop'].get('ilvl',99)<=12 and (last['drop'].get('level') or 0)<=12, (last['drop'].get('ilvl'),last['drop'].get('level')))
-    ok(tag+' themed toast shown', pg.evaluate("!document.getElementById('toast').hidden && /mimic/i.test(document.getElementById('toast').textContent)"), pg.evaluate("document.getElementById('toast').textContent"))
-    pg.evaluate((FIRE%'lifecraft:hauntclaimed')+"({id:'h-mimic-1',type:'mimic chest',lootable:true})")
-    ok(tag+' duplicate claim ignored', pg.evaluate(cnt)==n1 and pg.evaluate("LCHaunts.log[LCHaunts.log.length-1].dup===true"))
-    pg.evaluate((FIRE%'lifecraft:haunt')+"({id:'h-rider-1',type:'ghost rider',lootable:false})")
-    pg.evaluate((FIRE%'lifecraft:hauntclaimed')+"({id:'h-rider-1',type:'ghost rider'})")
-    ok(tag+' non-lootable haunt gives nothing', pg.evaluate(cnt)==n1 and pg.evaluate("LCHaunts.last.drop===null && /rider/i.test(document.getElementById('toast').textContent)"))
-    pg.evaluate((FIRE%'lifecraft:hauntclaimed')+"({id:'h-wisp-9',type:'wisp trail',lootable:true})")
-    ok(tag+' lootable flag on the claim also works', pg.evaluate("!!LCHaunts.last.drop"))
-    lv=pg.evaluate("""(()=>{let ok=true;for(let i=0;i<40;i++){const d=LCHaunts.loot('cursed lantern');if(d&&((d.ilvl||0)>state.level||(d.level||0)>state.level))ok=false}return ok})()""")
-    ok(tag+' 40 haunt rolls all at or below player level', lv)
-    rg=pg.evaluate("""(()=>{const had=LCBattle.rollGear;LCBattle.rollGear=(L)=>({ilvl:L+10,rarity:'Rare',rolls:[{k:'atk',v:5}],lines:['+5% Attack']});let ok=true,any=false;
-      for(let i=0;i<20;i++){const d=LCHaunts.loot('mimic chest');if(d&&d.randomized){any=true;if(d.ilvl>state.level)ok=false}}if(had)LCBattle.rollGear=had;else delete LCBattle.rollGear;return ok&&any})()""")
-    ok(tag+' battle.js rollGear used when present, ilvl clamped to player level', rg)
-    # reload: claims survive
-    pg.reload(); pg.wait_for_timeout(1200)
-    n2=pg.evaluate(cnt)
-    pg.evaluate((FIRE%'lifecraft:hauntclaimed')+"({id:'h-mimic-1',type:'mimic chest',lootable:true})")
-    ok(tag+' claim survives reload', pg.evaluate(cnt)==n2 and pg.evaluate("!!state.hauntsClaimed['h-mimic-1']"))
-    # Scares setting in the Satchel
-    pg.evaluate("document.getElementById('modal').hidden=true; openSatchel()"); pg.wait_for_timeout(200)
-    ok(tag+' Scares control in the Satchel (default Medium)', pg.evaluate("document.querySelector('[data-scares]') && document.querySelector('[data-scares]').value==='2'"))
-    pg.select_option('[data-scares]','0'); pg.wait_for_timeout(100)
-    ok(tag+' choosing Off calls setScareLevel(0) and persists', pg.evaluate("window.__scare[window.__scare.length-1]===0 && localStorage.getItem('lifecraft.scares')==='0'"))
-    pg.select_option('[data-scares]','3'); pg.wait_for_timeout(100)
-    pg.reload(); pg.wait_for_timeout(1500)
-    ok(tag+' setting applied on load after reload (High=3)', pg.evaluate("window.__scare[window.__scare.length-1]===3 && LCHaunts.scareLevel()===3"), pg.evaluate("window.__scare"))
-    pg.evaluate("document.getElementById('modal').hidden=true; openSatchel()"); pg.wait_for_timeout(200)
-    ok(tag+' Satchel shows the saved level', pg.evaluate("document.querySelector('[data-scares]').value==='3'"))
-    c.close()
-  ok('no console/page errors', not errs, errs[:5])
-  b.close()
-if srv: srv.shutdown()
-print('SUMMARY', sum(res), '/', len(res)); sys.exit(0 if all(res) else 1)
+"""Map Bot haunts (haunts.js): deterministic triggers, payloads, cooldowns, blocks, loot claims, no strobe.
+Run: /workspace/lifecraft/.venv/bin/python tests-haunts.py"""
+import sys, json
+from pathlib import Path
+sys.path.insert(0, '/workspace/lifecraft/tools/geo-harness')
+from harness import GeoGame, serve, SPOTS
+WEB = Path(__file__).resolve().parent
+P = F = 0
+def ok(name, cond, info=''):
+    global P, F
+    if cond: P += 1; print('PASS', name)
+    else: F += 1; print('FAIL', name, json.dumps(info, default=str)[:400])
+with serve(WEB) as port:
+    s = SPOTS['lee_ridge']
+    with GeoGame(port, s['lat'], s['lng'], web_root=WEB) as g:
+        pg = g.page; g.boot(); g.wait_data(60000)
+        pg.evaluate("""window.__hev=[];['haunt','hauntclaimed','toofar'].forEach(t=>addEventListener('lifecraft:'+t,e=>__hev.push([t,e.detail])));
+          const me=stand(),k=1/111320,kl=1/(111320*Math.cos(me.lat*Math.PI/180));
+          window.__tp={chests:[],caches:[{id:'hc1',lat:me.lat+60*k,lng:me.lng}],hordes:[],ravens:[]};LifeCraftMap.mapProps=()=>__tp;
+          LifeCraftMap.setScareLevel(0); setZoom(19)""")
+        ok('scare level persists before 3D loads', pg.evaluate("localStorage.getItem('lc.scareLevel')") == '0')
+        pg.wait_for_function("gl3d.full && window.__lcHauntApi && gl3d.stats", timeout=90000, polling=500)
+        pg.wait_for_timeout(2500)
+        types = pg.evaluate("LifeCraftMap.hauntTypes()")
+        ok('12 haunt types', len(types) == 12 and {'face','sprint','ravens','hands','eyes','rider','elevator','whisper','lantern','mimic','pumpjack','wisp'} == set(types), types)
+        ok('scare level 0 = off (accessibility)', pg.evaluate("LifeCraftMap.debugHaunt('sprint')") == {'blocked': 'off'})
+        pg.evaluate("LifeCraftMap.setScareLevel(2)")
+        d = pg.evaluate("LifeCraftMap.debugHaunt('sprint')")
+        ok('debugHaunt(sprint) payload {id,type,big,lootable,pos}', d.get('type') == 'sprint' and d.get('id') and d.get('big') is True and d.get('lootable') is False and abs(d['pos']['lat'] - s['lat']) < 0.01, d)
+        ok('lifecraft:haunt event fired with same payload', pg.evaluate(f"__hev.some(e=>e[0]==='haunt'&&e[1].id==='{d.get('id')}')"))
+        # no strobe: vignette fades monotonically after the scare peak
+        vs = []
+        for _ in range(10): vs.append(pg.evaluate("+(document.getElementById('haunt-vignette')||{style:{opacity:0}}).style.opacity||0")); pg.wait_for_timeout(200)
+        pk = vs.index(max(vs)); ok('scare vignette: single fade, no flashing', max(vs) > 0.05 and all(vs[i] >= vs[i + 1] - 1e-3 for i in range(pk, len(vs) - 1)), vs)
+        got = {}
+        for t in ['face', 'ravens', 'hands', 'eyes', 'whisper', 'rider', 'elevator', 'pumpjack']:
+            got[t] = pg.evaluate(f"LifeCraftMap.debugHaunt('{t}')"); pg.wait_for_timeout(300)
+        ok('city haunts trigger (face/ravens/hands/eyes/whisper)', all(got[t].get('type') == t for t in ['ravens', 'hands', 'eyes', 'whisper']) and (got['face'].get('type') == 'face' or 'unavailable' in got['face']), got)
+        ok('rural-only haunts report unavailable in the city (no error)', all(got[t].get('type') == t or 'unavailable' in got[t] for t in ['rider', 'elevator', 'pumpjack']), {t: got[t] for t in ['rider', 'elevator', 'pumpjack']})
+        ok('whisper shows at the screen edge', pg.evaluate("!!document.querySelector('.haunt-whisper')"))
+        # loot: lantern (tap within 25 m) -> hauntclaimed; second claim refused
+        ln = pg.evaluate("LifeCraftMap.debugHaunt('lantern')")
+        ok('lantern is lootable', ln.get('lootable') is True, ln)
+        c1 = pg.evaluate(f"LifeCraftMap.claimHaunt('{ln['id']}')"); c2 = pg.evaluate(f"LifeCraftMap.claimHaunt('{ln['id']}')")
+        ok('lantern claim fires lifecraft:hauntclaimed once', c1 and not c2 and pg.evaluate(f"__hev.filter(e=>e[0]==='hauntclaimed'&&e[1].id==='{ln['id']}').length") == 1, [c1, c2])
+        # mimic: cannot loot before it snaps; walk up -> snap -> claim
+        mm = pg.evaluate("LifeCraftMap.debugHaunt('mimic')")
+        ok('mimic: no loot before it snaps', mm.get('lootable') and not pg.evaluate(f"LifeCraftMap.claimHaunt('{mm['id']}')"), mm)
+        g.set_position(mm['pos']['lat'], mm['pos']['lng'])
+        try: pg.wait_for_function(f"__hev.some(e=>e[0]==='haunt'&&e[1].id==='{mm['id']}'&&e[1].phase==='snap')", timeout=30000, polling=300)
+        except Exception: pass
+        ok('mimic snaps when you get close', pg.evaluate(f"__hev.some(e=>e[0]==='haunt'&&e[1].id==='{mm['id']}'&&e[1].phase==='snap')"), pg.evaluate("LifeCraftMap.hauntState().live"))
+        ok('mimic loot after the snap', pg.evaluate(f"LifeCraftMap.claimHaunt('{mm['id']}')"))
+        # wisp trail leads to (and reveals) a hidden cache
+        wp = pg.evaluate("LifeCraftMap.debugHaunt('wisp')")
+        ok('wisp trail -> hidden cache revealed', wp.get('cacheId') == 'hc1' and pg.evaluate("__lcFx.revealed.has('hc1')"), wp)
+        # cooldowns: rng forced to always fire; after a big scare no other big one, and <=1 new event per small cooldown
+        pg.evaluate("__lcHauntApi._setRng(()=>0.001); window.__n0=LifeCraftMap.hauntState().log.length; __lcHauntApi.HCFG.smallCooldownMs=3000; window.__tc=__lcHauntApi.HCFG.typeCooldownMs; __lcHauntApi.HCFG.typeCooldownMs=0")
+        pg.wait_for_timeout(9000)
+        log = pg.evaluate("LifeCraftMap.hauntState().log.slice(__n0)")
+        auto = [e for e in log if not e.get('forced')]
+        ok('scheduler fires randomly (rng forced) within cooldown limits', 1 <= len(auto) <= 4, auto)
+        ok('no second BIG scare within 3 min', not any(e['big'] for e in auto), auto)
+        pg.evaluate("__lcHauntApi._setRng(null); __lcHauntApi.HCFG.smallCooldownMs=25000; __lcHauntApi.HCFG.typeCooldownMs=__tc")
+        # blocks: battle stage, modal
+        pg.evaluate("LifeCraftMap.stageBattle({horde:{id:'x',kind:'bone',count:1}})"); pg.wait_for_function("LifeCraftMap.stage.active", timeout=15000)
+        ok('no haunts while battling', pg.evaluate("LifeCraftMap.debugHaunt('sprint')") == {'blocked': 'battle'})
+        pg.evaluate("LifeCraftMap.endStage()")
+        pg.evaluate("const m=document.getElementById('modal'); m.hidden=false; if(!m.childElementCount) m.innerHTML='<div>x</div>'")
+        ok('no haunts while a modal is open', pg.evaluate("LifeCraftMap.debugHaunt('sprint')") == {'blocked': 'modal'})
+        pg.evaluate("document.getElementById('modal').hidden=true")
+        ok('payload pos is lat/lng near the player', all(abs(e['pos']['lat'] - s['lat']) < 0.01 for e in pg.evaluate("LifeCraftMap.hauntState().log") if e.get('pos')))
+        pg.screenshot(path='/workspace/lifecraft/shots/haunt-lee_ridge.png')
+        ok('no page errors', not g.errors and not pg.evaluate("gl3d.mod && gl3d.mod.api().R.hauntErr"), g.errors[:3])
+print(f'tests-haunts.py: {P} pass / {F} fail')
+sys.exit(1 if F else 0)
