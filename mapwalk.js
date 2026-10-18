@@ -174,15 +174,15 @@
 
   // ---------- world props for the 3D map (render-side; spawn/reward rules live in app.js) ----------
   // Ravens: deterministic per z16 tile (seeded by tile coords) so nearby players see the same birds.
-  const RAVEN_Z = 16;
+  const RAVEN_Z = 17; // ~180-300 m tiles: a few birds always near the player
   function tileRng(x, y, salt) { let a = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(salt || 1, 83492791)) >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function tileOf(lat, lng, z) { const n = 2 ** z, s = Math.sin(lat * Math.PI / 180); return [Math.floor((lng + 180) / 360 * n), Math.floor((0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n)]; }
   function tileBox(x, y, z) { const n = 2 ** z, un = (yy) => 180 / Math.PI * Math.atan(Math.sinh(Math.PI - 2 * Math.PI * yy / n)); return { w: x / n * 360 - 180, e: (x + 1) / n * 360 - 180, n: un(y), s: un(y + 1) }; }
   function ravensNear(lat, lng, radiusM) {
     const R = radiusM || 300, [tx, ty] = tileOf(lat, lng, RAVEN_Z), out = [];
-    for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) {
+    for (let dx = -3; dx <= 3; dx++) for (let dy = -3; dy <= 3; dy++) {
       const x = tx + dx, y = ty + dy, rnd = tileRng(x, y, 7), b = tileBox(x, y, RAVEN_Z);
-      if (rnd() > 0.55) continue;
+      if (rnd() > 0.7) continue;
       let pick = null;
       for (let i = 0; i < 8 && !pick; i++) { const p = { lat: b.s + rnd() * (b.n - b.s), lng: b.w + rnd() * (b.e - b.w) }; if (api.isWalkable(p.lat, p.lng)) pick = p; }
       if (!pick) continue;
@@ -203,7 +203,7 @@
       chests: (F.caches || []).filter((c) => !claims["field-" + c.id] && !c.opened).map((c) => ({ id: c.id, lat: c.lat, lng: c.lng, rarity: c.rarity || "common" })),
       caches: (F.lootCaches || F.loot || []).filter((c) => !c.opened && !claims["cache-" + c.id]).map((c) => ({ id: c.id, lat: c.lat, lng: c.lng, rarity: c.rarity })),
       hordes: (F.hordes || []).map((h) => ({ id: h.id, kind: h.kind || h.id, lat: h.lat, lng: h.lng, count: h.count, level: h.level })),
-      ravens: me ? ravensNear(me.lat, me.lng, 300) : []
+      ravens: me ? ravensNear(me.lat, me.lng, 220) : []
     };
   }
   // 3D world FX API (worldfx.js, loaded with the close view). Calls made before it loads are forwarded once ready.
@@ -222,6 +222,7 @@
   Object.assign(api, {
     ravensNear, mapProps, crumbQuestId, tileOf,
     stageBattle, endStage, stage: stageProxy,
+    openChest: (id) => !!(fx() && fx().openById(id)),
     feedRaven: (id) => !!(fx() && fx().feedRaven(id)),
     scoutRaven: (id) => !!(fx() && fx().scoutRaven(id)),
     revealCaches: (ids) => fx() && fx().revealCaches(ids),

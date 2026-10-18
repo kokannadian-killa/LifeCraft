@@ -9,7 +9,7 @@ import { art, loadGLB, cloneModel } from "./art3d.js";
 export const CFG = {
   chestRange: 25, cacheRange: 18, cacheRevealedRange: 25, ravenFeedRange: 30, ravenScoutRange: 60, scoutRadius: 250,
   cacheSpotRange: 30,  // an unrevealed loot cache only shows its faint glow inside this range
-  hordeNear: 110, hordeAnimated: 3, maxCreatures: 3, chestDraw: 140, ravenDraw: 160,
+  hordeNear: 110, hordeAnimated: 3, maxCreatures: 3, chestDraw: 140, ravenDraw: 230,
   rarity: { common: 0xcfc4b0, rare: 0xc0182a, epic: 0x8a2ad0, legendary: 0xffa31a }
 };
 const FACE = Math.PI / 2; // Y-up glTF models face +Z, which is -y in our Z-up scene
@@ -314,16 +314,33 @@ export function stageBattle(opts) {
   const h = (opts && opts.horde) || {}, R = F.R; if (!R) return null;
   const me = R.me, [hx0, hy0] = h.lat != null ? toWorld(h.lat, h.lng) : [me[0], me[1] - 6];
   let dx = hx0 - me[0], dy = hy0 - me[1], L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
-  const st = { hordeId: String(h.id || ""), kind: h.kind || "ash", count: Math.min(CFG.maxCreatures, h.count || 3), level: h.level, p: [me[0], me[1]], dir: [dx, dy], hx: me[0] + dx * 6.5, hy: me[1] + dy * 6.5, root: new THREE.Group(), t0: F.t, shake: 0, fx: [], hero: null, fallen: 0, victory: 0, red: 0, heroSrc: opts && opts.heroSrc };
+  // Stage layout that keeps houses out of the shot: try the horde's bearing first, then 15 more bearings, and for
+  // each a camera on either side at 9.5 / 7 / 5 m; pick the first where the horde line and the camera sightline are clear.
+  const lay = stageLayout(me, Math.atan2(dy, dx));
+  dx = Math.cos(lay.a); dy = Math.sin(lay.a);
+  const st = { hordeId: String(h.id || ""), kind: h.kind || "ash", count: Math.min(CFG.maxCreatures, h.count || 3), level: h.level, p: [me[0], me[1]], dir: [dx, dy], hx: me[0] + dx * 6.5, hy: me[1] + dy * 6.5, camDist: lay.dist, camSide: lay.sgn, root: new THREE.Group(), t0: F.t, shake: 0, fx: [], hero: null, fallen: 0, victory: 0, red: 0, heroSrc: opts && opts.heroSrc };
   R.world.add(st.root);
   F.stage = st; st.rebuild = true;
-  st.cam = new THREE.PerspectiveCamera(42, 1, 0.3, 400);
+  st.cam = new THREE.PerspectiveCamera(55, 1, 0.3, 400);
   emit("stage", { type: "start", hordeId: st.hordeId });
   return F.stageApi;
+}
+function stageLayout(me, a0) {
+  for (let i = 0; i < 16; i++) {
+    const a = a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 8, dx = Math.cos(a), dy = Math.sin(a);
+    const hx = me[0] + dx * 6.5, hy = me[1] + dy * 6.5; if (blockFn(me[0], me[1], hx + dx * 1.5, hy + dy * 1.5)) continue;
+    const mx = (me[0] + hx) / 2, my = (me[1] + hy) / 2;
+    for (const dist of [9.5, 7, 5]) for (const sgn of [1, -1]) {
+      const cx = me[0] - dx * dist * 0.75 - dy * sgn * 2, cy = me[1] - dy * dist * 0.75 + dx * sgn * 2;
+      if (!blockFn(cx, cy, mx, my) && !blockFn(cx, cy, me[0], me[1]) && !blockFn(cx, cy, hx, hy)) return { a, dist, sgn };
+    }
+  }
+  return { a: a0, dist: 5, sgn: 1 };
 }
 function stageBuild(st) {
   st.root.clear();
   const S = shared();
+  void S;
   const ring = new THREE.Mesh(S.disc, glowMat(0x8a0a0c)); ring.scale.setScalar(16); ring.position.set((st.p[0] + st.hx) / 2, (st.p[1] + st.hy) / 2, 0.05); st.root.add(ring);
   st.crs = creaturesFor(st.kind, st.count) || [];
   const face = Math.atan2(-st.dir[1], -st.dir[0]) + FACE, side = [-st.dir[1], st.dir[0]];
@@ -337,6 +354,8 @@ function stageBuild(st) {
   const hero = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: tex ? 0xffffff : 0x332a22, fog: true }));
   hero.center.set(0.5, 0); hero.scale.set(1.2, 1.9, 1); hero.position.set(st.p[0], st.p[1], 0); st.root.add(hero); st.hero = hero;
   const torch = new THREE.PointLight(0xff8a40, 30, 18, 1.6); torch.position.set(st.p[0], st.p[1], 2.2); st.root.add(torch); st.torch = torch;
+  // blood-red rim light over the horde so it reads against the dark street
+  const rim = new THREE.PointLight(0xff3020, 40, 16, 1.4); rim.position.set(st.hx - st.dir[0] * 1.5, st.hy - st.dir[1] * 1.5, 3.2); st.root.add(rim);
   st.rebuild = false;
 }
 function stageTick(st) {
@@ -351,11 +370,14 @@ function stageTick(st) {
   st.red = Math.max(0, st.red - F.dt * 1.5); st.shake = Math.max(0, st.shake - F.dt * 3);
   if (st.torch) st.torch.intensity = 26 + Math.sin(t * 13) * 4 + st.victory * 60;
   // camera: side-on, a little above, slowly drifting; dolly in on victory
-  const mid = [(st.p[0] + st.hx) / 2, (st.p[1] + st.hy) / 2], side = [-st.dir[1], st.dir[0]];
-  const orbit = Math.sin((t - st.t0) * 0.15) * 0.35, dist = 9.5 - st.victory * 2.5;
-  const ca = Math.cos(orbit), sa = Math.sin(orbit), vx = side[0] * ca - st.dir[0] * sa * 0.6, vy = side[1] * ca - st.dir[1] * sa * 0.6;
+  const mid = [(st.p[0] + st.hx) / 2, (st.p[1] + st.hy) / 2], side = [-st.dir[1] * (st.camSide || 1), st.dir[0] * (st.camSide || 1)];
+  const orbit = Math.sin((t - st.t0) * 0.15) * 0.35, dist = (st.camDist || 9.5) * (1 - st.victory * 0.26);
+  // Over-the-shoulder: behind the hero, a little to one side, so hero (foreground) and horde (beyond) share a
+  // portrait frame; slow sway, dolly in on victory.
+  const back = 0.75, off = 2 + orbit * 2;
+  const vx = -st.dir[0] * back + side[0] * off / dist, vy = -st.dir[1] * back + side[1] * off / dist;
   const sh = st.shake * 0.25;
-  st.cam.position.set(mid[0] + vx * dist + (Math.random() - 0.5) * sh, mid[1] + vy * dist + (Math.random() - 0.5) * sh, 3.4 - st.victory * 0.8);
+  st.cam.position.set(st.p[0] + vx * dist + (Math.random() - 0.5) * sh, st.p[1] + vy * dist + (Math.random() - 0.5) * sh, 4.2 - st.victory * 1.2);
   st.cam.up.set(0, 0, 1); st.cam.lookAt(mid[0], mid[1], 1.1);
   st.cam.aspect = F.s.W / F.s.H; st.cam.updateProjectionMatrix();
   R.world.matrix.identity(); R.world.matrixWorldNeedsUpdate = true;
@@ -454,6 +476,8 @@ function paintTaps(occludedAt) {
 // ---------- per frame (called by realm3d.frame before render) ----------
 let occFn = null;
 export function setOccluder(fn) { occFn = fn; }
+let blockFn = () => false;
+export function setBlocker(fn) { blockFn = fn || (() => false); }
 export function update(R, s, dt) {
   F.R = R; F.s = s; F.dt = dt; F.t += dt;
   F.owned.clear();
@@ -472,4 +496,5 @@ export function update(R, s, dt) {
 export function owns(key) { return F.stage ? true : F.owned.has(key); }
 export function state() { return F; }
 
-window.__lcFxApi = { stageBattle, endStage, feedRaven, scoutRaven, revealCaches, staged, CFG, state: () => F, stage: F.stageApi };
+export function openById(id) { const o = F.chests.get(String(id)) || F.caches.get(String(id)); if (!o) return false; openBox(o); return true; }
+window.__lcFxApi = { openById, stageBattle, endStage, feedRaven, scoutRaven, revealCaches, staged, CFG, state: () => F, stage: F.stageApi };

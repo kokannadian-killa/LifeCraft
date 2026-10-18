@@ -41,7 +41,8 @@ export function shareMaterial(m) {
 // Rotate a loaded scene to Z-up when it was authored Y-up (detected from the bounding box: Z-up data sits on z = 0).
 function zUp(root, upM) {
   const b = new THREE.Box3().setFromObject(root), sz = b.getSize(new THREE.Vector3());
-  const yUp = Math.abs(b.min.y) < 0.03 && (Math.abs(b.min.z) > 0.03 || (upM && Math.abs(sz.y - upM) < Math.abs(sz.z - upM)));
+  // glTF is Y-up by spec (ArtBot exports metres, origin at base); the old bbox guess failed on skinned bind poses.
+  void b; void sz; const yUp = upM !== false;
   const holder = new THREE.Group(); holder.add(root);
   if (yUp) root.rotation.x = Math.PI / 2;
   holder.userData.yUp = yUp;

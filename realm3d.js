@@ -309,6 +309,16 @@ export function occludedAt(x, y, z) {
   }
   return false;
 }
+// Does the 2D segment a->b pass through a house footprint (ignoring houses that contain an endpoint)?
+export function blocked(ax, ay, bx, by) {
+  const x0 = Math.min(ax, bx), x1 = Math.max(ax, bx), y0 = Math.min(ay, by), y1 = Math.max(ay, by);
+  for (const o of (R && R.occ) || []) {
+    if (o.x1 < x0 || o.x0 > x1 || o.y1 < y0 || o.y0 > y1) continue;
+    if (pointIn(o.ring, ax, ay) || pointIn(o.ring, bx, by)) return true;
+    if (segRing(ax, ay, bx, by, o.ring) >= 0) return true;
+  }
+  return false;
+}
 // Distance (m) and height of the first house wall straight ahead of the player along heading (deg, 0 = north).
 function wallAhead(me, headDeg, range) {
   const a = headDeg * Math.PI / 180, bx = me[0] + Math.sin(a) * range, by = me[1] - Math.cos(a) * range;
@@ -367,7 +377,7 @@ function init(canvas) {
   const ground = new THREE.Mesh(groundGeo, M.ground); world.add(ground);
   const shadowTex = canvasTex(64, 64, (g, w, h) => { const gr = g.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, "rgba(0,0,0,0.75)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, false);
   R = { renderer, scene, camera, world, T, M, ground, torch, moon, cutU, figs, shadowTex, figMeshes: new Map(), figMat: new Map(), cutMats: new Map(), mergedParts: null, art: null, texCache: new Map(), wanderers: [], dpr, dprMax: dpr, slow: 0, fast: 0, built: null, group: null, treeGeo: deadTreeGeometry(), stats: {} };
-  FX.setOccluder(occludedAt);
+  FX.setOccluder(occludedAt); FX.setBlocker && FX.setBlocker(blocked);
   import("./art3d.js").then((m) => { R.mergedParts = m.mergedParts; R.art = m.art; m.loadArt(R); }).catch(() => {});
   return R;
 }
