@@ -73,6 +73,15 @@ with serve(WEB) as port:
           __testProps.caches=[{id:'shot-cache',...at(9,4)}];__testProps.ravens=[{id:'shot-rv',...at(5,2)}];})()""")
         pg.wait_for_timeout(4000)
         pg.screenshot(path=str(SHOTS / f'map3d-chests-ravens-{spot}.png'))
+        # occlusion: a chest placed right behind a house (seen from the camera) must hide its tap target
+        hid = pg.evaluate("""(()=>{const A=gl3d.mod.api(),R=A.R,c=R.camW,me=R.me;let best=null;
+          for(const o of R.occ){const hx=(o.x0+o.x1)/2,hy=(o.y0+o.y1)/2,d=Math.hypot(hx-me[0],hy-me[1]);if(o.h>4&&d>12&&d<45&&(!best||d<best.d))best={o,hx,hy,d};}
+          if(!best)return 'nohouse';const{o,hx,hy}=best;let dx=hx-c[0],dy=hy-c[1];const L=Math.hypot(dx,dy);dx/=L;dy/=L;const r=Math.max(o.x1-o.x0,o.y1-o.y0)/2+3;
+          const px=hx+dx*r,py=hy+dy*r,s=stand(),k=1/111320,kl=1/(111320*Math.cos(s.lat*Math.PI/180));
+          __testProps.chests=[{id:'behind',rarity:'rare',lat:s.lat-(py-me[1])*k,lng:s.lng+(px-me[0])*kl}];return A.occludedAt(px,py,0.6)})()""")
+        pg.wait_for_timeout(3000)
+        tap = pg.evaluate("(gl3d.stats.fxTaps||[]).find(t=>t.id==='behind')")
+        ok('occlusion: chest behind a house hides its name/tap target', hid == 'nohouse' or (hid is True and tap and tap['occluded']), [hid, tap])
         # battle stage
         pg.evaluate("window.__stg=LifeCraftMap.stageBattle({horde:{id:'tst',kind:'bone',level:3,count:3},player:{}})")
         pg.wait_for_function("LifeCraftMap.stage.active", timeout=15000)

@@ -1560,7 +1560,7 @@ function geoFrame(t) {
   const wa = geo.third && gl3d.full && gl3d.stats && gl3d.stats.wallAhead;
   const wallBoost = wa && wa.h > 5 && wa.d < 16 ? Math.min(14, (16 - wa.d) / 16 * 18) : 0; // look down over a near wall
   geo.wallBoost = wallBoost;
-  const wantPitch = geo.third ? Math.min(78, pitchFor(world.zoom) + wallBoost) : 0;
+  const wantPitch = geo.third ? Math.max(20, Math.min(78, pitchFor(world.zoom) - wallBoost)) : 0; // tip DOWN (smaller pitch) over a near wall
   if (Math.abs(geo.pitch - wantPitch) > 0.2) { geo.pitch += (wantPitch - geo.pitch) * Math.min(1, dt / 140); busy = true; } else geo.pitch = wantPitch;
   const head = chaseHeading();
   const wantBearing = geo.third ? -head : 0;
