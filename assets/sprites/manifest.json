@@ -1151,7 +1151,7 @@
    ],
    "additive": true,
    "height_m": 1.0,
-   "kb": 15.7,
+   "kb": 97.8,
    "thumb": "thumb.webp"
   },
   "haunts/shadow_runner": {
@@ -1164,7 +1164,7 @@
    ],
    "additive": false,
    "height_m": 1.8,
-   "kb": 26.6,
+   "kb": 47.5,
    "thumb": "thumb.webp"
   },
   "haunts/ground_hands": {
@@ -1177,7 +1177,7 @@
    ],
    "additive": false,
    "height_m": 1.0,
-   "kb": 17.9,
+   "kb": 48.5,
    "thumb": "thumb.webp"
   },
   "haunts/red_eyes": {
@@ -1203,7 +1203,7 @@
    ],
    "additive": true,
    "height_m": 2.4,
-   "kb": 29.2,
+   "kb": 116.6,
    "thumb": "thumb.webp"
   },
   "haunts/ghost_wagon": {
@@ -1216,7 +1216,7 @@
    ],
    "additive": true,
    "height_m": 2.2,
-   "kb": 34.0,
+   "kb": 56.9,
    "thumb": "thumb.webp"
   },
   "haunts/cursed_lantern": {
@@ -1227,9 +1227,9 @@
    "clips": [
     "cursed_lantern"
    ],
-   "additive": true,
+   "additive": false,
    "height_m": 0.6,
-   "kb": 14.0,
+   "kb": 24.2,
    "thumb": "thumb.webp"
   },
   "haunts/wisp_trail": {
@@ -1255,7 +1255,7 @@
    ],
    "additive": true,
    "height_m": 6.0,
-   "kb": 44.3,
+   "kb": 156.8,
    "thumb": "thumb.webp"
   },
   "haunts/pumpjack_lurch": {

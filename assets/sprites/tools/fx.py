@@ -63,14 +63,15 @@ def shrine_glow(t,r,S):
     return mix(rgba(GOLD,col*p*.8+ring*p*.9),rgba(WHITE,motes+col**3*.6))
 FX={'loot_sparkle':(loot_sparkle,12,10,True,128,True),'hit_spark':(hit_spark,8,16,False,128,True),'blood_splat':(blood_splat,8,14,False,128,False),
     'ember':(ember,16,10,True,128,True),'fog_wisp':(fog_wisp,16,6,True,256,True),'shrine_glow':(shrine_glow,12,8,True,192,True)}
-def build(cat,name,fn,n,fps,loop,S,add,clipname=None,height=1.0,notes=''):
+def build(cat,name,fn,n,fps,loop,S,add,clipname=None,height=1.0,notes='',emis=None,cell=None):
     d=f'{ROOT}/{cat}/{name}'; os.makedirs(d,exist_ok=True); cols=min(n,8); rows=math.ceil(n/cols)
-    A=np.zeros((rows*S,cols*S,4)); 
+    A=np.zeros((rows*S,cols*S,4)); EM=np.zeros((rows*S,cols*S,3))
     for i in range(n):
-        f=fn(i/n if loop else i/max(n-1,1),None,S); r_,c=divmod(i,cols); A[r_*S:(r_+1)*S,c*S:(c+1)*S]=f
+        u=i/n if loop else i/max(n-1,1); f=fn(u,None,S); r_,c=divmod(i,cols); A[r_*S:(r_+1)*S,c*S:(c+1)*S]=f
+        if emis: EM[r_*S:(r_+1)*S,c*S:(c+1)*S]=emis(u,S)
     if add: A[...,:3]*=A[...,3:]
     a8=(A*255).clip(0,255).astype(np.uint8); Image.fromarray(a8).save(f'{d}/atlas_albedo.webp',quality=70,method=6); os.makedirs(f'{d}/_png',exist_ok=True); Image.fromarray(a8).save(f'{d}/_png/atlas_albedo.png')
-    em=A[...,:3] if add else A[...,:3]*A[...,3:]*0
+    em=A[...,:3] if add else EM
     Image.fromarray((em*255).astype(np.uint8)).save(f'{d}/atlas_emissive.webp',quality=70); Image.fromarray((em*255).astype(np.uint8)).save(f'{d}/_png/atlas_emissive.png')
     nm=np.zeros_like(a8[...,:3]); nm[...]=(128,128,255); Image.fromarray(nm).save(f'{d}/atlas_normal.webp',quality=40)
     Image.fromarray(a8[:S,:S]).save(f'{d}/thumb.webp')
