@@ -1324,7 +1324,8 @@ function planCell(cell, w) {
     const k = kinds[Math.floor(rnd() * kinds.length)], off = C ? C.levelOffsets[Math.floor(rnd() * C.levelOffsets.length)] : 0;
     const fig = C ? C.figures[0] + Math.floor(rnd() * (C.figures[1] - C.figures[0] + 1)) : 4;
     const p = point(); if (!p) return null;
-    out.push({ type: "horde", id: "sh-" + key + "-" + i, kind: k.kind, base: k.name, off, count: fig, img: k.img, ...p });
+    const mix = rnd(), dir = rnd() < 0.5 ? -1 : 1; // band roll (8-band roster in battle.js), applied at the player's level
+    out.push({ type: "horde", id: "sh-" + key + "-" + i, kind: k.kind, base: k.name, off, count: fig, img: k.img, mix, dir, ...p });
   }
   const names = ["Sealed coffer", "Ash chest", "Iron cache", "Rune box", "Night coffer", "Way chest", "Moss trunk", "Bone casket"];
   const nC = SPAWN.chests[0] + (rnd() < SPAWN.chests[1] ? 1 : 0);
@@ -1344,7 +1345,17 @@ function planCell(cell, w) {
 }
 function spawnHordeObj(s) {
   const level = Math.max(1, (state.level || 1) + (s.off || 0));
-  return { id: s.id, spawn: true, kind: s.kind, base: s.base, name: s.base + " · Lvl " + level, level, count: s.count, img: s.img, lat: s.lat, lng: s.lng };
+  let kind = s.kind, base = s.base, img = s.img, band;
+  try {
+    const C = HORDE_CONFIG;
+    if (C.bands && typeof bandFor === "function" && typeof HORDE_ROSTER !== "undefined") {
+      const b = bandFor(level), bi = C.bands.indexOf(b);
+      const pick = s.mix < (C.bandMix || 0) ? C.bands[Math.max(0, Math.min(C.bands.length - 1, bi + s.dir))] : b;
+      const R = HORDE_ROSTER[pick.horde];
+      if (R) { kind = pick.horde; base = R.name; img = R.img; band = b.band; }
+    }
+  } catch {}
+  return { id: s.id, spawn: true, kind, hordeId: kind, band, base, name: base + " · Lvl " + level, level, count: s.count, img, lat: s.lat, lng: s.lng };
 }
 function syncSpawns(force) {
   if (!SPAWN.on || typeof FIELD === "undefined" || !spawnMapReady()) return false;
