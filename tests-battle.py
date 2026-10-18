@@ -108,6 +108,27 @@ with sync_playwright() as p:
     ok(tag+' vibration toggle in Satchel turns haptics off', off==['0', False, 0], off)
     pg.evaluate("document.querySelector('[data-satchel-close]').click(); LCBattle.HAPTICS.set(true); Object.defineProperty(navigator,'vibrate',{configurable:true,value:undefined})")
     ok(tag+' unsupported vibrate: silently skipped', pg.evaluate("LCBattle.HAPTICS.buzz('defeat')===false"))
+    # --- randomized gear drops + rarity visuals ---
+    rg=pg.evaluate("""(()=>{let s=1;const r=()=>{s=(s*16807)%2147483647;return s/2147483647};const L=40,out=[];for(let i=0;i<400;i++)out.push(LCBattle.rollGear(L,r));
+      const C=LCBattle.HORDE_CONFIG.loot,cnt=Object.fromEntries(C.rarities.map(x=>[x.id,x.rolls]));
+      const lvOk=out.every(g=>g.ilvl>=Math.max(1,L+C.ilvlBelow)&&g.ilvl<=L+C.ilvlAbove), cOk=out.every(g=>g.rolls.length===cnt[g.rarity]&&g.lines.length===g.rolls.length);
+      const fmt=out.every(g=>g.lines.every(l=>/^\+\d+(% (Attack|Crit|Dodge)| (Ward|Max HP))$/.test(l)));
+      const low=Array.from({length:200},()=>LCBattle.rollGear(1,r).ilvl).every(v=>v>=1);
+      const ilvls=new Set(out.map(g=>g.ilvl)).size, rars=new Set(out.map(g=>g.rarity)).size;
+      const boss=LCBattle.rollGear(20,r,{minRarity:'Epic'});
+      return {lvOk,cOk,fmt,low,ilvls,rars,boss:LCBattle.RARITY_ORDER.indexOf(boss.rarity)>=3,sample:out[0].lines}})()""")
+    ok(tag+' gear drop ilvl within band (<= player level per checklist), clamped >=1', rg['lvOk'] and rg['low'] and rg['ilvls']>5, rg)
+    ok(tag+' gear drop roll count by rarity, readable lines', rg['cOk'] and rg['fmt'] and rg['rars']>=4, rg['sample'])
+    ok(tag+' minRarity option (boss) honoured', rg['boss'])
+    rb=pg.evaluate("""(()=>{const st=JSON.parse(JSON.stringify(state));const E=LifeCraftEngine;const g=E.GEAR.find(x=>x.kind!=='rune'&&x.slot!=='rune');
+      const d={type:'GEAR',kind:'armor',baseItemID:g.id,slot:g.slot};const save=state;state={...st,gearRolls:{}};LCBattle.randomizeDrop(d,10);
+      state.gearRolls[g.id]={rolls:[{k:'atk',v:5},{k:'crit',v:99},{k:'hp',v:12},{k:'dodge',v:3}]};const u={...state,level:10,equipped:{[g.slot]:g.id},runes:[],trinkets:[]};
+      const b=LCBattle.gearBonus(u), b0=LCBattle.gearBonus({...u,gearRolls:{}}); state=save; return {d:!!(d.randomized&&d.lines&&d.buff),b,b0}})()""")
+    ok(tag+' randomized drop decorated; battle gear reads rolls (crit capped)', rb['d'] and rb['b']['atk']>rb['b0']['atk'] and rb['b']['crit']==0.15 and rb['b']['hp']==12 and rb['b']['dodge']==0.03, rb)
+    rv=pg.evaluate("""(()=>{const out={};for(const r of LCBattle.RARITY_ORDER){revealRitual('Test','assets/cache-open.jpg','n','THE HORDE BREAKS',0,r);LCBattle.decorateReveal({rarity:r,ilvl:7,lines:['+12% Attack','+5 Ward']});
+      const el=document.querySelector('#modal .cutscene.ritual');out[r]=[el.classList.contains('lc-rarity-'+r.toLowerCase()),el.querySelectorAll('.lc-r-lines li').length,getComputedStyle(el.querySelector('.lc-r-name')).color]}
+      document.getElementById('modal').hidden=true;return out})()""")
+    ok(tag+' rarity reveal classes + lines for all 6 tiers, distinct colours', all(v[0] and v[1]==2 for v in rv.values()) and len(set(v[2] for v in rv.values()))==6, rv)
     # --- gear (read-only) ---
     g=pg.evaluate('''(()=>{const E=LifeCraftEngine,cls=state.className,set=E.CLASSES[cls];const snap=JSON.stringify(state);
       const u0={...state,equipped:{},runes:[],trinkets:[]};const g0=LCBattle.gearBonus(u0);
