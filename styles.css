@@ -1938,3 +1938,6 @@ body.reduce #world .hero3d .hero-fig { animation: none; }
 #world .sprites .sprite img, #world .sprites img.sprite { max-width: none !important; min-width: 0 !important; width: auto !important; }
 #world .sprites .sprite { max-width: none !important; }
 #world .tile.stained, #world .tile[data-stained="1"] { filter: brightness(1.75) contrast(1.12) saturate(1.1); }
+/* Dialogue: full-body cut-out figure instead of a framed portrait. */
+.dialogue img.npc-face.npc-figure { width: auto !important; height: clamp(150px, 26vh, 240px) !important; max-width: 60%; object-fit: contain !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: none !important; display: block; margin: 0 auto 6px;
+  filter: drop-shadow(0 0 2px rgba(255, 233, 196, 0.7)) drop-shadow(0 10px 10px rgba(0,0,0,0.55)); }

@@ -424,7 +424,7 @@ function openTalk(id) {
     if (!state.questItems.some((item) => item.id === "word-" + npc.id)) {
       state.questItems.unshift({ id: "word-" + npc.id, name: npc.token, text: npc.tokenText, img: npc.img });
     }
-    toast(npc.token + " kept. It is not a measure of worth.");
+    toast("You got a " + npc.token + ". A small keepsake.");
   }
   save();
   showTalk(npc, greetNode(npc));
@@ -444,15 +444,15 @@ function showTalk(npc, nodeId) {
   if (!node || node.close) {
     modal.hidden = true;
     modal.innerHTML = "";
-    toast(pending || ("You step back from " + npc.name + ". Nothing was taken."));
+    toast(pending || ("You said bye to " + npc.name + ". You lose nothing."));
     save();
     render();
     return;
   }
   const text = typeof node.text === "function" ? node.text(mem) : node.text;
-  const choices = (node.choices || []).map((choice, i) => `<button type="button" class="${i === 0 ? "primary" : "ghost"}" data-act="talk-choice" data-id="${esc(npc.id)}" data-next="${esc(choice.next)}" data-choice="${esc(choice.id)}"><b>${esc(choice.label)}</b><small>Consequence · ${esc(choice.stake || "Nothing is taken.")}</small></button>`).join("");
+  const choices = (node.choices || []).map((choice, i) => `<button type="button" class="${i === 0 ? "primary" : "ghost"}" data-act="talk-choice" data-id="${esc(npc.id)}" data-next="${esc(choice.next)}" data-choice="${esc(choice.id)}"><b>${esc(choice.label)}</b><small>What happens · ${esc(choice.stake || "You lose nothing.")}</small></button>`).join("");
   modal.hidden = false;
-  modal.innerHTML = `<div class="cache dialogue"><img class="npc-face" src="${npc.img}" alt=""><div class="eyebrow">${esc(npc.role)}</div><h2>${esc(npc.name)}</h2><p class="note">${esc(text)}</p>${pending ? `<p class="stake"><b>WHAT CHANGED</b>${esc(pending)}</p>` : ""}${memoryLine(npc, nodeId)}<div class="actions talk-choices">${choices}<button type="button" class="ghost" data-act="talk-choice" data-id="${esc(npc.id)}" data-next="leave" data-choice=""><b>Step back</b><small>Consequence · Leave this talk. Nothing is taken.</small></button></div></div>`;
+  modal.innerHTML = `<div class="cache dialogue"><img class="npc-face npc-figure" src="${npc.figure || npc.img}" alt=""><div class="eyebrow">${esc(npc.role)}</div><h2>${esc(npc.name)}</h2><p class="note">${esc(text)}</p>${pending ? `<p class="stake"><b>WHAT CHANGED</b>${esc(pending)}</p>` : ""}${memoryLine(npc, nodeId)}<div class="actions talk-choices">${choices}<button type="button" class="ghost" data-act="talk-choice" data-id="${esc(npc.id)}" data-next="leave" data-choice=""><b>Bye for now</b><small>What happens · You leave the chat. You lose nothing.</small></button></div></div>`;
   if (pending) save();
 }
 function applyTalkChoice(npc, choice) {
@@ -462,7 +462,7 @@ function applyTalkChoice(npc, choice) {
   if (!choice) {
     mem.marks.stepped = mem.marks.stepped || { at: Date.now(), label: "Stepped back" };
     if (!mem.last) mem.last = "stepped";
-    mem.pending = "You stepped back. Nothing was taken.";
+    mem.pending = "You said bye for now. You lose nothing.";
     save();
     return;
   }
@@ -475,7 +475,7 @@ function applyTalkChoice(npc, choice) {
     const gift = choice.keepsake;
     if (!state.questItems.some((item) => item.id === gift.id)) {
       state.questItems.unshift({ id: gift.id, name: gift.name, text: gift.text, img: gift.img || npc.img });
-      toast(gift.name + " kept. It pays no experience.");
+      toast("You got " + gift.name + ". A keepsake, no XP.");
     }
   }
   if (choice.quest) {
@@ -501,38 +501,38 @@ function onTalkChoice(npcId, next, choiceId) {
   showTalk(npc, choice ? choice.next : (next || "leave"));
 }
 const seraOffers = [
-  { id: "sera-ask", label: "What does this hall expect?", next: "expect", mark: "asked", stake: "Nothing is added. She only tells you the rule." },
-  { id: "sera-kind", label: "I could name one kindness.", next: "thanks", mark: "kindness", stake: "A Connect quest goes on the board. Not today keeps it, and keeps your experience.", quest: { pillar: "Connect", type: "Personal", title: "Name one kindness you saw", text: "Say it once, out loud or on a page. No reply is required for it to count.", xp: 30, coins: 10, effort: "Small" } },
-  { id: "sera-sit", label: "I'll sit, and take no task.", next: "sit", mark: "sat", stake: "No quest. She remembers that you sat. Nothing is paid or taken." },
-  { id: "sera-walk", label: "I'll keep walking.", next: "leave", mark: "walked", stake: "No quest. She remembers that you left the chair empty. Nothing is taken." }
+  { id: "sera-ask", label: "What do you expect from me?", next: "expect", mark: "asked", stake: "She just explains. Nothing changes." },
+  { id: "sera-kind", label: "I can share something kind I saw.", next: "thanks", mark: "kindness", stake: "Adds a Connect quest. You can do it later. You keep your XP.", quest: { pillar: "Connect", type: "Personal", title: "Name one kindness you saw", text: "Say it once, out loud or on a page. No reply is required for it to count.", xp: 30, coins: 10, effort: "Small" } },
+  { id: "sera-sit", label: "I'll just sit for a bit.", next: "sit", mark: "sat", stake: "No quest. She'll remember you sat with her." },
+  { id: "sera-walk", label: "I'll keep going.", next: "leave", mark: "walked", stake: "No quest. You lose nothing." }
 ];
 const brannOffers = [
-  { id: "brann-gates", label: "Why would a piece refuse me?", next: "gates", mark: "gates", stake: "Nothing is added. A piece you cannot wear yet stays owned." },
-  { id: "brann-shape", label: "Give me one small thing to finish.", next: "loop", mark: "shape", stake: "A Skills quest goes on the board. An ugly finish still counts.", quest: { pillar: "Skills", type: "Weekly", title: "Shape one rough thing", text: "Ship a note, a sketch, a meal, or a mend. Ugly and finished both count.", xp: 70, coins: 18, effort: "Deep" } },
-  { id: "brann-held", label: "Leave it in the armory for now.", next: "held", mark: "held", stake: "No quest. The piece stays yours, unworn. Nothing is melted." },
-  { id: "brann-away", label: "Not at the anvil today.", next: "leave", mark: "away", stake: "No quest. The coals stay lit. A missed day takes nothing." }
+  { id: "brann-gates", label: "Why can't I wear some gear?", next: "gates", mark: "gates", stake: "He just explains. Your gear stays yours." },
+  { id: "brann-shape", label: "Give me a small project.", next: "loop", mark: "shape", stake: "Adds a Skills quest. Rough work still counts.", quest: { pillar: "Skills", type: "Weekly", title: "Shape one rough thing", text: "Ship a note, a sketch, a meal, or a mend. Ugly and finished both count.", xp: 70, coins: 18, effort: "Deep" } },
+  { id: "brann-held", label: "Keep my gear in the armory for now.", next: "held", mark: "held", stake: "No quest. Your gear stays safe." },
+  { id: "brann-away", label: "Not today, thanks.", next: "leave", mark: "away", stake: "No quest. Taking a day off costs nothing." }
 ];
-const ilyaPages = { id: "ilya-pages", label: "I'll take six pages.", next: "pages", mark: "pages", stake: "A Mind quest, six pages. Stopping earlier keeps what you already read.", quest: { pillar: "Mind", type: "Daily", title: "Read six honest pages", text: "Any book. Stop at six. The rest can wait until you want it.", xp: 20, coins: 30, effort: "Short" } };
-const ilyaQuiet = { id: "ilya-quiet", label: "I'd rather sit quietly.", next: "quiet", mark: "quiet", stake: "A different Mind quest, ten quiet minutes. The book can stay closed.", quest: { pillar: "Mind", type: "Daily", title: "Ten quiet minutes with Ilya", text: "Sit, walk, or breathe without a feed. Stop when the time is done.", xp: 40, coins: 8, effort: "Short" } };
-const ilyaLine = { id: "ilya-line", label: "Read one line, then stop.", next: "line", mark: "line", stake: "No quest. One line goes in your pack. It pays no experience.", keepsake: { id: "ilya-line", name: "One stopped line", text: "\"Stop while you still enjoy it.\" A gift from Ilya.", img: "assets/scroll.jpg" } };
+const ilyaPages = { id: "ilya-pages", label: "I'll read six pages.", next: "pages", mark: "pages", stake: "Adds a Mind quest. Whatever you read still counts.", quest: { pillar: "Mind", type: "Daily", title: "Read six honest pages", text: "Any book. Stop at six. The rest can wait until you want it.", xp: 20, coins: 30, effort: "Short" } };
+const ilyaQuiet = { id: "ilya-quiet", label: "I'd rather have some quiet time.", next: "quiet", mark: "quiet", stake: "Adds a Mind quest: ten quiet minutes. No reading needed.", quest: { pillar: "Mind", type: "Daily", title: "Ten quiet minutes with Ilya", text: "Sit, walk, or breathe without a feed. Stop when the time is done.", xp: 40, coins: 8, effort: "Short" } };
+const ilyaLine = { id: "ilya-line", label: "Just give me one line.", next: "line", mark: "line", stake: "No quest. You get a keepsake line. No XP.", keepsake: { id: "ilya-line", name: "One stopped line", text: "\"Stop while you still enjoy it.\" A gift from Ilya.", img: "assets/scroll.jpg" } };
 const ilyaOffers = [
   ilyaPages,
   ilyaQuiet,
   ilyaLine,
-  { id: "ilya-night", label: "Another night.", next: "leave", mark: "night", stake: "No quest. The lamp stays low. Leaving is not quitting." }
+  { id: "ilya-night", label: "Maybe another night.", next: "leave", mark: "night", stake: "No quest. That's totally fine." }
 ];
 const wardenOffers = [
-  { id: "warden-rules", label: "Where should I walk?", next: "way", mark: "rules", stake: "Nothing is added. Coffers, hordes, and lights stay where they are." },
-  { id: "warden-walk", label: "Set a walk on my board.", next: "walk", mark: "walk", stake: "A Body quest. Weather and rest still count as a plan.", quest: { pillar: "Body", type: "Daily", title: "Walk the road you already know", text: "Any safe route, at your pace. Weather and rest both count as a plan.", xp: 45, coins: 10, effort: "Short" } },
-  { id: "warden-lights", label: "Show me the lights, not the fighting.", next: "lights", mark: "lights", stake: "No quest. Next time she talks about the small lights. The hordes are not removed." },
-  { id: "warden-known", label: "I know this road.", next: "leave", mark: "known", stake: "No quest. She will not explain the road again unless you ask." }
+  { id: "warden-rules", label: "Where should I go?", next: "way", mark: "rules", stake: "She just explains the map. Nothing changes." },
+  { id: "warden-walk", label: "Give me a walk to do.", next: "walk", mark: "walk", stake: "Adds a Body quest. Bad weather? Do it later.", quest: { pillar: "Body", type: "Daily", title: "Walk the road you already know", text: "Any safe route, at your pace. Weather and rest both count as a plan.", xp: 45, coins: 10, effort: "Short" } },
+  { id: "warden-lights", label: "I'd rather find lights than fight.", next: "lights", mark: "lights", stake: "No quest. She'll tell you about the lights. Monsters stay on the map." },
+  { id: "warden-known", label: "I know my way, thanks.", next: "leave", mark: "known", stake: "No quest. She won't repeat herself unless you ask." }
 ];
-const mossCrumb = { id: "moss-crumb", label: "Leave a crumb on my board.", next: "board", mark: "crumb", stake: "A Connect quest. The bird does not have to come.", quest: { pillar: "Connect", type: "Personal", title: "Leave a crumb for the raven", text: "Set out water, a seed, or a minute at a window. The bird does not have to come.", xp: 18, coins: 8, effort: "Small" } };
-const mossFly = { id: "moss-fly", label: "Let it fly.", next: "leave", mark: "flew", stake: "No quest. She remembers you let it go. Nothing is taken." };
+const mossCrumb = { id: "moss-crumb", label: "I'll leave a crumb for the raven.", next: "board", mark: "crumb", stake: "Adds a Connect quest. It counts even if the bird doesn't come.", quest: { pillar: "Connect", type: "Personal", title: "Leave a crumb for the raven", text: "Set out water, a seed, or a minute at a window. The bird does not have to come.", xp: 18, coins: 8, effort: "Small" } };
+const mossFly = { id: "moss-fly", label: "Let it fly away.", next: "leave", mark: "flew", stake: "No quest. You lose nothing." };
 const mossOffers = [
-  { id: "moss-ask", label: "What does the raven want?", next: "crumb", mark: "asked", stake: "Nothing is added. The answer is that it wants nothing." },
+  { id: "moss-ask", label: "What does the raven need?", next: "crumb", mark: "asked", stake: "She just answers. Nothing changes." },
   mossCrumb,
-  { id: "moss-stay", label: "Ask it to stay.", next: "stay", mark: "stay", stake: "No quest. Asking it to perform does not bind it, and does not pay." },
+  { id: "moss-stay", label: "Can it stay?", next: "stay", mark: "stay", stake: "No quest. No reward, and that's okay." },
   mossFly
 ];
 const NPCS = [
@@ -555,9 +555,9 @@ const NPCS = [
         "back-walked": "You walked on last time. That's fine. The seat is still here for you."
       },
       scenes: {
-        expect: { text: "Just one real thing, when you can. Rest days are okay. A quest can wait on your board. Nobody's upset.", choices: [{ id: "sera-enough", label: "That is enough.", next: "leave", stake: "Nothing further is added." }] },
-        thanks: { text: "Lovely. Think of one kind thing you saw someone do, and say it. If not today, that's fine. The reward will wait.", choices: [{ id: "sera-carry", label: "I'll carry it.", next: "leave", stake: "The quest stays. Carrying it is not a debt." }] },
-        sit: { text: "Sit down, then. No task, no list. Just a rest by the fire.", choices: [{ id: "sera-stood", label: "That's all I wanted.", next: "leave", stake: "You sat. No task was written." }] }
+        expect: { text: "Just one real thing, when you can. Rest days are okay. A quest can wait on your board. Nobody's upset.", choices: [{ id: "sera-enough", label: "Got it, thanks.", next: "leave", stake: "Nothing changes." }] },
+        thanks: { text: "Lovely. Think of one kind thing you saw someone do, and say it. If not today, that's fine. The reward will wait.", choices: [{ id: "sera-carry", label: "I'll keep it in mind.", next: "leave", stake: "The quest stays on your board. No deadline." }] },
+        sit: { text: "Sit down, then. No task, no list. Just a rest by the fire.", choices: [{ id: "sera-stood", label: "That's just what I needed.", next: "leave", stake: "You rested. No quest added." }] }
       }
     })
   },
@@ -580,9 +580,9 @@ const NPCS = [
         "back-away": "You took a day off. Good. You didn't lose anything."
       },
       scenes: {
-        gates: { text: "Some gear needs a higher level or a certain skill. Until then, it stays yours in the armory. You lose nothing by waiting.", choices: [{ id: "brann-mine", label: "The piece stays mine.", next: "leave", stake: "It stays owned. Nothing is taken for waiting." }] },
-        loop: { text: "Make one small thing. It doesn't have to be pretty. Mark it done when it's finished. If today's not the day, set it aside.", choices: [{ id: "brann-see", label: "I'll see.", next: "leave", stake: "The quest stays on the board. Setting it aside takes nothing." }] },
-        held: { text: "Sure. It'll wait in your armory. Wear it whenever you like.", choices: [{ id: "brann-wait", label: "Let it wait.", next: "leave", stake: "The piece stays in the armory. No quest was written." }] }
+        gates: { text: "Some gear needs a higher level or a certain skill. Until then, it stays yours in the armory. You lose nothing by waiting.", choices: [{ id: "brann-mine", label: "Good, it's still mine.", next: "leave", stake: "Your gear stays yours. Waiting costs nothing." }] },
+        loop: { text: "Make one small thing. It doesn't have to be pretty. Mark it done when it's finished. If today's not the day, set it aside.", choices: [{ id: "brann-see", label: "I'll give it a try.", next: "leave", stake: "The quest stays on your board. You can set it aside anytime." }] },
+        held: { text: "Sure. It'll wait in your armory. Wear it whenever you like.", choices: [{ id: "brann-wait", label: "It can wait.", next: "leave", stake: "Your gear stays in the armory. No quest added." }] }
       }
     })
   },
@@ -604,9 +604,9 @@ const NPCS = [
         "back-night": "You said another night. That's fine. Stopping isn't quitting."
       },
       scenes: {
-        pages: { text: "Read six pages of any book, then mark it done. If you only read two, those two still count.", choices: [{ id: "ilya-six", label: "I'll stop at six.", next: "leave", stake: "Six pages stay on the board. Stopping earlier takes nothing back." }] },
-        quiet: { text: "Take ten quiet minutes. A walk is good. Looking out a window is good. Just no phone feed. Stopping early is okay.", choices: [{ id: "ilya-then", label: "Quiet, then.", next: "leave", stake: "The quiet quest stays. Ending early is allowed." }] },
-        line: { text: "Here's the line: \"Stop while you still enjoy it.\" That's all. Keep it with you.", choices: [{ id: "ilya-hold", label: "I'll hold that line.", next: "leave", stake: "The line stays in your pack. No experience was paid." }] }
+        pages: { text: "Read six pages of any book, then mark it done. If you only read two, those two still count.", choices: [{ id: "ilya-six", label: "Six pages it is.", next: "leave", stake: "The quest stays on your board. Stopping early is okay." }] },
+        quiet: { text: "Take ten quiet minutes. A walk is good. Looking out a window is good. Just no phone feed. Stopping early is okay.", choices: [{ id: "ilya-then", label: "Quiet time it is.", next: "leave", stake: "The quest stays on your board. Stopping early is okay." }] },
+        line: { text: "Here's the line: \"Stop while you still enjoy it.\" That's all. Keep it with you.", choices: [{ id: "ilya-hold", label: "I'll remember that.", next: "leave", stake: "The line is in your pack. No XP." }] }
       }
     })
   },
@@ -629,9 +629,9 @@ const NPCS = [
         "back-known": "You know your way. I'll leave you to it. Ask me anytime."
       },
       scenes: {
-        way: { text: "Gold chests give a reward when you open them. The pink groups are monsters: you can fight, defend, or walk away. The little lights give a small reward the first time you tap them.", choices: [{ id: "warden-pace", label: "I'll choose my own pace.", next: "leave", stake: "Nothing is added. The road stays as it is." }] },
-        walk: { text: "Take a walk on a route you know. If the weather turns, save it for another day.", choices: [{ id: "warden-wait", label: "The road can wait.", next: "leave", stake: "The walk stays on the board. Weather is not a failure." }] },
-        lights: { text: "Look for the little lights: the wisp, the gate, the bell, and the moths. Tap one for a small reward. The monsters stay around if you want them later.", choices: [{ id: "warden-look", label: "I'll look for the lights.", next: "leave", stake: "No quest. The hordes are still there if you want them." }] }
+        way: { text: "Gold chests give a reward when you open them. The pink groups are monsters: you can fight, defend, or walk away. The little lights give a small reward the first time you tap them.", choices: [{ id: "warden-pace", label: "I'll go at my own pace.", next: "leave", stake: "Nothing changes." }] },
+        walk: { text: "Take a walk on a route you know. If the weather turns, save it for another day.", choices: [{ id: "warden-wait", label: "The walk can wait.", next: "leave", stake: "The walk stays on your board. Skipping a day is fine." }] },
+        lights: { text: "Look for the little lights: the wisp, the gate, the bell, and the moths. Tap one for a small reward. The monsters stay around if you want them later.", choices: [{ id: "warden-look", label: "I'll look for them.", next: "leave", stake: "No quest. Monsters are still around if you want them." }] }
       }
     })
   },
@@ -654,8 +654,8 @@ const NPCS = [
         "back-flew": "You let it fly away. That's fine. It'll be back."
       },
       scenes: {
-        crumb: { text: "Nothing at all. A crumb is just a kind gesture. Even if the bird doesn't come, it was still nice.", choices: [{ id: "moss-relief", label: "That's a relief.", next: "leave", stake: "Nothing is added. The bird owes you nothing." }] },
-        board: { text: "I put it on your board. Mark it done when you do it. If you skip it, you keep the feather anyway.", choices: [{ id: "moss-choose", label: "The bird can choose.", next: "leave", stake: "The crumb stays on the board. The bird does not have to come." }] },
+        crumb: { text: "Nothing at all. A crumb is just a kind gesture. Even if the bird doesn't come, it was still nice.", choices: [{ id: "moss-relief", label: "Oh, that's nice.", next: "leave", stake: "Nothing changes." }] },
+        board: { text: "I put it on your board. Mark it done when you do it. If you skip it, you keep the feather anyway.", choices: [{ id: "moss-choose", label: "The bird can decide.", next: "leave", stake: "The quest stays on your board. It counts even if the bird doesn't come." }] },
         stay: { text: "It won't stay just because we ask. But you can spend a minute at the window. That counts as a crumb.", choices: [mossCrumb, mossFly] }
       }
     })
@@ -668,6 +668,7 @@ const NPCS = [
 const FOLK = [
   {
     id: "mara",
+    figure: "assets/char-barb-f-30.png",
     name: "Mara Voss",
     role: "Circle walker",
     img: "assets/guild-hearth.jpg",
@@ -679,10 +680,10 @@ const FOLK = [
       hello: "Hey! We're out walking. Join us, or just watch. Either is fine.",
       again: "You're back! There's still a spot for you in the group.",
       offers: [
-        { id: "mara-circle", label: "What is the circle walking?", next: "circle", mark: "circle", stake: "Nothing is added. She only tells you the pace." },
-        { id: "mara-pace", label: "I'll walk one with you.", next: "pace", mark: "pace", stake: "A Body quest goes on the board. The circle does not fine a miss.", quest: { pillar: "Body", type: "Personal", title: "One walk beside Mara", text: "Any safe route, at the slower pace. If you walk it alone, it still counts.", xp: 35, coins: 10, effort: "Short" } },
-        { id: "mara-harness", label: "About the harness you listed.", next: "harness", mark: "harness", stake: "No quest. The listing stays on the market. No coin is taken." },
-        { id: "mara-edge", label: "I'll stay at the edge.", next: "leave", mark: "edge", stake: "No quest. She remembers you watched. Nothing is taken." }
+        { id: "mara-circle", label: "What is your group doing?", next: "circle", mark: "circle", stake: "She just explains. Nothing changes." },
+        { id: "mara-pace", label: "I'll walk with you.", next: "pace", mark: "pace", stake: "Adds a Body quest. Missing a walk is fine.", quest: { pillar: "Body", type: "Personal", title: "One walk beside Mara", text: "Any safe route, at the slower pace. If you walk it alone, it still counts.", xp: 35, coins: 10, effort: "Short" } },
+        { id: "mara-harness", label: "Tell me about the harness you're selling.", next: "harness", mark: "harness", stake: "No quest. No purchase. Nothing is spent." },
+        { id: "mara-edge", label: "I'll just watch for now.", next: "leave", mark: "edge", stake: "No quest. You're still welcome anytime." }
       ],
       backs: {
         "back-circle": "Our group goal is eight real walks, at any pace. Late is fine.",
@@ -690,14 +691,15 @@ const FOLK = [
         "back-edge": "You watched from the side last time. That's okay. You're still welcome."
       },
       scenes: {
-        circle: { text: "Real walks, at any safe pace. The group needs eight in total. If you don't add one, that's okay.", choices: [{ id: "mara-heard", label: "Then I know the pace.", next: "leave", stake: "Nothing further is added." }] },
-        pace: { text: "One walk, with me or on your own. If the day gets away from you, just set it aside.", choices: [{ id: "mara-hold", label: "The walk can wait.", next: "leave", stake: "The quest stays. Missing the circle takes nothing." }] },
-        harness: { text: "The ash harness is in the market if you like the look. You can pay half in gold. No pressure.", choices: [{ id: "mara-leave-list", label: "Leave it listed.", next: "leave", stake: "No purchase. The listing stays." }] }
+        circle: { text: "Real walks, at any safe pace. The group needs eight in total. If you don't add one, that's okay.", choices: [{ id: "mara-heard", label: "Got it.", next: "leave", stake: "Nothing changes." }] },
+        pace: { text: "One walk, with me or on your own. If the day gets away from you, just set it aside.", choices: [{ id: "mara-hold", label: "The walk can wait.", next: "leave", stake: "The quest stays on your board. Missing a walk costs nothing." }] },
+        harness: { text: "The ash harness is in the market if you like the look. You can pay half in gold. No pressure.", choices: [{ id: "mara-leave-list", label: "Not right now.", next: "leave", stake: "No purchase. Nothing is spent." }] }
       }
     })
   },
   {
     id: "jon",
+    figure: "assets/char-knight-30.png",
     name: "Jon Hale",
     role: "Forge hand",
     img: "assets/guild-forge.jpg",
@@ -709,10 +711,10 @@ const FOLK = [
       hello: "Hi! I'm finishing small projects. Want one of your own? No pressure.",
       again: "Welcome back. Your spot at the bench is still here.",
       offers: [
-        { id: "jon-ask", label: "What are you sealing?", next: "seal", mark: "ask", stake: "Nothing is added. He only names the work." },
-        { id: "jon-seal", label: "Give me one seal of my own.", next: "own", mark: "seal", stake: "A Skills quest goes on the board. An unfinished one still counts as yours.", quest: { pillar: "Skills", type: "Daily", title: "Seal one small cache with Jon", text: "A note, a mend, or a meal. Ugly and finished both count. Jon does not have to watch.", xp: 40, coins: 12, effort: "Short" } },
-        { id: "jon-wrap", label: "About the wrap you listed.", next: "wrap", mark: "wrap", stake: "No quest. The listing stays. No coin is taken." },
-        { id: "jon-quiet", label: "The forge can keep.", next: "leave", mark: "quiet", stake: "No quest. He remembers you left it quiet. Nothing is taken." }
+        { id: "jon-ask", label: "What are you working on?", next: "seal", mark: "ask", stake: "He just explains. Nothing changes." },
+        { id: "jon-seal", label: "Give me a project too.", next: "own", mark: "seal", stake: "Adds a Skills quest. Rough work still counts.", quest: { pillar: "Skills", type: "Daily", title: "Seal one small cache with Jon", text: "A note, a mend, or a meal. Ugly and finished both count. Jon does not have to watch.", xp: 40, coins: 12, effort: "Short" } },
+        { id: "jon-wrap", label: "Tell me about the wrap you're selling.", next: "wrap", mark: "wrap", stake: "No quest. No purchase. Nothing is spent." },
+        { id: "jon-quiet", label: "Maybe another time.", next: "leave", mark: "quiet", stake: "No quest. You lose nothing." }
       ],
       backs: {
         "back-ask": "The group is finishing six small projects. Yours is separate. Late is fine.",
@@ -720,9 +722,9 @@ const FOLK = [
         "back-quiet": "You took a break last time. You didn't lose anything."
       },
       scenes: {
-        seal: { text: "Small things, like a note, a repair, or a meal. The group is aiming for six. You can add one, or none.", choices: [{ id: "jon-heard", label: "Then the bench is clear.", next: "leave", stake: "Nothing further is added." }] },
-        own: { text: "Pick one small thing and finish it. Rough is fine. If it's not the day, set it aside.", choices: [{ id: "jon-see", label: "I'll see.", next: "leave", stake: "The quest stays. Setting it aside takes nothing." }] },
-        wrap: { text: "The storm wrap is just a look. You can pay half in gold. Wear it or don't. It doesn't change anything.", choices: [{ id: "jon-leave-list", label: "Leave it listed.", next: "leave", stake: "No purchase. The wrap stays on the market." }] }
+        seal: { text: "Small things, like a note, a repair, or a meal. The group is aiming for six. You can add one, or none.", choices: [{ id: "jon-heard", label: "Got it.", next: "leave", stake: "Nothing changes." }] },
+        own: { text: "Pick one small thing and finish it. Rough is fine. If it's not the day, set it aside.", choices: [{ id: "jon-see", label: "I'll give it a try.", next: "leave", stake: "The quest stays. Setting it aside takes nothing." }] },
+        wrap: { text: "The storm wrap is just a look. You can pay half in gold. Wear it or don't. It doesn't change anything.", choices: [{ id: "jon-leave-list", label: "Not right now.", next: "leave", stake: "No purchase. Nothing is spent." }] }
       }
     })
   }
@@ -746,10 +748,10 @@ function friendSpeaker(name) {
       hello: safe + " is here. Say hi if you like. No pressure to chat.",
       again: safe + " is still here, happy to see you.",
       offers: [
-        { id: id + "-ask", label: "How are you, really?", next: "how", mark: "ask", stake: "Nothing is added. They answer, and that is all." },
-        { id: id + "-walk", label: "Walk with me when you can.", next: "walk", mark: "walk", stake: "A Body quest goes on the board. They do not have to come.", quest: { pillar: "Body", type: "Personal", title: "Walk with " + safe, text: "Any safe route, together or apart. If they cannot come, the walk still counts.", xp: 30, coins: 8, effort: "Short" } },
-        { id: id + "-later", label: "I'll write you later.", next: "note", mark: "later", stake: "No quest. The promise stays loose. Nothing is taken if you never write." },
-        { id: id + "-apart", label: "I'll let you be.", next: "leave", mark: "apart", stake: "No quest. They remember you let them be. Nothing is taken." }
+        { id: id + "-ask", label: "How are you, really?", next: "how", mark: "ask", stake: "They answer. Nothing changes." },
+        { id: id + "-walk", label: "Want to go for a walk sometime?", next: "walk", mark: "walk", stake: "Adds a Body quest. It counts even if they can't come.", quest: { pillar: "Body", type: "Personal", title: "Walk with " + safe, text: "Any safe route, together or apart. If they cannot come, the walk still counts.", xp: 30, coins: 8, effort: "Short" } },
+        { id: id + "-later", label: "I'll message you later.", next: "note", mark: "later", stake: "No quest. No pressure to follow up." },
+        { id: id + "-apart", label: "I'll let you rest.", next: "leave", mark: "apart", stake: "No quest. You lose nothing." }
       ],
       backs: {
         "back-ask": "You asked how " + safe + " was. The answer did not become a score.",
@@ -757,9 +759,9 @@ function friendSpeaker(name) {
         "back-apart": "You let " + safe + " be. That was not a snub they are keeping."
       },
       scenes: {
-        how: { text: "Honestly? A bit tired, but okay. Thanks for asking. That means a lot.", choices: [{ id: id + "-enough", label: "That's enough.", next: "leave", stake: "Nothing further is added." }] },
-        walk: { text: "I'd like that. I put it on your board. If I can't make it, go anyway or save it for later.", choices: [{ id: id + "-hold", label: "The walk can wait.", next: "leave", stake: "The quest stays. Their absence is not a fine." }] },
-        note: { text: "Write whenever you want. No rush at all.", choices: [{ id: id + "-loose", label: "Then it stays loose.", next: "leave", stake: "No letter is owed." }] }
+        how: { text: "Honestly? A bit tired, but okay. Thanks for asking. That means a lot.", choices: [{ id: id + "-enough", label: "Glad to hear it.", next: "leave", stake: "Nothing changes." }] },
+        walk: { text: "I'd like that. I put it on your board. If I can't make it, go anyway or save it for later.", choices: [{ id: id + "-hold", label: "The walk can wait.", next: "leave", stake: "The quest stays on your board. Going alone still counts." }] },
+        note: { text: "Write whenever you want. No rush at all.", choices: [{ id: id + "-loose", label: "Sounds good.", next: "leave", stake: "No pressure to write." }] }
       }
     })
   };
@@ -1694,7 +1696,7 @@ function paintMarks() {
     return `<button class="npc bb ${met ? "met" : ""}" data-act="talk" data-id="${i.data.id}" data-mark="${esc((met && met.last) || "")}" title="${esc(phrase || i.data.role)}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><img src="${i.data.figure || i.data.img}" alt=""><small>${esc(i.data.name)}</small></button>`;
   }).join("");
   const marks = LENS.map((p) => { const pt = project(p.lat, p.lng, z); return `<button class="node bb" data-act="lens-poi" data-id="${p.id}" style="left:${pt.x + ox}px;top:${pt.y + oy}px"><em></em><small>${esc(p.skin)}</small></button>`; }).join("");
-  const people = others().map((p) => { const pt = project(p.lat, p.lng, z); return `<button class="other-pin bb" data-act="talk" data-id="${esc(p.id)}" style="left:${pt.x + ox}px;top:${pt.y + oy}px">${initials(p.name)}<small>${esc(p.name)}</small></button>`; }).join("");
+  const people = others().map((p) => { const pt = project(p.lat, p.lng, z); const who = speakerById(p.id); const fig = (who && who.figure) || "assets/char-necro-f-10.png"; return `<button class="npc folk bb" data-act="talk" data-id="${esc(p.id)}" style="left:${pt.x + ox}px;top:${pt.y + oy}px;--s:${sc}"><img src="${fig}" alt=""><small>${esc(p.name)}</small></button>`; }).join("");
   const me = planePoint(stand().lat, stand().lng);
   el.querySelector(".marks").innerHTML = `${houses}${caches}${hordes}${life}${npcs}${people}<i class="range" data-range style="left:${me.x}px;top:${me.y}px"></i><span class="player-pin char bb" data-pin data-cls="${esc(state.className || "Pathfinder")}" style="left:${me.x}px;top:${me.y}px"><img class="fig" src="${charArt(state.className, state.level, state.gender)}" alt=""><small>${esc(state.name)}</small></span>${marks}`;
   buildSprites(el);
