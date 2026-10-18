@@ -15,11 +15,57 @@ with sync_playwright() as p:
     pg.fill('form.create input[name=name]','Tess'); pg.click('.class-card[data-id=Sorcerer]',force=True); pg.click('form.create button[type=submit]',force=True); pg.wait_for_timeout(600)
     pg.evaluate("state.toured=true; document.getElementById('modal').hidden=true; LCBattle.initHordes()")
     tag=f"[{vp['width']}]"
+    C=pg.evaluate("LCBattle.HORDE_CONFIG")
+    # --- new-player HP ---
+    ok(tag+' new player max HP 80, starts full', pg.evaluate("[LCBattle.playerMaxHp(), LCBattle.playerHp()]")==[80,80], pg.evaluate("[LCBattle.playerMaxHp(), state.hp]"))
+    # --- spawn rules (walkable stub: only north of the player is walkable) ---
+    REINIT="LifeCraftMap.isWalkable=(lat,lng)=>%s; initHordes.done=false; LCBattle.initHordes(); FIELD.hordes.map(h=>[h.lat,h.lng])"
+    pg.evaluate("window.LifeCraftMap=window.LifeCraftMap||{}")
+    pg.evaluate(REINIT % "lat>stand().lat")
+    d=pg.evaluate("FIELD.hordes.map(h=>meters(stand(),h))")
+    ok(tag+' spawn distance within 40-400 m', len(d)==C['count'] and min(d)>=C['spawnMin']-1 and max(d)<=C['spawnMax']+1, (min(d),max(d),len(d)))
+    gaps=pg.evaluate("(()=>{const H=FIELD.hordes,g=[];for(let i=0;i<H.length;i++)for(let j=i+1;j<H.length;j++)g.push(meters(H[i],H[j]));return g})()")
+    ok(tag+' min gap between hordes', min(gaps)>=C['minGap']*C['relaxGap']-1 and sum(1 for g in gaps if g<C['minGap'])<=2, (min(gaps), sum(1 for g in gaps if g<C['minGap'])))
+    ok(tag+' walkable-only (stub)', pg.evaluate("FIELD.hordes.every(h=>h.lat>stand().lat)"))
+    pg.evaluate("const o=FIELD.hordes[0]; window.__old=[o.lat,o.lng]; LCBattle.respawnHorde(o.id)")
+    ok(tag+' respawn obeys walkable + moves', pg.evaluate("FIELD.hordes.every(h=>h.lat>stand().lat) && FIELD.hordes.length===LCBattle.HORDE_CONFIG.count && meters({lat:__old[0],lng:__old[1]}, FIELD.hordes[0])>=LCBattle.HORDE_CONFIG.respawnMove-1"))
+    pg.evaluate("LifeCraftMap.isWalkable=()=>false; window.__n=FIELD.hordes.length; LCBattle.respawnHorde(FIELD.hordes[1].id)")
+    ok(tag+' no walkable spot: graceful (dropped, no crash)', pg.evaluate("FIELD.hordes.length===__n-1"))
+    pg.evaluate(REINIT % "true")
+    if vp['width']==1366:
+      def layout(seed=None):
+        if seed is None: pg.evaluate("localStorage.removeItem(LCBattle.HORDE_CONFIG.seedKey)")
+        else: pg.evaluate(f"localStorage.setItem(LCBattle.HORDE_CONFIG.seedKey,'{seed}')")
+        pg.reload(); pg.wait_for_timeout(700)
+        return pg.evaluate("window.LifeCraftMap=window.LifeCraftMap||{};" + (REINIT % "true"))
+      a1=layout(); a2=layout()
+      ok(tag+' no repeats across reloads', a1!=a2 and a1[0]!=a2[0])
+      s1=layout(424242); s2=layout(424242)
+      ok(tag+' saved seed reproduces layout', s1==s2 and s1!=a1)
+      pg.evaluate("localStorage.removeItem(LCBattle.HORDE_CONFIG.seedKey)")
+      pg.evaluate("document.getElementById('modal').hidden=true")
+    # --- save migration ---
+    m=pg.evaluate("""(()=>{state.level=4; delete state.hpVer; const o=LCBattle.HORDE_CONFIG.oldHp, sk=(state.skills||[]).length;
+      const oldMax=Math.round(o.base+4*o.perLvl+sk*o.perSkill); state.hp=Math.round(oldMax*0.5);
+      const r1=LCBattle.migrateHp(); const hp1=state.hp, max1=LCBattle.playerMaxHp(); const r2=LCBattle.migrateHp();
+      return {oldMax,newMax:max1,hp1,hp2:state.hp,r1,r2,ver:state.hpVer}})()""")
+    ok(tag+' migration never lowers max, keeps HP %', m['newMax']>=m['oldMax'] and abs(m['hp1']/m['newMax']-0.5)<0.03, m)
+    ok(tag+' migration idempotent (version flag)', m['r1'] and not m['r2'] and m['hp1']==m['hp2'] and m['ver']==C['hpVersion'], m)
+    pg.evaluate("state.level=0; state.hp=LCBattle.playerMaxHp()")
+    # --- free-roam regen +1 / 3 s, none in battle ---
+    pg.evaluate("document.getElementById('modal').hidden=true; battle=null; LCBattle.rest.debug=false; LCBattle.rest.since=Date.now(); LCBattle.rest.jolt=Date.now(); state.hp=10; save(); LCBattle.rest.regenAcc=0")
+    pg.wait_for_timeout(6600); g=pg.evaluate("state.hp")-10
+    ok(tag+' regen +1 HP per 3 s outside battle', g==2, (g, pg.evaluate("[LCBattle.isResting(), Date.now()-LCBattle.rest.since, Date.now()-LCBattle.rest.jolt, LCBattle.rest.debug, LCBattle.playerMaxHp()]")))
+    pg.evaluate("LCBattle.HORDE_CONFIG.idleMs=60000; world.gated='x'; openBattle(FIELD.hordes[0].id); battle.you=10; state.hp=10")
+    pg.wait_for_timeout(4000)
+    ok(tag+' no regen inside battle', pg.evaluate("state.hp===10 && battle.you===10"), pg.evaluate("[state.hp,battle&&battle.you]"))
+    pg.evaluate("battle=null; document.getElementById('modal').hidden=true; state.hp=LCBattle.playerMaxHp()")
     n=pg.evaluate("FIELD.hordes.length"); ok(tag+' spawn count == config', n==pg.evaluate("LCBattle.HORDE_CONFIG.count"), n)
     lv=pg.evaluate("FIELD.hordes.map(h=>h.level-state.level)"); ok(tag+' levels spread below/at/above', min(lv)<0 or max(lv)>0, lv)
     # turn flow
     pg.evaluate("world.gated='x'; LCBattle.HORDE_CONFIG.idleMs=60000; openBattle(FIELD.hordes[0].id)")
     ok(tag+' battle open with two HP bars', pg.locator('.duelist i').count()==2)
+    ok(tag+' 3D horde figures with ground shadows', pg.locator('.lc-horde .lc-fig .lc-shadow').count()>=1 and pg.locator('.lc-horde .lc-fig img:visible').count()>=1, pg.locator('.lc-fig img:visible').count())
     hp0=pg.evaluate("battle.foe"); pg.click('[data-act=strike]'); pg.wait_for_timeout(900)
     ok(tag+' strike lowers foe HP, foe answers', pg.evaluate("battle.foe")<hp0 and pg.evaluate("battle.you<battle.youMax"), pg.evaluate("[battle.foe,battle.you,battle.turn]"))
     # potion buy + use
