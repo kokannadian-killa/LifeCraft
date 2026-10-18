@@ -2042,3 +2042,4 @@ body #lc-satchel { right: auto; left: 10px; bottom: calc(108px + env(safe-area-i
 .haunt-whisper.left { left: 8px; } .haunt-whisper.right { right: 8px; text-align: right; }
 #world .fx-taps .haunt-tap { border-color: #7a1010; color: #ffb9a0; background: rgba(20, 4, 4, 0.85); }
 body.reduce #haunt-vignette { display: none; }
+.haunt-vignette-art { position: fixed; inset: 0; pointer-events: none; background-repeat: no-repeat; opacity: .55; mix-blend-mode: multiply; z-index: 0; }

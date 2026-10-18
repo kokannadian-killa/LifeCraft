@@ -6,7 +6,7 @@
 // battle is staged / a modal is open / the page is hidden, one BIG scare per ~3 min, no strobe (every light change is a
 // single slow fade), haptics are one short pulse. Dev: LifeCraftMap.debugHaunt(type) triggers deterministically.
 import * as THREE from "./vendor/three.module.min.js";
-import { spriteFor, makeBillboard } from "./sprites25d.js";
+import { spriteFor, makeBillboard, manifest, entry } from "./sprites25d.js";
 
 export const HCFG = {
   baseRate: 1 / 70,              // expected events per second at scare level 2, player level 0
@@ -103,12 +103,29 @@ function sh() {
   return SH;
 }
 function silhouette(h) { const m = new THREE.Mesh(sh().plane, sh().black); m.scale.set(h * 0.5, 1, h); m.position.z = h / 2; const g = new THREE.Group(); g.add(m); g.userData.bb = true; return g; }
-function billboardOr(type, h, fallback) { // ArtBot haunt sprite when it exists (art/sprites/haunts/<type>/), else procedural
-  const g = new THREE.Group(); g.add(fallback());
-  spriteFor("haunts", type).then((def) => { if (!def || !g.parent) return; const b = makeBillboard(def, { height: h }); g.clear(); g.add(b.node); g.userData.sprite = b; });
+// haunt type -> ArtBot sprite (assets/sprites/<category>/<name>, see manifest.json)
+export const HAUNT_ART = { face: "haunts/window_face", sprint: "haunts/shadow_runner", ravens: "ravens/raven_flock", hands: "haunts/ground_hands", eyes: "haunts/red_eyes",
+  rider: "haunts/headless_rider", wagon: "haunts/ghost_wagon", elevator: "haunts/elevator_scream", whisper: "haunts/whisper_vignette", lantern: "haunts/cursed_lantern",
+  mimic: "chests/mimic", pumpjack: "haunts/pumpjack_lurch", wisp: "haunts/wisp_trail" };
+const live = new Set();
+function billboardOr(type, h, fallback, opts = {}) { // ArtBot sprite when it exists, else the procedural fallback (kept in place until it lands)
+  const g = new THREE.Group(); if (fallback) g.add(fallback());
+  const [cat, name] = (HAUNT_ART[type] || "haunts/" + type).split("/");
+  spriteFor(cat, name).then((def) => { if (!def || g.userData.dead) return; const b = makeBillboard(def, Object.assign({ height: h, puppet: { bob: 0 } }, opts)); if (opts.clip) b.play(opts.clip); g.clear(); g.add(b.node); g.userData.sprite = b; b.owner = g; live.add(b); g.userData.onSprite && g.userData.onSprite(b); });
   return g;
 }
+function tickSprites(dt) { const c = H.R && H.R.camW, cp = c ? { x: c[0], y: c[1] } : null; for (const b of live) { if (b.owner.userData.dead) { b.release(); live.delete(b); continue; } b.update(dt, cp); } }
 function faceCam(o) { const c = H.R.camW; if (!c) return; const wp = o.position; o.rotation.z = Math.atan2(c[1] - wp.y, c[0] - wp.x) + Math.PI / 2; }
+// whisper_vignette: full-screen overlay stepped through the atlas as a CSS background (no WebGL; no flashing: 6 fps, faded)
+let WV;
+function whisperOverlay() {
+  if (WV === null) return null;
+  if (!WV) { WV = null; spriteFor("haunts", "whisper_vignette").then((d) => { WV = d ? { meta: d.meta, url: d.sheet.maps.albedo && d.sheet.maps.albedo.url } : null; if (WV && !WV.url) WV = null; }); return null; }
+  const { meta, url } = WV, el = document.createElement("div"); el.className = "haunt-vignette-art";
+  el.style.backgroundImage = "url(" + url + ")"; el.style.backgroundSize = meta.cols * 100 + "% " + meta.rows * 100 + "%";
+  const c = Object.values(meta.clips)[0];
+  return { el, step(e) { const i = c.start + (Math.floor(e * c.fps) % c.count), col = i % meta.cols, row = Math.floor(i / meta.cols); el.style.backgroundPosition = (meta.cols > 1 ? col / (meta.cols - 1) * 100 : 0) + "% " + (meta.rows > 1 ? row / (meta.rows - 1) * 100 : 0) + "%"; } };
+}
 // ---------- events ----------
 const RUN = {
   face() { // a pale face presses to a window of the nearest house wall facing you, then withdraws
@@ -128,16 +145,18 @@ const RUN = {
     const c = ctx(), [x, y] = c.ahead(10, 4), S = sh(), n = 14, inst = new THREE.InstancedMesh(S.bird, S.birdMat, n), root = new THREE.Group(); root.add(inst);
     const v = Array.from({ length: n }, (_, i) => [Math.cos(i * 2.4) * (2 + (i % 3)), Math.sin(i * 2.4) * (2 + (i % 3)), 3 + (i % 4)]), M = new THREE.Matrix4();
     sound("raven");
+    const fl = billboardOr("ravens", 3.2, null, { clip: "flock_burst" }); fl.position.set(x, y, 0.5); root.add(fl); fl.userData.onSprite = (b) => { b.play("flock_burst", true); inst.visible = false; };
     return { root, x, y, dur: 3.5, big: false, scareAt: 0.05, loot: H.rnd() < HCFG.lootChance.ravens, tick(e, k) { for (let i = 0; i < n; i++) { const t = k * 3.5; M.makeRotationZ(Math.atan2(v[i][1], v[i][0]) + Math.sin(t * 20 + i) * 0.4); M.setPosition(x + v[i][0] * t, y + v[i][1] * t, 2.5 + v[i][2] * t * 0.8); inst.setMatrixAt(i, M); } inst.instanceMatrix.needsUpdate = true; } };
   },
   hands() { // hands claw out of the ground near the player and sink back
     const c = ctx(), S = sh(), root = new THREE.Group(), hs = [];
     for (let i = 0; i < 5; i++) { const g = new THREE.Group(); g.add(new THREE.Mesh(S.palm, S.bone)); for (let f = 0; f < 4; f++) { const m = new THREE.Mesh(S.finger, S.bone); m.position.set(-0.08 + f * 0.055, 0, 0.5); m.rotation.y = (f - 1.5) * 0.15; g.add(m); } const a = i * 1.26 + 0.4, r = 2.2 + (i % 2) * 1.1; g.position.set(c.me[0] + Math.cos(a) * r, c.me[1] + Math.sin(a) * r, -0.9); g.rotation.z = a; root.add(g); hs.push(g); }
+    for (let i = 0; i < 3; i++) { const a = i * 2.1 + 0.4, hb = billboardOr("hands", 1.1, null); hb.position.set(c.me[0] + Math.cos(a) * 2.4, c.me[1] + Math.sin(a) * 2.4, 0); root.add(hb); hb.userData.onSprite = (b) => { b.play("ground_hands", true); hs.forEach((g) => (g.visible = false)); }; }
     return { root, x: c.me[0], y: c.me[1], dur: 3.4, big: true, scareAt: 0.2, tick(e, k) { const up = k < 0.3 ? k / 0.3 : k > 0.75 ? (1 - k) / 0.25 : 1; hs.forEach((g, i) => { g.position.z = -0.95 + up * 0.95; g.rotation.x = Math.sin(e * 9 + i) * 0.25 * up; }); } };
   },
   eyes() { // the lights fade out (one slow fade) and red eyes open in the fog, then the lights return
     const c = ctx(), S = sh(), root = new THREE.Group(), pairs = [];
-    for (let i = 0; i < 6; i++) { const [x, y] = c.ahead(18 + i * 3, (i - 2.5) * 5); const g = new THREE.Group(); const a = new THREE.Mesh(S.eye, S.red), b = a.clone(); a.position.x = -0.12; b.position.x = 0.12; g.add(a, b); g.position.set(x, y, 1.6 + (i % 3) * 0.3); g.scale.setScalar(0.001); root.add(g); pairs.push(g); }
+    for (let i = 0; i < 6; i++) { const [x, y] = c.ahead(18 + i * 3, (i - 2.5) * 5); const g = new THREE.Group(); const a = new THREE.Mesh(S.eye, S.red), b = a.clone(); a.position.x = -0.12; b.position.x = 0.12; g.add(a, b); g.position.set(x, y, 1.6 + (i % 3) * 0.3); g.scale.setScalar(0.001); root.add(g); pairs.push(g); if (i % 2 === 0) { const sb = billboardOr("eyes", 0.8, null); sb.position.set(0, 0, -0.4); g.add(sb); sb.userData.onSprite = () => { a.visible = b.visible = false; }; } }
     const R = H.R, t0 = R.torch ? R.torch.intensity : 0;
     return { root, x: c.me[0], y: c.me[1], dur: 5, big: true, scareAt: 0.35,
       tick(e, k) { const dim = k < 0.25 ? k / 0.25 : k > 0.8 ? (1 - k) / 0.2 : 1; if (R.torch) R.torch.intensity = t0 * (1 - 0.85 * dim); pairs.forEach((g, i) => { faceCam(g); g.scale.setScalar(Math.max(0.001, dim * (k > 0.3 + i * 0.03 ? 1 : 0))); }); },
@@ -147,13 +166,14 @@ const RUN = {
     const R = H.R, me = R.me; let seg = null, bd = 1e9;
     for (const sg of R.gravel || []) { const mx = (sg[0] + sg[2]) / 2, my = (sg[1] + sg[3]) / 2, d = Math.hypot(mx - me[0], my - me[1]); if (d < bd && d < 90) { bd = d; seg = sg; } }
     if (!seg) return null;
-    const S = sh(), root = billboardOr("rider", 2.6, () => { const g = new THREE.Group(); const horse = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.7, 0.9).translate(0, 0, 1.4), S.dark); const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.4, 0.9).translate(0, 0, 2.25), S.dark); const lamp = new THREE.Mesh(S.ball, S.ember); lamp.position.set(0.6, 0.35, 2.2); g.add(horse, body, lamp); for (const lx of [-0.8, 0.8]) g.add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 1.1).translate(lx, 0, 0.55), S.dark)); return g; });
+    const S = sh(), root = billboardOr(H.rnd() < 0.35 ? "wagon" : "rider", 2.6, () => { const g = new THREE.Group(); const horse = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.7, 0.9).translate(0, 0, 1.4), S.dark); const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.4, 0.9).translate(0, 0, 2.25), S.dark); const lamp = new THREE.Mesh(S.ball, S.ember); lamp.position.set(0.6, 0.35, 2.2); g.add(horse, body, lamp); for (const lx of [-0.8, 0.8]) g.add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 1.1).translate(lx, 0, 0.55), S.dark)); return g; });
     const [x0, y0, x1, y1] = seg, ang = Math.atan2(y1 - y0, x1 - x0);
     return { root, x: x0, y: y0, dur: 6, big: true, scareAt: 0.3, loot: H.rnd() < HCFG.lootChance.rider, tick(e, k) { root.position.set(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, Math.abs(Math.sin(e * 7)) * 0.15); root.rotation.z = ang; root.visible = k < 0.96; } };
   },
   elevator() { // the grain elevator screams; its windows bleed red light (single swell, no flicker)
     const RM = window.__lcRuralMats && __lcRuralMats(); const R = H.R, el = R.ruralSpots && R.ruralSpots.elev && R.ruralSpots.elev[0]; if (!el) return null;
     const light = new THREE.PointLight(0xff1a0a, 0, 40, 1.2); light.position.set(el[0], el[1], 16); const root = new THREE.Group(); root.add(light); sound("scream");
+    const sc = billboardOr("elevator", 14, null); sc.position.set(el[0] + 0.5, el[1] + 0.5, 0); root.add(sc);
     const w = RM && RM.win, e0 = w ? w.emissiveIntensity : 0;
     return { root, x: el[0], y: el[1], dur: 6, big: true, scareAt: 0.2, tick(e, k) { const s = Math.sin(k * Math.PI); light.intensity = 120 * s; if (w) w.emissiveIntensity = e0 + 3 * s; }, end() { if (w) w.emissiveIntensity = e0; } };
   },
@@ -161,7 +181,8 @@ const RUN = {
     const side = H.rnd() < 0.5 ? "left" : "right", d = document.createElement("div"); d.className = "haunt-whisper " + side; d.setAttribute("aria-live", "polite");
     const lines = ["…turn around…", "…it sees your lantern…", "…we were here first…", "…don't walk the range road…", "…closer…"]; d.textContent = lines[Math.floor(H.rnd() * lines.length)];
     (document.getElementById("world") || document.body).appendChild(d); sound("whisper");
-    return { root: null, dom: d, x: H.R.me[0], y: H.R.me[1], dur: 4, big: false, scareAt: 0, soft: 0.25, tick(e, k) { d.style.opacity = String(Math.sin(k * Math.PI)); } };
+    const ov = whisperOverlay(); if (ov) d.appendChild(ov.el);
+    return { root: null, dom: d, x: H.R.me[0], y: H.R.me[1], dur: 4, big: false, scareAt: 0, soft: 0.25, tick(e, k) { d.style.opacity = String(Math.sin(k * Math.PI)); if (ov) ov.step(e); } };
   },
   lantern() { // a cursed lantern drifts away at walking pace; chase it (within 6 m) or tap it close
     const c = ctx(), S = sh(), root = billboardOr("lantern", 0.6, () => { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.4), S.ember)); const l = new THREE.PointLight(0xffa040, 18, 12, 1.5); g.add(l); return g; });
@@ -174,23 +195,26 @@ const RUN = {
     const box = new THREE.Mesh(new THREE.BoxGeometry(1, 0.6, 0.6).translate(0, 0, 0.3), S.dark), lid = new THREE.Group(), lm = new THREE.Mesh(new THREE.BoxGeometry(1, 0.6, 0.18).translate(0, 0.3, 0.09), S.dark); lid.position.set(0, -0.3, 0.6); lid.add(lm);
     for (let i = 0; i < 7; i++) { const t = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.16, 4).rotateX(-Math.PI / 2), S.bone); t.position.set(-0.42 + i * 0.14, 0.58, 0); lid.add(t); }
     const eyes = new THREE.Group(); const e1 = new THREE.Mesh(S.eye, S.red), e2 = e1.clone(); e1.position.set(-0.2, -0.31, 0.45); e2.position.set(0.2, -0.31, 0.45); eyes.add(e1, e2); eyes.visible = false;
-    root.add(box, lid, eyes); root.position.set(x, y, 0); root.rotation.z = Math.atan2(c.me[1] - y, c.me[0] - x) + Math.PI / 2;
+    root.add(box, lid, eyes);
+    let msp = null; const mg = billboardOr("mimic", 1.1, null, { faceMirror: true }); root.add(mg); mg.userData.onSprite = (b) => { msp = b; box.visible = lid.visible = false; eyes.position.z = 9; };
+    root.position.set(x, y, 0); root.rotation.z = Math.atan2(c.me[1] - y, c.me[0] - x) + Math.PI / 2;
     let snapped = -1;
     return { root, x, y, dur: 90, big: true, scareAt: -1, loot: true, tap: 6, needSnap: true,
       tick(e, k, ev) { const d = Math.hypot(ev.x - H.R.me[0], ev.y - H.R.me[1]);
-        if (snapped < 0 && d < 5) { snapped = e; eyes.visible = true; scare(1); sound("mimic"); ev.snapped = true; H.lastBig = performance.now(); emit("haunt", Object.assign({}, ev.detail, { phase: "snap" })); }
+        if (snapped < 0 && d < 5) { snapped = e; eyes.visible = true; if (msp) { msp.play("snap_open", true); setTimeout(() => msp.play("chomp"), 700); } scare(1); sound("mimic"); ev.snapped = true; H.lastBig = performance.now(); emit("haunt", Object.assign({}, ev.detail, { phase: "snap" })); }
         if (snapped >= 0) { const t = e - snapped; lid.rotation.x = -Math.abs(Math.sin(Math.min(1.2, t) * 9)) * 0.9 * Math.max(0, 1 - t / 1.2); root.position.z = Math.max(0, Math.sin(Math.min(1, t * 2) * Math.PI) * 0.4); } } };
   },
   pumpjack() { // a dead pumpjack lurches to life for a few strokes, groaning
     const R = H.R, pj = R.ruralSpots && R.ruralSpots.pump && R.ruralSpots.pump[0]; if (!pj) return null;
     const light = new THREE.PointLight(0xff4010, 0, 20, 1.4); light.position.set(pj[0], pj[1], 4); const root = new THREE.Group(); root.add(light); sound("creak");
     const beam = R.group && R.group.children.find((m) => m.name === "rural-pumpjack");
+    const lj = billboardOr("pumpjack", 4.2, null); lj.position.set(pj[0] + 0.3, pj[1] + 0.3, 0); root.add(lj);
     return { root, x: pj[0], y: pj[1], dur: 4.5, big: false, scareAt: 0.1, soft: 0.35, loot: H.rnd() < HCFG.lootChance.pumpjack, tick(e, k) { light.intensity = 30 * Math.sin(k * Math.PI); if (beam) beam.rotation.y = Math.sin(e * 3) * 0.02 * Math.sin(k * Math.PI); }, end() { if (beam) beam.rotation.y = 0; } };
   },
   wisp() { // a will-o'-wisp trail leads to a hidden loot cache (reveals it)
     const nc = nearestCache(); if (!nc) return null;
     const S = sh(), root = new THREE.Group(), me = H.R.me, n = 7, balls = [];
-    for (let i = 0; i < n; i++) { const m = new THREE.Mesh(S.ball, S.wisp); const k = (i + 1) / (n + 1); m.position.set(me[0] + (nc.x - me[0]) * k, me[1] + (nc.y - me[1]) * k, 1.2); root.add(m); balls.push(m); }
+    for (let i = 0; i < n; i++) { const m = new THREE.Mesh(S.ball, S.wisp); const k = (i + 1) / (n + 1); m.position.set(me[0] + (nc.x - me[0]) * k, me[1] + (nc.y - me[1]) * k, 1.2); root.add(m); balls.push(m); if (i % 2 === 0) { const wb = billboardOr("wisp", 1.4, null); wb.position.copy(m.position); wb.position.z = 0.2; root.add(wb); wb.userData.onSprite = () => { m.visible = false; }; } }
     try { window.__lcFxApi && __lcFxApi.revealCaches([nc.c.id]); } catch {}
     return { root, x: nc.x, y: nc.y, dur: 40, big: false, scareAt: -1, loot: true, chase: 8, cacheId: nc.c.id, tick(e) { balls.forEach((b, i) => { b.position.z = 1.1 + Math.sin(e * 2 + i) * 0.25; b.scale.setScalar(0.7 + 0.3 * Math.sin(e * 1.3 + i * 0.9)); }); } };
   }
@@ -213,6 +237,7 @@ function start(type, forced) {
 }
 function finish(ev) {
   if (ev.root && ev.root.parent) ev.root.parent.remove(ev.root);
+  if (ev.root) ev.root.traverse((n) => { n.userData.dead = true; });
   if (ev.dom) ev.dom.remove(); if (ev.btn) ev.btn.remove(); if (ev.end) try { ev.end(); } catch {}
   H.live = H.live.filter((x) => x !== ev);
 }
@@ -245,7 +270,7 @@ function pick() {
 }
 // per frame from realm3d.js (after FX.update), before render
 export function update(R, s, dt, cam) {
-  H.R = R; H.s = s; H.dt = dt; H.cam = cam;
+  H.R = R; H.s = s; H.dt = dt; H.cam = cam; tickSprites(dt); if (WV === undefined) whisperOverlay(); if (!H.pre) { H.pre = 1; manifest().then(() => { for (const v of Object.values(HAUNT_ART)) { const [c, n] = v.split("/"), e = entry(c, n); if (e) e.keep = true; spriteFor(c, n); } }); } // haunt atlases are small; preload so short scares show their art
   // the world origin re-anchors as the player walks: keep live haunts pinned to their spot on the ground
   if (s && s.toM) { if (!H.refLL && typeof stand === "function") { const p = stand(); if (p) H.refLL = { lat: p.lat, lng: p.lng }; } const ref = H.refLL ? s.toM(H.refLL.lat, H.refLL.lng) : [0, 0]; if (H.ref) { const dx = ref[0] - H.ref[0], dy = ref[1] - H.ref[1]; if (dx || dy) for (const ev of H.live) { ev.x += dx; ev.y += dy; if (ev.root) { ev.root.position.x += dx; ev.root.position.y += dy; } if (ev.shift) ev.shift(dx, dy); } } H.ref = ref; }
   const now = performance.now(), why = blocked();

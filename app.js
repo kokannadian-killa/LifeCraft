@@ -911,6 +911,7 @@ function lifeTick() {
 function flyRaven(span) {
   const el = document.getElementById("world");
   if (!el) return;
+  if (gl3d.full) { fanfare("croak"); return; } // 3D view: ravens are ArtBot sprites in the scene; the flat jpg flyover (no alpha) would sit on top as a black box
   const bird = document.createElement("img");
   bird.className = "raven " + span;
   bird.src = "assets/raven.jpg";
@@ -1869,7 +1870,8 @@ function glFrame(el, cam) {
     const u = 2 ** zp() / (156543.03392 * Math.cos(HERE.lat * Math.PI / 180));
     if (buildSprites.ver !== realm.ver) { buildSprites(el); placeSprites(el, cam, planePoint(stand().lat, stand().lng)); }
     gl3d.stats = gl3d.mod.frame({ canvas: cv, W: cam.W, H: cam.H, ps: cam.ps, pitch: geo.pitch, bearing: geo.bearing, persp: PERSP, u, origin: { lat: HERE.lat, lng: HERE.lng }, me: stand(), feats: realmFeatures(), ver: realm.ver + ":" + realm.cells.size, figures: glFigures(), wanderArt: document.body.classList.contains("reduce") ? [] : WANDER_ART,
-      props: window.LifeCraftMap && LifeCraftMap.mapProps ? LifeCraftMap.mapProps() : null, heading: -geo.bearing, level: state.level || 0 });
+      props: window.LifeCraftMap && LifeCraftMap.mapProps ? LifeCraftMap.mapProps() : null, heading: -geo.bearing, level: state.level || 0,
+      walking: !!(geo.walk || Object.keys(geo.keys).length || (geo.movedAt && performance.now() - geo.movedAt < 700)), moveHeading: geo.moveHeading || 0, speed: geo.speed || 0 });
     markSprites(el, gl3d.stats);
     // Ambient life (wanderers, late textures) redraws at ~12 fps on its own timer, never through geo.raf.
     if (!gl3d.tick) gl3d.tick = setInterval(() => { const w = document.getElementById("world"); if (gl3d.full && w && !document.hidden && !geo.raf) applyCamera(); }, 85);
@@ -2030,7 +2032,7 @@ function applyCamera() {
     hero.dataset.cls = state.className || "";
     hero.querySelector("small").textContent = state.name || "";
     hero.style.left = cam.ps.x + "px"; hero.style.top = cam.ps.y + "px";
-    hero.style.opacity = lift < 0.35 ? 0 : ((lift - 0.35) / 0.65).toFixed(2);
+    hero.style.opacity = lift < 0.35 || (gl3d.stats && gl3d.stats.avatar3d && gl3d.full) ? 0 : ((lift - 0.35) / 0.65).toFixed(2); // the 3D ArtBot avatar replaces the DOM hero art
     hero.style.setProperty("--hs", (0.8 + 0.2 * lift).toFixed(3));
   }
   if (pin) pin.style.opacity = lift > 0.35 ? 0 : 1;
