@@ -36,13 +36,15 @@ def city(port):
     with GeoGame(port, s['lat'], s['lng'], web_root=WEB) as g:
         pg = boot(g)
         # 1. every manifest entry loads (frames + atlases decode) - desktop atlases
-        r = pg.evaluate("""(async()=>{const m=await import('./sprites25d.js'); await m.manifest(); const E=m.entries(), out={}, bad=[];
+        r = pg.evaluate("""(async()=>{const m=await import('./sprites25d.js'); await m.manifest(); const E=m.entries(), out={}, bad=[], withV=[], noV=[];
           for (const k of Object.keys(E)) { const [c,...n]=k.split('/'); const d=await m.spriteFor(c,n.join('/'));
             const ok=!!(d && d.sheet && d.sheet.maps.albedo && d.sheet.maps.albedo.e.t.image && d.sheet.maps.albedo.e.t.image.width>0);
-            out[k]=ok; if(!ok) bad.push(k);
+            out[k]=ok; if(!ok) bad.push(k); if (d) (Object.keys(d.views||{}).length ? withV.push(k) : noV.push(k));
+            if (d && !!d.additive !== !!E[k].additive) bad.push(k+':additive');
             if (['hordes','player','npcs'].includes(E[k].category) && d && Object.keys(d.views).length<3) bad.push(k+':views'); }
-          return {n:Object.keys(E).length, bad, cats:[...new Set(Object.values(E).map(e=>e.category))]}})()""")
-        ok(f"manifest: all {r['n']} entries load (frames.json + atlases)", r['n'] >= 60 and not r['bad'], r)
+          return {n:Object.keys(E).length, bad, withViews:withV.length, noViews:noV.length, cats:[...new Set(Object.values(E).map(e=>e.category))]}})()""")
+        ok(f"manifest: all {r['n']} entries load (frames.json + atlases), additive flag respected", r['n'] >= 60 and not r['bad'], r)
+        ok(f"manifest: entries load with views ({r['withViews']}) and without views ({r['noViews']})", r['withViews'] >= 30 and r['noViews'] >= 20 and r['withViews'] + r['noViews'] == r['n'], r)
         ok('manifest: categories hordes/ravens/chests/fx/haunts/player/npcs/props', set(['hordes','ravens','chests','fx','haunts','player','npcs','props']) <= set(r['cats']), r['cats'])
         # 2. map features drawn with sprites
         time.sleep(2)

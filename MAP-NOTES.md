@@ -116,3 +116,31 @@ Rules (`HCFG` in haunts.js):
   - Gravel range roads every mile and township roads every 2 miles; quarter-section dead fields.
   - Farmsteads (ruined farmhouse, barn, bins, shelterbelt), pumpjacks, lone trees, and the odd elevator. Deterministic per grid cell.
 - **Spawn parity:** `randomWalkablePoint` widens ×2/×4, then snaps to the nearest road. `tests-rural.py` checks LifeCraftSpawns totals at rural spots are within 30% of Lee Ridge, using `fixtures/mapbot/` (rural-aware query, `tools/mapbot/fetch_rural.mjs`).
+
+## ArtBot sprites on the map (sprites25d.js, mapsprites.js, ambient3d.js)
+- Runtime index: `assets/sprites/manifest.json` (artbot branch; binaries are NOT in mapbot, Lily merges artbot alongside).
+  Local dev: `assets/sprites` is an untracked symlink to `../web-art/assets/sprites` (excluded via info/exclude).
+- Loader: `spriteFor(category, name)` (e.g. `("hordes","bone_file/grunt")`, `("chests","mimic")`, `("player","avatar")`),
+  `peek()` for render loops. Views `front/34/back` from `views/<v>/frames.json` (34 mirrored for the other side);
+  legacy `directions.json` (5 dirs + mirror) still supported. cols/rows always read from frames.json.
+- Phones / low-end (deviceMemory<=4, small screen, coarse pointer + <=6 cores): `views/<v>/phone/` 128 px atlases.
+  Override: `?sprites=phone|hi` or `localStorage lc.sprites`.
+- Memory: textures cached per URL; billboards clone (shared GPU upload). Defs ref-counted; `release()` on offscreen;
+  sweep every 10 s disposes defs unused for 30 s (haunt atlases are kept, they are small and scares are short).
+  Hordes load lazily per horde type when one is within 110 m.
+- Wiring: hordes (8 hordes x 4 roles, kind->horde map in worldfx HORDE_ART), battle stage (avatar hero with
+  attack/hurt/victory, creature hit/death, fx hit_spark/blood_splat/ember/loot_sparkle), chests (closed -> anticipation
+  shake -> opening -> loot_burst -> open + light burst), loot cache (hidden -> found -> found_loop, sealing on open),
+  ravens (perch_idle/peck/take_off/fly/glide/land, bob + preen), haunts (HAUNT_ART in haunts.js; mimic = chests/mimic,
+  ravens = raven_flock, whisper_vignette = CSS overlay), avatar (view facing from the walking direction, walk/run/idle;
+  DOM hero art + DOM torch glow hidden while the 3D avatar draws), NPCs (moss, warden, blacksmith by art src; other
+  wanderers keep painted standees), rural props (elevator/pumpjack/bins replace the nearest instances; barns replace the
+  box; hay, fence, shelterbelt sampled from the scatter), gravel road decals (instanced along gravel roads <80 m).
+  Every sprite has a procedural / 3D fallback while it loads or if missing.
+- Grounding: pivot = feet, soft contact shadow per sprite, heights from manifest `height_m`.
+- Ambient (ambient3d.js): torch flicker, embers/ash/leaves; Oct-Mar (device date; `lc.season` override) first snow +
+  dusting; red ground-fog wisps; firelit puddles under lanterns; crows on lamp tops. Sound hooks use
+  `LifeCraftSound.play` only for names in `LifeCraftSound.events` (footstep/creak start working once added).
+- Rarity glows: common grey, rare blue, epic red-gold, legendary gold. Loot cache invisible beyond 25 m, rune pulse inside.
+- Tests: tests-sprites.py (every manifest entry loads, phone atlases, each map feature uses its art, sweep disposal,
+  city + rural screenshots).

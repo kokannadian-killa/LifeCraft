@@ -1,5 +1,5 @@
 // LifeCraft map sprites (imported by realm3d.js): ArtBot 2.5D art for the player avatar (8 directions while walking),
-// NPCs (Moss with raven, Warden Ash, Brann the blacksmith), rural props (grain elevator, ruined barn, grain bins, pumpjack, broken fence, shelterbelt,
+// NPCs (Moss with perched raven, Brann the blacksmith; the warden art became the player avatar), rural props (grain elevator, ruined barn, grain bins, pumpjack, broken fence, shelterbelt,
 // hay bales) and gravel road decals. Everything is optional: until a sprite loads (or if it is missing) the
 // procedural / instanced 3D stays. Render only.
 import * as THREE from "./vendor/three.module.min.js";
@@ -32,7 +32,7 @@ export function avatar(R, s, dt, me) {
 }
 
 // ---------- NPCs ----------
-const NPC_ART = [[/npc-moss/, "moss"], [/npc-brann|blacksmith/, "blacksmith"], [/warden|npc-ash/, "warden"]];
+const NPC_ART = [[/npc-moss/, "moss"], [/npc-brann|blacksmith/, "blacksmith"]];
 function npcArt(key, src) { for (const [re, n] of NPC_ART) if (re.test(src || "")) return n; return null; } // villager_a/b retired: other wanderers keep their painted standees
 export function npc(R, key, src, x, y, face, frameNo, dt) {
   const name = npcArt(key, src); if (!name) return false;
