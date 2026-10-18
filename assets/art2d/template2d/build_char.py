@@ -14,9 +14,8 @@ def raven_on(p,dst,xy,size,flip=False):
     s=size/rv.width; rv=rv.resize((int(rv.width*s),int(rv.height*s)),Image.LANCZOS)
     im.alpha_composite(rv,(int(xy[0]-rv.width/2),int(xy[1]-rv.height))); im.convert('RGB').save(dst); return dst
 CH={
- 'player/avatar':dict(name='Wanderer',h=1.75,clips=PLAYER,views={'front':crop_wm(f'{G}/avatar_front2.jpg',f'{SRC}/avatar_front.png'),'34':crop_wm(f'{G}/avatar_34.jpg',f'{SRC}/avatar_34.png'),'back':crop_wm(f'{G}/avatar_back.jpg',f'{SRC}/avatar_back.png')}),
- 'npcs/moss':dict(name='Moss the Raven Keeper',h=1.7,clips=NPC,views={'front':f'{C}/turnaround-healer-1.jpg','34':f'{C}/turnaround-healer-2.jpg','back':f'{C}/turnaround-healer-4.jpg'},raven={'front':((.31,.31),.22,False),'34':((.33,.3),.22,False),'back':((.66,.31),.2,True)}),
- 'npcs/warden':dict(name='Warden Ash',h=1.8,clips=NPC,views={'front':f'{C}/turnaround-warden-1.jpg','34':f'{C}/turnaround-warden-3.jpg','back':f'{C}/turnaround-warden-4.jpg'}),
+ 'player/avatar':dict(name='Wanderer',h=1.75,clips=PLAYER,views={'front':f'{C}/turnaround-warden-2.jpg','34':f'{C}/turnaround-warden-3.jpg','back':f'{C}/turnaround-warden-4.jpg'}),   # v20: one consistent turnaround (sword in all 3)
+ 'npcs/moss':dict(name='Moss the Raven Keeper',h=1.7,clips=NPC,views={'front':f'{C}/turnaround-healer-1.jpg','34':f'{C}/turnaround-healer-2.jpg','back':f'{C}/turnaround-healer-4.jpg'},raven={'front':('left',.42,-4,True),'34':('left',.42,-4,True),'back':('right',.4,4,False)}),
  'npcs/blacksmith':dict(name='Brann the Blacksmith',h=1.8,clips=NPC,views={'front':f'{C}/turnaround-blacksmith-1.jpg','34':f'{C}/turnaround-blacksmith-3.jpg','back':f'{C}/turnaround-blacksmith-4.jpg'})}
 want=sys.argv[1:] or list(CH)
 for key in want:
@@ -25,11 +24,11 @@ for key in want:
         dst=f'{SRC}/{nm}_{v}.png'
         if p!=dst: Image.open(p).convert('RGB').save(dst)
         if c.get('raven') and v in c['raven']:
-            (fx,fy),fs,fl=c['raven'][v]; w,h=Image.open(dst).size; raven_on(dst,dst,(fx*w,fy*h),fs*w,fl)
+            import raven_perch; side,fs,tilt,fl=c['raven'][v]; raven_perch.perch(dst,dst,side,fs,tilt,fl)
         av[v]={'src':os.path.relpath(dst,ROOT)}
         if v!='front': av[v].update(webp_q=46,alpha_q=38,cell_h=128)
     spec={'horde':'npc' if key.startswith('npcs') else 'player','creature':nm,'name':c['name'],'height_m':c['h'],'out':f'art/sprites/{key}',
-      'concept':av['front']['src'],'upscale':1,'max_h':1024,'mist_fade':0,'matting':'isnet-general-use','island_frac':.03,'cell_h':144,'webp_q':52,'alpha_q':45,
+      'concept':av['front']['src'],'upscale':1,'max_h':1024,'mist_fade':0,'matting':'isnet-general-use','fill_holes':True,'island_frac':.03,'cell_h':144,'webp_q':52,'alpha_q':45,
       'aux_scale':.5,'normal_q':60,'emissive_q':45,'head_r':.075,'waist':.55,'clips':c['clips'],'vfx':{'victory':'loot_glint'} if 'victory' in c['clips'] else {},
       'angle_views':av,'notes':'painted 2.5D character via template2d/build_char.py'}
     sp=f'{T}/specs/char_{nm}.json'; json.dump(spec,open(sp,'w'),indent=1)

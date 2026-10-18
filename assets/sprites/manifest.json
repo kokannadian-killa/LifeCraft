@@ -1307,7 +1307,7 @@
     "back"
    ],
    "height_m": 1.75,
-   "kb": 313.5,
+   "kb": 322.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -1328,7 +1328,7 @@
     "back"
    ],
    "height_m": 1.7,
-   "kb": 60.7,
+   "kb": 58.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -1484,27 +1484,6 @@
    "kb": 23.6,
    "thumb": "thumb.webp"
   },
-  "npcs/warden": {
-   "category": "npcs",
-   "name": "warden",
-   "title": "Warden Ash",
-   "dir": "npcs/warden/",
-   "frames": "frames.json",
-   "clips": [
-    "idle",
-    "talk"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "back"
-   ],
-   "height_m": 1.8,
-   "kb": 69.4,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
-  },
   "npcs/blacksmith": {
    "category": "npcs",
    "name": "blacksmith",
@@ -1522,7 +1501,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 79.7,
+   "kb": 79.1,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   }

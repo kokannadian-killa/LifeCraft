@@ -3,15 +3,18 @@
 import numpy as np
 from scipy import ndimage as nd
 import colortx
-DEFAULT={'emissive_rim':.5,'mid_lift':11.0,'crevice_open':.35,'ink_q':.06,'bone_boost':8.0,'rim':.2,'rim_px':2,'rim_col':[175,195,230]}
+DEFAULT={'emissive_rim':.5,'mid_lift':11.0,'crevice_open':.35,'ink_q':.06,'bone_boost':8.0,'rim':.2,'rim_px':2,'rim_col':[175,195,230],'ink_min_px':40}
 def apply(rgba,cfg=None):
     c=dict(DEFAULT,**(cfg or {}))
     if c.get('off'): return rgba
     a=rgba.astype(float); A=a[...,3]/255; m=A>.3; lab=colortx.rgb2lab(a[...,:3]); L=lab[...,0]
     ink_thr=np.quantile(L[m],c['ink_q']); ink=L<=ink_thr
     thin=ink&~nd.binary_opening(ink,iterations=2)                 # ink LINES (thin) stay black; broad black masses open up
+    lb,n=nd.label(thin)
+    if n and c['ink_min_px']:   # isolated dark specks are texture noise, not ink lines: lift them like the rest
+        sz=nd.sum(thin,lb,range(1,n+1)); thin=np.isin(lb,1+np.where(sz>=c['ink_min_px'])[0])
     w=np.clip(1-L/70,0,1)**.8                                      # strongest in shadows/midtones, fades out by L~70
-    lift=c['mid_lift']*w; lift[ink & ~thin]+=c['crevice_open']*c['mid_lift']; lift[thin]=0
+    lift=c['mid_lift']*w; lift[ink & ~thin]+=1.6*c['crevice_open']*c['mid_lift']; lift[thin]=0
     chroma=np.hypot(lab[...,1],lab[...,2]); bone=(chroma<14)&(L>22)
     lift[bone]+=c['bone_boost']*np.clip((L[bone]-22)/30,0,1)
     lab[...,0]=np.clip(L+lift*m,0,100); rgb=colortx.lab2rgb(lab).astype(float)

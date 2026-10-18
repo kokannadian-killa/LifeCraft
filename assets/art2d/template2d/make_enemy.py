@@ -31,6 +31,12 @@ def load_figure(spec, view=None):
     l,t,r,b=v.get('bbox',spec.get('bbox',[0,0,img.width,img.height])); crop=src[t:b,l:r]; spec=dict(spec,**{k:x for k,x in v.items() if k not in('src','bbox')})
     A=(rawA[t:b,l:r]/255.) if rawA is not None else (cutout.matte(crop,spec['matting']) if spec.get('matting') else None)
     if A is None: A=cutout.soft_alpha(crop, lo=spec.get('alpha_lo'), hi=spec.get('alpha_hi'), close=spec.get('close',8), max_hole=spec.get('max_hole',12000), bg_field=spec.get('bg_field',False))
+    if spec.get('fill_holes'):   # rembg leaves pin-holes in dark cloth -> fill enclosed holes
+        from scipy.ndimage import binary_fill_holes, label, sum as nsum
+        S_=A>.5; H_=binary_fill_holes(S_)&~S_; lb,n=label(H_)
+        if n:
+            sz=nsum(H_,lb,range(1,n+1)); small=np.isin(lb,1+np.where(sz<S_.sum()*.004)[0])
+            A=np.where(small,1.,A)
     if spec.get('floor_cut'): A[int(A.shape[0]*spec['floor_cut']):]=0
     # neighbour figures overlap the bbox: keep only our side of min-alpha seams
     h,w=A.shape; X=np.arange(w)[None]; keep=np.ones_like(A)
