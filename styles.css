@@ -1644,3 +1644,15 @@ html:not(.art-ok) .panel, html:not(.art-ok) .page-head, html:not(.art-ok) .const
 html:not(.art-ok) .lens-key, html:not(.art-ok) .stat { padding: 22px 24px !important; }
 img.art-missing { object-fit: contain; background: #1a140e; }
 .gender-row button.on { border-color: #6a4520; color: #1c140e; background: #f0d7a2; box-shadow: inset 0 -2px 0 #9a2a4a; }
+#coach[hidden] { display: none; }
+
+/* Readability on parchment: ghost buttons and small print were pale-on-pale. */
+.quest .ghost, .panel .ghost, .board-head .ghost, .page-head .ghost, .stat .ghost {
+  color: #2a1d10 !important;
+  -webkit-text-fill-color: #2a1d10;
+  background: rgba(255, 248, 236, 0.55) !important;
+  border: 1px solid #6a4520 !important;
+}
+.quest .ghost:disabled, .panel .ghost:disabled { opacity: 0.7; }
+.q-pay small, .figure-card small, .quest .tag, .panel .tag { color: #4e3b28 !important; }
+.q-pay .gold { background-image: linear-gradient(115deg, #5a3f10 0%, #8a6420 45%, #6e5218 100%) !important; }

@@ -2107,7 +2107,7 @@ function onClick(e) {
     if (!result.success) return toast(result.error);
     state = { ...state, ...result.updatedUser };
     save();
-    toast(gear.kind === "rune" ? gear.name + " set. The buff is on the sheet." : gear.name + " worn. " + gear.class + " stats are on the sheet.");
+    toast(gear.kind === "rune" ? ((state.runes || []).includes(gear.id) ? gear.name + " set. The buff is on the sheet." : gear.name + " lifted. It stays in the armory.") : gear.name + " worn. " + gear.class + " stats are on the sheet.");
     document.getElementById("modal").hidden = true;
   }
   if (act === "cycle-jewel") {
