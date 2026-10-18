@@ -230,6 +230,7 @@ function sheetOpen(open) {
   document.body.classList.remove("drawer-open");
   if (!ui.sheet && isPhone() && location.hash) history.replaceState(null, "", location.pathname + location.search);
   document.querySelectorAll("#dock button").forEach((b) => b.classList.toggle("on", ui.sheet ? b.dataset.id === ui.view : b.dataset.id === "map"));
+  window.LifeCraftSound && LifeCraftSound.music(ui.sheet && ui.view === "guilds" ? "guild" : "hub");
 }
 function render() {
   document.body.classList.toggle("reduce", !state.motion);
@@ -237,6 +238,7 @@ function render() {
   if (["sanctum", "skills", "profile", "options", "lens", "armory", "guilds", "market"].includes(hash)) ui.view = hash;
   document.getElementById("side").innerHTML = side();
   document.getElementById("top").innerHTML = mast();
+  window.LifeCraftSound && (LifeCraftSound.setGate(() => !!state.sound), LifeCraftSound.music(ui.sheet && ui.view === "guilds" ? "guild" : "hub"));
   const views = { sanctum: viewSanctum, skills: viewSkills, profile: viewProfile, options: viewOptions, lens: viewLens, armory: viewArmory, guilds: viewGuilds, market: viewMarket };
   try {
     const view = document.getElementById("view");
@@ -934,7 +936,7 @@ function checkStartle() {
   flash.className = "startle";
   flash.innerHTML = `<img src="assets/watcher.jpg" alt=""><p>A face at the pane. It takes nothing.</p>`;
   el.appendChild(flash);
-  fanfare("startle");
+  fanfare("startle"); window.LifeCraftSound && LifeCraftSound.play("pane-face");
   setTimeout(() => flash.remove(), 1600);
 }
 function scale() {
@@ -2275,7 +2277,7 @@ function finishPlace(id, seal) {
     }
   }
   save();
-  tone("loot");
+  tone("loot"); window.LifeCraftSound && LifeCraftSound.play(claimed ? "loot" : "quest-complete");
   toast(claimed ? result.gear.name + " worn again. Today's cache was already open." : result.gear.name + " sealed by " + seal + ". Drop: " + (drop ? drop.name : "kept") + ".");
   document.getElementById("modal").hidden = true;
 }
@@ -2478,7 +2480,7 @@ function viewOptions() {
   return `<section class="panel compact-head"><div class="eyebrow">ACCOUNT</div><h2>Options</h2></section>
     <section class="panel"><div class="eyebrow">CHARACTER</div><label class="field">Name in the Sanctum<input id="pname" value="${esc(state.name)}" maxlength="24"></label>
       <button class="primary" data-act="rename">Keep name</button>
-      <label class="toggle"><input type="checkbox" data-act="pref" data-id="sound" ${state.sound ? "checked" : ""}> Reward chime</label>
+      <label class="toggle"><input type="checkbox" data-act="pref" data-id="sound" ${state.sound ? "checked" : ""}> Sound and music</label>
       <label class="toggle"><input type="checkbox" data-act="pref" data-id="motion" ${state.motion ? "checked" : ""}> Motion and glow</label>
       <label class="toggle"><input type="checkbox" data-act="pref" data-id="reminder" ${state.reminder ? "checked" : ""}> Save a reminder preference</label>
       <p class="note">Sensors are optional. A decline never locks a quest.</p>
@@ -2531,7 +2533,7 @@ function record(id, seal) {
   modal.hidden = false;
   const bonus = result.rewardsGained.bonus ? " · class tint +" + result.rewardsGained.bonus : "";
   modal.innerHTML = `<div class="cache sealed"><div class="eyebrow">REWARD CACHE</div><h2>The cache is sealed.</h2><img class="loom" src="assets/cache-closed.jpg" alt="Sealed cache"><p class="note">${esc(q.title)} is sealed by ${seal || "record"}. Open it when you want. Waiting costs nothing.</p><button class="primary pulse" data-act="open-cache">Open the cache</button></div>`;
-  fanfare("gate");
+  fanfare("gate"); window.LifeCraftSound && LifeCraftSound.play("quest-complete");
   modal.dataset.grant = JSON.stringify({ xp: result.rewardsGained.xp, bonus: result.rewardsGained.bonus || 0, coins: result.rewardsGained.gold, levels: result.levelsGained, title: q.title, item: result.rewardsGained.item, chestId: result.chest.uniqueItemID, bonusText: bonus });
   toast("Recorded. The next good action is easier to begin.", true);
 }
@@ -2540,7 +2542,7 @@ function reveal() {
   const opened = LifeCraftEngine.openChest(state, grant.chestId);
   if (opened.success) state = { ...state, ...opened.updatedUser };
   save();
-  chime();
+  chime(); window.LifeCraftSound && (LifeCraftSound.play("cache-reveal"), LifeCraftSound.play("xp-gain"), LifeCraftSound.play("gold-gain"));
   const gear = GEAR.find((item) => item.id === opened.itemGained.baseItemID);
   const drop = opened.itemGained;
   keepDrop(drop);
@@ -2728,7 +2730,7 @@ function onClick(e) {
     if (person) return openTalk(person.id);
     return toast(id + " is on the ground. Add them from Guilds if you know them.");
   }
-  if (act === "buy-gold") { burst(b, "gold");
+  if (act === "buy-gold") { burst(b, "gold"); window.LifeCraftSound && LifeCraftSound.play("gold-gain");
     const board = hall();
     const item = board.listings.find((row) => row.id === id);
     if (!item) return;
@@ -2746,7 +2748,7 @@ function onClick(e) {
     const cash = Number(prompt("Cash price in dollars", "4")) || 4;
     const board = hall();
     board.listings.unshift({ id: "list-" + Date.now(), seller: state.name, gearId: gear.id, name: gear.name, img: gear.img, cash: Math.max(1, cash) });
-    saveHall(board);
+    saveHall(board); window.LifeCraftSound && LifeCraftSound.play("item-sold");
     toast(gear.name + " listed at $" + cash.toFixed(2) + ". Gold buyers pay half.");
   }
   if (act === "seal") openSeal(id);
@@ -2783,7 +2785,7 @@ function onClick(e) {
     save();
     toast(result.added.length ? "New starts added. Nothing already on the board was removed." : "Those starts are already waiting.");
   }
-  if (act === "take-loot") {
+  if (act === "take-loot") { window.LifeCraftSound && LifeCraftSound.play("loot");
     const gear = GEAR.find((item) => item.id === id);
     if (gear) state.equipped[gear.slot] = gear.id;
     save();
@@ -3045,7 +3047,7 @@ document.body.addEventListener("change", (e) => {
   if (!b) return;
   if (b.dataset.act === "sensor-pref") { state.sensors = state.sensors || {}; state.sensors[b.dataset.id] = b.checked ? "granted" : "declined"; }
     else state[b.dataset.id] = b.checked;
-  save();
+  save(); if (b.dataset.id === "sound" && window.LifeCraftSound) LifeCraftSound.refresh();
   render();
 });
 document.body.addEventListener("submit", (e) => {
