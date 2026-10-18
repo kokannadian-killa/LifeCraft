@@ -53,7 +53,7 @@ const ray = new THREE.Mesh(new THREE.ConeGeometry(1.5, 9, 32, 1, true), new THRE
 ray.position.set(2.2, 4.3, -1.2); ray.rotation.z = -0.42; S.add(ray);
 const spot = new THREE.SpotLight('#ffe6cc', 12, 14, 0.45, 0.6, 1.2); spot.position.set(4.0, 8.2, -2.2); spot.target.position.set(0.2, 0.5, 0); spot.castShadow = true; S.add(spot, spot.target);
 // enemies
-const base = '../hordes2d/bone_file/';
+const base = Q.get('dir') || '../hordes2d/bone_file/';
 const roster = [['grunt', 1.85, 0.2, 0]];
 const E = [];
 for (const [r, h, x, z] of roster) { const e = await Enemy2D.load(THREE, base + r + '/', { height: h }); e.object.position.set(x, 0, z); S.add(e.object); E.push(e); e.role = r; }

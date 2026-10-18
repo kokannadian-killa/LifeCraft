@@ -21,15 +21,15 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 107724,
-  "back": 95194
+  "front": 130620,
+  "back": 116490
  },
- "atlas_total_kb": 198.2,
+ "atlas_total_kb": 241.3,
  "source": {
   "concept": "web/assets/horde-bone.jpg",
   "views": {
-   "front": "art-drop/modelsheets/bone/grunt_front_alt_kontext.png",
-   "back": "art-drop/modelsheets/bone/grunt_back.png"
+   "front": "art/template2d/sources/bone_file/grunt_front_alt_kontext.png",
+   "back": "art/template2d/sources/bone_file/grunt_back.png"
   }
  }
 }

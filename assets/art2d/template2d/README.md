@@ -56,3 +56,14 @@ Each region pairs a polygon on the model sheet with a box on the concept crop (h
 5. Apply a final monotone L curve onto a mix of the concept's full region (deep blacks) and its lit surface (`dark_mix`).
 
 `views/<v>/color_report.json` stores the LAB mean and standard deviation per region for the concept and the sprite. Gold is now used only in the reward FX.
+
+## v8.2 readability lift (`readability.py`, on by default; spec key `readability`, `{"off":true}` disables it)
+- `mid_lift` 11: raises L in shadows and midtones, fading out by L 70.
+- `crevice_open` .35: opens broad black masses; thin ink lines keep the deepest blacks.
+- `bone_boost` 8: extra L on low-chroma (bone) pixels.
+- `rim` .2 / `rim_px` 2: subtle cool edge tint in the albedo.
+- `emissive_rim` .5: cool edge glow in the emissive map, so the silhouette separates even in dark scenes.
+
+Hue and palette are unchanged. The eyes are untouched.
+
+Model-sheet sources are now snapshotted in `template2d/sources/<horde>/`, so later edits upstream don't change builds.

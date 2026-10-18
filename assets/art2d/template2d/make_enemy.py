@@ -94,11 +94,11 @@ def puppet(img, glow, spec):
         wm=np.array(wm.filter(ImageFilter.GaussianBlur(2)))/255.
         whole=np.maximum(head_m,0); hole2=(wm>.05)
         idx=nd.distance_transform_edt(hole2,return_distances=False,return_indices=True)
-        b2=body.astype(float); f2=b2[idx[0],idx[1]]; f2[...,:3]=nd.gaussian_filter(f2[...,:3],(5,5,0))*.7
+        b2=body.astype(float); f2=b2[idx[0],idx[1]]; f2[...,:3]=nd.gaussian_filter(f2[...,:3],(5,5,0))*.92
         # behind the arm: only fill where the body silhouette continues (don't invent a slab where the arm sticks out)
         inside=nd.binary_closing(A>.5,iterations=10)&hole2&(nd.distance_transform_edt(~hole2)<1)
         body2=body.copy(); body2[hole2]=f2[hole2].astype(np.uint8)
-        A2=A*(1-wm)+A*wm*nd.gaussian_filter(inside.astype(float)*(np.abs(np.arange(w)[None]-spec['_body_cx'])<spec['_body_hw']),2)
+        A2=A*(1-wm)+A*wm*nd.gaussian_filter(inside.astype(float),2)
         def layc(m): b=body2.copy(); b[...,3]=(np.clip(A2*m,0,1)*255).astype(np.uint8); return Image.fromarray(b)
         layers['lower']=(layc(lower_m),(w/2,waist)); layers['upper']=(layc(upper_m),(w/2,waist))
         layers['weapon']=(lay(wm),tuple(spec['_weapon_pivot']))
@@ -234,9 +234,13 @@ def build_view(spec, view, out):
     if 'weapon_poly' in view:
         vs['_weapon_poly']=[tf(p) for p in view['weapon_poly']]; vs['_weapon_pivot']=tf(view['weapon_pivot'])
         bx=view.get('body_x',[0,1e9]); a,b=tf((bx[0],0))[0],tf((bx[1],0))[0]; vs['_body_cx']=(a+b)/2; vs['_body_hw']=(b-a)/2
+    import readability; fig=Image.fromarray(readability.apply(np.array(fig.convert('RGBA')),vs.get('readability')))   # template default lift
     fig.save(f'{out}/sprite.png',optimize=True)
     if vs.get('_ct_report'): json.dump(vs['_ct_report'],open(f'{out}/color_report.json','w'),indent=1)
     D,N,Em,Rim,glow=maps(fig,vs.get('depth_detail',.22))
+    re_=readability.rim_emissive(np.array(fig),vs.get('readability'))
+    if re_ is not None:
+        e=np.array(Em).astype(float); e[...,:3]=np.clip(e[...,:3]+re_,0,255); Em=Image.fromarray(e.astype(np.uint8),'RGBA')
     D.save(f'{out}/depth.png'); N.save(f'{out}/normal.png'); Em.save(f'{out}/emissive.png'); Rim.save(f'{out}/rim.png')
     layers,(cx,cy,hr,waist)=puppet(fig,glow,vs)
     rig={'size':fig.size,'layers':[]}

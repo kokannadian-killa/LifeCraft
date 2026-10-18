@@ -1,0 +1,68 @@
+{
+ "size": [
+  600,
+  1024
+ ],
+ "layers": [
+  {
+   "name": "lower",
+   "file": "layers/lower.png",
+   "offset": [
+    150,
+    533
+   ],
+   "pivot": [
+    300.0,
+    563.2
+   ]
+  },
+  {
+   "name": "upper",
+   "file": "layers/upper.png",
+   "offset": [
+    162,
+    1
+   ],
+   "pivot": [
+    300.0,
+    563.2
+   ]
+  },
+  {
+   "name": "head",
+   "file": "layers/head.png",
+   "offset": [
+    237,
+    94
+   ],
+   "pivot": [
+    324.26564885496185,
+    246.1734351145038
+   ]
+  },
+  {
+   "name": "weapon",
+   "file": "layers/weapon.png",
+   "offset": [
+    9,
+    263
+   ],
+   "pivot": [
+    233.73913043478262,
+    306.0869565217391
+   ]
+  }
+ ],
+ "draw_order": [
+  "lower",
+  "upper",
+  "head",
+  "weapon"
+ ],
+ "head": {
+  "cx": 324.26564885496185,
+  "cy": 184.7334351145038,
+  "r": 76.8
+ },
+ "waist_y": 563.2
+}
