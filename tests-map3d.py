@@ -130,6 +130,11 @@ with serve(WEB) as port:
         ok('avatar: faces travel direction (east -> right)', any(m and m[1] == 'right' for m in moving), moving)
         pg.wait_for_timeout(4000)
         ok('avatar: stops animating after GPS stops', pg.evaluate("!document.querySelector('#world .hero3d').classList.contains('moving')"))
+        # sparse rural: a walkable-nothing ring widens, then snaps to the nearest road (never null forever)
+        rr = pg.evaluate("""(()=>{const iw=LifeCraftMap.isWalkable;const me=stand();const road=LifeCraftMap.nearestRoad(me.lat,me.lng,3000);
+          LifeCraftMap.isWalkable=(la,lo)=>false; const p=LifeCraftMap.randomWalkablePoint(me,30,120); LifeCraftMap.isWalkable=iw;
+          return [p, road]})()""")
+        ok('rural: no walkable ring -> snaps to nearest road', rr[0] is not None and rr[0].get('snapped') and abs(rr[0]['lat'] - rr[1]['lat']) < 1e-6, rr)
         ok('no page errors', not g.errors, g.errors[:3])
 print(f'tests-map3d.py: {P} pass / {F} fail')
 sys.exit(1 if F else 0)

@@ -33,3 +33,36 @@
 - A 404 or non-JSON response from `/api/osm` no longer disables the proxy for the whole session: `realm.noProxyUntil` backs off 30 s, 60 s, ... up to 10 min, and any OK response clears it.
 - Cells are fetched every 250 ms while the spawn radius isn't covered yet (1.6 s after that), and the streets are painted as soon as each cell lands.
 - The `deep` themed-ground fallback (no streets) is only used when WebGL can't take over.
+
+## Map Bot, 2026-10-18 (cont.): 3D layer APIs (render + events only)
+Rewards are never granted here. Listen to the window CustomEvents instead:
+- `lifecraft:chestopened` {id, kind, rarity, lat, lng, meters, revealed}. Cancelable: if you call preventDefault, the legacy `openFieldCache` fallback is skipped.
+- `lifecraft:cacheopened` {id, ...}
+- `lifecraft:toofar` {id, kind, meters, need}
+- `lifecraft:ravenfed` {id, lat, lng, questId}, where questId is the active "crumb" raven quest if any
+- `lifecraft:ravenscouted` {id, revealed:[cacheIds]}
+- `lifecraft:hordetapped` {id}
+- `lifecraft:stage` {type: start|hit|lunge|recoil|injured|victory|victory-done|death|end, ...}
+
+Props: `LifeCraftMap.mapProps()` returns `{chests:[{id,lat,lng,rarity}], caches:[{id,lat,lng}], hordes:[{id,kind,lat,lng,count,level}], ravens:[{id,lat,lng}]}`. Replace it to feed your spawn lists. Ravens default to `ravensNear()`, which is seeded per z17 tile (deterministic) and placed on walkable ground.
+
+Calls:
+- `LifeCraftMap.openChest(id)`: range check (chest 25 m, cache 18 m, or 25 m once revealed).
+- `feedRaven(id)` (30 m), `scoutRaven(id)` (60 m; reveals up to 3 caches within 250 m), `revealCaches(ids)`.
+- `stageBattle({horde:{id,kind,lat,lng,count,level}, player})` returns the hooks `{hit({target,amount,crit}), lunge(), recoil(), injured(pct), victory(), death(), active}`. Use `LifeCraftMap.stage` for the same hooks, and `endStage()` to finish.
+- The battle stage camera sits over the hero's shoulder. Its layout is picked so no house blocks the horde or the camera.
+
+Loot caches are smaller, darker, half-sunk and tilted. They only show inside `cacheSpotRange` (30 m) unless a raven reveals them.
+
+Occlusion: tap targets and DOM names hide when a house is between the camera and the item (`occludedAt`). The cutaway is per-house and shader-based. A near wall ahead tips the camera DOWN.
+
+**Enemies are 2.5D billboards** (`sprites25d.js`): lit (Lambert), normal-mapped, camera-facing atlas sprites with sprite-sheet frames plus a procedural puppet layer. The hurt atlas is used under 50% HP.
+- Data goes in `assets/art3d/sprites/manifest.json`, keyed by horde art name (ash_walkers, bone_file, ...). The format is documented at the top of `sprites25d.js`.
+- It ships empty, so the fallback is the 4 horde GLBs, then procedural shades. The per-creature GLB loader was removed.
+- `LifeCraftMap.spriteDemo(true)` loads the demo atlas in `_demo/`.
+
+Rural and remote areas: `randomWalkablePoint` widens its ring x2 and x4, then snaps to the nearest road within 5 km. If every cell fetch fails, coverage still settles on placeholder ground so spawns don't stall.
+
+Mirrors: overpass-api.de, private.coffee, kumi, osm.jp. maps.mail.ru was dropped. No public Canadian Overpass instance is known, so a self-hosted/CA instance should be added when available.
+
+Bundled offline cells (`assets/osm/`) are Lee Ridge / Mill Woods only.
