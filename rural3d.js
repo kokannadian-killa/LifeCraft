@@ -30,7 +30,10 @@ let MATS = null;
 function mats(cutMat) {
   if (MATS) return MATS;
   const L = (c, o = {}) => cutMat(new THREE.MeshLambertMaterial(Object.assign({ color: c }, o)));
-  MATS = { iron: L(0x2a2420), timber: L(0x3a2a20), spire: L(0x1e1714), win: L(0x2a0606, { emissive: 0xc0281c, emissiveIntensity: 0.9 }), bin: L(0x5a5650), field: L(0x6b5a3a, { side: THREE.DoubleSide, alphaTest: 0.3 }), fence: L(0x3b3026) };
+  const cv = document.createElement("canvas"); cv.width = 64; cv.height = 64; const g = cv.getContext("2d");
+  for (let i = 0; i < 26; i++) { const x = 4 + h1(i) * 56, lean = (h1(i + 9) - 0.5) * 14, top = 6 + h1(i + 3) * 26; g.strokeStyle = `rgb(${90 + h1(i + 5) * 50 | 0},${70 + h1(i + 6) * 30 | 0},${40 + h1(i + 7) * 20 | 0})`; g.lineWidth = 1.2 + h1(i + 8) * 1.4; g.beginPath(); g.moveTo(x, 64); g.quadraticCurveTo(x + lean * 0.3, 40, x + lean, top); g.stroke(); }
+  const wheat = new THREE.CanvasTexture(cv); wheat.colorSpace = THREE.SRGBColorSpace;
+  MATS = { iron: L(0x2a2420), timber: L(0x3a2a20), spire: L(0x1e1714), win: L(0x2a0606, { emissive: 0xc0281c, emissiveIntensity: 0.9 }), bin: L(0x5a5650), field: L(0xb09070, { map: wheat, side: THREE.DoubleSide, alphaTest: 0.4 }), fence: L(0x3b3026) };
   return MATS;
 }
 export const ruralMats = () => MATS;
@@ -42,7 +45,7 @@ export function scatter(f, pts, id, L, ctx) {
     const A = Math.abs(area(pts));
     // dead wheat near the player only (fog hides the rest), ~1 tuft / 9 m2
     const nx0 = Math.max(x0, cx - 70), nx1 = Math.min(x1, cx + 70), ny0 = Math.max(y0, cy - 70), ny1 = Math.min(y1, cy + 70);
-    if (f.k !== "yard" && nx1 > nx0 && ny1 > ny0) { const n = Math.min(900, Math.floor((nx1 - nx0) * (ny1 - ny0) / 9)); for (let i = 0; i < n && L.tuft.length < 2600; i++) { const x = nx0 + h1(seed * 7 + i * 1.31) * (nx1 - nx0), y = ny0 + h1(seed * 11 + i * 2.17) * (ny1 - ny0); if ((x - cx) ** 2 + (y - cy) ** 2 < 4900 && pointIn(pts, x, y)) L.tuft.push([x, y, h1(i + seed) * 6.28, 0.7 + h1(i * 3 + seed) * 0.8]); } }
+    if (f.k !== "yard" && nx1 > nx0 && ny1 > ny0) { const n = Math.min(900, Math.floor((nx1 - nx0) * (ny1 - ny0) / 9)); for (let i = 0; i < n && L.tuft.length < 2600; i++) { const x = nx0 + h1(seed * 7 + i * 1.31) * (nx1 - nx0), y = ny0 + h1(seed * 11 + i * 2.17) * (ny1 - ny0); if ((x - cx) ** 2 + (y - cy) ** 2 < 4900 && pointIn(pts, x, y)) L.tuft.push([x, y, h1(i + seed) * 6.28, 1.4 + h1(i * 3 + seed) * 1.2]); } }
     // broken fence along field edges (gaps + leaning posts), within 90 m
     if (f.k !== "scrub") for (let i = 0; i < pts.length - 1; i++) {
       const a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], Ls = Math.hypot(dx, dy), rot = Math.atan2(dy, dx);
@@ -90,4 +93,58 @@ export function buildRural(group, L, cutMat, fenceParts) {
   inst(g.bin, m.bin, L.bin, "rural-bins");
   const tops = L.bin.map((t) => t); inst(g.binRoof, m.bin, tops, "rural-bins", (t) => (t[4] > 0.55 ? { rx: 0.5, z: -1.6 } : null)); // collapsed roofs
   return { draws, counts: { wheat: L.tuft.length, posts: L.post.length, pumpjacks: L.pump.length, elevators: L.elev.length, bins: L.bin.length } };
+}
+
+// ---------- procedural prairie fill (3D only) ----------
+// Where OSM is sparse (few buildings / roads near the player) the land is filled from the Alberta Township System:
+// gravel range roads every mile (N-S), township roads every two miles (E-W), quarter-section dead fields with broken
+// fences, farmsteads (ruined farmhouse + barn, bins, shelterbelt), pumpjack ruins and the odd gothic grain elevator.
+// Deterministic per survey grid cell, flagged syn:1 so it never affects walkability, spawns or the 2D map.
+const MILE = 1609.34;
+const fillCache = new Map();
+export function sparse(me, feats) {
+  let n = 0; const kx = 111320 * Math.cos(me.lat * Math.PI / 180);
+  for (const f of feats) { if (f.syn || (f.t !== "b" && f.t !== "r")) continue; const c = f.c[0]; if (Math.abs((c[0] - me.lat) * 111320) < 450 && Math.abs((c[1] - me.lng) * kx) < 450 && ++n >= 14) return false; }
+  return true;
+}
+export function prairie(me, feats) {
+  if (!me || !sparse(me, feats)) return [];
+  const kx = 111320 * Math.cos(me.lat * Math.PI / 180), dLat = MILE / 111320, dLng = MILE / kx;
+  const gx = Math.floor(me.lng / dLng), gy = Math.floor(me.lat / dLat), out = [];
+  for (let ix = gx - 1; ix <= gx + 1; ix++) for (let iy = gy - 1; iy <= gy + 1; iy++) {
+    const key = ix + "," + iy; let cell = fillCache.get(key);
+    if (!cell) { cell = section(ix, iy, dLat, dLng); fillCache.set(key, cell); if (fillCache.size > 64) fillCache.delete(fillCache.keys().next().value); }
+    out.push(...cell);
+  }
+  return out;
+}
+function densify(c, step) { // points every ~step degrees-equivalent so near-player culling (point based) keeps long ways
+  const out = [c[0]];
+  for (let i = 1; i < c.length; i++) { const a = c[i - 1], b = c[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], (b[1] - a[1]) * 0.6) / step)); for (let k = 1; k <= n; k++) out.push([+(a[0] + (b[0] - a[0]) * k / n).toFixed(6), +(a[1] + (b[1] - a[1]) * k / n).toFixed(6)]); }
+  return out;
+}
+function section(ix, iy, dLat, dLng) {
+  const r = (k) => h1(ix * 7919 + iy * 104729 + k * 13.37), out = [], s = iy * dLat, w = ix * dLng, n = s + dLat, e = w + dLng;
+  const LL = (fy, fx) => [+(s + fy * dLat).toFixed(6), +(w + fx * dLng).toFixed(6)];
+  out.push({ t: "r", k: "minor", gravel: 1, syn: 1, n: "Range Road " + (ix % 100 + 100), c: [[s, w], [n, w]] });
+  if (iy % 2 === 0) out.push({ t: "r", k: "minor", gravel: 1, syn: 1, n: "Township Road " + (iy % 100 + 500), c: [[s, w], [s, e]] });
+  const inset = 0.012;
+  for (const [qy, qx] of [[0, 0], [0, 0.5], [0.5, 0], [0.5, 0.5]]) {
+    const q = qy * 2 + qx * 4 + 1, y0 = qy + inset, x0 = qx + inset, y1 = qy + 0.5 - inset, x1 = qx + 0.5 - inset;
+    out.push({ t: "g", k: r(q) < 0.82 ? "field" : "scrub", syn: 1, n: "", c: [LL(y0, x0), LL(y0, x1), LL(y1, x1), LL(y1, x0), LL(y0, x0)] });
+    if (r(q + 10) < 0.35) { // farmstead in a corner of the quarter
+      const fy = y0 + 0.02, fx = x0 + 0.02, Y = (a) => fy + a / dLat / 111320 * 0 + a, X = (a) => fx + a;
+      const yd = 0.05; out.push({ t: "g", k: "yard", syn: 1, n: "", c: [LL(fy, fx), LL(fy, fx + yd), LL(fy + yd, fx + yd), LL(fy + yd, fx), LL(fy, fx)] });
+      const box = (cy, cx, hy, hx) => [LL(cy - hy, cx - hx), LL(cy - hy, cx + hx), LL(cy + hy, cx + hx), LL(cy + hy, cx - hx), LL(cy - hy, cx - hx)];
+      out.push({ t: "b", k: "home", syn: 1, h: 6.5, n: "", ruin: 1, c: box(Y(0.012), X(0.012), 0.004, 0.006) });
+      out.push({ t: "b", k: "barn", syn: 1, h: 9, n: "", ruin: 1, c: box(Y(0.03), X(0.034), 0.007, 0.009) });
+      for (let b = 0, nb = 2 + Math.floor(r(q + 20) * 3); b < nb; b++) out.push({ t: "p", k: "bin", syn: 1, n: "", c: [LL(Y(0.044), X(0.008 + b * 0.006))] });
+      for (let t = 0; t < 12; t++) out.push({ t: "t", syn: 1, c: [LL(fy + yd + 0.004, fx + t * yd / 11)] }, { t: "t", syn: 1, c: [LL(fy + t * yd / 11, fx + yd + 0.004)] }); // shelterbelt
+    }
+    if (r(q + 30) < 0.3) out.push({ t: "p", k: "pumpjack", syn: 1, n: "", c: [LL(qy + 0.1 + r(q + 31) * 0.3, qx + 0.1 + r(q + 32) * 0.3)] });
+    if (r(q + 40) < 0.4) out.push({ t: "t", syn: 1, c: [LL(qy + 0.1 + r(q + 41) * 0.3, qx + 0.1 + r(q + 42) * 0.3)] }); // lone dead tree
+  }
+  for (const f of out) if (f.t === "r" || f.t === "g") f.c = densify(f.c, 0.0009);
+  if (iy % 2 === 0 && r(99) < 0.12) { const cy = 0.03, cx = 0.08; out.push({ t: "s", k: "silo", syn: 1, h: 28, n: "", c: [LL(cy - 0.004, cx - 0.005), LL(cy - 0.004, cx + 0.005), LL(cy + 0.004, cx + 0.005), LL(cy + 0.004, cx - 0.005), LL(cy - 0.004, cx - 0.005)] }); }
+  return out;
 }

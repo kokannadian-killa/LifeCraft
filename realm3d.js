@@ -400,11 +400,12 @@ function build(s, cx, cy, skip) {
   let houses = 0, roads = 0, nearHouses = [];
   const near = (pts) => pts.some((p) => (p[0] - cx) ** 2 + (p[1] - cy) ** 2 < R2);
   const gravel = [], seen = new Set(), RL = RURAL.lists(), rctx = { cx, cy, near2: PROP_R2, far2: R2, pointIn, area, hashStr };
-  for (const f of s.feats) {
+  const prairie = RURAL.prairie(s.me, s.feats); R.prairie = prairie.length;
+  for (const f of prairie.length ? s.feats.concat(prairie) : s.feats) {
     const id = f.t + f.c[0][0] + "," + f.c[0][1] + "," + f.c.length;
     if (seen.has(id)) continue; seen.add(id); // features straddling two cells come twice
     const pts = f.c.map((q) => toM(q[0], q[1]));
-    if (!near(pts)) continue;
+    if (!near(pts) && !(f.t === "g" && pts.length > 3 && pointIn(pts, cx, cy))) continue; // big fields: player inside
     B = Q[quad(pts)];
     if (f.t === "g" && (f.k === "field" || f.k === "yard" || f.k === "scrub")) flatPoly(B.grass, pts, 0.01, 10, f.k === "field" ? [0.95, 0.72, 0.42] : f.k === "yard" ? [0.7, 0.6, 0.5] : [0.75, 0.7, 0.55]);
     if (RURAL.scatter(f, pts, id, RL, rctx)) continue;
@@ -527,7 +528,7 @@ function build(s, cx, cy, skip) {
   R.rural = rb.counts; R.gravel = gravel; R.ruralSpots = { elev: RL.elev, pump: RL.pump, bin: RL.bin };
   R.spots = spots;
   R.world.add(group); R.group = group;
-  R.stats = { rural: R.rural, houses, roads, trees: trees.length, props: propCount, draws: group.children.length + 1, avgH: houses ? +(sumH / houses).toFixed(1) : 0, avgFootprint: houses ? Math.round(sumA / houses) : 0, kinds: [...new Set(group.children.map((m) => m.name))], skipped: skip || "" };
+  R.stats = { rural: R.rural, prairie: R.prairie, houses, roads, trees: trees.length, props: propCount, draws: group.children.length + 1, avgH: houses ? +(sumH / houses).toFixed(1) : 0, avgFootprint: houses ? Math.round(sumA / houses) : 0, kinds: [...new Set(group.children.map((m) => m.name))], skipped: skip || "" };
 }
 function pointIn(poly, x, y) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
 
