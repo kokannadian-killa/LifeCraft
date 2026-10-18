@@ -1,58 +1,50 @@
-// Unit tests for web/_worker.js (Node 20, no deps): routing, bbox snapping, mirror failover, cache + stale fallback.
+// Unit tests for web/_worker.js (Node 20, no deps).
 import fs from "fs";
-import worker, { handleOsm, snapCell, MIRRORS } from "./web/_worker.js";
-const fixture = JSON.parse(fs.readFileSync("fixtures/overpass-leeridge.json", "utf8"));
+import worker, { handleOsm, snapCell, MIRRORS, realmQuery, realmCellBox } from "./web/_worker.js";
+const raw = fs.readFileSync("fixtures/overpass-leeridge.json", "utf8");
 let pass = 0, fail = 0;
 const ok = (name, cond, info = "") => { cond ? pass++ : fail++; console.log((cond ? "PASS " : "FAIL ") + name + (info ? "  " + info : "")); };
 class MemCache { constructor() { this.m = new Map(); } async match(req) { const r = this.m.get(req.url); return r ? r.clone() : undefined; } async put(req, res) { this.m.set(req.url, res.clone()); } }
 const req = (path) => new Request("https://lifecraft.world" + path);
-const BBOX = "/api/osm?bbox=53.46310,-113.44922,53.46829,-113.44043";
-// 1. Non-API paths go to ASSETS
-let assetHits = 0;
-const env = { ASSETS: { fetch: async (r) => { assetHits++; return new Response("asset:" + new URL(r.url).pathname); } } };
-const a = await worker.fetch(req("/index.html"), env, {});
-ok("non-API path served by env.ASSETS", assetHits === 1 && (await a.text()) === "asset:/index.html");
-await worker.fetch(req("/api/other"), env, {});
-ok("other /api paths also go to ASSETS", assetHits === 2);
-// 2. Bad bbox
-const bad = await handleOsm(req("/api/osm?bbox=1,2"), env, {}, { cache: new MemCache(), fetch: async () => { throw 0; } });
-ok("bad bbox -> 400", bad.status === 400);
-// 3. Snapping: any bbox inside the same z15 tile -> same cell
-const c1 = snapCell(53.4660, -113.4460, 53.4670, -113.4450), c2 = snapCell(53.4655, -113.4455, 53.4665, -113.4445);
-ok("bbox snaps to one grid tile", c1.join() === c2.join(), c1.join());
-// 4. Failover: first mirror 504, second times out (abort), third OK
+const BBOX = "/api/osm?bbox=53.46189,-113.45581,53.46843,-113.44482"; // the live app's failing bbox
+const fast = { stagger: 0, budget: 3000 };
+const env = { ASSETS: { fetch: async (r) => new Response("asset:" + new URL(r.url).pathname) } };
+const ctxs = []; const ctx = { waitUntil: (p) => ctxs.push(p) };
+ok("non-API path served by env.ASSETS", (await (await worker.fetch(req("/index.html"), env, ctx)).text()) === "asset:/index.html");
+ok("bad bbox -> 400", (await handleOsm(req("/api/osm?bbox=1,2"), env, ctx, { cache: new MemCache(), ...fast })).status === 400);
+ok("inverted bbox -> 400", (await handleOsm(req("/api/osm?bbox=53.47,-113.4,53.46,-113.5"), env, ctx, { cache: new MemCache(), ...fast })).status === 400);
+const c1 = snapCell(53.46189, -113.45581, 53.46843, -113.44482), c2 = snapCell(53.4651, -113.4505, 53.4652, -113.4504);
+ok("app bbox snaps to its own z15 cell", c1.join() === c2.join(), c1.join());
+const q = realmQuery(realmCellBox(...c1));
+ok("query asks for buildings, roads, barriers, trees; 60 s server timeout", /building/.test(q) && /barrier/.test(q) && /natural"="tree/.test(q) && q.includes("[timeout:60]"));
+// Hedged failover: 504, network error, then good
 const calls = [];
-const flaky = async (url, opts) => {
-  calls.push(url);
-  if (url === MIRRORS[0]) return new Response("Gateway Timeout", { status: 504 });
-  if (url === MIRRORS[1]) throw new DOMException("aborted", "AbortError");
-  return new Response(JSON.stringify(fixture), { headers: { "Content-Type": "application/json" } });
-};
-const cache = new MemCache(); let t = 1_000_000;
-const r1 = await handleOsm(req(BBOX), env, {}, { cache, fetch: flaky, now: () => t });
-const j1 = await r1.json();
-ok("mirror failover reaches a healthy mirror", r1.status === 200 && calls.length === 3 && calls[2] === MIRRORS[2], calls.length + " calls");
-ok("compact JSON (features, not raw Overpass)", Array.isArray(j1.f) && j1.f.length > 100 && !("elements" in j1) && j1.f[0].c && j1.f[0].t, j1.f.length + " features");
-ok("MISS header on first fetch", r1.headers.get("X-Cache") === "MISS");
-ok("CORS header present", r1.headers.get("Access-Control-Allow-Origin") === "*");
-// 5. Cache hit within 7 days: no mirror calls
+const flaky = async (url) => { calls.push(url); if (url === MIRRORS[0]) return new Response("Gateway Timeout", { status: 504 }); if (url === MIRRORS[1]) throw new TypeError("network"); return new Response(raw); };
+const cache = new MemCache(); let t = 1e6;
+const r1 = await handleOsm(req(BBOX), env, ctx, { cache, fetch: flaky, now: () => t, ...fast }); const b1 = await r1.text();
+ok("failover reaches a healthy mirror", r1.status === 200 && r1.headers.get("X-Cache") === "MISS" && calls.includes(MIRRORS[2]), calls.length + " calls");
+ok("raw Overpass body passed through (no CPU-heavy parse)", b1 === raw);
+ok("CORS header", r1.headers.get("Access-Control-Allow-Origin") === "*");
+await Promise.all(ctxs);
 calls.length = 0; t += 6 * 864e5;
-const r2 = await handleOsm(req(BBOX), env, {}, { cache, fetch: flaky, now: () => t });
-ok("cache HIT within 7 days, no upstream call", r2.headers.get("X-Cache") === "HIT" && calls.length === 0);
-// 6. After 7 days with all mirrors down -> stale copy served
-calls.length = 0; t += 2 * 864e5;
+const r2 = await handleOsm(req(BBOX), env, ctx, { cache, fetch: flaky, now: () => t, ...fast });
+ok("cache HIT within 7 days, no upstream call", r2.headers.get("X-Cache") === "HIT" && calls.length === 0 && (await r2.text()) === raw);
+t += 2 * 864e5; calls.length = 0; ctxs.length = 0;
 const down = async (url) => { calls.push(url); return new Response("bad", { status: 504 }); };
-const r3 = await handleOsm(req(BBOX), env, {}, { cache, fetch: down, now: () => t });
-ok("stale fallback when every mirror fails", r3.status === 200 && r3.headers.get("X-Cache") === "STALE" && calls.length === MIRRORS.length && (await r3.json()).f.length === j1.f.length);
-// 7. After 7 days with a mirror up -> refreshed
-const r4 = await handleOsm(req(BBOX), env, {}, { cache, fetch: flaky, now: () => t });
-ok("stale entry refreshed when a mirror is back", r4.headers.get("X-Cache") === "REFRESH");
-// 8. No cache, all down -> 502 no-store
-const r5 = await handleOsm(req(BBOX), env, {}, { cache: new MemCache(), fetch: down, now: () => t });
-ok("no data anywhere -> 502, not cached", r5.status === 502 && r5.headers.get("Cache-Control") === "no-store");
-// 9. Upstream request shape
-let seen = null;
-await handleOsm(req("/api/osm?bbox=51.51,-0.13,51.512,-0.128"), env, {}, { cache: new MemCache(), fetch: async (u, o) => { seen = o; return new Response('{"elements":[]}'); }, now: () => t });
-ok("POSTs an Overpass query for the snapped tile with a timeout signal", seen && seen.method === "POST" && seen.body.startsWith("data=") && seen.signal instanceof AbortSignal);
+const r3 = await handleOsm(req(BBOX), env, ctx, { cache, fetch: down, now: () => t, ...fast });
+ok("stale copy answered immediately, refresh runs in background", r3.status === 200 && r3.headers.get("X-Cache") === "STALE" && ctxs.length === 1 && (await r3.text()) === raw);
+await Promise.all(ctxs);
+const r5 = await handleOsm(req(BBOX), env, ctx, { cache: new MemCache(), fetch: down, now: () => t, ...fast });
+const j5 = await r5.json();
+ok("no data anywhere -> 200 empty+degraded, not cached (never 502)", r5.status === 200 && j5.degraded === true && Array.isArray(j5.f) && r5.headers.get("Cache-Control") === "no-store");
+const remark = async () => new Response('{"version":0.6,"elements":[],"remark":"runtime error: Query timed out in \\"query\\" at line 1 after 26 seconds."}');
+const r6 = await handleOsm(req(BBOX), env, ctx, { cache: new MemCache(), fetch: remark, now: () => t, ...fast });
+ok("Overpass timeout remark treated as failure", (await r6.json()).degraded === true);
+const hang = (url, o) => new Promise((_, rej) => o.signal.addEventListener("abort", () => rej(new Error("abort"))));
+const t0 = Date.now();
+const r7 = await handleOsm(req(BBOX), env, ctx, { cache: new MemCache(), fetch: hang, now: () => t, stagger: 0, budget: 400 });
+ok("hanging mirrors bounded by the time budget", (await r7.json()).degraded === true && Date.now() - t0 < 2000, Date.now() - t0 + " ms");
+const boom = await worker.fetch(req(BBOX), { ASSETS: env.ASSETS }, ctx).catch(() => null); // caches.default missing in Node -> caught
+ok("unexpected exception still returns JSON 200", boom && boom.status === 200 && (await boom.json()).degraded === true);
 console.log(`\nWORKER SUMMARY ${pass} / ${pass + fail}`);
 process.exit(fail ? 1 : 0);

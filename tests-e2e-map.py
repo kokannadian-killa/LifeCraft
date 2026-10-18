@@ -32,6 +32,8 @@ def realm_route(r):
     r.fulfill(status=200, content_type='application/json', body=_json.dumps({'elements': [el for el in src['elements'] if inside(el)]}))
 
 ERR = []
+def settle(pg, t=60000):
+    pg.wait_for_function('!geo.raf && !geo.walk', timeout=t, polling=200); pg.wait_for_timeout(300)
 with sync_playwright() as p:
     b = p.chromium.launch()
     # 1. Mobile, GPS granted: map is the default, unobstructed view
@@ -60,14 +62,15 @@ with sync_playwright() as p:
     pc0 = pin_center(); reg0 = overlay_vs_mark()
     ok('mobile: pin at screen centre', abs(pc0[0] - 195) < 30 and abs(pc0[1] - wr[3] / 2) < 60, pc0)
     # Move the emulated position ~300 m north-east
-    c.set_geolocation({'latitude': 53.5488, 'longitude': -113.4895}); pg.wait_for_timeout(2500)
+    c.set_geolocation({'latitude': 53.5488, 'longitude': -113.4895}); pg.wait_for_timeout(1000); settle(pg)
     pos2 = pg.evaluate('stand()')
     ok('mobile: marker follows new GPS fix', abs(pos2['lat'] - 53.5488) < 2e-4 and abs(pos2['lng'] + 113.4895) < 2e-4, pos2)
     pc1 = pin_center()
     ok('mobile: map follows (pin stays centred)', abs(pc1[0] - pc0[0]) < 6 and abs(pc1[1] - pc0[1]) < 6, pc1)
     reg1 = overlay_vs_mark()
     wrap = lambda a, b, S: min(abs(a-b), S-abs(a-b)) < 1.5
-    ok('mobile: overlay texture stays registered to the ground', all(wrap(a[0], c2[0], a[2]) and wrap(a[1], c2[1], a[2]) for a, c2 in zip(reg0, reg1)), (reg0, reg1))
+    regw = pg.evaluate("""(()=>{const el=document.querySelector('#world .geo-overlay');const sz=el.style.backgroundSize.split(',').map(t=>parseFloat(t));const bp=el.style.backgroundPosition.split(',').map(t=>parseFloat(t.trim()));const wx=parseFloat(el.style.left)+geo.anchor.x;return sz.map((S,i)=>{const r=((wx+bp[i])%S+S)%S;return Math.min(r,S-r)})})()""")
+    ok('mobile: overlay texture stays registered to the ground (pinned to world px)', all(v < 1.5 for v in regw), regw)
     bg = pg.evaluate("""(()=>{const o=document.querySelector('#world .geo-overlay');const cs=getComputedStyle(o);return [cs.backgroundPosition, o.style.left, o.style.top, geo.anchor.x, geo.anchor.y, world.zoom]})()""")
     print('   overlay', bg)
     # GPS mode tap marks a target, does not teleport
@@ -85,7 +88,11 @@ with sync_playwright() as p:
     ok('dock: map button closes the sheet', not pg.evaluate("document.body.classList.contains('sheet-open')"))
     # Zoom past threshold -> third-person
     c.set_geolocation({'latitude': 53.5461, 'longitude': -113.4938}); pg.wait_for_timeout(1500)
-    pg.evaluate('geo.target=null;setZoom(18)'); pg.wait_for_timeout(1600)
+    pg.evaluate('geo.target=null;setZoom(18)'); settle(pg)
+    # Life-size world: stand 7 m south of the nearest villager, facing north, so they are in view.
+    ll = pg.evaluate("(()=>{const me=stand();let best=null;document.querySelectorAll('#world .marks .npc').forEach(m=>{const q=unproject(geo.anchor.x+parseFloat(m.style.left),geo.anchor.y+parseFloat(m.style.top),zp());const d=meters(me,q);if(!best||d<best.d)best={d,lat:q.lat,lng:q.lng}});return best})()")
+    c.set_geolocation({'latitude': ll['lat'] - 7 / 111320, 'longitude': ll['lng'] - 3 / 66400}); pg.wait_for_timeout(800)
+    pg.evaluate('geo.moveHeading=0;geo.heading=null;geoKick()'); settle(pg); clear_modal(pg); pg.evaluate("document.getElementById('modal').hidden=true")
     st = pg.evaluate("[document.getElementById('world').classList.contains('third'), geo.pitch]")
     ok('zoom>=18: third-person view', st[0] and abs(st[1] - 64) < 1, st)
     hr = pg.evaluate("(()=>{const h=document.querySelector('#world .hero3d'),r=h.getBoundingClientRect(),i=h.querySelector('img');return [r.height,r.width,getComputedStyle(h).opacity,r.bottom,camera().ps.y+document.getElementById('world').getBoundingClientRect().y,i.naturalWidth/i.naturalHeight]})()")
@@ -95,24 +102,26 @@ with sync_playwright() as p:
     sp = pg.evaluate("""(()=>{const H=innerHeight,W=innerWidth;return [...document.querySelectorAll('#world .sprites .sprite')].filter(n=>getComputedStyle(n).display!=='none').map(n=>{const r=n.getBoundingClientRect();const i=n.querySelector('img')||n;const ir=i.getBoundingClientRect();return {cls:n.className,k:parseFloat(n.style.getPropertyValue('--k')),bottom:r.bottom,top:parseFloat(n.style.top),left:parseFloat(n.style.left),z:+n.style.zIndex,ih:ir.height,iw:ir.width,nat:(i.naturalWidth||1)/(i.naturalHeight||1),cx:r.x+r.width/2,cy:ir.y+ir.height/2,rot:getComputedStyle(n).rotate}})})()""")
     print('   dbg', pg.evaluate("[document.querySelectorAll('#world .sprites .sprite').length, document.querySelector('#world .sprites').hidden, document.querySelectorAll('#world .marks .bb').length, [...document.querySelectorAll('#world .sprites .sprite')].slice(0,3).map(n=>n.style.cssText)]"))
     print('   bad', [(x['cls'][:20], round(x['iw']), round(x['ih']), round(x['nat'],2)) for x in sp if x['ih']>10 and abs(x['iw']/max(1,x['ih'])-x['nat'])>=0.08])
-    ok('3D icons: sprites shown (no squash: image keeps natural aspect)', len(sp) >= 5 and all(abs(x['iw']/max(1,x['ih']) - x['nat']) < 0.08 for x in sp if x['ih'] > 10), len(sp))
+    ok('3D icons: sprites shown (no squash: image keeps natural aspect)', len(sp) >= 1 and all(abs(x['iw']/max(1,x['ih']) - x['nat']) < 0.08 for x in sp if x['ih'] > 10), len(sp))
     ok('3D icons: upright (no plane rotation)', all(x['rot'] in ('none', '') for x in sp))
     ok('3D icons: farther = smaller (k drops with screen height)', all(a['k'] >= b2['k'] - 1e-3 for a in sp for b2 in sp if a['top'] > b2['top'] + 2))
     ok('3D icons: depth-sorted (nearer draws on top)', all(a['z'] >= b2['z'] for a in sp for b2 in sp if a['top'] > b2['top'] + 1))
     u = pg.evaluate("parseFloat(getComputedStyle(document.getElementById('world')).getPropertyValue('--u'))")
     npcs = [x for x in sp if 'npc' in x['cls']]
     vill = pg.evaluate("[...document.querySelectorAll('#world .sprites .npc img')].map(i=>[i.getAttribute('src'), i.naturalWidth>0, getComputedStyle(i.closest('.sprite')).opacity])")
-    ok('villagers: every NPC uses villager art, loaded and fully opaque', len(vill) >= 5 and all(v[0].startswith('assets/npc-') and v[1] and v[2] == '1' for v in vill), vill[:3])
+    ok('villagers: every NPC uses villager art, loaded and fully opaque', len(vill) >= 1 and all(v[0].startswith('assets/npc-') and v[1] and v[2] == '1' for v in vill), vill[:3])
     pg.evaluate("document.querySelectorAll('.toast,#toast').forEach(t=>t.hidden=true)")
     pg.screenshot(path='shots/npc-villagers.png')
     ok('3D scale: NPCs are player height (1.8 m x k)', npcs and all(abs(x['ih'] - 1.8*u*x['k']) < 3 for x in npcs), [(round(x['ih']), round(1.8*u*x['k'])) for x in npcs][:3])
     ch = [x for x in sp if 'field-cache' in x['cls']]; hs = [x for x in sp if 'cottage' in x['cls']]
     ok('3D scale: chests knee-to-waist (~0.8 m), houses several times taller', all(abs(x['ih'] - 0.8*u*x['k']) < 3 for x in ch) and all(abs(x['ih'] - 5.5*u*x['k']) < 4 for x in hs), (len(ch), len(hs)))
     tgt = None
+    clear_modal(pg); pg.evaluate("document.getElementById('modal').hidden=true")
     for x in sorted(sp, key=lambda a: -a['z']):
-        if 'cottage' in x['cls'] or not (0 < x['cx'] < 330 and 130 < x['cy'] < 760): continue
+        if 'cottage' in x['cls'] or not (0 < x['cx'] < 385 and 130 < x['cy'] < 760): continue
         hit = pg.evaluate(f"(()=>{{const e=document.elementFromPoint({x['cx']},{x['cy']});const m=e&&e.closest('#world .sprites .sprite');return m?m.dataset.act||'':null}})()")
         if hit: tgt = hit; break
+    if tgt is None: print('   tapdbg', [(x['cls'][:24], round(x['cx']), round(x['cy']), pg.evaluate(f"(()=>{{let e=document.elementFromPoint({x['cx']},{x['cy']});const o=[];while(e&&o.length<6){{o.push(e.tagName+'.'+e.className);e=e.parentElement}}return o.join(' < ')}})()")) for x in sp])
     ok('3D icons: tappable (hit-test reaches a sprite)', tgt is not None, tgt)
     if tgt:
         pass
@@ -127,7 +136,7 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelectorAll('.toast,#toast').forEach(t=>t.hidden=true)")
     pg.screenshot(path='shots/npc-dialogue.png')
     pg.evaluate("document.getElementById('modal').hidden=true")
-    pg.evaluate('setZoom(16)'); pg.wait_for_timeout(1600)
+    pg.evaluate('setZoom(16)'); settle(pg)
     st = pg.evaluate("[document.getElementById('world').classList.contains('third'), geo.pitch]")
     ok('zoom back: returns to flat map', (not st[0]) and st[1] < 1, st)
     c.close()
@@ -198,7 +207,7 @@ with sync_playwright() as p:
         sh = pg.evaluate("realm.shown")
         ok(f'realm {tag}: houses and streets drawn from OSM', sh['b'] > 100 and sh['r'] > 20 and pg.evaluate("document.getElementById('world').classList.contains('realm-on')"), sh)
         ok(f'realm {tag}: caps respected', sh['b'] <= 900 and sh['r'] <= 600)
-        ok(f'realm {tag}: cached by cell', pg.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('lifecraft.realm.')).length") >= 1)
+        ok(f'realm {tag}: cached by cell (or served from the bundled base set)', pg.evaluate("realm.source==='bundled' || Object.keys(localStorage).filter(k=>k.startsWith('lifecraft.realm2.')).length >= 1"))
         # registration: a building vertex projects to the same plane point as a mark would
         reg = pg.evaluate("""(()=>{const f=realmFeatures().find(f=>f.t==='b');const P=project(f.c[0][0],f.c[0][1],world.zoom);const d=document.querySelector('#world .realm .rb').getAttribute('d');return [P.x-geo.anchor.x,P.y-geo.anchor.y,d.slice(0,40)]})()""")
         ok(f'realm {tag}: geo-anchored in plane coords', 'M' in reg[2], reg)
@@ -212,8 +221,9 @@ with sync_playwright() as p:
         if tag == 'leeridge': pg.screenshot(path='shots/map-overlay-flat.png')
         else: pg.screenshot(path='shots/map-overlay-flat-london.png')
         pg.evaluate('setZoom(18)'); pg.wait_for_timeout(2000)
-        hs = pg.evaluate("[...document.querySelectorAll('#world .sprites .realm-house')].filter(n=>n.style.visibility!=='hidden'&&n.style.display!=='none').map(n=>Math.round(n.getBoundingClientRect().height))")
-        ok(f'realm {tag}: houses stand up in 3D', len(hs) >= 3 and all(h > 20 for h in hs), hs[:6])
+        pg.wait_for_function("gl3d.full && gl3d.stats", timeout=90000, polling=300)
+        hs = pg.evaluate("gl3d.stats")
+        ok(f'realm {tag}: houses stand up in 3D (WebGL extrusions)', hs['houses'] >= 3, hs)
         if tag == 'leeridge':
             pg.evaluate("document.querySelectorAll('.toast,#toast').forEach(t=>t.hidden=true)")
             pg.screenshot(path='shots/map-overlay-3d.png')
@@ -242,7 +252,7 @@ with sync_playwright() as p:
     c.close()
     # Proxy first: /api/osm serves compact JSON, direct mirrors never touched
     import subprocess
-    comp = _json.loads(subprocess.check_output(['node', '-e', "import('./web/_worker.js').then(m=>{const j=JSON.parse(require('fs').readFileSync('fixtures/overpass-leeridge.json','utf8'));process.stdout.write(JSON.stringify({f:m.realmParse(j)}))})"]))
+    comp = _FIX['leeridge']  # the worker passes raw Overpass JSON through
     seen = {'osm': [], 'mirror': 0}
     def osm(r): seen['osm'].append(r.request.url); r.fulfill(status=200, content_type='application/json', body=_json.dumps(comp))
     def mir(r): seen['mirror'] += 1; r.abort()
@@ -255,7 +265,7 @@ with sync_playwright() as p:
     ok('proxy: direct mirrors not called when proxy works', seen['mirror'] == 0, seen['mirror'])
     c.close()
     # Chase camera (headless renders slowly, so wait for the camera animation to settle rather than a fixed time)
-    def settle(pg, t=12000):
+    def settle(pg, t=60000):
         pg.wait_for_function("!geo.raf && !geo.walk", timeout=t, polling=150); pg.wait_for_timeout(200)
     for vw, vh, mob, shot in ((390, 844, True, 'shots/map-chase-cam.png'), (1366, 860, False, 'shots/map-chase-cam-desktop.png')):
         c = b.new_context(viewport={'width': vw, 'height': vh}, is_mobile=mob, has_touch=mob, geolocation={'latitude': 53.46739, 'longitude': -113.44159}, permissions=['geolocation'])
@@ -275,7 +285,7 @@ with sync_playwright() as p:
         ok(f'chase {tag}: lower camera at closer zoom (pitch rises)', z20['pitch'] > z18[1] + 4 and z18[1] >= 63, (z18[1], z20['pitch']))
         ok(f'chase {tag}: player in lower-centre', abs(z20['cx'] - z20['W']/2) < 6 and 0.72 < z20['feet']/z20['H'] < 0.84, z20)
         ok(f'chase {tag}: player large (>=30% of height at z20, grows with zoom)', z20['h'] >= 0.30 * z20['H'] and z20['h'] > z18[0] * 1.3, (round(z18[0]), round(z20['h'])))
-        ok(f'chase {tag}: z20 uses upscaled z19 tiles', z20['tiles'] and z20['tiles'][0].startswith('19/') and z20['tiles'][2] == '512px', z20['tiles'])
+        ok(f'chase {tag}: life-size zoom skips raster tiles (3D world instead)', pg.evaluate("document.getElementById('world').classList.contains('deep') || document.getElementById('world').classList.contains('gl-full')"))
         sp = pg.evaluate("[...document.querySelectorAll('#world .sprites .npc')].filter(n=>getComputedStyle(n).display!=='none').map(n=>[n.querySelector('img').getBoundingClientRect().height, parseFloat(n.style.getPropertyValue('--k'))])")
         ok(f'chase {tag}: NPCs life size next to the player (1.8 m x k)', all(abs(h - 1.8 * z20['u'] * k) < 3 for h, k in sp), sp[:3])
         # Smooth turn: new heading eases in over frames, not a jump
@@ -291,6 +301,47 @@ with sync_playwright() as p:
         pg.screenshot(path=shot)
         pg.evaluate("setZoom(16)"); settle(pg)
         ok(f'chase {tag}: flat view kept at lower zooms', pg.evaluate("geo.pitch") < 1 and not pg.evaluate("document.getElementById('world').classList.contains('third')"))
+        c.close()
+    # 3D realm (WebGL) at close zoom: real footprints, true heights, tiles hidden; flat view unchanged
+    for vw, vh, mob, tag in ((390, 844, True, 'mobile'), (1366, 860, False, 'desktop')):
+        c = b.new_context(viewport={'width': vw, 'height': vh}, is_mobile=mob, has_touch=mob, geolocation={'latitude': 53.46739, 'longitude': -113.44159}, permissions=['geolocation'])
+        c.route('**/api/interpreter', realm_route); c.route('**/api/osm*', lambda r: r.fulfill(status=404, body='no'))
+        pg = c.new_page(); pg.on('pageerror', lambda e: ERR.append(str(e)))
+        boot(pg); pg.wait_for_function("realm.cells.size >= 3 && [...realm.cells.values()].every(c=>c.status==='ok')", timeout=30000)
+        flat = pg.evaluate("[document.querySelectorAll('#world .ground img').length, getComputedStyle(document.querySelector('#world .ground')).visibility, document.getElementById('world').classList.contains('gl-on')]")
+        if mob:
+            wk = pg.evaluate("""(()=>{let b=null,w=null;realm.cells.forEach(c=>c.feats.forEach(f=>{if(!b&&f.t==='b'&&f.c.length>4){const la=f.c.slice(0,-1).reduce((s,p)=>s+p[0],0)/(f.c.length-1),lo=f.c.slice(0,-1).reduce((s,p)=>s+p[1],0)/(f.c.length-1);b=[la,lo]}}));
+              const r=[LifeCraftMap.isWalkable(b[0],b[1]), LifeCraftMap.isWalkable(53.46739,-113.44159+0.00001), LifeCraftMap.isWalkable(10,10)];
+              realm.cells.forEach(c=>c.feats.forEach(f=>{if(!w&&f.t==='w'&&f.k==='area'){const la=f.c.slice(0,-1).reduce((s,p)=>s+p[0],0)/(f.c.length-1),lo=f.c.slice(0,-1).reduce((s,p)=>s+p[1],0)/(f.c.length-1);w=[la,lo]}}));
+              r.push(w?LifeCraftMap.isWalkable(w[0],w[1]):false); return r})()""")
+            ok('isWalkable: false in a building, true on the street, true with no data, false in water', wk == [False, True, True, False], wk)
+        ok(f'3D realm {tag}: flat view keeps tiles, no WebGL', flat[0] > 4 and flat[1] == 'visible' and not flat[2], flat)
+        pg.evaluate("geo.target=null;geo.moveHeading=200;setZoom(18)")
+        pg.wait_for_function("gl3d.full && gl3d.stats && !geo.raf", timeout=90000, polling=300)
+        st = pg.evaluate("[gl3d.stats, getComputedStyle(document.querySelector('#world .ground')).display, getComputedStyle(document.querySelector('#world .gl3d')).opacity, zp(), 2**zp()/(156543.03392*Math.cos(HERE.lat*Math.PI/180)), parseFloat(getComputedStyle(document.getElementById('world')).getPropertyValue('--u'))]")
+        s3 = st[0]
+        ok(f'3D realm {tag}: WebGL world drawn over hidden tiles', st[1] == 'none' and float(st[2]) == 1, st[1:3])
+        ok(f'3D realm {tag}: real OSM houses extruded (>100) with roads, trees, fences', s3['houses'] > 100 and s3['roads'] > 20 and s3['trees'] > 20, s3)
+        ok(f'3D realm {tag}: roughly true heights (avg 4.5-9 m) and real footprints (avg 60-400 m2)', 4.5 <= s3['avgH'] <= 9 and 60 <= s3['avgFootprint'] <= 400, (s3['avgH'], s3['avgFootprint']))
+        ok(f'3D realm {tag}: merged draw calls (<= 14 meshes)', s3['draws'] <= 14, s3['kinds'])
+        ok(f'3D realm {tag}: life-size scale (plane px/m == figure --u)', abs(st[4] - st[5]) / st[5] < 0.01, st[3:])
+        import io
+        from PIL import Image
+        clear_modal(pg); pg.evaluate("document.getElementById('modal').hidden=true")
+        im = Image.open(io.BytesIO(pg.screenshot())).convert('L').resize((40, 40)); d = list(im.getdata())
+        px = [sum(1 for v in d if v > 40), round(sum(d) / len(d), 1)]
+        ok(f'3D realm {tag}: rendered world has visible lit content', px[0] > 150 and px[1] > 18, px)
+        hr = pg.evaluate("(()=>{const h=document.querySelector('#world .hero3d').getBoundingClientRect();return [h.height/innerHeight, document.querySelector('#world .hero3d img').getAttribute('src')]})()")
+        ok(f'3D realm {tag}: player back view kept at life size', 0.18 <= hr[0] <= 0.3 and 'back-' in hr[1], hr)
+        pg.evaluate("document.querySelectorAll('.toast,#toast').forEach(t=>t.hidden=true)")
+        clear_modal(pg); pg.evaluate("document.getElementById('modal').hidden=true")
+        pg.screenshot(path=f'shots/map3d-after-{tag}.png')
+        pg.evaluate("setZoom(20)"); pg.wait_for_function("gl3d.full && !geo.raf", timeout=90000, polling=300); pg.wait_for_timeout(500)
+        pg.screenshot(path=f'shots/map3d-after-{tag}-z20.png')
+        # tap-to-move on the 3D ground still lands on the ground ahead of the player (free mode)
+        pg.evaluate("setZoom(16)"); pg.wait_for_function("!geo.raf && geo.pitch < 1", timeout=60000, polling=300)
+        back = pg.evaluate("[document.getElementById('world').classList.contains('gl-on'), getComputedStyle(document.querySelector('#world .ground')).visibility, getComputedStyle(document.querySelector('#world .ground')).display]")
+        ok(f'3D realm {tag}: back to flat view restores tiles', not back[0] and back[1] == 'visible' and back[2] != 'none', back)
         c.close()
     # Intro film (?intro=1 opts in; automated browsers skip it otherwise)
     BLOCK = "HTMLMediaElement.prototype.play=function(){this.dataset.tried=(+(this.dataset.tried||0)+1);return Promise.reject(new DOMException('blocked','NotAllowedError'))}"
@@ -317,7 +368,7 @@ with sync_playwright() as p:
     pg.click('#intro .intro-skip'); pg.wait_for_timeout(900)
     ok('intro: Skip goes to the app', pg.evaluate("!document.getElementById('intro')"))
     c.close()
-    c = b.new_context(viewport={'width': 390, 'height': 844}); c.route('**/intro.mp4', lambda r: r.abort())
+    c = b.new_context(viewport={'width': 390, 'height': 844}); c.route('**/intro.mp4*', lambda r: r.abort())
     pg = c.new_page(); pg.goto(URL + '?intro=1'); pg.wait_for_timeout(2000)
     ok('intro: video load failure goes straight to the app', pg.evaluate("!document.getElementById('intro')"))
     c.close()

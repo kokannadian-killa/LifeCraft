@@ -1450,6 +1450,15 @@ function stepSim(dt) {
   geo.moveHeading = (Math.atan2(ee, nn) * 180 / Math.PI + 360) % 360;
   return true;
 }
+// Projection zoom. Flat view: the integer map zoom. Close 3D view: a fractional zoom chosen so the plane
+// is life size (1 m on the ground = --u px at the player), so real footprints, NPCs and the hero share one scale.
+function shareFor(z) { return z >= Z3D ? 0.24 + 0.06 * (z - Z3D) : 0.24 * 2 ** (z - Z3D); }
+function zp() {
+  if (!geo.third) return world.zoom;
+  const H = (document.getElementById("world") || {}).clientHeight || 800;
+  const u = shareFor(world.zoom) * H / 1.8;
+  return Math.round(Math.log2(u * 156543.03392 * Math.cos(HERE.lat * Math.PI / 180)) * 1000) / 1000;
+}
 function pitchFor(z) { return Math.min(73, PITCH3D + 3 * (z - Z3D)); }
 function chaseHeading() { return geo.manualBearing != null ? geo.manualBearing : (geo.compass != null ? geo.compass : (geo.heading != null ? geo.heading : (geo.moveHeading || 0))); }
 function geoKick() { if (!geo.raf) { geo.last = performance.now(); geo.raf = requestAnimationFrame(geoFrame); } }
@@ -1511,16 +1520,16 @@ function camera() {
 function screenToPlane(sx, sy, cam) {
   const dx = sx - cam.ps.x, dy = sy - cam.ps.y, c = Math.cos(cam.p), s = Math.sin(cam.p);
   let den = c * PERSP + dy * s;
-  const far = -(geo.pitch > 60 ? 2.2 : 3.4) * cam.H;
+  const far = -(gl3d.full ? 14 : geo.pitch > 60 ? 2.2 : 3.4) * cam.H;
   let v1 = den > 1 ? dy * PERSP / den : far;
   if (v1 < far) v1 = far;
   const u1 = dx * (PERSP - v1 * s) / PERSP;
   const cb = Math.cos(cam.b), sb = Math.sin(cam.b);
   return { x: u1 * cb + v1 * sb, y: -u1 * sb + v1 * cb };
 }
-function planePoint(lat, lng) { const z = world.zoom, P = project(lat, lng, z); return { x: P.x - geo.anchor.x, y: P.y - geo.anchor.y }; }
+function planePoint(lat, lng) { const z = zp(), P = project(lat, lng, z); return { x: P.x - geo.anchor.x, y: P.y - geo.anchor.y }; }
 function ensureAnchor() {
-  const z = world.zoom, P = project(stand().lat, stand().lng, z);
+  const z = zp(), P = project(stand().lat, stand().lng, z);
   if (!geo.anchor || geo.anchor.z !== z || Math.abs(P.x - geo.anchor.x) > 30000 || Math.abs(P.y - geo.anchor.y) > 30000) {
     geo.anchor = { x: Math.round(P.x), y: Math.round(P.y), z };
     geo.tileKey = "";
@@ -1565,7 +1574,7 @@ function placeSprites(el, cam, me) {
 // dark-fantasy version of the same place. Cached per z15 cell (memory +
 // localStorage), throttled to one request at a time, culled to the view.
 // ---------------------------------------------------------------------------
-const REALM_Z = 15, REALM_TTL = 7 * 864e5, REALM_KEY = "lifecraft.realm.";
+const REALM_Z = 15, REALM_TTL = 7 * 864e5, REALM_KEY = "lifecraft.realm2.";
 const REALM_ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
 const realm = { cells: new Map(), busy: false, last: 0, failUntil: 0, ver: 0, drawKey: "", failed: false, names: true };
 try { realm.names = localStorage.getItem("lifecraft.streetNames") !== "0"; } catch {}
@@ -1576,7 +1585,7 @@ function realmCellBox(cx, cy) {
 }
 function realmQuery(bb) {
   const B = `(${bb.s.toFixed(5)},${bb.w.toFixed(5)},${bb.n.toFixed(5)},${bb.e.toFixed(5)})`;
-  return `[out:json][timeout:25];(way["building"]${B};way["highway"]${B};way["leisure"~"park|garden|playground|pitch|nature_reserve"]${B};way["landuse"~"grass|forest|meadow|recreation_ground|cemetery"]${B};way["natural"~"wood|water|scrub|wetland"]${B};way["waterway"~"river|stream|canal"]${B};node["amenity"~"place_of_worship|school|marketplace|cafe|restaurant|library|pub|community_centre"]${B};node["shop"]${B};);out geom qt;`;
+  return `[out:json][timeout:60];(way["building"]${B};way["highway"]${B};way["leisure"~"park|garden|playground|pitch|nature_reserve"]${B};way["landuse"~"grass|forest|meadow|recreation_ground|cemetery"]${B};way["natural"~"wood|water|scrub|wetland"]${B};way["waterway"~"river|stream|canal"]${B};way["barrier"~"fence|hedge|wall"]${B};node["natural"="tree"]${B};node["amenity"~"place_of_worship|school|marketplace|cafe|restaurant|library|pub|community_centre"]${B};node["shop"]${B};);out geom qt;`;
 }
 const R5 = (v) => Math.round(v * 1e5) / 1e5;
 function realmParse(json) {
@@ -1584,6 +1593,7 @@ function realmParse(json) {
   for (const e of (json && json.elements) || []) {
     const t = e.tags || {};
     if (e.type === "node") {
+      if (t.natural === "tree") { out.push({ t: "t", c: [[R5(e.lat), R5(e.lon)]] }); continue; }
       const k = t.amenity === "place_of_worship" ? "chapel" : (t.shop || /marketplace|cafe|restaurant|pub/.test(t.amenity || "")) ? "stall" : (t.amenity === "school" || t.amenity === "library") ? "hall" : "hall";
       out.push({ t: "p", k, n: t.name || "", c: [[R5(e.lat), R5(e.lon)]] });
       continue;
@@ -1591,7 +1601,13 @@ function realmParse(json) {
     if (!e.geometry || e.geometry.length < 2) continue;
     const c = e.geometry.map((g) => [R5(g.lat), R5(g.lon)]);
     let f = null;
-    if (t.building) f = { t: "b", k: t.amenity === "place_of_worship" || t.building === "church" ? "chapel" : t.building === "school" ? "hall" : "" };
+    if (t.building) {
+      f = { t: "b", k: t.amenity === "place_of_worship" || t.building === "church" ? "chapel" : t.building === "school" ? "hall" : "" };
+      // Height in metres: explicit height, else levels x 3 m, else a typical value for the building type.
+      const hh = parseFloat(t.height), lv = parseFloat(t["building:levels"]);
+      f.h = isFinite(hh) && hh > 1 ? Math.min(80, hh) : isFinite(lv) && lv > 0 ? Math.min(80, lv * 3 + 1) : /garage|shed|carport|roof/.test(t.building) ? 3 : /apartments|commercial|retail|school|church|industrial|office/.test(t.building) ? 9 : 0;
+    }
+    else if (t.barrier) f = { t: "x", k: t.barrier === "hedge" ? "hedge" : t.barrier === "wall" ? "wall" : "fence" };
     else if (t.highway) {
       const h = t.highway;
       const k = /motorway|trunk|primary|secondary|tertiary/.test(h) ? "major" : /residential|unclassified|living_street|service|road/.test(h) ? "minor" : /footway|path|cycleway|steps|pedestrian|track|bridleway/.test(h) ? "path" : "";
@@ -1638,25 +1654,31 @@ async function realmFetch(key, cx, cy) {
     try {
       const res = await timed(`/api/osm?bbox=${bb.s.toFixed(5)},${bb.w.toFixed(5)},${bb.n.toFixed(5)},${bb.e.toFixed(5)}`, {}, 45000);
       const type = res.headers.get("Content-Type") || "";
-      if (res.ok && type.includes("json")) { const j = await res.json(); if (Array.isArray(j.f)) { realmStore(key, j.f); ok = true; realm.source = "proxy"; } }
+      if (res.ok && type.includes("json")) {
+        const j = await res.json();
+        // Worker passes raw Overpass JSON through ({elements}); {f, degraded} means "upstream down, use fallbacks".
+        if (Array.isArray(j.elements)) { realmStore(key, realmParse(j)); ok = true; realm.source = "proxy"; }
+        else if (Array.isArray(j.f) && !j.degraded) { realmStore(key, j.f); ok = true; realm.source = "proxy"; }
+        else realm.proxyDegraded = true;
+      }
       else if (res.status === 404 || !type.includes("json")) realm.noProxy = true; // static host without the worker
     } catch {}
   }
-  // 2) Public Overpass mirrors directly.
+  // 2) Bundled cells for the default area (Lee Ridge / Mill Woods), so the start spot always has the overlay.
+  if (!ok) {
+    try {
+      if (!realm.bundled) realm.bundled = await (await fetch("assets/osm/index.json")).json();
+      const id = REALM_Z + "/" + key;
+      if (realm.bundled.includes(id)) { const j = await (await fetch(`assets/osm/${id.replace(/\//g, "_")}.json`)).json(); realm.cells.set(key, { status: "ok", feats: j.f }); ok = true; realm.source = "bundled"; }
+    } catch {}
+  }
+  // 3) Public Overpass mirrors directly.
   if (!ok) for (const url of REALM_ENDPOINTS) {
     try {
       const res = await timed(url, { method: "POST", body, headers: { "Content-Type": "application/x-www-form-urlencoded" } }, 15000);
       if (!res.ok) continue;
       realmStore(key, realmParse(await res.json()));
       ok = true; realm.source = "mirror"; break;
-    } catch {}
-  }
-  // 3) Bundled cells for the default area (Lee Ridge / Mill Woods), so the start spot always has the overlay.
-  if (!ok) {
-    try {
-      if (!realm.bundled) realm.bundled = await (await fetch("assets/osm/index.json")).json();
-      const id = REALM_Z + "/" + key;
-      if (realm.bundled.includes(id)) { const j = await (await fetch(`assets/osm/${id.replace(/\//g, "_")}.json`)).json(); realm.cells.set(key, { status: "ok", feats: j.f }); ok = true; realm.source = "bundled"; }
     } catch {}
   }
   if (!ok) { realm.cells.delete(key); realm.failUntil = Date.now() + 30000; realm.failed = true; }
@@ -1684,18 +1706,41 @@ function realmWant() {
   }
   return keys.slice(0, 9);
 }
+// Close-view WebGL realm (realm3d.js, three.js bundled in vendor/). Loaded on first use; any failure
+// (no WebGL, import error) leaves the CSS tiles + SVG realm in place.
+const gl3d = { mod: null, loading: false, failed: false, full: false, stats: null };
+function glFrame(el, cam) {
+  const cv = el.querySelector(".gl3d");
+  if (!cv || gl3d.failed || geo.pitch <= 1 || el.dataset.gl === "off") {
+    if (gl3d.full || el.classList.contains("gl-on")) { el.classList.remove("gl-on", "gl-full"); if (cv) cv.style.opacity = 0; }
+    gl3d.full = false; return false;
+  }
+  if (!gl3d.mod) {
+    if (!gl3d.loading) { gl3d.loading = true; import("./realm3d.js").then((m) => { gl3d.mod = m; geo.tileKey = ""; applyCamera(); }).catch(() => { gl3d.failed = true; }); }
+    return false;
+  }
+  try {
+    const u = 2 ** zp() / (156543.03392 * Math.cos(HERE.lat * Math.PI / 180));
+    gl3d.stats = gl3d.mod.frame({ canvas: cv, W: cam.W, H: cam.H, ps: cam.ps, pitch: geo.pitch, bearing: geo.bearing, persp: PERSP, u, origin: { lat: HERE.lat, lng: HERE.lng }, me: stand(), feats: realmFeatures(), ver: realm.ver + ":" + realm.cells.size });
+  } catch (e) { gl3d.failed = true; console.warn("3D realm off:", e); el.classList.remove("gl-on", "gl-full"); return false; }
+  const a = Math.min(1, geo.pitch / 30);
+  cv.style.opacity = a.toFixed(2);
+  gl3d.full = a >= 1;
+  el.classList.add("gl-on"); el.classList.toggle("gl-full", gl3d.full);
+  return gl3d.full;
+}
 function realmFeatures() {
   const keys = realmWant(); const all = [];
   keys.forEach((k) => { const c = realm.cells.get(k); if (c && c.status === "ok") all.push(...c.feats); });
   return all;
 }
 function realmHash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
-function realmMpp() { return 156543.03392 * Math.cos(stand().lat * Math.PI / 180) / (2 ** world.zoom); }
+function realmMpp() { return 156543.03392 * Math.cos(stand().lat * Math.PI / 180) / (2 ** zp()); }
 // Draw the realm SVG for the current view rectangle (plane px). Rebuilt only when zoom, anchor, data or the view area changes.
 function drawRealm(el, view) {
   const svg = el.querySelector(".realm");
   if (!svg) return;
-  const z = world.zoom, A = geo.anchor;
+  const z = zp(), A = geo.anchor;
   const pad = Math.max(view.maxX - view.minX, view.maxY - view.minY) * 0.35;
   const q = 400 * 2 ** (z - 16);
   const key = [z, A.x, A.y, realm.ver, realm.names, Math.round(view.minX / q), Math.round(view.minY / q), Math.round(view.maxX / q), Math.round(view.maxY / q)].join(",");
@@ -1712,7 +1757,7 @@ function drawRealm(el, view) {
   const layers = { g: [], w: [], wl: [], r: { major: [], minor: [], path: [] }, b: [], bs: [], p: [], lab: [] };
   const seenName = new Set(); const houses = [];
   for (const f of feats) {
-    if (shown[f.t] >= caps[f.t]) continue;
+    if (!caps[f.t] || shown[f.t] >= caps[f.t]) continue;
     const pts = f.c.map(pt);
     let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
     for (const [x, y] of pts) { if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; }
@@ -1828,14 +1873,24 @@ function applyCamera() {
   placeSprites(el, cam, me);
   // World scale for the close view: px per metre, so a 1.8 m figure is ~22% of the screen at zoom 18.
   // Close view: the player is ~24% of the screen at z18 and grows ~6% per zoom step (chase camera).
-  const share = world.zoom >= Z3D ? 0.24 + 0.06 * (world.zoom - Z3D) : 0.24 * 2 ** (world.zoom - Z3D);
+  const share = shareFor(world.zoom);
   el.style.setProperty("--u", (share * cam.H / 1.8).toFixed(2) + "px");
   if (range) {
-    const mpp = 156543.03392 * Math.cos(stand().lat * Math.PI / 180) / (2 ** world.zoom);
+    const mpp = 156543.03392 * Math.cos(stand().lat * Math.PI / 180) / (2 ** zp());
     const size = (180 / mpp) * 2;
     range.style.left = me.x + "px"; range.style.top = me.y + "px"; range.style.width = size + "px"; range.style.height = size + "px";
   }
   paintTarget(me);
+  // Close view: the WebGL realm replaces tiles, ground texture and the SVG realm entirely.
+  const glOn = glFrame(el, cam);
+  // At life-size close zoom the raster tiles and the SVG realm would be thousands of px per tile, far too
+  // heavy to paint: they are skipped and the WebGL world (or, without WebGL, a themed ground) replaces them.
+  const deep = geo.third && zp() > 20.5;
+  el.classList.toggle("deep", deep);
+  if (glOn || deep) {
+    el.querySelectorAll(".sprites .realm-house").forEach((n) => n.remove()); realm.houseKey = "gl";
+    return;
+  }
   // Tiles + geo overlay cover everything the camera can see.
   const pts = [[0, 0], [cam.W, 0], [0, cam.H], [cam.W, cam.H]].map(([sx, sy]) => screenToPlane(sx, sy, cam));
   const minX = Math.min(...pts.map((q) => q.x)) + me.x, maxX = Math.max(...pts.map((q) => q.x)) + me.x;
@@ -1851,7 +1906,7 @@ function applyCamera() {
   }
 }
 function buildTiles(wx0, wx1, wy0, wy1) {
-  const el = document.getElementById("world"), z = Math.min(world.zoom, TILEZ), tile = 256 * 2 ** (world.zoom - z), n = 2 ** z;
+  const el = document.getElementById("world"), zz = zp(), z = Math.min(Math.floor(zz), TILEZ), tile = 256 * 2 ** (zz - z), n = 2 ** z;
   let x0 = Math.floor(wx0 / tile) - 1, x1 = Math.floor(wx1 / tile) + 1, y0 = Math.floor(wy0 / tile) - 1, y1 = Math.floor(wy1 / tile) + 1;
   // Hard cap for phones: never more than ~140 tiles.
   while ((x1 - x0 + 1) * (y1 - y0 + 1) > 140) { if (x1 - x0 > y1 - y0) { x0++; x1--; } else { y0++; } }
@@ -1884,7 +1939,7 @@ function buildTiles(wx0, wx1, wy0, wy1) {
   // Geo-anchored Sanctuary overlay: same footprint as the tiles, texture pinned to world pixels.
   const geoLayer = el.querySelector(".geo-overlay");
   const left = x0 * tile - geo.anchor.x, top = y0 * tile - geo.anchor.y, w = (x1 - x0 + 1) * tile, h = (y1 - y0 + 1) * tile;
-  const s = 2 ** (world.zoom - 16), crack = 680 * s, mask = 520 * s, veins = 900 * s;
+  const s = 2 ** (zp() - 16), crack = 680 * s, mask = 520 * s, veins = 900 * s;
   const off = (v, size) => (-(((v % size) + size) % size)).toFixed(1) + "px";
   const wx = x0 * tile, wy = y0 * tile;
   geoLayer.style.cssText = `left:${left}px;top:${top}px;width:${w}px;height:${h}px;` +
@@ -1918,7 +1973,7 @@ function paintWorld() {
   if (!el) return;
   if (!el.dataset.built) {
     el.dataset.built = "1";
-    el.innerHTML = `<div class="stage"><div class="tilt"><div class="plane"><div class="ground"></div><div class="geo-overlay" aria-hidden="true"></div><svg class="realm" aria-hidden="true" width="1" height="1" overflow="visible"></svg><div class="marks"></div><i class="walk-line" hidden></i><i class="walk-target" hidden></i></div></div><i class="horizon" aria-hidden="true"></i></div><div class="sprites"></div><i class="torch" aria-hidden="true"></i><div class="hero3d" aria-hidden="true"><i class="hero-shadow"></i><img class="hero-fig" alt=""><small></small></div><div class="abyss" aria-hidden="true"><i class="abyss-ink"></i><i class="abyss-ash"></i><i class="abyss-fog"></i><i class="abyss-embers"></i></div><button class="nordic-compass" type="button" data-act="compass" aria-label="Nordic compass, magnetic north"><span class="rose"></span><span class="needle"></span><small data-head>N</small></button><div class="world-chrome"><button type="button" data-act="zoom" data-id="in" aria-label="Zoom in">+</button><button type="button" data-act="zoom" data-id="out" aria-label="Zoom out">−</button><button type="button" data-act="recenter" aria-label="Center on you" title="Center on you">◎</button><button type="button" data-act="geo-follow" aria-label="Follow my real location" title="Follow my real location">📍</button><button type="button" data-act="street-names" aria-label="Show or hide street names" title="Street names">Aa</button></div><div class="dev-pad" aria-label="Dev movement"><button type="button" data-act="sim-step" data-id="n" aria-label="North">▲</button><button type="button" data-act="sim-step" data-id="w" aria-label="West">◀</button><button type="button" data-act="sim-step" data-id="e" aria-label="East">▶</button><button type="button" data-act="sim-step" data-id="s" aria-label="South">▼</button></div><p class="geo-note" data-geo-note></p><p class="map-credit"></p>`;
+    el.innerHTML = `<div class="stage"><div class="tilt"><div class="plane"><div class="ground"></div><div class="geo-overlay" aria-hidden="true"></div><svg class="realm" aria-hidden="true" width="1" height="1" overflow="visible"></svg><div class="marks"></div><i class="walk-line" hidden></i><i class="walk-target" hidden></i></div></div><i class="horizon" aria-hidden="true"></i></div><canvas class="gl3d" aria-hidden="true"></canvas><div class="sprites"></div><i class="torch" aria-hidden="true"></i><div class="hero3d" aria-hidden="true"><i class="hero-shadow"></i><img class="hero-fig" alt=""><small></small></div><div class="abyss" aria-hidden="true"><i class="abyss-ink"></i><i class="abyss-ash"></i><i class="abyss-fog"></i><i class="abyss-embers"></i></div><button class="nordic-compass" type="button" data-act="compass" aria-label="Nordic compass, magnetic north"><span class="rose"></span><span class="needle"></span><small data-head>N</small></button><div class="world-chrome"><button type="button" data-act="zoom" data-id="in" aria-label="Zoom in">+</button><button type="button" data-act="zoom" data-id="out" aria-label="Zoom out">−</button><button type="button" data-act="recenter" aria-label="Center on you" title="Center on you">◎</button><button type="button" data-act="geo-follow" aria-label="Follow my real location" title="Follow my real location">📍</button><button type="button" data-act="street-names" aria-label="Show or hide street names" title="Street names">Aa</button></div><div class="dev-pad" aria-label="Dev movement"><button type="button" data-act="sim-step" data-id="n" aria-label="North">▲</button><button type="button" data-act="sim-step" data-id="w" aria-label="West">◀</button><button type="button" data-act="sim-step" data-id="e" aria-label="East">▶</button><button type="button" data-act="sim-step" data-id="s" aria-label="South">▼</button></div><p class="geo-note" data-geo-note></p><p class="map-credit"></p>`;
     bindWorld(el);
   }
   el.dataset.zoom = String(world.zoom);
@@ -1934,7 +1989,7 @@ function paintWorld() {
 function paintMarks() {
   const el = document.getElementById("world");
   if (!el || !geo.anchor) return;
-  const z = world.zoom, A = geo.anchor;
+  const z = zp(), A = geo.anchor;
   const ox = -A.x, oy = -A.y;
   const sc = Math.min(1.6, Math.max(0.2, (z - 15) * 0.45));
   const minDist = 70 * sc;
@@ -2006,7 +2061,7 @@ function tapMap(e) {
   const rect = el.getBoundingClientRect();
   const cam = camera();
   const q = screenToPlane(e.clientX - rect.left, e.clientY - rect.top, cam);
-  const z = world.zoom, P = project(stand().lat, stand().lng, z);
+  const z = zp(), P = project(stand().lat, stand().lng, z);
   const dest = unproject(P.x + q.x, P.y + q.y, z);
   world.gated = "";
   if (geoMode() === "gps") { geo.target = dest; toast("Destination marked. Walk there for real; your GPS moves the figure."); geoKick(); return; }

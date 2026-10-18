@@ -8,7 +8,7 @@
   if (q.get("intro") === "0" || (navigator.webdriver && q.get("intro") !== "1")) return;
   var root = document.createElement("div");
   root.id = "intro"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "LifeCraft intro");
-  root.innerHTML = '<video playsinline preload="auto" poster="assets/intro-poster.jpg"><source src="assets/intro.mp4" type="video/mp4"></video>' +
+  root.innerHTML = '<video playsinline preload="auto" poster="assets/intro-poster.jpg?v=bf012cd"><source src="assets/intro.mp4?v=bf012cd" type="video/mp4"></video>' +
     '<button type="button" class="intro-begin" hidden><span>Tap to begin</span><small>Sound on</small></button>' +
     (dev ? '<button type="button" class="intro-skip">Skip ›</button>' : "");
   document.documentElement.classList.add("intro-on");
