@@ -124,6 +124,13 @@ with sync_playwright() as p:
       r({cur,boss,rar:el&&el.dataset.rarity,eyebrow:el&&el.querySelector('.eyebrow').textContent,beaten:LCBattle.bossBeaten(),left:FIELD.hordes.some(x=>x.boss),again:!!LCBattle.ensureBoss(),gold:state.coins-c0})},1500))})()""")
     ok(tag+' boss fight: boss stage, Epic+ reveal, recorded once/week, gone after win', bw['cur']['creatureId']=='boss' and bw['boss'] and bw['rar'] in ('epic','legendary','mythic') and 'BOSS' in bw['eyebrow'] and bw['beaten'] and not bw['left'] and not bw['again'] and bw['gold']>0, bw)
     pg.evaluate("document.getElementById('modal').hidden=true")
+    ua=pg.evaluate("""(()=>{const keep=LCBattle.ART.manifest;LCBattle.ART.manifest={battle_ui:{frames:{epic:'art/battle/frame_epic.webp'},badges:{epic:'art/battle/badge_epic.webp'},stat_icons:{crit:'art/battle/icon_crit.webp'},
+      loot_reveal:{epic:{dir:'art/battle/loot_epic',atlas:'art/battle/loot_epic/atlas.webp',frames:'art/battle/loot_epic/frames.json'}},loot_epic_128:{dir:'art/battle/loot_epic',atlas:'art/battle/loot_epic/atlas_128.webp',frames:'art/battle/loot_epic/frames_128.json'},
+      boss_overlay:{dir:'art/hordes/_boss_overlay',atlas:'art/hordes/_boss_overlay/atlas.webp',frames:'art/hordes/_boss_overlay/frames.json'}}};
+      const r={f:LCBattle.uiArt('frame_epic'),b:LCBattle.uiArt('badge_epic'),i:LCBattle.uiArt('icon_crit'),l:LCBattle.uiArt('loot_epic'),o:LCBattle.uiArt('boss_overlay')};LCBattle.ART.manifest=null;
+      r.fb=LCBattle.uiArt('frame_epic');r.fl=LCBattle.uiArt('loot_mythic');LCBattle.ART.manifest=keep;r.small=innerWidth<600;return r})()""")
+    ok(tag+' battle_ui manifest lookup (128px loot on phones) + default-path fallback', ua['f']=='art/battle/frame_epic.webp' and ua['i'].endswith('icon_crit.webp') and ua['o']['atlas'].endswith('_boss_overlay/atlas.webp')
+       and ua['l']['atlas'].endswith('atlas_128.webp' if ua['small'] else 'loot_epic/atlas.webp') and ua['fb']=='assets/battle/frame_epic.webp' and ua['fl']['frames'].endswith('frames_128.json' if ua['small'] else '/frames.json'), ua)
     # --- randomized gear drops + rarity visuals ---
     rg=pg.evaluate("""(()=>{let s=1;const r=()=>{s=(s*16807)%2147483647;return s/2147483647};const L=40,out=[];for(let i=0;i<400;i++)out.push(LCBattle.rollGear(L,r));
       const C=LCBattle.HORDE_CONFIG.loot,cnt=Object.fromEntries(C.rarities.map(x=>[x.id,x.rolls]));

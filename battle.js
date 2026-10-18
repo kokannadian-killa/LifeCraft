@@ -182,24 +182,35 @@ function creatureStats(hordeId, creatureId, band) {
 const ART = { manifest: null, tried: false, frames: {} };
 // ---- ArtBot battle UI hooks (guarded; CSS fallback when a file or manifest entry is missing) ----
 const STAT_ICON = { atk: "attack", ward: "ward", crit: "crit", hp: "max_hp", dodge: "dodge" };
+// Keys: frame_<tier>, badge_<tier>, icon_<stat>, loot_<tier> (sprite {dir,atlas,frames}), boss_overlay (sprite).
+// Reads ArtBot's manifest.battle_ui (frames/badges/stat_icons/loot_reveal/boss_overlay, loot_<tier>_128 for phones);
+// falls back to the artbot-branch default paths under HORDE_CONFIG.battleUi.root.
+function smallScreen() { return typeof innerWidth === "number" && innerWidth < 600; }
 function uiArt(key) {
-  const U = HORDE_CONFIG.battleUi, m = ART.manifest && ART.manifest.battle_ui;
-  const e = m && m[key];
-  if (e) { const f = typeof e === "string" ? e : (e.file || e.path || e.dir); if (f) return /^(assets|art)\//.test(f) ? f : "art/" + f; }
-  if (key === "boss_overlay") return U.bossOverlay;
-  if (/^loot_/.test(key)) return U.root + key + "/";
+  const U = HORDE_CONFIG.battleUi, m = ART.manifest && ART.manifest.battle_ui, fix = (f) => f ? (/^(assets|art)\//.test(f) ? f : "art/" + f) : null;
+  const sprite = (e) => e && e.dir ? { dir: fix(e.dir).replace(/\/?$/, "/"), atlas: fix(e.atlas), frames: fix(e.frames) } : null;
+  let mt;
+  if (m) {
+    if ((mt = /^frame_(\w+)$/.exec(key)) && m.frames && m.frames[mt[1]]) return fix(m.frames[mt[1]]);
+    if ((mt = /^badge_(\w+)$/.exec(key)) && m.badges && m.badges[mt[1]]) return fix(m.badges[mt[1]]);
+    if ((mt = /^icon_(\w+)$/.exec(key)) && m.stat_icons && m.stat_icons[mt[1]]) return fix(m.stat_icons[mt[1]]);
+    if ((mt = /^loot_(\w+)$/.exec(key))) { const sm = smallScreen() && sprite(m["loot_" + mt[1] + "_128"]); const e = sm || sprite((m.loot_reveal || {})[mt[1]]); if (e) return e; }
+    if (key === "boss_overlay" && sprite(m.boss_overlay)) return sprite(m.boss_overlay);
+  }
+  if (key === "boss_overlay") return { dir: U.bossOverlay, atlas: U.bossOverlay + "atlas.webp", frames: U.bossOverlay + "frames.json" };
+  if ((mt = /^loot_(\w+)$/.exec(key))) { const d = U.root + key + "/", sm = smallScreen(); return { dir: d, atlas: d + (sm ? "atlas_128.webp" : "atlas.webp"), frames: d + (sm ? "frames_128.json" : "frames.json") }; }
   return U.root + key + ".webp";
 }
 // Sprite-sheet player: reveal clip once, then loop clip; additive via mix-blend-mode. Uses frames.json from the dir.
-function spriteSheet(el, dir, clipOrder) {
-  if (!el || !dir || typeof fetch !== "function") return;
-  const small = typeof innerWidth === "number" && innerWidth < 600;
+function spriteSheet(el, spec, clipOrder) {
+  if (!el || !spec || typeof fetch !== "function") return;
+  if (typeof spec === "string") spec = { dir: spec, frames: spec + "frames.json" };
   const use = (fj) => {
     if (!fj || !el.isConnected) return;
-    const cols = fj.cols || 8, rows = fj.rows || 4, m = small && fj.mobile ? fj.mobile : null; // optional 128px cells
-    const atlas = dir + ((m && m.atlas) || (fj.maps && fj.maps.albedo) || "atlas.webp");
+    const cols = fj.cols || 8, rows = fj.rows || 4;
+    const atlas = spec.atlas || (spec.dir + ((fj.maps && fj.maps.albedo) || "atlas.webp"));
     el.style.backgroundImage = `url("${atlas}")`; el.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
-    el.classList.add("on"); if (fj.additive) el.classList.add("lc-additive");
+    el.classList.add("on"); if (fj.additive !== false) el.classList.add("lc-additive");
     const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
     const clips = (clipOrder || ["reveal", "loop"]).map((k) => (fj.clips || {})[k]).filter(Boolean);
     if (!clips.length) clips.push({ start: 0, count: cols * rows, fps: 12, loop: true });
@@ -207,15 +218,16 @@ function spriteSheet(el, dir, clipOrder) {
     const show = (n) => { el.style.backgroundPosition = `${(n % cols) / (cols - 1) * 100}% ${Math.floor(n / cols) / (rows - 1) * 100}%`; };
     const tick = () => {
       if (!el.isConnected) return;
-      const c = clips[ci]; show(c.start + f);
+      const c = clips[ci]; show(c.start + (reduce ? c.count - 1 : f));
       if (reduce) return;
       f++; if (f >= c.count) { if (ci < clips.length - 1) { ci++; f = 0; } else if (c.loop) f = 0; else return; }
       setTimeout(tick, 1000 / (clips[ci].fps || 12));
     };
     tick();
   };
-  if (ART.frames[dir]) return use(ART.frames[dir]);
-  try { fetch(dir + "frames.json").then((r) => r.ok ? r.json() : null).then((j) => { if (j) { ART.frames[dir] = j; use(j); } }).catch(() => {}); } catch (e) {}
+  const key = spec.frames || spec.dir;
+  if (ART.frames[key]) return use(ART.frames[key]);
+  try { fetch(spec.frames || spec.dir + "frames.json").then((r) => r.ok ? r.json() : null).then((j) => { if (j) { ART.frames[key] = j; use(j); } }).catch(() => {}); } catch (e) {}
 }
 // ---- Weekly boss ----
 function isoWeek(d) {
