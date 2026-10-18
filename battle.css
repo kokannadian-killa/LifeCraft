@@ -181,3 +181,38 @@ body.lc-mythic-shake #modal { animation: lc-mshake .6s cubic-bezier(.36,.07,.19,
 .lc-chip.lc-rarity > * { position: relative; z-index: 3; }
 .lc-chip.lc-rarity li, .lc-chip.lc-rarity li *, .lc-chip.lc-rarity b, .lc-chip.lc-rarity span, .lc-chip.lc-rarity small, .lc-chip.lc-rarity em { color: #f4efe4 !important; text-shadow: 0 1px 2px #000; }
 .lc-chip.lc-rarity .lc-r-badge, .lc-chip.lc-rarity .lc-r-badge * { color: var(--rc) !important; }
+
+/* ===== First-fight tutorial ===== */
+#lc-tut { position: fixed; inset: 0; z-index: 9999; pointer-events: none; display: flex; align-items: flex-start; padding-top: calc(56px + env(safe-area-inset-top)) !important; justify-content: center; padding: 16px 12px calc(24px + env(safe-area-inset-bottom)); background: rgba(5,4,3,.25); }
+#lc-tut[hidden] { display: none; }
+.lc-tut-card { pointer-events: auto; max-width: 420px; width: 100%; background: linear-gradient(160deg, #2b2116, #120d08); border: 1px solid #c9a24a; border-radius: 14px; padding: 16px 18px; color: #f2e9d8; box-shadow: 0 0 30px rgba(201,162,74,.35), 0 12px 30px rgba(0,0,0,.6); animation: lc-tut-in .25s ease-out; }
+.lc-tut-card small { color: #c9a24a; letter-spacing: .12em; font-weight: 700; font-size: 11px; }
+.lc-tut-card h3 { margin: 6px 0 6px; font-size: 20px; color: #ffe6a8; }
+.lc-tut-card p { margin: 0 0 12px; line-height: 1.45; font-size: 15px; }
+.lc-tut-actions { display: flex; justify-content: space-between; gap: 10px; }
+.lc-tut-dots { display: flex; gap: 6px; margin-bottom: 8px; }
+.lc-tut-dots i { width: 22px; height: 4px; border-radius: 2px; background: #5a4a33; }
+.lc-tut-dots i.on { background: #ffcf5a; }
+.lc-tut-btn { min-width: 40px; }
+@keyframes lc-tut-in { from { transform: translateY(16px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .lc-tut-card { animation: none; } }
+
+/* ===== Battle record panel ===== */
+.lc-stats { max-height: 88vh; overflow-y: auto; background: linear-gradient(170deg, #1d1610, #0b0806) !important; }
+.lc-stats h3 { margin: 14px 0 6px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #c9a24a; }
+.lc-st-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.lc-st-grid div { background: linear-gradient(160deg, #2a2117, #120d09); border: 1px solid #4a3a26; border-radius: 10px; padding: 8px 4px; text-align: center; }
+.lc-st-grid b { display: block; font-size: 20px; color: #ffe6a8; }
+.lc-st-grid small { font-size: 11px; color: #bfb2a0; }
+.lc-st-rare { display: block; padding: 10px; border-radius: 12px; text-align: center; overflow: hidden; }
+.lc-st-rname { display: block; font-size: 18px; margin: 6px 0 2px; color: var(--rc); text-shadow: 0 0 10px var(--rg); }
+.lc-st-hordes { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+.lc-st-hordes li { display: flex; justify-content: space-between; border-bottom: 1px dashed #3a2e20; padding: 3px 0; font-size: 14px; }
+.lc-st-hordes b { color: #ffe6a8; }
+.lc-st-recent { list-style: none; padding: 0; margin: 0; }
+.lc-st-recent li { display: flex; align-items: center; gap: 8px; padding: 6px 4px; border-bottom: 1px solid #2c2318; font-size: 14px; }
+.lc-st-recent li i { font-style: normal; width: 18px; text-align: center; }
+.lc-st-recent li.win i { color: #6fd36a; } .lc-st-recent li.lose i { color: #ff6b5a; }
+.lc-st-recent li span { flex: 1; min-width: 0; } .lc-st-recent small { display: block; color: #9d907d; font-size: 12px; }
+.lc-st-recent em { font-style: normal; font-size: 12px; padding: 2px 8px; border-radius: 6px; white-space: nowrap; max-width: 40%; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 600px) { .lc-st-grid { grid-template-columns: repeat(4, 1fr); } .lc-st-grid b { font-size: 17px; } .lc-st-hordes { grid-template-columns: 1fr; } }
