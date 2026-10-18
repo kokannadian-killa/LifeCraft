@@ -143,10 +143,15 @@ with sync_playwright() as p:
     moved=pg.evaluate(f"meters({{lat:{before['pos'][0]},lng:{before['pos'][1]}}}, FIELD.hordes[0])")
     ok(tag+' defeated horde respawns elsewhere', before['id'] not in after['ids'] and moved>60 and len(after['ids'])==n, moved)
     # defeat by idling: nothing lost
-    pg.evaluate("document.getElementById('modal').hidden=true; LCBattle.HORDE_CONFIG.idleMs=300; openBattle(FIELD.hordes[1].id); battle.you=1")
+    pg.evaluate("document.getElementById('modal').hidden=true; LCBattle.HORDE_CONFIG.idleMs=300; window.__lostId=FIELD.hordes[1].id; openBattle(FIELD.hordes[1].id); battle.you=1")
     snap=pg.evaluate("JSON.stringify({x:state.xp,l:state.level,c:state.coins,i:state.inventory,t:state.trinkets,e:state.equipped,p:state.potions})")
     pg.wait_for_timeout(1500)
-    ok(tag+' idle player is defeated', pg.evaluate("battle===null") and 'STEP BACK' in pg.inner_text('#modal'))
+    ok(tag+' idle player is defeated', pg.evaluate("battle===null") and "The horde holds. You're restored, try again!" in pg.inner_text('#modal'))
+    ok(tag+' defeat restores FULL HP', pg.evaluate("state.hp===LCBattle.playerMaxHp() && LCBattle.HORDE_CONFIG.defeatHpRestore===1"), pg.evaluate("[state.hp,LCBattle.playerMaxHp()]"))
+    ok(tag+' defeated horde still on the field', pg.evaluate("FIELD.hordes.some(h=>h.id===__lostId)"))
+    pg.evaluate("LCBattle.HORDE_CONFIG.idleMs=1e6; document.querySelector('[data-battle-refight]').click()")
+    ok(tag+' fight again re-opens same horde at full HP', pg.evaluate("!!battle && battle.id===__lostId && battle.you===battle.youMax"), pg.evaluate("battle&&[battle.id,__lostId,battle.you,battle.youMax]"))
+    pg.evaluate("battle=null; document.getElementById('modal').hidden=true")
     ok(tag+' defeat loses nothing (xp/gold/items/potions)', snap==pg.evaluate("JSON.stringify({x:state.xp,l:state.level,c:state.coins,i:state.inventory,t:state.trinkets,e:state.equipped,p:state.potions})"))
     # rest regen
     pg.evaluate("document.getElementById('modal').hidden=true; state.hp=2; LCBattle.rest.debug=true; LCBattle.HORDE_CONFIG.restRegenPerMin=60; LCBattle.restTick()")

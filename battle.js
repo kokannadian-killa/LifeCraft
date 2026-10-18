@@ -57,7 +57,7 @@ const HORDE_CONFIG = {
   furyMult: 1.5, furyTurns: 3, // attack potion: next N attacks multiplied
   potionPrice: { heal: 15, fury: 20 },
   potionDropChance: 0.6,     // extra potion on a win (on top of the engine's loot chest)
-  retreatHp: 0.25,           // after a defeat you step back with this fraction of max HP (nothing else changes)
+  defeatHpRestore: 1.0,      // losing = not winning: HP restored to this fraction of max (1 = full); nothing else changes
   restAfterMs: 60 * 1000,    // no movement for this long = resting
   restMoveMeters: 8,
   restRegenPerMin: 0.2,      // fraction of max HP regained per minute of rest
@@ -636,11 +636,23 @@ function winBattle() {
   paintWorld();
 }
 function loseBattle() {
-  // A defeat takes NOTHING: state is never touched here. The player simply steps back.
+  // Losing is just not winning: no game over. HP is restored (defeatHpRestore) and NOTHING else changes
+  // (xp, gold, items, potions untouched). The horde stays on the field and can be re-fought right away.
+  const b = battle;
   battle = null; lcSound("music", "hub");
-  state.hp = Math.max(1, Math.round(playerMaxHp() * HORDE_CONFIG.retreatHp)); // HP only; rest restores it
+  state.hp = Math.max(1, Math.round(playerMaxHp() * HORDE_CONFIG.defeatHpRestore));
+  loseBattle.lastId = b ? b.id : null;
   save();
   SFX.play("defeat");
-  document.getElementById("modal").innerHTML = `<div class="cutscene"><div class="eyebrow">YOU STEP BACK</div><h2>The horde still waits.</h2><p class="note">No XP, gold, level, or gear was taken. Guard to set up blows and use your class move. You can return later.</p><button class="primary" data-act="close">Leave the ground</button></div>`;
+  const again = loseBattle.lastId && FIELD.hordes.some((h) => h.id === loseBattle.lastId) ? `<button class="primary" data-battle-refight="${esc(loseBattle.lastId)}">Fight again</button>` : "";
+  document.getElementById("modal").innerHTML = `<div class="cutscene lc-defeat"><div class="eyebrow">NOT THIS TIME</div><h2>The horde holds. You're restored, try again!</h2><p class="note">HP fully restored. No XP, gold, items, or potions were lost. Tip: guard to set up a big blow and use your class move when it's ready.</p><div class="actions">${again}<button class="ghost" data-act="close">Back to the map</button></div></div>`;
+  paintSatchelBtn();
 }
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest && e.target.closest("[data-battle-refight]");
+  if (!btn) return;
+  e.stopPropagation();
+  const m = document.getElementById("modal"); m.hidden = true; m.innerHTML = "";
+  openBattle(btn.dataset.battleRefight);
+}, true);
 window.LCBattle = { get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };
