@@ -164,6 +164,7 @@ function load() {
     next.owned = next.owned || defaultState().owned;
     next.runes = next.runes || [];
     next.claims = next.claims || {};
+    next.spawnsUsed = next.spawnsUsed || {};
     next.sensors = next.sensors || { place: null, motion: null, camera: null };
     next.trinkets = next.trinkets || [];
     next.questItems = next.questItems || [];
@@ -1022,17 +1023,21 @@ function tickXp(n) {
 }
 function openFieldCache(id) {
   const cache = FIELD.caches.find((item) => item.id === id);
-  if (!cache || state.claims["field-" + id]) return;
-  const quest = { id: "field-" + id, title: cache.name, pillar: "Body", type: "Personal", xp: 20 + state.level * 2, coins: 8, status: "active" };
+  if (!cache || state.claims["field-" + id] || spawnUsed(id)) return;
+  const loot = !!cache.loot;
+  const quest = { id: "field-" + id, title: cache.name, pillar: "Body", type: "Personal", xp: loot ? 45 + state.level * 4 : 20 + state.level * 2, coins: loot ? 30 : 8, status: "active" };
   const result = LifeCraftEngine.completeQuest(state, quest, { seal: "cache" });
   if (result.success) {
     state = { ...state, ...result.updatedUser };
     keepDrop(result.chest);
-    state.claims = { ...(state.claims || {}), ["field-" + id]: true };
+    if (cache.spawn) markSpawnUsed(id); // consumed for its spawn window (pruned after)
+    else state.claims = { ...(state.claims || {}), ["field-" + id]: true };
   }
+  if (cache.spawn) { const i = FIELD.caches.indexOf(cache); if (i >= 0) FIELD.caches.splice(i, 1); }
+  if (loot && state.sound !== false && window.LifeCraftSound) try { LifeCraftSound.play("loot"); } catch {}
   save();
   const drop = result.success ? result.chest : null;
-  revealRitual(drop ? drop.name : cache.name, (drop && drop.img) || "assets/cache-burst.jpg", `+${quest.xp} XP · +${quest.coins} gold. ${drop ? esc(drop.name) + " · " + esc(drop.buff || "") : "A note."} The drop stays at or under your level.`, "FIELD CACHE", quest.xp, drop && drop.rarity);
+  revealRitual(drop ? drop.name : cache.name, (drop && drop.img) || "assets/cache-burst.jpg", `+${quest.xp} XP · +${quest.coins} gold. ${drop ? esc(drop.name) + " · " + esc(drop.buff || "") : "A note."} The drop stays at or under your level.`, loot ? "LOOT CACHE" : "FIELD CACHE", quest.xp, drop && drop.rarity);
   paintWorld();
 }
 const abyssCache = new Map();
@@ -1240,13 +1245,192 @@ function reseedField(center) {
     const p = shift(center.lat, center.lng, item._e, item._n);
     item.lat = p.lat; item.lng = p.lng;
   };
-  [...FIELD.houses, ...FIELD.caches, ...FIELD.hordes, ...(FIELD.life || []), ...NPCS].forEach(move);
+  [...FIELD.houses, ...FIELD.caches, ...FIELD.hordes, ...(FIELD.life || []), ...NPCS].filter((item) => !item.spawn).forEach(move); // world spawns are absolute
   geo.seeded = true;
 }
 function maybeReseed(fix) {
   const c = geo.fieldCenter || FIELD_BASE;
   if (meters(c, fix) > 1500) { reseedField(fix); geo.fieldCenter = { lat: fix.lat, lng: fix.lng }; }
 }
+// ---------------------------------------------------------------------------
+// World spawns (Lily): hordes, treasure chests and rare loot caches anywhere the player goes.
+// Deterministic per ~250 m grid cell + a 3-hour window, so they stay put while you walk and refresh
+// over time. Placement only on walkable ground via LifeCraftMap (mapwalk.js); a cell whose point
+// can't be found yet (null) is retried on the next sync. The map modules only render FIELD.
+// ---------------------------------------------------------------------------
+const SPAWN = {
+  on: true,
+  cellM: 250,                 // grid cell size (metres)
+  windowMs: 3 * 3600 * 1000,  // spawns refresh every 3 h
+  ring: 2,                    // cells around the player's cell kept live (5x5 ≈ ±625 m)
+  dropM: 900,                 // forget spawns this far away
+  hordes: [1, 0.6],           // per cell: 1 + 60% chance of a second (~6-8 within 300 m)
+  chests: [1, 0.5],           // per cell: 1 + 50% chance of a second
+  cacheChance: 0.22,          // loot cache: about 1 per 4-5 cells
+  revealM: 40,                // loot caches only show within this distance
+  placeR: 125,                // sample radius around the cell centre
+  minGap: 35,                 // metres between spawns in a cell
+  safeAddM: 45,               // never pop a horde in closer than this (no ambush on load)
+  noDataMs: 6000,             // with no real map data after this, place anyway
+  syncMs: 2000
+};
+const spawnState = { placed: new Map(), revealed: new Set(), boot: Date.now(), timer: 0, base: null, cfgCount: null };
+function spawnWindow(t) { return Math.floor((t || Date.now()) / SPAWN.windowMs); }
+function spawnHash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function spawnRng(key) { let a = spawnHash(key); return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function spawnCellOf(p) {
+  const M = SPAWN.cellM, cy = Math.floor(p.lat * 111320 / M), rowLat = (cy + 0.5) * M / 111320;
+  const kx = 111320 * Math.cos(rowLat * Math.PI / 180), cx = Math.floor(p.lng * kx / M);
+  return { cx, cy, kx, center: { lat: rowLat, lng: (cx + 0.5) * M / kx } };
+}
+function spawnCellsAround(p) {
+  const out = [], c = spawnCellOf(p);
+  for (let dy = -SPAWN.ring; dy <= SPAWN.ring; dy++) {
+    const cy = c.cy + dy, rowLat = (cy + 0.5) * SPAWN.cellM / 111320, kx = 111320 * Math.cos(rowLat * Math.PI / 180);
+    const cx0 = Math.floor(p.lng * kx / SPAWN.cellM);
+    for (let dx = -SPAWN.ring; dx <= SPAWN.ring; dx++) { const cx = cx0 + dx; out.push({ cx, cy, center: { lat: rowLat, lng: (cx + 0.5) * SPAWN.cellM / kx } }); }
+  }
+  return out;
+}
+function spawnUsed(id) { return !!(state.spawnsUsed && state.spawnsUsed[id] != null); }
+function markSpawnUsed(id) {
+  const w = spawnWindow();
+  state.spawnsUsed = state.spawnsUsed || {};
+  Object.keys(state.spawnsUsed).forEach((k) => { if (state.spawnsUsed[k] < w - 1) delete state.spawnsUsed[k]; }); // prune old windows
+  state.spawnsUsed[id] = w;
+}
+function spawnMapReady() {
+  const M = window.LifeCraftMap;
+  if (!M || typeof M.randomWalkablePoint !== "function") return false;
+  return !!M.dataReady || Date.now() - spawnState.boot > SPAWN.noDataMs;
+}
+function spawnWalk(p) { const M = window.LifeCraftMap; try { return !M || typeof M.isWalkable !== "function" || M.isWalkable(p.lat, p.lng) !== false; } catch { return true; } }
+// One cell's spawns for a window. Returns null if any point couldn't be placed (retry later).
+function planCell(cell, w) {
+  const M = window.LifeCraftMap, key = cell.cx + "_" + cell.cy + "_" + w, rnd = spawnRng("lc:" + key);
+  const out = [], pts = [];
+  const far = (p) => pts.every((q) => meters(p, q) >= SPAWN.minGap);
+  const point = () => {
+    for (let t = 0; t < 6; t++) {
+      let p = null; try { p = M.randomWalkablePoint(cell.center, 0, SPAWN.placeR, rnd); } catch {}
+      if (p && isFinite(p.lat) && far(p)) { pts.push(p); return { lat: +p.lat, lng: +p.lng }; }
+    }
+    return null;
+  };
+  const C = typeof HORDE_CONFIG !== "undefined" ? HORDE_CONFIG : null;
+  const kinds = (C && C.kinds) || [{ kind: "ash", name: "Ash Walkers", img: "assets/horde-ash.png" }];
+  const nH = SPAWN.hordes[0] + (rnd() < SPAWN.hordes[1] ? 1 : 0);
+  for (let i = 0; i < nH; i++) {
+    const k = kinds[Math.floor(rnd() * kinds.length)], off = C ? C.levelOffsets[Math.floor(rnd() * C.levelOffsets.length)] : 0;
+    const fig = C ? C.figures[0] + Math.floor(rnd() * (C.figures[1] - C.figures[0] + 1)) : 4;
+    const p = point(); if (!p) return null;
+    out.push({ type: "horde", id: "sh-" + key + "-" + i, kind: k.kind, base: k.name, off, count: fig, img: k.img, ...p });
+  }
+  const names = ["Sealed coffer", "Ash chest", "Iron cache", "Rune box", "Night coffer", "Way chest", "Moss trunk", "Bone casket"];
+  const nC = SPAWN.chests[0] + (rnd() < SPAWN.chests[1] ? 1 : 0);
+  for (let i = 0; i < nC; i++) { const name = names[Math.floor(rnd() * names.length)]; const p = point(); if (!p) return null; out.push({ type: "chest", id: "sc-" + key + "-" + i, name, ...p }); }
+  if (rnd() < SPAWN.cacheChance) {
+    // Tucked away: prefer park edges and footpaths, then sidewalks, then any walkable point.
+    let edges = []; try { edges = (M.edgePoints && M.edgePoints(cell.center.lat, cell.center.lng, SPAWN.placeR, 12)) || []; } catch {}
+    const tucked = edges.filter((e) => e.kind === "park" || e.kind === "path"), pool = tucked.length ? tucked : edges;
+    const pick = rnd();
+    let p = pool.length ? pool[Math.floor(pick * pool.length)] : null;
+    if (p && !far(p)) p = pool[Math.floor(((pick + 0.5) % 1) * pool.length)];
+    p = p && far(p) ? { lat: +p.lat, lng: +p.lng } : point();
+    if (!p) return null;
+    out.push({ type: "cache", id: "sl-" + key, name: "Hidden loot cache", tucked: !!tucked.length, ...p });
+  }
+  return out;
+}
+function spawnHordeObj(s) {
+  const level = Math.max(1, (state.level || 1) + (s.off || 0));
+  return { id: s.id, spawn: true, kind: s.kind, base: s.base, name: s.base + " · Lvl " + level, level, count: s.count, img: s.img, lat: s.lat, lng: s.lng };
+}
+function syncSpawns(force) {
+  if (!SPAWN.on || typeof FIELD === "undefined" || !spawnMapReady()) return false;
+  const me = stand(), w = spawnWindow();
+  const want = [];
+  spawnCellsAround(me).forEach((cell) => {
+    const key = cell.cx + "_" + cell.cy + "_" + w;
+    let plan = spawnState.placed.get(key);
+    if (!plan) { plan = planCell(cell, w); if (!plan) return; spawnState.placed.set(key, plan); } // null: retry next sync
+    plan.forEach((s) => { if (!spawnUsed(s.id) && meters(me, s) <= SPAWN.dropM) want.push(s); });
+  });
+  // forget plans of old windows / far cells
+  spawnState.placed.forEach((plan, key) => { if (+key.split("_")[2] !== w || (plan[0] && meters(me, plan[0]) > SPAWN.dropM * 2)) spawnState.placed.delete(key); });
+  let changed = false;
+  const wantIds = new Set(want.map((s) => s.id));
+  const inBattle = typeof battle !== "undefined" && battle ? battle.id : "";
+  for (let i = FIELD.hordes.length - 1; i >= 0; i--) { const h = FIELD.hordes[i]; if (h.spawn && !wantIds.has(h.id) && h.id !== inBattle) { FIELD.hordes.splice(i, 1); changed = true; } }
+  for (let i = FIELD.caches.length - 1; i >= 0; i--) { const c = FIELD.caches[i]; if (c.spawn && !wantIds.has(c.id)) { FIELD.caches.splice(i, 1); changed = true; } }
+  const have = new Map([...FIELD.hordes, ...FIELD.caches].map((x) => [x.id, x]));
+  want.forEach((s) => {
+    const cur = have.get(s.id);
+    if (cur) { if (cur.id !== inBattle && (cur.lat !== s.lat || cur.lng !== s.lng)) { cur.lat = s.lat; cur.lng = s.lng; changed = true; } return; } // re-planned cell
+    if (s.type === "horde") { if (meters(me, s) < SPAWN.safeAddM) return; FIELD.hordes.push(spawnHordeObj(s)); }
+    else FIELD.caches.push({ id: s.id, spawn: true, loot: s.type === "cache", hidden: s.type === "cache", tucked: s.tucked, name: s.name, lat: s.lat, lng: s.lng });
+    changed = true;
+  });
+  // Loot caches reveal within ~40 m (sound gated by the sound option in sound.js).
+  FIELD.caches.forEach((c) => {
+    if (!c.loot || spawnState.revealed.has(c.id) || meters(me, c) > SPAWN.revealM) return;
+    spawnState.revealed.add(c.id); changed = true;
+    if (state.sound !== false && window.LifeCraftSound) try { LifeCraftSound.play("cache-reveal"); } catch {}
+    if (typeof toast === "function") toast("A hidden loot cache glints nearby.");
+  });
+  if ((changed || force) && typeof paintWorld === "function" && document.getElementById("world")) try { paintWorld(); } catch {}
+  return changed;
+}
+function spawnVisible(c) { return !c.loot || spawnState.revealed.has(c.id) || meters(stand(), c) <= SPAWN.revealM; }
+// When map data changes, re-plan cells whose placed points turned out unwalkable (not the horde in battle).
+function revalidateSpawns() {
+  if (!SPAWN.on) return 0;
+  let n = 0; const inBattle = typeof battle !== "undefined" && battle ? battle.id : "";
+  spawnState.placed.forEach((plan, key) => { if (plan.some((s) => s.id !== inBattle && !spawnWalk(s))) { spawnState.placed.delete(key); n++; } });
+  syncSpawns(n > 0);
+  return n;
+}
+function startSpawns() {
+  try { if (sessionStorage.getItem("lifecraft.spawnsOff") === "1") SPAWN.on = false; } catch {} // set by off() (engine tests)
+  if (!SPAWN.on || spawnState.timer || typeof FIELD === "undefined") return;
+  if (!spawnState.base) spawnState.base = FIELD.caches.slice();
+  FIELD.caches.length = 0; // the fixed demo caches give way to world spawns
+  if (typeof HORDE_CONFIG !== "undefined") { if (spawnState.cfgCount == null) spawnState.cfgCount = HORDE_CONFIG.count; HORDE_CONFIG.count = 0; FIELD.hordes.splice(0, FIELD.hordes.length, ...FIELD.hordes.filter((h) => h.spawn)); }
+  spawnState.timer = setInterval(() => { if (!document.hidden) syncSpawns(); }, SPAWN.syncMs);
+  syncSpawns();
+}
+function stopSpawns() {
+  SPAWN.on = false; try { sessionStorage.setItem("lifecraft.spawnsOff", "1"); } catch {} clearInterval(spawnState.timer); spawnState.timer = 0;
+  if (typeof FIELD !== "undefined") {
+    FIELD.hordes.splice(0, FIELD.hordes.length, ...FIELD.hordes.filter((h) => !h.spawn));
+    FIELD.caches.splice(0, FIELD.caches.length, ...FIELD.caches.filter((c) => !c.spawn), ...(spawnState.base || []));
+  }
+  if (typeof HORDE_CONFIG !== "undefined" && spawnState.cfgCount != null) HORDE_CONFIG.count = spawnState.cfgCount;
+}
+window.addEventListener("lifecraft:mapdata", () => revalidateSpawns());
+// battle.js hooks: a won spawned horde stays gone for its window; spawned hordes never wander or get
+// randomly re-placed (their spot is the cell's); everything else falls through to battle.js unchanged.
+if (typeof respawnHorde === "function") {
+  const baseRespawn = respawnHorde;
+  respawnHorde = function (id) {
+    const h = FIELD.hordes.find((x) => x.id === id);
+    if (h && h.spawn) { if (!spawnWalk(h)) { revalidateSpawns(); } return h; }
+    return baseRespawn(id);
+  };
+}
+if (typeof winBattle === "function") {
+  const baseWin = winBattle;
+  winBattle = function () {
+    const id = typeof battle !== "undefined" && battle ? battle.id : "";
+    const h = FIELD.hordes.find((x) => x.id === id);
+    if (h && h.spawn) { markSpawnUsed(id); }
+    const r = baseWin.apply(this, arguments);
+    if (h && h.spawn) { const i = FIELD.hordes.indexOf(h); if (i >= 0) FIELD.hordes.splice(i, 1); save(); if (typeof paintWorld === "function") try { paintWorld(); } catch {} }
+    return r;
+  };
+}
+window.LifeCraftSpawns = { SPAWN, state: spawnState, sync: syncSpawns, start: startSpawns, off: stopSpawns, planCell, cellOf: spawnCellOf, cellsAround: spawnCellsAround, window: spawnWindow, used: spawnUsed, revalidate: revalidateSpawns, visible: spawnVisible };
+document.addEventListener("DOMContentLoaded", () => setTimeout(startSpawns, 0));
 function geoInit() {
   const last = loadLastFix();
   const start = last || { lat: HERE.lat, lng: HERE.lng };
@@ -1917,13 +2101,13 @@ function paintMarks() {
   const minDist = 70 * sc;
   const icons = [];
   FIELD.houses.forEach((house, i) => { const pt = project(house.lat, house.lng, z); icons.push({ kind: "house", i, x: pt.x, y: pt.y, data: house }); });
-  FIELD.caches.filter((c) => !state.claims["field-" + c.id]).forEach((cache) => { const pt = project(cache.lat, cache.lng, z); icons.push({ kind: "cache", x: pt.x, y: pt.y, data: cache }); });
+  FIELD.caches.filter((c) => !state.claims["field-" + c.id] && !spawnUsed(c.id) && spawnVisible(c)).forEach((cache) => { const pt = project(cache.lat, cache.lng, z); icons.push({ kind: "cache", x: pt.x, y: pt.y, data: cache }); });
   FIELD.hordes.filter((h) => !state.claims["horde-" + h.id]).forEach((horde) => { const pt = project(horde.lat, horde.lng, z); icons.push({ kind: "horde", x: pt.x, y: pt.y, data: horde }); });
   (FIELD.life || []).forEach((mark) => { const pt = project(mark.lat, mark.lng, z); icons.push({ kind: "life", x: pt.x, y: pt.y, data: mark }); });
   NPCS.forEach((npc) => { const pt = project(npc.lat, npc.lng, z); icons.push({ kind: "npc", x: pt.x, y: pt.y, data: npc }); });
   const spaced = spread(icons, minDist);
   const houses = spaced.filter((i) => i.kind === "house").map((i) => `<img class="cottage deep bb" alt="" src="${i.i % 2 ? "assets/cottage-iron-cut.png" : "assets/cottage-ash-cut.png"}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}">`).join("");
-  const caches = spaced.filter((i) => i.kind === "cache").map((i) => `<button class="field-cache deep bb" data-act="field-cache" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><i class="glow"></i><img src="assets/cache-deep-cut.png" alt=""><small>${esc(i.data.name)}</small></button>`).join("");
+  const caches = spaced.filter((i) => i.kind === "cache").map((i) => `<button class="field-cache deep bb${i.data.loot ? " loot" : ""}" data-act="field-cache" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><i class="glow"></i><img src="assets/cache-deep-cut.png" alt=""><small>${esc(i.data.name)}</small></button>`).join("");
   const hordes = spaced.filter((i) => i.kind === "horde").map((i) => `<button class="horde deep bb" data-act="horde" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><i class="aura"></i><img src="${cut(i.data.img)}" alt=""><small>${esc(i.data.name)} · ${i.data.count}</small></button>`).join("");
   const life = spaced.filter((i) => i.kind === "life").map((i) => `<button class="life bb ${i.data.kind}" data-act="life" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><img src="${cut(i.data.img)}" alt=""><small>${esc(i.data.name)}</small></button>`).join("");
   const npcs = spaced.filter((i) => i.kind === "npc").map((i) => {
