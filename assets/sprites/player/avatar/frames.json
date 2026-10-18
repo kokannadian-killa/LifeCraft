@@ -1,16 +1,16 @@
 {
  "cell": [
-  60,
+  80,
   161
  ],
  "cols": 8,
  "rows": 8,
  "atlas": [
-  480,
+  640,
   1288
  ],
  "pivot_px": [
-  30.0,
+  40.0,
   161
  ],
  "clips": {
@@ -73,7 +73,7 @@
   "front": {
    "dir": "views/front/",
    "cell": [
-    60,
+    80,
     161
    ],
    "mirror_of": null
@@ -81,7 +81,7 @@
   "34": {
    "dir": "views/34/",
    "cell": [
-    84,
+    72,
     143
    ],
    "mirror_of": null
@@ -89,7 +89,7 @@
   "back": {
    "dir": "views/back/",
    "cell": [
-    52,
+    84,
     143
    ],
    "mirror_of": null

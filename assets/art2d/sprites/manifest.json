@@ -270,10 +270,6 @@
   "dir": "assets/sprites/props/gravel_road_puddle/",
   "height_m": 4.0
  },
- "npcs/warden": {
-  "dir": "assets/sprites/npcs/warden/",
-  "height_m": 1.8
- },
  "npcs/blacksmith": {
   "dir": "assets/sprites/npcs/blacksmith/",
   "height_m": 1.8

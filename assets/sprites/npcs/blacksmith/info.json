@@ -16,11 +16,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 32522,
-  "34": 25002,
-  "back": 24110
+  "front": 32296,
+  "34": 24972,
+  "back": 23716
  },
- "atlas_total_kb": 79.7,
+ "atlas_total_kb": 79.1,
  "source": {
   "concept": "art/template2d/sources/chars/blacksmith_front.png",
   "views": {

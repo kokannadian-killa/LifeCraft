@@ -36,7 +36,7 @@ export function loadBillboard(dir, opts = {}) {
       }
       return null;
     };
-    for (const [k, v] of Object.entries(meta.views || {})) {
+    for (const [k, v] of Object.entries(meta.views && typeof meta.views === "object" ? meta.views : {})) {
       if (v && v.dir) { const sv = await sub(dir + String(v.dir).replace(/\/?$/, "/")); if (sv) views[k] = sv; }
       else if (v && v.cell) views[k] = { meta: v, maps: mapsOf(dir, v) };
     }
