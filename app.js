@@ -2537,6 +2537,8 @@ function onClick(e) {
   if (act === "field-cache") { if (!state.toured) { toast("A real cache pays. This touch only shows the motion."); return advanceTour("lens"); } openFieldCache(id); }
   if (act === "strike") strike();
   if (act === "guard") guardTurn();
+  if (act === "special") specialTurn();
+  if (act === "potion") potionTurn(id);
   if (act === "leave-battle") { battle = null; document.getElementById("modal").hidden = true; toast("You leave. Nothing is lost."); }
   if (act === "join-guild") { burst(b, "red"); if (!state.toured) setTimeout(() => advanceTour("join"), 200);
     const board = hall();
