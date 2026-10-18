@@ -1,0 +1,30 @@
+{
+ "horde": "bone_file",
+ "creature": "skirmisher",
+ "name": "Marrow Crawler",
+ "height_m": 1.0,
+ "sprite": "sprite.png",
+ "atlas": "frames.json",
+ "rig": "rig.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "death"
+ ],
+ "vfx": {
+  "death": "bone_dust",
+  "eyes": "#ff2a1a"
+ },
+ "source": {
+  "concept": "web/assets/horde-bone.jpg",
+  "bbox": [
+   790,
+   509,
+   1089,
+   810
+  ]
+ },
+ "views": {}
+}

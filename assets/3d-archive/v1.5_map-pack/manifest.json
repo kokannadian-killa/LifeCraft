@@ -1,0 +1,181 @@
+{
+ "textures": {
+  "cobblestone": {
+   "albedo": "textures/cobblestone_albedo.jpg",
+   "normal": "textures/cobblestone_normal.jpg",
+   "roughness": "textures/cobblestone_roughness.jpg",
+   "tile_m": 2.0,
+   "px": 512
+  },
+  "dirt_path": {
+   "albedo": "textures/dirt_path_albedo.jpg",
+   "normal": "textures/dirt_path_normal.jpg",
+   "roughness": "textures/dirt_path_roughness.jpg",
+   "tile_m": 2.0,
+   "px": 512
+  },
+  "dead_grass": {
+   "albedo": "textures/dead_grass_albedo.jpg",
+   "normal": "textures/dead_grass_normal.jpg",
+   "roughness": "textures/dead_grass_roughness.jpg",
+   "tile_m": 3.0,
+   "px": 512
+  },
+  "marsh_water": {
+   "albedo": "textures/marsh_water_albedo.jpg",
+   "normal": "textures/marsh_water_normal.jpg",
+   "roughness": "textures/marsh_water_roughness.jpg",
+   "tile_m": 4.0,
+   "px": 512
+  },
+  "plank_wall": {
+   "albedo": "textures/plank_wall_albedo.jpg",
+   "normal": "textures/plank_wall_normal.jpg",
+   "roughness": "textures/plank_wall_roughness.jpg",
+   "tile_m": 2.0,
+   "px": 512
+  },
+  "mossy_stone_wall": {
+   "albedo": "textures/mossy_stone_wall_albedo.jpg",
+   "normal": "textures/mossy_stone_wall_normal.jpg",
+   "roughness": "textures/mossy_stone_wall_roughness.jpg",
+   "tile_m": 2.0,
+   "px": 512
+  },
+  "cracked_plaster": {
+   "albedo": "textures/cracked_plaster_albedo.jpg",
+   "normal": "textures/cracked_plaster_normal.jpg",
+   "roughness": "textures/cracked_plaster_roughness.jpg",
+   "tile_m": 2.0,
+   "px": 512
+  },
+  "shingle_roof": {
+   "albedo": "textures/shingle_roof_albedo.jpg",
+   "normal": "textures/shingle_roof_normal.jpg",
+   "roughness": "textures/shingle_roof_roughness.jpg",
+   "tile_m": 2.0,
+   "px": 512
+  },
+  "thatch_roof": {
+   "albedo": "textures/thatch_roof_albedo.jpg",
+   "normal": "textures/thatch_roof_normal.jpg",
+   "roughness": "textures/thatch_roof_roughness.jpg",
+   "tile_m": 2.0,
+   "px": 512
+  },
+  "tree_bark": {
+   "albedo": "textures/tree_bark_albedo.jpg",
+   "normal": "textures/tree_bark_normal.jpg",
+   "roughness": "textures/tree_bark_roughness.jpg",
+   "tile_m": 1.0,
+   "px": 512
+  },
+  "hedge": {
+   "albedo": "textures/hedge_albedo.jpg",
+   "normal": "textures/hedge_normal.jpg",
+   "roughness": "textures/hedge_roughness.jpg",
+   "tile_m": 1.5,
+   "px": 512
+  },
+  "wood_door": {
+   "albedo": "textures/wood_door_albedo.jpg",
+   "normal": "textures/wood_door_normal.jpg",
+   "roughness": "textures/wood_door_roughness.jpg",
+   "tile_m": 1.0,
+   "px": 512
+  },
+  "window_boarded": {
+   "albedo": "textures/window_boarded_albedo.webp",
+   "normal": "textures/window_boarded_normal.jpg",
+   "roughness": "textures/window_boarded_roughness.jpg",
+   "tile_m": 1.0,
+   "px": 512
+  },
+  "window_candlelit": {
+   "albedo": "textures/window_candlelit_albedo.webp",
+   "normal": "textures/window_candlelit_normal.jpg",
+   "roughness": "textures/window_candlelit_roughness.jpg",
+   "tile_m": 1.0,
+   "px": 512
+  },
+  "picket_fence": {
+   "albedo": "textures/picket_fence_albedo.webp",
+   "normal": "textures/picket_fence_normal.jpg",
+   "roughness": "textures/picket_fence_roughness.jpg",
+   "tile_m": 2.0,
+   "px": 512
+  },
+  "tree_card_1": {
+   "albedo": "textures/tree_card_1_albedo.webp",
+   "tile_m": 6.0,
+   "px": 512
+  },
+  "tree_card_2": {
+   "albedo": "textures/tree_card_2_albedo.webp",
+   "tile_m": 6.0,
+   "px": 512
+  },
+  "tree_card_3": {
+   "albedo": "textures/tree_card_3_albedo.webp",
+   "tile_m": 6.0,
+   "px": 512
+  }
+ },
+ "props": {
+  "gravestone": {
+   "file": "props/gravestone.glb",
+   "type": "glb prop",
+   "size_m": {
+    "x": 0.6,
+    "y_up": 1.09,
+    "z": 0.15
+   },
+   "kb": 54.3,
+   "animated": false
+  },
+  "lantern_post": {
+   "file": "props/lantern_post.glb",
+   "type": "glb prop",
+   "size_m": {
+    "x": 0.74,
+    "y_up": 3.0,
+    "z": 0.25
+   },
+   "kb": 47.6,
+   "animated": false
+  },
+  "well": {
+   "file": "props/well.glb",
+   "type": "glb prop",
+   "size_m": {
+    "x": 2.2,
+    "y_up": 2.6,
+    "z": 1.95
+   },
+   "kb": 123.2,
+   "animated": false
+  },
+  "cart": {
+   "file": "props/cart.glb",
+   "type": "glb prop",
+   "size_m": {
+    "x": 3.3,
+    "y_up": 0.88,
+    "z": 1.18
+   },
+   "kb": 46.5,
+   "animated": false
+  },
+  "barrel": {
+   "file": "props/barrel.glb",
+   "type": "glb prop",
+   "size_m": {
+    "x": 0.68,
+    "y_up": 0.9,
+    "z": 0.65
+   },
+   "kb": 88.8,
+   "animated": false
+  }
+ }
+}

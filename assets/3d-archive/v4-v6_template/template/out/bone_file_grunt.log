@@ -1,0 +1,49 @@
+could not get a list of mounted file-systems
+13:52:39 | INFO: Data are loaded, start creating Blender stuff
+13:52:39 | INFO: Blender create Mesh node Mannequin
+13:52:39 | INFO: glTF import finished in 0.44s
+Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-14 23:31:34)
+Fra:1 Mem:43.57M (Peak 52.42M) | Time:497875:52:41.61 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Skeleton Footman_eyes
+Fra:1 Mem:43.58M (Peak 52.42M) | Time:497875:52:41.61 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Skeleton Footman
+Fra:1 Mem:44.38M (Peak 52.42M) | Time:497875:52:41.62 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:44.38M (Peak 52.42M) | Time:497875:52:41.62 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading albedo
+Fra:1 Mem:44.66M (Peak 81.47M) | Time:497875:52:42.61 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Skeleton Footman_eyes
+Fra:1 Mem:44.67M (Peak 81.47M) | Time:497875:52:42.61 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Skeleton Footman
+Fra:1 Mem:45.47M (Peak 81.47M) | Time:497875:52:42.62 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:45.46M (Peak 81.47M) | Time:497875:52:42.62 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading emissive
+Fra:1 Mem:46.48M (Peak 81.47M) | Time:497875:52:42.62 | Mem:1.00M, Peak:1.00M | Scene | Updating Images | Loading albedo
+Fra:1 Mem:86.21M (Peak 98.20M) | Time:497875:52:44.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Skeleton Footman_eyes
+Fra:1 Mem:86.21M (Peak 98.20M) | Time:497875:52:44.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Skeleton Footman_HIGH
+Fra:1 Mem:99.46M (Peak 134.93M) | Time:497875:52:44.22 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:99.45M (Peak 134.93M) | Time:497875:52:44.22 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading normal
+Fra:1 Mem:99.45M (Peak 134.93M) | Time:497875:52:44.22 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading albedo
+Fra:1 Mem:99.45M (Peak 134.93M) | Time:497875:52:44.22 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading emissive
+Fra:1 Mem:89.14M (Peak 148.10M) | Time:497875:52:45.11 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Skeleton Footman_HIGH
+Fra:1 Mem:89.14M (Peak 148.10M) | Time:497875:52:45.11 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Skeleton Footman_eyes
+Fra:1 Mem:100.55M (Peak 148.10M) | Time:497875:52:45.19 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:100.54M (Peak 148.10M) | Time:497875:52:45.19 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ao
+Fra:1 Mem:102.54M (Peak 148.10M) | Time:497875:52:45.19 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading emissive
+Fra:1 Mem:104.54M (Peak 148.10M) | Time:497875:52:45.19 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading albedo
+Fra:1 Mem:66.20M (Peak 149.19M) | Time:497875:52:46.48 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Skeleton Footman_eyes
+Fra:1 Mem:66.20M (Peak 149.19M) | Time:497875:52:46.48 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Skeleton Footman
+Fra:1 Mem:67.00M (Peak 149.19M) | Time:497875:52:46.49 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:67.00M (Peak 149.19M) | Time:497875:52:46.49 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading albedo_damaged
+Fra:1 Mem:67.28M (Peak 149.19M) | Time:497875:52:47.29 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Skeleton Footman
+Fra:1 Mem:67.28M (Peak 149.19M) | Time:497875:52:47.29 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Skeleton Footman_eyes
+Fra:1 Mem:68.09M (Peak 149.19M) | Time:497875:52:47.29 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:68.09M (Peak 149.19M) | Time:497875:52:47.29 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading emissive_damaged
+Fra:1 Mem:68.09M (Peak 149.19M) | Time:497875:52:47.30 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading albedo_damaged
+13:52:48 | INFO: Starting glTF 2.0 export
+13:52:48 | INFO: Extracting primitive: Icosphere.001
+13:52:48 | INFO: Primitives created: 1
+13:52:48 | INFO: Extracting primitive: Sphere.001
+13:52:48 | INFO: Primitives created: 1
+13:52:48 | INFO: Draco encoder: Encoding mesh Skeleton Footman.
+13:52:48 | INFO: Draco encoder: Encoding mesh Skeleton Footman_eyes.
+13:52:48 | INFO: Finished glTF 2.0 export in 0.5563271045684814 s
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 14038 vertices, 28224 indices, raw size: 785332, encoded size: 101689, compression ratio: 7.72
+DracoEncoder | Preserve triangle order: no
+DracoEncoder | Encoded 136 vertices, 480 indices, raw size: 8032, encoded size: 1179, compression ratio: 6.81
+Fra:12 Mem:92.46M (Peak 93.43M) | Time:00:02.92 | Rendering 1 / 64 samples
+Fra:12 Mem:92.46M (Peak 93.43M) | Time:00:12.11 | Rendering 25 / 64 samples

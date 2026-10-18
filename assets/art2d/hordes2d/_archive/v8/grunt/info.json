@@ -1,0 +1,35 @@
+{
+ "horde": "bone_file",
+ "creature": "grunt",
+ "name": "Skeleton Footman",
+ "height_m": 1.8,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "death"
+ ],
+ "vfx": {
+  "death": "bone_dust",
+  "eyes": "#ff2a1a"
+ },
+ "views": [
+  "front",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 129784,
+  "back": 119964
+ },
+ "atlas_total_kb": 243.9,
+ "source": {
+  "concept": "web/assets/horde-bone.jpg",
+  "views": {
+   "front": "art-drop/modelsheets/bone/grunt_front_alt_kontext.png",
+   "back": "art-drop/modelsheets/bone/grunt_back.png"
+  }
+ }
+}

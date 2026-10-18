@@ -1,0 +1,18 @@
+{
+ "directions": {
+  "S": "dirs/S/frames.json",
+  "SE": "dirs/SE/frames.json",
+  "E": "dirs/E/frames.json",
+  "NE": "dirs/NE/frames.json",
+  "N": "dirs/N/frames.json"
+ },
+ "mirror": {
+  "SW": "SE",
+  "W": "E",
+  "NW": "NE"
+ },
+ "clips": [
+  "idle",
+  "talk"
+ ]
+}

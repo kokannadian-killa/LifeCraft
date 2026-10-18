@@ -1,0 +1,39 @@
+{
+ "horde": "moss_court",
+ "creature": "caster",
+ "name": "Spore Herald",
+ "height_m": 1.85,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "injured",
+  "death"
+ ],
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 165720,
+  "34": 122350,
+  "back": 126352
+ },
+ "atlas_total_kb": 404.7,
+ "source": {
+  "concept": "art/template2d/sources/moss_court/caster_front.png",
+  "views": {
+   "front": "art/template2d/sources/moss_court/caster_front.png",
+   "34": "art/template2d/sources/moss_court/caster_34.png",
+   "back": "art/template2d/sources/moss_court/caster_back.png"
+  }
+ }
+}

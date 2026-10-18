@@ -1,0 +1,33 @@
+{
+ "clips": {
+  "blood_splat": {
+   "start": 0,
+   "count": 8,
+   "fps": 14,
+   "loop": false
+  }
+ },
+ "cell": [
+  128,
+  128
+ ],
+ "cols": 8,
+ "rows": 1,
+ "atlas": [
+  1024,
+  128
+ ],
+ "pivot_px": [
+  64.0,
+  64.0
+ ],
+ "maps": {
+  "albedo": "atlas_albedo.webp",
+  "normal": "atlas_normal.webp",
+  "emissive": "atlas_emissive.webp"
+ },
+ "additive": false,
+ "height_m": 1.0,
+ "thumb_clip": "blood_splat",
+ "notes": "procedural tools/fx.py"
+}

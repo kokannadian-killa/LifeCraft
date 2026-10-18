@@ -1,0 +1,164 @@
+{
+ "textures": {
+  "cobble": {
+   "albedo": "textures/cobble_albedo.png",
+   "normal": "textures/cobble_normal.png",
+   "size": 512,
+   "tileable": true,
+   "hook": "realm3d.js makeTextures() T.cobble"
+  },
+  "wall": {
+   "albedo": "textures/wall_albedo.png",
+   "normal": "textures/wall_normal.png",
+   "size": 512,
+   "tileable": true,
+   "hook": "realm3d.js makeTextures() T.wall"
+  },
+  "roof": {
+   "albedo": "textures/roof_albedo.png",
+   "normal": "textures/roof_normal.png",
+   "size": 512,
+   "tileable": true,
+   "hook": "realm3d.js makeTextures() T.roof"
+  },
+  "deadwoods": {
+   "albedo": "textures/deadwoods_albedo.png",
+   "normal": "textures/deadwoods_normal.png",
+   "size": 512,
+   "tileable": true,
+   "hook": "realm3d.js makeTextures() T.ground"
+  },
+  "moss": {
+   "albedo": "textures/moss_albedo.png",
+   "normal": "textures/moss_normal.png",
+   "size": 512,
+   "tileable": true,
+   "hook": "realm3d.js makeTextures() T.grass"
+  },
+  "water": {
+   "albedo": "textures/water_albedo.png",
+   "normal": "textures/water_normal.png",
+   "size": 512,
+   "tileable": true,
+   "hook": "realm3d.js makeTextures() T.marsh"
+  },
+  "stone": {
+   "albedo": "textures/stone_albedo.png",
+   "normal": "textures/stone_normal.png",
+   "size": 512,
+   "tileable": true,
+   "hook": "realm3d.js makeTextures() T.stone"
+  },
+  "wood": {
+   "albedo": "textures/wood_albedo.png",
+   "normal": "textures/wood_normal.png",
+   "size": 512,
+   "tileable": true,
+   "hook": "realm3d.js makeTextures() T.fence"
+  }
+ },
+ "models": {
+  "cottage_a": {
+   "file": "models/cottage_a.glb",
+   "units": "metres, Y-up, origin at ground centre",
+   "tris": 56,
+   "hook": "realm3d.js world instancing"
+  },
+  "cottage_b": {
+   "file": "models/cottage_b.glb",
+   "units": "metres, Y-up, origin at ground centre",
+   "tris": 56,
+   "hook": "realm3d.js world instancing"
+  },
+  "cottage_c": {
+   "file": "models/cottage_c.glb",
+   "units": "metres, Y-up, origin at ground centre",
+   "tris": 56,
+   "hook": "realm3d.js world instancing"
+  },
+  "dead_tree": {
+   "file": "models/dead_tree.glb",
+   "units": "metres, Y-up, origin at ground centre",
+   "tris": 128,
+   "hook": "realm3d.js world instancing"
+  },
+  "fence": {
+   "file": "models/fence.glb",
+   "units": "metres, Y-up, origin at ground centre",
+   "tris": 60,
+   "hook": "realm3d.js world instancing"
+  },
+  "cache_chest": {
+   "file": "models/cache_chest.glb",
+   "units": "metres, Y-up, origin at ground centre",
+   "tris": 84,
+   "hook": "realm3d.js world instancing"
+  },
+  "market_stall": {
+   "file": "models/market_stall.glb",
+   "units": "metres, Y-up, origin at ground centre",
+   "tris": 68,
+   "hook": "realm3d.js world instancing"
+  },
+  "guild_banner": {
+   "file": "models/guild_banner.glb",
+   "units": "metres, Y-up, origin at ground centre",
+   "tris": 56,
+   "hook": "realm3d.js world instancing"
+  },
+  "potion": {
+   "file": "models/potion.glb",
+   "units": "metres, Y-up, origin at ground centre",
+   "tris": 400,
+   "hook": "realm3d.js world instancing"
+  },
+  "arena_ground_disc": {
+   "file": "models/arena_ground_disc.glb",
+   "units": "metres, Y-up, origin at ground centre",
+   "tris": 384,
+   "hook": "battle scene (battle.js) via GLTFLoader"
+  },
+  "arena_ruins": {
+   "file": "models/arena_ruins.glb",
+   "units": "metres, Y-up, origin at ground centre",
+   "tris": 60,
+   "hook": "battle scene (battle.js) via GLTFLoader"
+  },
+  "arena_rocks": {
+   "file": "models/arena_rocks.glb",
+   "units": "metres, Y-up, origin at ground centre",
+   "tris": 320,
+   "hook": "battle scene (battle.js) via GLTFLoader"
+  },
+  "hero_base": {
+   "file": "models/hero_base.glb",
+   "units": "metres, Y-up, origin at ground centre",
+   "tris": 140,
+   "hook": "battle scene (battle.js) via GLTFLoader"
+  },
+  "horde_ash_walker": {
+   "file": "models/horde_ash_walker.glb",
+   "units": "metres, Y-up, origin at ground centre",
+   "tris": 152,
+   "hook": "battle scene (battle.js) via GLTFLoader"
+  },
+  "horde_bone_file": {
+   "file": "models/horde_bone_file.glb",
+   "units": "metres, Y-up, origin at ground centre",
+   "tris": 212,
+   "hook": "battle scene (battle.js) via GLTFLoader"
+  },
+  "horde_iron_shade": {
+   "file": "models/horde_iron_shade.glb",
+   "units": "metres, Y-up, origin at ground centre",
+   "tris": 164,
+   "hook": "battle scene (battle.js) via GLTFLoader"
+  },
+  "horde_moss_court": {
+   "file": "models/horde_moss_court.glb",
+   "units": "metres, Y-up, origin at ground centre",
+   "tris": 176,
+   "hook": "battle scene (battle.js) via GLTFLoader"
+  }
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "bone_file": {
+  "grunt": {
+   "name": "Skeleton Footman",
+   "views": {
+    "front": {
+     "weapon_poly": [
+      [
+       34,
+       751
+      ],
+      [
+       341,
+       563
+      ],
+      [
+       393,
+       563
+      ],
+      [
+       410,
+       922
+      ],
+      [
+       34,
+       922
+      ]
+     ],
+     "weapon_pivot": [
+      324,
+      614
+     ],
+     "body_x": [
+      250,
+      780
+     ]
+    }
+   },
+   "notes": "painted sheets are canonical (Ko 14:33); ko-refs kit = small part detail only"
+  },
+  "caster": {
+   "name": "Bone Archer"
+  },
+  "skirmisher": {
+   "name": "Marrow Crawler",
+   "height_m": 1.0
+  },
+  "elite": {
+   "name": "Ossuary Knight"
+  }
+ },
+ "ash_walkers": {
+  "*": {
+   "levels": {
+    "gamma": 1.45,
+    "gain": 1.12
+   }
+  }
+ }
+}

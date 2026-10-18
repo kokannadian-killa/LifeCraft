@@ -1,0 +1,1530 @@
+{
+ "format": "frames.json v1 (see art/sprites/README.md)",
+ "entries": {
+  "ravens/raven": {
+   "category": "ravens",
+   "name": "raven",
+   "dir": "ravens/raven/",
+   "frames": "frames.json",
+   "clips": [
+    "fly",
+    "glide",
+    "land",
+    "perch_idle",
+    "peck",
+    "take_off",
+    "injured"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x for the other side)"
+   },
+   "height_m": 0.45,
+   "kb": 77.2,
+   "thumb": "thumb.webp"
+  },
+  "ravens/raven_flock": {
+   "category": "ravens",
+   "name": "raven_flock",
+   "dir": "ravens/raven_flock/",
+   "frames": "frames.json",
+   "clips": [
+    "flock_burst"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default"
+   },
+   "height_m": 1.6,
+   "kb": 58.7,
+   "thumb": "thumb.webp"
+  },
+  "hordes/bone_file/grunt": {
+   "category": "hordes",
+   "horde": "bone_file",
+   "creature": "grunt",
+   "name": "Skeleton Footman",
+   "dir": "hordes/bone_file/grunt/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.8,
+   "kb": 348.5,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/bone_file/caster": {
+   "category": "hordes",
+   "horde": "bone_file",
+   "creature": "caster",
+   "name": "Bone Archer",
+   "dir": "hordes/bone_file/caster/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "kb": 350.0,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/bone_file/skirmisher": {
+   "category": "hordes",
+   "horde": "bone_file",
+   "creature": "skirmisher",
+   "name": "Marrow Crawler",
+   "dir": "hordes/bone_file/skirmisher/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.2,
+   "kb": 592.1,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/bone_file/elite": {
+   "category": "hordes",
+   "horde": "bone_file",
+   "creature": "elite",
+   "name": "Ossuary Knight",
+   "dir": "hordes/bone_file/elite/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 2.4,
+   "kb": 275.5,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/ash_walkers/grunt": {
+   "category": "hordes",
+   "horde": "ash_walkers",
+   "creature": "grunt",
+   "name": "Cinder Husk",
+   "dir": "hordes/ash_walkers/grunt/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.8,
+   "kb": 249.7,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/ash_walkers/caster": {
+   "category": "hordes",
+   "horde": "ash_walkers",
+   "creature": "caster",
+   "name": "Ember Speaker",
+   "dir": "hordes/ash_walkers/caster/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "kb": 297.4,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/ash_walkers/skirmisher": {
+   "category": "hordes",
+   "horde": "ash_walkers",
+   "creature": "skirmisher",
+   "name": "Soot Runner",
+   "dir": "hordes/ash_walkers/skirmisher/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.2,
+   "kb": 214.6,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/ash_walkers/elite": {
+   "category": "hordes",
+   "horde": "ash_walkers",
+   "creature": "elite",
+   "name": "Pyre Warden",
+   "dir": "hordes/ash_walkers/elite/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 2.4,
+   "kb": 256.6,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/iron_shades/grunt": {
+   "category": "hordes",
+   "horde": "iron_shades",
+   "creature": "grunt",
+   "name": "Rust Shade",
+   "dir": "hordes/iron_shades/grunt/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.8,
+   "kb": 270.9,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/iron_shades/caster": {
+   "category": "hordes",
+   "horde": "iron_shades",
+   "creature": "caster",
+   "name": "Forge Whisper",
+   "dir": "hordes/iron_shades/caster/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "kb": 270.5,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/iron_shades/skirmisher": {
+   "category": "hordes",
+   "horde": "iron_shades",
+   "creature": "skirmisher",
+   "name": "Chain Wraith",
+   "dir": "hordes/iron_shades/skirmisher/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.2,
+   "kb": 281.3,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/iron_shades/elite": {
+   "category": "hordes",
+   "horde": "iron_shades",
+   "creature": "elite",
+   "name": "Anvil Knight",
+   "dir": "hordes/iron_shades/elite/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 2.4,
+   "kb": 299.3,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/moss_court/grunt": {
+   "category": "hordes",
+   "horde": "moss_court",
+   "creature": "grunt",
+   "name": "Bog Courtier",
+   "dir": "hordes/moss_court/grunt/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.8,
+   "kb": 382.1,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/moss_court/caster": {
+   "category": "hordes",
+   "horde": "moss_court",
+   "creature": "caster",
+   "name": "Spore Herald",
+   "dir": "hordes/moss_court/caster/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "kb": 404.7,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/moss_court/skirmisher": {
+   "category": "hordes",
+   "horde": "moss_court",
+   "creature": "skirmisher",
+   "name": "Thorn Page",
+   "dir": "hordes/moss_court/skirmisher/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.2,
+   "kb": 372.1,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/moss_court/elite": {
+   "category": "hordes",
+   "horde": "moss_court",
+   "creature": "elite",
+   "name": "Lichen Regent",
+   "dir": "hordes/moss_court/elite/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 2.4,
+   "kb": 416.2,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/fallen_choir/grunt": {
+   "category": "hordes",
+   "horde": "fallen_choir",
+   "creature": "grunt",
+   "name": "Fallen Choir Grunt",
+   "dir": "hordes/fallen_choir/grunt/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.8,
+   "kb": 347.5,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/fallen_choir/caster": {
+   "category": "hordes",
+   "horde": "fallen_choir",
+   "creature": "caster",
+   "name": "Fallen Choir Caster",
+   "dir": "hordes/fallen_choir/caster/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "kb": 294.9,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/fallen_choir/skirmisher": {
+   "category": "hordes",
+   "horde": "fallen_choir",
+   "creature": "skirmisher",
+   "name": "Fallen Choir Skirmisher",
+   "dir": "hordes/fallen_choir/skirmisher/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.2,
+   "kb": 314.5,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/fallen_choir/elite": {
+   "category": "hordes",
+   "horde": "fallen_choir",
+   "creature": "elite",
+   "name": "Fallen Choir Elite",
+   "dir": "hordes/fallen_choir/elite/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 2.4,
+   "kb": 331.8,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/fly_court/grunt": {
+   "category": "hordes",
+   "horde": "fly_court",
+   "creature": "grunt",
+   "name": "Fly Court Grunt",
+   "dir": "hordes/fly_court/grunt/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.8,
+   "kb": 376.2,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/fly_court/caster": {
+   "category": "hordes",
+   "horde": "fly_court",
+   "creature": "caster",
+   "name": "Fly Court Caster",
+   "dir": "hordes/fly_court/caster/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "kb": 272.0,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/fly_court/skirmisher": {
+   "category": "hordes",
+   "horde": "fly_court",
+   "creature": "skirmisher",
+   "name": "Fly Court Skirmisher",
+   "dir": "hordes/fly_court/skirmisher/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.2,
+   "kb": 244.6,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/fly_court/elite": {
+   "category": "hordes",
+   "horde": "fly_court",
+   "creature": "elite",
+   "name": "Fly Court Elite",
+   "dir": "hordes/fly_court/elite/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 2.4,
+   "kb": 338.8,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/drowned_tide/grunt": {
+   "category": "hordes",
+   "horde": "drowned_tide",
+   "creature": "grunt",
+   "name": "Drowned Tide Grunt",
+   "dir": "hordes/drowned_tide/grunt/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.8,
+   "kb": 270.4,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/drowned_tide/caster": {
+   "category": "hordes",
+   "horde": "drowned_tide",
+   "creature": "caster",
+   "name": "Drowned Tide Caster",
+   "dir": "hordes/drowned_tide/caster/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "kb": 307.5,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/drowned_tide/skirmisher": {
+   "category": "hordes",
+   "horde": "drowned_tide",
+   "creature": "skirmisher",
+   "name": "Drowned Tide Skirmisher",
+   "dir": "hordes/drowned_tide/skirmisher/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.2,
+   "kb": 257.1,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/drowned_tide/elite": {
+   "category": "hordes",
+   "horde": "drowned_tide",
+   "creature": "elite",
+   "name": "Drowned Tide Elite",
+   "dir": "hordes/drowned_tide/elite/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 2.4,
+   "kb": 342.8,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/velvet_masque/grunt": {
+   "category": "hordes",
+   "horde": "velvet_masque",
+   "creature": "grunt",
+   "name": "Velvet Masque Grunt",
+   "dir": "hordes/velvet_masque/grunt/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.8,
+   "kb": 323.5,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/velvet_masque/caster": {
+   "category": "hordes",
+   "horde": "velvet_masque",
+   "creature": "caster",
+   "name": "Velvet Masque Caster",
+   "dir": "hordes/velvet_masque/caster/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "kb": 258.9,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/velvet_masque/skirmisher": {
+   "category": "hordes",
+   "horde": "velvet_masque",
+   "creature": "skirmisher",
+   "name": "Velvet Masque Skirmisher",
+   "dir": "hordes/velvet_masque/skirmisher/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.2,
+   "kb": 295.6,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/velvet_masque/elite": {
+   "category": "hordes",
+   "horde": "velvet_masque",
+   "creature": "elite",
+   "name": "Velvet Masque Elite",
+   "dir": "hordes/velvet_masque/elite/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 2.4,
+   "kb": 333.9,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "chests/chest_common": {
+   "category": "chests",
+   "name": "chest_common",
+   "dir": "chests/chest_common/",
+   "frames": "frames.json",
+   "clips": [
+    "closed",
+    "opening",
+    "open",
+    "loot_burst"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x)"
+   },
+   "height_m": 0.6,
+   "kb": 56.9,
+   "thumb": "thumb.webp"
+  },
+  "chests/chest_rare": {
+   "category": "chests",
+   "name": "chest_rare",
+   "dir": "chests/chest_rare/",
+   "frames": "frames.json",
+   "clips": [
+    "closed",
+    "opening",
+    "open",
+    "loot_burst"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x)"
+   },
+   "height_m": 0.6,
+   "kb": 64.0,
+   "thumb": "thumb.webp"
+  },
+  "chests/chest_epic": {
+   "category": "chests",
+   "name": "chest_epic",
+   "dir": "chests/chest_epic/",
+   "frames": "frames.json",
+   "clips": [
+    "closed",
+    "opening",
+    "open",
+    "loot_burst"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x)"
+   },
+   "height_m": 0.6,
+   "kb": 81.5,
+   "thumb": "thumb.webp"
+  },
+  "chests/mimic": {
+   "category": "chests",
+   "name": "mimic",
+   "dir": "chests/mimic/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "snap_open",
+    "chomp",
+    "hit",
+    "death"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x)"
+   },
+   "height_m": 0.6,
+   "kb": 64.5,
+   "thumb": "thumb.webp"
+  },
+  "chests/loot_cache": {
+   "category": "chests",
+   "name": "loot_cache",
+   "dir": "chests/loot_cache/",
+   "frames": "frames.json",
+   "clips": [
+    "hidden",
+    "found",
+    "found_loop",
+    "sealing"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x)"
+   },
+   "height_m": 0.5,
+   "kb": 46.1,
+   "thumb": "thumb.webp"
+  },
+  "fx/loot_sparkle": {
+   "category": "fx",
+   "name": "loot_sparkle",
+   "dir": "fx/loot_sparkle/",
+   "frames": "frames.json",
+   "clips": [
+    "loot_sparkle"
+   ],
+   "additive": true,
+   "height_m": 1.0,
+   "kb": 19.2,
+   "thumb": "thumb.webp"
+  },
+  "fx/hit_spark": {
+   "category": "fx",
+   "name": "hit_spark",
+   "dir": "fx/hit_spark/",
+   "frames": "frames.json",
+   "clips": [
+    "hit_spark"
+   ],
+   "additive": true,
+   "height_m": 1.0,
+   "kb": 21.8,
+   "thumb": "thumb.webp"
+  },
+  "fx/blood_splat": {
+   "category": "fx",
+   "name": "blood_splat",
+   "dir": "fx/blood_splat/",
+   "frames": "frames.json",
+   "clips": [
+    "blood_splat"
+   ],
+   "additive": false,
+   "height_m": 1.0,
+   "kb": 5.0,
+   "thumb": "thumb.webp"
+  },
+  "fx/ember": {
+   "category": "fx",
+   "name": "ember",
+   "dir": "fx/ember/",
+   "frames": "frames.json",
+   "clips": [
+    "ember"
+   ],
+   "additive": true,
+   "height_m": 1.0,
+   "kb": 29.9,
+   "thumb": "thumb.webp"
+  },
+  "fx/fog_wisp": {
+   "category": "fx",
+   "name": "fog_wisp",
+   "dir": "fx/fog_wisp/",
+   "frames": "frames.json",
+   "clips": [
+    "fog_wisp"
+   ],
+   "additive": true,
+   "height_m": 1.0,
+   "kb": 108.7,
+   "thumb": "thumb.webp"
+  },
+  "fx/shrine_glow": {
+   "category": "fx",
+   "name": "shrine_glow",
+   "dir": "fx/shrine_glow/",
+   "frames": "frames.json",
+   "clips": [
+    "shrine_glow"
+   ],
+   "additive": true,
+   "height_m": 1.0,
+   "kb": 58.0,
+   "thumb": "thumb.webp"
+  },
+  "haunts/window_face": {
+   "category": "haunts",
+   "name": "window_face",
+   "dir": "haunts/window_face/",
+   "frames": "frames.json",
+   "clips": [
+    "window_face"
+   ],
+   "additive": true,
+   "height_m": 1.0,
+   "kb": 15.7,
+   "thumb": "thumb.webp"
+  },
+  "haunts/shadow_runner": {
+   "category": "haunts",
+   "name": "shadow_runner",
+   "dir": "haunts/shadow_runner/",
+   "frames": "frames.json",
+   "clips": [
+    "shadow_runner"
+   ],
+   "additive": false,
+   "height_m": 1.8,
+   "kb": 16.6,
+   "thumb": "thumb.webp"
+  },
+  "haunts/ground_hands": {
+   "category": "haunts",
+   "name": "ground_hands",
+   "dir": "haunts/ground_hands/",
+   "frames": "frames.json",
+   "clips": [
+    "ground_hands"
+   ],
+   "additive": false,
+   "height_m": 1.0,
+   "kb": 16.4,
+   "thumb": "thumb.webp"
+  },
+  "haunts/red_eyes": {
+   "category": "haunts",
+   "name": "red_eyes",
+   "dir": "haunts/red_eyes/",
+   "frames": "frames.json",
+   "clips": [
+    "red_eyes"
+   ],
+   "additive": true,
+   "height_m": 1.0,
+   "kb": 6.0,
+   "thumb": "thumb.webp"
+  },
+  "haunts/headless_rider": {
+   "category": "haunts",
+   "name": "headless_rider",
+   "dir": "haunts/headless_rider/",
+   "frames": "frames.json",
+   "clips": [
+    "headless_rider"
+   ],
+   "additive": true,
+   "height_m": 2.4,
+   "kb": 29.2,
+   "thumb": "thumb.webp"
+  },
+  "haunts/ghost_wagon": {
+   "category": "haunts",
+   "name": "ghost_wagon",
+   "dir": "haunts/ghost_wagon/",
+   "frames": "frames.json",
+   "clips": [
+    "ghost_wagon"
+   ],
+   "additive": true,
+   "height_m": 2.2,
+   "kb": 34.0,
+   "thumb": "thumb.webp"
+  },
+  "haunts/cursed_lantern": {
+   "category": "haunts",
+   "name": "cursed_lantern",
+   "dir": "haunts/cursed_lantern/",
+   "frames": "frames.json",
+   "clips": [
+    "cursed_lantern"
+   ],
+   "additive": true,
+   "height_m": 0.6,
+   "kb": 14.0,
+   "thumb": "thumb.webp"
+  },
+  "haunts/wisp_trail": {
+   "category": "haunts",
+   "name": "wisp_trail",
+   "dir": "haunts/wisp_trail/",
+   "frames": "frames.json",
+   "clips": [
+    "wisp_trail"
+   ],
+   "additive": true,
+   "height_m": 1.0,
+   "kb": 21.4,
+   "thumb": "thumb.webp"
+  },
+  "haunts/elevator_scream": {
+   "category": "haunts",
+   "name": "elevator_scream",
+   "dir": "haunts/elevator_scream/",
+   "frames": "frames.json",
+   "clips": [
+    "elevator_scream"
+   ],
+   "additive": true,
+   "height_m": 6.0,
+   "kb": 44.3,
+   "thumb": "thumb.webp"
+  },
+  "haunts/pumpjack_lurch": {
+   "category": "haunts",
+   "name": "pumpjack_lurch",
+   "dir": "haunts/pumpjack_lurch/",
+   "frames": "frames.json",
+   "clips": [
+    "pumpjack_lurch"
+   ],
+   "additive": true,
+   "height_m": 2.0,
+   "kb": 24.7,
+   "thumb": "thumb.webp"
+  },
+  "haunts/whisper_vignette": {
+   "category": "haunts",
+   "name": "whisper_vignette",
+   "dir": "haunts/whisper_vignette/",
+   "frames": "frames.json",
+   "clips": [
+    "whisper_vignette"
+   ],
+   "additive": false,
+   "height_m": 0,
+   "kb": 117.5,
+   "thumb": "thumb.webp"
+  },
+  "player/avatar": {
+   "category": "player",
+   "name": "avatar",
+   "title": "Wanderer",
+   "dir": "player/avatar/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "injured",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 313.5,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "npcs/moss": {
+   "category": "npcs",
+   "name": "moss",
+   "title": "Moss the Raven Keeper",
+   "dir": "npcs/moss/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "talk"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.7,
+   "kb": 60.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "props/grain_elevator": {
+   "category": "props",
+   "name": "grain_elevator",
+   "dir": "props/grain_elevator/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x)"
+   },
+   "height_m": 10.8,
+   "kb": 19.5,
+   "thumb": "thumb.webp"
+  },
+  "props/ruined_barn": {
+   "category": "props",
+   "name": "ruined_barn",
+   "dir": "props/ruined_barn/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x)"
+   },
+   "height_m": 5.6000000000000005,
+   "kb": 14.1,
+   "thumb": "thumb.webp"
+  },
+  "props/grain_bins": {
+   "category": "props",
+   "name": "grain_bins",
+   "dir": "props/grain_bins/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x)"
+   },
+   "height_m": 4.0,
+   "kb": 10.5,
+   "thumb": "thumb.webp"
+  },
+  "props/pumpjack": {
+   "category": "props",
+   "name": "pumpjack",
+   "dir": "props/pumpjack/",
+   "frames": "frames.json",
+   "clips": [
+    "pump",
+    "lurch"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x)"
+   },
+   "height_m": 4.0,
+   "kb": 76.7,
+   "thumb": "thumb.webp"
+  },
+  "props/broken_fence": {
+   "category": "props",
+   "name": "broken_fence",
+   "dir": "props/broken_fence/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x)"
+   },
+   "height_m": 2.5600000000000005,
+   "kb": 5.4,
+   "thumb": "thumb.webp"
+  },
+  "props/shelterbelt_tree": {
+   "category": "props",
+   "name": "shelterbelt_tree",
+   "dir": "props/shelterbelt_tree/",
+   "frames": "frames.json",
+   "clips": [
+    "sway"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x)"
+   },
+   "height_m": 4.800000000000001,
+   "kb": 24.6,
+   "thumb": "thumb.webp"
+  },
+  "props/hay_bale": {
+   "category": "props",
+   "name": "hay_bale",
+   "dir": "props/hay_bale/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x)"
+   },
+   "height_m": 1.4400000000000002,
+   "kb": 2.8,
+   "thumb": "thumb.webp"
+  },
+  "props/gravel_road_straight": {
+   "category": "props",
+   "name": "gravel_road_straight",
+   "dir": "props/gravel_road_straight/",
+   "frames": "frames.json",
+   "clips": [
+    "decal"
+   ],
+   "additive": false,
+   "height_m": 4.0,
+   "kb": 23.8,
+   "thumb": "thumb.webp"
+  },
+  "props/gravel_road_end": {
+   "category": "props",
+   "name": "gravel_road_end",
+   "dir": "props/gravel_road_end/",
+   "frames": "frames.json",
+   "clips": [
+    "decal"
+   ],
+   "additive": false,
+   "height_m": 4.0,
+   "kb": 16.9,
+   "thumb": "thumb.webp"
+  },
+  "props/gravel_road_puddle": {
+   "category": "props",
+   "name": "gravel_road_puddle",
+   "dir": "props/gravel_road_puddle/",
+   "frames": "frames.json",
+   "clips": [
+    "decal"
+   ],
+   "additive": false,
+   "height_m": 4.0,
+   "kb": 23.6,
+   "thumb": "thumb.webp"
+  },
+  "npcs/warden": {
+   "category": "npcs",
+   "name": "warden",
+   "title": "Warden Ash",
+   "dir": "npcs/warden/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "talk"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.8,
+   "kb": 69.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "npcs/blacksmith": {
+   "category": "npcs",
+   "name": "blacksmith",
+   "title": "Brann the Blacksmith",
+   "dir": "npcs/blacksmith/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "talk"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.8,
+   "kb": 79.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  }
+ }
+}

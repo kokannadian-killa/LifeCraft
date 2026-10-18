@@ -1,0 +1,77 @@
+<!doctype html><html><head><meta charset="utf-8"><title>LifeCraft 2.5D Footman v8</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;background:#0b0c10;overflow:hidden;font:13px sans-serif;color:#ccc}#ui{position:fixed;left:8px;top:8px;background:#0008;padding:6px 8px;border-radius:6px}button{margin:2px}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head><body>
+<div id="ui">Bone File 2.5D · <span id="btns"></span></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { DRACOLoader } from './vendor/DRACOLoader.js';
+import { Enemy2D } from './enemy2d.js';
+const Q = new URLSearchParams(location.search), SHOT = Q.has('shot');
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: SHOT });
+R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(innerWidth, innerHeight);
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.15;
+document.body.appendChild(R.domElement);
+const S = new THREE.Scene(); S.background = new THREE.Color('#141a24'); S.fog = new THREE.FogExp2('#1a2130', 0.035);
+const cam = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 200); cam.position.set(-1.2, 1.7, 5.2); cam.lookAt(0.3, 1.15, -0.5);
+// lights: cool moon key + warm torch accents + cool rim from behind the enemies
+S.add(new THREE.HemisphereLight('#6d7c9c', '#2a2218', 1.3));
+const moon = new THREE.DirectionalLight('#b8c8ff', 1.6); moon.position.set(-6, 9, 6); moon.castShadow = true;
+Object.assign(moon.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9 }); moon.shadow.mapSize.set(2048, 2048); moon.shadow.bias = -0.0004; S.add(moon);
+const fill = new THREE.PointLight('#ffb070', 10, 9, 1.3); fill.position.set(-0.5, 1.8, 2.6); S.add(fill);
+const rim = new THREE.DirectionalLight('#8fb4ff', 1.4); rim.position.set(2, 4, -8); S.add(rim);
+for (const [x, z] of [[-3.6, -0.6], [3.9, -0.3]]) { const l = new THREE.PointLight('#ff9a4a', 14, 10, 1.4); l.position.set(x, 1.6, z); l.castShadow = true; S.add(l);
+  const fl = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffcf8a' })); fl.position.copy(l.position); S.add(fl);
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(.04, .05, 1.6), new THREE.MeshStandardMaterial({ color: '#2a1f17' })); post.position.set(x, .8, z); post.castShadow = true; S.add(post); }
+// ground: procedural cobble/dirt canvas
+const cv = document.createElement('canvas'); cv.width = cv.height = 512; const g = cv.getContext('2d');
+g.fillStyle = '#3a342c'; g.fillRect(0, 0, 512, 512);
+for (let i = 0; i < 2600; i++) { const v = 40 + Math.random() * 40 | 0; g.fillStyle = `rgba(${v + 8},${v + 4},${v},${Math.random() * .5})`; g.beginPath(); g.ellipse(Math.random() * 512, Math.random() * 512, 3 + Math.random() * 14, 3 + Math.random() * 10, Math.random() * 3, 0, 7); g.fill(); }
+const gt = new THREE.CanvasTexture(cv); gt.wrapS = gt.wrapT = THREE.RepeatWrapping; gt.repeat.set(6, 6); gt.colorSpace = THREE.SRGBColorSpace;
+const ground = new THREE.Mesh(new THREE.CircleGeometry(30, 64), new THREE.MeshStandardMaterial({ map: gt, roughness: .95 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; S.add(ground);
+// ground mist cards (hide the cropped lower bodies)
+const mc = document.createElement('canvas'); mc.width = mc.height = 256; const m = mc.getContext('2d');
+for (let i = 0; i < 60; i++) { const x = Math.random() * 256, y = 128 + (Math.random() - .5) * 90, r = 30 + Math.random() * 60;
+  const gr = m.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(120,135,160,.10)'); gr.addColorStop(1, 'rgba(120,135,160,0)'); m.fillStyle = gr; m.fillRect(0, 0, 256, 256); }
+m.globalCompositeOperation='destination-in'; const hg=m.createLinearGradient(0,0,256,0); hg.addColorStop(0,'rgba(0,0,0,0)'); hg.addColorStop(.25,'#000'); hg.addColorStop(.75,'#000'); hg.addColorStop(1,'rgba(0,0,0,0)'); m.fillStyle=hg; m.fillRect(0,0,256,256);
+const mt = new THREE.CanvasTexture(mc); const mists = [];
+for (let i = 0; i < 9; i++) { const s = new THREE.Mesh(new THREE.PlaneGeometry(7, 0.9), new THREE.MeshBasicMaterial({ map: mt, transparent: true, depthWrite: false, fog: true, opacity: .25 }));
+  s.position.set(-1 + (i % 3) * 2.2, .18 + (i % 2) * .1, -1.2 + Math.floor(i / 3) * 1.1); S.add(s); mists.push(s); }
+// props from the 3D world (draco GLBs)
+const dl = new DRACOLoader().setDecoderPath('./vendor/draco/'); const gl = new GLTFLoader().setDRACOLoader(dl);
+const prop = async (f, p, s = 1, ry = 0) => { try { const o = (await gl.loadAsync(f)).scene; o.position.set(...p); o.scale.setScalar(s); o.rotation.y = ry;
+  o.traverse(c => { if (c.isMesh) { c.castShadow = c.receiveShadow = true; } }); S.add(o); } catch (e) { console.warn('prop', f, e); } };
+await Promise.all([prop('../props_v2/cottage/cottage.glb', [-6, 0, -6], 1.2, .5), prop('../props_v2/dead_tree/dead_tree.glb', [5.5, 0, -4], 1.3),
+  prop('../props_v2/dead_tree/dead_tree.glb', [-5, 0, 0.5], 1.0, 2), prop('../props_v2/well/well.glb', [4.2, 0, 2.2], 1, 1),
+  prop('../props_v2/gravestone/gravestone.glb', [-2.6, 0, -2.6], 1, .3), prop('../props_v2/gravestone/gravestone.glb', [2.6, 0, -3.1], 1, -.4)]);
+// reward cue: warm light breaking through the dark (god-ray cone + golden spot on the enemy)
+const ray = new THREE.Mesh(new THREE.ConeGeometry(1.5, 9, 32, 1, true), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  uniforms: { c: { value: new THREE.Color('#ffc477') } }, vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: 'uniform vec3 c; varying vec2 vU; void main(){ float a=pow(1.-vU.y,1.2)*.13*smoothstep(0.,.25,vU.y)*(.6+.4*sin(vU.x*40.)); gl_FragColor=vec4(c*a,a); }' }));
+ray.position.set(2.2, 4.3, -1.2); ray.rotation.z = -0.42; S.add(ray);
+const spot = new THREE.SpotLight('#ffcf8a', 30, 14, 0.45, 0.6, 1.2); spot.position.set(4.0, 8.2, -2.2); spot.target.position.set(0.2, 0.5, 0); spot.castShadow = true; S.add(spot, spot.target);
+// enemies
+const base = '../hordes2d/bone_file/';
+const roster = [['grunt', 1.85, 0.2, 0]];
+const E = [];
+for (const [r, h, x, z] of roster) { const e = await Enemy2D.load(THREE, base + r + '/', { height: h }); e.object.position.set(x, 0, z); S.add(e.object); E.push(e); e.role = r; }
+// loot glint left behind after the death burst
+const gem = new THREE.Mesh(new THREE.OctahedronGeometry(.11), new THREE.MeshStandardMaterial({ color: '#ffd27a', emissive: '#ffb340', emissiveIntensity: 3, roughness: .2, metalness: .6 }));
+gem.position.set(0.2, 0.18, 0.15); gem.visible = false; S.add(gem); const gl2 = new THREE.PointLight('#ffc060', 0, 3); gl2.position.set(0.2, .4, .3); S.add(gl2);
+E[0].onDeath = () => { gem.visible = true; gl2.intensity = 4; };
+const clips = ['idle', 'walk', 'attack', 'hit', 'death'];
+document.getElementById('btns').innerHTML = clips.map(c => `<button data-c="${c}">${c}</button>`).join('');
+document.querySelectorAll('button').forEach(b => b.onclick = () => E.forEach(e => e.play(b.dataset.c, () => e.play('idle'))));
+const initial = Q.get('clip'); E.forEach((e, i) => e.play(initial || 'idle'));
+if (Q.get('cam') === 'back') { cam.position.set(0.6, 1.7, -4.6); cam.lookAt(0.2, 1.1, 0); }
+if (Q.get('cam') === 'close') { cam.position.set(-0.4, 1.45, 3.6); cam.lookAt(0.2, 1.0, 0); }
+const clock = new THREE.Clock(); let T = 0;
+function frame() { const dt = SHOT ? 0.1 : Math.min(clock.getDelta(), .05); T += dt;
+  for (const e of E) { e.update(dt, cam); if (e.clip === 'death' && e.t > .9 && e.onDeath) e.onDeath(); } gem.rotation.y += dt * 2; gem.position.y = .2 + Math.sin(T * 3) * .04; mists.forEach((s, i) => { s.position.x += Math.sin(T * .3 + i) * .002; s.lookAt(cam.position.x, s.position.y, cam.position.z); });
+  R.render(S, cam); }
+if (SHOT) { for (let i = 0; i < +(Q.get('t') || 3); i++) frame(); window.READY = true; }
+else R.setAnimationLoop(frame);
+addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); R.setSize(innerWidth, innerHeight); });
+</script></body></html>

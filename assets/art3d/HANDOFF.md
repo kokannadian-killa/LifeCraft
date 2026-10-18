@@ -1,0 +1,83 @@
+# Handoff Note
+- **Bot:** ArtBot
+- **Task:** v3 cozy-grim 3D art: Bone File horde + map props
+- **Branch / worktree:** artbot (/workspace/lifecraft/web-art)
+- **Commit(s):** 11bc424
+- **What changed:** New assets/art3d/ only (no code). Bone File grunt=Skeleton Footman, caster=Bone Archer, skirmisher=Marrow Crawler, elite=Ossuary Knight (CC0 KayKit Skeletons restyled in Blender: less desaturation, cool moonlit palette, Poly Haven grime/edge wear/AO, separate emissive red eye material matched to web/assets/horde-bone.png). Clips idle/walk/attack/hit/death. Props: dead_tree (KayKit decorated dead tree), cottage, well, gravestone. manifest.json in tasbot's format.
+- **Files touched:** assets/art3d/** (hordes/bone_file/<role>/{<role>.glb,thumb.webp,albedo_damaged.webp}, props/*, manifest.json, previews/v3_sheet.png, tools/restyle_v2.py, tools/SOURCES.md)
+- **Tests run and results:** every GLB parsed with pygltflib: 5 clips, 2 materials, 41-joint skin each; sizes 245-276 KB characters, 29-81 KB props (all < 300 KB). Not yet loaded in a browser/three.js.
+- **Known issues / follow-ups:** cottage thatch not applied (roof mask missed; still shingle). Bone Archer holds crossbow but crossbow is small in thumb. damaged_tex is albedo only. No bone-dust VFX. Needs DRACOLoader. Other 7 hordes pending Ko's approval.
+- **Ready to merge?** no - awaiting Ko's review of v3_sheet.png
+
+---
+# Handoff Note (v4 / template)
+- **Bot:** ArtBot
+- **Task:** Reusable character template + Skeleton Footman closer to concept art
+- **Branch / worktree:** artbot (/workspace/lifecraft/web-art)
+- **Commit(s):** 55b366a
+- **What changed:** assets/art3d/template/ (README, build.py, make_character.sh, sheet.py, lib/{rigs,anims,parts,materials}.py, specs/bone_file_grunt.json) and assets/art3d/template_out/bone_file_grunt/ (GLB, thumb, damaged textures, sheet, critique). Footman is built from scratch on a realistic-proportion rig (head ~1/7.7 of height), not KayKit. v3 KayKit files unchanged.
+- **Tests run and results:** make_character.sh run end to end: 242 KB Draco GLB, 6.7k tris, 5 clips (idle/walk/attack/hit/death), 1.8 m; automatic critique PASS on size, clips, brightness, saturation. Not yet loaded in three.js.
+- **Known issues / follow-ups:** silhouette thinner and bone lighter/cleaner than the concept; scythe blade renders as disconnected segments; procedural (keyframed-by-code) animations are stiff; flat shading. Other Bone File roles and hordes pending Ko's review.
+- **Ready to merge?** no - review first
+
+---
+# Handoff Note (v5 Footman)
+- **Bot:** ArtBot  - **Branch:** artbot (web-art)
+- **What changed:** template libs improved for all future characters: parts.py adds chest_armour (layered plates front+back with spikes), heavy_pauldrons, gauntlets/greaves, fauld, hood, solid curved scythe; build.py smooth-by-angle + weighted normals, harder key light, darker floor; materials.py lower roughness/metal for rust highlights; anims.py smoothstep easing, overlap/follow-through in attack, crouched guard idle, staggered death. Footman spec: darker rust-brown bone, 11-spike crown, arm rags, bulkier shoulders.
+- **Files:** assets/art3d/template/**, assets/art3d/template_out/bone_file_grunt/*, previews/v5_sheet.png
+- **Tests:** 4 critique rounds vs horde-bone.png (sheets viewed each round). Final: 229 KB Draco, 10.4k tris, 5 clips, 1.8 m; auto checks PASS (size, clips, brightness 53 vs 65, saturation 78 vs 80). Not loaded in three.js.
+- **Known issues:** not a close match: concept has dense fine spiky surface detail and a broad massed silhouette; ours is cleaner and narrower. Animations still procedural (no mocap retarget done).
+- **Ready to merge?** no - needs Ko's call
+
+---
+# Handoff Note (v6-wip, stopped by Ko's 2.5D change)
+- **What's in:** template now supports rig "ual" (Quaternius Universal Animation Library CC0 rig + clips: Sword_Idle/Walk_Loop/Sword_Attack/Hit_Chest/Death01), lib/retarget.py (UAL loader + generic rest-relative retarget, untested), lib/detail.py (geometry-nodes scales/spurs high-poly + selected-to-active normal/AO bake + cavity/edge from normal), parts spiked_helm/giant_pauldron/carapace, multi-view + turntable + camera-matched overlay renders. Footman v6 spec written from the horde-bone.png crop (palette sampled per region).
+- **Status:** never ran end to end (stopped mid first build). Untested; expect fixes needed. 3D enemies paused; enemies go 2.5D.
+
+---
+# Handoff Note (v7 / 2.5D enemies)
+- **Bot:** ArtBot
+- **Task:** Hybrid direction: 3D world + 2.5D enemies. Bone File first.
+- **Branch / worktree:** artbot (/workspace/lifecraft/web-art)
+- **What changed:** assets/art2d/: template2d/ (make_enemy.sh/.py, cutout.py, split_concept.py, specs/, README, shot.mjs), hordes2d/bone_file/<role>/ (sprite.png, depth/normal/emissive/rim.png, layers/{head,upper,lower}.png, rig.json, atlas_{albedo,normal,emissive}.webp, frames.json, info.json, thumb.webp, sheet.png), billboard_demo/ (index.html, enemy2d.js, vendored three r170 + GLTF/DRACO loaders), props_v2 copy, previews/v7_2p5d.png and v7_2p5d_death.png. 3D archive in assets/3d-archive (commit 1d1ff4e).
+- **Source:** MAPPING.md bboxes from art-drop/modelsheets/bone, applied to web/assets/horde-bone.jpg (the same image as the white-filled *_ref.png crops, but with the original black page, which gives a clean cutout). The generated front/side/back/3/4 views are ignored as instructed.
+- **Tests run and results:** all 4 roles were built with one command each. The demo was rendered headless (playwright-core + swiftshader) with no JS errors: the sprites are lit by moon, torch and rim lights, cast shaped shadows, the eyes glow, and the death dissolve works. Atlases total ~3.5 MB for 4 enemies (albedo ~0.5-0.6 MB each, 40 frames at 256 px).
+- **Known issues / follow-ups:** the concept is cropped at the waist, so the lower bodies fade into ground mist (no real legs). Straight seam edges where figures overlapped (caster's right side, elite's left). The skirmisher (Marrow Crawler) is only an ambiguous arm or spine fragment. The Bone Archer has no bow. Depth and normal come from luminance plus a distance transform, not a learned depth model. The upscaler is Lanczos, not ESRGAN. The puppet has only 3 layers (no separate weapon arm), so attacks are body lunges, not weapon swings. Still to do: KTX2 or a smaller atlas for low-end phones, and battle.js integration (tasbot).
+- **Ready to merge?** no - awaiting Ko's review
+
+---
+# Handoff Note (v8 / Footman full body)
+- **Bot:** ArtBot · **Branch:** artbot
+- **What changed:** assets/art2d/hordes2d/bone_file/grunt/ rebuilt as a full-body enemy from New TaskBot's grunt_front_alt_kontext.png (front) and grunt_back.png (back): `views/{front,back}/` each have atlases + frames.json + layers + rig.json; the root frames.json has a `views` table. Scythe arm is its own puppet layer (real swing). Reward cues: gold hit flash + sparks, gold-rim death dissolve with a sparkle ring, soul orb and loot glint. template2d: angle_views, weapon_poly, palette_from, per-view compression. enemy2d.js switches the view by camera angle. New billboard_demo/footman.html. Preview: previews/v8_footman.png. v7 kept in hordes2d/_archive/v7 and template2d/_archive/v7.
+- **Tests:** built in about 6 s; atlases 243.9 KB total for both views (under the 250 KB target). Rendered headless in three.js (idle, wind-up, swing, hit, death, loot, back camera) with no JS errors; the view switch to back works.
+- **Known issues:** the colours are re-toned from white line art, so they read greyer and flatter than the concept's rich rust and black. The concept's dense texture is lost. No 3/4 view: grunt_side.png holds a sword, so it was skipped and the switch falls back to front or back. The back view also shows a sword on the back. The fill behind the scythe arm is blocky on some attack frames. The hit flash is strong. Other roles are still v7 crops.
+
+---
+# Handoff Note (v8.1 / Footman colour)
+- **What changed:** template2d/colortx.py (semantic region LAB colour and patch-texture transfer from the concept crop, deep-black crevices from ink and AO, concept contrast curve). The grunt was rebuilt with it, using New TaskBot's updated grunt_back.png (14:16, now a real back view with scythe and staff). Hit flash toned down. The demo's gold spot and fill lights were neutralised (gold only in the reward FX). v8 archived in hordes2d/_archive/v8 and template2d/_archive/v8. Preview: previews/v8_1_footman.png.
+- **Tests:** 4 critique rounds against the concept, with LAB stats in views/*/color_report.json. Final front view, sprite vs concept region std (L): head 20.7 vs 21.4, torso 13.4 vs 12.6, legs 11.0 vs 9.8, blade 13.2 vs 11.5; a/b means match within 0.1. Mean L is about 9 above the concept region, on purpose, so the sprite stays readable in the scene. Atlases 198 KB total.
+- **Known issues:** the texture is quilted, so it reads as a uniform scale-mail pattern rather than the concept's painted forms. In-scene it is dark, so the silhouette relies on the eyes. There is still no 3/4 view.
+
+---
+# Handoff Note (v8.2 Footman readability + v9 ravens)
+- **v8.2:** template2d/readability.py is now a default for every enemy (midtone/shadow lift, thin ink lines keep the blacks, bone boost, cool rim in albedo + emissive). Footman front mean L went from 16.8 to 25.0 (+8.2); p10 from 5.8 to 15.1, p5 kept at 5.1 (the ink). Atlases 241 KB. v8.1 archived in hordes2d/_archive/v8_1. Sources snapshotted to template2d/sources/bone_file/: New TaskBot moved the line-art sheets to modelsheets/_line/ and re-normalized grunt_back at 14:24, and v8.2 uses that version. Preview: previews/v8_2_footman.png.
+- **v9 ravens:** assets/sprites/ravens/raven (fly, glide, land, perch_idle, peck, take_off, injured; 128 px cells; 77 KB) and raven_flock (flock_burst, 256 px; 59 KB). Blender Cycles pre-render, normals from Blender, 3/4 view (mirror x). Pipeline in assets/sprites/tools, README in assets/sprites/README.md, manifest in assets/sprites/manifest.json. Preview: art2d/previews/v9_ravens.png.
+- **Known issues:** the Footman's dark patch behind the scythe arm during the swing persists. Ravens are stylised low-poly: the tail reads as a stiff triangle, and the injured wing pose is weak. Only one view (3/4) is rendered.
+
+---
+# Handoff Note (v10 / all 32 horde enemies)
+- **What:** assets/sprites/hordes/<horde>/<role>/ for all 8 hordes × 4 roles, built from New TaskBot's painted sheets (front, 34, back; 34 falls back to side). Each has views/{front,34,back}/ with atlases + frames.json; the root frames.json has a `views` table (enemy2d.js switches by camera angle). Clips: idle, walk, attack, hit, injured, death (reward burst). The readability lift is applied, and Ash levels are lifted (gamma 1.45). Manifest entries are in assets/sprites/manifest.json. Contact sheets: art2d/previews/hordes/<horde>.png. There is one commit per horde (d92e70c bone_file … 7d53285 velvet_masque).
+- **Tool:** template2d/build_horde.py <sheet_dir> <horde_id> (sources snapshotted, specs generated, horde_overrides.json for names, levels and weapon layers). Matting is rembg isnet-general-use on CPU (installed in .artvenv; model in ~/.rembg), which replaces the colour key and fixes dark-on-dark painted cutouts.
+- **Footman:** rebuilt from the painted sheets (canonical per Ko 14:33). It has the scythe-arm puppet layer on the front view; also copied to hordes2d/bone_file/grunt for the demo.
+- **Known issues:** atlases are 215-592 KB per enemy (3 views). That's over the 250 KB target; to shrink, drop the 34 or back views on low-end phones, use a smaller cell, or move to KTX2. Only the Footman has a separate weapon layer, so the others attack with body lunges. Demon-horde names are placeholders ("Fly Court Grunt" etc.) because MAPPING.md has no names for them. Iron's elite hammer and skirmisher whip are invented by the sheets, and Moss's caster is a new design (from New TaskBot's notes).
+
+## v11 chests (2026-10-18)
+chest_common/rare/epic (closed,opening,open,loot_burst), mimic (idle,snap_open,chomp,hit,death), loot_cache (hidden,found,found_loop,sealing). Blender src/chest.py, 46-63 KB each. Preview art/previews/v11_chests.png. Known: mimic teeth hard to read, epic bands read brown not gold. Phone atlases done (v10, 8.5 MB). FX next.
+## v11.1–v16 map art (2026-10-18 ~3:00–3:30 PM MDT)
+- v11.1 chests: epic bands gold (+emissive), mimic teeth bigger/brighter, thinner lid bands. v11 archived in sprites/_archive/chests_v11. Preview previews/v11_1_chests.png.
+- v12 fx/ (tools/fx.py, procedural numpy): loot_sparkle, hit_spark, ember, fog_wisp, shrine_glow (additive, albedo premultiplied) + blood_splat (alpha). previews/v12_fx.png. fog_wisp has a faint loop seam.
+- v13 haunts/ (src/haunts.py): window_face, shadow_runner, ground_hands, red_eyes, headless_rider, ghost_wagon, cursed_lantern, wisp_trail, elevator_scream (256 overlay), pumpjack_lurch, whisper_vignette (screen overlay). Simple procedural silhouettes, v1 quality.
+- v14 player/avatar (src/humanoid.py rig, Blender): dirs S,SE,E,NE,N (+mirror for SW,W,NW) each own atlas in dirs/<d>/, directions.json; clips idle, walk, run, attack, hurt, victory, injured. 293 KB total. Hooded wanderer with warm lantern and sword. Mannequin-level detail.
+- v15 npcs/: moss (staff with light, raven on shoulder, lantern), villager_a (hat), villager_b (pitchfork); idle, talk; same 5-dir layout.
+- v16 props/ (src/props.py, src/road_decals.py): grain_elevator, ruined_barn, grain_bins, pumpjack (pump loop + lurch with red glow), broken_fence, shelterbelt_tree (sway), hay_bale, gravel_road_{straight,end,puddle} (top-down decals).
+- Bone File kit detail (tools/bone_kit_detail.py): eye colour sampled from KIT_PARTS.jpg "Glowing red eyes"; added to emissive only where painted albedo has small red specks in the head band, front/34 views (+phone). Painted sheets remain the base; grunt_front.png canonical; nothing else from the kit applied. Originals: hordes/bone_file/_archive/pre_kit_detail/. Log: hordes/bone_file/_kit_detail.json.
