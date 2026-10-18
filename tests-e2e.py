@@ -12,6 +12,7 @@ with sync_playwright() as p:
     b=p.chromium.launch()
     ctx=b.new_context(viewport={'width':1366,'height':900})
     ctx.route('**/api/interpreter', lambda r: r.fulfill(status=200, content_type='application/json', body='{"elements":[]}'))  # offline OSM stub
+    ctx.route('**/api/osm*', lambda r: r.fulfill(status=200, content_type='application/json', body='{"f":[]}'))  # offline proxy stub
     pg=ctx.new_page()
     pg.on('pageerror',lambda e:errs.append('PAGEERR '+str(e)))
     pg.on('console',lambda m: m.type=='error' and 'Failed to load resource' not in m.text and errs.append('CONSOLE '+m.text))
@@ -114,6 +115,7 @@ with sync_playwright() as p:
     # mobile
     m=b.new_context(viewport={'width':390,'height':844}, device_scale_factor=2, is_mobile=True, has_touch=True)
     m.route('**/api/interpreter', lambda r: r.fulfill(status=200, content_type='application/json', body='{"elements":[]}'))  # offline OSM stub
+    m.route('**/api/osm*', lambda r: r.fulfill(status=200, content_type='application/json', body='{"f":[]}'))  # offline proxy stub
     mp=m.new_page(); mp.on('pageerror',lambda e:errs.append('M PAGEERR '+str(e)))
     mp.goto('http://localhost:8765/'); mp.wait_for_timeout(800)
     mp.screenshot(path=S+'10-create-mobile.png')

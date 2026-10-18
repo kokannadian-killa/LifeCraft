@@ -1,0 +1,41 @@
+// Intro film: plays fullscreen before the game on every visit. Autoplay with sound is tried first;
+// if the browser blocks it, a "Tap to begin" button starts it with sound. Skip exists only in dev.
+// Automated browsers skip it unless ?intro=1 (test hook); a load failure goes straight to the app.
+(function () {
+  var q = new URLSearchParams(location.search);
+  var dev = q.get("dev") === "1";
+  try { dev = dev || localStorage.getItem("lifecraft.devUnlocked") === "1"; } catch (e) {}
+  if (q.get("intro") === "0" || (navigator.webdriver && q.get("intro") !== "1")) return;
+  var root = document.createElement("div");
+  root.id = "intro"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "LifeCraft intro");
+  root.innerHTML = '<video playsinline preload="auto" poster="assets/intro-poster.jpg"><source src="assets/intro.mp4" type="video/mp4"></video>' +
+    '<button type="button" class="intro-begin" hidden><span>Tap to begin</span><small>Sound on</small></button>' +
+    (dev ? '<button type="button" class="intro-skip">Skip ›</button>' : "");
+  document.documentElement.classList.add("intro-on");
+  document.body.appendChild(root);
+  var v = root.querySelector("video"), begin = root.querySelector(".intro-begin"), done = false;
+  function finish(why) {
+    if (done) return; done = true; root.dataset.end = why;
+    try { v.pause(); } catch (e) {}
+    root.classList.add("out");
+    document.documentElement.classList.remove("intro-on");
+    setTimeout(function () { root.remove(); window.dispatchEvent(new Event("lifecraft:intro-done")); }, 700);
+  }
+  window.lifecraftIntro = { finish: finish, root: root };
+  function play() {
+    v.muted = false; v.volume = 1;
+    var p = v.play();
+    if (p && p.then) p.then(function () { begin.hidden = true; root.dataset.state = "playing"; }, function (err) {
+      if (err && err.name === "NotAllowedError") { begin.hidden = false; root.dataset.state = "blocked"; } else finish("error");
+    });
+  }
+  begin.addEventListener("click", function () { begin.hidden = true; play(); });
+  var skip = root.querySelector(".intro-skip");
+  if (skip) skip.addEventListener("click", function () { finish("skip"); });
+  v.addEventListener("ended", function () { finish("ended"); });
+  v.addEventListener("error", function () { finish("error"); }, true);
+  v.querySelector("source").addEventListener("error", function () { finish("error"); });
+  // Stalled network for too long before the first frame: don't trap the player.
+  setTimeout(function () { if (!done && v.readyState < 2 && root.dataset.state !== "blocked") finish("timeout"); }, 15000);
+  play();
+})();

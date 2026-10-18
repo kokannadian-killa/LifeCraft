@@ -1259,6 +1259,12 @@ const LOCAL_TILES = new Set(["16/12120_21209", "16/12120_21210", "16/12120_21211
 const CLASS_ALIAS = { necro: "Necromancer", necromancer: "Necromancer", sorc: "Sorcerer", sorcerer: "Sorcerer", assassin: "Assassin", sin: "Assassin", barb: "Barbarian", barbarian: "Barbarian", knight: "Holy Knight", "holy knight": "Holy Knight", "holy-knight": "Holy Knight" };
 // The player's figure everywhere: a selfie blend if they made one, otherwise their own class/gender/level art.
 function portrait() { return state.portrait || charArt(state.className, state.level, state.gender); }
+// Chase camera shows the player from behind; female back art falls back to the base class back.
+const BACK_KEY = { Necromancer: "necro", Sorcerer: "sorc", Assassin: "assassin", Barbarian: "barb", "Holy Knight": "knight" };
+function backArt(cls, gender) {
+  const k = BACK_KEY[cls] || "knight";
+  return gender === "female" && !backArt.missing ? `assets/back-${k}-f.png` : `assets/back-${k}.png`;
+}
 function charArt(cls, level, gender) {
   // Pick the highest art tier the level has reached; every key in the map is a real file (10..80, 100 = top art).
   const pick = Math.max(10, Number(level) || 0);
@@ -1326,7 +1332,9 @@ function spread(items, minPx) {
 // - Zoom >= Z3D tilts the plane (CSS 3D perspective) into a third-person view
 //   behind the character, rotated to the heading (compass or walking direction).
 // ---------------------------------------------------------------------------
-const ZMIN = 13, ZMAX = 19, Z3D = 18, PITCH3D = 58, PERSP = 760, LASTFIX = "lifecraft.lastFix";
+// Chase camera: from Z3D up the camera drops lower behind the player (pitch rises toward the horizon) and
+// the world scale (--u) grows per step; tiles stop at z19 and are upscaled beyond it.
+const ZMIN = 13, ZMAX = 21, Z3D = 18, TILEZ = 19, PITCH3D = 64, PERSP = 600, LASTFIX = "lifecraft.lastFix";
 const geo = {
   gps: null, pos: null, walk: null, target: null, watch: null, denied: false, waiting: false,
   heading: 0, compass: null, bearing: 0, manualBearing: null, pitch: 0,
@@ -1442,6 +1450,8 @@ function stepSim(dt) {
   geo.moveHeading = (Math.atan2(ee, nn) * 180 / Math.PI + 360) % 360;
   return true;
 }
+function pitchFor(z) { return Math.min(73, PITCH3D + 3 * (z - Z3D)); }
+function chaseHeading() { return geo.manualBearing != null ? geo.manualBearing : (geo.compass != null ? geo.compass : (geo.heading != null ? geo.heading : (geo.moveHeading || 0))); }
 function geoKick() { if (!geo.raf) { geo.last = performance.now(); geo.raf = requestAnimationFrame(geoFrame); } }
 function geoFrame(t) {
   geo.raf = 0;
@@ -1455,9 +1465,9 @@ function geoFrame(t) {
   }
   if (DEV && stepSim(dt)) busy = true;
   // Pitch eases toward the 2D/3D target; bearing eases toward the heading.
-  const wantPitch = geo.third ? PITCH3D : 0;
+  const wantPitch = geo.third ? pitchFor(world.zoom) : 0;
   if (Math.abs(geo.pitch - wantPitch) > 0.2) { geo.pitch += (wantPitch - geo.pitch) * Math.min(1, dt / 140); busy = true; } else geo.pitch = wantPitch;
-  const head = geo.manualBearing != null ? geo.manualBearing : (geo.compass != null ? geo.compass : (geo.moveHeading || 0));
+  const head = chaseHeading();
   const wantBearing = geo.third ? -head : 0;
   let diff = ((wantBearing - geo.bearing + 540) % 360) - 180;
   if (Math.abs(diff) > 0.3) { geo.bearing += diff * Math.min(1, dt / 220); busy = true; } else geo.bearing = wantBearing;
@@ -1493,15 +1503,15 @@ function camera() {
   const W = el.clientWidth || 800, H = el.clientHeight || 600;
   const p = geo.pitch * Math.PI / 180, b = geo.bearing * Math.PI / 180;
   // Player screen point: centre in 2D (plus pan), low-centre in the tilted view.
-  const lift = geo.pitch / PITCH3D;
-  const ps = { x: W / 2 + (world.follow ? 0 : world.panX) * (1 - lift), y: H / 2 + (H * 0.2) * lift + (world.follow ? 0 : world.panY) * (1 - lift) };
+  const lift = Math.min(1, geo.pitch / PITCH3D);
+  const ps = { x: W / 2 + (world.follow ? 0 : world.panX) * (1 - lift), y: H / 2 + (H * 0.28) * lift + (world.follow ? 0 : world.panY) * (1 - lift) };
   return { el, W, H, p, b, ps };
 }
 // Screen point (relative to #world) -> offset from the player in plane pixels.
 function screenToPlane(sx, sy, cam) {
   const dx = sx - cam.ps.x, dy = sy - cam.ps.y, c = Math.cos(cam.p), s = Math.sin(cam.p);
   let den = c * PERSP + dy * s;
-  const far = -3.4 * cam.H;
+  const far = -(geo.pitch > 60 ? 2.2 : 3.4) * cam.H;
   let v1 = den > 1 ? dy * PERSP / den : far;
   if (v1 < far) v1 = far;
   const u1 = dx * (PERSP - v1 * s) / PERSP;
@@ -1619,16 +1629,34 @@ function realmStore(key, feats) {
 async function realmFetch(key, cx, cy) {
   realm.busy = true; realm.last = Date.now();
   realm.cells.set(key, { status: "loading", feats: [] });
-  const body = "data=" + encodeURIComponent(realmQuery(realmCellBox(cx, cy)));
+  const bb = realmCellBox(cx, cy);
+  const body = "data=" + encodeURIComponent(realmQuery(bb));
+  const timed = async (url, opts, ms) => { const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), ms); try { return await fetch(url, { ...opts, signal: ctl.signal }); } finally { clearTimeout(tm); } };
   let ok = false;
-  for (const url of REALM_ENDPOINTS) {
+  // 1) Same-origin proxy (Cloudflare Pages _worker.js): cached, mirror failover, no CORS.
+  if (!realm.noProxy) {
     try {
-      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 30000);
-      const res = await fetch(url, { method: "POST", body, headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: ctl.signal });
-      clearTimeout(tm);
+      const res = await timed(`/api/osm?bbox=${bb.s.toFixed(5)},${bb.w.toFixed(5)},${bb.n.toFixed(5)},${bb.e.toFixed(5)}`, {}, 45000);
+      const type = res.headers.get("Content-Type") || "";
+      if (res.ok && type.includes("json")) { const j = await res.json(); if (Array.isArray(j.f)) { realmStore(key, j.f); ok = true; realm.source = "proxy"; } }
+      else if (res.status === 404 || !type.includes("json")) realm.noProxy = true; // static host without the worker
+    } catch {}
+  }
+  // 2) Public Overpass mirrors directly.
+  if (!ok) for (const url of REALM_ENDPOINTS) {
+    try {
+      const res = await timed(url, { method: "POST", body, headers: { "Content-Type": "application/x-www-form-urlencoded" } }, 15000);
       if (!res.ok) continue;
       realmStore(key, realmParse(await res.json()));
-      ok = true; break;
+      ok = true; realm.source = "mirror"; break;
+    } catch {}
+  }
+  // 3) Bundled cells for the default area (Lee Ridge / Mill Woods), so the start spot always has the overlay.
+  if (!ok) {
+    try {
+      if (!realm.bundled) realm.bundled = await (await fetch("assets/osm/index.json")).json();
+      const id = REALM_Z + "/" + key;
+      if (realm.bundled.includes(id)) { const j = await (await fetch(`assets/osm/${id.replace(/\//g, "_")}.json`)).json(); realm.cells.set(key, { status: "ok", feats: j.f }); ok = true; realm.source = "bundled"; }
     } catch {}
   }
   if (!ok) { realm.cells.delete(key); realm.failUntil = Date.now() + 30000; realm.failed = true; }
@@ -1786,8 +1814,10 @@ function applyCamera() {
   const lift = Math.max(0, Math.min(1, geo.pitch / PITCH3D));
   if (torch) { torch.style.left = cam.ps.x + "px"; torch.style.top = cam.ps.y + "px"; }
   if (hero) {
-    const img = hero.querySelector("img"), src = charArt(state.className, state.level, state.gender);
-    if (img.getAttribute("src") !== src) img.setAttribute("src", src);
+    const img = hero.querySelector("img"), src = backArt(state.className, state.gender);
+    if (!img.onerror) img.onerror = () => { if (/-f\.png$/.test(img.dataset.want || "")) { backArt.missing = true; img.setAttribute("src", backArt(state.className, "")); } };
+    if (img.dataset.want !== src) { img.dataset.want = src; img.setAttribute("src", src); }
+    hero.dataset.view = "back";
     hero.dataset.cls = state.className || "";
     hero.querySelector("small").textContent = state.name || "";
     hero.style.left = cam.ps.x + "px"; hero.style.top = cam.ps.y + "px";
@@ -1797,7 +1827,9 @@ function applyCamera() {
   if (pin) pin.style.opacity = lift > 0.35 ? 0 : 1;
   placeSprites(el, cam, me);
   // World scale for the close view: px per metre, so a 1.8 m figure is ~22% of the screen at zoom 18.
-  el.style.setProperty("--u", (0.22 * cam.H / 1.8 * 2 ** (world.zoom - 18)).toFixed(2) + "px");
+  // Close view: the player is ~24% of the screen at z18 and grows ~6% per zoom step (chase camera).
+  const share = world.zoom >= Z3D ? 0.24 + 0.06 * (world.zoom - Z3D) : 0.24 * 2 ** (world.zoom - Z3D);
+  el.style.setProperty("--u", (share * cam.H / 1.8).toFixed(2) + "px");
   if (range) {
     const mpp = 156543.03392 * Math.cos(stand().lat * Math.PI / 180) / (2 ** world.zoom);
     const size = (180 / mpp) * 2;
@@ -1819,7 +1851,7 @@ function applyCamera() {
   }
 }
 function buildTiles(wx0, wx1, wy0, wy1) {
-  const el = document.getElementById("world"), z = world.zoom, tile = 256, n = 2 ** z;
+  const el = document.getElementById("world"), z = Math.min(world.zoom, TILEZ), tile = 256 * 2 ** (world.zoom - z), n = 2 ** z;
   let x0 = Math.floor(wx0 / tile) - 1, x1 = Math.floor(wx1 / tile) + 1, y0 = Math.floor(wy0 / tile) - 1, y1 = Math.floor(wy1 / tile) + 1;
   // Hard cap for phones: never more than ~140 tiles.
   while ((x1 - x0 + 1) * (y1 - y0 + 1) > 140) { if (x1 - x0 > y1 - y0) { x0++; x1--; } else { y0++; } }
@@ -1837,7 +1869,8 @@ function buildTiles(wx0, wx1, wy0, wy1) {
       const remote = `https://tile.openstreetmap.org/${z}/${wx}/${y}.png`;
       const local = LOCAL_TILES.has(`${z}/${wx}_${y}`) ? `assets/tiles/${z}/${wx}_${y}.png` : remote;
       const img = document.createElement("img");
-      img.className = "tile"; img.alt = ""; img.width = 256; img.height = 256; img.decoding = "async";
+      img.className = "tile"; img.alt = ""; img.width = tile; img.height = tile; img.decoding = "async";
+      if (tile !== 256) { img.style.width = tile + "px"; img.style.height = tile + "px"; }
       img.dataset.k = k; img.dataset.raw = local; img.dataset.remote = local === remote ? "" : remote;
       img.dataset.stained = abyssCache.has(local) ? "1" : "";
       img.onerror = function () { if (this.dataset.remote) { this.dataset.raw = this.dataset.remote; this.src = this.dataset.remote; this.dataset.remote = ""; } };
@@ -1851,7 +1884,7 @@ function buildTiles(wx0, wx1, wy0, wy1) {
   // Geo-anchored Sanctuary overlay: same footprint as the tiles, texture pinned to world pixels.
   const geoLayer = el.querySelector(".geo-overlay");
   const left = x0 * tile - geo.anchor.x, top = y0 * tile - geo.anchor.y, w = (x1 - x0 + 1) * tile, h = (y1 - y0 + 1) * tile;
-  const s = 2 ** (z - 16), crack = 680 * s, mask = 520 * s, veins = 900 * s;
+  const s = 2 ** (world.zoom - 16), crack = 680 * s, mask = 520 * s, veins = 900 * s;
   const off = (v, size) => (-(((v % size) + size) % size)).toFixed(1) + "px";
   const wx = x0 * tile, wy = y0 * tile;
   geoLayer.style.cssText = `left:${left}px;top:${top}px;width:${w}px;height:${h}px;` +
