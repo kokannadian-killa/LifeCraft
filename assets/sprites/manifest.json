@@ -734,6 +734,122 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    }
+  },
+  "hordes/drowned_tide/grunt": {
+   "category": "hordes",
+   "horde": "drowned_tide",
+   "creature": "grunt",
+   "name": "Drowned Tide Grunt",
+   "dir": "hordes/drowned_tide/grunt/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.8,
+   "kb": 270.4,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/drowned_tide/caster": {
+   "category": "hordes",
+   "horde": "drowned_tide",
+   "creature": "caster",
+   "name": "Drowned Tide Caster",
+   "dir": "hordes/drowned_tide/caster/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "kb": 307.5,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/drowned_tide/skirmisher": {
+   "category": "hordes",
+   "horde": "drowned_tide",
+   "creature": "skirmisher",
+   "name": "Drowned Tide Skirmisher",
+   "dir": "hordes/drowned_tide/skirmisher/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.2,
+   "kb": 257.1,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/drowned_tide/elite": {
+   "category": "hordes",
+   "horde": "drowned_tide",
+   "creature": "elite",
+   "name": "Drowned Tide Elite",
+   "dir": "hordes/drowned_tide/elite/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 2.4,
+   "kb": 342.8,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
   }
  }
 }

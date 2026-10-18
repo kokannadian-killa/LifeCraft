@@ -1,0 +1,42 @@
+{
+ "horde": "drowned_tide",
+ "creature": "grunt",
+ "name": "Drowned Tide Grunt",
+ "height_m": 1.8,
+ "out": "art/sprites/hordes/drowned_tide/grunt",
+ "concept": "art/template2d/sources/drowned_tide/grunt_front.png",
+ "upscale": 1,
+ "max_h": 1024,
+ "mist_fade": 0,
+ "matting": "isnet-general-use",
+ "island_frac": 0.03,
+ "cell_h": 144,
+ "webp_q": 52,
+ "alpha_q": 45,
+ "aux_scale": 0.5,
+ "normal_q": 60,
+ "emissive_q": 45,
+ "head_r": 0.075,
+ "waist": 0.55,
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "angle_views": {
+  "front": {
+   "src": "art/template2d/sources/drowned_tide/grunt_front.png"
+  },
+  "34": {
+   "src": "art/template2d/sources/drowned_tide/grunt_34.png",
+   "webp_q": 44,
+   "alpha_q": 36,
+   "cell_h": 128
+  },
+  "back": {
+   "src": "art/template2d/sources/drowned_tide/grunt_back.png",
+   "webp_q": 44,
+   "alpha_q": 36,
+   "cell_h": 128
+  }
+ }
+}
