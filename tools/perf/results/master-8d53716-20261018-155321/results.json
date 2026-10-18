@@ -1,0 +1,362 @@
+{
+  "label": "master-8d53716",
+  "timestamp": "20261018-155321",
+  "root": "/workspace/lifecraft/web",
+  "commit": "8d53716 Integrate ArtBot sprites + battle art manifest + gear spec: sprites25d reads ArtBot frames.json v1 views (phone/ atlases on phones); assets/art2d/sprites/manifest.json maps creatures/haunts/chests to assets/sprites; site-root art/manifest.json (battle_ui under assets/battle/) and HORDE_CONFIG.artManifest on; battle enemy plays its 2.5D sprite; GEAR-RANDOM-SPEC: engine rolls for all gear/jewel drops, per-copy gearItems/gearEquip, rarity tiles + item level + lines in caches/armory, decorateReveal on cache/quest reveals, gearVer 1 migration",
+  "dirty": true,
+  "no_throttle": false,
+  "spots": [
+    {
+      "spot": "lee_ridge",
+      "lat": 53.46739,
+      "lng": -113.44159,
+      "mem_free_gb_at_start": 4.4,
+      "boot_s": 75.1,
+      "note_3d": "3D view did not show streets within 120 s",
+      "error": "Error: Page.wait_for_function: Target crashed ",
+      "page_errors": []
+    },
+    {
+      "spot": "edm_downtown",
+      "lat": 53.5444,
+      "lng": -113.4909,
+      "mem_free_gb_at_start": 5.5,
+      "boot_s": 77.3,
+      "time_to_data_s": 20.72,
+      "time_to_first_3d_streets_s": 99.64,
+      "zoom": 19,
+      "third": true,
+      "idle": {
+        "seconds": 20.5,
+        "raf_fps_mean": 0.7,
+        "raf_fps_p5_1s": 0,
+        "frame_ms_p95": 2150.0,
+        "frame_ms_max": 2216.6,
+        "game_renders_per_s": 5.7,
+        "long_tasks": 21,
+        "long_task_ms_total": 12893,
+        "long_task_ms_max": 1596,
+        "heap_mb_start": 11.8,
+        "heap_mb_end": 16.0,
+        "heap_mb_max": 16.0,
+        "renderer_calls_tris": {
+          "rural": {
+            "wheat": 0,
+            "posts": 0,
+            "pumpjacks": 0,
+            "elevators": 0,
+            "bins": 0
+          },
+          "prairie": 0,
+          "houses": 39,
+          "roads": 188,
+          "trees": 63,
+          "props": 15,
+          "draws": 28,
+          "avgH": 22.2,
+          "avgFootprint": 1626,
+          "kinds": [
+            "dirt",
+            "cobble",
+            "path",
+            "wall",
+            "roof",
+            "lit",
+            "grass",
+            "trees",
+            "lamps"
+          ],
+          "skipped": "",
+          "fxTaps": [
+            {
+              "key": "chest:sc--30028_23842_165959-1",
+              "kind": "chest",
+              "id": "sc--30028_23842_165959-1",
+              "x": 57,
+              "y": 464,
+              "occluded": false,
+              "meters": 123,
+              "tag": "common"
+            },
+            {
+              "key": "raven:rv-17-24214-42364",
+              "kind": "raven",
+              "id": "rv-17-24214-42364",
+              "x": -293,
+              "y": 464,
+              "occluded": true,
+              "meters": 198,
+              "tag": "perch"
+            },
+            {
+              "key": "raven:rv-17-24214-42365",
+              "kind": "raven",
+              "id": "rv-17-24214-42365",
+              "x": null,
+              "y": null,
+              "occluded": false,
+              "meters": 80,
+              "tag": "perch"
+            },
+            {
+              "key": "raven:rv-17-24214-42366",
+              "kind": "raven",
+              "id": "rv-17-24214-42366",
+              "x": null,
+              "y": null,
+              "occluded": false,
+              "meters": 147,
+              "tag": "perch"
+            },
+            {
+              "key": "raven:rv-17-24215-42364",
+              "kind": "raven",
+              "id": "rv-17-24215-42364",
+              "x": null,
+              "y": null,
+              "occluded": false,
+              "meters": 212,
+              "tag": "perch"
+            },
+            {
+              "key": "raven:rv-17-24215-42365",
+              "kind": "raven",
+              "id": "rv-17-24215-42365",
+              "x": 1553,
+              "y": 473,
+              "occluded": true,
+              "meters": 129,
+              "tag": "perch"
+            },
+            {
+              "key": "horde:sh--30028_23842_165959-0",
+              "kind": "horde",
+              "id": "sh--30028_23842_165959-0",
+              "x": 82,
+              "y": 462,
+              "occluded": false,
+              "meters": 57,
+              "tag": ""
+            },
+            {
+              "key": "horde:sh--30030_23841_165959-1",
+              "kind": "horde",
+              "id": "sh--30030_23841_165959-1",
+              "x": null,
+              "y": null,
+              "occluded": false,
+              "meters": 80,
+              "tag": ""
+            }
+          ],
+          "fx": {
+            "chests": 1,
+            "caches": 0,
+            "hordes": 2,
+            "ravens": 5,
+            "revealed": 0,
+            "staged": false,
+            "art": false,
+            "failed": 0
+          },
+          "fxOwned": [
+            "field-cache:sc--30028_23842_165959-1",
+            "horde:sh--30028_23842_165959-0",
+            "horde:sh--30030_23841_165959-1"
+          ],
+          "occluded": [],
+          "wallAhead": null,
+          "dpr": 1.25,
+          "figures": 7,
+          "wanderers": 7,
+          "calls": 41,
+          "tris": 20563
+        },
+        "gl_live_objects": {
+          "tex": 26,
+          "buf": 173,
+          "prog": 13
+        },
+        "scene": {
+          "houses": 39,
+          "roads": 188,
+          "trees": 63,
+          "draws": 28
+        },
+        "gl_full": true,
+        "gl_failed": false,
+        "window_exposes_renderer": []
+      },
+      "walk": {
+        "seconds": 68.2,
+        "raf_fps_mean": 0.9,
+        "raf_fps_p5_1s": 0,
+        "frame_ms_p95": 2333.2,
+        "frame_ms_max": 2716.6,
+        "game_renders_per_s": 1.5,
+        "long_tasks": 75,
+        "long_task_ms_total": 25865,
+        "long_task_ms_max": 2147,
+        "heap_mb_start": 13.0,
+        "heap_mb_end": 23.2,
+        "heap_mb_max": 45.3,
+        "renderer_calls_tris": {
+          "rural": {
+            "wheat": 0,
+            "posts": 0,
+            "pumpjacks": 0,
+            "elevators": 0,
+            "bins": 0
+          },
+          "prairie": 0,
+          "houses": 37,
+          "roads": 199,
+          "trees": 62,
+          "props": 27,
+          "draws": 35,
+          "avgH": 18.5,
+          "avgFootprint": 1596,
+          "kinds": [
+            "dirt",
+            "cobble",
+            "path",
+            "wall",
+            "roof",
+            "grass",
+            "lit",
+            "trees",
+            "lamps",
+            "stalls",
+            "barrels",
+            "carts"
+          ],
+          "skipped": "",
+          "fxTaps": [
+            {
+              "key": "chest:sc--30028_23842_165959-1",
+              "kind": "chest",
+              "id": "sc--30028_23842_165959-1",
+              "x": -53,
+              "y": 465,
+              "occluded": false,
+              "meters": 113,
+              "tag": "common"
+            },
+            {
+              "key": "raven:rv-17-24214-42364",
+              "kind": "raven",
+              "id": "rv-17-24214-42364",
+              "x": -581,
+              "y": 465,
+              "occluded": true,
+              "meters": 198,
+              "tag": "perch"
+            },
+            {
+              "key": "raven:rv-17-24214-42365",
+              "kind": "raven",
+              "id": "rv-17-24214-42365",
+              "x": null,
+              "y": null,
+              "occluded": false,
+              "meters": 122,
+              "tag": "perch"
+            },
+            {
+              "key": "raven:rv-17-24214-42366",
+              "kind": "raven",
+              "id": "rv-17-24214-42366",
+              "x": null,
+              "y": null,
+              "occluded": false,
+              "meters": 192,
+              "tag": "perch"
+            },
+            {
+              "key": "raven:rv-17-24215-42364",
+              "kind": "raven",
+              "id": "rv-17-24215-42364",
+              "x": 153,
+              "y": 463,
+              "occluded": false,
+              "meters": 179,
+              "tag": "perch"
+            },
+            {
+              "key": "raven:rv-17-24215-42365",
+              "kind": "raven",
+              "id": "rv-17-24215-42365",
+              "x": 2998,
+              "y": 492,
+              "occluded": false,
+              "meters": 106,
+              "tag": "perch"
+            },
+            {
+              "key": "horde:sh--30028_23842_165959-0",
+              "kind": "horde",
+              "id": "sh--30028_23842_165959-0",
+              "x": -176,
+              "y": 463,
+              "occluded": false,
+              "meters": 49,
+              "tag": ""
+            },
+            {
+              "key": "horde:sh--30030_23841_165959-1",
+              "kind": "horde",
+              "id": "sh--30030_23841_165959-1",
+              "x": null,
+              "y": null,
+              "occluded": false,
+              "meters": 99,
+              "tag": ""
+            }
+          ],
+          "fx": {
+            "chests": 1,
+            "caches": 0,
+            "hordes": 2,
+            "ravens": 5,
+            "revealed": 0,
+            "staged": false,
+            "art": true,
+            "failed": 0
+          },
+          "fxOwned": [
+            "field-cache:sc--30028_23842_165959-1",
+            "horde:sh--30028_23842_165959-0",
+            "horde:sh--30030_23841_165959-1"
+          ],
+          "occluded": [],
+          "wallAhead": null,
+          "dpr": 1.25,
+          "figures": 7,
+          "wanderers": 7,
+          "calls": 37,
+          "tris": 15794
+        },
+        "gl_live_objects": {
+          "tex": 57,
+          "buf": 636,
+          "prog": 20
+        },
+        "scene": {
+          "houses": 37,
+          "roads": 199,
+          "trees": 62,
+          "draws": 35
+        },
+        "gl_full": true,
+        "gl_failed": false,
+        "window_exposes_renderer": []
+      },
+      "cells_served": 10,
+      "cells_missing": 0,
+      "overpass_blocked": 0,
+      "webgl": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "page_errors": []
+    }
+  ],
+  "heap_limit_mb": 512
+}

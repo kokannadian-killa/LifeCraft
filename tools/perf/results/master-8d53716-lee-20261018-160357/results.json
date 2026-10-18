@@ -1,0 +1,21 @@
+{
+  "label": "master-8d53716-lee",
+  "timestamp": "20261018-160357",
+  "root": "/workspace/lifecraft/web",
+  "commit": "7ecd014 Add ArtBot's painted 2.5D avatar + NPC sprites (moss, warden, blacksmith; were untracked in web-art because of .git/info/exclude assets/sprites)",
+  "dirty": false,
+  "no_throttle": false,
+  "spots": [
+    {
+      "spot": "lee_ridge",
+      "lat": 53.46739,
+      "lng": -113.44159,
+      "mem_free_gb_at_start": 7.4,
+      "boot_s": 72.6,
+      "note_3d": "3D view did not show streets within 120 s",
+      "error": "Error: Page.wait_for_function: Target crashed ",
+      "page_errors": []
+    }
+  ],
+  "heap_limit_mb": 384
+}
