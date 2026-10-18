@@ -108,6 +108,10 @@ with sync_playwright() as p:
     ok(tag+' vibration toggle in Satchel turns haptics off', off==['0', False, 0], off)
     pg.evaluate("document.querySelector('[data-satchel-close]').click(); LCBattle.HAPTICS.set(true); Object.defineProperty(navigator,'vibrate',{configurable:true,value:undefined})")
     ok(tag+' unsupported vibrate: silently skipped', pg.evaluate("LCBattle.HAPTICS.buzz('defeat')===false"))
+    rp=pg.evaluate("""(()=>{const C=LCBattle.HORDE_CONFIG,cc=C.critChance;C.critChance=0;const r=()=>0.5;const mk=(g)=>{const b=LCBattle.newBattle({id:'t',level:100,hordeId:'velvet_masque'},100,0,'grunt');b.gear=g;b.foe=b.foeMax=1e6;b.trait=null;return b};
+      const run=(g)=>{const b=mk(g);const t=[];for(let i=0;i<3;i++){b.you=b.youMax=1e6;t.push(LCBattle.battleStep(b,'strike',r).taken)}return t};
+      const cap={atk:LCBattle.atkCurve(100)*1.05,def:0},typ={atk:LCBattle.typicalGear(100).atk,def:0};const a=run(cap),b=run(typ),n=run(null);C.critChance=cc;return {a,b,n}})()""")
+    ok(tag+' reckless pressure: back-to-back strikes hurt only over-geared players', rp['a'][2]>rp['a'][0]*1.05 and abs(rp['b'][2]-rp['b'][0])<=1 and abs(rp['n'][2]-rp['n'][0])<=1, rp)
     # --- weekly boss ---
     pg.evaluate("LCBattle.HORDE_CONFIG.boss.enabled=true; if(window.LifeCraftMap) LifeCraftMap.isWalkable=()=>true; FIELD.hordes.splice(0,2)")
     wb=pg.evaluate("""(()=>{const a=LCBattle.weeklyBoss(new Date(2026,9,18)),b=LCBattle.weeklyBoss(new Date(2026,9,14)),c=LCBattle.weeklyBoss(new Date(2026,9,25));

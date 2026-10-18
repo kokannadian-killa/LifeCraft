@@ -55,7 +55,7 @@ const HORDE_CONFIG = {
   // Hordes compensate for *typical* gear (typical x curve) so geared fights stay ~5 turns; no-gear players
   // still win at their level, just less often.
   gear: { atkLow: 0.15, atkHigh: 1.15, atkPow: 1.3, defLow: 0.08, defHigh: 0.30, capOver: 1.05,
-    typical: 0.8, hpComp: 0.45, dmgComp: 1.8, eliteEase: 0.22 },
+    typical: 0.8, hpComp: 0.45, dmgComp: 1.8, eliteEase: 0.22, overPress: 1.2 },
   // Per-horde creature multipliers (on top of CREATURE_BASE), used to even out trait/elite combos.
   creatureTune: {
     moss_court: { elite: { hp: 0.95, atk: 1.0 } },   // Regrow stretches long elite fights
@@ -552,6 +552,12 @@ function battleStep(b, action, rng) {
   let back = (C.foeDmgBase + b.level * C.foeDmgPerLvl + Math.floor(rng() * C.foeDmgRand)) * Math.max(0.4, 1 + diff * C.foeDmgPerLvlDiff);
   let atkName = null;
   back *= b.dmgScale || 1;
+  // Over-geared pressure: attack bonus above the typical-gear level makes hordes hit back harder (gear.overPress).
+  // No effect without gear or at typical gear; engaged players absorb it by guarding.
+  // Reckless pressure: back-to-back plain strikes (no guard/move between) let the horde read you; it scales with
+  // gear attack above typical, so it only bites over-geared button-mashers (no gear / typical gear: no effect).
+  b.strikeRun = action === "strike" ? (b.strikeRun || 0) + 1 : 0;
+  if (b.strikeRun >= 2 && b.gear && b.gear.atk && b.level) { const over = Math.max(0, b.gear.atk - typicalGear(b.level).atk) / Math.max(0.01, atkCurve(b.level)); back *= 1 + (HORDE_CONFIG.gear.overPress || 0) * over * Math.min(3, b.strikeRun - 1); }
   if (b.creature) {
     const atk = weighted(b.creature.attacks.map((a) => [a, a.w == null ? 1 : a.w]), rng);
     back *= b.creature.atk * atk.mult; atkName = atk.name;
