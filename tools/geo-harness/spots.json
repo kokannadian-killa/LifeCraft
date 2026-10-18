@@ -1,0 +1,422 @@
+{
+ "lee_ridge": {
+  "lat": 53.46739,
+  "lng": -113.44159
+ },
+ "edm_downtown": {
+  "lat": 53.5444,
+  "lng": -113.4909
+ },
+ "london": {
+  "lat": 51.5079,
+  "lng": -0.1281
+ },
+ "tokyo": {
+  "lat": 35.6595,
+  "lng": 139.7005
+ },
+ "nyc": {
+  "lat": 40.758,
+  "lng": -73.9855
+ },
+ "sydney": {
+  "lat": -33.8688,
+  "lng": 151.2093
+ },
+ "edm_wem": {
+  "lat": 53.5225,
+  "lng": -113.6242
+ },
+ "edm_clareview": {
+  "lat": 53.6033,
+  "lng": -113.4111
+ },
+ "edm_windermere": {
+  "lat": 53.443,
+  "lng": -113.606
+ },
+ "cgy_downtown": {
+  "lat": 51.0447,
+  "lng": -114.0719
+ },
+ "cgy_nw": {
+  "lat": 51.1215,
+  "lng": -114.205
+ },
+ "cgy_se": {
+  "lat": 50.918,
+  "lng": -113.96
+ },
+ "red_deer": {
+  "lat": 52.2681,
+  "lng": -113.8112
+ },
+ "lethbridge": {
+  "lat": 49.6942,
+  "lng": -112.8328
+ },
+ "medicine_hat": {
+  "lat": 50.0405,
+  "lng": -110.6766
+ },
+ "grande_prairie": {
+  "lat": 55.1707,
+  "lng": -118.7947
+ },
+ "fort_mcmurray": {
+  "lat": 56.7267,
+  "lng": -111.381
+ },
+ "st_albert": {
+  "lat": 53.6305,
+  "lng": -113.6256
+ },
+ "sherwood_park": {
+  "lat": 53.5413,
+  "lng": -113.2958
+ },
+ "spruce_grove": {
+  "lat": 53.545,
+  "lng": -113.9008
+ },
+ "airdrie": {
+  "lat": 51.2917,
+  "lng": -114.0144
+ },
+ "okotoks": {
+  "lat": 50.7267,
+  "lng": -113.9749
+ },
+ "cochrane": {
+  "lat": 51.1894,
+  "lng": -114.4672
+ },
+ "leduc": {
+  "lat": 53.2594,
+  "lng": -113.5492
+ },
+ "camrose": {
+  "lat": 53.0167,
+  "lng": -112.8333
+ },
+ "lloydminster": {
+  "lat": 53.2783,
+  "lng": -110.005
+ },
+ "banff": {
+  "lat": 51.1784,
+  "lng": -115.5708
+ },
+ "canmore": {
+  "lat": 51.0892,
+  "lng": -115.359
+ },
+ "jasper": {
+  "lat": 52.8737,
+  "lng": -118.0814
+ },
+ "brooks": {
+  "lat": 50.5642,
+  "lng": -111.899
+ },
+ "cold_lake": {
+  "lat": 54.4642,
+  "lng": -110.1825
+ },
+ "wetaskiwin": {
+  "lat": 52.9694,
+  "lng": -113.3769
+ },
+ "lacombe": {
+  "lat": 52.4683,
+  "lng": -113.7369
+ },
+ "high_river": {
+  "lat": 50.5806,
+  "lng": -113.8714
+ },
+ "whitecourt": {
+  "lat": 54.1417,
+  "lng": -115.6856
+ },
+ "hinton": {
+  "lat": 53.405,
+  "lng": -117.585
+ },
+ "peace_river": {
+  "lat": 56.235,
+  "lng": -117.289
+ },
+ "slave_lake": {
+  "lat": 55.2833,
+  "lng": -114.77
+ },
+ "drumheller": {
+  "lat": 51.4636,
+  "lng": -112.7105
+ },
+ "stony_plain": {
+  "lat": 53.5264,
+  "lng": -114.0069
+ },
+ "fort_saskatchewan": {
+  "lat": 53.7128,
+  "lng": -113.2133
+ },
+ "beaumont": {
+  "lat": 53.3567,
+  "lng": -113.4153
+ },
+ "strathmore": {
+  "lat": 51.0378,
+  "lng": -113.4003
+ },
+ "sylvan_lake": {
+  "lat": 52.3083,
+  "lng": -114.0964
+ },
+ "taber": {
+  "lat": 49.7847,
+  "lng": -112.1508
+ },
+ "rural_farm_road": {
+  "lat": 52.7,
+  "lng": -112.4
+ },
+ "rural_qe2_midpoint": {
+  "lat": 52.06,
+  "lng": -113.993
+ },
+ "rural_dinosaur_park": {
+  "lat": 50.757,
+  "lng": -111.471
+ },
+ "vancouver": {
+  "lat": 49.2827,
+  "lng": -123.1207
+ },
+ "victoria": {
+  "lat": 48.4284,
+  "lng": -123.3656
+ },
+ "kelowna": {
+  "lat": 49.888,
+  "lng": -119.496
+ },
+ "saskatoon": {
+  "lat": 52.1332,
+  "lng": -106.67
+ },
+ "regina": {
+  "lat": 50.4452,
+  "lng": -104.6189
+ },
+ "winnipeg": {
+  "lat": 49.8951,
+  "lng": -97.1384
+ },
+ "toronto": {
+  "lat": 43.6532,
+  "lng": -79.3832
+ },
+ "ottawa": {
+  "lat": 45.4215,
+  "lng": -75.6972
+ },
+ "mississauga": {
+  "lat": 43.589,
+  "lng": -79.6441
+ },
+ "hamilton": {
+  "lat": 43.2557,
+  "lng": -79.8711
+ },
+ "london_on": {
+  "lat": 42.9849,
+  "lng": -81.2453
+ },
+ "montreal": {
+  "lat": 45.5017,
+  "lng": -73.5673
+ },
+ "quebec_city": {
+  "lat": 46.8139,
+  "lng": -71.208
+ },
+ "halifax": {
+  "lat": 44.6488,
+  "lng": -63.5752
+ },
+ "st_johns": {
+  "lat": 47.5615,
+  "lng": -52.7126
+ },
+ "fredericton": {
+  "lat": 45.9636,
+  "lng": -66.6431
+ },
+ "moncton": {
+  "lat": 46.0878,
+  "lng": -64.7782
+ },
+ "charlottetown": {
+  "lat": 46.2382,
+  "lng": -63.1311
+ },
+ "whitehorse": {
+  "lat": 60.7212,
+  "lng": -135.0568
+ },
+ "yellowknife": {
+  "lat": 62.454,
+  "lng": -114.3718
+ },
+ "iqaluit": {
+  "lat": 63.7467,
+  "lng": -68.517
+ },
+ "rural_la_crete_farms": {
+  "lat": 58.19,
+  "lng": -116.37
+ },
+ "rural_vegreville_rr": {
+  "lat": 53.495,
+  "lng": -112.14
+ },
+ "rural_westlock_rr": {
+  "lat": 54.17,
+  "lng": -113.9
+ },
+ "rural_ponoka_rr": {
+  "lat": 52.68,
+  "lng": -113.65
+ },
+ "rural_pincher_ranch": {
+  "lat": 49.56,
+  "lng": -114.05
+ },
+ "rural_hanna_prairie": {
+  "lat": 51.64,
+  "lng": -111.85
+ },
+ "rural_oyen_prairie": {
+  "lat": 51.35,
+  "lng": -110.5
+ },
+ "rural_fairview_farm": {
+  "lat": 56.09,
+  "lng": -118.45
+ },
+ "rural_strathcona_acreage": {
+  "lat": 53.48,
+  "lng": -113.15
+ },
+ "rural_elk_island": {
+  "lat": 53.61,
+  "lng": -112.87
+ },
+ "rural_kananaskis": {
+  "lat": 50.93,
+  "lng": -115.14
+ },
+ "hamlet_ardrossan": {
+  "lat": 53.556,
+  "lng": -113.14
+ },
+ "hamlet_nisku": {
+  "lat": 53.33,
+  "lng": -113.53
+ },
+ "rural_buffalo_lake_metis": {
+  "lat": 54.69,
+  "lng": -112.48
+ },
+ "rural_drayton_valley_oil": {
+  "lat": 53.25,
+  "lng": -114.9
+ },
+ "rural_hwy16_between_towns": {
+  "lat": 53.53,
+  "lng": -114.45
+ },
+ "rural_hwy2_innisfail_bowden": {
+  "lat": 51.92,
+  "lng": -114.0
+ },
+ "amisk": {
+  "lat": 52.565,
+  "lng": -111.056
+ },
+ "wainwright": {
+  "lat": 52.839,
+  "lng": -110.857
+ },
+ "hardisty": {
+  "lat": 52.675,
+  "lng": -111.306
+ },
+ "provost": {
+  "lat": 52.354,
+  "lng": -110.268
+ },
+ "hughenden": {
+  "lat": 52.585,
+  "lng": -110.785
+ },
+ "czar": {
+  "lat": 52.458,
+  "lng": -110.827
+ },
+ "sedgewick": {
+  "lat": 52.778,
+  "lng": -111.695
+ },
+ "killam": {
+  "lat": 52.788,
+  "lng": -111.853
+ },
+ "lougheed": {
+  "lat": 52.735,
+  "lng": -111.55
+ },
+ "irma": {
+  "lat": 52.913,
+  "lng": -111.235
+ },
+ "viking": {
+  "lat": 53.095,
+  "lng": -111.777
+ },
+ "daysland": {
+  "lat": 52.868,
+  "lng": -112.255
+ },
+ "edgerton": {
+  "lat": 52.755,
+  "lng": -110.445
+ },
+ "chauvin": {
+  "lat": 52.697,
+  "lng": -110.135
+ },
+ "consort": {
+  "lat": 52.01,
+  "lng": -110.772
+ },
+ "rr_killam_sedgewick": {
+  "lat": 52.783,
+  "lng": -111.77
+ },
+ "rr_hardisty_amisk": {
+  "lat": 52.62,
+  "lng": -111.18
+ },
+ "rr_provost_hughenden": {
+  "lat": 52.47,
+  "lng": -110.53
+ },
+ "rr_irma_wainwright": {
+  "lat": 52.875,
+  "lng": -111.05
+ }
+}

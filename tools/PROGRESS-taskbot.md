@@ -1,0 +1,12 @@
+# taskbot progress
+- step1: rebased taskbot/map-tests onto mapbot 7a69616 (--onto, only 529259c) -> 02ee15b. running tests-e2e-map.py...
+- step1 DONE: tests-e2e-map.py 116/116 PASS on 02ee15b (mapbot 7a69616 + fix); fixtures symlink added (gitignored)
+- step2: mapbot 7a69616 clean baseline = results/mapbot-20261018-143750. master was d9de1b4 -> rerunning bench on master 8d53716 (log /tmp/tb-bench-master.log)
+- step3: spots.json already has all 105 spots. fetch_spots.mjs (pid 943642, log fetch6.log) still running from earlier; 38 spots missing cells at 15:58. Wait, then smoke.
+- step2 DONE: master 8d53716 -> results/master-8d53716-20261018-155321
+- master lee_ridge target crashed; rerunning --spots lee_ridge
+- master lee_ridge crashed again (Target crashed, 2/2, heap 384) -> reported as finding. mapbot lee_ridge fine. Running smoke on web-taskbot (log /tmp/tb-smoke.log)
+- fetch6 done; 17 spots failed fetch (Overpass 500/502). retry pass -> fetch7.log. smoke running.
+- 16:38 smoke (pid 1037667) at 98/105, fetch7 near end; letting both finish, no duplicates
+- smoke run1 (105) saved tools/geo-harness/smoke-run1.json. Many FAILs were only blocked prefetch beyond 650 m (coverage real==need); relaxed pass in smoke.py. 15 spots fixed by fetch7 -> batch run2
+- step3 DONE: 102 PASS/1 FAIL(whitehorse dataReady timeout, 3/12 cells loading)/2 fetch-failed (slave_lake, hamilton). results tools/geo-harness/results-canada.{json,md}. committed on taskbot/map-tests

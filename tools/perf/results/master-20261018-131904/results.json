@@ -1,0 +1,19 @@
+{
+  "label": "master",
+  "timestamp": "20261018-131904",
+  "root": "/workspace/lifecraft/web",
+  "commit": "79c9ab7 Merge battle-2 (00737fb)",
+  "dirty": false,
+  "no_throttle": false,
+  "spots": [
+    {
+      "spot": "lee_ridge",
+      "lat": 53.46739,
+      "lng": -113.44159,
+      "boot_s": 72.0,
+      "note_3d": "3D view did not show streets within 120 s",
+      "error": "Error: Page.evaluate: Target crashed ",
+      "page_errors": []
+    }
+  ]
+}
