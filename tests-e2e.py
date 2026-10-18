@@ -124,7 +124,7 @@ with sync_playwright() as p:
     ow=mp.evaluate("document.documentElement.scrollWidth"); ok('mobile no horizontal overflow', ow<=392, f'scrollWidth={ow}')
     small=mp.evaluate("[...document.querySelectorAll('#view *')].filter(e=>e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())&&e.offsetParent).map(e=>parseFloat(getComputedStyle(e).fontSize)).filter(f=>f<11).length")
     ok('mobile text >=11px', small==0, f'{small} tiny text nodes'); print(mp.evaluate("[...document.querySelectorAll('#view *')].filter(e=>e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())&&e.offsetParent&&parseFloat(getComputedStyle(e).fontSize)<11).map(e=>e.tagName+'.'+e.className+':'+getComputedStyle(e).fontSize+':'+e.textContent.slice(0,20))"))
-    mp.click('[data-act=view][data-id=armory] >> nth=0', force=True); mp.wait_for_timeout(400); mp.screenshot(path=S+'12-armory-mobile.png')
+    mp.click('#dock [data-id=armory]'); mp.wait_for_timeout(400); mp.screenshot(path=S+'12-armory-mobile.png')
     ok('no local 404s', not bad, '\n'.join(bad[:20]))
     ok('no JS errors', not errs, '\n'.join(errs[:15]))
     pr=b.new_page(); r=pr.goto('http://localhost:8765/privacy.html'); ok('privacy page 200', r.status==200 and 'optional' in pr.inner_text('body'))

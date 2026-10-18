@@ -1,0 +1,138 @@
+"""Map-first / geolocation suite for LifeCraft."""
+import math, sys
+from playwright.sync_api import sync_playwright
+URL = 'http://localhost:8765/'
+R = []
+def ok(name, cond, info=''):
+    R.append((name, bool(cond))); print(('PASS ' if cond else 'FAIL ') + name + (('  ' + str(info)) if info else ''))
+
+def boot(pg):
+    pg.goto(URL); pg.wait_for_timeout(500)
+    pg.fill('form.create input[name=name]', 'Ko'); pg.click('.class-card[data-id=Sorcerer]', force=True)
+    pg.click('form.create button[type=submit]', force=True); pg.wait_for_timeout(400)
+    pg.evaluate("state.toured=true;save();document.getElementById('modal').hidden=true;const k=document.getElementById('coach');if(k)k.hidden=true;sheetOpen(false)")
+    pg.wait_for_timeout(300)
+
+def clear_modal(pg):
+    pg.evaluate("try{battle=null}catch(e){};const m=document.getElementById('modal');if(m)m.hidden=true;world.gated=''")
+
+ERR = []
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    # 1. Mobile, GPS granted: map is the default, unobstructed view
+    c = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True,
+                      geolocation={'latitude': 53.5461, 'longitude': -113.4938}, permissions=['geolocation'])
+    pg = c.new_page(); pg.on('pageerror', lambda e: ERR.append(str(e)))
+    boot(pg); pg.wait_for_timeout(1200)
+    ok('mobile: geo mode is gps', pg.evaluate('geoMode()') == 'gps')
+    pos = pg.evaluate('stand()')
+    ok('mobile: player stands at the emulated fix', abs(pos['lat'] - 53.5461) < 1e-4 and abs(pos['lng'] + 113.4938) < 1e-4, pos)
+    ok('mobile: sheet closed by default', not pg.evaluate("document.body.classList.contains('sheet-open')"))
+    hits = pg.evaluate("""(()=>{const pts=[[60,250],[195,300],[330,250],[100,500],[195,600],[300,480],[60,700],[195,420]];
+      return pts.map(([x,y])=>{const e=document.elementFromPoint(x,y);return !!(e&&e.closest('#world'))})})()""")
+    ok('mobile: map unobstructed at 8 sample points', all(hits), hits)
+    wr = pg.evaluate("(()=>{const r=document.getElementById('world').getBoundingClientRect();return [r.x,r.y,r.width,r.height]})()")
+    ok('mobile: map fills the viewport', wr[0] <= 1 and wr[1] <= 1 and wr[2] >= 389 and wr[3] >= 780, wr)
+    ok('mobile: bottom dock visible', pg.is_visible('#dock'))
+    pg.screenshot(path='shots/map-mobile-default.png')
+
+    def pin_center():
+        return pg.evaluate("(()=>{const p=document.querySelector('[data-pin]').getBoundingClientRect(),w=document.getElementById('world').getBoundingClientRect();return [p.x+p.width/2-w.x,p.y+p.height-w.y]})()")
+    def overlay_vs_mark():
+        return pg.evaluate("""(()=>{const o=document.querySelector('#world .geo-overlay').getBoundingClientRect();const m=document.querySelector('#world .marks .node, #world .marks .npc');const r=m.getBoundingClientRect();const el=document.querySelector('#world .geo-overlay');const sz=el.style.backgroundSize.split(',').map(t=>parseFloat(t));const bp=el.style.backgroundPosition.split(',').map(t=>t.trim().split(' ').map(parseFloat));
+      return sz.map((S,i)=>{const m=(v)=>((v%S)+S)%S;return [m(r.x-o.x-bp[i][0]),m(r.y-o.y-bp[i][1]),S]})})()""")
+    pc0 = pin_center(); reg0 = overlay_vs_mark()
+    ok('mobile: pin at screen centre', abs(pc0[0] - 195) < 30 and abs(pc0[1] - wr[3] / 2) < 60, pc0)
+    # Move the emulated position ~300 m north-east
+    c.set_geolocation({'latitude': 53.5488, 'longitude': -113.4895}); pg.wait_for_timeout(2500)
+    pos2 = pg.evaluate('stand()')
+    ok('mobile: marker follows new GPS fix', abs(pos2['lat'] - 53.5488) < 2e-4 and abs(pos2['lng'] + 113.4895) < 2e-4, pos2)
+    pc1 = pin_center()
+    ok('mobile: map follows (pin stays centred)', abs(pc1[0] - pc0[0]) < 6 and abs(pc1[1] - pc0[1]) < 6, pc1)
+    reg1 = overlay_vs_mark()
+    wrap = lambda a, b, S: min(abs(a-b), S-abs(a-b)) < 1.5
+    ok('mobile: overlay texture stays registered to the ground', all(wrap(a[0], c2[0], a[2]) and wrap(a[1], c2[1], a[2]) for a, c2 in zip(reg0, reg1)), (reg0, reg1))
+    bg = pg.evaluate("""(()=>{const o=document.querySelector('#world .geo-overlay');const cs=getComputedStyle(o);return [cs.backgroundPosition, o.style.left, o.style.top, geo.anchor.x, geo.anchor.y, world.zoom]})()""")
+    print('   overlay', bg)
+    # GPS mode tap marks a target, does not teleport
+    before = pg.evaluate('stand()')
+    pg.touchscreen.tap(195, 260); pg.wait_for_timeout(600); clear_modal(pg)
+    after = pg.evaluate('stand()')
+    ok('gps tap: sets a destination target', pg.evaluate('!!geo.target'))
+    ok('gps tap: figure not moved by tap', abs(after['lat'] - before['lat']) < 1e-6)
+    ok('gps tap: target marker visible', pg.evaluate("!document.querySelector('#world .walk-target').hidden"))
+    # Dock opens/closes the sheet
+    pg.click('#dock [data-act=dock][data-id=sanctum], #dock button:nth-child(2)'); pg.wait_for_timeout(500)
+    ok('dock: opens the panel sheet', pg.evaluate("document.body.classList.contains('sheet-open')"))
+    pg.screenshot(path='shots/map-mobile-panel.png')
+    pg.click('#dock button:nth-child(1)'); pg.wait_for_timeout(500)
+    ok('dock: map button closes the sheet', not pg.evaluate("document.body.classList.contains('sheet-open')"))
+    # Zoom past threshold -> third-person
+    pg.evaluate('setZoom(18)'); pg.wait_for_timeout(1600)
+    st = pg.evaluate("[document.getElementById('world').classList.contains('third'), geo.pitch]")
+    ok('zoom>=18: third-person view', st[0] and abs(st[1] - 58) < 1, st)
+    pinr = pg.evaluate("(()=>{const r=document.querySelector('[data-pin]').getBoundingClientRect();return [r.height,r.width]})()")
+    ok('zoom>=18: figure billboards upright', pinr[0] > pinr[1], pinr)
+    pg.screenshot(path='shots/map-mobile-3d.png')
+    pg.evaluate('setZoom(16)'); pg.wait_for_timeout(1600)
+    st = pg.evaluate("[document.getElementById('world').classList.contains('third'), geo.pitch]")
+    ok('zoom back: returns to flat map', (not st[0]) and st[1] < 1, st)
+    c.close()
+
+    # 2. Location denied -> fallback note, tap-to-move across many points (free mode)
+    c = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+    pg = c.new_page(); pg.on('pageerror', lambda e: ERR.append(str(e)))
+    boot(pg); pg.wait_for_timeout(1500)
+    note = pg.evaluate("document.querySelector('[data-geo-note]').textContent")
+    ok('denied: fallback note shown', ('Mill Woods' in note or 'last known' in note), note)
+    ok('denied: free mode', pg.evaluate('geoMode()') == 'free')
+    mpp = pg.evaluate('156543.03392*Math.cos(stand().lat*Math.PI/180)/Math.pow(2,world.zoom)')
+    good = 0; pts = [(x, y) for x in (70, 150, 240, 320) for y in (200, 330, 470, 600)]
+    for (x, y) in pts:
+        clear_modal(pg)
+        w = pg.evaluate("(()=>{const r=document.getElementById('world').getBoundingClientRect();const c=camera();return [r.x,r.y,c.ps.x,c.ps.y]})()")
+        if pg.evaluate(f"!!(document.elementFromPoint({x},{y})||{{closest:()=>0}}).closest('.marks .node,.marks .npc,.marks .horde,.marks .field-cache,.marks .life,.marks .other-pin,[data-pin]')"):
+            good += 1; continue  # tapping a mark opens it instead of walking
+        s0 = pg.evaluate('stand()')
+        pg.touchscreen.tap(x, y); pg.wait_for_timeout(120)
+        pg.evaluate('if(geo.walk){geo.walk.dur=60}'); pg.wait_for_timeout(450); clear_modal(pg)
+        s1 = pg.evaluate('stand()')
+        dx = x - w[0] - w[2]; dy = y - w[1] - w[3]
+        exp_e, exp_n = dx * mpp, -dy * mpp
+        got_e = (s1['lng'] - s0['lng']) * 111320 * math.cos(math.radians(s0['lat'])); got_n = (s1['lat'] - s0['lat']) * 110574
+        err = math.hypot(got_e - exp_e, got_n - exp_n); want = math.hypot(exp_e, exp_n)
+        if err < max(4, want * 0.04): good += 1
+        else: print('   miss', (x, y), round(exp_e), round(exp_n), round(got_e), round(got_n))
+    ok(f'tap-to-move: {good}/{len(pts)} taps land where tapped', good == len(pts))
+    # Tap in 3D: tap above the player walks forward (north at bearing 0)
+    pg.evaluate('setZoom(18)'); pg.wait_for_timeout(1600); clear_modal(pg)
+    s0 = pg.evaluate('stand()'); pg.touchscreen.tap(195, 330); pg.wait_for_timeout(120)
+    pg.evaluate('if(geo.walk){geo.walk.dur=60}'); pg.wait_for_timeout(450)
+    s1 = pg.evaluate('stand()')
+    br = pg.evaluate('-geo.bearing')  # geo.bearing is the CSS map rotation; the view heading is its negative
+    mv = pg.evaluate(f"bearingTo({{lat:{s0['lat']},lng:{s0['lng']}}},{{lat:{s1['lat']},lng:{s1['lng']}}})")
+    dd = abs((mv - br + 540) % 360 - 180)
+    ok('3D tap: walks forward along the view heading', dd < 15, (round(br), round(mv)))
+    c.close()
+
+    # 3. Dev mode simulation
+    c = b.new_context(viewport={'width': 1366, 'height': 860})
+    pg = c.new_page(); pg.on('pageerror', lambda e: ERR.append(str(e)))
+    pg.goto(URL + '?dev=1'); pg.wait_for_timeout(400); boot(pg)
+    ok('dev: sim mode', pg.evaluate('geoMode()') == 'sim')
+    ok('dev: movement pad visible', pg.is_visible('#world .dev-pad'))
+    s0 = pg.evaluate('stand()'); pg.click('#world .dev-pad [data-id=n]'); pg.wait_for_timeout(500)
+    s1 = pg.evaluate('stand()'); ok('dev: pad steps north', s1['lat'] > s0['lat'])
+    pg.keyboard.down('ArrowRight'); pg.wait_for_timeout(600); pg.keyboard.up('ArrowRight'); pg.wait_for_timeout(200)
+    s2 = pg.evaluate('stand()'); ok('dev: arrow key walks east', s2['lng'] > s1['lng'])
+    pg.goto(URL + '?dev=0'); pg.wait_for_timeout(600)
+    pg.evaluate("sheetOpen(false)"); pg.wait_for_timeout(300)
+    pg.screenshot(path='shots/map-desktop.png')
+    pg.evaluate("sheetOpen(true)"); pg.wait_for_timeout(500)
+    ch = pg.evaluate("(()=>{const a=document.querySelector('#world .world-chrome').getBoundingClientRect(),p=document.getElementById('pane').getBoundingClientRect();return [a.right,p.left]})()")
+    ok('desktop: map controls not under the side pane', ch[0] <= ch[1] + 1, ch)
+    pg.screenshot(path='shots/map-desktop-panel.png')
+    c.close(); b.close()
+ok('no page errors', not ERR, ERR[:3])
+print(f"\n{sum(1 for _, v in R if v)}/{len(R)} passed")
+sys.exit(0 if all(v for _, v in R) else 1)

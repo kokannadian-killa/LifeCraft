@@ -143,7 +143,9 @@ function freshState(name, cls) {
     friends: [],
     guildId: "",
     begun: true,
-    toured: false
+    toured: false,
+    sensors: { place: null, motion: null, camera: null },
+    talks: {}
   };
 }
 function blankState() {
@@ -198,6 +200,37 @@ function esc(s) {
 function initials(name) { return name.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase(); }
 function glow() { const n = wins(); return n >= 16 ? "glow-3" : n >= 8 ? "glow-2" : "glow-1"; }
 
+// Map-first shell: the map fills the screen; views open in a bottom sheet (phones)
+// or a right-hand panel (desktop). The dock / side nav opens them; "Map" closes.
+function isPhone() { return window.matchMedia("(max-width: 980px)").matches; }
+function buildShell() {
+  document.body.classList.toggle("dev", DEV);
+  if (document.getElementById("pane")) return;
+  const view = document.getElementById("view");
+  const pane = document.createElement("section");
+  pane.id = "pane";
+  pane.setAttribute("aria-label", "Panel");
+  pane.innerHTML = `<div class="pane-bar"><span class="grip" aria-hidden="true"></span><b data-pane-title>Sanctum</b><button type="button" class="pane-close" data-act="dock" data-id="map" aria-label="Close panel and show the map">✕ Map</button></div>`;
+  view.parentNode.insertBefore(pane, view);
+  pane.appendChild(view);
+  const dock = document.createElement("nav");
+  dock.id = "dock";
+  dock.setAttribute("aria-label", "Main");
+  dock.innerHTML = [["map", "◉", "Map"], ["sanctum", "◎", "Quests"], ["lens", "⌖", "Lens"], ["armory", "▣", "Armory"], ["menu", "☰", "More"]].map(([id, ico, label]) => `<button type="button" data-act="dock" data-id="${id}"><span>${ico}</span><small>${label}</small></button>`).join("");
+  document.body.appendChild(dock);
+  const scrim = document.createElement("div");
+  scrim.id = "drawer-scrim"; scrim.dataset.act = "dock"; scrim.dataset.id = "map";
+  document.body.appendChild(scrim);
+  const hash = location.hash.replace("#", "");
+  sheetOpen(!isPhone() || ["sanctum", "skills", "profile", "options", "lens", "armory", "guilds", "market"].includes(hash));
+}
+function sheetOpen(open) {
+  ui.sheet = !!open;
+  document.body.classList.toggle("sheet-open", ui.sheet);
+  document.body.classList.remove("drawer-open");
+  if (!ui.sheet && isPhone() && location.hash) history.replaceState(null, "", location.pathname + location.search);
+  document.querySelectorAll("#dock button").forEach((b) => b.classList.toggle("on", ui.sheet ? b.dataset.id === ui.view : b.dataset.id === "map"));
+}
 function render() {
   document.body.classList.toggle("reduce", !state.motion);
   const hash = location.hash.replace("#", "");
@@ -212,6 +245,10 @@ function render() {
   } catch (error) {
     document.getElementById("view").innerHTML = `<section class="panel"><h2>The scroll snagged.</h2><p>${esc(error.message)}</p></section>`;
   }
+  const names = { sanctum: "Sanctum", lens: "Field Lens", armory: "Armory", guilds: "Guilds", market: "Market", skills: "Skill tree", profile: "Profile", options: "Options" };
+  const title = document.querySelector("[data-pane-title]");
+  if (title) title.textContent = names[ui.view] || "";
+  document.querySelectorAll("#dock button").forEach((b) => b.classList.toggle("on", ui.sheet ? b.dataset.id === ui.view : b.dataset.id === "map"));
   paintWorld();
 }
 function side() {
@@ -253,7 +290,6 @@ function meters(a, b) {
   const s = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
   return Math.round(2 * R * Math.asin(Math.sqrt(s)));
 }
-function stand() { return world.stand || HERE; }
 function stride() {
   if (!state.sensors || state.sensors.motion !== "granted") return;
   if (stride.on) return;
@@ -261,8 +297,10 @@ function stride() {
   window.addEventListener("devicemotion", (e) => {
     const a = e.accelerationIncludingGravity || e.acceleration;
     if (!a || Math.hypot(a.x || 0, a.y || 0, a.z || 0) < 13) return;
+    if (geoMode() !== "free") return; // live GPS or the dev simulator drive the figure
     const here = stand();
-    world.stand = shift(here.lat, here.lng, (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+    geo.pos = shift(here.lat, here.lng, (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+    applyCamera();
     const pin = document.querySelector(".you-pin");
     if (pin) { pin.classList.add("strode"); setTimeout(() => pin.classList.remove("strode"), 300); }
     checkHorde();
@@ -1264,155 +1302,409 @@ function spread(items, minPx) {
   return out;
 }
 
+// ---------------------------------------------------------------------------
+// Map engine: Pokémon GO-style live map.
+// - One "plane" holds tiles, the geo-anchored overlay and every map mark, in world
+//   pixels relative to an anchor. Panning/following only changes a transform.
+// - The player position (geo.pos) is driven by GPS (watchPosition), by taps in free
+//   mode (no GPS) or by the dev simulator. The camera follows geo.pos.
+// - Zoom >= Z3D tilts the plane (CSS 3D perspective) into a third-person view
+//   behind the character, rotated to the heading (compass or walking direction).
+// ---------------------------------------------------------------------------
+const ZMIN = 13, ZMAX = 19, Z3D = 18, PITCH3D = 58, PERSP = 760, LASTFIX = "lifecraft.lastFix";
+const geo = {
+  gps: null, pos: null, walk: null, target: null, watch: null, denied: false, waiting: false,
+  heading: 0, compass: null, bearing: 0, manualBearing: null, pitch: 0,
+  anchor: null, tileKey: "", raf: 0, keys: {}, lastCheck: 0, seeded: false, note: ""
+};
+function geoMode() { return DEV ? "sim" : geo.gps ? "gps" : "free"; }
+function stand() { return geo.pos || HERE; }
+function loadLastFix() { try { const f = JSON.parse(localStorage.getItem(LASTFIX) || "null"); return f && isFinite(f.lat) && isFinite(f.lng) ? f : null; } catch { return null; } }
+function bearingTo(a, b) {
+  const y = Math.sin((b.lng - a.lng) * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180);
+  const x = Math.cos(a.lat * Math.PI / 180) * Math.sin(b.lat * Math.PI / 180) - Math.sin(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.cos((b.lng - a.lng) * Math.PI / 180);
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+// Field content (cottages, caches, hordes, life, NPCs) is laid out as offsets around
+// a centre. When the player's real area is far away, re-centre it on them.
+const FIELD_BASE = { lat: HERE.lat, lng: HERE.lng };
+function reseedField(center) {
+  const move = (item) => {
+    if (item._e == null) { item._e = (item.lng - FIELD_BASE.lng) * 111320 * Math.cos(FIELD_BASE.lat * Math.PI / 180); item._n = (item.lat - FIELD_BASE.lat) * 111320; }
+    const p = shift(center.lat, center.lng, item._e, item._n);
+    item.lat = p.lat; item.lng = p.lng;
+  };
+  [...FIELD.houses, ...FIELD.caches, ...FIELD.hordes, ...(FIELD.life || []), ...NPCS].forEach(move);
+  geo.seeded = true;
+}
+function maybeReseed(fix) {
+  const c = geo.fieldCenter || FIELD_BASE;
+  if (meters(c, fix) > 1500) { reseedField(fix); geo.fieldCenter = { lat: fix.lat, lng: fix.lng }; }
+}
+function geoInit() {
+  const last = loadLastFix();
+  const start = last || { lat: HERE.lat, lng: HERE.lng };
+  if (last) { maybeReseed(last); HERE.lat = last.lat; HERE.lng = last.lng; HERE.label = "Last known spot"; }
+  geo.pos = { lat: start.lat, lng: start.lng };
+  geo.note = last ? "Last known spot. Allow location to follow you live." : "Mill Woods. Allow location to follow you live, or tap the map to walk.";
+  // Resume live following without a prompt when it was granted before.
+  const granted = state.sensors && state.sensors.place === "granted";
+  if (granted) startGps();
+  else if (navigator.permissions && navigator.permissions.query) {
+    navigator.permissions.query({ name: "geolocation" }).then((p) => { if (p.state === "granted") startGps(); }).catch(() => {});
+  }
+  window.addEventListener("keydown", (e) => {
+    if (!DEV || e.target.closest("input, textarea, select")) return;
+    const k = { ArrowUp: "n", ArrowDown: "s", ArrowLeft: "w", ArrowRight: "e", w: "n", s: "s", a: "w", d: "e", W: "n", S: "s", A: "w", D: "e" }[e.key];
+    if (!k || !document.getElementById("modal").hidden) return;
+    e.preventDefault(); geo.keys[k] = true; geoKick();
+  });
+  window.addEventListener("keyup", (e) => {
+    const k = { ArrowUp: "n", ArrowDown: "s", ArrowLeft: "w", ArrowRight: "e", w: "n", s: "s", a: "w", d: "e", W: "n", S: "s", A: "w", D: "e" }[e.key];
+    if (k) delete geo.keys[k];
+  });
+  window.addEventListener("resize", () => { geo.tileKey = ""; applyCamera(); });
+}
+function startGps() {
+  if (!navigator.geolocation) { geo.note = "This browser has no location. Tap the map to walk."; paintNote(); return; }
+  if (geo.watch != null) return;
+  geo.waiting = true; geo.note = "Finding you…"; paintNote();
+  geo.watch = navigator.geolocation.watchPosition(onFix, onFixError, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
+}
+function onFix(pos) {
+  const fix = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: Math.round(pos.coords.accuracy || 0) };
+  const first = !geo.gps;
+  geo.gps = fix; geo.denied = false; geo.waiting = false;
+  try { localStorage.setItem(LASTFIX, JSON.stringify({ lat: fix.lat, lng: fix.lng, t: Date.now() })); } catch {}
+  if (state.sensors && state.sensors.place !== "granted") { state.sensors.place = "granted"; save(); }
+  HERE.lat = fix.lat; HERE.lng = fix.lng; HERE.label = "Your location"; HERE.accuracy = fix.acc;
+  const before = geo.fieldCenter;
+  maybeReseed(fix);
+  if (pos.coords.heading != null && isFinite(pos.coords.heading) && (pos.coords.speed || 0) > 0.6) geo.heading = pos.coords.heading;
+  if (geoMode() === "gps" || (first && geoMode() === "sim")) {
+    const far = meters(stand(), fix) > 400;
+    walkTo(fix, { dur: far || first ? 0 : 900, fromGps: true });
+    if (first) world.follow = true;
+  }
+  if (geo.target && meters(stand(), geo.target) < 15) geo.target = null;
+  geo.note = "Live GPS · within " + fix.acc + " m";
+  if (geo.fieldCenter !== before) paintWorld(); else paintNote();
+  const note = document.querySelector("[data-fix]");
+  if (note) note.textContent = "Fix within " + fix.acc + " m. The map is the ground under the scrolls.";
+}
+function onFixError(err) {
+  geo.waiting = false;
+  if (err && err.code === 1) {
+    geo.denied = true; geo.gps = null;
+    if (geo.watch != null && navigator.geolocation) navigator.geolocation.clearWatch(geo.watch);
+    geo.watch = null;
+    geo.note = (loadLastFix() ? "Location is off. You stand at your last known spot." : "Location is off. You stand in Mill Woods.") + " Tap the map to walk. Nothing is lost.";
+  } else if (!geo.gps) {
+    geo.note = "No GPS fix yet. Showing " + (loadLastFix() ? "your last known spot" : "Mill Woods") + ". Tap the map to walk.";
+  }
+  paintNote();
+}
+function walkTo(dest, opts) {
+  opts = opts || {};
+  const from = stand();
+  const d = meters(from, dest);
+  if (d > 2) geo.moveHeading = bearingTo(from, dest);
+  const dur = opts.dur != null ? opts.dur : Math.min(4000, Math.max(260, d / 32 * 1000));
+  if (!dur) { geo.pos = { lat: dest.lat, lng: dest.lng }; geo.walk = null; }
+  else geo.walk = { from: { ...from }, to: { lat: dest.lat, lng: dest.lng }, t0: performance.now(), dur };
+  geoKick();
+}
+function stepSim(dt) {
+  const k = geo.keys; const v = 22 * dt / 1000; // ~22 m/s while a key is held
+  let e = (k.e ? 1 : 0) - (k.w ? 1 : 0), n = (k.n ? 1 : 0) - (k.s ? 1 : 0);
+  if (!e && !n) return false;
+  // In the tilted view the keys move relative to the view direction.
+  const b = (geo.third ? -geo.bearing : 0) * Math.PI / 180;
+  const ee = e * Math.cos(b) + n * Math.sin(b), nn = -e * Math.sin(b) + n * Math.cos(b);
+  const p = stand();
+  geo.pos = shift(p.lat, p.lng, ee * v, nn * v);
+  geo.walk = null;
+  geo.moveHeading = (Math.atan2(ee, nn) * 180 / Math.PI + 360) % 360;
+  return true;
+}
+function geoKick() { if (!geo.raf) { geo.last = performance.now(); geo.raf = requestAnimationFrame(geoFrame); } }
+function geoFrame(t) {
+  geo.raf = 0;
+  const dt = Math.min(100, t - (geo.last || t)); geo.last = t;
+  let busy = false;
+  if (geo.walk) {
+    const k = Math.min(1, (t - geo.walk.t0) / geo.walk.dur);
+    const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    geo.pos = { lat: geo.walk.from.lat + (geo.walk.to.lat - geo.walk.from.lat) * e, lng: geo.walk.from.lng + (geo.walk.to.lng - geo.walk.from.lng) * e };
+    if (k >= 1) geo.walk = null; else busy = true;
+  }
+  if (DEV && stepSim(dt)) busy = true;
+  // Pitch eases toward the 2D/3D target; bearing eases toward the heading.
+  const wantPitch = geo.third ? PITCH3D : 0;
+  if (Math.abs(geo.pitch - wantPitch) > 0.2) { geo.pitch += (wantPitch - geo.pitch) * Math.min(1, dt / 140); busy = true; } else geo.pitch = wantPitch;
+  const head = geo.manualBearing != null ? geo.manualBearing : (geo.compass != null ? geo.compass : (geo.moveHeading || 0));
+  const wantBearing = geo.third ? -head : 0;
+  let diff = ((wantBearing - geo.bearing + 540) % 360) - 180;
+  if (Math.abs(diff) > 0.3) { geo.bearing += diff * Math.min(1, dt / 220); busy = true; } else geo.bearing = wantBearing;
+  applyCamera();
+  if (t - geo.lastCheck > 350) { geo.lastCheck = t; checkHorde(); checkStartle(); }
+  if (busy) geo.raf = requestAnimationFrame(geoFrame);
+}
+function setZoom(z) {
+  z = Math.min(ZMAX, Math.max(ZMIN, z));
+  if (z === world.zoom) return;
+  world.zoom = z;
+  const third = z >= Z3D;
+  if (third !== geo.third) { geo.third = third; if (third) { world.follow = true; world.panX = 0; world.panY = 0; startHeading(); } else geo.manualBearing = null; }
+  geo.anchor = null;
+  paintWorld();
+  geoKick();
+}
+function startHeading() {
+  if (startHeading.bound || !window.DeviceOrientationEvent) return;
+  // Only listen; iOS needs the compass button (a user gesture) to grant permission.
+  if (typeof DeviceOrientationEvent.requestPermission === "function") return;
+  startHeading.bound = true;
+  const apply = (e) => {
+    const h = typeof e.webkitCompassHeading === "number" ? e.webkitCompassHeading : (e.absolute && typeof e.alpha === "number" ? (360 - e.alpha) % 360 : null);
+    if (h == null) return;
+    geo.compass = h; if (geo.third) geoKick();
+  };
+  window.addEventListener("deviceorientationabsolute", apply, true);
+  window.addEventListener("deviceorientation", apply, true);
+}
+function camera() {
+  const el = document.getElementById("world");
+  const W = el.clientWidth || 800, H = el.clientHeight || 600;
+  const p = geo.pitch * Math.PI / 180, b = geo.bearing * Math.PI / 180;
+  // Player screen point: centre in 2D (plus pan), low-centre in the tilted view.
+  const lift = geo.pitch / PITCH3D;
+  const ps = { x: W / 2 + (world.follow ? 0 : world.panX) * (1 - lift), y: H / 2 + (H * 0.2) * lift + (world.follow ? 0 : world.panY) * (1 - lift) };
+  return { el, W, H, p, b, ps };
+}
+// Screen point (relative to #world) -> offset from the player in plane pixels.
+function screenToPlane(sx, sy, cam) {
+  const dx = sx - cam.ps.x, dy = sy - cam.ps.y, c = Math.cos(cam.p), s = Math.sin(cam.p);
+  let den = c * PERSP + dy * s;
+  const far = -3.4 * cam.H;
+  let v1 = den > 1 ? dy * PERSP / den : far;
+  if (v1 < far) v1 = far;
+  const u1 = dx * (PERSP - v1 * s) / PERSP;
+  const cb = Math.cos(cam.b), sb = Math.sin(cam.b);
+  return { x: u1 * cb + v1 * sb, y: -u1 * sb + v1 * cb };
+}
+function planePoint(lat, lng) { const z = world.zoom, P = project(lat, lng, z); return { x: P.x - geo.anchor.x, y: P.y - geo.anchor.y }; }
+function ensureAnchor() {
+  const z = world.zoom, P = project(stand().lat, stand().lng, z);
+  if (!geo.anchor || geo.anchor.z !== z || Math.abs(P.x - geo.anchor.x) > 30000 || Math.abs(P.y - geo.anchor.y) > 30000) {
+    geo.anchor = { x: Math.round(P.x), y: Math.round(P.y), z };
+    geo.tileKey = "";
+    return true;
+  }
+  return false;
+}
+function applyCamera() {
+  const el = document.getElementById("world");
+  if (!el || !el.dataset.built) return;
+  if (ensureAnchor()) { paintMarks(); }
+  const cam = camera();
+  const me = planePoint(stand().lat, stand().lng);
+  const tilt = el.querySelector(".tilt"), plane = el.querySelector(".plane");
+  el.classList.toggle("third", geo.pitch > 1);
+  el.dataset.mode = geoMode();
+  const stage = el.querySelector(".stage");
+  stage.style.perspectiveOrigin = cam.ps.x + "px " + cam.ps.y + "px";
+  tilt.style.transformOrigin = cam.ps.x + "px " + cam.ps.y + "px";
+  tilt.style.transform = "rotateX(" + geo.pitch.toFixed(2) + "deg) rotateZ(" + geo.bearing.toFixed(2) + "deg)";
+  plane.style.transform = "translate3d(" + (cam.ps.x - me.x).toFixed(1) + "px," + (cam.ps.y - me.y).toFixed(1) + "px,0)";
+  // Billboard: marks stand upright facing the camera (cancels the plane rotation).
+  const hz = -geo.bearing * Math.PI / 360, ax = -geo.pitch * Math.PI / 360;
+  const w = Math.cos(hz) * Math.cos(ax), x = Math.cos(hz) * Math.sin(ax), y = Math.sin(hz) * Math.sin(ax), zq = Math.sin(hz) * Math.cos(ax);
+  const ang = 2 * Math.acos(Math.max(-1, Math.min(1, w))), sn = Math.sqrt(Math.max(1e-9, 1 - w * w));
+  el.style.setProperty("--bb", ang < 1e-4 ? "none" : (x / sn).toFixed(4) + " " + (y / sn).toFixed(4) + " " + (zq / sn).toFixed(4) + " " + ang.toFixed(4) + "rad");
+  // Player pin and walk range follow the live position.
+  const pin = el.querySelector("[data-pin]"), range = el.querySelector("[data-range]");
+  if (pin) { pin.style.left = me.x + "px"; pin.style.top = me.y + "px"; }
+  if (range) {
+    const mpp = 156543.03392 * Math.cos(stand().lat * Math.PI / 180) / (2 ** world.zoom);
+    const size = (180 / mpp) * 2;
+    range.style.left = me.x + "px"; range.style.top = me.y + "px"; range.style.width = size + "px"; range.style.height = size + "px";
+  }
+  paintTarget(me);
+  // Tiles + geo overlay cover everything the camera can see.
+  const pts = [[0, 0], [cam.W, 0], [0, cam.H], [cam.W, cam.H]].map(([sx, sy]) => screenToPlane(sx, sy, cam));
+  const minX = Math.min(...pts.map((q) => q.x)) + me.x, maxX = Math.max(...pts.map((q) => q.x)) + me.x;
+  const minY = Math.min(...pts.map((q) => q.y)) + me.y, maxY = Math.max(...pts.map((q) => q.y)) + me.y;
+  buildTiles(minX + geo.anchor.x, maxX + geo.anchor.x, minY + geo.anchor.y, maxY + geo.anchor.y);
+}
+function buildTiles(wx0, wx1, wy0, wy1) {
+  const el = document.getElementById("world"), z = world.zoom, tile = 256, n = 2 ** z;
+  let x0 = Math.floor(wx0 / tile) - 1, x1 = Math.floor(wx1 / tile) + 1, y0 = Math.floor(wy0 / tile) - 1, y1 = Math.floor(wy1 / tile) + 1;
+  // Hard cap for phones: never more than ~140 tiles.
+  while ((x1 - x0 + 1) * (y1 - y0 + 1) > 140) { if (x1 - x0 > y1 - y0) { x0++; x1--; } else { y0++; } }
+  const key = [z, x0, x1, y0, y1, geo.anchor.x, geo.anchor.y].join(":");
+  if (key === geo.tileKey) return;
+  geo.tileKey = key;
+  const ground = el.querySelector(".ground");
+  const have = new Map([...ground.children].map((img) => [img.dataset.k, img]));
+  const frag = document.createDocumentFragment();
+  for (let x = x0; x <= x1; x += 1) {
+    for (let y = y0; y <= y1; y += 1) {
+      if (y < 0 || y >= n) continue;
+      const wx = ((x % n) + n) % n, k = z + "/" + x + "/" + y;
+      if (have.has(k)) { have.delete(k); continue; }
+      const remote = `https://tile.openstreetmap.org/${z}/${wx}/${y}.png`;
+      const local = LOCAL_TILES.has(`${z}/${wx}_${y}`) ? `assets/tiles/${z}/${wx}_${y}.png` : remote;
+      const img = document.createElement("img");
+      img.className = "tile"; img.alt = ""; img.width = 256; img.height = 256; img.decoding = "async";
+      img.dataset.k = k; img.dataset.raw = local; img.dataset.remote = local === remote ? "" : remote;
+      img.dataset.stained = abyssCache.has(local) ? "1" : "";
+      img.onerror = function () { if (this.dataset.remote) { this.dataset.raw = this.dataset.remote; this.src = this.dataset.remote; this.dataset.remote = ""; } };
+      img.style.left = (x * tile - geo.anchor.x) + "px"; img.style.top = (y * tile - geo.anchor.y) + "px";
+      img.src = abyssCache.get(local) || local;
+      frag.appendChild(img);
+    }
+  }
+  have.forEach((img) => img.remove());
+  ground.appendChild(frag);
+  // Geo-anchored Sanctuary overlay: same footprint as the tiles, texture pinned to world pixels.
+  const geoLayer = el.querySelector(".geo-overlay");
+  const left = x0 * tile - geo.anchor.x, top = y0 * tile - geo.anchor.y, w = (x1 - x0 + 1) * tile, h = (y1 - y0 + 1) * tile;
+  const s = 2 ** (z - 16), crack = 680 * s, mask = 520 * s, veins = 900 * s;
+  const off = (v, size) => (-(((v % size) + size) % size)).toFixed(1) + "px";
+  const wx = x0 * tile, wy = y0 * tile;
+  geoLayer.style.cssText = `left:${left}px;top:${top}px;width:${w}px;height:${h}px;` +
+    `background-size:${crack}px ${crack}px, ${mask}px ${mask}px, ${veins}px ${veins}px;` +
+    `background-position:${off(wx, crack)} ${off(wy, crack)}, ${off(wx, mask)} ${off(wy, mask)}, ${off(wx, veins)} ${off(wy, veins)};`;
+  geoLayer.dataset.anchor = (wx / s).toFixed(0) + "," + (wy / s).toFixed(0);
+}
+function paintTarget(me) {
+  const el = document.getElementById("world"), t = el.querySelector(".walk-target"), line = el.querySelector(".walk-line");
+  if (!t || !line) return;
+  if (!geo.target) { t.hidden = true; line.hidden = true; return; }
+  const q = planePoint(geo.target.lat, geo.target.lng);
+  t.hidden = false; t.style.left = q.x + "px"; t.style.top = q.y + "px";
+  const dx = q.x - me.x, dy = q.y - me.y, len = Math.hypot(dx, dy);
+  line.hidden = len < 4;
+  line.style.left = me.x + "px"; line.style.top = me.y + "px"; line.style.width = len + "px";
+  line.style.transform = "rotate(" + Math.atan2(dy, dx) + "rad)";
+}
+function paintNote() {
+  const n = document.querySelector("#world [data-geo-note]");
+  if (!n) return;
+  const mode = geoMode();
+  n.textContent = mode === "sim" ? "DEV · simulated walking: arrows / WASD / pad, or tap to walk. " + (geo.gps ? "GPS seen." : "") : geo.note;
+  n.dataset.mode = mode;
+  const f = document.querySelector("#world [data-act=geo-follow]");
+  if (f) f.hidden = !!geo.gps || geo.waiting;
+}
 function paintWorld() {
   const el = document.getElementById("world");
   if (!el) return;
   if (!el.dataset.built) {
     el.dataset.built = "1";
-    el.innerHTML = `<div class="ground"></div><div class="abyss" aria-hidden="true"><i class="abyss-ink"></i><i class="abyss-ash"></i><i class="abyss-fog"></i><i class="abyss-cracks"></i><i class="abyss-embers"></i><i class="abyss-town"></i></div><div class="marks"></div><button class="nordic-compass" type="button" data-act="compass" aria-label="Nordic compass, magnetic north"><span class="rose"></span><span class="needle"></span><small data-head>N</small></button><div class="world-chrome"><button type="button" data-act="zoom" data-id="in" aria-label="Zoom in">+</button><button type="button" data-act="zoom" data-id="out" aria-label="Zoom out">−</button><button type="button" data-act="recenter" aria-label="Center on you">You</button></div><p class="map-credit"></p>`;
+    el.innerHTML = `<div class="stage"><div class="tilt"><div class="plane"><div class="ground"></div><div class="geo-overlay" aria-hidden="true"></div><div class="marks"></div><i class="walk-line" hidden></i><i class="walk-target" hidden></i></div></div><i class="horizon" aria-hidden="true"></i></div><div class="abyss" aria-hidden="true"><i class="abyss-ink"></i><i class="abyss-ash"></i><i class="abyss-fog"></i><i class="abyss-embers"></i></div><button class="nordic-compass" type="button" data-act="compass" aria-label="Nordic compass, magnetic north"><span class="rose"></span><span class="needle"></span><small data-head>N</small></button><div class="world-chrome"><button type="button" data-act="zoom" data-id="in" aria-label="Zoom in">+</button><button type="button" data-act="zoom" data-id="out" aria-label="Zoom out">−</button><button type="button" data-act="recenter" aria-label="Center on you" title="Center on you">◎</button><button type="button" data-act="geo-follow" aria-label="Follow my real location" title="Follow my real location">📍</button></div><div class="dev-pad" aria-label="Dev movement"><button type="button" data-act="sim-step" data-id="n" aria-label="North">▲</button><button type="button" data-act="sim-step" data-id="w" aria-label="West">◀</button><button type="button" data-act="sim-step" data-id="e" aria-label="East">▶</button><button type="button" data-act="sim-step" data-id="s" aria-label="South">▼</button></div><p class="geo-note" data-geo-note></p><p class="map-credit"></p>`;
     bindWorld(el);
   }
-  const z = world.zoom;
-  el.dataset.zoom = String(z);
-  const w = el.clientWidth || 800;
-  const h = el.clientHeight || 600;
-  const origin = project(HERE.lat, HERE.lng, z);
-  const ox = w / 2 - origin.x + (world.follow ? 0 : world.panX);
-  const oy = h / 2 - origin.y + (world.follow ? 0 : world.panY);
-  const tile = 256;
-  const x0 = Math.floor(-ox / tile) - 1;
-  const x1 = Math.ceil((w - ox) / tile) + 1;
-  const y0 = Math.floor(-oy / tile) - 1;
-  const y1 = Math.ceil((h - oy) / tile) + 1;
-  const n = 2 ** z;
-  const key = [z, x0, x1, y0, y1].join(":");
-  const ground = el.querySelector(".ground");
-  if (world.key !== key) {
-    world.key = key;
-    let tiles = "";
-    for (let x = x0; x <= x1; x += 1) {
-      for (let y = y0; y <= y1; y += 1) {
-        if (y < 0 || y >= n) continue;
-        const wx = ((x % n) + n) % n;
-        const remote = `https://tile.openstreetmap.org/${z}/${wx}/${y}.png`;
-        // Only ask for a bundled tile when it ships in assets/tiles; otherwise go straight to OSM (no 404s).
-        const local = LOCAL_TILES.has(`${z}/${wx}_${y}`) ? `assets/tiles/${z}/${wx}_${y}.png` : remote;
-        tiles += `<img class="tile" alt="" width="256" height="256" style="left:${x * tile + ox}px;top:${y * tile + oy}px" src="${abyssCache.get(local) || local}" data-raw="${local}" data-remote="${local === remote ? "" : remote}" data-stained="${abyssCache.has(local) ? "1" : ""}" onerror="if(this.dataset.remote){this.dataset.raw=this.dataset.remote;this.src=this.dataset.remote;this.dataset.remote='';}">`;
-      }
-    }
-    ground.innerHTML = tiles;
-    ground.querySelectorAll(".tile").forEach((img) => { if (img.complete && img.naturalWidth) stainAbyss(img); });
-  }
-  const you = stand();
-  const youPt = project(you.lat, you.lng, z);
+  el.dataset.zoom = String(world.zoom);
+  ensureAnchor();
+  paintMarks();
+  const credit = el.querySelector(".map-credit");
+  if (credit) credit.textContent = "© OpenStreetMap contributors · " + HERE.label;
+  paintNote();
+  applyCamera();
+  geoKick();
+  lifeTick();
+}
+function paintMarks() {
+  const el = document.getElementById("world");
+  if (!el || !geo.anchor) return;
+  const z = world.zoom, A = geo.anchor;
+  const ox = -A.x, oy = -A.y;
   const sc = Math.min(1.6, Math.max(0.2, (z - 15) * 0.45));
   const minDist = 70 * sc;
   const icons = [];
-  FIELD.houses.forEach((house, i) => {
-    const pt = project(house.lat, house.lng, z);
-    icons.push({ kind: "house", i, x: pt.x, y: pt.y, data: house });
-  });
-  FIELD.caches.filter((c) => !state.claims["field-" + c.id]).forEach((cache) => {
-    const pt = project(cache.lat, cache.lng, z);
-    icons.push({ kind: "cache", x: pt.x, y: pt.y, data: cache });
-  });
-  FIELD.hordes.filter((h) => !state.claims["horde-" + h.id]).forEach((horde) => {
-    const pt = project(horde.lat, horde.lng, z);
-    icons.push({ kind: "horde", x: pt.x, y: pt.y, data: horde });
-  });
-  (FIELD.life || []).forEach((mark) => {
-    const pt = project(mark.lat, mark.lng, z);
-    icons.push({ kind: "life", x: pt.x, y: pt.y, data: mark });
-  });
-  NPCS.forEach((npc) => {
-    const pt = project(npc.lat, npc.lng, z);
-    icons.push({ kind: "npc", x: pt.x, y: pt.y, data: npc });
-  });
+  FIELD.houses.forEach((house, i) => { const pt = project(house.lat, house.lng, z); icons.push({ kind: "house", i, x: pt.x, y: pt.y, data: house }); });
+  FIELD.caches.filter((c) => !state.claims["field-" + c.id]).forEach((cache) => { const pt = project(cache.lat, cache.lng, z); icons.push({ kind: "cache", x: pt.x, y: pt.y, data: cache }); });
+  FIELD.hordes.filter((h) => !state.claims["horde-" + h.id]).forEach((horde) => { const pt = project(horde.lat, horde.lng, z); icons.push({ kind: "horde", x: pt.x, y: pt.y, data: horde }); });
+  (FIELD.life || []).forEach((mark) => { const pt = project(mark.lat, mark.lng, z); icons.push({ kind: "life", x: pt.x, y: pt.y, data: mark }); });
+  NPCS.forEach((npc) => { const pt = project(npc.lat, npc.lng, z); icons.push({ kind: "npc", x: pt.x, y: pt.y, data: npc }); });
   const spaced = spread(icons, minDist);
-  const houses = spaced.filter((i) => i.kind === "house").map((i) => {
-    const face = i.i % 2 ? "assets/cottage-iron.png" : "assets/cottage-ash.png";
-    return `<img class="cottage deep" alt="" src="${face}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}">`;
-  }).join("");
-  const caches = spaced.filter((i) => i.kind === "cache").map((i) => {
-    return `<button class="field-cache deep" data-act="field-cache" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><i class="glow"></i><img src="assets/cache-deep.png" alt=""><small>${esc(i.data.name)}</small></button>`;
-  }).join("");
-  const hordes = spaced.filter((i) => i.kind === "horde").map((i) => {
-    return `<button class="horde deep" data-act="horde" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><i class="aura"></i><img src="${i.data.img}" alt=""><small>${esc(i.data.name)} · ${i.data.count}</small></button>`;
-  }).join("");
-  const life = spaced.filter((i) => i.kind === "life").map((i) => {
-    return `<button class="life ${i.data.kind}" data-act="life" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><img src="${i.data.img}" alt=""><small>${esc(i.data.name)}</small></button>`;
-  }).join("");
+  const houses = spaced.filter((i) => i.kind === "house").map((i) => `<img class="cottage deep bb" alt="" src="${i.i % 2 ? "assets/cottage-iron.png" : "assets/cottage-ash.png"}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}">`).join("");
+  const caches = spaced.filter((i) => i.kind === "cache").map((i) => `<button class="field-cache deep bb" data-act="field-cache" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><i class="glow"></i><img src="assets/cache-deep.png" alt=""><small>${esc(i.data.name)}</small></button>`).join("");
+  const hordes = spaced.filter((i) => i.kind === "horde").map((i) => `<button class="horde deep bb" data-act="horde" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><i class="aura"></i><img src="${i.data.img}" alt=""><small>${esc(i.data.name)} · ${i.data.count}</small></button>`).join("");
+  const life = spaced.filter((i) => i.kind === "life").map((i) => `<button class="life bb ${i.data.kind}" data-act="life" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><img src="${i.data.img}" alt=""><small>${esc(i.data.name)}</small></button>`).join("");
   const npcs = spaced.filter((i) => i.kind === "npc").map((i) => {
     const met = state.talks && state.talks[i.data.id];
     const phrase = standingPhrase(i.data);
-    return `<button class="npc ${met ? "met" : ""}" data-act="talk" data-id="${i.data.id}" data-mark="${esc((met && met.last) || "")}" title="${esc(phrase || i.data.role)}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><img src="${i.data.img}" alt=""><small>${esc(i.data.name)}</small></button>`;
+    return `<button class="npc bb ${met ? "met" : ""}" data-act="talk" data-id="${i.data.id}" data-mark="${esc((met && met.last) || "")}" title="${esc(phrase || i.data.role)}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><img src="${i.data.img}" alt=""><small>${esc(i.data.name)}</small></button>`;
   }).join("");
-  const marks = LENS.map((p) => {
-    const pt = project(p.lat, p.lng, z);
-    return `<button class="node" data-act="lens-poi" data-id="${p.id}" style="left:${pt.x + ox}px;top:${pt.y + oy}px"><em></em><small>${esc(p.skin)}</small></button>`;
-  }).join("");
-  /* life built in spread */
-  const people = others().map((p) => {
-    const pt = project(p.lat, p.lng, z);
-    return `<button class="other-pin" data-act="talk" data-id="${esc(p.id)}" style="left:${pt.x + ox}px;top:${pt.y + oy}px">${initials(p.name)}<small>${esc(p.name)}</small></button>`;
-  }).join("");
-  el.querySelector(".marks").innerHTML = `${houses}${caches}${hordes}${life}${npcs}${people}<i class="range" data-range style="left:${youPt.x + ox}px;top:${youPt.y + oy}px"></i><span class="player-pin char" data-pin data-cls="${esc(state.className || "Pathfinder")}" style="left:${youPt.x + ox}px;top:${youPt.y + oy}px"><img class="fig" src="${charArt(state.className, state.level, state.gender)}" alt=""><small>${esc(state.name)}</small></span>${marks}`;
-  ground.style.transform = "none";
-  const mpp = 156543.03392 * Math.cos(you.lat * Math.PI / 180) / (2 ** z);
-  const range = el.querySelector("[data-range]");
-  if (range) {
-    const size = (180 / mpp) * 2;
-    range.style.width = size + "px";
-    range.style.height = size + "px";
-  }
-  el.style.backgroundImage = "none";
-  el.style.backgroundColor = "#070605";
-  const credit = el.querySelector(".map-credit");
-  if (credit) credit.textContent = "© OpenStreetMap contributors · " + HERE.label;
-  checkHorde();
-  lifeTick();
+  const marks = LENS.map((p) => { const pt = project(p.lat, p.lng, z); return `<button class="node bb" data-act="lens-poi" data-id="${p.id}" style="left:${pt.x + ox}px;top:${pt.y + oy}px"><em></em><small>${esc(p.skin)}</small></button>`; }).join("");
+  const people = others().map((p) => { const pt = project(p.lat, p.lng, z); return `<button class="other-pin bb" data-act="talk" data-id="${esc(p.id)}" style="left:${pt.x + ox}px;top:${pt.y + oy}px">${initials(p.name)}<small>${esc(p.name)}</small></button>`; }).join("");
+  const me = planePoint(stand().lat, stand().lng);
+  el.querySelector(".marks").innerHTML = `${houses}${caches}${hordes}${life}${npcs}${people}<i class="range" data-range style="left:${me.x}px;top:${me.y}px"></i><span class="player-pin char bb" data-pin data-cls="${esc(state.className || "Pathfinder")}" style="left:${me.x}px;top:${me.y}px"><img class="fig" src="${charArt(state.className, state.level, state.gender)}" alt=""><small>${esc(state.name)}</small></span>${marks}`;
 }
 function bindWorld(el) {
-  el.addEventListener("load", (e) => {
-    if (e.target.classList && e.target.classList.contains("tile")) stainAbyss(e.target);
-  }, true);
-  let drag = null;
-  let dragged = false;
+  el.addEventListener("load", (e) => { if (e.target.classList && e.target.classList.contains("tile")) stainAbyss(e.target); }, true);
+  const pts = new Map();
+  let drag = null, dragged = false, pinch = null;
   el.addEventListener("pointerdown", (e) => {
-    if (e.target.closest("button")) return;
+    if (e.target.closest("button, a, input")) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: world.zoom }; drag = null; dragged = true; return; }
     dragged = false;
-    drag = { x: e.clientX, y: e.clientY, panX: world.panX, panY: world.panY };
-    el.setPointerCapture(e.pointerId);
+    drag = { x: e.clientX, y: e.clientY, panX: world.panX, panY: world.panY, bearing: geo.manualBearing != null ? geo.manualBearing : -geo.bearing };
+    try { el.setPointerCapture(e.pointerId); } catch {}
   });
   el.addEventListener("pointermove", (e) => {
+    if (pts.has(e.pointerId)) pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pts.size === 2) {
+      const [a, b] = [...pts.values()]; const r = Math.hypot(a.x - b.x, a.y - b.y) / pinch.d;
+      const want = pinch.z + (r > 1.35 ? 1 : r < 0.74 ? -1 : 0);
+      if (want !== world.zoom) { setZoom(want); pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: world.zoom }; }
+      return;
+    }
     if (!drag) return;
-    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
     dragged = true;
+    if (geo.third) { geo.manualBearing = (drag.bearing - (e.clientX - drag.x) * 0.35 + 360) % 360; geoKick(); return; }
     world.follow = false;
     world.panX = drag.panX + e.clientX - drag.x;
     world.panY = drag.panY + e.clientY - drag.y;
-    paintWorld();
+    applyCamera();
   });
-  el.addEventListener("pointerup", (e) => {
-    if (drag && !dragged && !e.target.closest("button")) {
-      const rect = el.getBoundingClientRect();
-      const z = world.zoom;
-      const origin = project(HERE.lat, HERE.lng, z);
-      const ox = (el.clientWidth || 800) / 2 - origin.x + (world.follow ? 0 : world.panX);
-      const oy = (el.clientHeight || 600) / 2 - origin.y + (world.follow ? 0 : world.panY);
-      world.stand = unproject(e.clientX - rect.left - ox, e.clientY - rect.top - oy, z);
-      world.gated = "";
-      paintWorld();
-    }
+  const end = (e) => {
+    pts.delete(e.pointerId);
+    if (pts.size < 2) pinch = null;
+    if (drag && !dragged && !e.target.closest("button, a, input")) tapMap(e);
     drag = null;
-  });
-  el.addEventListener("pointercancel", () => { drag = null; });
-  el.addEventListener("wheel", (e) => {
-    e.preventDefault();
-    world.zoom = Math.min(18, Math.max(13, world.zoom + (e.deltaY < 0 ? 1 : -1)));
-    world.key = "";
-    paintWorld();
-  }, { passive: false });
+  };
+  el.addEventListener("pointerup", end);
+  el.addEventListener("pointercancel", (e) => { pts.delete(e.pointerId); pinch = null; drag = null; });
+  el.addEventListener("wheel", (e) => { e.preventDefault(); setZoom(world.zoom + (e.deltaY < 0 ? 1 : -1)); }, { passive: false });
+}
+// Tap anywhere on the map. Free/dev mode: walk there. Live GPS: mark a destination
+// and draw the path; the real position still drives the character.
+function tapMap(e) {
+  const el = document.getElementById("world");
+  const rect = el.getBoundingClientRect();
+  const cam = camera();
+  const q = screenToPlane(e.clientX - rect.left, e.clientY - rect.top, cam);
+  const z = world.zoom, P = project(stand().lat, stand().lng, z);
+  const dest = unproject(P.x + q.x, P.y + q.y, z);
+  world.gated = "";
+  if (geoMode() === "gps") { geo.target = dest; toast("Destination marked. Walk there for real; your GPS moves the figure."); geoKick(); return; }
+  geo.target = null;
+  world.follow = true; world.panX = 0; world.panY = 0;
+  walkTo(dest);
+}
+function simStep(dir) {
+  const p = stand(), m = 12;
+  const d = { n: [0, m], s: [0, -m], e: [m, 0], w: [-m, 0] }[dir];
+  if (!d) return;
+  const b = (geo.third ? -geo.bearing : 0) * Math.PI / 180;
+  const ee = d[0] * Math.cos(b) + d[1] * Math.sin(b), nn = -d[0] * Math.sin(b) + d[1] * Math.cos(b);
+  walkTo(shift(p.lat, p.lng, ee, nn), { dur: 180 });
 }
 function askCompass() {
   const start = () => {
@@ -1421,6 +1713,7 @@ function askCompass() {
     const apply = (e) => {
       const heading = typeof e.webkitCompassHeading === "number" ? e.webkitCompassHeading : (typeof e.alpha === "number" ? (360 - e.alpha + 360) % 360 : null);
       if (heading == null) return;
+      geo.compass = heading; if (geo.third) geoKick();
       const needle = document.querySelector(".nordic-compass .needle");
       const label = document.querySelector("[data-head]");
       if (needle) needle.style.transform = "rotate(" + (-heading) + "deg)";
@@ -1451,9 +1744,10 @@ function seekFix() {
 }
 function placeLens() {
   return LENS.map((p) => {
-    const east = (p.lng - HERE.lng) * 111320 * Math.cos(HERE.lat * Math.PI / 180);
-    const north = (p.lat - HERE.lat) * 111320;
-    return { ...p, east, north, distance: meters(HERE, p), x: 50 + east / 70, y: 50 - north / 70 };
+    const me = stand();
+    const east = (p.lng - me.lng) * 111320 * Math.cos(me.lat * Math.PI / 180);
+    const north = (p.lat - me.lat) * 111320;
+    return { ...p, east, north, distance: meters(me, p), x: 50 + east / 70, y: 50 - north / 70 };
   });
 }
 function viewLens() {
@@ -1678,8 +1972,8 @@ function readFix(placeId) {
     HERE.lng = pos.coords.longitude;
     HERE.label = "Your location";
     HERE.accuracy = Math.round(pos.coords.accuracy || 0);
-    world.key = "";
-    paintWorld();
+    onFix(pos);
+    if (geo.watch == null) startGps();
     const here = { lat: pos.coords.latitude, lng: pos.coords.longitude };
     if (placeId) {
       const p = placeLens().find((item) => item.id === placeId);
@@ -2018,9 +2312,16 @@ function onClick(e) {
     battle = null;
   }
   if (act === "forge") return openForge();
-  if (act === "view") { ui.view = id; location.hash = id; }
-  if (act === "recenter") { world.follow = true; world.panX = 0; world.panY = 0; world.stand = null; world.gated = ""; world.key = ""; }
-  if (act === "zoom") { world.zoom = Math.min(18, Math.max(13, world.zoom + (id === "in" ? 1 : -1))); world.key = ""; }
+  if (act === "view") { ui.view = id; location.hash = id; sheetOpen(true); }
+  if (act === "recenter") { world.follow = true; world.panX = 0; world.panY = 0; geo.manualBearing = null; geo.target = null; world.gated = ""; geoKick(); return; }
+  if (act === "geo-follow") { return askSensor("place", (ok) => { if (ok) startGps(); else { geo.note = "Location declined. Tap the map to walk. Nothing is lost."; paintNote(); } }); }
+  if (act === "sim-step") { if (DEV) simStep(id); return; }
+  if (act === "dock") {
+    if (id === "map") { sheetOpen(false); return; }
+    if (id === "menu") { document.body.classList.toggle("drawer-open"); return; }
+    ui.view = id; location.hash = id; sheetOpen(true);
+  }
+  if (act === "zoom") { setZoom(world.zoom + (id === "in" ? 1 : -1)); return; }
   if (act === "lens-poi") openLens(id);
   if (act === "life") {
     const mark = (FIELD.life || []).find((item) => item.id === id);
@@ -2396,6 +2697,7 @@ function openTour(step) {
   const card = TOUR[tourStep];
   if (!card) { state.toured = true; save(); const m = document.getElementById("modal"); m.hidden = true; m.innerHTML = ""; return render(); }
   ui.view = card.view;
+  sheetOpen(card.need !== "lens");
   render();
   const modal = document.getElementById("modal");
   if (card.need && card.need !== "practice") { modal.hidden = true; modal.innerHTML = ""; paintCoach(); return; }
@@ -2483,6 +2785,8 @@ document.addEventListener("keydown", (e) => {
 function setDev(on) {
   if (!devUnlocked()) { DEV = false; return paintDev(); }
   DEV = !!on;
+  document.body.classList.toggle("dev", DEV);
+  if (typeof paintNote === "function") paintNote();
   try { if (DEV) localStorage.setItem(DEV_KEY, "1"); else localStorage.removeItem(DEV_KEY); } catch {}
   paintDev();
 }
@@ -2496,6 +2800,8 @@ function paintDev() {
   badge.setAttribute("aria-pressed", DEV ? "true" : "false");
 }
 paintDev();
+buildShell();
+geoInit();
 render();
 stride();
 if (!state.begun) openCreate();

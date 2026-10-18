@@ -1730,3 +1730,135 @@ body:has(#modal:not([hidden])) .toast { top: max(10px, env(safe-area-inset-top))
 #coach { z-index: 4 !important; max-width: calc(100vw - 24px); box-sizing: border-box; bottom: max(12px, env(safe-area-inset-bottom)) !important; flex-wrap: wrap; }
 body:has(#modal:not([hidden])) #coach { display: none !important; }
 #coach .tiny { margin-left: auto; }
+
+/* ===================== Map-first layout (Pokémon GO style) ===================== */
+html, body { height: 100%; }
+body { overflow: hidden; overscroll-behavior: none; }
+.app { height: 100vh; height: 100dvh; min-height: 0; }
+.main { padding: 0 !important; overflow: visible; background: transparent !important; }
+#world.world {
+  position: fixed; top: 0; bottom: 0; left: 268px; right: 0; z-index: 0;
+  background: #070605; touch-action: none; overflow: hidden; user-select: none; -webkit-user-select: none;
+}
+#world .stage { position: absolute; inset: 0; overflow: hidden; perspective: 760px; }
+#world .tilt { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+#world .plane { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
+#world .ground { position: absolute; left: 0; top: 0; width: 0; height: 0; inset: auto; transform: none !important; }
+#world .marks { position: absolute; left: 0; top: 0; width: 0; height: 0; inset: auto; transform-style: preserve-3d; }
+#world .geo-overlay {
+  position: absolute; pointer-events: none; z-index: 1;
+  background-image: url("assets/land-cracks.jpg"), url("assets/sanctuary-mask.jpg"),
+    linear-gradient(108deg, transparent 47%, rgba(255, 84, 24, 0.22) 50%, transparent 53%);
+  background-repeat: repeat, repeat, repeat;
+  mix-blend-mode: multiply; opacity: 0.78;
+}
+/* Screen-space atmosphere only (vignette + weather). The ground texture lives in .geo-overlay. */
+#world .abyss { z-index: 2; }
+#world .abyss .abyss-ink { background: radial-gradient(ellipse at 50% 45%, transparent 10%, rgba(0,0,0,0.3) 55%, rgba(0,0,0,0.78) 100%) !important; opacity: 1; mix-blend-mode: normal; }
+#world .horizon { position: absolute; left: 0; right: 0; top: 0; height: 46%; pointer-events: none; opacity: 0; transition: opacity 0.5s ease;
+  background: linear-gradient(180deg, #070505 0%, rgba(14, 8, 6, 0.92) 30%, rgba(30, 12, 8, 0.45) 62%, transparent 100%); }
+#world.third .horizon { opacity: 1; }
+#world.third .marks .bb { rotate: var(--bb, none); transform-origin: 50% 100%; }
+#world.third .marks .range { opacity: 0.55; }
+#world.third .player-pin.char { width: 96px; height: 132px; margin: -128px 0 0 -48px; }
+#world.third .player-pin.char img.fig { width: 96px; height: 116px; filter: drop-shadow(0 0 10px rgba(255,170,90,0.75)) drop-shadow(0 8px 6px rgba(0,0,0,0.7)) brightness(1.25); }
+#world.third .player-pin.char small { font-size: 13px; }
+#world .walk-target { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 3px solid #e23b78; box-shadow: 0 0 0 6px rgba(226,59,120,.25); pointer-events: none; z-index: 3; }
+#world .walk-line { position: absolute; height: 0; border-top: 3px dashed rgba(246, 231, 178, 0.85); transform-origin: 0 0; pointer-events: none; z-index: 3; }
+#world .geo-note { position: absolute; left: 50%; transform: translateX(-50%); top: 58px; margin: 0; max-width: min(92vw, 560px); z-index: 3;
+  background: rgba(14, 11, 16, 0.82); border: 1px solid #5a4632; color: #f6e7c8; font-size: 12.5px; line-height: 1.35; padding: 5px 10px; text-align: center; pointer-events: none; }
+#world .geo-note:empty { display: none; }
+#world .geo-note[data-mode="gps"] { border-color: #4a8a5a; }
+#world .geo-note[data-mode="sim"] { border-color: #e23b78; }
+#world .map-credit { position: absolute; left: 6px; bottom: 4px; z-index: 3; margin: 0; font-size: 11px; color: #c9b89a; background: rgba(0,0,0,.5); padding: 1px 5px; pointer-events: auto; }
+#world .world-chrome { position: absolute; right: 12px; bottom: 24px; top: auto; left: auto; z-index: 3; display: grid; gap: 8px; }
+#world .world-chrome button { width: 46px; height: 46px; font-size: 20px; border-radius: 50%; background: rgba(14, 11, 16, 0.86); border: 1px solid #c9a24a; color: #f6e7b2; display: grid; place-items: center; padding: 0; }
+#world .world-chrome button[hidden] { display: none; }
+#world .nordic-compass { z-index: 3; }
+#world .dev-pad { display: none; position: absolute; left: 12px; bottom: 30px; z-index: 3; grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 42px); }
+body.dev #world .dev-pad { display: grid; }
+#world .dev-pad button { background: rgba(226, 59, 120, 0.85); color: #fff; border: 1px solid #fff; border-radius: 8px; font-size: 16px; padding: 0; }
+#world .dev-pad [data-id=n] { grid-area: 1 / 2; } #world .dev-pad [data-id=w] { grid-area: 2 / 1; }
+#world .dev-pad [data-id=e] { grid-area: 2 / 3; } #world .dev-pad [data-id=s] { grid-area: 3 / 2; }
+#world .tile { will-change: auto; }
+
+/* HUD floats over the map */
+#top { position: fixed !important; z-index: 3; top: 8px; left: calc(268px + 12px); right: auto; max-width: calc(100vw - 268px - 24px - min(600px, 46vw) - 12px); pointer-events: auto; border: 1px solid #3a2c1c; }
+body:not(.sheet-open) #top { max-width: calc(100vw - 268px - 90px); }
+
+/* Desktop: side nav stays; views open in a right-hand panel over the map. */
+#pane {
+  position: fixed; z-index: 3; top: 10px; right: 10px; bottom: 10px; width: min(600px, 46vw);
+  display: flex; flex-direction: column; background: rgba(10, 8, 12, 0.9); border: 1px solid #5a4632;
+  box-shadow: 0 12px 40px rgba(0,0,0,.6); transform: translateX(calc(100% + 20px)); transition: transform 0.28s cubic-bezier(.2,.7,.3,1); pointer-events: auto;
+}
+body.sheet-open #pane { transform: none; }
+#pane .pane-bar { display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; border-bottom: 1px solid #3a2c1c; color: #f6e7b2; font-family: Cinzel, Georgia, serif; flex: none; }
+#pane .pane-bar b { flex: 1; font-size: 15px; letter-spacing: .06em; }
+#pane .grip { display: none; }
+#pane .pane-close { background: #1a140e; border: 1px solid #c9a24a; color: #f6e7b2; padding: 7px 12px; font-size: 13px; font-family: var(--sans); }
+#pane #view { flex: 1; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding: 12px; pointer-events: auto; -webkit-overflow-scrolling: touch; }
+#pane #view.enter { animation: none; }
+#pane .hero, #pane .stats, #pane .two, #pane .profile-grid, #pane .armory, #pane .lens, #pane .market-wrap, #pane .branches { grid-template-columns: 1fr !important; }
+#pane #view .panel, #pane #view .page-head, #pane #view .stat, #pane #view .constellation {
+  padding: clamp(36px, 10%, 72px) clamp(52px, 13%, 96px) clamp(30px, 9%, 64px) !important;
+}
+#dock, #drawer-scrim { display: none; }
+
+/* Phones / narrow: full-screen map, bottom dock, bottom sheet, nav drawer. */
+@media (max-width: 980px) {
+  .app { display: block; }
+  #world.world { left: 0; }
+  #top { left: 8px !important; right: 8px !important; top: max(6px, env(safe-area-inset-top)) !important; max-width: none !important; padding: 5px 8px !important; }
+  #top .crumb { display: none; }
+  #top .hud { gap: 6px !important; font-size: 12.5px; }
+  #top .hud span { padding: 3px 6px !important; }
+  #top #saved { display: none !important; }
+  #world .geo-note { top: calc(max(6px, env(safe-area-inset-top)) + 64px); }
+  #world .nordic-compass { top: calc(max(6px, env(safe-area-inset-top)) + 64px) !important; }
+  #world .world-chrome { bottom: calc(76px + env(safe-area-inset-bottom)); right: 10px; }
+  #world .dev-pad { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  #world .map-credit { bottom: calc(64px + env(safe-area-inset-bottom)); }
+  #dock {
+    display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 4;
+    padding: 4px max(6px, env(safe-area-inset-left)) max(4px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-right));
+    background: rgba(10, 8, 12, 0.94); border-top: 1px solid #5a4632;
+  }
+  #dock button { background: none; border: 0; color: #c9b89a; display: grid; justify-items: center; gap: 1px; padding: 6px 0 4px; min-height: 52px; }
+  #dock button span { font-size: 19px; line-height: 1; }
+  #dock button small { font-size: 11.5px; }
+  #dock button.on { color: #f6e7b2; box-shadow: inset 0 2px 0 #c9a24a; }
+  #pane {
+    left: 0; right: 0; top: auto; width: auto; bottom: calc(60px + env(safe-area-inset-bottom));
+    height: calc(100dvh - 60px - env(safe-area-inset-bottom) - max(56px, env(safe-area-inset-top) + 50px)); max-height: 82dvh;
+    border-left: 0; border-right: 0; border-radius: 14px 14px 0 0; transform: translateY(calc(100% + 80px));
+  }
+  #pane .grip { display: block; position: absolute; left: 50%; top: 4px; width: 44px; height: 4px; margin-left: -22px; border-radius: 3px; background: #5a4632; }
+  #pane .pane-bar { position: relative; padding-top: 12px; }
+  #pane #view { padding: 8px; }
+  aside#side {
+    position: fixed; z-index: 4; top: 0; bottom: 0; left: 0; width: min(300px, 84vw); overflow-y: auto;
+    transform: translateX(-105%); transition: transform 0.25s ease; border-right: 1px solid var(--line); border-bottom: 0;
+    padding-top: max(18px, env(safe-area-inset-top)); padding-bottom: calc(70px + env(safe-area-inset-bottom));
+  }
+  body.drawer-open aside#side { transform: none; }
+  body.drawer-open #drawer-scrim { display: block; position: fixed; inset: 0; z-index: 3; background: rgba(0,0,0,.5); }
+  .toast { bottom: calc(70px + env(safe-area-inset-bottom)) !important; }
+  #coach { bottom: calc(68px + env(safe-area-inset-bottom)) !important; }
+}
+@media (min-width: 981px) {
+  aside#side { position: fixed; top: 0; bottom: 0; left: 0; width: 268px; box-sizing: border-box; overflow-y: auto; z-index: 3; }
+}
+
+#top .hud, #top .hud span { white-space: nowrap; }
+@media (min-width: 981px) {
+  body.sheet-open #world .world-chrome { right: calc(min(600px, 46vw) + 24px); }
+  body.sheet-open #world .geo-note { left: calc((100vw - 268px - min(600px, 46vw)) / 2); }
+  #world .nordic-compass { top: auto !important; bottom: 24px !important; left: 14px !important; }
+}
+@media (max-width: 980px) {
+  #world .nordic-compass { top: calc(max(6px, env(safe-area-inset-top)) + 100px) !important; left: 10px !important; width: 64px !important; height: 64px !important; }
+  #world .geo-note { left: auto; right: 8px; transform: none; max-width: calc(100vw - 96px); text-align: left; }
+}
+#world .horizon { height: 58%; }
+@media (min-width: 981px) { #world .geo-note { top: 88px; } }
