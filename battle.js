@@ -23,12 +23,24 @@ const HORDE_CONFIG = {
   levelOffsets: [-3, -2, -1, 0, 0, 1, 2, 3, 4], // picked uniformly, added to player level
   wanderMs: 6 * 60 * 1000,   // timer: one untouched horde (out of sight range) relocates
   wanderSafeRange: 150,      // never relocate a horde the player is standing near
-  kinds: [
-    { kind: "ash", name: "Ash Walkers", img: "assets/horde-ash.png" },
-    { kind: "bone", name: "Bone File", img: "assets/horde-bone.png" },
-    { kind: "iron", name: "Iron Shades", img: "assets/horde-iron.png" },
-    { kind: "moss", name: "Moss Court", img: "assets/horde-moss.png" }
+  // Demon level bands. No band/demon tables existed elsewhere (engine.js bands are gear tiers), so they
+  // live here: a horde's level picks its band; each band has one home horde (see HORDE_ROSTER).
+  bands: [
+    { band: 1, min: 1, max: 4, horde: "ash_walkers" },
+    { band: 2, min: 5, max: 9, horde: "bone_file" },
+    { band: 3, min: 10, max: 14, horde: "iron_shades" },
+    { band: 4, min: 15, max: 24, horde: "moss_court" },
+    { band: 5, min: 25, max: 34, horde: "fallen_choir" },
+    { band: 6, min: 35, max: 49, horde: "fly_court" },
+    { band: 7, min: 50, max: 69, horde: "drowned_tide" },
+    { band: 8, min: 70, max: Infinity, horde: "velvet_masque" }
   ],
+  bandMix: 0.3,              // chance a spawn uses a neighbouring band's horde (still at its own level)
+  bandScale: 0.01,           // per band above 1: +3% creature hp/atk on top of level scaling
+  creatureWeights: { grunt: 45, caster: 25, skirmisher: 22, elite: 8 },
+  // 3D art manifest URL. Ko's art lives in /workspace/lifecraft/art (not under the site root yet), so this stays
+  // null (no request, no 404) until it's served; then set "art/manifest.json". Falls back to 2D art either way.
+  artManifest: null, artRoot: "art/hordes/",
   figures: [3, 6],
   // combat
   foeHpBase: 24, foeHpPerLvl: 7,
@@ -56,7 +68,82 @@ const HORDE_CONFIG = {
   xpBase: 24, xpPerLvl: 5, goldBase: 10, goldPerLvl: 2
 };
 
+// Roster: 8 hordes x 4 creatures (stable ids grunt/caster/skirmisher/elite). Archetype stats are multipliers on
+// the level formulas (hp, atk), def = fraction of player damage absorbed, speed > 1 = chance of a quick
+// follow-up hit ((speed-1) * 0.5 at half damage). Attacks: mult on base damage, w = pick weight.
+const CREATURE_BASE = {
+  grunt: { hp: 1.0, atk: 1.0, def: 0.0, speed: 1.0 },
+  caster: { hp: 0.85, atk: 1.08, def: 0.0, speed: 1.0 },
+  skirmisher: { hp: 0.85, atk: 0.85, def: 0.05, speed: 1.4 },
+  elite: { hp: 1.12, atk: 1.04, def: 0.04, speed: 1.1 }
+};
+const HORDE_ROSTER = {
+  ash_walkers: { name: "Ash Walkers", img: "assets/horde-ash.png", creatures: {
+    grunt: { name: "Cinder Husk", attacks: [{ id: "claw", name: "Ash claw", mult: 1 }] },
+    caster: { name: "Ember Speaker", attacks: [{ id: "spit", name: "Coal spit", mult: 1 }, { id: "smoke", name: "Choking smoke", mult: 0.8, w: 0.5 }] },
+    skirmisher: { name: "Soot Runner", attacks: [{ id: "slash", name: "Running slash", mult: 1 }] },
+    elite: { name: "Pyre Warden", attacks: [{ id: "brand", name: "Brand", mult: 1 }, { id: "flare", name: "Pyre flare", mult: 1.3, w: 0.35 }] } } },
+  bone_file: { name: "Bone File", img: "assets/horde-bone.png", creatures: {
+    grunt: { name: "Rattle Guard", attacks: [{ id: "jab", name: "Femur jab", mult: 1 }] },
+    caster: { name: "Marrow Cantor", attacks: [{ id: "hex", name: "Brittle hex", mult: 1 }] },
+    skirmisher: { name: "Knuckle Pike", attacks: [{ id: "pike", name: "Pike thrust", mult: 1 }, { id: "trip", name: "Trip", mult: 0.7, w: 0.5 }] },
+    elite: { name: "Ossuary Captain", attacks: [{ id: "cleave", name: "Rib cleave", mult: 1 }, { id: "volley", name: "Bone volley", mult: 1.3, w: 0.35 }] } } },
+  iron_shades: { name: "Iron Shades", img: "assets/horde-iron.png", creatures: {
+    grunt: { name: "Rust Shade", attacks: [{ id: "bash", name: "Gauntlet bash", mult: 1 }] },
+    caster: { name: "Forge Whisper", attacks: [{ id: "slag", name: "Slag lash", mult: 1 }] },
+    skirmisher: { name: "Chain Wraith", attacks: [{ id: "chain", name: "Chain whip", mult: 1 }] },
+    elite: { name: "Anvil Knight", attacks: [{ id: "hammer", name: "Hammerfall", mult: 1 }, { id: "quake", name: "Anvil quake", mult: 1.3, w: 0.35 }] } } },
+  moss_court: { name: "Moss Court", img: "assets/horde-moss.png", creatures: {
+    grunt: { name: "Bog Courtier", attacks: [{ id: "grasp", name: "Root grasp", mult: 1 }] },
+    caster: { name: "Spore Herald", attacks: [{ id: "spores", name: "Spore cloud", mult: 1 }, { id: "rot", name: "Rot curse", mult: 0.85, w: 0.5 }] },
+    skirmisher: { name: "Thorn Page", attacks: [{ id: "thorn", name: "Thorn dart", mult: 1 }] },
+    elite: { name: "Lichen Regent", attacks: [{ id: "crown", name: "Crown of thorns", mult: 1 }, { id: "bloom", name: "Grave bloom", mult: 1.3, w: 0.35 }] } } },
+  fallen_choir: { name: "Fallen Choir", img: "assets/horde-bone.png", creatures: {
+    grunt: { name: "Hollow Chorister", attacks: [{ id: "wail", name: "Wail", mult: 1 }] },
+    caster: { name: "Dirge Cantor", attacks: [{ id: "dirge", name: "Dirge", mult: 1 }, { id: "hush", name: "Deadly hush", mult: 0.85, w: 0.5 }] },
+    skirmisher: { name: "Bell Shade", attacks: [{ id: "toll", name: "Toll strike", mult: 1 }] },
+    elite: { name: "Choirmaster Unsung", attacks: [{ id: "requiem", name: "Requiem", mult: 1 }, { id: "crescendo", name: "Crescendo", mult: 1.3, w: 0.35 }] } } },
+  fly_court: { name: "Fly Court", img: "assets/horde-moss.png", creatures: {
+    grunt: { name: "Carrion Footman", attacks: [{ id: "bite", name: "Bite", mult: 1 }] },
+    caster: { name: "Swarm Caller", attacks: [{ id: "swarm", name: "Swarm", mult: 1 }] },
+    skirmisher: { name: "Gnat Lancer", attacks: [{ id: "lance", name: "Darting lance", mult: 1 }, { id: "buzz", name: "Buzzing feint", mult: 0.7, w: 0.5 }] },
+    elite: { name: "Lord of Flies", attacks: [{ id: "plague", name: "Plague breath", mult: 1 }, { id: "court", name: "Court descends", mult: 1.3, w: 0.35 }] } } },
+  drowned_tide: { name: "Drowned Tide", img: "assets/horde-iron.png", creatures: {
+    grunt: { name: "Brine Thrall", attacks: [{ id: "drag", name: "Drag under", mult: 1 }] },
+    caster: { name: "Undertow Seer", attacks: [{ id: "surge", name: "Surge", mult: 1 }] },
+    skirmisher: { name: "Eel Cutter", attacks: [{ id: "cut", name: "Eel cut", mult: 1 }] },
+    elite: { name: "Tide Admiral", attacks: [{ id: "anchor", name: "Anchor swing", mult: 1 }, { id: "flood", name: "Flood", mult: 1.3, w: 0.35 }] } } },
+  velvet_masque: { name: "Velvet Masque", img: "assets/horde-ash.png", creatures: {
+    grunt: { name: "Masked Reveller", attacks: [{ id: "stab", name: "Fan blade", mult: 1 }] },
+    caster: { name: "Velvet Mesmer", attacks: [{ id: "glamour", name: "Glamour", mult: 1 }, { id: "waltz", name: "Death waltz", mult: 0.85, w: 0.5 }] },
+    skirmisher: { name: "Harlequin Knife", attacks: [{ id: "knife", name: "Flicker knife", mult: 1 }] },
+    elite: { name: "The Host Unmasked", attacks: [{ id: "unmask", name: "Unmasking", mult: 1 }, { id: "finale", name: "Grand finale", mult: 1.3, w: 0.35 }] } } }
+};
+const CREATURE_IDS = ["grunt", "caster", "skirmisher", "elite"];
+function bandFor(level) { const B = HORDE_CONFIG.bands; return B.find((b) => level >= b.min && level <= b.max) || B[B.length - 1]; }
+function weighted(entries, rng) { const tot = entries.reduce((a, e) => a + e[1], 0); let r = (rng || Math.random)() * tot; for (const e of entries) { r -= e[1]; if (r < 0) return e[0]; } return entries[entries.length - 1][0]; }
+function pickCreature(rng) { return weighted(CREATURE_IDS.map((id) => [id, HORDE_CONFIG.creatureWeights[id] || 0]), rng); }
+// Full creature stats for (horde, creature, band); exported for tests/sims.
+function creatureStats(hordeId, creatureId, band) {
+  const H = HORDE_ROSTER[hordeId] || HORDE_ROSTER.ash_walkers, c = H.creatures[creatureId] || H.creatures.grunt, a = CREATURE_BASE[creatureId] || CREATURE_BASE.grunt;
+  const k = 1 + HORDE_CONFIG.bandScale * Math.max(0, (band || 1) - 1);
+  return { hordeId, creatureId, name: c.name, attacks: c.attacks, hp: a.hp * k, atk: a.atk * k, def: a.def, speed: a.speed };
+}
+// Optional 3D art manifest (Ko's art/manifest.json), read once at runtime, fully guarded.
+const ART = { manifest: null, tried: false };
+function loadArtManifest() {
+  if (ART.tried || typeof fetch !== "function") return; ART.tried = true;
+  if (!HORDE_CONFIG.artManifest) return;
+  try { fetch(HORDE_CONFIG.artManifest, { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).then((m) => { if (m && typeof m === "object") ART.manifest = m; }).catch(() => {}); } catch (e) {}
+}
+function artFor(hordeId, creatureId) {
+  const dir = HORDE_CONFIG.artRoot + hordeId + "/" + creatureId + "/";
+  const m = ART.manifest && ART.manifest.hordes;
+  const e = m && (m["horde_" + hordeId + "_" + creatureId] || m[hordeId + "/" + creatureId] || m["horde_" + hordeId]);
+  return { dir, model: e && e.file ? "art/" + e.file : null, animated: !!(e && e.animated), fallback: (HORDE_ROSTER[hordeId] || {}).img || "assets/horde-ash.png" };
+}
 let battle = null;
+const LCCurrent = { v: null }; // last encounter's creature (stays after the fight for UI/tests)
 // Soundtrack/SFX hooks (sound.js); silent no-ops when it is absent.
 // Keep combat music during a fight: app.js render() re-requests "hub"/"guild" on every repaint.
 // Additive wrapper around sound.js's music(); a no-op when sound.js is absent.
@@ -185,12 +272,16 @@ function hordeSpot(skip) {
   return { lat: pick.lat, lng: pick.lng, edge: !!pick.edge, fallback: !!pick.fallback, _e: (pick.lng - c.lng) * kx, _n: (pick.lat - c.lat) * 111320 };
 }
 function makeHorde(skip) {
-  const C = HORDE_CONFIG, k = C.kinds[Math.floor(hordeRng() * C.kinds.length)];
+  const C = HORDE_CONFIG;
   const level = hordeLevel();
+  const bi = C.bands.indexOf(bandFor(level));
+  const pickBand = hordeRng() < C.bandMix ? C.bands[Math.max(0, Math.min(C.bands.length - 1, bi + (hordeRng() < 0.5 ? -1 : 1)))] : C.bands[bi];
+  const R = HORDE_ROSTER[pickBand.horde];
+  const k = { kind: pickBand.horde, name: R.name, img: R.img };
   const count = C.figures[0] + Math.floor(hordeRng() * (C.figures[1] - C.figures[0] + 1));
   const spot = hordeSpot(skip);
   if (!spot) return null;
-  return { id: "h" + (++hordeSeq), kind: k.kind, base: k.name, name: k.name + " · Lvl " + level, level, count, img: k.img, ...spot };
+  return { id: "h" + (++hordeSeq), kind: k.kind, hordeId: k.kind, band: bandFor(level).band, base: k.name, name: k.name + " · Lvl " + level, level, count, img: k.img, ...spot };
 }
 function respawnHorde(id) {
   const i = FIELD.hordes.findIndex((h) => h.id === id);
@@ -266,10 +357,15 @@ function battleStats(playerLevel, skills, foeLevel) {
     youMax: Math.round(C.youHpBase + playerLevel * C.youHpPerLvl + skills * C.youHpPerSkill)
   };
 }
-function newBattle(horde, playerLevel, skills) {
-  const s = battleStats(playerLevel, skills, horde.level || playerLevel);
-  return { id: horde.id, name: horde.name, count: horde.count, img: horde.img, level: horde.level || playerLevel,
-    pl: playerLevel, skills, foe: s.foeMax, foeMax: s.foeMax, you: s.youMax, youMax: s.youMax, turn: 0, focus: false, cd: 0, fury: 0 };
+function newBattle(horde, playerLevel, skills, creatureId, rng) {
+  const level = horde.level || playerLevel;
+  const s = battleStats(playerLevel, skills, level);
+  const hordeId = horde.hordeId || horde.kind || "ash_walkers";
+  const cid = creatureId || pickCreature(rng);
+  const cr = creatureStats(hordeId, cid, horde.band || bandFor(level).band);
+  const foeMax = Math.round(s.foeMax * cr.hp);
+  return { id: horde.id, name: horde.name, count: horde.count, img: horde.img, level, hordeId, creatureId: cid, creature: cr,
+    pl: playerLevel, skills, foe: foeMax, foeMax, you: s.youMax, youMax: s.youMax, turn: 0, focus: false, cd: 0, fury: 0 };
 }
 // action: "strike" | "special" | "guard" | "idle". Returns { dealt, taken, over: "win"|"lose"|null }
 function battleStep(b, action, rng) {
@@ -284,6 +380,7 @@ function battleStep(b, action, rng) {
     if (b.focus) { hit *= C.guardFocus; b.focus = false; }
     if (b.fury > 0) { hit *= C.furyMult; b.fury--; }
     if (rng() < C.critChance) { hit *= 1.5; crit = true; }
+    if (b.creature) hit *= 1 - b.creature.def;
     dealt = Math.round(hit);
     b.foe -= dealt;
   }
@@ -295,16 +392,22 @@ function battleStep(b, action, rng) {
   if (b.foe <= 0) return { dealt, taken, healed, crit, over: "win", action };
   const diff = b.level - b.pl;
   let back = (C.foeDmgBase + b.level * C.foeDmgPerLvl + Math.floor(rng() * C.foeDmgRand)) * Math.max(0.4, 1 + diff * C.foeDmgPerLvlDiff);
+  let atkName = null;
+  if (b.creature) {
+    const atk = weighted(b.creature.attacks.map((a) => [a, a.w == null ? 1 : a.w]), rng);
+    back *= b.creature.atk * atk.mult; atkName = atk.name;
+    if (rng() < Math.max(0, (b.creature.speed - 1) * 0.5)) back *= 1.5; // quick follow-up hit at half damage
+  }
   if (action === "guard") { back *= C.guardTaken; b.focus = true; }
   taken = Math.max(1, Math.round(back));
   b.you -= taken;
-  return { dealt, taken, healed, crit, over: b.you <= 0 ? "lose" : null, action };
+  return { dealt, taken, healed, crit, atkName, over: b.you <= 0 ? "lose" : null, action };
 }
 // Headless sim for tuning: policy(b) -> action. Returns win rate.
-function simBattles(playerLevel, foeLevel, policy, n, out) {
+function simBattles(playerLevel, foeLevel, policy, n, out, hordeId, creatureId) {
   let wins = 0, turns = 0;
   for (let i = 0; i < (n || 500); i++) {
-    const b = newBattle({ id: "sim", level: foeLevel }, playerLevel, 0);
+    const b = newBattle({ id: "sim", level: foeLevel, hordeId: hordeId || "ash_walkers" }, playerLevel, 0, creatureId || "grunt");
     for (let t = 0; t < 200; t++) { const r = battleStep(b, policy(b)); if (r.over) { if (r.over === "win") { wins++; turns += b.turn; } break; } }
   }
   if (out) out.turns = wins ? turns / wins : 0;
@@ -405,7 +508,11 @@ function openBattle(id) {
   battle = newBattle(horde, state.level || 1, (state.skills || []).length);
   guardCombatMusic(); lcSound("music", "combat");
   battle.you = playerHp();
-  battle.log = horde.name + " steps out. The field is " + scale().name + ". Strike, guard, or use your move. Standing idle invites a blow. A loss takes nothing.";
+  loadArtManifest();
+  const cur = { spawnId: horde.id, hordeId: battle.hordeId, creatureId: battle.creatureId, creatureName: battle.creature.name, band: horde.band || bandFor(battle.level).band, level: battle.level, art: artFor(battle.hordeId, battle.creatureId) };
+  battle.current = cur; LCCurrent.v = cur;
+  try { window.dispatchEvent(new CustomEvent("lifecraft:battlecreature", { detail: cur })); } catch (e) {}
+  battle.log = battle.creature.name + " leads the " + horde.name + ". Strike, guard, or use your move. Standing idle invites a blow. A loss takes nothing.";
   paintBattle();
   armIdle();
   fanfare("gate");
@@ -443,7 +550,7 @@ function battleAct(action) {
   setTimeout(() => {
     if (battle !== b) return;
     b.phase = "answer"; b.lastHit = r.taken; state.hp = Math.max(0, b.you);
-    b.log = verb + " They answer for " + r.taken + "." + (b.focus ? " Your guard sets up the next blow." : "");
+    b.log = verb + " " + (r.atkName ? b.creature.name + ": " + r.atkName + " for " + r.taken + "." : "They answer for " + r.taken + ".") + (b.focus ? " Your guard sets up the next blow." : "");
     b.crit = false;
     SFX.play("hit"); if (r.taken >= Math.max(1, b.youMax * 0.15) || r.over === "lose") setTimeout(() => SFX.play("injured"), 250);
     paintBattle();
@@ -502,7 +609,7 @@ function paintBattle() {
   const fx = (battle.crit ? " crit" : "") + (battle.phase === "potion" ? " potion-" + battle.potion : "");
   const burst = battle.phase === "potion" ? `<div class="lc-burst">${Array.from({ length: 14 }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div>` : "";
   const heal = battle.phase === "potion" && battle.healed ? `<b class="dmg heal">+${battle.healed}</b>` : "";
-  modal.innerHTML = `<div class="cutscene hit gate lc3d${fx} phase-${phase} ${battle.struck && battle.phase !== "potion" ? "shake" : ""}" data-cls="${esc(state.className)}" data-gender="${esc(state.gender || "male")}"><img class="backdrop" src="assets/battle-gate.jpg" alt=""><div class="flash"></div><div class="eyebrow">HORDE GATE</div><h2>${esc(battle.name)}</h2><div class="lc-stage"><div class="lc-floor"></div><div class="lc-fog"></div>${burst}${heal}<div class="duel"><div class="duelist you"><img src="${charArt(state.className, state.level, state.gender)}" alt=""><b>You</b><small data-you-hp>${Math.max(0, battle.you)} / ${battle.youMax}</small><i style="width:${youPct}%"></i></div><div class="pack-wrap">${dmg}${sparks}${hordeFigures(battle)}</div><div class="duelist foe"><b>${esc(battle.name)}</b><small>${battle.count} figures · <span data-foe-hp>${Math.max(0, battle.foe)} / ${battle.foeMax}</span></small><i style="width:${foePct}%"></i></div></div></div><p class="note">${esc(battle.log)}</p><div class="actions"><button class="primary" data-act="special" ${battle.cd > 0 ? "disabled" : ""}>${sp}</button><button class="ghost" data-act="strike">Strike</button><button class="ghost" data-act="guard">Guard</button><button class="ghost" data-act="potion" data-id="heal" ${potions().heal > 0 ? "" : "disabled"}>Heal ×${potions().heal || 0}</button><button class="ghost" data-act="potion" data-id="fury" ${potions().fury > 0 ? "" : "disabled"}>Fury ×${potions().fury || 0}</button><button class="ghost" data-act="leave-battle">Leave</button></div><div class="lc-shop"><small>Turn ${battle.turn + 1}${battle.fury ? " · fury " + battle.fury : ""}${battle.focus ? " · focused" : ""} · Gold ${state.coins || 0}</small><button class="ghost" data-buy="heal">Buy heal ${HORDE_CONFIG.potionPrice.heal}g</button><button class="ghost" data-buy="fury">Buy fury ${HORDE_CONFIG.potionPrice.fury}g</button></div></div>`;
+  modal.innerHTML = `<div class="cutscene hit gate lc3d${fx} phase-${phase} ${battle.struck && battle.phase !== "potion" ? "shake" : ""}" data-cls="${esc(state.className)}" data-gender="${esc(state.gender || "male")}"><img class="backdrop" src="assets/battle-gate.jpg" alt=""><div class="flash"></div><div class="eyebrow">HORDE GATE</div><h2>${esc(battle.name)}</h2><div class="lc-stage"><div class="lc-floor"></div><div class="lc-fog"></div>${burst}${heal}<div class="duel"><div class="duelist you"><img src="${charArt(state.className, state.level, state.gender)}" alt=""><b>You</b><small data-you-hp>${Math.max(0, battle.you)} / ${battle.youMax}</small><i style="width:${youPct}%"></i></div><div class="pack-wrap">${dmg}${sparks}${hordeFigures(battle)}</div><div class="duelist foe"><b>${esc(battle.name)}</b><small>${esc(battle.creature ? battle.creature.name : "")} · ${battle.count} figures · <span data-foe-hp>${Math.max(0, battle.foe)} / ${battle.foeMax}</span></small><i style="width:${foePct}%"></i></div></div></div><p class="note">${esc(battle.log)}</p><div class="actions"><button class="primary" data-act="special" ${battle.cd > 0 ? "disabled" : ""}>${sp}</button><button class="ghost" data-act="strike">Strike</button><button class="ghost" data-act="guard">Guard</button><button class="ghost" data-act="potion" data-id="heal" ${potions().heal > 0 ? "" : "disabled"}>Heal ×${potions().heal || 0}</button><button class="ghost" data-act="potion" data-id="fury" ${potions().fury > 0 ? "" : "disabled"}>Fury ×${potions().fury || 0}</button><button class="ghost" data-act="leave-battle">Leave</button></div><div class="lc-shop"><small>Turn ${battle.turn + 1}${battle.fury ? " · fury " + battle.fury : ""}${battle.focus ? " · focused" : ""} · Gold ${state.coins || 0}</small><button class="ghost" data-buy="heal">Buy heal ${HORDE_CONFIG.potionPrice.heal}g</button><button class="ghost" data-buy="fury">Buy fury ${HORDE_CONFIG.potionPrice.fury}g</button></div></div>`;
 }
 function winBattle() {
   const b = battle;
@@ -536,4 +643,4 @@ function loseBattle() {
   SFX.play("defeat");
   document.getElementById("modal").innerHTML = `<div class="cutscene"><div class="eyebrow">YOU STEP BACK</div><h2>The horde still waits.</h2><p class="note">No XP, gold, level, or gear was taken. Guard to set up blows and use your class move. You can return later.</p><button class="primary" data-act="close">Leave the ground</button></div>`;
 }
-window.LCBattle = { get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };
+window.LCBattle = { get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };

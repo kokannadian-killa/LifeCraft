@@ -21,6 +21,9 @@ with sync_playwright() as p:
     c=b.new_context(viewport=vp); 
     c.route('**/api/osm*', lambda r: r.fulfill(status=200, content_type='application/json', body='{"f":[]}'))
     c.route('**/api/interpreter', lambda r: r.fulfill(status=200, content_type='application/json', body='{"elements":[]}'))
+    FAKE_MANIFEST='{"hordes":{"horde_ash_walkers":{"file":"hordes/horde_ash_walkers.glb","animated":true},"horde_bone_file":{"file":"hordes/horde_bone_file.glb","animated":true}}}'
+    if vp['width']==1366: c.route('**/art/manifest.json', lambda r: r.fulfill(status=200, content_type='application/json', body=FAKE_MANIFEST))
+    else: c.route('**/art/manifest.json', lambda r: r.fulfill(status=404, body='nope'))
     pg=c.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.on('console',lambda m: m.type=='error' and 'Failed to load resource' not in m.text and errs.append(m.text))
     pg.goto(f'{BASE}/?dev=0'); pg.wait_for_timeout(500)
@@ -43,6 +46,30 @@ with sync_playwright() as p:
     ok(tag+' respawn obeys walkable + moves', pg.evaluate("FIELD.hordes.every(h=>h.lat>stand().lat) && FIELD.hordes.length===LCBattle.HORDE_CONFIG.count && meters({lat:__old[0],lng:__old[1]}, FIELD.hordes[0])>=LCBattle.HORDE_CONFIG.respawnMove-1"))
     pg.evaluate("LifeCraftMap.isWalkable=()=>false; window.__n=FIELD.hordes.length; LCBattle.respawnHorde(FIELD.hordes[1].id)")
     ok(tag+' no walkable spot: graceful (dropped, no crash)', pg.evaluate("FIELD.hordes.length===__n-1"))
+    # --- roster: 8 hordes x 4 creatures, bands, encounter exposure, art ---
+    R=pg.evaluate("LCBattle.HORDE_ROSTER")
+    ids=['ash_walkers','bone_file','iron_shades','moss_court','fallen_choir','fly_court','drowned_tide','velvet_masque']
+    ok(tag+' roster has the 8 hordes', sorted(R)==sorted(ids) and [R[i]['name'] for i in ids[4:]]==['Fallen Choir','Fly Court','Drowned Tide','Velvet Masque'], list(R))
+    cs=pg.evaluate("Object.keys(LCBattle.HORDE_ROSTER).every(h=>{const c=LCBattle.HORDE_ROSTER[h].creatures;return ['grunt','caster','skirmisher','elite'].every(id=>{const s=LCBattle.creatureStats(h,id,1);return c[id]&&['hp','atk','def','speed'].every(k=>typeof s[k]==='number')&&c[id].attacks.length>=1&&c[id].attacks.length<=2})&&Object.keys(c).length===4})")
+    ok(tag+' each horde: 4 creatures, stats + 1-2 attacks', cs)
+    bands=pg.evaluate("LCBattle.HORDE_CONFIG.bands.map(b=>b.horde)")
+    ok(tag+' 8 bands, one home horde each', len(bands)==8 and sorted(bands)==sorted(ids), bands)
+    ok(tag+' band + level scaling', pg.evaluate("LCBattle.creatureStats('velvet_masque','grunt',8).hp>LCBattle.creatureStats('ash_walkers','grunt',1).hp && LCBattle.bandFor(1).horde==='ash_walkers' && LCBattle.bandFor(80).horde==='velvet_masque'"))
+    w=pg.evaluate("(()=>{const n={};for(let i=0;i<4000;i++){const c=LCBattle.pickCreature();n[c]=(n[c]||0)+1}return n})()")
+    ok(tag+' spawn weights: elite rarest', w.get('elite',0)>0 and w['elite']==min(w.values()) and w['elite']<4000*0.15, w)
+    pg.evaluate("LCBattle.HORDE_CONFIG.artManifest='art/manifest.json'; LCBattle.ART.tried=false; window.__ev=null; addEventListener('lifecraft:battlecreature',e=>__ev=e.detail,{once:true}); LCBattle.HORDE_CONFIG.idleMs=1e6; world.gated='x'; const h=FIELD.hordes[0]; h.hordeId='bone_file'; h.kind='bone_file'; openBattle(h.id)")
+    pg.wait_for_function("LCBattle.ART.tried")
+    cur=pg.evaluate("LCBattle.current"); ev=pg.evaluate("__ev")
+    ok(tag+' encounter exposes horde+creature (LCBattle.current + event)', cur and cur['hordeId']=='bone_file' and cur['creatureId'] in ['grunt','caster','skirmisher','elite'] and ev and ev['creatureId']==cur['creatureId'] and cur['art']['dir']==f"art/hordes/bone_file/{cur['creatureId']}/", cur)
+    ok(tag+' creature name shown in battle UI', cur['creatureName'] in pg.inner_text('#modal'))
+    pg.evaluate("battle=null; document.getElementById('modal').hidden=true")
+    if vp['width']==1366:
+      pg.wait_for_function("!!LCBattle.ART.manifest", timeout=5000)
+      ok(tag+' art manifest read (guarded) -> model path', pg.evaluate("LCBattle.artFor('ash_walkers','elite').model")=='art/hordes/horde_ash_walkers.glb')
+    else:
+      pg.wait_for_timeout(300)
+      ok(tag+' no manifest -> 2D art fallback', pg.evaluate("LCBattle.ART.manifest===null && LCBattle.artFor('fly_court','grunt').model===null && /assets\/horde-.*\.png/.test(LCBattle.artFor('fly_court','grunt').fallback)"))
+    ok(tag+' max HP still 80 (hpVer 2)', pg.evaluate("LCBattle.playerMaxHp()===80 && LCBattle.HORDE_CONFIG.hpVersion===2"))
     # --- map-2 hooks (stubbed) ---
     pg.evaluate("window.__LCM=Object.assign({},window.LifeCraftMap)")
     INIT="initHordes.done=false; LCBattle.initHordes(); FIELD.hordes.length"
