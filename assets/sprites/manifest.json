@@ -1,0 +1,43 @@
+{
+ "format": "frames.json v1 (see art/sprites/README.md)",
+ "entries": {
+  "ravens/raven": {
+   "category": "ravens",
+   "name": "raven",
+   "dir": "ravens/raven/",
+   "frames": "frames.json",
+   "clips": [
+    "fly",
+    "glide",
+    "land",
+    "perch_idle",
+    "peck",
+    "take_off",
+    "injured"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x for the other side)"
+   },
+   "height_m": 0.45,
+   "kb": 77.2,
+   "thumb": "thumb.webp"
+  },
+  "ravens/raven_flock": {
+   "category": "ravens",
+   "name": "raven_flock",
+   "dir": "ravens/raven_flock/",
+   "frames": "frames.json",
+   "clips": [
+    "flock_burst"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default"
+   },
+   "height_m": 1.6,
+   "kb": 58.7,
+   "thumb": "thumb.webp"
+  }
+ }
+}
