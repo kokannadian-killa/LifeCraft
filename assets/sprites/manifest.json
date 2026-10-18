@@ -1404,6 +1404,158 @@
    "height_m": 1.8,
    "kb": 78.7,
    "thumb": "dirs/S/thumb.webp"
+  },
+  "props/grain_elevator": {
+   "category": "props",
+   "name": "grain_elevator",
+   "dir": "props/grain_elevator/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x)"
+   },
+   "height_m": 10.8,
+   "kb": 19.5,
+   "thumb": "thumb.webp"
+  },
+  "props/ruined_barn": {
+   "category": "props",
+   "name": "ruined_barn",
+   "dir": "props/ruined_barn/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x)"
+   },
+   "height_m": 5.6000000000000005,
+   "kb": 14.1,
+   "thumb": "thumb.webp"
+  },
+  "props/grain_bins": {
+   "category": "props",
+   "name": "grain_bins",
+   "dir": "props/grain_bins/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x)"
+   },
+   "height_m": 4.0,
+   "kb": 10.5,
+   "thumb": "thumb.webp"
+  },
+  "props/pumpjack": {
+   "category": "props",
+   "name": "pumpjack",
+   "dir": "props/pumpjack/",
+   "frames": "frames.json",
+   "clips": [
+    "pump",
+    "lurch"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x)"
+   },
+   "height_m": 4.0,
+   "kb": 76.7,
+   "thumb": "thumb.webp"
+  },
+  "props/broken_fence": {
+   "category": "props",
+   "name": "broken_fence",
+   "dir": "props/broken_fence/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x)"
+   },
+   "height_m": 2.5600000000000005,
+   "kb": 5.4,
+   "thumb": "thumb.webp"
+  },
+  "props/shelterbelt_tree": {
+   "category": "props",
+   "name": "shelterbelt_tree",
+   "dir": "props/shelterbelt_tree/",
+   "frames": "frames.json",
+   "clips": [
+    "sway"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x)"
+   },
+   "height_m": 4.800000000000001,
+   "kb": 24.6,
+   "thumb": "thumb.webp"
+  },
+  "props/hay_bale": {
+   "category": "props",
+   "name": "hay_bale",
+   "dir": "props/hay_bale/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": {
+    "34": "default (mirror x)"
+   },
+   "height_m": 1.4400000000000002,
+   "kb": 2.8,
+   "thumb": "thumb.webp"
+  },
+  "props/gravel_road_straight": {
+   "category": "props",
+   "name": "gravel_road_straight",
+   "dir": "props/gravel_road_straight/",
+   "frames": "frames.json",
+   "clips": [
+    "decal"
+   ],
+   "additive": false,
+   "height_m": 4.0,
+   "kb": 23.8,
+   "thumb": "thumb.webp"
+  },
+  "props/gravel_road_end": {
+   "category": "props",
+   "name": "gravel_road_end",
+   "dir": "props/gravel_road_end/",
+   "frames": "frames.json",
+   "clips": [
+    "decal"
+   ],
+   "additive": false,
+   "height_m": 4.0,
+   "kb": 16.9,
+   "thumb": "thumb.webp"
+  },
+  "props/gravel_road_puddle": {
+   "category": "props",
+   "name": "gravel_road_puddle",
+   "dir": "props/gravel_road_puddle/",
+   "frames": "frames.json",
+   "clips": [
+    "decal"
+   ],
+   "additive": false,
+   "height_m": 4.0,
+   "kb": 23.6,
+   "thumb": "thumb.webp"
   }
  }
 }
