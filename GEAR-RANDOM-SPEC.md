@@ -4,10 +4,11 @@ battle.js already randomizes **battle loot** (`winBattle` → `randomizeDrop(res
 engine.js/app.js. These changes are needed so that **all** drops (caches, places, quests) and the inventory use it.
 
 ## 1. Item level rule
-`ilvl = max(1, playerLevel + randInt(ilvlBelow, ilvlAbove))`, config `HORDE_CONFIG.loot` (`ilvlBelow:-10, ilvlAbove:0`).
-MASTER-CHECKLIST §6 says "Loot stays at or under the character level", so the upper bound is 0 by default.
-Ko asked for ±10 (up to level+10): **needs a decision from Ko/Lily**; flip to `ilvlAbove: 10` if approved.
-(The Project Bible text in /tmp/LifeCraft-Project-Bible.txt has no item-level rule.)
+`ilvl = max(1, playerLevel + randInt(-10, +10))`, config `HORDE_CONFIG.loot` (`ilvlBelow:-10, ilvlAbove:10`).
+**Ko decided (2026-10-18): drops may be up to 10 levels above the player.** MASTER-CHECKLIST §6 ("Loot stays at or
+under the character level", also §6/§8 "Loot stays at or under level") conflicts and **needs Lily to update it**.
+Catalog-gear equip rules in engine.js (`claimGear`, `item.level <= level`) are unchanged; above-level random drops only
+carry their rolls (the base catalog piece is still level-gated by the engine).
 
 ## 2. Rarity tiers (weight, roll count, value multiplier)
 Common 50/1/0.8 · Uncommon 26/2/0.9 · Rare 14/2/1.0 · Epic 7/3/1.1 · Legendary 2.5/4/1.25 · Mythic 0.5/5/1.4.

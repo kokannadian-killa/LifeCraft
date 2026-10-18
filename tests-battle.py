@@ -133,7 +133,7 @@ with sync_playwright() as p:
       const ilvls=new Set(out.map(g=>g.ilvl)).size, rars=new Set(out.map(g=>g.rarity)).size;
       const boss=LCBattle.rollGear(20,r,{minRarity:'Epic'});
       return {above:out.some(g=>g.ilvl>L)&&C.ilvlAbove===10&&C.ilvlBelow===-10,lvOk,cOk,fmt,low,ilvls,rars,boss:LCBattle.RARITY_ORDER.indexOf(boss.rarity)>=3,sample:out[0].lines}})()""")
-    ok(tag+' gear drop ilvl within band (<= player level per checklist), clamped >=1', rg['lvOk'] and rg['low'] and rg['ilvls']>5, rg)
+    ok(tag+' gear drop ilvl within player level -10..+10, clamped >=1, some above level', rg['lvOk'] and rg['low'] and rg['ilvls']>12 and rg['above'], rg)
     ok(tag+' gear drop roll count by rarity, readable lines', rg['cOk'] and rg['fmt'] and rg['rars']>=4, rg['sample'])
     ok(tag+' minRarity option (boss) honoured', rg['boss'])
     rb=pg.evaluate("""(()=>{const st=JSON.parse(JSON.stringify(state));const E=LifeCraftEngine;const g=E.GEAR.find(x=>x.kind!=='rune'&&x.slot!=='rune');

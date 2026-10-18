@@ -94,7 +94,7 @@ const HORDE_CONFIG = {
   // Ko decided (2026-10-18): drops range player level -10..+10 (min 1). MASTER-CHECKLIST §6 still says "at or under
   // the character level" and needs Lily to update it. Rolls count by rarity; values scale with ilvl.
   loot: {
-    ilvlBelow: -10, ilvlAbove: 0,
+    ilvlBelow: -10, ilvlAbove: 10,
     rarities: [ // weight, roll count; "Common"/"Rare"/"Epic" match engine.js names
       { id: "Common", w: 50, rolls: 1 }, { id: "Uncommon", w: 26, rolls: 2 }, { id: "Rare", w: 14, rolls: 2 },
       { id: "Epic", w: 7, rolls: 3 }, { id: "Legendary", w: 2.5, rolls: 4 }, { id: "Mythic", w: 0.5, rolls: 5 }],
