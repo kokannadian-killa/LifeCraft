@@ -117,6 +117,10 @@ const LifeCraftEngine = (() => {
     return { stats, counts, build, attune: lead[1] > 0 && lead[1] !== statRank[1][1] ? pillar : null };
   }
 
+  // Listeners run after a quest is recorded: fn(quest, nextUser, info). They may add quests to nextUser.quests.
+  const hooks = [];
+  function onComplete(fn) { if (typeof fn === "function") hooks.push(fn); }
+
   function completeQuest(user, quest, opts) {
     if (!user || !quest) return { success: false, error: "Invalid user or quest." };
     if (quest.status && quest.status !== "active") return { success: false, error: "Quest is not active." };
@@ -146,6 +150,7 @@ const LifeCraftEngine = (() => {
         levelsGained += 1;
         triggerLevelUp(next);
       }
+      for (const fn of hooks) { try { fn(quest, next, { xp: baseXp + bonus, seal: (opts && opts.seal) || "record" }); } catch (hookError) { if (typeof console !== "undefined") console.warn("quest hook", hookError); } }
       return {
         success: true,
         updatedUser: next,
@@ -362,6 +367,6 @@ const LifeCraftEngine = (() => {
     return { success: true, updatedUser: next, gear };
   }
 
-  return { xpToNext, completeQuest, spendTalent, equip, openChest, generateLoot, offerStarts, choose, setAside, claimGear, totals, GEAR, CLASSES, RUNES };
+  return { xpToNext, completeQuest, onComplete, spendTalent, equip, openChest, generateLoot, offerStarts, choose, setAside, claimGear, totals, GEAR, CLASSES, RUNES };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = LifeCraftEngine;

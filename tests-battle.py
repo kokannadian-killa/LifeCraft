@@ -31,6 +31,27 @@ with sync_playwright() as p:
     ok(tag+' respawn obeys walkable + moves', pg.evaluate("FIELD.hordes.every(h=>h.lat>stand().lat) && FIELD.hordes.length===LCBattle.HORDE_CONFIG.count && meters({lat:__old[0],lng:__old[1]}, FIELD.hordes[0])>=LCBattle.HORDE_CONFIG.respawnMove-1"))
     pg.evaluate("LifeCraftMap.isWalkable=()=>false; window.__n=FIELD.hordes.length; LCBattle.respawnHorde(FIELD.hordes[1].id)")
     ok(tag+' no walkable spot: graceful (dropped, no crash)', pg.evaluate("FIELD.hordes.length===__n-1"))
+    # --- map-2 hooks (stubbed) ---
+    pg.evaluate("window.__LCM=Object.assign({},window.LifeCraftMap)")
+    INIT="initHordes.done=false; LCBattle.initHordes(); FIELD.hordes.length"
+    RULES="(()=>{const C=LCBattle.HORDE_CONFIG,H=FIELD.hordes;let g=1e9;for(let i=0;i<H.length;i++)for(let j=i+1;j<H.length;j++)g=Math.min(g,meters(H[i],H[j]));return H.every(h=>{const d=meters(stand(),h);return d>=C.spawnMin-1&&d<=C.spawnMax+1})&&g>=C.minGap*C.relaxGap-1})()"
+    pg.evaluate("LifeCraftMap.isWalkable=()=>true; LifeCraftMap.edgePoints=(lat,lng,r)=>Array.from({length:80},(_, i)=>{const a=i*2.399,d=150+(i*37)%200;return shift(lat,lng,Math.sin(a)*d,Math.cos(a)*d)});"+INIT)
+    ne=pg.evaluate("FIELD.hordes.filter(h=>h.edge).length")
+    ok(tag+' prefers edgePoints, rules still hold', ne>=C['count']//3 and pg.evaluate(RULES) and pg.evaluate("FIELD.hordes.length")==C['count'], ne)
+    pg.evaluate("LifeCraftMap.edgePoints=(lat,lng)=>[shift(lat,lng,5,5),shift(lat,lng,900,0),[lat,lng]];"+INIT)
+    ok(tag+' out-of-range edge points rejected', pg.evaluate("FIELD.hordes.every(h=>!h.edge)") and pg.evaluate(RULES))
+    pg.evaluate("delete LifeCraftMap.edgePoints; window.__ok=new Set(); LifeCraftMap.isWalkable=(lat,lng)=>__ok.has(lat.toFixed(7)+','+lng.toFixed(7)); LifeCraftMap.randomWalkablePoint=(c,mn,mx)=>{const a=Math.random()*6.283,d=mn+Math.random()*(mx-mn);const p=shift(c.lat,c.lng,Math.sin(a)*d,Math.cos(a)*d);__ok.add(p.lat.toFixed(7)+','+p.lng.toFixed(7));return p};"+INIT)
+    ok(tag+' randomWalkablePoint fallback fills hordes', pg.evaluate("FIELD.hordes.length")>=C['count']-1 and pg.evaluate("FIELD.hordes.every(h=>h.fallback)") and pg.evaluate(RULES), pg.evaluate("FIELD.hordes.length"))
+    pg.evaluate("delete LifeCraftMap.randomWalkablePoint; LifeCraftMap.isWalkable=()=>true;"+INIT)
+    pg.evaluate("LifeCraftMap.isWalkable=(lat)=>lat<stand().lat; window.__near=FIELD.hordes.filter(h=>meters(stand(),h)<LCBattle.HORDE_CONFIG.revalidateSafeRange).map(h=>h.id); LifeCraftMap.dataReady=true; window.dispatchEvent(new Event('lifecraft:mapdata'))")
+    rv=pg.evaluate("[LCBattle.revalidateHordes.last, FIELD.hordes.every(h=>LifeCraftMap.isWalkable(h.lat,h.lng)||__near.includes(h.id))]")
+    ok(tag+' mapdata event relocates unwalkable hordes (not near player)', rv[0]>0 and rv[1], rv)
+    pg.evaluate("world.gated='x'; LCBattle.HORDE_CONFIG.idleMs=1e6; LifeCraftMap.isWalkable=()=>true;"+INIT+"; const h=FIELD.hordes.find(h=>meters(stand(),h)>150); openBattle(h.id); window.__bid=h.id; LifeCraftMap.isWalkable=()=>false; LCBattle.revalidateHordes()")
+    ok(tag+' revalidate skips horde in battle', pg.evaluate("FIELD.hordes.some(h=>h.id===__bid)"))
+    pg.evaluate("battle=null; document.getElementById('modal').hidden=true; delete LifeCraftMap.dataReady")
+    pg.evaluate("window.LifeCraftMap=undefined;"+INIT)
+    ok(tag+' no-hooks path: spawns + rules, revalidate no-op', pg.evaluate("FIELD.hordes.length")==C['count'] and pg.evaluate(RULES) and pg.evaluate("LCBattle.revalidateHordes()")==0)
+    pg.evaluate("window.LifeCraftMap=__LCM")
     pg.evaluate(REINIT % "true")
     if vp['width']==1366:
       def layout(seed=None):

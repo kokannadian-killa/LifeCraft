@@ -1,6 +1,7 @@
 // Unit tests for web/_worker.js (Node 20, no deps).
 import fs from "fs";
-import worker, { handleOsm, snapCell, MIRRORS, realmQuery, realmCellBox } from "./web/_worker.js";
+const W = await import((process.env.WEB || "./web") + "/_worker.js");
+const { default: worker, handleOsm, snapCell, MIRRORS, realmQuery, realmCellBox } = W;
 const raw = fs.readFileSync("fixtures/overpass-leeridge.json", "utf8");
 let pass = 0, fail = 0;
 const ok = (name, cond, info = "") => { cond ? pass++ : fail++; console.log((cond ? "PASS " : "FAIL ") + name + (info ? "  " + info : "")); };
@@ -46,5 +47,16 @@ const r7 = await handleOsm(req(BBOX), env, ctx, { cache: new MemCache(), fetch: 
 ok("hanging mirrors bounded by the time budget", (await r7.json()).degraded === true && Date.now() - t0 < 2000, Date.now() - t0 + " ms");
 const boom = await worker.fetch(req(BBOX), { ASSETS: env.ASSETS }, ctx).catch(() => null); // caches.default missing in Node -> caught
 ok("unexpected exception still returns JSON 200", boom && boom.status === 200 && (await boom.json()).degraded === true);
+// Cache warming: slow mirrors -> quick degraded+Retry-After, background job still fills the cache
+{
+  const cw = new MemCache(); const bg = []; const cx2 = { waitUntil: (p) => bg.push(p) };
+  const slow = (url) => new Promise((r) => setTimeout(() => r(new Response(raw)), 300));
+  const a = await handleOsm(req(BBOX), env, cx2, { cache: cw, fetch: slow, now: () => t, stagger: 0, budget: 3000, respond: 50 });
+  const ja = await a.json();
+  ok("slow mirrors: answers fast with degraded + Retry-After", ja.degraded && ja.warming && a.headers.get("Retry-After") === "20");
+  await Promise.all(bg);
+  const b2 = await handleOsm(req(BBOX), env, cx2, { cache: cw, fetch: slow, now: () => t, stagger: 0, budget: 3000, respond: 50 });
+  ok("background job warmed the cache: retry is a HIT", b2.headers.get("X-Cache") === "HIT");
+}
 console.log(`\nWORKER SUMMARY ${pass} / ${pass + fail}`);
 process.exit(fail ? 1 : 0);

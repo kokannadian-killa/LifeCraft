@@ -15,6 +15,9 @@ const HORDE_CONFIG = {
   spawnTries: 60, spawnRelaxTries: 40,
   respawnMove: 120,          // a respawn/relocation lands at least this far from the old spot
   retryMs: 15000,            // re-try missing spawns later (e.g. map data still loading)
+  preferEdges: 0.6,          // share of candidates drawn from LifeCraftMap.edgePoints (roads/park edges); 0 = off
+  edgeRadius: 400,           // radius passed to edgePoints
+  revalidateSafeRange: 120,  // on map-data ready, don't relocate hordes this close to the player
   seed: null, seedKey: "lifecraft.hordeSeed", // optional saved seed reproduces layouts
   triggerRange: 30,          // walk within this to open the gate (must stay < spawnMin so spawns never ambush)
   levelOffsets: [-3, -2, -1, 0, 0, 1, 2, 3, 4], // picked uniformly, added to player level
@@ -122,6 +125,22 @@ function hordeLevel() {
   const o = HORDE_CONFIG.levelOffsets;
   return Math.max(1, (state.level || 1) + o[Math.floor(hordeRng() * o.length)]);
 }
+// Map hooks from mapwalk.js (Lily). All optional and guarded; shapes accepted: {lat,lng} or [lat,lng].
+function mapPt(p) {
+  if (!p) return null;
+  const lat = Array.isArray(p) ? p[0] : p.lat, lng = Array.isArray(p) ? p[1] : (p.lng != null ? p.lng : p.lon);
+  return Number.isFinite(+lat) && Number.isFinite(+lng) ? { lat: +lat, lng: +lng } : null;
+}
+function mapEdgePoints(center, radius) {
+  const M = window.LifeCraftMap;
+  if (!M || typeof M.edgePoints !== "function") return [];
+  try { const r = M.edgePoints(center.lat, center.lng, radius); return Array.isArray(r) ? r.map(mapPt).filter(Boolean) : []; } catch (e) { return []; }
+}
+function mapRandomWalkable(center, minM, maxM) {
+  const M = window.LifeCraftMap;
+  if (!M || typeof M.randomWalkablePoint !== "function") return null;
+  try { return mapPt(M.randomWalkablePoint({ lat: center.lat, lng: center.lng }, minM, maxM)); } catch (e) { return null; }
+}
 function walkable(p) {
   const M = window.LifeCraftMap;
   if (!M || typeof M.isWalkable !== "function") return true; // map hook missing: accept
@@ -135,21 +154,35 @@ function hordeSpot(skip) {
   const C = HORDE_CONFIG, c = hordeCenter(), me = stand(), rng = hordeRng;
   const others = FIELD.hordes.filter((h) => h !== skip);
   const total = C.spawnTries + C.spawnRelaxTries;
+  const ok = (p, gap) => {
+    if (!p) return false;
+    const d = meters(me, p);
+    if (d < C.spawnMin || d > C.spawnMax) return false;
+    if (skip && meters(p, skip) < C.respawnMove) return false;
+    if (!others.every((h) => meters(p, h) >= gap)) return false;
+    return walkable(p);
+  };
+  // Road/park-edge candidates (shuffled with the seeded rng), mixed with random sampling.
+  const edges = C.preferEdges > 0 ? mapEdgePoints(me, C.edgeRadius) : [];
+  for (let i = edges.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [edges[i], edges[j]] = [edges[j], edges[i]]; }
   let pick = null;
   for (let t = 0; t < total && !pick; t++) {
     const gap = t < C.spawnTries ? C.minGap : C.minGap * C.relaxGap;
-    const ang = rng() * Math.PI * 2;
-    const r = Math.sqrt(C.spawnMin * C.spawnMin + rng() * (C.spawnMax * C.spawnMax - C.spawnMin * C.spawnMin));
-    const p = shift(me.lat, me.lng, Math.sin(ang) * r, Math.cos(ang) * r);
-    if (skip && meters(p, skip) < C.respawnMove) continue;
-    if (!others.every((h) => meters(p, h) >= gap)) continue;
-    if (!walkable(p)) continue;
-    pick = p;
+    let p;
+    if (edges.length && rng() < C.preferEdges) { p = edges.pop(); p.edge = true; }
+    else {
+      const ang = rng() * Math.PI * 2;
+      const r = Math.sqrt(C.spawnMin * C.spawnMin + rng() * (C.spawnMax * C.spawnMax - C.spawnMin * C.spawnMin));
+      p = shift(me.lat, me.lng, Math.sin(ang) * r, Math.cos(ang) * r);
+    }
+    if (ok(p, gap)) pick = p;
   }
+  // Fallback before giving up: ask the map for any walkable point in range (a few tries).
+  for (let t = 0; t < 5 && !pick; t++) { const p = mapRandomWalkable(me, C.spawnMin, C.spawnMax); if (ok(p, C.minGap * C.relaxGap)) { p.fallback = true; pick = p; } }
   hordeSpot.misses = (hordeSpot.misses || 0) + (pick ? 0 : 1);
   if (!pick) return null;
   const kx = Math.cos(c.lat * Math.PI / 180) * 111320;
-  return { lat: pick.lat, lng: pick.lng, _e: (pick.lng - c.lng) * kx, _n: (pick.lat - c.lat) * 111320 };
+  return { lat: pick.lat, lng: pick.lng, edge: !!pick.edge, fallback: !!pick.fallback, _e: (pick.lng - c.lng) * kx, _n: (pick.lat - c.lat) * 111320 };
 }
 function makeHorde(skip) {
   const C = HORDE_CONFIG, k = C.kinds[Math.floor(hordeRng() * C.kinds.length)];
@@ -183,6 +216,26 @@ function topUpHordes(quiet) {
   if (FIELD.hordes.length < HORDE_CONFIG.count) setTimeout(topUpHordes, HORDE_CONFIG.retryMs); // e.g. map data still loading
   if (!quiet && typeof paintWorld === "function") try { paintWorld(); } catch (e) {}
 }
+// When map data arrives, re-check placed hordes (not in battle, not near the player); relocate unwalkable ones.
+function revalidateHordes() {
+  if (typeof FIELD === "undefined" || !initHordes.done) return 0;
+  let moved = 0;
+  FIELD.hordes.slice().forEach((h) => {
+    if (battle && battle.id === h.id) return;
+    if (meters(stand(), h) < HORDE_CONFIG.revalidateSafeRange) return;
+    if (walkable(h)) return;
+    respawnHorde(h.id); moved++;
+  });
+  revalidateHordes.last = moved;
+  if (moved && typeof paintWorld === "function") try { paintWorld(); } catch (e) {}
+  return moved;
+}
+window.addEventListener("lifecraft:mapdata", () => revalidateHordes());
+(function watchReady() {
+  // Also catch dataReady flipping without an event (poll briefly, cheap).
+  let was = !!(window.LifeCraftMap && window.LifeCraftMap.dataReady);
+  setInterval(() => { const now = !!(window.LifeCraftMap && window.LifeCraftMap.dataReady); if (now && !was) revalidateHordes(); was = now; }, 2000);
+})();
 function wanderHorde() {
   if (battle) return;
   const far = FIELD.hordes.filter((h) => meters(stand(), h) > HORDE_CONFIG.wanderSafeRange);
@@ -480,4 +533,4 @@ function loseBattle() {
   SFX.play("defeat");
   document.getElementById("modal").innerHTML = `<div class="cutscene"><div class="eyebrow">YOU STEP BACK</div><h2>The horde still waits.</h2><p class="note">No XP, gold, level, or gear was taken. Guard to set up blows and use your class move. You can return later.</p><button class="primary" data-act="close">Leave the ground</button></div>`;
 }
-window.LCBattle = { migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };
+window.LCBattle = { revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };

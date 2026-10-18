@@ -2,7 +2,9 @@
 // /api/osm?bbox=s,w,n,e  -> OSM features for the z15 grid tile containing the bbox centre,
 //                           compact JSON, cached 7 days in the Cache API with stale fallback.
 // everything else        -> static assets (env.ASSETS).
-const Z = 15, FRESH = 7 * 864e5, KEEP = 30 * 86400, MIRROR_TIMEOUT = 40000, STAGGER = 2500, BUDGET = 45000;
+const Z = 15, FRESH = 7 * 864e5, KEEP = 30 * 86400, MIRROR_TIMEOUT = 40000, STAGGER = 2500, BUDGET = 90000, RESPOND = 25000;
+// Cache warming: the mirror job may run up to BUDGET in the background (ctx.waitUntil) and fills the cache;
+// the client gets an answer within RESPOND (data, or `degraded` + Retry-After so it comes back to a warm cache).
 // Mirror order: fast-failing main instance first, then the ones that answer big queries; requests are hedged
 // (a new mirror starts every 2.5 s while earlier ones are still running) and the first good answer wins.
 export const MIRRORS = [
@@ -89,8 +91,10 @@ export async function handleOsm(request, env, ctx, deps) {
   // Stale copy: answer now, refresh in the background.
   if (stale) { if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job; return out(stale, "STALE", 600); }
   if (ctx && ctx.waitUntil) ctx.waitUntil(job); // keeps filling the cache even if the client gives up
-  const got = await job;
-  if (got) return out(got.text, "MISS", 3600);
+  const respond = (deps && deps.respond) || RESPOND;
+  const got = await Promise.race([job, sleep(respond).then(() => "slow")]);
+  if (got && got !== "slow") return out(got.text, "MISS", 3600);
+  if (got === "slow") { const r = out(JSON.stringify({ v: 2, cell: `${Z}/${cx}/${cy}`, f: [], degraded: true, warming: true, retry: 20 }), "WARMING", 0); r.headers.set("Retry-After", "20"); return r; }
   // Never a 502: an empty, uncached answer the client knows to treat as "try your fallbacks".
   return out(JSON.stringify({ v: 2, cell: `${Z}/${cx}/${cy}`, f: [], degraded: true }), "EMPTY", 0);
 }

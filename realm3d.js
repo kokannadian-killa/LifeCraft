@@ -4,7 +4,8 @@
 // bearing), so DOM sprites (NPCs, caches, hordes, the hero) stay glued to the same ground points.
 import * as THREE from "./vendor/three.module.min.js";
 
-const RADIUS = 260;          // metres of world built around the player
+const RADIUS = 210;          // metres of world built around the player (fog hides everything past ~150 m)
+const LOD_NEAR = 110;        // houses beyond this get flat roofs and no lit windows
 const REBUILD_AT = 90;       // rebuild when the player is this far from the last build centre
 const FOG_NEAR = 45, FOG_FAR = 150; // metres beyond the player
 const FOG = 0x1b1714;
@@ -157,7 +158,7 @@ function ribbon(batch, pts, width, z, uvScale, tint) {
     for (let k = 0; k < N; k++) batch.tri(base, ring[k], ring[k + 1]);
   }
 }
-function house(walls, lit, roofs, ring, h, seed) {
+function house(walls, lit, roofs, ring, h, seed, far) {
   ring = cleanRing(ring); if (ring.length < 3) return;
   if (area(ring) < 0) ring = ring.slice().reverse();
   const A = Math.abs(area(ring)); if (A < 6) return;
@@ -172,14 +173,14 @@ function house(walls, lit, roofs, ring, h, seed) {
     const lx = lean, ly = lean * 0.5;
     const q = [walls.v(a[0], a[1], 0, u0, 0, ...tw), walls.v(b[0], b[1], 0, u1, 0, ...tw), walls.v(b[0] + lx, b[1] + ly, h, u1, h / 3, ...tw), walls.v(a[0] + lx, a[1] + ly, h, u0, h / 3, ...tw)];
     walls.quad(q[0], q[1], q[2], q[3]);
-    if (hash(seed + i * 7.7) < 0.22) { // some windows glow (separate additive layer, same UVs)
+    if (!far && hash(seed + i * 7.7) < 0.22) { // some windows glow (separate additive layer, same UVs)
       const r = [lit.v(a[0], a[1], 0, u0, 0), lit.v(b[0], b[1], 0, u1, 0), lit.v(b[0] + lx, b[1] + ly, h, u1, h / 3), lit.v(a[0] + lx, a[1] + ly, h, u0, h / 3)];
       lit.quad(r[0], r[1], r[2], r[3]);
     }
   }
   // hipped roof: ring raised to an inset ring around the centroid; ridge height from the footprint size
-  const rh = h > 12 ? 1.2 : Math.min(4.5, Math.max(1.6, Math.sqrt(A) * 0.42));
-  const inset = h > 12 ? 0.85 : 0.18 + hash(seed + 9) * 0.12;
+  const rh = far ? 0.6 : h > 12 || A > 900 ? 1.2 : Math.min(4.5, Math.max(1.6, Math.sqrt(A) * 0.42));
+  const inset = far || h > 12 || A > 900 ? 0.85 : 0.18 + hash(seed + 9) * 0.12;
   const jx = (hash(seed + 5) - 0.5) * 0.8, jy = (hash(seed + 6) - 0.5) * 0.8; // sagging, off-centre ridge
   const rt = 0.8 + hash(seed + 1) * 0.3;
   const top = ring.map((p) => [cx + jx + (p[0] - cx) * inset + lean, cy + jy + (p[1] - cy) * inset + lean * 0.5]);
@@ -242,9 +243,10 @@ function deadTreeGeometry() {
 
 // ---------- scene ----------
 function init(canvas) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  // DPR cap: 1.25 on phones, 1.5 on bigger screens; lowered further at runtime if frames get slow.
+  const dpr = Math.min(window.devicePixelRatio || 1, (canvas.clientWidth || innerWidth) < 700 ? 1.25 : 1.5);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: dpr < 1.4, alpha: false, powerPreference: "high-performance" });
-  renderer.setPixelRatio(dpr); renderer.setClearColor(FOG, 1);
+  renderer.setPixelRatio(dpr); renderer.setClearColor(FOG, 1); renderer.localClippingEnabled = true;
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(FOG, 1000, 2000);
   const camera = new THREE.PerspectiveCamera(60, 1, 5, 1e6);
@@ -265,19 +267,31 @@ function init(canvas) {
     hedge: new THREE.MeshLambertMaterial({ map: T.hedge, side: THREE.DoubleSide, vertexColors: true }),
     tree: new THREE.MeshLambertMaterial({ map: T.bark, color: 0x8a7a6a })
   };
+  // Cutaway: anything nearer the camera than the player's own depth (+1.2 m) is clipped, so walls, roofs,
+  // trees and fences between the camera and the player never hide the hero or the view ahead.
+  const cut = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e9);
+  for (const k of ["wall", "lit", "roof", "fence", "stone", "hedge", "tree"]) M[k].clippingPlanes = [cut];
+  const figs = new THREE.Group(); scene.add(figs);
   scene.add(new THREE.HemisphereLight(0xa8b0c8, 0x3a2a1c, 2.4));
   const moon = new THREE.DirectionalLight(0xc8d0e8, 1.6); moon.position.set(-0.4, -0.6, 1); world.add(moon); world.add(moon.target);
   const torch = new THREE.PointLight(0xffa860, 2.2, 1, 0); world.add(torch);
   const groundGeo = new THREE.PlaneGeometry(1, 1);
   const ground = new THREE.Mesh(groundGeo, M.ground); world.add(ground);
-  R = { renderer, scene, camera, world, T, M, ground, torch, moon, built: null, group: null, treeGeo: deadTreeGeometry(), stats: {} };
+  const shadowTex = canvasTex(64, 64, (g, w, h) => { const gr = g.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, "rgba(0,0,0,0.75)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, false);
+  R = { renderer, scene, camera, world, T, M, ground, torch, moon, cut, figs, shadowTex, figMeshes: new Map(), texCache: new Map(), wanderers: [], dpr, dprMax: dpr, slow: 0, fast: 0, built: null, group: null, treeGeo: deadTreeGeometry(), stats: {} };
   return R;
 }
 
-function build(s, cx, cy) {
+function build(s, cx, cy, skip) {
   // cx,cy: build centre in metres. Features from every loaded cell, culled to RADIUS.
   if (R.group) { R.world.remove(R.group); R.group.traverse((o) => { if (o.geometry && o.geometry !== R.treeGeo) o.geometry.dispose(); }); }
-  const B = { grass: new Batch(), marsh: new Batch(), dirt: new Batch(), cobble: new Batch(), path: new Batch(), wall: new Batch(), lit: new Batch(), roof: new Batch(), fence: new Batch(), stone: new Batch(), hedge: new Batch() };
+  // Batches per material and per quadrant around the build centre: still few draw calls, but the
+  // quadrants behind the camera are frustum-culled.
+  const KINDS = ["grass", "marsh", "dirt", "cobble", "path", "wall", "lit", "roof", "fence", "stone", "hedge"];
+  const Q = [0, 1, 2, 3].map(() => Object.fromEntries(KINDS.map((k) => [k, new Batch()])));
+  const quad = (pts) => { let x = 0, y = 0; for (const p of pts) { x += p[0]; y += p[1]; } x /= pts.length; y /= pts.length; return (x > cx ? 1 : 0) + (y > cy ? 2 : 0); };
+  let B = Q[0];
+  const walkways = []; // sidewalk segments for ambient wanderers
   const toM = s.toM, R2 = RADIUS * RADIUS;
   const trees = [];
   let houses = 0, roads = 0, nearHouses = [];
@@ -288,11 +302,15 @@ function build(s, cx, cy) {
     if (seen.has(id)) continue; seen.add(id); // features straddling two cells come twice
     const pts = f.c.map((q) => toM(q[0], q[1]));
     if (!near(pts)) continue;
+    B = Q[quad(pts)];
     if (f.t === "b") nearHouses.push([f, pts, Math.min(...pts.map((p) => (p[0] - cx) ** 2 + (p[1] - cy) ** 2))]);
     else if (f.t === "r") {
       roads++;
       if (f.k === "path") ribbon(B.path, pts, 2.4, 0.06, 4, [0.9, 0.85, 0.8]);
-      else { const w = f.k === "major" ? 11 : 7.5; ribbon(B.dirt, pts, w + 3.6, 0.03, 6, [0.8, 0.75, 0.7]); ribbon(B.cobble, pts, w, 0.05, 3, [1, 1, 1]); }
+      else {
+        const w = f.k === "major" ? 11 : 7.5; ribbon(B.dirt, pts, w + 3.6, 0.03, 6, [0.8, 0.75, 0.7]); ribbon(B.cobble, pts, w, 0.05, 3, [1, 1, 1]);
+        for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 8 && Math.hypot((a[0] + b[0]) / 2 - cx, (a[1] + b[1]) / 2 - cy) < 70) { const o = w / 2 + 0.9; const nx = -(b[1] - a[1]) / L * o, ny = (b[0] - a[0]) / L * o; walkways.push([a[0] + nx, a[1] + ny, b[0] + nx, b[1] + ny], [a[0] - nx, a[1] - ny, b[0] - nx, b[1] - ny]); } }
+      }
       // dead trees along the verges of residential streets (front yards), every ~22 m on alternating sides
       if (f.k === "minor") {
         let run = 0; const seed = hashStr(id);
@@ -329,13 +347,18 @@ function build(s, cx, cy) {
   // Houses nearest first, capped for phones.
   nearHouses.sort((a, b) => a[2] - b[2]);
   let sumH = 0, sumA = 0;
-  for (const [f, pts] of nearHouses.slice(0, MAX_HOUSES)) {
+  const nearList = [];
+  for (const [f, pts, d2] of nearHouses.slice(0, MAX_HOUSES)) {
     const seed = hashStr(f.c[0].join());
+    if (skip && skip === f.c[0].join()) continue; // the player stands inside this footprint: leave it out
+    if (d2 < 60 * 60) nearList.push({ id: f.c[0].join(), pts });
+    B = Q[quad(pts)];
     const h = f.h || (f.k === "chapel" ? 9 : 5.2 + hash(seed) * 2.3);
-    house(B.wall, B.lit, B.roof, pts, h, seed * 1000); houses++; sumH += h; sumA += Math.abs(area(pts));
+    house(B.wall, B.lit, B.roof, pts, h, seed * 1000, d2 > LOD_NEAR * LOD_NEAR); houses++; sumH += h; sumA += Math.abs(area(pts));
   }
   const group = new THREE.Group();
-  for (const k in B) { const g = B[k].geom(); if (g) { const m = new THREE.Mesh(g, R.M[k]); m.name = k; group.add(m); } }
+  Q.forEach((B, qi) => { for (const k in B) { const g = B[k].geom(); if (g) { const m = new THREE.Mesh(g, R.M[k]); m.name = k; m.userData.q = qi; group.add(m); } } });
+  R.nearList = nearList; R.walkways = walkways; R.wanderers = [];
   if (trees.length) {
     const inst = new THREE.InstancedMesh(R.treeGeo, R.M.tree, trees.length); inst.name = "trees";
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), p = new THREE.Vector3();
@@ -343,7 +366,7 @@ function build(s, cx, cy) {
     inst.computeBoundingSphere(); group.add(inst);
   }
   R.world.add(group); R.group = group;
-  R.stats = { houses, roads, trees: trees.length, draws: group.children.length + 1, avgH: houses ? +(sumH / houses).toFixed(1) : 0, avgFootprint: houses ? Math.round(sumA / houses) : 0, kinds: group.children.map((m) => m.name) };
+  R.stats = { houses, roads, trees: trees.length, draws: group.children.length + 1, avgH: houses ? +(sumH / houses).toFixed(1) : 0, avgFootprint: houses ? Math.round(sumA / houses) : 0, kinds: [...new Set(group.children.map((m) => m.name))], skipped: skip || "" };
 }
 function pointIn(poly, x, y) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
 
@@ -358,8 +381,14 @@ export function frame(s) {
   s.toM = (lat, lng) => [(mercX(lng) - ox) * k, (mercY(lat) - oy) * k];
   const me = s.toM(s.me.lat, s.me.lng);
   const key = s.origin.lat + "," + s.origin.lng;
-  if (!R.built || R.built.ver !== s.ver || R.built.key !== key || Math.hypot(me[0] - R.built.x, me[1] - R.built.y) > REBUILD_AT) {
-    build(s, me[0], me[1]); R.built = { ver: s.ver, key, x: me[0], y: me[1] };
+  // Standing inside a mapped footprint (GPS drift, malls, the default address)? Rebuild without that house.
+  let inside = "";
+  for (const h of R.nearList || []) if (pointIn(h.pts, me[0], me[1])) { inside = h.id; break; }
+  if (R.built && R.built.skip && !inside && (R.nearSkip || []).some((h) => pointIn(h.pts, me[0], me[1]))) inside = R.built.skip;
+  if (!R.built || R.built.ver !== s.ver || R.built.key !== key || Math.hypot(me[0] - R.built.x, me[1] - R.built.y) > REBUILD_AT || inside !== R.built.skip) {
+    const skipPts = inside && (R.nearList || []).find((h) => h.id === inside);
+    build(s, me[0], me[1], inside); R.built = { ver: s.ver, key, x: me[0], y: me[1], skip: inside };
+    R.nearSkip = skipPts ? [skipPts] : (inside ? R.nearSkip : []);
   }
   // CSS camera: perspective `persp` px at origin ps; plane rotateX(pitch) rotateZ(bearing); 1 m = u px.
   const fov = 2 * Math.atan(s.H / 2 / s.persp) * 180 / Math.PI;
@@ -377,7 +406,68 @@ export function frame(s) {
   R.ground.position.set(sx, sy, 0); R.ground.scale.set(G, G, 1);
   R.T.ground.repeat.set(G / 8, G / 8);
   R.torch.position.set(me[0], me[1], 2.6); R.torch.distance = 28 * s.u;
+  R.cut.constant = 1.2 * s.u; // cutaway plane at the player's depth (scene z = 0) + 1.2 m toward the camera
+  const t0 = performance.now();
+  placeFigures(s, me, p, b);
   renderer.render(R.scene, camera);
+  adaptResolution(performance.now() - t0);
+  R.stats.dpr = R.dpr; R.stats.figures = R.figMeshes.size; R.stats.wanderers = R.wanderers.length;
+  R.stats.calls = renderer.info.render.calls; R.stats.tris = renderer.info.render.triangles;
   return R.stats;
+}
+// Dynamic resolution: if render calls average > 22 ms, drop the pixel ratio in steps (down to 0.6);
+// raise it back toward the cap when frames are cheap again.
+function adaptResolution(ms) {
+  if (ms > 22) { R.slow++; R.fast = 0; } else if (ms < 8) { R.fast++; R.slow = 0; } else { R.slow = Math.max(0, R.slow - 1); R.fast = 0; }
+  let d = R.dpr;
+  if (R.slow >= 6) { d = Math.max(0.6, +(d - 0.15).toFixed(2)); R.slow = 0; }
+  if (R.fast >= 40) { d = Math.min(R.dprMax, +(d + 0.1).toFixed(2)); R.fast = 0; }
+  if (d !== R.dpr) { R.dpr = d; R.renderer.setPixelRatio(d); }
+}
+function texFor(src) {
+  let t = R.texCache.get(src);
+  if (!t) {
+    t = new THREE.TextureLoader().load(src, (tx) => { tx.userData.aspect = tx.image.width / tx.image.height; R.dirty = true; });
+    t.colorSpace = THREE.SRGBColorSpace; t.userData.aspect = 0.6; R.texCache.set(src, t);
+  }
+  return t;
+}
+const PLANE = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0).rotateX(Math.PI / 2); // x across, z up, feet at origin
+// Figures (NPCs, hordes, caches, cottages) as depth-tested, camera-facing standees in the 3D world, so
+// houses in front hide them. The DOM sprites stay on top (invisible) for tapping and labels.
+function figure(key, src, x, y, h, b, p) {
+  let f = R.figMeshes.get(key);
+  if (!f) {
+    const mat = new THREE.MeshBasicMaterial({ map: texFor(src), alphaTest: 0.4, side: THREE.DoubleSide, color: 0xd6cec4, fog: true });
+    const mesh = new THREE.Mesh(PLANE, mat);
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: R.shadowTex, transparent: true, depthWrite: false, fog: true }));
+    R.world.add(mesh); R.world.add(sh);
+    f = { mesh, sh, src }; R.figMeshes.set(key, f);
+  }
+  if (f.src !== src) { f.mesh.material.map = texFor(src); f.src = src; }
+  const asp = f.mesh.material.map.userData.aspect || 0.6;
+  f.mesh.position.set(x, y, 0); f.mesh.rotation.set(0, 0, -b);
+  f.mesh.scale.set(h * asp, 1, h / Math.max(0.5, Math.sin(p))); // counter the slight vertical foreshortening
+  f.sh.position.set(x, y, 0.08); f.sh.scale.set(h * asp * 1.1, h * 0.35, 1); f.sh.rotation.set(0, 0, -b);
+  f.seen = R.frameNo;
+}
+function placeFigures(s, me, p, b) {
+  R.frameNo = (R.frameNo || 0) + 1;
+  for (const g of s.figures || []) { const m = s.toM(g.lat, g.lng); figure(g.key, g.src, m[0], m[1], g.h, b, p); }
+  // ambient wanderers: villagers strolling on the sidewalks near the player (visual only)
+  const now = performance.now(), dt = Math.min(0.25, ((now - (R.lastT || now)) / 1000)); R.lastT = now;
+  if (!R.wanderers.length && R.walkways && R.walkways.length && (s.wanderArt || []).length) {
+    const ways = R.walkways.slice().sort((a, c) => hash(a[0] + a[1]) - hash(c[0] + c[1]));
+    const n = Math.min(s.wanderMax || 7, ways.length);
+    for (let i = 0; i < n; i++) R.wanderers.push({ w: ways[i], t: hash(i + ways[i][0]), dir: hash(i * 3.3) < 0.5 ? 1 : -1, v: 1.0 + hash(i * 7.1) * 0.6, src: s.wanderArt[i % s.wanderArt.length], key: "wander" + i + ":" + (R.built && R.built.x) });
+  }
+  for (const w of R.wanderers) {
+    const L = Math.hypot(w.w[2] - w.w[0], w.w[3] - w.w[1]) || 1;
+    w.t += w.dir * w.v * dt / L; if (w.t > 1) { w.t = 1; w.dir = -1; } else if (w.t < 0) { w.t = 0; w.dir = 1; }
+    const x = w.w[0] + (w.w[2] - w.w[0]) * w.t, y = w.w[1] + (w.w[3] - w.w[1]) * w.t;
+    if (Math.hypot(x - me[0], y - me[1]) < 2.5) w.dir *= -1; // step aside from the player
+    figure(w.key, w.src, x, y, 1.75, b, p);
+  }
+  for (const [k, f] of R.figMeshes) if (f.seen !== R.frameNo) { R.world.remove(f.mesh); R.world.remove(f.sh); f.mesh.material.dispose(); f.sh.geometry.dispose(); f.sh.material.dispose(); R.figMeshes.delete(k); }
 }
 export function stats() { return R ? { ...R.stats, calls: R.renderer.info.render.calls, tris: R.renderer.info.render.triangles } : null; }
