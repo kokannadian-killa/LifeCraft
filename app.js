@@ -1,0 +1,2447 @@
+const KEY = "lifecraft.v1.sanctum";
+const PILLARS = ["Mind", "Body", "Skills", "Connect"];
+const SUGGESTED = [
+  { pillar: "Mind", title: "Ten quiet minutes", text: "Sit, walk, or breathe without a feed. Stop when the time is done.", effort: "Short", reward: "XP", xp: 40, coins: 8, type: "Daily" },
+  { pillar: "Mind", title: "Name the next skill", text: "Write the one craft this season is allowed to serve.", effort: "Deep", reward: "XP", xp: 80, coins: 16, type: "Main" },
+  { pillar: "Mind", title: "Read six pages", text: "Any book. Stop at six. The rest can wait.", effort: "Short", reward: "Gold", xp: 20, coins: 30, type: "Daily" },
+  { pillar: "Body", title: "A walk at your pace", text: "Any safe route. Weather and rest both count as a plan.", effort: "Short", reward: "XP", xp: 45, coins: 10, type: "Daily" },
+  { pillar: "Body", title: "Sit with the weather", text: "Step outside, or open a window, and stay a few unhurried minutes.", effort: "Small", reward: "Gold", xp: 18, coins: 26, type: "Personal" },
+  { pillar: "Body", title: "Drink water on waking", text: "One glass before the first screen.", effort: "Small", reward: "XP", xp: 25, coins: 8, type: "Daily" },
+  { pillar: "Skills", title: "Close one small loop", text: "Ship a note, a sketch, a meal, or a message someone can use.", effort: "Deep", reward: "XP", xp: 70, coins: 18, type: "Weekly" },
+  { pillar: "Skills", title: "Ten minutes of practice", text: "The craft you named. A timer is enough.", effort: "Short", reward: "Gold", xp: 22, coins: 28, type: "Daily" },
+  { pillar: "Connect", title: "One specific thanks", text: "Name the act. No reply is required for it to count.", effort: "Small", reward: "XP", xp: 30, coins: 10, type: "Personal" },
+  { pillar: "Connect", title: "Ask one real question", text: "To someone you know. Their answer is not required.", effort: "Small", reward: "Gold", xp: 16, coins: 24, type: "Personal" }
+];
+const GEAR = LifeCraftEngine.GEAR;
+const SLOTS = ["head", "chest", "hands", "weapon", "feet", "relic"];
+const TREES = {
+  Necromancer: [
+    { id: "n1", pillar: "Mind", name: "Cold Reading", text: "A minute of stillness.", cost: 1 },
+    { id: "n2", pillar: "Mind", name: "Grave Sense", text: "Name what you avoid.", cost: 1, prerequisites: ["n1"] },
+    { id: "n3", pillar: "Skills", name: "Bone Ledger", text: "Write the debt down.", cost: 2, prerequisites: ["n2"], move: "Wail" },
+    { id: "n4", pillar: "Mind", name: "Last Rite", text: "Close one loop first.", cost: 2, prerequisites: ["n3"] },
+    { id: "n5", pillar: "Skills", name: "Marrow", text: "Keep the hardest promise.", cost: 3, prerequisites: ["n4"], move: "Dirge" }
+  ],
+  Sorcerer: [
+    { id: "s1", pillar: "Mind", name: "Spark", text: "Begin before you are ready.", cost: 1 },
+    { id: "s2", pillar: "Mind", name: "Channel", text: "Hold one thread.", cost: 1, prerequisites: ["s1"] },
+    { id: "s3", pillar: "Skills", name: "Storm", text: "Finish the hard part.", cost: 2, prerequisites: ["s2"], move: "Fork" },
+    { id: "s4", pillar: "Mind", name: "Still Eye", text: "Return after a break.", cost: 2, prerequisites: ["s3"] },
+    { id: "s5", pillar: "Skills", name: "Crown", text: "Teach the thread to someone.", cost: 3, prerequisites: ["s4"], move: "Nova" }
+  ],
+  Assassin: [
+    { id: "a1", pillar: "Body", name: "Quiet Step", text: "Remove one distraction.", cost: 1 },
+    { id: "a2", pillar: "Skills", name: "Clean Cut", text: "The smallest whole version.", cost: 1, prerequisites: ["a1"] },
+    { id: "a3", pillar: "Skills", name: "Vanish", text: "Leave it findable.", cost: 2, prerequisites: ["a2"], move: "Feint" },
+    { id: "a4", pillar: "Body", name: "No Trace", text: "Clear the desk.", cost: 2, prerequisites: ["a3"] },
+    { id: "a5", pillar: "Skills", name: "Shadow", text: "Do it without announcing it.", cost: 3, prerequisites: ["a4"], move: "Guillotine" }
+  ],
+  Barbarian: [
+    { id: "b1", pillar: "Body", name: "First Swing", text: "Move before you plan.", cost: 1 },
+    { id: "b2", pillar: "Body", name: "Second Wind", text: "Rest, then return.", cost: 1, prerequisites: ["b1"] },
+    { id: "b3", pillar: "Skills", name: "Cleave", text: "Finish the ugly version.", cost: 2, prerequisites: ["b2"], move: "Roar" },
+    { id: "b4", pillar: "Body", name: "Hold Ground", text: "One minute longer.", cost: 2, prerequisites: ["b3"] },
+    { id: "b5", pillar: "Skills", name: "Warbrand", text: "Bring someone with you.", cost: 3, prerequisites: ["b4"], move: "Quake" }
+  ],
+  "Holy Knight": [
+    { id: "k1", pillar: "Connect", name: "Oath", text: "Name who this is for.", cost: 1 },
+    { id: "k2", pillar: "Connect", name: "Shield", text: "Protect one hour.", cost: 1, prerequisites: ["k1"] },
+    { id: "k3", pillar: "Mind", name: "Dawn", text: "Start with the promise kept.", cost: 2, prerequisites: ["k2"], move: "Smite" },
+    { id: "k4", pillar: "Connect", name: "Vigil", text: "Check on the person.", cost: 2, prerequisites: ["k3"] },
+    { id: "k5", pillar: "Connect", name: "Bastion", text: "Keep the hour for them again.", cost: 3, prerequisites: ["k4"], move: "Judgment" }
+  ]
+};
+const SKILLS = Object.values(TREES).flat();
+const SHARED = [
+  { id: "light", pillar: "Mind", name: "First Light", text: "Start the day before the world starts pulling.", cost: 1 },
+  { id: "sight", pillar: "Mind", name: "Clear Sight", text: "Recover focus when the path gets loud.", cost: 1 },
+  { id: "roots", pillar: "Body", name: "Deep Roots", text: "Build rituals sturdy enough to survive a bad day.", cost: 1 },
+  { id: "will", pillar: "Skills", name: "Iron Will", text: "Turn intention into an action you can repeat.", cost: 2 },
+  { id: "star", pillar: "Skills", name: "North Star", text: "Choose the direction, then make the next honest move.", cost: 3, prerequisites: ["will"] },
+  { id: "hand", pillar: "Connect", name: "Open Hand", text: "Invest in the people who make the quest worth it.", cost: 1 }
+];
+
+let state = load();
+let ui = { view: "sanctum", pillar: "All", type: "All", status: "Active", undo: null };
+
+function defaultState() {
+  return {
+    name: "Alex Mercer",
+    title: "Pathfinder",
+    level: 5,
+    xp: 240,
+    coins: 419,
+    talents: 2,
+    skills: ["light", "sight", "roots", "hand"],
+    history: [
+      { title: "Make room at the table", pillar: "Connect", xp: 65 },
+      { title: "Sit with the weather", pillar: "Body", xp: 35 },
+      { title: "Close three loops", pillar: "Skills", xp: 80 }
+    ],
+    quests: [
+      { id: "q1", pillar: "Mind", type: "Daily", title: "Ten quiet minutes", text: "A short start. The rest of the day can stay ordinary.", xp: 40, coins: 12, status: "active" },
+      { id: "q2", pillar: "Body", type: "Daily", title: "Walk the long way home", text: "Add ten minutes only if the route is safe and welcome.", xp: 45, coins: 14, status: "active" },
+      { id: "q3", pillar: "Connect", type: "Personal", title: "Send one specific thanks", text: "Name the act. No reply is required for it to count.", xp: 30, coins: 10, status: "active" }
+    ],
+    sound: true,
+    motion: true,
+    reminder: false,
+    inventory: [],
+    owned: ["assassin-chest-5", "assassin-head-10", "assassin-hands-10", "assassin-10-1", "assassin-feet-10", "assassin-relic-10", "necromancer-chest-5", "sorcerer-chest-5", "barbarian-chest-5", "holy-knight-chest-5", "rune-light", "rune-sight", "rune-roots", "rune-hand"],
+    equipped: { chest: "assassin-chest-5", ring: "ring-start", necklace: "torc-start" },
+    runes: ["rune-light"],
+    trinkets: [
+      { id: "ring-start", baseItemID: "ring-start", name: "Rune Band", slot: "ring", kind: "ring", stats: { Craft: 1 }, buff: "Craft 1", img: "assets/ring-rune.jpg", rarity: "Common" },
+      { id: "torc-start", baseItemID: "torc-start", name: "Bone Torc", slot: "necklace", kind: "necklace", stats: { Sight: 1 }, buff: "Sight 1", img: "assets/torc-bone.jpg", rarity: "Common" }
+    ],
+    questItems: [{ id: "wick-start", name: "Tallow wick", text: "A short light for the next page.", img: "assets/scroll.jpg" }],
+    claims: {}
+  };
+}
+function freshState(name, cls) {
+  return {
+    name: name || "Traveler",
+    title: "Unproven",
+    className: cls || "Assassin",
+    gender: "male",
+    level: 0,
+    xp: 0,
+    xpToNext: 100,
+    coins: 0,
+    talents: 0,
+    skills: ["light"],
+    history: [],
+    quests: [
+      { id: "q1", pillar: "Mind", type: "Daily", title: "Ten quiet minutes", text: "Sit, walk, or breathe without a feed. Stop when the time is done.", effort: "Short", xp: 40, coins: 12, status: "active" },
+      { id: "q2", pillar: "Body", type: "Daily", title: "A walk at your pace", text: "Any safe route. Weather and rest both count as a plan.", effort: "Short", xp: 45, coins: 14, status: "active" },
+      { id: "q3", pillar: "Connect", type: "Personal", title: "One specific thanks", text: "Name the act. No reply is required for it to count.", effort: "Small", xp: 30, coins: 10, status: "active" }
+    ],
+    sound: true,
+    motion: true,
+    reminder: false,
+    inventory: [],
+    owned: [],
+    equipped: {},
+    runes: [],
+    trinkets: [],
+    questItems: [],
+    claims: {},
+    friends: [],
+    guildId: "",
+    begun: true,
+    toured: false
+  };
+}
+function load() {
+  try {
+    const next = { ...defaultState(), ...JSON.parse(localStorage.getItem(KEY) || "null") };
+    next.equipped = { ...defaultState().equipped, ...(next.equipped || {}) };
+    next.owned = next.owned || defaultState().owned;
+    next.runes = next.runes || [];
+    next.claims = next.claims || {};
+    next.sensors = next.sensors || { place: null, motion: null, camera: null };
+    next.trinkets = next.trinkets || [];
+    next.questItems = next.questItems || [];
+    next.talks = next.talks || {};
+    next.friends = next.friends || [];
+    next.guildId = next.guildId || "";
+    next.playerId = next.playerId || ("p" + Math.random().toString(36).slice(2, 8));
+    return next;
+  } catch { return defaultState(); }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); markSaved(); }
+  catch (error) { toast("Could not save on this browser."); }
+}
+function markSaved() {
+  const el = document.getElementById("saved");
+  if (!el) return;
+  el.textContent = "Saved";
+  el.classList.add("on");
+  clearTimeout(markSaved.t);
+  markSaved.t = setTimeout(() => el.classList.remove("on"), 1200);
+}
+function need(level) { return LifeCraftEngine.xpToNext(level); }
+function wins() { return state.history.length + 10; }
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => {
+    if (c === "&") return "&" + "amp;";
+    if (c === "<") return "&" + "lt;";
+    if (c === ">") return "&" + "gt;";
+    if (c === '"') return "&" + "quot;";
+    return "&" + "#39;";
+  });
+}
+function initials(name) { return name.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase(); }
+function glow() { const n = wins(); return n >= 16 ? "glow-3" : n >= 8 ? "glow-2" : "glow-1"; }
+
+function render() {
+  document.body.classList.toggle("reduce", !state.motion);
+  const hash = location.hash.replace("#", "");
+  if (["sanctum", "skills", "profile", "options", "lens", "armory", "guilds", "market"].includes(hash)) ui.view = hash;
+  document.getElementById("side").innerHTML = side();
+  document.getElementById("top").innerHTML = mast();
+  const views = { sanctum: viewSanctum, skills: viewSkills, profile: viewProfile, options: viewOptions, lens: viewLens, armory: viewArmory, guilds: viewGuilds, market: viewMarket };
+  try {
+    const view = document.getElementById("view");
+    view.innerHTML = views[ui.view]();
+    if (state.motion) { view.classList.remove("enter"); void view.offsetWidth; view.classList.add("enter"); dust(view); }
+  } catch (error) {
+    document.getElementById("view").innerHTML = `<section class="panel"><h2>The scroll snagged.</h2><p>${esc(error.message)}</p></section>`;
+  }
+  paintWorld();
+}
+function side() {
+  const items = [
+    ["sanctum", "Sanctum", "Choose your next action"],
+    ["lens", "Field Lens", "Place and sensor seals"],
+    ["armory", "Armory", "Five classes, one figure"],
+    ["guilds", "Guilds", "Join a hall, share a quest"],
+    ["market", "Market", "Trade gear, gold at half"],
+    ["skills", "Skill tree", "Shape your build"],
+    ["profile", "Profile", "Your progress"],
+    ["options", "Options", "Tune the interface"]
+  ];
+  const icons = { sanctum: "◎", lens: "⌖", armory: "▣", guilds: "⚑", market: "◈", skills: "✧", profile: "☺", options: "⚙" };
+  return `
+    <div class="brand"><div class="logo">✦</div><div><strong>LifeCraft</strong><small>REAL LIFE · RPG</small></div></div>
+    <div>
+      <div class="nav-label">NAVIGATE</div>
+      <nav class="nav">${items.map(([id, name, sub]) => `<button class="${ui.view === id ? "on" : ""}" data-act="view" data-id="${id}"><span class="ico">${icons[id]}</span><span>${name}<small>${sub}</small></span></button>`).join("")}</nav>
+    </div>
+    <button class="player" data-act="view" data-id="profile"><span class="avatar-sm">${initials(state.name)}</span><span>${esc(state.name)}<small>Level ${state.level} ${esc(state.title)}</small><i class="lvl" style="width:${Math.min(100, Math.round((state.xp % Math.max(1, state.xpToNext || 100)) / Math.max(1, state.xpToNext || 100) * 100))}%"></i></span></button>`;
+}
+function mast() {
+  const names = { sanctum: "Sanctum", lens: "Field Lens", armory: "Armory", guilds: "Guilds", market: "Market", skills: "Skill tree", profile: "Profile", options: "Options" };
+  const nxt = Math.max(1, state.xpToNext || need(state.level));
+  const into = state.xp % nxt;
+  const pct = Math.min(100, Math.round(into / nxt * 100));
+  return `<div class="crumb">Sanctum > <b>${names[ui.view]}</b></div><div class="hud"><span class="levelbar" title="${into} / ${nxt} XP"><b>Lv ${state.level}</b><span class="track"><i style="width:${pct}%"></i></span><small>${into}/${nxt}</small></span><span>✦ ${wins()} wins recorded</span><span>◎ ${state.coins}</span><span id="saved">Saved</span></div>`;
+}
+const HERE = { lat: 53.44637, lng: -113.40182, label: "Mill Woods", accuracy: null };
+const world = { zoom: 16, panX: 0, panY: 0, follow: true, key: "", stand: null, gated: "" };
+function shift(lat, lng, east, north) {
+  return { lat: lat + north / 111320, lng: lng + east / (111320 * Math.cos(lat * Math.PI / 180)) };
+}
+function meters(a, b) {
+  const R = 6371000;
+  const dLat = (b.lat - a.lat) * Math.PI / 180;
+  const dLng = (b.lng - a.lng) * Math.PI / 180;
+  const s = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.sqrt(s)));
+}
+function stand() { return world.stand || HERE; }
+function stride() {
+  if (!state.sensors || state.sensors.motion !== "granted") return;
+  if (stride.on) return;
+  stride.on = true;
+  window.addEventListener("devicemotion", (e) => {
+    const a = e.accelerationIncludingGravity || e.acceleration;
+    if (!a || Math.hypot(a.x || 0, a.y || 0, a.z || 0) < 13) return;
+    const here = stand();
+    world.stand = shift(here.lat, here.lng, (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+    const pin = document.querySelector(".you-pin");
+    if (pin) { pin.classList.add("strode"); setTimeout(() => pin.classList.remove("strode"), 300); }
+    checkHorde();
+  });
+}
+const FIELD = {
+  houses: Array.from({ length: 16 }, (_, i) => {
+    const ang = (i / 16) * Math.PI * 2;
+    const dist = 70 + (i % 4) * 55;
+    return { id: "house-" + i, ...shift(HERE.lat, HERE.lng, Math.cos(ang) * dist, Math.sin(ang) * dist) };
+  }),
+  caches: ["Sealed coffer", "Ash chest", "Iron cache", "Rune box", "Night coffer", "Way chest"].map((name, i) => {
+    const ang = (i / 6) * Math.PI * 2 + 0.5;
+    return { id: "cache-" + i, name, ...shift(HERE.lat, HERE.lng, Math.cos(ang) * (120 + i * 28), Math.sin(ang) * (120 + i * 28)) };
+  }),
+  hordes: [
+    { id: "ash", name: "Ash Walkers", count: 4, img: "assets/horde-ash.png" },
+    { id: "bone", name: "Bone File", count: 3, img: "assets/horde-bone.png" },
+    { id: "iron", name: "Iron Shades", count: 4, img: "assets/horde-iron.png" },
+    { id: "moss", name: "Moss Court", count: 3, img: "assets/horde-moss.png" }
+  ].map((horde, i) => {
+    const ang = (i / 4) * Math.PI * 2 + 0.3;
+    return { ...horde, ...shift(HERE.lat, HERE.lng, Math.cos(ang) * (95 + i * 45), Math.sin(ang) * (95 + i * 45)) };
+  }),
+  life: [
+    { id: "wisp", name: "Will light", img: "assets/wisp.png", kind: "wisp", note: "It follows a little, then waits. Touching it pays a small warmth. Leaving it costs nothing." },
+    { id: "gate", name: "Ash gate", img: "assets/gate.jpg", kind: "gate", note: "The gate eases open. You may pass. Nothing is taken if you do not." },
+    { id: "bell", name: "Crooked bell", img: "assets/bell.png", kind: "bell", note: "One ring. The hall hears it. No answer is required." },
+    { id: "moths", name: "Moth lamp", img: "assets/moths.png", kind: "moths", note: "They scatter and return. A touch is enough." }
+  ].map((mark, i) => {
+    const ang = (i / 4) * Math.PI * 2 + 1.1;
+    return { ...mark, ...shift(HERE.lat, HERE.lng, Math.cos(ang) * (150 + i * 30), Math.sin(ang) * (150 + i * 30)) };
+  })
+};
+const STANDING = {
+  sera: { asked: "heard what the hall expects", kindness: "offered a kindness", sat: "sat with no task", walked: "kept walking", stepped: "stepped back" },
+  brann: { gates: "asked why a piece waits", shape: "took one rough thing", held: "left the piece in the armory", away: "left the anvil", stepped: "stepped back" },
+  ilya: { pages: "took six pages", quiet: "chose quiet", line: "kept one stopped line", night: "left it for another night", stepped: "stepped back" },
+  warden: { rules: "asked where to walk", walk: "set a walk", lights: "asked for lights, not a fight", known: "already knows the road", stepped: "stepped back" },
+  moss: { asked: "asked what the raven wants", crumb: "offered a crumb", stay: "asked the raven to stay", flew: "let the raven fly", stepped: "stepped back" }
+};
+function talkMem(id) { return (state.talks && state.talks[id]) || {}; }
+function questStanding(title) {
+  const rows = (state.quests || []).filter((quest) => quest.title === title);
+  if (!rows.length) return "";
+  if (rows.some((quest) => quest.status === "active" || !quest.status)) return "active";
+  if (rows.some((quest) => quest.status === "aside")) return "aside";
+  if (rows.some((quest) => quest.status === "done")) return "done";
+  return "";
+}
+function choiceByMark(npc, mark) {
+  let found = null;
+  Object.values(npc.nodes || {}).forEach((node) => {
+    (node.choices || []).forEach((choice) => { if (choice.mark === mark) found = choice; });
+  });
+  return found;
+}
+function findChoice(npc, choiceId) {
+  if (!choiceId) return null;
+  let found = null;
+  Object.values(npc.nodes || {}).forEach((node) => {
+    const hit = (node.choices || []).find((choice) => choice.id === choiceId);
+    if (hit) found = hit;
+  });
+  return found;
+}
+function focusTitle(id) {
+  const mem = talkMem(id);
+  if (mem.lastQuest && questStanding(mem.lastQuest) === "active") return mem.lastQuest;
+  return mem.lastQuest || "That action";
+}
+function standingBook(npc) { return STANDING[npc.id] || npc.standing || {}; }
+function standingPhrase(npc) {
+  const mem = talkMem(npc.id);
+  if (!mem.last) return "";
+  const word = standingBook(npc)[mem.last] || "spoken";
+  const choice = choiceByMark(npc, mem.last);
+  const standing = choice && choice.quest ? questStanding(choice.quest.title) : "";
+  const tail = standing === "done" ? " · sealed, still yours" : standing === "aside" ? " · set aside" : standing === "active" ? " · on the board" : "";
+  return word + tail;
+}
+function greetNode(npc) {
+  const mem = talkMem(npc.id);
+  if ((mem.times || 0) <= 1 && !mem.last) return "hello";
+  const lastChoice = mem.last ? choiceByMark(npc, mem.last) : null;
+  const standing = lastChoice && lastChoice.quest ? questStanding(lastChoice.quest.title) : "";
+  if (standing === "done" && npc.nodes.kept) return "kept";
+  if (standing === "aside" && npc.nodes.aside) return "aside";
+  if (standing === "active" && npc.nodes.waiting) return "waiting";
+  const back = mem.last ? "back-" + mem.last : "";
+  if (back && npc.nodes[back]) return back;
+  return npc.nodes.again ? "again" : "hello";
+}
+function buildNpc(spec) {
+  const choices = spec.offers;
+  const backs = {};
+  Object.entries(spec.backs || {}).forEach(([key, text]) => { backs[key] = { text, choices }; });
+  const scenes = {};
+  Object.entries(spec.scenes || {}).forEach(([key, scene]) => { scenes[key] = { text: scene.text, choices: scene.choices }; });
+  return Object.assign({
+    hello: { text: spec.hello, choices },
+    again: { text: spec.again, choices },
+    waiting: { text: () => focusTitle(spec.id) + " is still on your board. Seal it if it happened. Set it aside if today is the wrong day. A second copy was not added.", choices },
+    aside: { text: () => "You set " + (talkMem(spec.id).lastQuest || "that action") + " aside. It can return when you ask. Nothing already earned left with it.", choices },
+    kept: { text: () => "You sealed " + (talkMem(spec.id).lastQuest || "that action") + ". I noticed. That did not start a debt. I will not set it again unless you ask.", choices },
+    leave: { close: true }
+  }, backs, scenes);
+}
+function npcById(id) { return NPCS.find((npc) => npc.id === id); }
+function openTalk(id) {
+  const npc = speakerById(id);
+  if (!npc) return;
+  state.talks = state.talks || {};
+  const known = state.talks[npc.id];
+  state.talks[npc.id] = known || { times: 0, marks: {} };
+  const mem = state.talks[npc.id];
+  mem.marks = mem.marks || {};
+  mem.times = (mem.times || 0) + 1;
+  if (!known) {
+    state.questItems = state.questItems || [];
+    if (!state.questItems.some((item) => item.id === "word-" + npc.id)) {
+      state.questItems.unshift({ id: "word-" + npc.id, name: npc.token, text: npc.tokenText, img: npc.img });
+    }
+    toast(npc.token + " kept. It is not a measure of worth.");
+  }
+  save();
+  showTalk(npc, greetNode(npc));
+}
+function memoryLine(npc, nodeId) {
+  if (nodeId === "hello") return "";
+  const word = standingBook(npc)[talkMem(npc.id).last];
+  if (!word) return "";
+  return `<p class="memory"><b>REMEMBERED</b>You ${esc(word)}. Anything already earned stays.</p>`;
+}
+function showTalk(npc, nodeId) {
+  const node = (npc.nodes && npc.nodes[nodeId]) || npc.nodes.hello;
+  const modal = document.getElementById("modal");
+  const mem = talkMem(npc.id);
+  const pending = mem.pending || "";
+  if (pending && state.talks && state.talks[npc.id]) state.talks[npc.id].pending = "";
+  if (!node || node.close) {
+    modal.hidden = true;
+    modal.innerHTML = "";
+    toast(pending || ("You step back from " + npc.name + ". Nothing was taken."));
+    save();
+    render();
+    return;
+  }
+  const text = typeof node.text === "function" ? node.text(mem) : node.text;
+  const choices = (node.choices || []).map((choice, i) => `<button type="button" class="${i === 0 ? "primary" : "ghost"}" data-act="talk-choice" data-id="${esc(npc.id)}" data-next="${esc(choice.next)}" data-choice="${esc(choice.id)}"><b>${esc(choice.label)}</b><small>Consequence · ${esc(choice.stake || "Nothing is taken.")}</small></button>`).join("");
+  modal.hidden = false;
+  modal.innerHTML = `<div class="cache dialogue"><img class="npc-face" src="${npc.img}" alt=""><div class="eyebrow">${esc(npc.role)}</div><h2>${esc(npc.name)}</h2><p class="note">${esc(text)}</p>${pending ? `<p class="stake"><b>WHAT CHANGED</b>${esc(pending)}</p>` : ""}${memoryLine(npc, nodeId)}<div class="actions talk-choices">${choices}<button type="button" class="ghost" data-act="talk-choice" data-id="${esc(npc.id)}" data-next="leave" data-choice=""><b>Step back</b><small>Consequence · Leave this talk. Nothing is taken.</small></button></div></div>`;
+  if (pending) save();
+}
+function applyTalkChoice(npc, choice) {
+  state.talks = state.talks || {};
+  const mem = state.talks[npc.id] = state.talks[npc.id] || { times: 1, marks: {} };
+  mem.marks = mem.marks || {};
+  if (!choice) {
+    mem.marks.stepped = mem.marks.stepped || { at: Date.now(), label: "Stepped back" };
+    if (!mem.last) mem.last = "stepped";
+    mem.pending = "You stepped back. Nothing was taken.";
+    save();
+    return;
+  }
+  if (choice.mark) {
+    mem.marks[choice.mark] = { at: Date.now(), label: choice.label };
+    mem.last = choice.mark;
+  }
+  if (choice.keepsake) {
+    state.questItems = state.questItems || [];
+    const gift = choice.keepsake;
+    if (!state.questItems.some((item) => item.id === gift.id)) {
+      state.questItems.unshift({ id: gift.id, name: gift.name, text: gift.text, img: gift.img || npc.img });
+      toast(gift.name + " kept. It pays no experience.");
+    }
+  }
+  if (choice.quest) {
+    mem.lastQuest = choice.quest.title;
+    state.quests = state.quests || [];
+    const live = state.quests.some((item) => item.title === choice.quest.title && item.status === "active");
+    if (!live) {
+      state.quests.unshift({ ...choice.quest, id: "npc-" + npc.id + "-" + Date.now(), status: "active", from: npc.name });
+      mem.pending = choice.stake || (choice.quest.title + " is on the board. Leaving it unpinned costs nothing.");
+      toast(choice.quest.title + " is on the board. Leaving it unpinned costs nothing.");
+    } else {
+      mem.pending = choice.quest.title + " is already on the board. A second copy was not added.";
+      toast(mem.pending);
+    }
+  } else mem.pending = choice.stake || "Nothing was added, and nothing was taken.";
+  save();
+}
+function onTalkChoice(npcId, next, choiceId) {
+  const npc = speakerById(npcId);
+  if (!npc) return;
+  const choice = findChoice(npc, choiceId);
+  applyTalkChoice(npc, choice);
+  showTalk(npc, choice ? choice.next : (next || "leave"));
+}
+const seraOffers = [
+  { id: "sera-ask", label: "What does this hall expect?", next: "expect", mark: "asked", stake: "Nothing is added. She only tells you the rule." },
+  { id: "sera-kind", label: "I could name one kindness.", next: "thanks", mark: "kindness", stake: "A Connect quest goes on the board. Not today keeps it, and keeps your experience.", quest: { pillar: "Connect", type: "Personal", title: "Name one kindness you saw", text: "Say it once, out loud or on a page. No reply is required for it to count.", xp: 30, coins: 10, effort: "Small" } },
+  { id: "sera-sit", label: "I'll sit, and take no task.", next: "sit", mark: "sat", stake: "No quest. She remembers that you sat. Nothing is paid or taken." },
+  { id: "sera-walk", label: "I'll keep walking.", next: "leave", mark: "walked", stake: "No quest. She remembers that you left the chair empty. Nothing is taken." }
+];
+const brannOffers = [
+  { id: "brann-gates", label: "Why would a piece refuse me?", next: "gates", mark: "gates", stake: "Nothing is added. A piece you cannot wear yet stays owned." },
+  { id: "brann-shape", label: "Give me one small thing to finish.", next: "loop", mark: "shape", stake: "A Skills quest goes on the board. An ugly finish still counts.", quest: { pillar: "Skills", type: "Weekly", title: "Shape one rough thing", text: "Ship a note, a sketch, a meal, or a mend. Ugly and finished both count.", xp: 70, coins: 18, effort: "Deep" } },
+  { id: "brann-held", label: "Leave it in the armory for now.", next: "held", mark: "held", stake: "No quest. The piece stays yours, unworn. Nothing is melted." },
+  { id: "brann-away", label: "Not at the anvil today.", next: "leave", mark: "away", stake: "No quest. The coals stay lit. A missed day takes nothing." }
+];
+const ilyaPages = { id: "ilya-pages", label: "I'll take six pages.", next: "pages", mark: "pages", stake: "A Mind quest, six pages. Stopping earlier keeps what you already read.", quest: { pillar: "Mind", type: "Daily", title: "Read six honest pages", text: "Any book. Stop at six. The rest can wait until you want it.", xp: 20, coins: 30, effort: "Short" } };
+const ilyaQuiet = { id: "ilya-quiet", label: "I'd rather sit quietly.", next: "quiet", mark: "quiet", stake: "A different Mind quest, ten quiet minutes. The book can stay closed.", quest: { pillar: "Mind", type: "Daily", title: "Ten quiet minutes with Ilya", text: "Sit, walk, or breathe without a feed. Stop when the time is done.", xp: 40, coins: 8, effort: "Short" } };
+const ilyaLine = { id: "ilya-line", label: "Read one line, then stop.", next: "line", mark: "line", stake: "No quest. One line goes in your pack. It pays no experience.", keepsake: { id: "ilya-line", name: "One stopped line", text: "Stop while it is still yours. Ilya asked for nothing else.", img: "assets/scroll.jpg" } };
+const ilyaOffers = [
+  ilyaPages,
+  ilyaQuiet,
+  ilyaLine,
+  { id: "ilya-night", label: "Another night.", next: "leave", mark: "night", stake: "No quest. The lamp stays low. Leaving is not quitting." }
+];
+const wardenOffers = [
+  { id: "warden-rules", label: "Where should I walk?", next: "way", mark: "rules", stake: "Nothing is added. Coffers, hordes, and lights stay where they are." },
+  { id: "warden-walk", label: "Set a walk on my board.", next: "walk", mark: "walk", stake: "A Body quest. Weather and rest still count as a plan.", quest: { pillar: "Body", type: "Daily", title: "Walk the road you already know", text: "Any safe route, at your pace. Weather and rest both count as a plan.", xp: 45, coins: 10, effort: "Short" } },
+  { id: "warden-lights", label: "Show me the lights, not the fighting.", next: "lights", mark: "lights", stake: "No quest. Next time she talks about the small lights. The hordes are not removed." },
+  { id: "warden-known", label: "I know this road.", next: "leave", mark: "known", stake: "No quest. She will not explain the road again unless you ask." }
+];
+const mossCrumb = { id: "moss-crumb", label: "Leave a crumb on my board.", next: "board", mark: "crumb", stake: "A Connect quest. The bird does not have to come.", quest: { pillar: "Connect", type: "Personal", title: "Leave a crumb for the raven", text: "Set out water, a seed, or a minute at a window. The bird does not have to come.", xp: 18, coins: 8, effort: "Small" } };
+const mossFly = { id: "moss-fly", label: "Let it fly.", next: "leave", mark: "flew", stake: "No quest. She remembers you let it go. Nothing is taken." };
+const mossOffers = [
+  { id: "moss-ask", label: "What does the raven want?", next: "crumb", mark: "asked", stake: "Nothing is added. The answer is that it wants nothing." },
+  mossCrumb,
+  { id: "moss-stay", label: "Ask it to stay.", next: "stay", mark: "stay", stake: "No quest. Asking it to perform does not bind it, and does not pay." },
+  mossFly
+];
+const NPCS = [
+  {
+    id: "sera",
+    name: "Sera Voss",
+    role: "Hearth keeper",
+    img: "assets/guild-hearth.jpg",
+    token: "Hearth ember",
+    tokenText: "A coal from Sera's fire. A keepsake, not a score.",
+    nodes: buildNpc({
+      id: "sera",
+      hello: "The fire is lit. You do not have to sit. If you do, I will not count the minutes, and I will not mark the ones you miss.",
+      again: "You came back. The chair is still empty if you want it, and still yours if you do not.",
+      offers: seraOffers,
+      backs: {
+        "back-asked": "You asked what this hall expects. A real action, when you have one. A rest day is not a debt.",
+        "back-sat": "You sat, and you took no task. The chair kept that. Anything already on your board is still there.",
+        "back-walked": "You kept walking. I did not count it as a miss. The chair is still empty if you want it."
+      },
+      scenes: {
+        expect: { text: "A real action, when you have one. A rest day is not a debt. Leaving a quest on the board does not sour the fire.", choices: [{ id: "sera-enough", label: "That is enough.", next: "leave", stake: "Nothing further is added." }] },
+        thanks: { text: "Then name one kindness you actually saw. If it is already on your board, leave it there. Not today still keeps the reward waiting.", choices: [{ id: "sera-carry", label: "I'll carry it.", next: "leave", stake: "The quest stays. Carrying it is not a debt." }] },
+        sit: { text: "Then sit. I am not writing this down. When you stand, the fire is the same size.", choices: [{ id: "sera-stood", label: "That's all I wanted.", next: "leave", stake: "You sat. No task was written." }] }
+      }
+    })
+  },
+  {
+    id: "brann",
+    name: "Brann Hale",
+    role: "Quiet smith",
+    img: "assets/guild-forge.jpg",
+    token: "Warm rivet",
+    tokenText: "A rivet from Brann's anvil. The piece stays yours either way.",
+    nodes: buildNpc({
+      id: "brann",
+      hello: "The forge is warm. A rough piece is still yours. If the gate says you cannot wear it yet, it waits in the armory. Nothing is melted down.",
+      again: "Still warm. I did not bank the coals because you were away.",
+      offers: brannOffers,
+      backs: {
+        "back-gates": "You asked why a piece can refuse you. It still waits in the armory. Refusal is not a fine.",
+        "back-held": "You left the piece in the armory. It is still yours. I did not melt it, and I did not start a task.",
+        "back-away": "You were not at the anvil. The coals stayed. Nothing was taken for the day you missed."
+      },
+      scenes: {
+        gates: { text: "Level, and sometimes a skill you have already kept. If either is short, the plate stays owned. Come back when you want. The refusal is not a fine.", choices: [{ id: "brann-mine", label: "The piece stays mine.", next: "leave", stake: "It stays owned. Nothing is taken for waiting." }] },
+        loop: { text: "Shape one rough thing and seal it when it is real. If today is the wrong day, set it aside. The anvil does not forget you.", choices: [{ id: "brann-see", label: "I'll see.", next: "leave", stake: "The quest stays on the board. Setting it aside takes nothing." }] },
+        held: { text: "Then it waits. Owned, unworn, and not melted. Come back when you want the weight, or do not.", choices: [{ id: "brann-wait", label: "Let it wait.", next: "leave", stake: "The piece stays in the armory. No quest was written." }] }
+      }
+    })
+  },
+  {
+    id: "ilya",
+    name: "Ilya Page",
+    role: "Night reader",
+    img: "assets/scroll.jpg",
+    token: "Uncut page",
+    tokenText: "A page Ilya did not ask you to finish. Six is enough. The rest can wait.",
+    nodes: buildNpc({
+      id: "ilya",
+      hello: "I keep the lamp low. Six pages is a whole act. Stopping there is not quitting. The rest of the book is allowed to stay closed.",
+      again: "The lamp is still low. I did not turn it up to scold you.",
+      offers: ilyaOffers,
+      backs: {
+        "back-line": "The stopped line is still in your pack. I will not turn it into a page count.",
+        "back-night": "You left it for another night. The lamp stayed low. That was not quitting."
+      },
+      scenes: {
+        pages: { text: "Six honest pages. Any book. When they are done, seal the cache. If you stop at two, the two still happened. Nothing is clawed back.", choices: [{ id: "ilya-six", label: "I'll stop at six.", next: "leave", stake: "Six pages stay on the board. Stopping earlier takes nothing back." }] },
+        quiet: { text: "Ten quiet minutes. A walk counts. A window counts. A feed does not. Ending early is allowed.", choices: [{ id: "ilya-then", label: "Quiet, then.", next: "leave", stake: "The quiet quest stays. Ending early is allowed." }] },
+        line: { text: "Stop while it is still yours. That is the whole line. I will not ask what comes after.", choices: [{ id: "ilya-hold", label: "I'll hold that line.", next: "leave", stake: "The line stays in your pack. No experience was paid." }] }
+      }
+    })
+  },
+  {
+    id: "warden",
+    name: "Warden Ash",
+    role: "Road warden",
+    img: "assets/guild-road.jpg",
+    token: "Road chalk",
+    tokenText: "A chalk mark from the warden. The road does not grade you.",
+    nodes: buildNpc({
+      id: "warden",
+      hello: "The land has coffers, hordes, and small lights. Touch what you want. A horde you lose to takes nothing. A light you skip keeps the same worth.",
+      again: "Still the same road. I did not move the marks while you were gone.",
+      offers: wardenOffers,
+      backs: {
+        "back-rules": "You asked where to walk. The coffers, hordes, and lights are where you left them. None of them grade you.",
+        "back-lights": "You asked for the lights, not a fight. The first touch of a life mark pays a little. Skipping one keeps the same worth. The hordes were not removed.",
+        "back-known": "You know this road. I will not mark your turns, and I will not explain it again unless you ask."
+      },
+      scenes: {
+        way: { text: "Gold coffers pay when you seal them. Magenta packs are hordes: strike, guard, or leave. Life marks pay a little the first time you touch them. None of them measure you.", choices: [{ id: "warden-pace", label: "I'll choose my own pace.", next: "leave", stake: "Nothing is added. The road stays as it is." }] },
+        walk: { text: "Walk a road you already know. If the day turns, set it aside. The chalk stays.", choices: [{ id: "warden-wait", label: "The road can wait.", next: "leave", stake: "The walk stays on the board. Weather is not a failure." }] },
+        lights: { text: "Then look for the small lights: the wisp, the gate, the bell, the moths. The first touch pays a little. A skip keeps the same worth. I am not taking the hordes off the road.", choices: [{ id: "warden-look", label: "I'll look for the lights.", next: "leave", stake: "No quest. The hordes are still there if you want them." }] }
+      }
+    })
+  },
+  {
+    id: "moss",
+    name: "Moss",
+    role: "Raven keeper",
+    img: "assets/figure.jpg",
+    token: "Black feather",
+    tokenText: "A feather Moss did not ask you to earn. The raven crosses when it wants.",
+    nodes: buildNpc({
+      id: "moss",
+      hello: "The raven crosses the pane when it wants. Your absence does not sour it. I am not a diagnosis, and neither is the bird.",
+      again: "Still on the fence. It did not leave because you did.",
+      offers: mossOffers,
+      backs: {
+        "back-asked": "You asked what the raven wants. It wants nothing. A crumb is still allowed, and still not a contract.",
+        "back-stay": "You asked it to stay. It does not stay on a promise. That ask did not become a quest, and it did not pay.",
+        "back-flew": "You let it fly. The fence did not take that as a loss. A crumb is still allowed."
+      },
+      scenes: {
+        crumb: { text: "Nothing. A crumb is a kindness, not a contract. If it does not land, you still kept the minute.", choices: [{ id: "moss-relief", label: "That's a relief.", next: "leave", stake: "Nothing is added. The bird owes you nothing." }] },
+        board: { text: "I set the crumb on your board. Seal it if you do the thing. Skip it and the feather stays in your pack.", choices: [{ id: "moss-choose", label: "The bird can choose.", next: "leave", stake: "The crumb stays on the board. The bird does not have to come." }] },
+        stay: { text: "It will not stay because you asked. A promise is not a leash. If you want a minute at the window, that is a crumb, and the bird still does not have to come.", choices: [mossCrumb, mossFly] }
+      }
+    })
+  }
+].map((npc, i) => {
+  const ang = (i / 5) * Math.PI * 2 + 0.15;
+  const dist = 48 + (i % 3) * 22;
+  return { ...npc, ...shift(HERE.lat, HERE.lng, Math.cos(ang) * dist, Math.sin(ang) * dist) };
+});
+const FOLK = [
+  {
+    id: "mara",
+    name: "Mara Voss",
+    role: "Circle walker",
+    img: "assets/guild-hearth.jpg",
+    token: "Circle thread",
+    tokenText: "A thread from Mara's circle. A keepsake, not a score.",
+    standing: { circle: "asked what the circle walks", pace: "offered one walk beside Mara", harness: "asked about the harness", edge: "stayed at the edge", stepped: "stepped back" },
+    nodes: buildNpc({
+      id: "mara",
+      hello: "The circle is walking. You can fall in, or watch from the edge. I do not count who is missing.",
+      again: "You came back to the circle. Your place did not close while you were away.",
+      offers: [
+        { id: "mara-circle", label: "What is the circle walking?", next: "circle", mark: "circle", stake: "Nothing is added. She only tells you the pace." },
+        { id: "mara-pace", label: "I'll walk one with you.", next: "pace", mark: "pace", stake: "A Body quest goes on the board. The circle does not fine a miss.", quest: { pillar: "Body", type: "Personal", title: "One walk beside Mara", text: "Any safe route, at the slower pace. If you walk it alone, it still counts.", xp: 35, coins: 10, effort: "Short" } },
+        { id: "mara-harness", label: "About the harness you listed.", next: "harness", mark: "harness", stake: "No quest. The listing stays on the market. No coin is taken." },
+        { id: "mara-edge", label: "I'll stay at the edge.", next: "leave", mark: "edge", stake: "No quest. She remembers you watched. Nothing is taken." }
+      ],
+      backs: {
+        "back-circle": "You asked what the circle walks. Eight real actions, any safe pace. A late step is not marked.",
+        "back-harness": "You asked about the harness. It is still listed. Buying it is separate, and refusing it costs nothing.",
+        "back-edge": "You stayed at the edge. The circle did not take that as a refusal of you."
+      },
+      scenes: {
+        circle: { text: "Real walks. Any safe pace. Eight of them close the hall's count, and a person who does not add one is not shamed.", choices: [{ id: "mara-heard", label: "Then I know the pace.", next: "leave", stake: "Nothing further is added." }] },
+        pace: { text: "One walk, beside me or not. If the day turns, set it aside. The thread in your pack stays either way.", choices: [{ id: "mara-hold", label: "The walk can wait.", next: "leave", stake: "The quest stays. Missing the circle takes nothing." }] },
+        harness: { text: "The ash harness is on the market if you want the look. Gold pays half the listed cash. Leaving it there does not sour the circle.", choices: [{ id: "mara-leave-list", label: "Leave it listed.", next: "leave", stake: "No purchase. The listing stays." }] }
+      }
+    })
+  },
+  {
+    id: "jon",
+    name: "Jon Hale",
+    role: "Forge hand",
+    img: "assets/guild-forge.jpg",
+    token: "Forge thread",
+    tokenText: "A thread from Jon's bench. The piece stays yours either way.",
+    standing: { ask: "asked what he is sealing", seal: "took one seal of their own", wrap: "asked about the wrap", quiet: "left the forge quiet", stepped: "stepped back" },
+    nodes: buildNpc({
+      id: "jon",
+      hello: "I'm sealing small things. You can take one of your own, or leave the bench as it is. A missed seal is not a fine.",
+      again: "The bench is as you left it. I did not clear your side.",
+      offers: [
+        { id: "jon-ask", label: "What are you sealing?", next: "seal", mark: "ask", stake: "Nothing is added. He only names the work." },
+        { id: "jon-seal", label: "Give me one seal of my own.", next: "own", mark: "seal", stake: "A Skills quest goes on the board. An unfinished one still counts as yours.", quest: { pillar: "Skills", type: "Daily", title: "Seal one small cache with Jon", text: "A note, a mend, or a meal. Ugly and finished both count. Jon does not have to watch.", xp: 40, coins: 12, effort: "Short" } },
+        { id: "jon-wrap", label: "About the wrap you listed.", next: "wrap", mark: "wrap", stake: "No quest. The listing stays. No coin is taken." },
+        { id: "jon-quiet", label: "The forge can keep.", next: "leave", mark: "quiet", stake: "No quest. He remembers you left it quiet. Nothing is taken." }
+      ],
+      backs: {
+        "back-ask": "You asked what he is sealing. Six caches for the hall, and yours is separate. A late one is not marked.",
+        "back-wrap": "You asked about the storm wrap. It is still listed. Refusing the look costs nothing.",
+        "back-quiet": "You left the forge quiet. The coals stayed. Nothing was taken for the day you missed."
+      },
+      scenes: {
+        seal: { text: "Small caches. A note, a mend, a meal. The hall counts six. Yours can be one, or none. I am not the gate.", choices: [{ id: "jon-heard", label: "Then the bench is clear.", next: "leave", stake: "Nothing further is added." }] },
+        own: { text: "Then seal one thing that is already yours. If it stays rough, set the quest aside. I will not melt it.", choices: [{ id: "jon-see", label: "I'll see.", next: "leave", stake: "The quest stays. Setting it aside takes nothing." }] },
+        wrap: { text: "The storm wrap is a look, listed for gold at half the cash. Wear it or do not. The forge does not rank you by it.", choices: [{ id: "jon-leave-list", label: "Leave it listed.", next: "leave", stake: "No purchase. The wrap stays on the market." }] }
+      }
+    })
+  }
+];
+function personSlug(name) {
+  return String(name || "traveler").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "traveler";
+}
+function friendSpeaker(name) {
+  const safe = String(name || "Traveler").trim().slice(0, 24) || "Traveler";
+  const id = "friend-" + personSlug(safe);
+  return {
+    id,
+    name: safe,
+    role: "Someone you know",
+    img: "assets/figure.jpg",
+    token: safe.split(" ")[0] + "'s knot",
+    tokenText: "A knot from " + safe + ". A keepsake, not a score.",
+    standing: { ask: "asked how they are", walk: "offered a walk together", later: "said you would write later", apart: "let them be", stepped: "stepped back" },
+    nodes: buildNpc({
+      id,
+      hello: safe + " is here. You do not have to talk. Leaving later takes nothing.",
+      again: safe + " is still here. They did not keep a tally while you were away.",
+      offers: [
+        { id: id + "-ask", label: "How are you, really?", next: "how", mark: "ask", stake: "Nothing is added. They answer, and that is all." },
+        { id: id + "-walk", label: "Walk with me when you can.", next: "walk", mark: "walk", stake: "A Body quest goes on the board. They do not have to come.", quest: { pillar: "Body", type: "Personal", title: "Walk with " + safe, text: "Any safe route, together or apart. If they cannot come, the walk still counts.", xp: 30, coins: 8, effort: "Short" } },
+        { id: id + "-later", label: "I'll write you later.", next: "note", mark: "later", stake: "No quest. The promise stays loose. Nothing is taken if you never write." },
+        { id: id + "-apart", label: "I'll let you be.", next: "leave", mark: "apart", stake: "No quest. They remember you let them be. Nothing is taken." }
+      ],
+      backs: {
+        "back-ask": "You asked how " + safe + " was. The answer did not become a score.",
+        "back-later": "You said you would write " + safe + ". You do not owe the letter.",
+        "back-apart": "You let " + safe + " be. That was not a snub they are keeping."
+      },
+      scenes: {
+        how: { text: "Tired, and still here. You do not have to fix it. A question was enough.", choices: [{ id: id + "-enough", label: "That's enough.", next: "leave", stake: "Nothing further is added." }] },
+        walk: { text: "Then put the walk on your board. If I cannot come, go anyway or set it aside. Neither one costs what you already earned.", choices: [{ id: id + "-hold", label: "The walk can wait.", next: "leave", stake: "The quest stays. Their absence is not a fine." }] },
+        note: { text: "Write if you want. Do not write if the day turns. I will not measure the gap.", choices: [{ id: id + "-loose", label: "Then it stays loose.", next: "leave", stake: "No letter is owed." }] }
+      }
+    })
+  };
+}
+function speakerById(id) {
+  if (!id) return null;
+  const known = npcById(id) || FOLK.find((npc) => npc.id === id);
+  if (known) return known;
+  if (String(id).indexOf("friend-") === 0) {
+    const named = (state.friends || []).find((name) => "friend-" + personSlug(name) === id);
+    if (named) return friendSpeaker(named);
+  }
+  const board = hall();
+  const player = Object.values(board.players || {}).find((person) => person.id === id);
+  if (player && player.name && player.id !== state.playerId) return friendSpeaker(player.name);
+  return null;
+}
+function roster() {
+  return NPCS.concat(FOLK, (state.friends || []).map(friendSpeaker));
+}
+let battle = null;
+const HALL = "lifecraft.commons";
+function hall() {
+  const seed = {
+    players: {
+      mara: { id: "mara", name: "Mara Voss", lat: 53.4471, lng: -113.4042, guild: "hearth", seen: Date.now(), sample: true },
+      jon: { id: "jon", name: "Jon Hale", lat: 53.4452, lng: -113.3988, guild: "forge", seen: Date.now(), sample: true }
+    },
+    guilds: [
+      { id: "hearth", name: "Hearth Circle", open: true, members: ["mara"], quest: { title: "Walk 8 real actions", need: 8, progress: 3, xp: 40 } },
+      { id: "forge", name: "Quiet Forge", open: true, members: ["jon"], quest: { title: "Seal 6 caches", need: 6, progress: 1, xp: 45 } },
+      { id: "road", name: "Long Road", open: true, members: [], quest: { title: "Name 5 next skills", need: 5, progress: 0, xp: 35 } }
+    ],
+    listings: [
+      { id: "list-1", seller: "Mara Voss", gearId: "barbarian-chest-5", name: "Ash Harness", img: "assets/barb-harness.jpg", cash: 6 },
+      { id: "list-2", seller: "Jon Hale", gearId: "sorcerer-10-1", name: "Storm Wrap", img: "assets/sorc-l10.jpg", cash: 8 }
+    ],
+    grants: {}
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(HALL) || "null");
+    if (!saved) return seed;
+    saved.players = { ...seed.players, ...(saved.players || {}) };
+    saved.guilds = saved.guilds && saved.guilds.length ? saved.guilds : seed.guilds;
+    saved.listings = saved.listings || seed.listings;
+    saved.grants = saved.grants || {};
+    return saved;
+  } catch { return seed; }
+}
+function saveHall(next) { localStorage.setItem(HALL, JSON.stringify(next)); }
+function pulse() {
+  if (!state.playerId) state.playerId = "p" + Math.random().toString(36).slice(2, 8);
+  const board = hall();
+  const you = stand();
+  board.players[state.playerId] = { id: state.playerId, name: state.name, lat: you.lat, lng: you.lng, guild: state.guildId || "", seen: Date.now(), level: state.level };
+  saveHall(board);
+  collectGrant();
+}
+function others() {
+  const board = hall();
+  const now = Date.now();
+  return Object.values(board.players).filter((p) => p.id !== state.playerId && (p.sample || now - p.seen < 20000));
+}
+function collectGrant() {
+  const board = hall();
+  const due = (board.grants[state.playerId] || []).filter((g) => !g.taken);
+  if (!due.length) return;
+  due.forEach((g) => { state.xp += g.xp; g.taken = true; });
+  save();
+  saveHall(board);
+  toast("Guild quest paid " + due.reduce((n, g) => n + g.xp, 0) + " XP. Absence did not cost it.");
+}
+const GUILD_QUESTS = [
+  { id: "walks", title: "Eight walks", text: "The hall records eight real walks. Any safe pace.", need: 8, xp: 40, pillar: "Body" },
+  { id: "pages", title: "Six true pages", text: "Six members read one real page, or one member reads six.", need: 6, xp: 35, pillar: "Mind" },
+  { id: "table", title: "Five thanks", text: "Five specific thanks sent. No reply is required.", need: 5, xp: 40, pillar: "Connect" },
+  { id: "loops", title: "Six closed loops", text: "Six small crafts shipped: a note, a meal, a sketch.", need: 6, xp: 45, pillar: "Skills" },
+  { id: "stones", title: "Four first stones", text: "Four contributions to the hall. A late member is not marked.", need: 4, xp: 30, pillar: "Connect" },
+  { id: "weather", title: "Five open windows", text: "Five unhurried minutes with the weather, inside or out.", need: 5, xp: 35, pillar: "Body" }
+];
+function viewGuilds() {
+  const board = hall();
+  const mine = board.guilds.find((g) => g.id === state.guildId);
+  const seals = { hearth: "assets/guild-hearth.jpg", forge: "assets/guild-forge.jpg", road: "assets/guild-road.jpg" };
+  const open = board.guilds.map((g) => `<button class="quest hall-card" data-act="join-guild" data-id="${g.id}"><img class="seal" src="${seals[g.id] || "assets/guild-road.jpg"}" alt=""><div><b>${esc(g.name)}</b><small>${g.members.length} in the hall · ${g.open ? "Open join" : "Closed"} · ${esc(g.quest.title)}</small></div><em>${g.id === state.guildId ? "Yours" : "Join"}</em></button>`).join("");
+  const quest = mine ? `<div class="hall-banner"><img src="${seals[mine.id] || "assets/guild-road.jpg"}" alt=""><div><span>${esc(mine.quest.title)}</span><b>${mine.quest.progress} / ${mine.quest.need} · ${mine.quest.xp} XP to every member</b><i class="molten" style="width:${Math.min(100, Math.round(mine.quest.progress / mine.quest.need * 100))}%"></i></div></div><button class="primary" data-act="guild-act">Add one real action</button>` : `<p class="note">Join an open hall. One click. Leaving later costs nothing.</p>`;
+  const examples = GUILD_QUESTS.map((q) => `<button class="quest hall-card" data-act="pick-guild-quest" data-id="${q.id}"><div><b>${esc(q.title)}</b><small>${esc(q.pillar)} · ${q.need} acts · ${q.xp} XP</small></div><em>${mine ? "Set" : "Example"}</em></button>`).join("");
+  const friends = (state.friends || []).map((name) => `<button class="voice" data-act="talk" data-id="friend-${personSlug(name)}"><img src="assets/figure.jpg" alt=""><span><b>${esc(name)}</b><small>Someone you know</small></span></button>`).join("") || `<p class="note">No friends marked yet. A name you add can be talked to. Stepping back takes nothing.</p>`;
+  return `<section class="hero"><div class="panel"><div class="eyebrow">OPEN HALLS</div><h2>Join before you found.</h2><p>Open guilds are one click. A shared quest pays every member. A member who does not add an action is not penalized. There is no ladder.</p>${quest}<div class="board">${open}</div><div class="actions"><button class="ghost" data-act="make-guild">Found a hall</button>${mine ? `<button class="ghost" data-act="leave-guild">Leave</button>` : ""}</div></div><aside class="panel"><div class="eyebrow">GROUP QUESTS</div><h2>Examples the hall can run</h2><div class="board">${examples}</div><div class="eyebrow">FRIENDS</div><h2>People you know</h2>${friends}<div class="actions"><button class="primary" data-act="add-friend">Add a friend</button></div></aside></section>`;
+}
+function viewMarket() {
+  const board = hall();
+  const stalls = board.listings.map((item) => {
+    const gold = Math.round(item.cash * 50);
+    return `<div class="market-card"><img src="${item.img}" alt=""><div><strong>${esc(item.name)}</strong><small>${esc(item.seller)}</small><em>$${item.cash.toFixed(2)} cash · ${gold} gold</em></div><button class="primary" data-act="buy-gold" data-id="${item.id}">Buy with gold</button></div>`;
+  }).join("") || `<p class="note">The stall is empty. List a piece from your pack.</p>`;
+  const mine = (state.owned || []).slice(0, 6).map((id) => {
+    const gear = GEAR.find((item) => item.id === id);
+    return gear ? `<div class="market-card mine"><img src="${gear.img}" alt=""><div><strong>${esc(gear.name)}</strong><small>From your pack</small></div><button class="ghost" data-act="list-gear" data-id="${gear.id}">List it</button></div>` : "";
+  }).join("");
+  return `<section class="market-wrap"><div class="panel"><div class="eyebrow">PLAYER STALL</div><h2>Gear between players</h2><p>A listing shows a cash price. Gold buys it at half. No card is asked here. Buying never changes your worth.</p><div class="market-grid">${stalls}</div></div><aside class="panel"><div class="eyebrow">YOUR PACK</div><h2>List a piece</h2><p class="note">Choose one you own. Set a cash price in the next step. Gold buyers pay half.</p><div class="market-grid">${mine || `<p class="note">Own a piece first.</p>`}</div></aside></section>`;
+}
+const LENS = [
+  { id: "grove", kind: "Glade", skin: "Daly Grove", quest: "Walk the tainted glade", cache: "Soul Lantern", gear: "necromancer-10-1", xp: 45, coins: 14, lat: 53.44888, lng: -113.39963, lore: "Daly Grove has lost its lawn. The grass is sickly moss, and the paths are packed mud under a leaden sky. A pale light filters through unnatural cloud. Somewhere past the trees a beast howls, too far to be a demand." },
+  { id: "plains", kind: "Shrine", skin: "Crawford Plains", quest: "Stand by the idol", cache: "Twin Fangs", gear: "assassin-10-1", xp: 45, coins: 14, lat: 53.44121, lng: -113.40682, lore: "Crawford Plains is open ground of hewn bedrock and cracked flagstone. The lamp posts are iron sconces with no flame. Silence here is heavy. The idol's blessing is a classed piece, not a change in worth." },
+  { id: "meadow", kind: "Waypoint", skin: "Pollard Meadows", quest: "Cross the caravan route", cache: "Horned Rage Helm", gear: "barbarian-10-1", xp: 40, coins: 12, lat: 53.44747, lng: -113.41167, lore: "Pollard Meadows is a waygate of rutted earth. The road beyond it groans like a distant siege engine. Wet stone and woodsmoke hang in the air. The mark answers only if the crossing is chosen." },
+  { id: "archive", kind: "Archive", skin: "Mill Woods Archive", quest: "Read one true page", cache: "Sun Breastplate", gear: "holy-knight-10-1", xp: 50, coins: 16, lat: 53.4568, lng: -113.42748, lore: "The library's glass is leaded and grimy. Screens have become scrying mirrors of clouded crystal, whispering nothing useful. One tallow candle fights the damp. A single page is the quest. The rest can wait." },
+  { id: "town", kind: "Outpost", skin: "Town Centre outpost", quest: "Read the bounty board", cache: "Hide Wrap", gear: "barbarian-5-0", xp: 40, coins: 12, lat: 53.45568, lng: -113.43045, lore: "The town centre wears blackened iron and crumbling stone. Carts stand where wagons should, banded and still. The bounty board weeps ink. Nothing on it is posted to anyone else." },
+  { id: "grounds", kind: "Grounds", skin: "Recreation grounds", quest: "Circle the yard once", cache: "Storm Staff", gear: "sorcerer-10-1", xp: 55, coins: 18, lat: 53.45671, lng: -113.44443, lore: "The recreation hall is a yard of packed mud and rotting timber. Bright paint has faded to old crimson stains. No one waits in the circle. One loop is a finished story." }
+];
+function project(lat, lng, zoom) {
+  const scale = 256 * 2 ** zoom;
+  const x = (lng + 180) / 360 * scale;
+  const sin = Math.min(0.9999, Math.max(-0.9999, Math.sin(lat * Math.PI / 180)));
+  const y = (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * scale;
+  return { x, y };
+}
+function unproject(x, y, zoom) {
+  const scale = 256 * 2 ** zoom;
+  const lng = x / scale * 360 - 180;
+  const n = Math.PI - 2 * Math.PI * y / scale;
+  const lat = 180 / Math.PI * Math.atan(Math.sinh(n));
+  return { lat, lng };
+}
+function checkHorde() {
+  if (battle || !document.getElementById("modal").hidden) return;
+  const near = FIELD.hordes.find((horde) => !state.claims["horde-" + horde.id] && meters(stand(), horde) < 70);
+  if (!near || world.gated === near.id) return;
+  world.gated = near.id;
+  openBattle(near.id);
+}
+function lifeTick() {
+  const el = document.getElementById("world");
+  if (!el) return;
+  const now = Date.now();
+  if (!lifeTick.born) lifeTick.born = now;
+  const age = now - lifeTick.born;
+  if (age > 20000 && !lifeTick.first) { lifeTick.first = true; flyRaven("short"); }
+  if (Math.floor(age / 300000) > (lifeTick.n5 || 0)) { lifeTick.n5 = Math.floor(age / 300000); flyRaven("short"); }
+  if (Math.floor(age / 900000) > (lifeTick.n15 || 0)) { lifeTick.n15 = Math.floor(age / 900000); flyRaven("long"); }
+  checkStartle();
+}
+function flyRaven(span) {
+  const el = document.getElementById("world");
+  if (!el) return;
+  const bird = document.createElement("img");
+  bird.className = "raven " + span;
+  bird.src = "assets/raven.jpg";
+  bird.alt = "";
+  el.appendChild(bird);
+  fanfare("croak");
+  setTimeout(() => bird.remove(), span === "long" ? 14000 : 8000);
+}
+function checkStartle() {
+  if (battle || !document.getElementById("modal").hidden) return;
+  const near = FIELD.houses.find((house) => meters(stand(), house) < 40);
+  if (!near || world.startled === near.id) return;
+  world.startled = near.id;
+  const el = document.getElementById("world");
+  if (!el) return;
+  const flash = document.createElement("div");
+  flash.className = "startle";
+  flash.innerHTML = `<img src="assets/watcher.jpg" alt=""><p>A face at the pane. It takes nothing.</p>`;
+  el.appendChild(flash);
+  fanfare("startle");
+  setTimeout(() => flash.remove(), 1600);
+}
+function scale() {
+  const tier = state.level >= 70 ? 1.8 : state.level >= 30 ? 1.35 : 1;
+  const skills = (state.skills || []).length;
+  const name = state.level >= 70 ? "Deep" : state.level >= 30 ? "Rising" : "Calm";
+  return { tier, name, foe: 1 + state.level * 0.04, you: 1 + skills * 0.08, back: 1 + state.level * 0.02 };
+}
+function openBattle(id) {
+  const horde = FIELD.hordes.find((item) => item.id === id);
+  if (!horde || state.claims["horde-" + id]) return;
+  const sc = scale();
+  const hp = Math.round((10 + state.level * 2) * sc.foe);
+  battle = { id, name: horde.name, count: horde.count, img: horde.img, foe: hp, you: hp, log: horde.name + " steps out. The field is " + scale().name + ". Strike, guard, or leave. Leaving costs nothing." };
+  paintBattle();
+  fanfare("gate");
+}
+const ATTACKS = {
+  Necromancer: { name: "Grave bolt", tone: "necro", hue: "120, 255, 170" },
+  Sorcerer: { name: "Arc lance", tone: "sorc", hue: "120, 180, 255" },
+  Assassin: { name: "Silent cut", tone: "sin", hue: "220, 60, 120" },
+  Barbarian: { name: "Earth cleave", tone: "barb", hue: "255, 140, 60" },
+  "Holy Knight": { name: "Oath flare", tone: "knight", hue: "246, 220, 140" }
+};
+function specialMove() {
+  const tree = (typeof TREES !== "undefined" && TREES[state.className]) || [];
+  const held = tree.filter((sk) => sk.move && (state.skills || []).includes(sk.id));
+  return held.length ? held[held.length - 1].move : null;
+}
+function attackFor(cls, level) {
+  const base = ATTACKS[cls] || { name: "Strike", tone: "plain", hue: "201, 162, 74" };
+  const move = specialMove();
+  if (move) base.name = move;
+  const tier = level >= 70 ? 3 : level >= 30 ? 2 : 1;
+  const skills = (state.skills || []).length;
+  return { ...base, tier, motes: 4 + tier * 4 + skills };
+}
+function paintBattle() {
+  const modal = document.getElementById("modal");
+  modal.hidden = false;
+  const max = 10 + state.level * 2;
+  const youPct = Math.max(0, battle.you) / max * 100;
+  const foePct = Math.max(0, battle.foe) / max * 100;
+  const frame = battle.struck ? "assets/battle-strike.jpg" : "assets/battle-gate.jpg";
+  const dmg = battle.lastHit ? `<b class="dmg ${battle.phase === "answer" ? "foe" : ""}">-${battle.lastHit}</b>` : "";
+  const atk = attackFor(state.className, state.level);
+  const motes = (battle.phase === "strike") ? Array.from({length: atk.motes}, (_, i) => `<i class="mote m${atk.tone} t${atk.tier}" style="--i:${i}"></i>`).join("") : "";
+  const sparks = battle.phase === "strike" || battle.phase === "answer" ? `<i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i>${motes}` : "";
+  const phase = battle.phase || "open";
+  modal.innerHTML = `<div class="cutscene hit gate phase-${phase} ${battle.struck ? "shake" : ""}" data-cls="${esc(state.className)}" data-gender="${esc(state.gender || "male")}"><img class="backdrop" src="assets/battle-gate.jpg" alt=""><div class="flash"></div><div class="eyebrow">HORDE GATE</div><h2>${esc(battle.name)}</h2><div class="duel"><div class="duelist you"><img src="${charArt(state.className, state.level, state.gender)}" alt=""><b>You</b><i style="width:${youPct}%"></i></div><div class="pack-wrap">${dmg}${sparks}<img class="pack" src="${frame}" alt=""></div><div class="duelist foe"><b>${esc(battle.name)}</b><small>${battle.count} figures</small><i style="width:${foePct}%"></i></div></div><p class="note">${esc(battle.log)}</p><div class="actions"><button class="primary" data-act="strike">${atk.name}</button><button class="ghost" data-act="guard">Guard</button><button class="ghost" data-act="leave-battle">Leave</button></div></div>`;
+}
+function toneVoice(ctx, type, freq, at, dur, gain, slide) {
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, at);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq * slide), at + dur);
+  g.gain.setValueAtTime(gain, at);
+  g.gain.exponentialRampToValueAtTime(0.001, at + dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(at); o.stop(at + dur + 0.02);
+}
+function fanfare(kind) {
+  if (!state.sound) return;
+  const ctx = tone.ctx || (tone.ctx = new (window.AudioContext || window.webkitAudioContext)());
+  if (ctx.state === "suspended") ctx.resume();
+  const now = ctx.currentTime;
+  if (kind === "hit") {
+    toneVoice(ctx, "square", 140, now, 0.08, 0.07, 0.4);
+    toneVoice(ctx, "sawtooth", 420, now, 0.12, 0.04, 0.5);
+    const cls = state.className;
+    if (cls === "Necromancer") toneVoice(ctx, "sine", 220, now + 0.04, 0.18, 0.04, 0.3);
+    if (cls === "Sorcerer") toneVoice(ctx, "sine", 660, now + 0.02, 0.16, 0.05, 0.35);
+    if (cls === "Assassin") toneVoice(ctx, "square", 880, now + 0.01, 0.08, 0.03, 0.25);
+    if (cls === "Barbarian") toneVoice(ctx, "sawtooth", 90, now + 0.03, 0.2, 0.06, 0.4);
+    if (cls === "Holy Knight") toneVoice(ctx, "triangle", 523, now + 0.05, 0.2, 0.05, 0.3);
+    return;
+  }
+  if (kind === "gate") {
+    [98, 130, 164].forEach((f, i) => toneVoice(ctx, "sawtooth", f, now + i * 0.09, 0.22, 0.035));
+    return;
+  }
+  if (kind === "croak") {
+    toneVoice(ctx, "sawtooth", 180, now, 0.16, 0.05, 0.6);
+    toneVoice(ctx, "square", 240, now + 0.12, 0.1, 0.03, 0.7);
+    return;
+  }
+  if (kind === "startle") {
+    toneVoice(ctx, "sawtooth", 90, now, 0.2, 0.06, 1.6);
+    toneVoice(ctx, "square", 520, now + 0.04, 0.08, 0.04, 0.4);
+    return;
+  }
+  if (kind === "level") {
+    [262, 330, 392, 523, 659, 784].forEach((f, i) => toneVoice(ctx, "triangle", f, now + i * 0.07, 0.34, 0.05));
+    toneVoice(ctx, "sine", 130, now, 0.5, 0.06);
+    return;
+  }
+  // win / cache — a low hit, then a rising gold stack, then a shimmer
+  toneVoice(ctx, "sine", 90, now, 0.18, 0.08);
+  [262, 330, 392, 523, 659].forEach((f, i) => toneVoice(ctx, "triangle", f, now + 0.06 + i * 0.07, 0.32, 0.045));
+  [784, 988, 1175].forEach((f, i) => toneVoice(ctx, "sine", f, now + 0.38 + i * 0.05, 0.22, 0.025));
+}
+function revealRitual(title, img, note, eyebrow, xp, rarity) {
+  const modal = document.getElementById("modal");
+  modal.hidden = false;
+  const rank = rarity || "Common";
+  const backdrop = eyebrow && String(eyebrow).indexOf("HORDE") >= 0 ? "assets/battle-break.jpg" : "assets/cache-burst.jpg";
+  const count = rank === "Epic" ? 22 : rank === "Rare" ? 16 : 10;
+  const motes = Array.from({ length: count }, (_, i) => `<i class="mote" style="--d:${i}"></i>`).join("");
+  modal.innerHTML = `<div class="cutscene ritual rush rarity-${rank.toLowerCase()}"><img class="backdrop" src="${backdrop}" alt=""><img class="surge" src="assets/gold-metal.jpg" alt=""><div class="flash"></div><div class="flash late"></div>${motes}<b class="xp-count" data-xp>+0 XP</b><b class="gold-count" data-gold></b><div class="eyebrow">${esc(eyebrow || "REWARD")}</div><h2>${esc(title)}</h2><img class="loot-pop" src="${img}" alt=""><p class="note">${note}</p><button class="primary" data-act="close">Keep the reward</button></div>`;
+  fanfare(rank === "Epic" || (eyebrow && String(eyebrow).indexOf("HORDE") >= 0) || (window.__lcLevels > 0) ? "level" : "win");
+  tickXp(xp || 0);
+  tickGold(window.__lcGold || 0);
+}
+function tickGold(n) {
+  const el = document.querySelector("[data-gold]");
+  if (!el || !n) return;
+  let i = 0;
+  const step = Math.max(1, Math.ceil(n / 12));
+  const timer = setInterval(() => {
+    i = Math.min(n, i + step);
+    el.textContent = "+" + i + " gold";
+    if (i >= n) clearInterval(timer);
+  }, 50);
+}
+function tickXp(n) {
+  const el = document.querySelector("[data-xp]");
+  if (!el) return;
+  let i = 0;
+  const step = Math.max(1, Math.ceil((n || 1) / 16));
+  const timer = setInterval(() => {
+    i = Math.min(n, i + step);
+    el.textContent = "+" + i + " XP";
+    el.classList.remove("tick");
+    void el.offsetWidth;
+    el.classList.add("tick");
+    if (i >= n) clearInterval(timer);
+  }, 42);
+}
+function strike() {
+  if (!battle || battle.busy) return;
+  battle.busy = true;
+  const hit = Math.round((2 + Math.floor(Math.random() * 3) + Math.min(3, state.level)) * scale().you);
+  battle.foe -= hit;
+  battle.struck = true;
+  battle.phase = "strike";
+  battle.lastHit = hit;
+  battle.log = "You land a blow for " + hit + ".";
+  fanfare("hit");
+  paintBattle();
+  if (battle.foe <= 0) { battle.busy = false; return setTimeout(winBattle, 680); }
+  const back = 1 + Math.floor(Math.random() * 3);
+  setTimeout(() => {
+    if (!battle) return;
+    battle.you -= Math.round(back * scale().back);
+    battle.phase = "answer";
+    battle.lastHit = back;
+    battle.log = "You land a blow for " + hit + ". They answer for " + back + ".";
+    fanfare("startle");
+    paintBattle();
+    battle.busy = false;
+    if (battle.you <= 0) setTimeout(loseBattle, 620);
+  }, 680);
+}
+function guardTurn() {
+  if (!battle || battle.busy) return;
+  battle.busy = true;
+  battle.phase = "guard";
+  battle.log = "You raise a guard.";
+  paintBattle();
+  setTimeout(() => {
+    if (!battle) return;
+    const back = 1;
+    battle.you -= back;
+    battle.phase = "answer";
+    battle.lastHit = back;
+    battle.log = "You raise a guard. The horde only nicks you for " + back + ".";
+    paintBattle();
+    battle.busy = false;
+    if (battle.you <= 0) setTimeout(loseBattle, 620);
+  }, 560);
+}
+function winBattle() {
+  const id = battle.id;
+  const horde = FIELD.hordes.find((item) => item.id === id);
+  const quest = { id: "horde-" + battle.id, title: "Hold the " + horde.name, pillar: "Body", type: "Personal", xp: 28 + state.level * 4, coins: 12 + state.level, status: "active" };
+  const result = LifeCraftEngine.completeQuest(state, quest, { seal: "horde" });
+  if (result.success) {
+    state = { ...state, ...result.updatedUser };
+    keepDrop(result.chest);
+    state.claims = { ...(state.claims || {}), ["horde-" + id]: true };
+  }
+  save();
+  battle = null;
+  const drop = result.success ? result.chest : null;
+  revealRitual(drop ? drop.name : "You hold the ground", (drop && drop.img) || "assets/cache-open.jpg", `+${quest.xp} XP · +${quest.coins} gold. ${drop ? esc(drop.buff || "") : "The cache held a note."} A loss takes nothing. This win does not raise your worth.`, "THE HORDE BREAKS", quest.xp, drop && drop.rarity);
+  paintWorld();
+}
+function loseBattle() {
+  battle = null;
+  document.getElementById("modal").innerHTML = `<div class="cutscene"><div class="eyebrow">YOU STEP BACK</div><h2>The horde still waits.</h2><p class="note">No XP, gold, level, or gear was taken. You can walk away or return later.</p><button class="primary" data-act="close">Leave the ground</button></div>`;
+}
+function openFieldCache(id) {
+  const cache = FIELD.caches.find((item) => item.id === id);
+  if (!cache || state.claims["field-" + id]) return;
+  const quest = { id: "field-" + id, title: cache.name, pillar: "Body", type: "Personal", xp: 20 + state.level * 2, coins: 8, status: "active" };
+  const result = LifeCraftEngine.completeQuest(state, quest, { seal: "cache" });
+  if (result.success) {
+    state = { ...state, ...result.updatedUser };
+    keepDrop(result.chest);
+    state.claims = { ...(state.claims || {}), ["field-" + id]: true };
+  }
+  save();
+  const drop = result.success ? result.chest : null;
+  revealRitual(drop ? drop.name : cache.name, (drop && drop.img) || "assets/cache-burst.jpg", `+${quest.xp} XP · +${quest.coins} gold. ${drop ? esc(drop.name) + " · " + esc(drop.buff || "") : "A note."} The drop stays at or under your level.`, "FIELD CACHE", quest.xp, drop && drop.rarity);
+  paintWorld();
+}
+const abyssCache = new Map();
+function abyssTone(r, g, b, x, y) {
+  const n = ((x * 13 + y * 7) % 17) - 8;
+  const clamp = (v) => Math.max(0, Math.min(255, v));
+  if (b > r + 12 && b > 100 && b > g) return [6, 10, 18];
+  if (g > r + 8 && g > b && g > 90) return [clamp(12 + n), clamp(18 + n / 2), 10];
+  const l = (r + g + b) / 3;
+  if (l > 214) return [clamp(58 + n), 30, 16];
+  if (l > 188) return [clamp(24 + n), 15, 11];
+  if (l > 160) return [clamp(14 + n / 2), 10, 8];
+  return [clamp(7 + n / 3), 5, 4];
+}
+function stainAbyss(img) {
+  if (!img || img.dataset.stained === "1") return;
+  const raw = img.dataset.raw || img.src;
+  if (abyssCache.has(raw)) {
+    img.dataset.stained = "1";
+    img.src = abyssCache.get(raw);
+    return;
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  try {
+    ctx.drawImage(img, 0, 0, 256, 256);
+    const frame = ctx.getImageData(0, 0, 256, 256);
+    const d = frame.data;
+    const blur = new Uint8ClampedArray(d.length);
+    const rad = 2;
+    const w = 256;
+    for (let y = 0; y < 256; y += 1) {
+      for (let x = 0; x < 256; x += 1) {
+        let r = 0, g = 0, b = 0, n = 0;
+        for (let dy = -rad; dy <= rad; dy += 1) {
+          const yy = Math.min(255, Math.max(0, y + dy));
+          for (let dx = -rad; dx <= rad; dx += 1) {
+            const xx = Math.min(255, Math.max(0, x + dx));
+            const i = (yy * w + xx) * 4;
+            r += d[i]; g += d[i + 1]; b += d[i + 2]; n += 1;
+          }
+        }
+        const o = (y * w + x) * 4;
+        blur[o] = r / n; blur[o + 1] = g / n; blur[o + 2] = b / n;
+      }
+    }
+    for (let y = 0; y < 256; y += 1) {
+      for (let x = 0; x < 256; x += 1) {
+        const o = (y * w + x) * 4;
+        const tone = abyssTone(blur[o], blur[o + 1], blur[o + 2], x, y);
+        d[o] = tone[0]; d[o + 1] = tone[1]; d[o + 2] = tone[2];
+      }
+    }
+    ctx.putImageData(frame, 0, 0);
+    const url = canvas.toDataURL("image/jpeg", 0.72);
+    abyssCache.set(raw, url);
+    img.dataset.stained = "1";
+    img.src = url;
+  } catch (error) {
+    img.classList.add("unstained");
+  }
+}
+function burst(el, tone) {
+  if (!state.motion || !el) return;
+  const box = el.getBoundingClientRect();
+  const cx = box.left + box.width / 2;
+  const cy = box.top + box.height / 2;
+  const ring = document.createElement("i");
+  ring.className = "ring " + (tone || "gold");
+  ring.style.left = cx + "px";
+  ring.style.top = cy + "px";
+  document.body.appendChild(ring);
+  setTimeout(() => ring.remove(), 600);
+  for (let i = 0; i < 20; i += 1) {
+    const mote = document.createElement("i");
+    mote.className = "burst " + (tone || "gold") + (i % 4 === 0 ? " heavy" : "");
+    const ang = (i / 20) * Math.PI * 2 + Math.random() * 0.3;
+    const dist = 24 + Math.random() * 36;
+    mote.style.left = cx + "px";
+    mote.style.top = cy + "px";
+    mote.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+    mote.style.setProperty("--dy", (Math.sin(ang) * dist + 12) + "px");
+    mote.style.animationDelay = (i % 5) * 0.02 + "s";
+    document.body.appendChild(mote);
+    setTimeout(() => mote.remove(), 800);
+  }
+}
+function dust(host) {
+  if (!state.motion) return;
+  const box = host.getBoundingClientRect();
+  for (let i = 0; i < 12; i += 1) {
+    const mote = document.createElement("i");
+    mote.className = "dust";
+    mote.style.left = (box.left + Math.random() * box.width) + "px";
+    mote.style.top = (box.top + 40 + Math.random() * 80) + "px";
+    mote.style.setProperty("--dx", (Math.random() * 40 - 20) + "px");
+    document.body.appendChild(mote);
+    setTimeout(() => mote.remove(), 1100);
+  }
+}
+
+
+function charArt(cls, level, gender) {
+  const tiers = [10, 20, 30, 50, 70, 100];
+  const pick = tiers.filter((t) => level >= t).pop() || 10;
+  const female = gender === "female";
+  const map = female ? {
+    Necromancer: { 10: "assets/char-necro-f-10.png", 30: "assets/char-necro-f-30.png", 40: "assets/char-necro-f-40.png", 50: "assets/char-necro-f-50.png", 60: "assets/char-necro-f-60.png", 100: "assets/char-necro-f.png" },
+    Sorcerer: { 10: "assets/char-sorc-f.png", 30: "assets/char-sorc-f-30.png", 40: "assets/char-sorc-f-40.png", 100: "assets/char-sorc-f.png" },
+    Assassin: { 10: "assets/char-assassin-f.png", 30: "assets/char-assassin-f-30.png", 40: "assets/char-assassin-f-40.png", 100: "assets/char-assassin-f.png" },
+    Barbarian: { 10: "assets/char-barb-f.png", 30: "assets/char-barb-f-30.png", 40: "assets/char-barb-f-40.png", 100: "assets/char-barb-f.png" },
+    "Holy Knight": { 10: "assets/char-knight-f.png", 30: "assets/char-knight-f-30.png", 40: "assets/char-knight-f-40.png", 100: "assets/char-knight-f.png" }
+  } : {
+    Necromancer: { 10: "assets/char-necro-10.png", 20: "assets/char-necro-20.png", 40: "assets/char-necro-40.png", 50: "assets/char-necro-50.png", 60: "assets/char-necro-60.png", 70: "assets/char-necro-70.png", 80: "assets/char-necro-80.png", 100: "assets/char-necro.png" },
+    Sorcerer: { 10: "assets/char-sorc-10.png", 30: "assets/char-sorc-30.png", 40: "assets/char-sorc-40.png", 50: "assets/char-sorc-50.png", 60: "assets/char-sorc-60.png", 100: "assets/char-sorc.png" },
+    Assassin: { 10: "assets/char-assassin-10.png", 30: "assets/char-assassin-30.png", 40: "assets/char-assassin-40.png", 50: "assets/char-assassin-50.png", 100: "assets/char-assassin.png" },
+    Barbarian: { 10: "assets/char-barb-10.png", 30: "assets/char-barb-30.png", 40: "assets/char-barb-40.png", 50: "assets/char-barb-50.png", 100: "assets/char-barb.png" },
+    "Holy Knight": { 10: "assets/char-knight-10.png", 30: "assets/char-knight-30.png", 40: "assets/char-knight-40.png", 50: "assets/char-knight-50.png", 100: "assets/char-knight.png" }
+  };
+  const set = map[cls] || map["Holy Knight"];
+  const keys = Object.keys(set).map(Number).sort((a, b) => a - b);
+  const best = keys.filter((k) => k <= pick).pop() || keys[0];
+  return set[best];
+}
+
+function spread(items, minPx) {
+  // Spring-electric: every icon repels every other; a soft spring holds each near its true place.
+  const k = minPx;
+  const steps = 12;
+  const out = items.map((item) => Object.assign({}, item, { ox: item.x, oy: item.y }));
+  for (let step = 0; step < steps; step++) {
+    const force = out.map(() => ({ x: 0, y: 0 }));
+    for (let i = 0; i < out.length; i++) {
+      for (let j = i + 1; j < out.length; j++) {
+        const dx = out[i].x - out[j].x;
+        const dy = out[i].y - out[j].y;
+        const d = Math.hypot(dx, dy) || 1;
+        // Electric repulsion (falls with distance)
+        if (d < k * 2.2) {
+          const rep = (k * k) / d * 0.08;
+          force[i].x += (dx / d) * rep;
+          force[i].y += (dy / d) * rep;
+          force[j].x -= (dx / d) * rep;
+          force[j].y -= (dy / d) * rep;
+        }
+      }
+      // Soft spring back to true place so icons do not drift far
+      const sx = out[i].ox - out[i].x;
+      const sy = out[i].oy - out[i].y;
+      force[i].x += sx * 0.12;
+      force[i].y += sy * 0.12;
+    }
+    for (let i = 0; i < out.length; i++) {
+      out[i].x += force[i].x;
+      out[i].y += force[i].y;
+    }
+  }
+  return out;
+}
+
+function paintWorld() {
+  const el = document.getElementById("world");
+  if (!el) return;
+  if (!el.dataset.built) {
+    el.dataset.built = "1";
+    el.innerHTML = `<div class="ground"></div><div class="abyss" aria-hidden="true"><i class="abyss-ink"></i><i class="abyss-ash"></i><i class="abyss-fog"></i><i class="abyss-cracks"></i><i class="abyss-embers"></i><i class="abyss-town"></i></div><div class="marks"></div><button class="nordic-compass" type="button" data-act="compass" aria-label="Nordic compass, magnetic north"><span class="rose"></span><span class="needle"></span><small data-head>N</small></button><div class="world-chrome"><button type="button" data-act="zoom" data-id="in" aria-label="Zoom in">+</button><button type="button" data-act="zoom" data-id="out" aria-label="Zoom out">−</button><button type="button" data-act="recenter" aria-label="Center on you">You</button></div><p class="map-credit"></p>`;
+    bindWorld(el);
+  }
+  const z = world.zoom;
+  el.dataset.zoom = String(z);
+  const w = el.clientWidth || 800;
+  const h = el.clientHeight || 600;
+  const origin = project(HERE.lat, HERE.lng, z);
+  const ox = w / 2 - origin.x + (world.follow ? 0 : world.panX);
+  const oy = h / 2 - origin.y + (world.follow ? 0 : world.panY);
+  const tile = 256;
+  const x0 = Math.floor(-ox / tile) - 1;
+  const x1 = Math.ceil((w - ox) / tile) + 1;
+  const y0 = Math.floor(-oy / tile) - 1;
+  const y1 = Math.ceil((h - oy) / tile) + 1;
+  const n = 2 ** z;
+  const key = [z, x0, x1, y0, y1].join(":");
+  const ground = el.querySelector(".ground");
+  if (world.key !== key) {
+    world.key = key;
+    let tiles = "";
+    for (let x = x0; x <= x1; x += 1) {
+      for (let y = y0; y <= y1; y += 1) {
+        if (y < 0 || y >= n) continue;
+        const wx = ((x % n) + n) % n;
+        const local = `assets/tiles/${z}/${wx}_${y}.png`;
+        const remote = `https://tile.openstreetmap.org/${z}/${wx}/${y}.png`;
+        tiles += `<img class="tile" alt="" width="256" height="256" style="left:${x * tile + ox}px;top:${y * tile + oy}px" src="${abyssCache.get(local) || local}" data-raw="${local}" data-remote="${remote}" data-stained="${abyssCache.has(local) ? "1" : ""}" onerror="if(this.dataset.remote){this.dataset.raw=this.dataset.remote;this.src=this.dataset.remote;this.dataset.remote='';}">`;
+      }
+    }
+    ground.innerHTML = tiles;
+    ground.querySelectorAll(".tile").forEach((img) => { if (img.complete && img.naturalWidth) stainAbyss(img); });
+  }
+  const you = stand();
+  const youPt = project(you.lat, you.lng, z);
+  const sc = Math.min(1.6, Math.max(0.2, (z - 15) * 0.45));
+  const minDist = 70 * sc;
+  const icons = [];
+  FIELD.houses.forEach((house, i) => {
+    const pt = project(house.lat, house.lng, z);
+    icons.push({ kind: "house", i, x: pt.x, y: pt.y, data: house });
+  });
+  FIELD.caches.filter((c) => !state.claims["field-" + c.id]).forEach((cache) => {
+    const pt = project(cache.lat, cache.lng, z);
+    icons.push({ kind: "cache", x: pt.x, y: pt.y, data: cache });
+  });
+  FIELD.hordes.filter((h) => !state.claims["horde-" + h.id]).forEach((horde) => {
+    const pt = project(horde.lat, horde.lng, z);
+    icons.push({ kind: "horde", x: pt.x, y: pt.y, data: horde });
+  });
+  (FIELD.life || []).forEach((mark) => {
+    const pt = project(mark.lat, mark.lng, z);
+    icons.push({ kind: "life", x: pt.x, y: pt.y, data: mark });
+  });
+  NPCS.forEach((npc) => {
+    const pt = project(npc.lat, npc.lng, z);
+    icons.push({ kind: "npc", x: pt.x, y: pt.y, data: npc });
+  });
+  const spaced = spread(icons, minDist);
+  const houses = spaced.filter((i) => i.kind === "house").map((i) => {
+    const face = i.i % 2 ? "assets/cottage-iron.png" : "assets/cottage-ash.png";
+    return `<img class="cottage deep" alt="" src="${face}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}">`;
+  }).join("");
+  const caches = spaced.filter((i) => i.kind === "cache").map((i) => {
+    return `<button class="field-cache deep" data-act="field-cache" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><i class="glow"></i><img src="assets/cache-deep.png" alt=""><small>${esc(i.data.name)}</small></button>`;
+  }).join("");
+  const hordes = spaced.filter((i) => i.kind === "horde").map((i) => {
+    return `<button class="horde deep" data-act="horde" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><i class="aura"></i><img src="${i.data.img}" alt=""><small>${esc(i.data.name)} · ${i.data.count}</small></button>`;
+  }).join("");
+  const life = spaced.filter((i) => i.kind === "life").map((i) => {
+    return `<button class="life ${i.data.kind}" data-act="life" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><img src="${i.data.img}" alt=""><small>${esc(i.data.name)}</small></button>`;
+  }).join("");
+  const npcs = spaced.filter((i) => i.kind === "npc").map((i) => {
+    const met = state.talks && state.talks[i.data.id];
+    const phrase = standingPhrase(i.data);
+    return `<button class="npc ${met ? "met" : ""}" data-act="talk" data-id="${i.data.id}" data-mark="${esc((met && met.last) || "")}" title="${esc(phrase || i.data.role)}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><img src="${i.data.img}" alt=""><small>${esc(i.data.name)}</small></button>`;
+  }).join("");
+  const marks = LENS.map((p) => {
+    const pt = project(p.lat, p.lng, z);
+    return `<button class="node" data-act="lens-poi" data-id="${p.id}" style="left:${pt.x + ox}px;top:${pt.y + oy}px"><em></em><small>${esc(p.skin)}</small></button>`;
+  }).join("");
+  /* life built in spread */
+  const people = others().map((p) => {
+    const pt = project(p.lat, p.lng, z);
+    return `<button class="other-pin" data-act="talk" data-id="${esc(p.id)}" style="left:${pt.x + ox}px;top:${pt.y + oy}px">${initials(p.name)}<small>${esc(p.name)}</small></button>`;
+  }).join("");
+  el.querySelector(".marks").innerHTML = `${houses}${caches}${hordes}${life}${npcs}${people}<i class="range" data-range style="left:${youPt.x + ox}px;top:${youPt.y + oy}px"></i><span class="player-pin char" data-pin data-cls="${esc(state.className || "Pathfinder")}" style="left:${youPt.x + ox}px;top:${youPt.y + oy}px"><img class="fig" src="${charArt(state.className, state.level, state.gender)}" alt=""><small>${esc(state.name)}</small></span>${marks}`;
+  ground.style.transform = "none";
+  const mpp = 156543.03392 * Math.cos(you.lat * Math.PI / 180) / (2 ** z);
+  const range = el.querySelector("[data-range]");
+  if (range) {
+    const size = (180 / mpp) * 2;
+    range.style.width = size + "px";
+    range.style.height = size + "px";
+  }
+  el.style.backgroundImage = "none";
+  el.style.backgroundColor = "#070605";
+  const credit = el.querySelector(".map-credit");
+  if (credit) credit.textContent = "© OpenStreetMap contributors · " + HERE.label;
+  checkHorde();
+  lifeTick();
+}
+function bindWorld(el) {
+  el.addEventListener("load", (e) => {
+    if (e.target.classList && e.target.classList.contains("tile")) stainAbyss(e.target);
+  }, true);
+  let drag = null;
+  let dragged = false;
+  el.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return;
+    dragged = false;
+    drag = { x: e.clientX, y: e.clientY, panX: world.panX, panY: world.panY };
+    el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+    dragged = true;
+    world.follow = false;
+    world.panX = drag.panX + e.clientX - drag.x;
+    world.panY = drag.panY + e.clientY - drag.y;
+    paintWorld();
+  });
+  el.addEventListener("pointerup", (e) => {
+    if (drag && !dragged && !e.target.closest("button")) {
+      const rect = el.getBoundingClientRect();
+      const z = world.zoom;
+      const origin = project(HERE.lat, HERE.lng, z);
+      const ox = (el.clientWidth || 800) / 2 - origin.x + (world.follow ? 0 : world.panX);
+      const oy = (el.clientHeight || 600) / 2 - origin.y + (world.follow ? 0 : world.panY);
+      world.stand = unproject(e.clientX - rect.left - ox, e.clientY - rect.top - oy, z);
+      world.gated = "";
+      paintWorld();
+    }
+    drag = null;
+  });
+  el.addEventListener("pointercancel", () => { drag = null; });
+  el.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    world.zoom = Math.min(18, Math.max(13, world.zoom + (e.deltaY < 0 ? 1 : -1)));
+    world.key = "";
+    paintWorld();
+  }, { passive: false });
+}
+function askCompass() {
+  const start = () => {
+    if (askCompass.bound) return;
+    askCompass.bound = true;
+    const apply = (e) => {
+      const heading = typeof e.webkitCompassHeading === "number" ? e.webkitCompassHeading : (typeof e.alpha === "number" ? (360 - e.alpha + 360) % 360 : null);
+      if (heading == null) return;
+      const needle = document.querySelector(".nordic-compass .needle");
+      const label = document.querySelector("[data-head]");
+      if (needle) needle.style.transform = "rotate(" + (-heading) + "deg)";
+      if (label) label.textContent = Math.round(heading) + "°";
+    };
+    window.addEventListener("deviceorientationabsolute", apply, true);
+    window.addEventListener("deviceorientation", apply, true);
+  };
+  const Absolute = window.DeviceOrientationEvent;
+  if (Absolute && typeof Absolute.requestPermission === "function") {
+    Absolute.requestPermission().then((ok) => ok === "granted" ? start() : toast("Compass declined. Magnetic north stays unmarked.")).catch(() => toast("Compass declined. Magnetic north stays unmarked."));
+    return;
+  }
+  start();
+}
+function seekFix() {
+  if (!navigator.geolocation) return;
+  navigator.geolocation.watchPosition((pos) => {
+    HERE.lat = pos.coords.latitude;
+    HERE.lng = pos.coords.longitude;
+    HERE.label = "Your location";
+    HERE.accuracy = Math.round(pos.coords.accuracy || 0);
+    world.key = "";
+    if (world.follow) paintWorld();
+    const note = document.querySelector("[data-fix]");
+    if (note) note.textContent = "Fix within " + HERE.accuracy + " m. The map is the ground under the scrolls.";
+  }, () => {}, { enableHighAccuracy: true, maximumAge: 20000, timeout: 8000 });
+}
+function placeLens() {
+  return LENS.map((p) => {
+    const east = (p.lng - HERE.lng) * 111320 * Math.cos(HERE.lat * Math.PI / 180);
+    const north = (p.lat - HERE.lat) * 111320;
+    return { ...p, east, north, distance: meters(HERE, p), x: 50 + east / 70, y: 50 - north / 70 };
+  });
+}
+function viewLens() {
+  const marks = placeLens().slice().sort((a, b) => a.distance - b.distance);
+  return `
+    <section class="play-hud">
+      <aside class="panel lens-key">
+        <div class="eyebrow">PLAY FIELD</div>
+        <h2>${esc(HERE.label)}</h2>
+        <p>The map behind this scroll is the ground you are on. Caches sit on that ground, the way a supply drop sits on a live map. People in gold frames will talk if you tap them. A choice can leave a quest or a memory. Stepping back takes nothing. Within 180 m the place can seal itself. Skip still costs nothing.</p>
+        <p class="note" data-fix>${HERE.accuracy ? "Fix within " + HERE.accuracy + " m." : "Waiting for a device fix. Mill Woods stays on the map until then."}</p>
+        ${marks.map((p) => `<button class="lens-row" data-act="lens-poi" data-id="${p.id}"><strong>${p.skin}</strong><small>${p.distance} m · ${p.quest}</small></button>`).join("")}
+        <div class="actions"><button class="ghost" data-act="recenter">Center on you</button><button class="primary" data-act="fix">Read this place</button></div>
+      </aside>
+    </section>`;
+}
+function openLens(id) {
+  const p = placeLens().find((item) => item.id === id);
+  if (!p) return;
+  const modal = document.getElementById("modal");
+  modal.hidden = false;
+  modal.innerHTML = `<div class="cache"><div class="ink"><div class="eyebrow">${p.distance} m · ${p.kind}</div><h2>${p.skin}</h2><p class="note">${p.lore}</p><p class="note">Quest: ${p.quest}. Cache: ${p.cache}, appearance only. Skip leaves every earned reward where it is.</p><div class="actions"><button class="ghost" data-act="close">Skip this place</button><button class="primary" data-act="ar" data-id="${p.id}">Open the AR claim</button></div></div></div>`;
+}
+function sheet() { return LifeCraftEngine.totals(state); }
+function gearLine(id) {
+  const gear = GEAR.find((item) => item.id === id);
+  if (!gear) return "a classed piece";
+  const stats = Object.entries(gear.stats).map(([name, value]) => name + " " + value).join(" · ");
+  return gear.name + " · " + gear.class + " · " + stats;
+}
+function statLine() {
+  const { stats, build, attune } = sheet();
+  return build + " build · Might " + stats.Might + " · Sight " + stats.Sight + " · Craft " + stats.Craft + " · Bond " + stats.Bond + " · Ward " + stats.Ward + (attune ? " · " + attune + " attuned +15%" : "");
+}
+function viewArmory() {
+  const { stats, build, attune } = sheet();
+  const worn = SLOTS.map((slot) => {
+    const item = GEAR.find((g) => g.id === state.equipped[slot]);
+    return `<button class="slot" data-act="cycle" data-id="${slot}"><img src="${item ? item.img : "assets/fiber-edge.jpg"}" alt=""><span><small>${slot}</small><strong>${item ? item.name : "Empty"}</strong><em>${item ? item.buff : "Open"}</em></span></button>`;
+  }).join("");
+  const jewels = ["ring", "necklace"].map((slot) => {
+    const item = (state.trinkets || []).find((piece) => (piece.id || piece.baseItemID) === state.equipped[slot]);
+    return `<button class="slot" data-act="cycle-jewel" data-id="${slot}"><img src="${item ? item.img : "assets/fiber-edge.jpg"}" alt=""><span><small>${slot}</small><strong>${item ? item.name : "Empty"}</strong><em>${item ? item.buff : "Open"}</em></span></button>`;
+  }).join("");
+  const sockets = [0, 1, 2].map((i) => {
+    const item = GEAR.find((g) => g.id === (state.runes || [])[i]);
+    return `<button class="slot" data-act="wear" data-id="${item ? item.id : ""}"><img src="${item ? item.img : "assets/rune-light.jpg"}" alt=""><span><small>rune ${i + 1}</small><strong>${item ? item.name : "Empty"}</strong><em>${item ? item.buff : "Open socket"}</em></span></button>`;
+  }).join("");
+  const bars = Object.entries(stats).map(([name, value]) => `<div class="bar"><span>${name}</span><i style="width:${Math.min(100, value * 8)}%"></i><b>${value}</b></div>`).join("");
+  const wardrobe = ["Necromancer", "Sorcerer", "Assassin", "Barbarian", "Holy Knight"].map((name) => {
+    const pieces = SLOTS.map((slot) => {
+      const items = GEAR.filter((item) => item.class === name && item.slot === slot).map((item) => {
+        const owned = (state.owned || []).includes(item.id);
+        const on = state.equipped[item.slot] === item.id;
+        const ready = state.level >= item.level && !(item.skills || []).some((skill) => !state.skills.includes(skill));
+        const lock = !owned ? "In a cache" : !ready ? "Lvl " + item.level + (item.skill ? " · " + item.skill : "") : item.buff;
+        return `<button class="ward ${on ? "on" : ""} ${ready && owned ? "" : "locked"}" data-act="wear" data-id="${item.id}"><img src="${item.img}" alt=""><small>${item.name}</small><em>${lock}</em></button>`;
+      }).join("");
+      return `<div class="slot-row"><i>${slot}</i>${items}</div>`;
+    }).join("");
+    return `<div class="class-set"><b>${name}</b>${pieces}</div>`;
+  }).join("");
+  const runes = GEAR.filter((item) => item.kind === "rune").map((item) => {
+    const owned = (state.owned || []).includes(item.id);
+    const on = (state.runes || []).includes(item.id);
+    const ready = state.level >= item.level && !(item.skills || []).some((skill) => !state.skills.includes(skill));
+    const lock = !owned ? "In a cache" : !ready ? "Lvl " + item.level : item.buff;
+    return `<button class="ward ${on ? "on" : ""} ${ready && owned ? "" : "locked"}" data-act="wear" data-id="${item.id}"><img src="${item.img}" alt=""><small>${item.name}</small><em>${on ? "Set · " + item.buff : lock}</em></button>`;
+  }).join("");
+  return `<section class="armory">
+    <div class="panel">
+      <div class="eyebrow">DRESS THE PATH</div>
+      <h2>${esc(build)}</h2>
+      <p>${statLine()}. Stats change the look of the build and tint a matching pillar. They never reduce a mismatched action, and they are not a diagnosis.</p>
+      <div class="doll">${worn}${jewels}${sockets}</div>
+    </div>
+    <aside class="panel">
+      <div class="eyebrow">CLASS STATS</div>
+      <h2>${attune ? attune + " attuned" : "No single lead"}</h2>
+      <div class="bars">${bars}</div>
+      <p class="note">Armor, weapons, relics, and runes keep their class. A cache can also drop a ring, a necklace, a quest item, or another quest. Jewel buffs are small and never required. An empty ring or socket costs nothing.</p>
+      <div class="wardrobe">${wardrobe}<div class="class-set"><b>Runes · ${(state.runes || []).length}/3</b><div class="slot-row"><i>rune</i>${runes}</div></div><div class="class-set"><b>Jewels</b>${(state.trinkets || []).slice(0, 4).map((item) => `<button class="ward ${state.equipped[item.slot] === item.baseItemID ? "on" : ""}" data-act="wear-jewel" data-id="${item.baseItemID}"><img src="${item.img}" alt=""><small>${esc(item.name)}</small><em>${esc(item.slot)} · ${esc(item.buff)}</em></button>`).join("") || "<p class=\"note\">Rings and necklaces arrive in a sealed cache.</p>"}</div><div class="class-set"><b>Quest items</b>${(state.questItems || []).map((item) => `<div class="win"><span>${esc(item.name)}</span><b>${esc(item.text)}</b></div>`).join("") || "<p class=\"note\">Quest items stay after a cache is opened. A first word with someone in the hall leaves a keepsake, not a score.</p>"}</div></div>
+    </aside>
+  </section>`;
+}
+function sensorPlan(q) {
+  if (q.pillar === "Body") return { kind: "motion", need: 20, unit: "steps of motion", note: "Walk or move. The device counts motion. It is a guide, not a measure of worth." };
+  if (q.pillar === "Mind") return { kind: "time", need: 60, unit: "seconds of stillness", note: "A minute of quiet. The timer runs while this plate is open." };
+  return { kind: "time", need: 30, unit: "seconds", note: "A short hold. Record whenever the action is done." };
+}
+function openSeal(id) {
+  const q = state.quests.find((item) => item.id === id);
+  if (!q) return;
+  const plan = sensorPlan(q);
+  const modal = document.getElementById("modal");
+  modal.hidden = false;
+  modal.dataset.quest = id;
+  modal.innerHTML = `<div class="cache"><div class="eyebrow">CACHE SEAL · ${plan.kind.toUpperCase()}</div><h2>${esc(q.title)}</h2><p class="note">${esc(q.text)} ${plan.note} Accept starts the measure. Decline leaves the seal open and costs nothing.</p><div class="sense"><i data-sense style="width:0%"></i></div><p class="seal-read" data-seal>Waiting</p><div class="actions"><button class="ghost" data-act="decline-seal" data-id="${id}">Decline</button><button class="primary" data-act="accept-seal" data-id="${id}">Accept</button></div></div>`;
+}
+function askSensor(kind, then) {
+  state.sensors = state.sensors || { place: null, motion: null, camera: null };
+  if (state.sensors[kind] === "granted") return then(true);
+  if (state.sensors[kind] === "declined") return then(false);
+  const names = { place: "this device's place", motion: "motion", camera: "the camera" };
+  const modal = document.getElementById("modal");
+  modal.hidden = false;
+  modal.innerHTML = `<div class="cutscene"><div class="eyebrow">SENSOR</div><h2>Allow ${names[kind]}?</h2><p class="note">It can show progress on a quest or move you on the Lens. It is never a measure of worth. Declining leaves the manual record, and nothing is taken.</p><div class="actions"><button class="ghost" data-act="sensor-no" data-id="${kind}">Decline</button><button class="ghost" data-act="ar-sensor" data-id="${kind}">Open the AR claim</button><button class="primary" data-act="sensor-yes" data-id="${kind}">Allow</button></div></div>`;
+  askSensor.pending = then;
+}
+function watchQuest(id) {
+  const q = state.quests.find((item) => item.id === id);
+  if (!q) return;
+  const plan = sensorPlan(q);
+  let got = 0;
+  state.watching = state.watching || {};
+  state.watching[id] = { kind: plan.kind, need: plan.need, got: 0 };
+  const done = () => {
+    stop();
+    delete state.watching[id];
+    record(id, plan.kind);
+    const title = q.title + " is complete";
+    toast(title);
+    if (window.Notification && Notification.permission === "granted") {
+      new Notification("LifeCraft", { body: title });
+    } else if (window.Notification && Notification.permission !== "denied") {
+      Notification.requestPermission().then((ok) => { if (ok === "granted") new Notification("LifeCraft", { body: title }); });
+    }
+  };
+  const paint = () => {
+    state.watching[id].got = got;
+    const read = document.querySelector("[data-seal]");
+    const bar = document.querySelector("[data-sense]");
+    if (read) read.textContent = Math.min(got, plan.need) + " / " + plan.need + " " + plan.unit;
+    if (bar) bar.style.width = Math.min(100, got / plan.need * 100) + "%";
+    if (got >= plan.need) done();
+  };
+  const stop = () => { clearInterval(watchQuest.timer); window.removeEventListener("devicemotion", onMotion); };
+  const onMotion = (e) => {
+    const a = e.accelerationIncludingGravity || e.acceleration;
+    if (a && Math.hypot(a.x || 0, a.y || 0, a.z || 0) > 12) { got += 1; paint(); }
+  };
+  if (plan.kind === "motion") window.addEventListener("devicemotion", onMotion);
+  else watchQuest.timer = setInterval(() => { got += 1; paint(); }, 1000);
+  paint();
+}
+function openPlaceSeal(id) {
+  const p = placeLens().find((item) => item.id === id);
+  if (!p) return;
+  const modal = document.getElementById("modal");
+  modal.hidden = false;
+  modal.dataset.place = id;
+  modal.innerHTML = `<div class="cache"><div class="eyebrow">${p.distance} m FROM THE MARK</div><h2>${p.skin}</h2><p class="note">${gearLine(p.gear)}. Within 180 m the place seals the cache and rolls a drop: armor, a weapon, a rune, a ring, a necklace, a quest item, or another quest. Motion can seal it from here. Skip still costs nothing.</p><p class="seal-read" data-seal>Waiting for a place fix or a motion seal.</p><div class="actions"><button class="ghost" data-act="fix" data-id="${id}">Read this place</button><button class="ghost" data-act="motion" data-id="${id}">Seal with motion</button><button class="ghost" data-act="ar" data-id="${id}">Camera claim</button></div></div>`;
+}
+function sealNote(text) {
+  const node = document.querySelector("[data-seal]");
+  if (node) node.textContent = text;
+}
+function keepDrop(drop) {
+  if (!drop) return;
+  state.trinkets = state.trinkets || [];
+  state.questItems = state.questItems || [];
+  state.owned = state.owned || [];
+  if (drop.kind === "necklace" || drop.kind === "ring") {
+    state.trinkets.unshift(drop);
+    state.equipped[drop.slot] = drop.id || drop.baseItemID;
+    return;
+  }
+  if (drop.kind === "quest-item") {
+    state.questItems.unshift(drop);
+    return;
+  }
+  if (drop.kind === "quest" && drop.quest) {
+    state.quests.unshift(drop.quest);
+    return;
+  }
+  if (drop.baseItemID && !state.owned.includes(drop.baseItemID)) state.owned.push(drop.baseItemID);
+  const gear = GEAR.find((item) => item.id === drop.baseItemID);
+  if (!gear) return;
+  const result = LifeCraftEngine.claimGear(state, gear.id);
+  if (result.success) state = { ...state, ...result.updatedUser };
+}
+function today() { return new Date().toISOString().slice(0, 10); }
+function finishPlace(id, seal) {
+  const p = placeLens().find((item) => item.id === id);
+  if (!p) return;
+  const claimed = state.claims[id] === today();
+  const asked = GEAR.find((item) => item.id === p.gear && item.level <= state.level);
+  const rolled = LifeCraftEngine.generateLoot(state, { pillar: "Body", type: "Personal" });
+  const gearId = asked ? asked.id : (GEAR.some((item) => item.id === rolled.baseItemID) ? rolled.baseItemID : "");
+  const result = gearId ? LifeCraftEngine.claimGear(state, gearId) : { success: true, updatedUser: state, gear: { name: rolled.name } };
+  if (!result.success) return toast(result.error);
+  state = { ...state, ...result.updatedUser };
+  if (!claimed) {
+    state.xp += p.xp;
+    state.coins += p.coins;
+    state.history.unshift({ title: p.quest, pillar: "Body", xp: p.xp, seal });
+    state.claims[id] = today();
+    var drop = LifeCraftEngine.generateLoot(state, { pillar: "Body", type: "Personal" });
+    state.inventory = state.inventory || [];
+    state.inventory.unshift(drop);
+    keepDrop(drop);
+    while (state.xp >= LifeCraftEngine.xpToNext(state.level)) {
+      state.xp -= LifeCraftEngine.xpToNext(state.level);
+      state.level += 1;
+      state.talents = (state.talents || 0) + 1;
+    }
+  }
+  save();
+  tone("loot");
+  toast(claimed ? result.gear.name + " worn again. Today's cache was already open." : result.gear.name + " sealed by " + seal + ". Drop: " + (drop ? drop.name : "kept") + ".");
+  document.getElementById("modal").hidden = true;
+}
+function readFix(placeId) {
+  sealNote("Asking the device for a place fix…");
+  if (!navigator.geolocation) return sealNote("This browser has no place fix. Record the action anyway.");
+  navigator.geolocation.getCurrentPosition((pos) => {
+    HERE.lat = pos.coords.latitude;
+    HERE.lng = pos.coords.longitude;
+    HERE.label = "Your location";
+    HERE.accuracy = Math.round(pos.coords.accuracy || 0);
+    world.key = "";
+    paintWorld();
+    const here = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    if (placeId) {
+      const p = placeLens().find((item) => item.id === placeId);
+      const away = meters(here, p);
+      if (away <= 180) {
+        sealNote("Place seal lit. " + away + " m from " + p.skin + ".");
+        finishPlace(placeId, "place");
+      } else sealNote(away + " m from " + p.skin + ". Motion or a manual record still finishes it.");
+      return;
+    }
+    const nearest = placeLens().map((p) => ({ ...p, away: meters(here, p) })).sort((a, b) => a.away - b.away)[0];
+    const questId = document.getElementById("modal").dataset.quest;
+    if (questId) {
+      sealNote("Place seal lit near " + nearest.skin + ", " + nearest.away + " m.");
+      record(questId, "place");
+      return;
+    }
+    sealNote("Fix read near " + nearest.skin + ", " + nearest.away + " m. Record the quest whenever you are ready.");
+  }, () => sealNote("Place fix declined. The quest is still yours to record."), { enableHighAccuracy: true, timeout: 8000, maximumAge: 20000 });
+}
+function readMotion(placeId) {
+  sealNote("Tilt or lift the device to seal the cache…");
+  const finish = () => {
+    window.removeEventListener("devicemotion", onMotion);
+    window.removeEventListener("deviceorientation", onOrient);
+    if (placeId) finishPlace(placeId, "motion");
+    else {
+      const id = document.getElementById("modal").dataset.quest;
+      if (id) record(id, "motion");
+    }
+  };
+  const onMotion = (e) => {
+    const a = e.accelerationIncludingGravity || e.acceleration;
+    if (!a) return;
+    if (Math.hypot(a.x || 0, a.y || 0, a.z || 0) > 14) finish();
+  };
+  const onOrient = (e) => { if (Math.abs(e.gamma || 0) > 35 || Math.abs(e.beta || 0) > 50) finish(); };
+  const listen = () => {
+    window.addEventListener("devicemotion", onMotion);
+    window.addEventListener("deviceorientation", onOrient);
+    setTimeout(() => sealNote("No motion arrived. Tilt again, or leave the seal. Leaving costs nothing."), 6000);
+  };
+  if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === "function") {
+    DeviceMotionEvent.requestPermission().then((ok) => ok === "granted" ? listen() : sealNote("Motion declined. Record the action anyway.")).catch(() => sealNote("Motion declined. Record the action anyway."));
+  } else listen();
+}
+function openAr(id) {
+  const p = placeLens().find((item) => item.id === id) || placeLens()[0];
+  const modal = document.getElementById("modal");
+  modal.hidden = false;
+  modal.innerHTML = `<div class="ar"><video autoplay playsinline muted></video><img src="${state.portrait || "assets/figure.jpg"}" alt=""><div class="ar-card"><b>${p.skin}</b><span>${p.distance} m · ${p.cache}</span><div class="actions"><button class="ghost" data-act="close">Skip</button><button class="primary" data-act="claim-ar" data-id="${p.id}">Claim the cache</button></div></div></div>`;
+  const video = modal.querySelector("video");
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then((stream) => { video.srcObject = stream; modal._stream = stream; }).catch(() => {});
+  }
+}
+function viewSanctum() {
+  const n = need(state.level);
+  const pct = Math.round((state.xp / n) * 100);
+  const active = state.quests.filter((q) => q.status === "active" && (ui.pillar === "All" || q.pillar === ui.pillar) && (ui.type === "All" || q.type === ui.type));
+  const shown = ui.status === "Recorded" ? [] : active;
+  return `
+    <section class="hero">
+      <div class="panel">
+        <h2 class="kicker">The hall is open.</h2>
+        <p>Choose an action that belongs to you. A real step becomes progress. Leaving the board unpinned is allowed.</p>
+        <div class="who"><div class="lvl">${state.level}<small>LVL</small></div><div><strong>${esc(state.name)}</strong><br><span>${esc(state.title)} · ${wins()} wins recorded</span></div></div>
+        <div class="forge-card">
+          <header><span>SOUL FORGE</span><span>${state.xp} / ${n} XP</span></header>
+          <h3>Toward level <em>${state.level + 1}</em></h3>
+          <div class="track" role="meter" aria-valuenow="${state.xp}" aria-valuemax="${n}"><i style="width:${pct}%"></i></div>
+          <div class="fine"><span>EARNED EXPERIENCE</span><span>${pct}% FORGED</span></div>
+        </div>
+        ${nextMove()}
+      </div>
+      <aside class="figure-card ${glow()}">
+        <div class="vials"><b>WILLPOWER</b><b>FOCUS</b></div>
+        <img src="${state.portrait || "assets/figure.jpg"}" alt="Cosmetic sanctum figure" />
+        <div class="chip">ARMORY · COSMETIC</div>
+        <div class="gear-row">${["head", "chest", "weapon"].map((slot) => {
+          const item = GEAR.find((g) => g.id === state.equipped[slot]);
+          return `<button class="on" data-act="cycle" data-id="${slot}" title="Appearance only"><img src="${item ? item.img : "assets/fiber-edge.jpg"}" alt="" /><small>${item ? item.name : "Open " + slot}</small></button>`;
+        }).join("")}</div>
+        <p>Gear changes the look, never the worth. Vials do not drain. The light only brightens as you record wins.</p>
+      </aside>
+    </section>
+    <section class="stats">
+      <article class="stat"><header><span>MOMENTUM</span><span>✦</span></header><strong>${wins()} wins</strong><p>Every return counts</p></article>
+      <article class="stat"><header><span>XP EARNED</span><span>⚡</span></header><strong>${state.xp}</strong><p>${pct}% toward next level</p></article>
+      <article class="stat"><header><span>LAST CACHE</span><span>▣</span></header><strong>${esc((state.inventory && state.inventory[0] && state.inventory[0].name) || "None")}</strong><p>${state.inventory && state.inventory[0] ? state.inventory[0].rarity + " cosmetic" : "Record a quest to forge one"}</p></article>
+      <article class="stat"><header><span>ON THE BOARD</span><span>○</span></header><strong>${active.length} quests</strong><p>${active.length ? "Ready when you are" : "You cleared the board"}</p></article>
+    </section>
+    <section class="panel voices">
+      <div class="board-head"><div><div class="eyebrow">VOICES</div><h2>People in the hall</h2></div></div>
+      <p class="note">Tap a name. Each line says what it changes: a quest, a memory, or nothing. Stepping back takes nothing.</p>
+      <div class="voice-row">${roster().map((npc) => `<button class="voice" data-act="talk" data-id="${npc.id}"><img src="${npc.img}" alt=""><span><b>${esc(npc.name)}</b><small>${esc(npc.role)}${standingPhrase(npc) ? " · " + esc(standingPhrase(npc)) : ""}</small></span></button>`).join("")}</div>
+    </section>
+    <section class="panel">
+      <div class="board-head"><div><div class="eyebrow">ACTIVE BOARD</div><h2>Your quests</h2></div><div class="actions"><button class="ghost" data-act="offer">Another start</button><button class="primary" data-act="forge">+ Forge a quest</button></div></div>
+      <div class="filters">${["All", ...PILLARS].map((p) => `<button class="${ui.pillar === p ? "on" : ""}" data-act="pillar" data-id="${p}">${p}</button>`).join("")}</div>
+      <div class="filters"><span class="tag">TYPE</span>${["All", "Daily", "Weekly", "Main", "Personal"].map((t) => `<button class="${ui.type === t ? "on" : ""}" data-act="type" data-id="${t}">${t}</button>`).join("")}<span class="tag">STATUS</span><button class="on">Active</button></div>
+      <div class="quest-list">${shown.length ? shown.map(questCard).join("") : `<div class="empty"><strong>The board is clear.</strong><p>That is a win, not an empty score. Forge the next action that fits today, or leave it until you want one.</p></div>`}</div>
+    </section>`;
+}
+function nextMove() {
+  const chosen = state.quests.find((q) => q.id === state.chosen && q.status === "active");
+  if (!chosen) return `<p class="note">No action is pinned. Choose one below when you want a next step. Leaving it unpinned is allowed.</p>`;
+  return `<div class="forge-card"><header><span>NEXT MOVE</span><span>+${chosen.xp} XP</span></header><h3>${esc(chosen.title)}</h3><p class="note">${esc(chosen.text)}</p><button class="primary" data-act="seal" data-id="${chosen.id}">Seal this cache</button></div>`;
+}
+function questCard(q) {
+  const pinned = state.chosen === q.id;
+  return `<article class="quest ${q.pillar.toLowerCase()} ${pinned ? "pinned" : ""}"><div class="rail"></div><div class="q-body"><div class="tag">${q.pillar} · ${q.type}${q.effort ? " · " + q.effort : ""}${q.from ? " · " + esc(q.from) : ""}${pinned ? " · PINNED" : ""}</div><h3>${esc(q.title)}</h3><p>${esc(q.text)}</p><div class="q-pay"><b class="gold">+${q.xp} XP</b><b class="gold">+${q.coins || 0} gold</b><small>${q.reward === "Gold" ? "Gold-weighted" : "XP-weighted"} · Not today keeps both.</small></div></div><div class="actions"><button class="ghost" data-act="choose" data-id="${q.id}">${pinned ? "Pinned" : "Choose"}</button><button class="ghost" data-act="skip" data-id="${q.id}">Not today</button><button class="primary" data-act="seal" data-id="${q.id}">Seal cache</button></div></article>`;
+}
+function classTree() { return TREES[state.className] || TREES.Necromancer; }
+
+function spellBook() {
+  const tree = classTree();
+  const moves = tree.filter((sk) => sk.move);
+  if (!moves.length) return "";
+  const icons = { Necromancer: "assets/rune-sight.jpg", Sorcerer: "assets/rune-star.jpg", Assassin: "assets/rune-will.jpg", Barbarian: "assets/rune-roots.jpg", "Holy Knight": "assets/rune-light.jpg" };
+  const icon = icons[state.className] || "assets/rune-star.jpg";
+  const rows = moves.map((sk) => {
+    const on = state.skills.includes(sk.id);
+    return `<li class="${on ? "on" : ""}"><img src="${icon}" alt=""><b>${sk.move}</b><small>${on ? "Ready" : "Locked"}</small><span>${sk.text}</span></li>`;
+  }).join("");
+  return `<aside class="spellbook"><div class="eyebrow">SPELL BOOK</div><h3>${esc(state.className || "Path")} moves</h3><ul>${rows}</ul><p class="note">A move replaces the base strike once the stone is kept. A miss never closes it.</p></aside>`;
+}
+
+function viewSkills() {
+  const tree = classTree();
+  const layouts = {
+    Necromancer: { n1:[18,70], n2:[32,48], n3:[46,62], n4:[60,38], n5:[78,52] },
+    Sorcerer: { s1:[20,55], s2:[38,30], s3:[52,58], s4:[68,36], s5:[82,50] },
+    Assassin: { a1:[16,40], a2:[34,62], a3:[50,34], a4:[66,58], a5:[80,40] },
+    Barbarian: { b1:[18,62], b2:[34,44], b3:[48,66], b4:[62,40], b5:[78,58] },
+    "Holy Knight": { k1:[18,48], k2:[34,66], k3:[50,42], k4:[66,60], k5:[80,46] }
+  };
+  const pos = layouts[state.className] || Object.fromEntries(tree.map((sk, i) => [sk.id, [16 + i * 16, 40 + (i % 2) * 20]]));
+  const runes = { n1:"assets/rune-light.jpg", n2:"assets/rune-sight.jpg", n3:"assets/rune-will.jpg", n4:"assets/rune-star.jpg", n5:"assets/rune-roots.jpg", s1:"assets/rune-light.jpg", s2:"assets/rune-sight.jpg", s3:"assets/rune-will.jpg", s4:"assets/rune-star.jpg", s5:"assets/rune-hand.jpg", a1:"assets/rune-hand.jpg", a2:"assets/rune-will.jpg", a3:"assets/rune-sight.jpg", a4:"assets/rune-roots.jpg", a5:"assets/rune-star.jpg", b1:"assets/rune-roots.jpg", b2:"assets/rune-hand.jpg", b3:"assets/rune-will.jpg", b4:"assets/rune-star.jpg", b5:"assets/rune-light.jpg", k1:"assets/rune-hand.jpg", k2:"assets/rune-light.jpg", k3:"assets/rune-sight.jpg", k4:"assets/rune-star.jpg", k5:"assets/rune-will.jpg" };
+  const links = tree.slice(1).map((sk, i) => [tree[i].id, sk.id]);
+  const line = ([a, b]) => {
+    const [x1, y1] = pos[a];
+    const [x2, y2] = pos[b];
+    const live = state.skills.includes(a) && state.skills.includes(b);
+    const mx = (x1 + x2) / 2;
+    const my = (y1 + y2) / 2 - 6;
+    return `<path d="M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}" class="${live ? "live" : ""}"/>`;
+  };
+  return `<section class="constellation">
+    <header class="tree-bar">
+      <div><div class="eyebrow">SOUL CONSTELLATION</div><h2>The stones remember.</h2></div>
+      <div class="talent-orb"><b>${state.talents}</b><small>talents</small></div>
+    </header>
+    <div class="sky">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">${links.map(line).join("")}</svg>
+      ${tree.map((s) => {
+        const on = state.skills.includes(s.id);
+        const [x, y] = pos[s.id];
+        return `<button class="rune ${on ? "on" : ""}" style="left:${x}%;top:${y}%" data-act="skill" data-id="${s.id}"><img src="${runes[s.id]}" alt=""><span class="plate"><strong>${s.name}</strong><small>${on ? "Kept" : s.cost + " TP"}</small></span></button>`;
+      }).join("")}
+    </div>
+    <p class="tree-note">An awakened stone never goes dark. Missing a day does not close a path.</p>
+    ${spellBook()}
+  </section>`;
+}
+function viewProfile() {
+  const counts = Object.fromEntries(PILLARS.map((p) => [p, state.history.filter((h) => h.pillar === p).length]));
+  return `<section class="panel compact-head"><div class="eyebrow">THE PLAYER</div><h2>Profile</h2></section>
+    <div class="profile-grid">
+      <section class="identity panel"><div class="eyebrow">PATHFINDER PROFILE</div><div class="who"><div class="lvl">${initials(state.name)}</div><div><strong>${esc(state.name)}</strong><br><span>Level ${state.level} ${esc(state.title)} · built through real actions</span></div></div>
+        <div class="counts"><div><strong>${state.history.length}</strong><span>CLEARED</span></div><div><strong>${wins()}</strong><span>MOMENTUM</span></div><div><strong>${state.skills.length}</strong><span>SKILLS</span></div></div></section>
+      <section class="panel"><div class="eyebrow">YOUR BALANCE</div><div class="balance">${PILLARS.map((p) => `<article><header><span>${p}</span></header><strong>${counts[p] || 0}</strong><span class="tag">quests cleared</span><i style="width:${Math.min(100, (counts[p] || 0) * 30)}%;background:var(--${p.toLowerCase()})"></i></article>`).join("")}</div></section>
+    </div>
+    <div class="two">
+      <section class="panel"><div class="eyebrow">RECENT WINS</div>${state.history.slice(0, 4).map((h) => `<div class="win"><span>${esc(h.title)}</span><b class="gold">+${h.xp} XP</b></div>`).join("")}</section>
+      <section class="panel"><div class="eyebrow">CACHES</div>${(state.inventory || []).slice(0, 4).map((item) => `<div class="win"><span>${esc(item.name)}</span><b class="gold">${esc(item.rarity)}</b></div>`).join("") || `<p class="note">No cache opened yet. Record a quest to forge one.</p>`}</section>
+      <section class="panel"><div class="eyebrow">MILESTONES</div>
+        <div class="mile"><span>Keep returning<br><small>Log actions at your own pace</small></span><b>${Math.min(100, wins() * 7)}%</b></div>
+        <div class="mile"><span>First clear<br><small>Complete your first quest</small></span><b>${state.history.length ? "100%" : "0%"}</b></div>
+        <div class="mile"><span>Four pillars<br><small>Touch Mind, Body, Skills, and Connect</small></span><b>${PILLARS.filter((p) => counts[p]).length}/4</b></div>
+      </section>
+    </div>`;
+}
+function viewOptions() {
+  return `<section class="panel compact-head"><div class="eyebrow">ACCOUNT</div><h2>Options</h2></section>
+    <section class="panel"><div class="eyebrow">CHARACTER</div><label class="field">Name in the Sanctum<input id="pname" value="${esc(state.name)}" maxlength="24"></label>
+      <button class="primary" data-act="rename">Keep name</button>
+      <label class="toggle"><input type="checkbox" data-act="pref" data-id="sound" ${state.sound ? "checked" : ""}> Reward chime</label>
+      <label class="toggle"><input type="checkbox" data-act="pref" data-id="motion" ${state.motion ? "checked" : ""}> Motion and glow</label>
+      <label class="toggle"><input type="checkbox" data-act="pref" data-id="reminder" ${state.reminder ? "checked" : ""}> Save a reminder preference</label>
+      <p class="note">Sensors are optional. A decline never locks a quest.</p>
+      <label class="toggle"><input type="checkbox" data-act="sensor-pref" data-id="place" ${state.sensors && state.sensors.place === "granted" ? "checked" : ""}> Allow place</label>
+      <label class="toggle"><input type="checkbox" data-act="sensor-pref" data-id="motion" ${state.sensors && state.sensors.motion === "granted" ? "checked" : ""}> Allow motion</label>
+      <label class="toggle"><input type="checkbox" data-act="sensor-pref" data-id="camera" ${state.sensors && state.sensors.camera === "granted" ? "checked" : ""}> Allow camera</label>
+      <p class="note">A place fix or a motion seal finishes a quest cache. The compass reads magnetic north. Declining either still leaves a manual record, and nothing already earned is taken back.</p>
+      <div class="eyebrow">ACCOUNT TOOLS</div>
+      <div class="actions"><button class="ghost" data-act="preview">Preview the app</button><button class="ghost" data-act="export-save">Export save</button><button class="ghost" data-act="clear-sensors">Clear sensor grants</button><button class="ghost" data-act="new-game">New game</button><button class="ghost" data-act="reset">Reset this character</button></div>
+      <p class="note">New game and Reset both clear this browser save and return you to character creation at level 0. Nothing is kept.</p>
+      <p class="note">V1.0 Sanctum is local. A place fix, a motion seal, guilds, the market, and the map hordes are in this build. Cash checkout is not collected. Nothing already earned is taken back.</p>
+    </section>`;
+}
+const LOOT = [
+  { id: "cowl", name: "Rune Cowl", img: "assets/cowl.jpg" },
+  { id: "helm", name: "Ash Helm", img: "assets/helm.jpg" },
+  { id: "plate", name: "Forge Plate", img: "assets/plate.jpg" },
+  { id: "vest", name: "Sigil Vest", img: "assets/vest.jpg" },
+  { id: "blade", name: "Ember Blade", img: "assets/blade.jpg" },
+  { id: "staff", name: "Arcane Staff", img: "assets/staff.jpg" }
+];
+function openForge() {
+  const modal = document.getElementById("modal");
+  modal.hidden = false;
+  modal.innerHTML = `<form class="sheet" data-act="save-forge">
+    <div class="eyebrow">FORGE</div><h2>An action that fits today.</h2>
+    <p class="note">Small enough to begin. Declining later keeps what you already earned.</p>
+    <label class="field">Quest<input name="title" required maxlength="48" placeholder="Walk once around the block"></label>
+    <label class="field">Why it matters<textarea name="text" maxlength="140" placeholder="Because I want the day to include one true thing."></textarea></label>
+    <label class="field">Pillar<select name="pillar">${PILLARS.map((p) => `<option>${p}</option>`).join("")}</select></label>
+    <label class="field">Type<select name="type">${["Daily", "Weekly", "Main", "Personal"].map((t) => `<option>${t}</option>`).join("")}</select></label>
+    <div class="actions"><button class="ghost" type="button" data-act="close">Close</button><button class="primary" type="submit">Place on the board</button></div>
+    <div class="eyebrow" style="margin-top:14px">OR TAKE A SUGGESTED START</div>
+    ${SUGGESTED.map((s, i) => `<button type="button" class="ghost" data-act="suggest" data-id="${i}" style="margin:6px 6px 0 0">${s.title}</button>`).join("")}
+  </form>`;
+}
+function record(id, seal) {
+  if (!state.toured) return toast("Finish the tour first. It takes nothing and it pays nothing.");
+  const q = state.quests.find((item) => item.id === id);
+  if (!q) return;
+  const before = JSON.parse(JSON.stringify(state));
+  const result = LifeCraftEngine.completeQuest(state, q, { attune: true, seal: seal || "record" });
+  if (!result.success) return toast(result.error);
+  state = { ...state, ...result.updatedUser };
+  const bump = state.level >= 70 ? 1.5 : state.level >= 30 ? 1.25 : 1;
+  if (bump > 1 && result.rewardsGained) { state.xp += Math.round(result.rewardsGained.xp * (bump - 1)); state.gold += Math.round((result.rewardsGained.gold || 0) * (bump - 1)); }
+  save();
+  ui.undo = before;
+  const modal = document.getElementById("modal");
+  modal.hidden = false;
+  const bonus = result.rewardsGained.bonus ? " · class tint +" + result.rewardsGained.bonus : "";
+  modal.innerHTML = `<div class="cache sealed"><div class="eyebrow">REWARD CACHE</div><h2>The cache is sealed.</h2><img class="loom" src="assets/cache-closed.jpg" alt="Sealed cache"><p class="note">${esc(q.title)} is sealed by ${seal || "record"}. Open it when you want. Waiting costs nothing.</p><button class="primary pulse" data-act="open-cache">Open the cache</button></div>`;
+  fanfare("gate");
+  modal.dataset.grant = JSON.stringify({ xp: result.rewardsGained.xp, bonus: result.rewardsGained.bonus || 0, coins: result.rewardsGained.gold, levels: result.levelsGained, title: q.title, item: result.rewardsGained.item, chestId: result.chest.uniqueItemID, bonusText: bonus });
+  toast("Recorded. The next good action is easier to begin.", true);
+}
+function reveal() {
+  const grant = JSON.parse(document.getElementById("modal").dataset.grant);
+  const opened = LifeCraftEngine.openChest(state, grant.chestId);
+  if (opened.success) state = { ...state, ...opened.updatedUser };
+  save();
+  chime();
+  const gear = GEAR.find((item) => item.id === opened.itemGained.baseItemID);
+  const drop = opened.itemGained;
+  keepDrop(drop);
+  save();
+  const img = (gear && gear.img) || drop.img || "assets/cache-open.jpg";
+  const title = drop.kind === "quest" && drop.quest ? drop.quest.title : drop.name;
+  window.__lcLevels = grant.levels || 0;
+  window.__lcGold = grant.coins || 0;
+  revealRitual(title, img, `+${grant.xp} XP${grant.bonus ? " · class tint +" + grant.bonus : ""} · +${grant.coins} gold. ${esc(drop.buff || "")}. ${esc(drop.text || "")}`, (grant.levels ? "LEVEL " + (state.level) + " · " : "") + (drop.rarity || "CACHE") + " REVEAL", grant.xp, drop.rarity);
+  if (gear) {
+    const wear = document.querySelector(".cutscene");
+    if (wear) wear.insertAdjacentHTML("beforeend", `<button class="ghost" data-act="wear" data-id="${gear.id}">Dress the character</button>`);
+  }
+}
+function toast(text, undo) {
+  const el = document.getElementById("toast");
+  el.hidden = false;
+  el.innerHTML = `<span>${esc(text)}</span>${undo ? `<button class="tiny" data-act="undo">Undo</button>` : ""}`;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { el.hidden = true; ui.undo = null; }, 8000);
+}
+function tone(kind) {
+  if (!state.sound) return;
+  const ctx = tone.ctx || (tone.ctx = new (window.AudioContext || window.webkitAudioContext)());
+  if (ctx.state === "suspended") ctx.resume();
+  const now = ctx.currentTime;
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  const notes = { click: [520, 0.05], tab: [392, 0.12], cache: [220, 0.22], loot: [440, 0.32] };
+  const [freq, dur] = notes[kind] || notes.click;
+  o.type = kind === "cache" ? "sine" : "triangle";
+  o.frequency.setValueAtTime(freq, now);
+  if (kind === "loot") o.frequency.exponentialRampToValueAtTime(880, now + 0.16);
+  if (kind === "tab") o.frequency.exponentialRampToValueAtTime(620, now + 0.08);
+  g.gain.setValueAtTime(0.045, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+  o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + dur);
+}
+function chime() { tone("loot"); }
+function onClick(e) {
+  const b = e.target.closest("[data-act]");
+  if (!b || b.dataset.act === "pref") return;
+  const act = b.dataset.act;
+  const id = b.dataset.id;
+  tone(act === "view" ? "tab" : act === "open-cache" || act === "record" ? "cache" : act === "take-loot" ? "loot" : "click");
+  if (act === "pick-class") {
+    document.querySelectorAll(".class-card").forEach((el) => el.classList.remove("on"));
+    b.classList.add("on");
+    const hidden = document.querySelector(".create input[name=className]");
+    if (hidden) hidden.value = id;
+    return;
+  }
+  if (act === "tour-practice") {
+    document.getElementById("modal").hidden = true;
+    revealRitual("Practice cache", "assets/cache-burst.jpg", "A rehearsal. It paid nothing. A real seal always pays in full.", "PRACTICE", 0);
+    setTimeout(() => advanceTour("practice"), 1600);
+    return;
+  }
+  if (act === "selfie") return takeSelfie();
+  if (act === "selfie-cancel") { const m = document.getElementById("modal"); if (m._stream) m._stream.getTracks().forEach((t) => t.stop()); return openCreate(); }
+  if (act === "selfie-take") {
+    const video = document.querySelector(".ar video");
+    if (video) { const c = document.createElement("canvas"); c.width = 240; c.height = 240; c.getContext("2d").drawImage(video, 0, 0, 240, 240); blendFace(c.toDataURL("image/jpeg", 0.85)); }
+    const m = document.getElementById("modal"); if (m._stream) m._stream.getTracks().forEach((t) => t.stop());
+    return openCreate();
+  }
+  if (act === "ar-sensor") { state.sensors.camera = "granted"; save(); return openAr(id || "grove"); }
+  if (act === "sensor-yes") { state.sensors[id] = "granted"; save(); document.getElementById("modal").hidden = true; if (askSensor.pending) askSensor.pending(true); return; }
+  if (act === "sensor-no") { state.sensors[id] = "declined"; save(); document.getElementById("modal").hidden = true; if (askSensor.pending) askSensor.pending(false); return; }
+  if (act === "tour-next") return openTour(Number(id));
+  if (act === "tour-skip") { state.toured = true; save(); document.getElementById("modal").hidden = true; return render(); }
+  if (act === "close") {
+    const modal = document.getElementById("modal");
+    modal.hidden = true;
+    modal.innerHTML = "";
+    battle = null;
+  }
+  if (act === "forge") return openForge();
+  if (act === "view") { ui.view = id; location.hash = id; }
+  if (act === "recenter") { world.follow = true; world.panX = 0; world.panY = 0; world.stand = null; world.gated = ""; world.key = ""; }
+  if (act === "zoom") { world.zoom = Math.min(18, Math.max(13, world.zoom + (id === "in" ? 1 : -1))); world.key = ""; }
+  if (act === "lens-poi") openLens(id);
+  if (act === "life") {
+    const mark = (FIELD.life || []).find((item) => item.id === id);
+    if (!mark) return;
+    fanfare(mark.kind === "bell" ? "croak" : "win");
+    const btn = document.querySelector(".life." + mark.kind);
+    if (btn) { btn.classList.add("answered"); setTimeout(() => btn.classList.remove("answered"), 900); }
+    if (!state.claims["life-" + id]) {
+      state.xp += 8;
+      state.claims["life-" + id] = true;
+      save();
+      toast(mark.note + " +8 XP. Skipping it would have kept the same worth.");
+    } else toast(mark.note);
+  }
+  if (act === "horde") openBattle(id);
+  if (act === "field-cache") { if (!state.toured) { toast("A real cache pays. This touch only shows the motion."); return advanceTour("lens"); } openFieldCache(id); }
+  if (act === "strike") strike();
+  if (act === "guard") guardTurn();
+  if (act === "leave-battle") { battle = null; document.getElementById("modal").hidden = true; toast("You leave. Nothing is lost."); }
+  if (act === "join-guild") { burst(b, "red"); if (!state.toured) setTimeout(() => advanceTour("join"), 200);
+    const board = hall();
+    const guild = board.guilds.find((g) => g.id === id);
+    if (!guild || !guild.open) return toast("That hall is not open.");
+    if (!guild.members.includes(state.playerId)) guild.members.push(state.playerId);
+    state.guildId = guild.id;
+    saveHall(board); save();
+    toast(guild.name + " is open. You are in. Leaving later costs nothing.");
+  }
+  if (act === "leave-guild") {
+    const board = hall();
+    const guild = board.guilds.find((g) => g.id === state.guildId);
+    if (guild) guild.members = guild.members.filter((m) => m !== state.playerId);
+    state.guildId = "";
+    saveHall(board); save();
+    toast("You left. Nothing earned was taken.");
+  }
+  if (act === "make-guild") {
+    const name = prompt("Name the hall", "New Hearth");
+    if (!name) return;
+    const board = hall();
+    const gid = "g" + Date.now().toString(36);
+    board.guilds.unshift({ id: gid, name: name.slice(0, 28), open: true, members: [state.playerId], quest: { title: "Record 5 real actions", need: 5, progress: 0, xp: 30 } });
+    state.guildId = gid;
+    saveHall(board); save();
+    toast("Hall founded and left open so others can join.");
+  }
+  if (act === "guild-act") {
+    const board = hall();
+    const guild = board.guilds.find((g) => g.id === state.guildId);
+    if (!guild) return;
+    guild.quest.progress += 1;
+    if (guild.quest.progress >= guild.quest.need) {
+      guild.members.forEach((member) => {
+        board.grants[member] = board.grants[member] || [];
+        board.grants[member].push({ xp: guild.quest.xp, taken: member === state.playerId });
+      });
+      state.xp += guild.quest.xp;
+      guild.quest.progress = 0;
+      fanfare("win");
+      toast("The hall quest paid " + guild.quest.xp + " XP to every member.");
+    } else toast("Action added. " + guild.quest.progress + " / " + guild.quest.need + ". No one is marked late.");
+    saveHall(board); save();
+  }
+  if (act === "pick-guild-quest") {
+    const sample = GUILD_QUESTS.find((q) => q.id === id);
+    if (!sample) return;
+    if (!state.guildId) return toast(sample.title + " · " + sample.need + " acts · " + sample.xp + " XP to every member. Join a hall to set it.");
+    const board = hall();
+    const guild = board.guilds.find((g) => g.id === state.guildId);
+    if (!guild) return;
+    guild.quest = { title: sample.title, need: sample.need, progress: 0, xp: sample.xp };
+    saveHall(board);
+    toast(sample.title + " is the hall quest. A missed act costs nothing.");
+  }
+  if (act === "add-friend") {
+    const name = prompt("Friend's name", "");
+    if (!name) return;
+    state.friends = state.friends || [];
+    if (!state.friends.includes(name)) state.friends.push(name.slice(0, 24));
+    save();
+    toast(name + " marked. Talk to them in the hall. Nothing is taken if you do not.");
+  }
+  if (act === "talk") return openTalk(id);
+  if (act === "talk-choice") return onTalkChoice(id, b.dataset.next, b.dataset.choice || "");
+  if (act === "greet") {
+    const person = others().find((p) => p.name === id || p.id === id);
+    if (person) return openTalk(person.id);
+    return toast(id + " is on the ground. Add them from Guilds if you know them.");
+  }
+  if (act === "buy-gold") { burst(b, "gold");
+    const board = hall();
+    const item = board.listings.find((row) => row.id === id);
+    if (!item) return;
+    const gold = Math.round(item.cash * 50);
+    if (state.coins < gold) return toast("Not enough gold. The cash price is $" + item.cash.toFixed(2) + ". Gold is half, and no card is taken.");
+    state.coins -= gold;
+    if (!(state.owned || []).includes(item.gearId)) state.owned.push(item.gearId);
+    board.listings = board.listings.filter((row) => row.id !== id);
+    saveHall(board); save();
+    toast(item.name + " bought for " + gold + " gold, half of $" + item.cash.toFixed(2) + ".");
+  }
+  if (act === "list-gear") { burst(b, "red");
+    const gear = GEAR.find((item) => item.id === id);
+    if (!gear) return;
+    const cash = Number(prompt("Cash price in dollars", "4")) || 4;
+    const board = hall();
+    board.listings.unshift({ id: "list-" + Date.now(), seller: state.name, gearId: gear.id, name: gear.name, img: gear.img, cash: Math.max(1, cash) });
+    saveHall(board);
+    toast(gear.name + " listed at $" + cash.toFixed(2) + ". Gold buyers pay half.");
+  }
+  if (act === "seal") openSeal(id);
+  if (act === "seal-place") openPlaceSeal(id);
+  if (act === "fix") readFix(id || document.getElementById("modal").dataset.place);
+  if (act === "motion") readMotion(id || document.getElementById("modal").dataset.place);
+  if (act === "record-place") finishPlace(id, "record");
+  if (act === "ar") openAr(id);
+  if (act === "claim-ar") finishPlace(id, "camera");
+  if (act === "wear") {
+    const gear = GEAR.find((item) => item.id === id);
+    const result = LifeCraftEngine.equip(state, gear);
+    if (!result.success) return toast(result.error);
+    state = { ...state, ...result.updatedUser };
+    save();
+    toast(gear.kind === "rune" ? gear.name + " set. The buff is on the sheet." : gear.name + " worn. " + gear.class + " stats are on the sheet.");
+    document.getElementById("modal").hidden = true;
+  }
+  if (act === "cycle-jewel") {
+    const options = (state.trinkets || []).filter((item) => item.slot === id);
+    if (!options.length) return toast("No jewel in that slot yet. A cache can hold one.");
+    const idx = options.findIndex((item) => (item.id || item.baseItemID) === state.equipped[id]);
+    const jewel = options[(idx + 1) % options.length];
+    state.equipped[id] = jewel.id || jewel.baseItemID;
+    save();
+    toast(jewel.name + " worn. " + jewel.buff + ".");
+  }
+  if (act === "compass") askCompass();
+  if (act === "pillar") ui.pillar = id;
+  if (act === "type") ui.type = id;
+  if (act === "offer") {
+    const result = LifeCraftEngine.offerStarts(state, SUGGESTED);
+    state = { ...state, ...result.updatedUser };
+    save();
+    toast(result.added.length ? "New starts added. Nothing already on the board was removed." : "Those starts are already waiting.");
+  }
+  if (act === "take-loot") {
+    const gear = GEAR.find((item) => item.id === id);
+    if (gear) state.equipped[gear.slot] = gear.id;
+    save();
+    toast(gear ? gear.name + " is worn. Worth is unchanged." : "Look kept.");
+    document.getElementById("modal").hidden = true;
+  }
+  
+  if (act === "accept-seal") {
+    document.getElementById("modal").hidden = true;
+    toast("The seal is watching. You can keep playing. It will alert when the quest is done.");
+    watchQuest(id);
+    return;
+  }
+  if (act === "decline-seal") { document.getElementById("modal").hidden = true; toast("Declined. The seal stays open. Leaving costs nothing."); return; }
+
+  if (act === "watch") return askSensor(sensorPlan(state.quests.find((q) => q.id === id) || {}).kind === "motion" ? "motion" : "motion", (ok) => ok ? watchQuest(id) : toast("Declined. The seal stays open. Leaving costs nothing."));
+  if (act === "record") { burst(b, "gold"); record(id); }
+  if (act === "open-cache") return reveal();
+  if (act === "skip") {
+    const result = LifeCraftEngine.setAside(state, id);
+    if (!result.success) return toast(result.error);
+    state = { ...state, ...result.updatedUser };
+    save();
+    toast("Set aside. Past wins stay, and this quest can return later.");
+  }
+  if (act === "choose") { if (!state.toured) setTimeout(() => advanceTour("choose"), 200);
+    const result = LifeCraftEngine.choose(state, id);
+    if (!result.success) return toast(result.error);
+    state = { ...state, ...result.updatedUser };
+    save();
+  }
+  if (act === "suggest") {
+    const s = SUGGESTED[Number(id)];
+    state.quests.unshift({ ...s, id: "q" + Date.now(), status: "active" });
+    save();
+    document.getElementById("modal").hidden = true;
+  }
+  if (act === "cycle") {
+    const options = GEAR.filter((g) => g.slot === id && state.level >= g.level && (state.owned || []).includes(g.id));
+    const idx = options.findIndex((g) => g.id === state.equipped[id]);
+    const gear = options[(idx + 1) % options.length];
+    if (!gear) return toast("No owned piece in that slot yet.");
+    const result = LifeCraftEngine.equip(state, gear);
+    if (!result.success) return toast(result.error);
+    state = { ...state, ...result.updatedUser };
+    save();
+  }
+  if (act === "skill") {
+    if (state.skills.includes(id)) return;
+    const skill = SKILLS.find((s) => s.id === id);
+    const result = LifeCraftEngine.spendTalent(state, skill);
+    if (!result.success) return toast(result.error === "Not enough talent points." ? "Talents arrive with levels. The stone stays open." : result.error);
+    state = { ...state, ...result.updatedUser };
+    save();
+    chime();
+  }
+  if (act === "rename") {
+    const value = document.getElementById("pname").value.trim().slice(0, 24);
+    if (value) state.name = value;
+    save();
+  }
+  if (act === "wear-jewel") {
+    const jewel = (state.trinkets || []).find((item) => (item.id || item.baseItemID) === id);
+    if (!jewel) return;
+    state.equipped[jewel.slot] = jewel.id || jewel.baseItemID;
+    save();
+    toast(jewel.name + " worn. " + jewel.buff + ".");
+  }
+  if (act === "preview") { window.open(location.href, "lifecraft-preview"); toast("Preview opened in a new window."); return; }
+  if (act === "export-save") {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "lifecraft-save.json";
+    a.click();
+    return toast("Save exported. It stays on this device.");
+  }
+  if (act === "clear-sensors") {
+    state.sensors = { place: null, motion: null, camera: null };
+    save();
+    return toast("Sensor grants cleared. A decline still leaves the manual record.");
+  }
+  if (act === "reset" || act === "new-game") {
+    const modal = document.getElementById("modal");
+    modal.hidden = false;
+    modal.innerHTML = `<div class="cutscene"><div class="eyebrow">${act === "new-game" ? "NEW GAME" : "RESET"}</div><h2>Begin again at level 0?</h2><p class="note">This clears the character on this browser. Name, class, level, gold, and gear are not kept. A decline here changes nothing.</p><div class="actions"><button class="ghost" data-act="close">Keep this character</button><button class="primary" data-act="confirm-reset">Clear and begin</button></div></div>`;
+    return;
+  }
+  if (act === "confirm-reset") {
+    localStorage.removeItem(KEY);
+    state = { begun: false, toured: false, level: 0, xp: 0, coins: 0, name: "", className: "", quests: [], history: [], inventory: [], owned: [], equipped: {}, sound: true, motion: true };
+    save();
+    location.hash = "";
+    openCreate();
+    return;
+  }
+  if (act === "undo" && ui.undo) { state = ui.undo; ui.undo = null; save(); document.getElementById("modal").hidden = true; document.getElementById("toast").hidden = true; }
+  render();
+}
+
+const TOUR = [
+  { view: "sanctum", need: "", eyebrow: "WELCOME", title: "This is the Sanctum.", text: "A private room for real actions. Your worth is not a streak or a count. A rest day takes nothing.", cta: "Next" },
+  { view: "sanctum", need: "choose", eyebrow: "PIN IT", title: "Pin the first quest.", text: "Press Choose on Ten quiet minutes. Pinning keeps it in reach. It pays nothing yet.", cta: "" },
+  { view: "sanctum", need: "practice", eyebrow: "THE PAY", title: "Open a practice cache.", text: "This one is a rehearsal. It shows the reveal and pays nothing. A real seal, later, always pays.", cta: "Open the practice cache" },
+  { view: "lens", need: "lens", eyebrow: "THE LENS", title: "Touch the marked cache.", text: "On the land, press the glowing coffer. A real cache pays. This one only shows you the motion.", cta: "" },
+  { view: "guilds", need: "join", eyebrow: "A HALL", title: "Join an open hall.", text: "One click. You can leave later and keep what you earned. There is no ladder.", cta: "" }
+];
+let tourStep = 0;
+
+const CLASSES_UI = [
+  { id: "Necromancer", line: "Mind. Sight. The quiet work." },
+  { id: "Sorcerer", line: "Mind. Sight. The focused work." },
+  { id: "Assassin", line: "Skills. Craft. The precise work." },
+  { id: "Barbarian", line: "Body. Might. The physical work." },
+  { id: "Holy Knight", line: "Connect. Bond. The shared work." }
+];
+function takeSelfie() {
+  const modal = document.getElementById("modal");
+  modal.hidden = false;
+  modal.innerHTML = `<div class="ar"><video autoplay playsinline muted></video><div class="ar-card"><b>Your face</b><span>Front camera. It is set onto the figure. Skip leaves the iron portrait.</span><div class="actions"><button class="ghost" data-act="selfie-cancel">Skip</button><button class="primary" data-act="selfie-take">Take it</button></div></div></div>`;
+  const video = modal.querySelector("video");
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } }).then((stream) => { video.srcObject = stream; modal._stream = stream; }).catch(() => toast("Camera declined. The iron portrait stays."));
+  }
+}
+function blendFace(dataUrl) {
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 280; canvas.height = 360;
+    const ctx = canvas.getContext("2d");
+    const base = new Image();
+    base.onload = () => {
+      ctx.drawImage(base, 0, 0, 280, 360);
+      const wide = document.createElement("canvas");
+      wide.width = 280; wide.height = 360;
+      const w = wide.getContext("2d");
+      w.filter = "blur(14px) saturate(1.6) sepia(0.45)";
+      w.globalAlpha = 0.22;
+      w.drawImage(img, 92, 28, 96, 108);
+      ctx.drawImage(wide, 0, 0);
+      const diffuse = document.createElement("canvas");
+      diffuse.width = 280; diffuse.height = 360;
+      const d = diffuse.getContext("2d");
+      d.filter = "blur(5px) saturate(1.2) sepia(0.2)";
+      d.globalAlpha = 0.3;
+      d.drawImage(img, 104, 40, 72, 84);
+      ctx.drawImage(diffuse, 0, 0);
+      const face = document.createElement("canvas");
+      face.width = 280; face.height = 360;
+      const f = face.getContext("2d");
+      f.save();
+      f.beginPath();
+      f.ellipse(140, 80, 30, 36, 0, 0, Math.PI * 2);
+      f.clip();
+      f.filter = "contrast(0.96) saturate(0.72) brightness(0.74) sepia(0.12)";
+      f.drawImage(img, 108, 42, 64, 76);
+      f.restore();
+      const grain = f.getImageData(100, 40, 80, 80);
+      for (let i = 0; i < grain.data.length; i += 16) {
+        const n = (Math.random() - 0.5) * 8;
+        grain.data[i] = Math.max(0, Math.min(255, grain.data[i] + n));
+        grain.data[i + 1] = Math.max(0, Math.min(255, grain.data[i + 1] + n));
+        grain.data[i + 2] = Math.max(0, Math.min(255, grain.data[i + 2] + n));
+      }
+      f.putImageData(grain, 100, 40);
+      const mask = face.getContext("2d");
+      const g = mask.createRadialGradient(140, 80, 8, 140, 82, 40);
+      g.addColorStop(0, "rgba(0,0,0,1)");
+      g.addColorStop(0.55, "rgba(0,0,0,0.9)");
+      g.addColorStop(0.8, "rgba(0,0,0,0.4)");
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      mask.globalCompositeOperation = "destination-in";
+      mask.fillStyle = g;
+      mask.fillRect(0, 0, 280, 360);
+      ctx.drawImage(face, 0, 0);
+      ctx.save();
+      ctx.globalCompositeOperation = "multiply";
+      const shade = ctx.createRadialGradient(140, 96, 4, 140, 96, 34);
+      shade.addColorStop(0, "rgba(30, 18, 12, 0.0)");
+      shade.addColorStop(1, "rgba(20, 12, 8, 0.45)");
+      ctx.fillStyle = shade;
+      ctx.beginPath(); ctx.ellipse(140, 92, 30, 28, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.globalCompositeOperation = "soft-light";
+      const brow = ctx.createLinearGradient(140, 48, 140, 86);
+      brow.addColorStop(0, "rgba(246, 231, 178, 0.28)");
+      brow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = brow;
+      ctx.beginPath(); ctx.ellipse(140, 66, 26, 16, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      const scatter = ctx.createRadialGradient(140, 80, 6, 140, 80, 36);
+      scatter.addColorStop(0, "rgba(0, 0, 0, 0)");
+      scatter.addColorStop(0.6, "rgba(180, 60, 40, 0.0)");
+      scatter.addColorStop(1, "rgba(196, 72, 48, 0.22)");
+      ctx.fillStyle = scatter;
+      ctx.beginPath(); ctx.ellipse(140, 80, 32, 38, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      ctx.strokeStyle = "rgba(201, 162, 74, 0.18)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(140, 80, 29, 35, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      state.portrait = canvas.toDataURL("image/jpeg", 0.92);
+      save();
+      toast("Your face is on the figure.");
+    };
+    base.src = "assets/figure.jpg";
+  };
+  img.src = dataUrl;
+}
+function openCreate() {
+  const modal = document.getElementById("modal");
+  modal.hidden = false;
+  const cards = CLASSES_UI.map((c) => `<button type="button" class="class-card" data-act="pick-class" data-id="${c.id}"><b>${c.id}</b><small>${c.line}</small></button>`).join("");
+  modal.innerHTML = `<form class="sheet create" data-act="save-create"><div class="eyebrow">A NEW TRAVELER</div><h2>Name yourself. Choose a path.</h2><p class="note">You begin at level 0, with nothing worn and nothing owed. A class tints a matching action. It never reduces another. After this, a short tour. Then the Sanctum opens.</p><label class="field">Name<input name="name" required maxlength="24" placeholder="Your name"></label><div class="gender-row"><button type="button" class="ghost" data-act="pick-gender" data-id="male">Male</button><button type="button" class="ghost" data-act="pick-gender" data-id="female">Female</button></div><input type="hidden" name="gender" value="male"><div class="class-grid">${cards}</div><input type="hidden" name="className" value=""><div class="actions"><button type="button" class="ghost" data-act="selfie">Add your face</button><button class="primary" type="submit">Begin the tour</button></div><p class="note">A face is optional. Skip leaves the iron portrait. Nothing is taken either way.</p></form>`;
+}
+function openTour(step) {
+  tourStep = step || 0;
+  const card = TOUR[tourStep];
+  if (!card) { state.toured = true; save(); const m = document.getElementById("modal"); m.hidden = true; m.innerHTML = ""; return render(); }
+  ui.view = card.view;
+  render();
+  const modal = document.getElementById("modal");
+  if (card.need && card.need !== "practice") { modal.hidden = true; modal.innerHTML = ""; paintCoach(); return; }
+  modal.hidden = false;
+  const btn = card.need === "practice"
+    ? `<button class="primary" data-act="tour-practice">Open the practice cache</button>`
+    : `<button class="primary" data-act="tour-next" data-id="${tourStep + 1}">${card.cta || "Next"}</button>`;
+  modal.innerHTML = `<div class="cutscene tour"><div class="eyebrow">${card.eyebrow} · ${tourStep + 1} / ${TOUR.length}</div><h2>${card.title}</h2><p class="note">${card.text}</p><div class="actions">${btn}</div></div>`;
+}
+function paintCoach() {
+  const card = TOUR[tourStep];
+  if (!card) return;
+  let bar = document.getElementById("coach");
+  if (!bar) { bar = document.createElement("div"); bar.id = "coach"; document.body.appendChild(bar); }
+  bar.hidden = false;
+  bar.innerHTML = `<b>${card.eyebrow} · ${tourStep + 1} / ${TOUR.length}</b><span>${card.text}</span>`;
+}
+function advanceTour(need) {
+  const card = TOUR[tourStep];
+  if (!card || card.need !== need) return;
+  const bar = document.getElementById("coach");
+  if (bar) bar.hidden = true;
+  openTour(tourStep + 1);
+}
+document.body.addEventListener("click", onClick);
+document.body.addEventListener("change", (e) => {
+  const b = e.target.closest("[data-act='pref']");
+  if (!b) return;
+  if (b.dataset.act === "sensor-pref") { state.sensors = state.sensors || {}; state.sensors[b.dataset.id] = b.checked ? "granted" : "declined"; }
+    else state[b.dataset.id] = b.checked;
+  save();
+  render();
+});
+document.body.addEventListener("submit", (e) => {
+  const form = e.target.closest("[data-act='save-forge']");
+  if (!form) return;
+  e.preventDefault();
+  const data = new FormData(form);
+  state.quests.unshift({
+    id: "q" + Date.now(),
+    title: String(data.get("title")).slice(0, 48),
+    text: String(data.get("text") || "A chosen action.").slice(0, 140),
+    pillar: data.get("pillar"),
+    type: data.get("type"),
+    xp: data.get("type") === "Main" ? 90 : 40,
+    coins: 12,
+    status: "active"
+  });
+  save();
+  document.getElementById("modal").hidden = true;
+  render();
+});
+document.addEventListener("submit", (e) => {
+  const form = e.target.closest("[data-act=save-create]");
+  if (!form) return;
+  e.preventDefault();
+  const data = new FormData(form);
+  const name = String(data.get("name") || "").trim();
+  const cls = String(data.get("className") || "");
+  const gender = String(data.get("gender") || "male");
+  if (!name || !cls) return toast("Name yourself and choose a class.");
+  const fresh = freshState(name, cls);
+  fresh.gender = gender;
+  fresh.playerId = state.playerId || ("p" + Math.random().toString(36).slice(2, 8));
+  state = fresh;
+  save();
+  openTour(0);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !state.begun || !state.toured) return;
+  const modal = document.getElementById("modal");
+  if (modal.querySelector(".dialogue")) {
+    const who = modal.querySelector("[data-act='talk-choice']");
+    if (who && who.dataset.id) return onTalkChoice(who.dataset.id, "leave", "");
+    modal.hidden = true;
+    modal.innerHTML = "";
+    toast("You step back. Nothing was taken.");
+    render();
+    return;
+  }
+  modal.hidden = true;
+});
+render();
+stride();
+if (!state.begun) openCreate();
+else if (!state.toured && !location.hash) openTour(0);
+if (location.hash === "#forge") openForge();
+if (location.hash === "#lens") { ui.view = "lens"; render(); }
+if (location.hash === "#ar") openAr("grove");
+if (location.hash === "#grove") openLens("grove");
+pulse();
+setInterval(() => { pulse(); if (document.getElementById("world")) paintWorld(); }, 8000);
+setInterval(() => { if (state && state.begun) save(); }, 15000);
+document.addEventListener("visibilitychange", () => { if (document.hidden && state) save(); });
+window.addEventListener("beforeunload", () => { if (state) save(); });
+window.addEventListener("storage", () => { if (document.getElementById("world")) paintWorld(); });
