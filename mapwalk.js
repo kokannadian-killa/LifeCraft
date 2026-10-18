@@ -34,6 +34,26 @@
     return null;
   }
   const M_LAT = 111320, mLng = (lat) => 111320 * Math.cos(lat * Math.PI / 180);
+  // ---- prairie survey-grid roads (same grid as rural3d.js prairie fill): where OSM is sparse (fewer than 14 real
+  // buildings/roads within 450 m), gravel range roads run N-S every mile and township roads E-W every two miles.
+  // They count as roads for nearestRoad / nearestPath / edgePoints and randomWalkablePoint's on-road bias.
+  const MILE = 1609.34, gridKx = (lat) => 111320 * Math.cos((Math.floor(lat * 2) / 2 + 0.25) * Math.PI / 180); // 0.5 deg bands: stable grid
+  const sparseC = new Map();
+  function sparseAt(lat, lng) {
+    if (typeof realm === "undefined") return false;
+    const key = Math.round(lat * 200) + "," + Math.round(lng * 120) + ":" + realm.ver; if (sparseC.has(key)) return sparseC.get(key);
+    let n = 0; const kx = mLng(lat);
+    for (const cell of realm.cells.values()) { if (!cell || cell.status !== "ok" || cell.synthetic) continue;
+      for (const f of cell.feats) { if (f.syn || (f.t !== "b" && f.t !== "r") || !f.c) continue; const c = f.c[0]; if (Math.abs((c[0] - lat) * M_LAT) < 450 && Math.abs((c[1] - lng) * kx) < 450 && ++n >= 14) break; } if (n >= 14) break; }
+    const out = n < 14 && hasData(); if (sparseC.size > 400) sparseC.clear(); sparseC.set(key, out); return out;
+  }
+  function gridRoad(lat, lng) { // nearest synthetic road point {lat, lng, meters, name}
+    const dLat = MILE / M_LAT, dLng = MILE / gridKx(lat), kx = mLng(lat);
+    const ix = Math.round(lng / dLng), iy = 2 * Math.round(lat / dLat / 2);
+    const dr = Math.abs(lng - ix * dLng) * kx, dt = Math.abs(lat - iy * dLat) * M_LAT;
+    return dr <= dt ? { lat, lng: ix * dLng, meters: Math.round(dr * 10) / 10, name: "Range Road " + (((ix % 100) + 100) % 100 + 100), kind: "minor", syn: 1 }
+      : { lat: iy * dLat, lng, meters: Math.round(dt * 10) / 10, name: "Township Road " + (((iy % 100) + 100) % 100 + 500), kind: "minor", syn: 1 };
+  }
   function hasData() { return typeof realm !== "undefined" && [...realm.cells.values()].some((c) => c && c.status === "ok" && !c.synthetic); }
   // Coverage of the spawn radius: every z15 cell overlapping a SPAWN_R box around the player must be resolved
   // (real data, or a placeholder whose fetch already failed) before dataReady turns true.
@@ -69,7 +89,12 @@
       for (let i = 0; i < 60; i++) {
         const a = r() * Math.PI * 2, d = Math.sqrt(lo * lo + r() * (hi * hi - lo * lo));
         const p = { lat: lat0 + Math.sin(a) * d / M_LAT, lng: lng0 + Math.cos(a) * d / mLng(lat0) };
-        if (api.isWalkable(p.lat, p.lng)) { if (k > 1) p.widened = k; return p; }
+        if (!api.isWalkable(p.lat, p.lng)) continue;
+        if (r() < 0.72) { // on-road bias (players walk roads): snap to the nearest road (150 m; 900 m on the sparse survey grid) if it stays in the ring
+          const rd = nearestRoad(p.lat, p.lng, sparseAt(p.lat, p.lng) ? 900 : 150);
+          if (rd) { const dd = Math.hypot((rd.lat - lat0) * M_LAT, (rd.lng - lng0) * mLng(lat0)); if (dd >= lo && dd <= hi && api.isWalkable(rd.lat, rd.lng)) { const q = { lat: rd.lat, lng: rd.lng, onRoad: true }; if (k > 1) q.widened = k; return q; } }
+        }
+        if (k > 1) p.widened = k; return p;
       }
     }
     const road = nearestRoad(lat0, lng0, 5000);
@@ -93,6 +118,7 @@
         }
       }
     });
+    if (sparseAt(lat, lng)) { const g = gridRoad(lat, lng); if (g.meters <= lim && (!best || g.meters < best.meters)) best = g; }
     return best;
   }
   // Deterministic placeholder village for a z15 cell when no real data could be loaded (3D view only):
@@ -144,6 +170,11 @@
         }
       }
     });
+    if (sparseAt(lat, lng)) { // survey-grid roads: both verges every step
+      const dLat = MILE / M_LAT, dLng = MILE / gridKx(lat);
+      for (let ix = Math.floor((lng - R / kx) / dLng); ix <= Math.ceil((lng + R / kx) / dLng); ix++) { const x = (ix * dLng - lng) * kx; for (let y = -R; y <= R; y += step) { add(x + 4, y, "road"); add(x - 4, y, "road"); } }
+      for (let iy = Math.floor((lat - R / M_LAT) / dLat); iy <= Math.ceil((lat + R / M_LAT) / dLat); iy++) { if (iy % 2) continue; const y = (iy * dLat - lat) * M_LAT; for (let x = -R; x <= R; x += step) { add(x, y + 4, "road"); add(x, y - 4, "road"); } }
+    }
     return out;
   }
   const api = window.LifeCraftMap = Object.assign(window.LifeCraftMap || {}, {

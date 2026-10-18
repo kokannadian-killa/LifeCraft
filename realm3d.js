@@ -392,6 +392,8 @@ function init(canvas) {
   const ground = new THREE.Mesh(groundGeo, M.ground); world.add(ground);
   const shadowTex = canvasTex(64, 64, (g, w, h) => { const gr = g.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, "rgba(0,0,0,0.75)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, false);
   R = { renderer, scene, camera, world, T, M, ground, torch, moon, cutU, figs, shadowTex, figMeshes: new Map(), figMat: new Map(), cutMats: new Map(), mergedParts: null, art: null, texCache: new Map(), wanderers: [], dpr, dprMax: dpr, slow: 0, fast: 0, built: null, group: null, treeGeo: deadTreeGeometry(), stats: {} };
+  // Debug / perf harness: read-only three.js renderer stats (draw calls, triangles, live textures/geometries, programs).
+  window.__lcGLStats = () => { const i = renderer.info; return { calls: i.render.calls, triangles: i.render.triangles, points: i.render.points, lines: i.render.lines, frame: i.render.frame, textures: i.memory.textures, geometries: i.memory.geometries, programs: (i.programs || []).length, dpr: R && R.dpr, sprites: window.__lcSprites ? { defs: __lcSprites.defs.size, tex: __lcSprites.tex.size, phone: __lcSprites.phone, disposed: __lcSprites.disposed } : null }; };
   FX.setOccluder(occludedAt); FX.setBlocker && FX.setBlocker(blocked);
   import("./art3d.js").then((m) => { R.mergedParts = m.mergedParts; R.art = m.art; m.loadArt(R); }).catch(() => {});
   return R;

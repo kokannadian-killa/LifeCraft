@@ -1789,8 +1789,18 @@ async function realmFetch(key, cx, cy) {
   if (!(prev && prev.synthetic)) realm.cells.set(key, { status: "loading", feats: [] }); // a placeholder stays visible while retrying
   const bb = realmCellBox(cx, cy);
   const body = "data=" + encodeURIComponent(realmQuery(bb));
-  const timed = async (url, opts, ms) => { const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), ms); try { return await fetch(url, { ...opts, signal: ctl.signal }); } finally { clearTimeout(tm); } };
+  // The abort timer also covers reading the body (res.json()): a stalled body used to hang the cell on "loading" forever.
+  const timed = async (url, opts, ms) => { const ctl = new AbortController(); setTimeout(() => ctl.abort(), ms); return fetch(url, { ...opts, signal: ctl.signal }); };
+  // Watchdog: whatever happens below (parse error, a promise that never settles), the cell resolves as a synthetic
+  // placeholder after 60 s so coverage / dataReady still settle; it is retried later with backoff.
+  const dog = setTimeout(() => {
+    const c = realm.cells.get(key); if (!c || c.status !== "loading") return;
+    const feats = window.LifeCraftMap && LifeCraftMap.syntheticCell ? LifeCraftMap.syntheticCell(cx, cy) : [];
+    realm.cells.set(key, { status: "ok", feats, synthetic: true, tries: 0, retryAt: Date.now() + 30000, stalled: true }); realm.stalled = (realm.stalled || 0) + 1;
+    realm.busy = false; realm.ver++; try { window.dispatchEvent(new CustomEvent("lifecraft:mapdata", { detail: { cell: key, real: false, stalled: true, ver: realm.ver } })); } catch {} geoKick();
+  }, 60000);
   let ok = false;
+  try {
   // 1) Same-origin proxy (Cloudflare Pages _worker.js): cached, mirror failover, no CORS.
   if (!realm.noProxy || Date.now() > (realm.noProxyUntil || 0)) {
     try {
@@ -1799,7 +1809,7 @@ async function realmFetch(key, cx, cy) {
       if (res.ok && type.includes("json")) {
         const j = await res.json();
         // Worker passes raw Overpass JSON through ({elements}); {f, degraded} means "upstream down, use fallbacks".
-        if (Array.isArray(j.elements)) { realmStore(key, realmParse(j)); ok = true; realm.source = "proxy"; }
+        if (Array.isArray(j.elements)) { let parsed = null; try { parsed = realmParse(j); } catch (e) { realm.parseErr = String(e); console.warn("realmParse", key, e); } if (parsed) { realmStore(key, parsed); ok = true; realm.source = "proxy"; } }
         else if (Array.isArray(j.f) && !j.degraded) { realmStore(key, j.f); ok = true; realm.source = "proxy"; }
         else { realm.proxyDegraded = true; if (j.warming) realm.warming = true; }
       }
@@ -1814,7 +1824,7 @@ async function realmFetch(key, cx, cy) {
     try {
       if (!realm.bundled) realm.bundled = await (await fetch("assets/osm/index.json")).json();
       const id = REALM_Z + "/" + key;
-      if (realm.bundled.includes(id)) { const j = await (await fetch(`assets/osm/${id.replace(/\//g, "_")}.json`)).json(); realm.cells.set(key, { status: "ok", feats: j.f }); ok = true; realm.source = "bundled"; }
+      if (realm.bundled.includes(id)) { const j = await (await timed(`assets/osm/${id.replace(/\//g, "_")}.json`, {}, 15000)).json(); realm.cells.set(key, { status: "ok", feats: j.f }); ok = true; realm.source = "bundled"; }
     } catch {}
   }
   // 3) Public Overpass mirrors directly (skipped while the proxy is warming its cache: browsers mostly get CORS/504 there).
@@ -1822,10 +1832,14 @@ async function realmFetch(key, cx, cy) {
     try {
       const res = await timed(url, { method: "POST", body, headers: { "Content-Type": "application/x-www-form-urlencoded" } }, 15000);
       if (!res.ok) continue;
-      realmStore(key, realmParse(await res.json()));
+      const j = await res.json(); let parsed; try { parsed = realmParse(j); } catch (e) { realm.parseErr = String(e); console.warn("realmParse", key, e); continue; }
+      realmStore(key, parsed);
       ok = true; realm.source = "mirror"; break;
     } catch {}
   }
+  } catch (e) { console.warn("realmFetch", key, e); realm.fetchErr = String(e); }
+  clearTimeout(dog);
+  if (realm.cells.get(key) && realm.cells.get(key).stalled) return; // the watchdog already resolved this cell
   if (!ok) {
     // Never an empty world: a generated placeholder village fills the cell, and the cell is retried with
     // backoff (20 s, 40 s, 80 s, then every 160 s) so a warmed proxy cache replaces it.
@@ -1845,12 +1859,16 @@ async function realmFetch(key, cx, cy) {
   const cov = window.LifeCraftMap && LifeCraftMap.coverage ? LifeCraftMap.coverage() : null; // spawn radius not covered yet: fetch faster
   clearTimeout(realm.next); realm.next = setTimeout(() => { realm.drawKey = ""; geoKick(); }, cov && cov.loading ? 250 : 1600);
 }
-// Ask for the cells around the player (3x3 at most). One request in flight, 1.5 s apart, back off after a failure.
+// Ask for the cells around the player (3x3, plus any the spawn coverage needs). One request in flight, 1.5 s apart, back off after a failure.
 function realmWant() {
   const p = stand();
   const holdForFix = geo.waiting && !geo.gps; const [cx, cy] = realmCellOf(p.lat, p.lng);
   const P = project(p.lat, p.lng, REALM_Z), fx = P.x / 256 - cx, fy = P.y / 256 - cy;
   const order = [[0, 0], [fx < 0.5 ? -1 : 1, 0], [0, fy < 0.5 ? -1 : 1], [fx < 0.5 ? -1 : 1, fy < 0.5 ? -1 : 1], [-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]];
+  // Then every other cell the spawn-radius coverage needs: north of ~55 deg a z15 tile is narrower than the 650 m
+  // radius, so coverage spans 4 columns and the 3x3 ring alone left cells never requested (Whitehorse: 3 of 12 stuck).
+  const cov0 = window.LifeCraftMap && LifeCraftMap.coverage ? LifeCraftMap.coverage(p.lat, p.lng) : null;
+  if (cov0) for (const ck of cov0.cells) { const [x, y] = ck.split("/").map(Number); order.push([x - cx, y - cy]); }
   const keys = [];
   for (const [dx, dy] of order) {
     const k = (cx + dx) + "/" + (cy + dy);

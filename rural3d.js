@@ -109,7 +109,7 @@ export function sparse(me, feats) {
 }
 export function prairie(me, feats) {
   if (!me || !sparse(me, feats)) return [];
-  const kx = 111320 * Math.cos(me.lat * Math.PI / 180), dLat = MILE / 111320, dLng = MILE / kx;
+  const kx = 111320 * Math.cos((Math.floor(me.lat * 2) / 2 + 0.25) * Math.PI / 180), dLat = MILE / 111320, dLng = MILE / kx; // 0.5 deg band: the grid must not drift as you walk (mapwalk.js gridRoad uses the same)
   const gx = Math.floor(me.lng / dLng), gy = Math.floor(me.lat / dLat), out = [];
   for (let ix = gx - 1; ix <= gx + 1; ix++) for (let iy = gy - 1; iy <= gy + 1; iy++) {
     const key = ix + "," + iy; let cell = fillCache.get(key);
