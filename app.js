@@ -747,6 +747,7 @@ function friendSpeaker(name) {
     name: safe,
     role: "Someone you know",
     img: "assets/figure.jpg",
+    figure: "assets/npc-friend.png",
     token: safe.split(" ")[0] + "'s knot",
     tokenText: "A knot from " + safe + ". A keepsake, not a score.",
     standing: { ask: "asked how they are", walk: "offered a walk together", later: "said you would write later", apart: "let them be", stepped: "stepped back" },
@@ -1751,9 +1752,9 @@ function toggleStreetNames() {
 
 // Villager art (assets/npc-<id>.png) replaces the class art as soon as the file is present.
 const VILLAGER_OK = {};
-function figureOf(n) { return n && (VILLAGER_OK[n.id] ? n.villager : (n.figure || n.img)); }
+function figureOf(n) { return n && ((VILLAGER_OK[n.id] || VILLAGER_READY.has(n.id)) && n.villager ? n.villager : (n.figure || n.img)); }
 // Ids whose villager art has been added to assets/. Listed explicitly so missing files never cause 404s.
-const VILLAGER_READY = new Set([]);
+const VILLAGER_READY = new Set(["sera", "brann", "warden", "moss", "ilya", "mara", "jon"]);
 function loadVillagers() {
   [...NPCS, ...FOLK].forEach((n) => { if (!n.villager || !VILLAGER_READY.has(n.id)) return; const im = new Image(); im.onload = () => { VILLAGER_OK[n.id] = true; if (document.querySelector("#world .marks")) paintMarks(); }; im.src = n.villager; });
 }
@@ -1921,7 +1922,7 @@ function paintMarks() {
     return `<button class="npc bb ${met ? "met" : ""}" data-act="talk" data-id="${i.data.id}" data-mark="${esc((met && met.last) || "")}" title="${esc(phrase || i.data.role)}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><img src="${figureOf(i.data)}" alt=""><small>${esc(i.data.name)}</small></button>`;
   }).join("");
   const marks = LENS.map((p) => { const pt = project(p.lat, p.lng, z); return `<button class="node bb" data-act="lens-poi" data-id="${p.id}" style="left:${pt.x + ox}px;top:${pt.y + oy}px"><em></em><small>${esc(p.skin)}</small></button>`; }).join("");
-  const people = others().map((p) => { const pt = project(p.lat, p.lng, z); const who = speakerById(p.id); const fig = figureOf(who) || "assets/char-necro-f-10.png"; return `<button class="npc folk bb" data-act="talk" data-id="${esc(p.id)}" style="left:${pt.x + ox}px;top:${pt.y + oy}px;--s:${sc}"><img src="${fig}" alt=""><small>${esc(p.name)}</small></button>`; }).join("");
+  const people = others().map((p) => { const pt = project(p.lat, p.lng, z); const who = speakerById(p.id); const fig = figureOf(who) || "assets/npc-friend.png"; return `<button class="npc folk bb" data-act="talk" data-id="${esc(p.id)}" style="left:${pt.x + ox}px;top:${pt.y + oy}px;--s:${sc}"><img src="${fig}" alt=""><small>${esc(p.name)}</small></button>`; }).join("");
   const me = planePoint(stand().lat, stand().lng);
   el.querySelector(".marks").innerHTML = `${houses}${caches}${hordes}${life}${npcs}${people}<i class="range" data-range style="left:${me.x}px;top:${me.y}px"></i><span class="player-pin char bb" data-pin data-cls="${esc(state.className || "Pathfinder")}" style="left:${me.x}px;top:${me.y}px"><img class="fig" src="${charArt(state.className, state.level, state.gender)}" alt=""><small>${esc(state.name)}</small></span>${marks}`;
   buildSprites(el);
