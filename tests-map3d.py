@@ -100,7 +100,7 @@ with serve(WEB) as port:
         # 2.5D billboard enemies (sprite atlas + normal map) with GLB fallback
         fb = pg.evaluate("LifeCraftMap.stageBattle({horde:{id:'fb',kind:'ash',count:2}}), 0")
         pg.wait_for_function("__lcFx.stage && __lcFx.stage.crs && __lcFx.stage.crs.length", timeout=30000, polling=300)
-        ok('2.5D: horde without atlases (ash) -> horde GLB / procedural fallback', pg.evaluate("__lcFx.stage.crs.every(c=>!c.sprite)"))
+        ok('2.5D: ash now has ArtBot atlases (assets/sprites) -> billboards', pg.evaluate("__lcFx.stage.crs.every(c=>c.sprite)"))  # Lily: was the no-atlas fallback; all 8 hordes have sprites since the artbot merge
         pg.evaluate("LifeCraftMap.endStage()")
         pg.evaluate("LifeCraftMap.stageBattle({horde:{id:'sp',kind:'bone',count:3}})")  # ArtBot's real Bone File atlases
         pg.wait_for_function("__lcFx.stage && __lcFx.stage.crs && __lcFx.stage.crs.length===3 && __lcFx.stage.crs[0].sprite", timeout=30000, polling=300)

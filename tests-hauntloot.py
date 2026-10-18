@@ -22,7 +22,7 @@ with sync_playwright() as p:
     c=b.new_context(viewport=vp)
     c.route('**/api/osm*', lambda r: r.fulfill(status=200, content_type='application/json', body='{"f":[]}'))
     c.route('**/api/interpreter', lambda r: r.fulfill(status=200, content_type='application/json', body='{"elements":[]}'))
-    c.add_init_script("window.__scare=[]; Object.defineProperty(window,'LifeCraftMap',{configurable:true,get(){return this.__lcm},set(v){if(v&&!v.__stubbed){v.setScareLevel=(n)=>window.__scare.push(n);v.__stubbed=1}this.__lcm=v}});")
+    c.add_init_script("window.__scare=[]; Object.defineProperty(window,'LifeCraftMap',{configurable:true,get(){return this.__lcm},set(v){if(v&&!v.__stubbed){let inner=v.setScareLevel;const f=(n)=>{window.__scare.push(n);try{return inner&&inner(n)}catch(e){}};Object.defineProperty(v,'setScareLevel',{configurable:true,enumerable:true,get(){return f},set(x){if(x!==f)inner=x}});Object.defineProperty(v,'__stubbed',{value:1})}this.__lcm=v}});")
     pg=c.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.on('console',lambda m: m.type=='error' and 'Failed to load resource' not in m.text and errs.append(m.text))
     pg.goto(f'{BASE}/?dev=0'); pg.wait_for_timeout(500)

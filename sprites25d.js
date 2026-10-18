@@ -72,7 +72,7 @@ export function hordeCreature(horde, creature) {
 export function setDemo(on) { S.demo = !!on; }
 
 let PLANE = null;
-const V = new THREE.Vector3();
+const V = new THREE.Vector3(), QW = new THREE.Quaternion(), QY = new THREE.Quaternion(), ZUP = new THREE.Vector3(0, 0, 1);
 // Instantiate a billboard from a loaded def. Interface (shared with GLB creatures in worldfx.js):
 // { node, sprite:true, play(name, once), update(dt, camPos), hurt(), curAnim, mat, mesh }
 export function makeBillboard(def, opts = {}) {
@@ -104,9 +104,9 @@ export function makeBillboard(def, opts = {}) {
       cr.t += dt;
       // view: front / back / 34 from the camera angle vs the creature's facing (cr.face, radians, world)
       let mm = meta, maps = T;
-      if (camPos) { node.getWorldPosition(V); const a = Math.atan2(camPos.y - V.y, camPos.x - V.x);
+      if (camPos) { node.updateWorldMatrix(true, false); node.getWorldPosition(V); const a = Math.atan2(camPos.y - V.y, camPos.x - V.x);
         if (def.views && Object.keys(def.views).length) { const d = Math.abs(((a - cr.face) + Math.PI * 3) % (Math.PI * 2) - Math.PI); const v = d < 0.8 ? "front" : d > 2.3 ? "back" : "34"; if (v !== cr.view && (def.views[v] || v === "front")) { cr.view = v; const src = v === "front" ? def.maps : def.views[v].maps; mat.map = own(src.albedo); if (mat.normalMap !== undefined && src.normal) mat.normalMap = own(src.normal); mat.needsUpdate = true; T.map = mat.map; if (src.normal) T.normalMap = mat.normalMap; } if (cr.view !== "front") mm = def.views[cr.view].meta; }
-        node.rotation.z = a + Math.PI / 2 - (node.parent ? node.parent.rotation.z : 0); }
+        QY.setFromAxisAngle(ZUP, a + Math.PI / 2); if (node.parent) { node.parent.getWorldQuaternion(QW); node.quaternion.copy(QW.invert().multiply(QY)); } else node.quaternion.copy(QY); } // world yaw toward the camera (fresh world matrix; nested stage groups)
       const idx = cr.index(), cols = mm.cols, rows = mm.rows, c = idx % cols, r = Math.floor(idx / cols);
       for (const k of ["map", "normalMap", "emissiveMap"]) if (maps[k]) maps[k].offset.set(c / cols, 1 - (r + 1) / rows);
       // light procedural puppet layer on top (breathing bob; lean for attack / hit when the atlas has no such clip)

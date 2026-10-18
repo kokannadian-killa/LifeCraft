@@ -62,7 +62,7 @@ with sync_playwright() as p:
     pg.evaluate("LCBattle.HORDE_CONFIG.artManifest='art/manifest.json'; LCBattle.ART.tried=false; window.__ev=null; addEventListener('lifecraft:battlecreature',e=>__ev=e.detail,{once:true}); LCBattle.HORDE_CONFIG.idleMs=1e6; world.gated='x'; const h=FIELD.hordes[0]; h.hordeId='bone_file'; h.kind='bone_file'; openBattle(h.id)")
     pg.wait_for_function("LCBattle.ART.tried")
     cur=pg.evaluate("LCBattle.current"); ev=pg.evaluate("__ev")
-    ok(tag+' encounter exposes horde+creature (LCBattle.current + event)', cur and cur['hordeId']=='bone_file' and cur['creatureId'] in ['grunt','caster','skirmisher','elite'] and ev and ev['creatureId']==cur['creatureId'] and cur['art']['dir']==f"art/hordes/bone_file/{cur['creatureId']}/", cur)
+    ok(tag+' encounter exposes horde+creature (LCBattle.current + event)', cur and cur['hordeId']=='bone_file' and cur['creatureId'] in ['grunt','caster','skirmisher','elite'] and ev and ev['creatureId']==cur['creatureId'] and cur['art']['dir']==f"assets/sprites/hordes/bone_file/{cur['creatureId']}/", cur)
     ok(tag+' creature name shown in battle UI', cur['creatureName'] in pg.inner_text('#modal'))
     pg.evaluate("battle=null; document.getElementById('modal').hidden=true")
     if vp['width']==1366:
@@ -226,7 +226,7 @@ with sync_playwright() as p:
     # turn flow
     pg.evaluate("world.gated='x'; LCBattle.HORDE_CONFIG.idleMs=60000; openBattle(FIELD.hordes[0].id)")
     ok(tag+' battle open with two HP bars', pg.locator('.duelist i').count()==2)
-    ok(tag+' 3D horde figures with ground shadows', pg.locator('.lc-horde .lc-fig .lc-shadow').count()>=1 and pg.locator('.lc-horde .lc-fig img:visible').count()>=1, pg.locator('.lc-fig img:visible').count())
+    ok(tag+' 3D horde figures with ground shadows', pg.locator('.lc-horde .lc-fig .lc-shadow').count()>=1 and (pg.locator('.lc-horde .lc-fig img:visible').count()>=1 or pg.locator('.lc-horde .lc-fig .lc-enemy-sprite.on').count()>=1), pg.locator('.lc-fig img:visible').count())  # cut-out or ArtBot sprite
     hp0=pg.evaluate("battle.foe"); pg.evaluate("document.querySelector('[data-act=strike]').click()"); pg.wait_for_timeout(900)
     ok(tag+' strike lowers foe HP, foe answers', pg.evaluate("battle.foe")<hp0 and pg.evaluate("battle.you<battle.youMax"), pg.evaluate("[battle.foe,battle.you,battle.turn]"))
     # potion buy + use

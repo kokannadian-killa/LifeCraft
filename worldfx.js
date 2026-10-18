@@ -53,6 +53,7 @@ function glowMat(c) { const S = shared(); return S.glow[c] || (S.glow[c] = S.add
 function pillarMat(c) { const S = shared(); if (!S.pillar[c]) { const m = S.add(c, 0.55); m.map = S.pillarTex; m.side = THREE.DoubleSide; S.pillar[c] = m; } return S.pillar[c]; }
 
 const CW = { x: 0, y: 0 };
+const STAGE_CAM_W = new THREE.Vector3();
 function camW() { const c = F.R && F.R.camW; if (c) { CW.x = c[0]; CW.y = c[1]; } return CW; }
 function toWorld(lat, lng) { return F.s.toM(lat, lng); }
 function distMe(o) { const me = F.R.me; return Math.hypot(o.x - me[0], o.y - me[1]); }
@@ -376,7 +377,7 @@ function stageTick(st) {
   if (st.rebuild) stageBuild(st);
   const t = F.t, R = F.R;
   for (const c of st.crs) {
-    if (c.mixer) c.mixer.update(F.dt); else if (c.sprite) c.update(F.dt, st.cam.position);
+    if (c.mixer) c.mixer.update(F.dt); else if (c.sprite) c.update(F.dt, st.cam.getWorldPosition(STAGE_CAM_W));
     if (c.lunge) { const k = Math.min(1, (t - c.lunge.t0) / 0.7), f = Math.sin(k * Math.PI) * 2.6; c.node.position.set(c.home[0] - st.dir[0] * f, c.home[1] - st.dir[1] * f, 0); if (k >= 1) { c.lunge = null; c.play("idle"); } }
     if (c.recoil) { const k = Math.min(1, (t - c.recoil.t0) / 0.5), f = Math.sin(k * Math.PI) * 1.1; c.node.position.set(c.home[0] + st.dir[0] * f, c.home[1] + st.dir[1] * f, 0); if (k >= 1) { c.recoil = null; if (!c.dead) c.play("idle"); } }
   }
@@ -397,6 +398,7 @@ function stageTick(st) {
   R.world.matrix.identity(); R.world.matrixWorldNeedsUpdate = true;
   R.scene.fog.near = 14; R.scene.fog.far = 70;
   if (st.red > 0.01) R.scene.fog.color.setRGB(0.3 * st.red + 0.1, 0.03, 0.03);
+  for (const c of st.crs) if (c.sprite) c.update(0, st.cam.getWorldPosition(STAGE_CAM_W)); // face the camera where it ended up this frame (it moves after the loop above)
 }
 function sparkAt(x, y, z, col, n) { return burst(x, y, z, col, n || 40); }
 F.stageApi = {
