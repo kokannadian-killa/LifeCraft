@@ -8,6 +8,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Outfit:wght@340;420;520;600;720&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <script>
+    // Turn on the torn-parchment art only when it actually exists; otherwise CSS falls back to readable panels.
+    (function () { var t = new Image(); t.onload = function () { document.documentElement.classList.add("art-ok"); }; t.src = "assets/tatter.png"; })();
+    // Any missing picture shows a quiet rune placeholder instead of a broken-image icon.
+    window.addEventListener("error", function (e) {
+      var el = e.target;
+      if (el && el.tagName === "IMG" && !el.classList.contains("art-missing")) {
+        el.classList.add("art-missing");
+        el.src = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#1a140e"/><path d="M32 10 50 32 32 54 14 32Z" fill="none" stroke="#c9a24a" stroke-width="3"/><circle cx="32" cy="32" r="5" fill="#c9a24a"/></svg>');
+      }
+    }, true);
+  </script>
 </head>
 <body>
   <div class="app">

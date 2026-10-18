@@ -1625,3 +1625,21 @@ body.reduce .player-pin.char img.fig { animation: none; }
   margin-bottom: 2px;
 }
 
+
+/* ---- Missing-art fallback ----
+   The torn-parchment mask (assets/tatter.png) hides any panel completely when the
+   image is absent. Until the art loads (html.art-ok), draw panels as solid parchment
+   so every word stays readable. Once assets/ is shipped the original look returns. */
+html:not(.art-ok) .panel, html:not(.art-ok) .page-head, html:not(.art-ok) .figure-card,
+html:not(.art-ok) .constellation, html:not(.art-ok) .sheet, html:not(.art-ok) .cache,
+html:not(.art-ok) .lens-key, html:not(.art-ok) .stat {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  background: linear-gradient(160deg, #efe0bf 0%, #e2cc9f 55%, #cdb27e 100%) !important;
+  border: 1px solid #8a6420 !important;
+  box-shadow: 0 0 0 1px #3a2718, 0 10px 30px rgba(0,0,0,0.55) !important;
+}
+html:not(.art-ok) .sheet, html:not(.art-ok) .cache { padding: 32px 28px !important; }
+html:not(.art-ok) .panel, html:not(.art-ok) .page-head, html:not(.art-ok) .constellation,
+html:not(.art-ok) .lens-key, html:not(.art-ok) .stat { padding: 22px 24px !important; }
+img.art-missing { object-fit: contain; background: #1a140e; }
