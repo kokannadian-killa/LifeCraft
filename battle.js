@@ -39,12 +39,34 @@ const HORDE_CONFIG = {
   restAfterMs: 60 * 1000,    // no movement for this long = resting
   restMoveMeters: 8,
   restRegenPerMin: 0.2,      // fraction of max HP regained per minute of rest
-  animMs: 380,               // snappy turn animations
+  animMs: 380,
+  critChance: 0.12,               // snappy turn animations
   // rewards on a win (engine adds a random loot chest)
   xpBase: 24, xpPerLvl: 5, goldBase: 10, goldPerLvl: 2
 };
 
 let battle = null;
+
+// ---- Sound manager. Map event -> file under assets/sfx/. Missing files fall back to the
+// synth fanfare() voices from app.js, so it works before Ko's .wav files arrive. ----
+const SFX = {
+  files: { attack: null, hit: null, crit: null, miss: null, potion: null, victory: null, defeat: null, loot: null, levelup: null },
+  fallback: { attack: "hit", hit: "startle", crit: "level", miss: "croak", potion: "win", victory: "win", defeat: "croak", loot: "win", levelup: "level" },
+  volume: Number(localStorage.getItem("lifecraft.sfx.vol") || 0.8),
+  muted: localStorage.getItem("lifecraft.sfx.mute") === "1",
+  cache: {}, unlocked: false,
+  preload() { Object.entries(this.files).forEach(([k, f]) => { if (f && !this.cache[k]) { const a = new Audio(f); a.preload = "auto"; this.cache[k] = a; } }); },
+  unlock() { if (this.unlocked) return; this.unlocked = true; this.preload(); Object.values(this.cache).forEach((a) => { a.muted = true; a.play().then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; }); }); },
+  play(ev) {
+    if (this.muted || (typeof state !== "undefined" && state.sound === false)) return;
+    const a = this.cache[ev];
+    if (a) { const c = a.cloneNode(); c.volume = this.volume; c.play().catch(() => {}); return; }
+    if (typeof fanfare === "function" && this.fallback[ev]) try { fanfare(this.fallback[ev]); } catch (e) {}
+  },
+  setVolume(v) { this.volume = Math.max(0, Math.min(1, v)); localStorage.setItem("lifecraft.sfx.vol", this.volume); },
+  toggleMute() { this.muted = !this.muted; localStorage.setItem("lifecraft.sfx.mute", this.muted ? "1" : "0"); return this.muted; }
+};
+["pointerdown", "touchstart", "keydown"].forEach((t) => window.addEventListener(t, () => SFX.unlock(), { once: true, passive: true }));
 let hordeSeq = 0;
 
 // ---- Field: spawn / respawn ----
@@ -72,7 +94,7 @@ function makeHorde(skip) {
   const C = HORDE_CONFIG, k = C.kinds[Math.floor(Math.random() * C.kinds.length)];
   const level = hordeLevel();
   const count = C.figures[0] + Math.floor(Math.random() * (C.figures[1] - C.figures[0] + 1));
-  return { id: "h" + (++hordeSeq), kind: k.kind, base: k.name, name: k.name + " · Lv " + level, level, count, img: k.img, ...hordeSpot(skip) };
+  return { id: "h" + (++hordeSeq), kind: k.kind, base: k.name, name: k.name + " · Lvl " + level, level, count, img: k.img, ...hordeSpot(skip) };
 }
 function respawnHorde(id) {
   const i = FIELD.hordes.findIndex((h) => h.id === id);
@@ -128,6 +150,7 @@ function newBattle(horde, playerLevel, skills) {
 function battleStep(b, action, rng) {
   rng = rng || Math.random;
   const C = HORDE_CONFIG;
+  let crit = false;
   if (action === "special" && b.cd > 0) action = "strike";
   let dealt = 0, taken = 0;
   if (action === "strike" || action === "special") {
@@ -135,6 +158,7 @@ function battleStep(b, action, rng) {
     if (action === "special") { hit *= C.specialMult; b.cd = C.specialEvery; }
     if (b.focus) { hit *= C.guardFocus; b.focus = false; }
     if (b.fury > 0) { hit *= C.furyMult; b.fury--; }
+    if (rng() < C.critChance) { hit *= 1.5; crit = true; }
     dealt = Math.round(hit);
     b.foe -= dealt;
   }
@@ -143,13 +167,13 @@ function battleStep(b, action, rng) {
   if (action === "fury") b.fury = C.furyTurns;
   if (action !== "special" && b.cd > 0) b.cd--;
   b.turn++;
-  if (b.foe <= 0) return { dealt, taken, healed, over: "win", action };
+  if (b.foe <= 0) return { dealt, taken, healed, crit, over: "win", action };
   const diff = b.level - b.pl;
   let back = (C.foeDmgBase + b.level * C.foeDmgPerLvl + Math.floor(rng() * C.foeDmgRand)) * Math.max(0.4, 1 + diff * C.foeDmgPerLvlDiff);
   if (action === "guard") { back *= C.guardTaken; b.focus = true; }
   taken = Math.max(1, Math.round(back));
   b.you -= taken;
-  return { dealt, taken, healed, over: b.you <= 0 ? "lose" : null, action };
+  return { dealt, taken, healed, crit, over: b.you <= 0 ? "lose" : null, action };
 }
 // Headless sim for tuning: policy(b) -> action. Returns win rate.
 function simBattles(playerLevel, foeLevel, policy, n, out) {
@@ -224,6 +248,8 @@ document.addEventListener("DOMContentLoaded", () => { paintSatchelBtn(); setInte
 function openBattle(id) {
   initHordes();
   const horde = FIELD.hordes.find((item) => item.id === id);
+  const m = document.getElementById("modal");
+  if (battle && (m.hidden || !m.querySelector(".lc3d"))) battle = null; // stale battle from a closed screen
   if (!horde || battle) return;
   openSatchel.open = false;
   battle = newBattle(horde, state.level || 1, (state.skills || []).length);
@@ -237,7 +263,12 @@ function armIdle() {
   const b = battle;
   if (!b) return;
   clearTimeout(b.idleTimer);
-  b.idleTimer = setTimeout(() => { if (battle === b && !b.busy) battleAct("idle"); }, HORDE_CONFIG.idleMs);
+  b.idleTimer = setTimeout(() => {
+    if (battle !== b) return;
+    const m = document.getElementById("modal");
+    if (m.hidden || !m.querySelector(".lc3d")) { battle = null; return; } // battle screen was closed elsewhere
+    if (!b.busy) battleAct("idle");
+  }, HORDE_CONFIG.idleMs);
 }
 function battleAct(action) {
   const b = battle;
@@ -248,8 +279,10 @@ function battleAct(action) {
   const r = battleStep(b, action);
   const atk = attackFor(state.className, state.level);
   const verb = r.action === "special" ? atk.name + " lands for " + r.dealt + "." : r.action === "strike" ? "You land a blow for " + r.dealt + "." : r.action === "guard" ? "You raise a guard." : r.action === "heal" ? "You drink a healing potion (+" + r.healed + " HP)." : r.action === "fury" ? "Fury burns: your next " + HORDE_CONFIG.furyTurns + " attacks hit harder." : "You hesitate.";
-  if (r.dealt) { b.struck = true; b.phase = "strike"; b.lastHit = r.dealt; b.log = verb; fanfare("hit"); }
-  else { b.phase = r.action === "guard" ? "guard" : "open"; b.log = verb; }
+  b.crit = !!r.crit; b.healed = r.healed || 0;
+  if (r.dealt) { b.struck = true; b.phase = "strike"; b.lastHit = r.dealt; b.log = (r.crit ? "CRITICAL! " : "") + verb; SFX.play(r.crit ? "crit" : "attack"); }
+  else if (r.action === "heal" || r.action === "fury") { b.phase = "potion"; b.potion = r.action; b.log = verb; SFX.play("potion"); }
+  else { b.phase = r.action === "guard" ? "guard" : "open"; b.log = verb; if (r.action === "idle") SFX.play("miss"); }
   state.hp = Math.max(0, b.you);
   paintBattle();
   if (r.over === "win") return setTimeout(() => { if (battle === b) winBattle(); }, HORDE_CONFIG.animMs);
@@ -257,7 +290,8 @@ function battleAct(action) {
     if (battle !== b) return;
     b.phase = "answer"; b.lastHit = r.taken; state.hp = Math.max(0, b.you);
     b.log = verb + " They answer for " + r.taken + "." + (b.focus ? " Your guard sets up the next blow." : "");
-    fanfare("startle");
+    b.crit = false;
+    SFX.play("hit");
     paintBattle();
     b.busy = false;
     if (r.over === "lose") return setTimeout(() => { if (battle === b) loseBattle(); }, HORDE_CONFIG.animMs);
@@ -301,7 +335,10 @@ function paintBattle() {
   const sparks = battle.phase === "strike" || battle.phase === "answer" ? `<i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i>${motes}` : "";
   const phase = battle.phase || "open";
   const sp = battle.cd > 0 ? `${esc(atk.name)} (${battle.cd})` : esc(atk.name);
-  modal.innerHTML = `<div class="cutscene hit gate phase-${phase} ${battle.struck ? "shake" : ""}" data-cls="${esc(state.className)}" data-gender="${esc(state.gender || "male")}"><img class="backdrop" src="assets/battle-gate.jpg" alt=""><div class="flash"></div><div class="eyebrow">HORDE GATE</div><h2>${esc(battle.name)}</h2><div class="duel"><div class="duelist you"><img src="${charArt(state.className, state.level, state.gender)}" alt=""><b>You</b><small data-you-hp>${Math.max(0, battle.you)} / ${battle.youMax}</small><i style="width:${youPct}%"></i></div><div class="pack-wrap">${dmg}${sparks}<img class="pack" src="${frame}" alt=""></div><div class="duelist foe"><b>${esc(battle.name)}</b><small>${battle.count} figures · <span data-foe-hp>${Math.max(0, battle.foe)} / ${battle.foeMax}</span></small><i style="width:${foePct}%"></i></div></div><p class="note">${esc(battle.log)}</p><div class="actions"><button class="primary" data-act="special" ${battle.cd > 0 ? "disabled" : ""}>${sp}</button><button class="ghost" data-act="strike">Strike</button><button class="ghost" data-act="guard">Guard</button><button class="ghost" data-act="potion" data-id="heal" ${potions().heal > 0 ? "" : "disabled"}>Heal ×${potions().heal || 0}</button><button class="ghost" data-act="potion" data-id="fury" ${potions().fury > 0 ? "" : "disabled"}>Fury ×${potions().fury || 0}</button><button class="ghost" data-act="leave-battle">Leave</button></div><div class="lc-shop"><small>Turn ${battle.turn + 1}${battle.fury ? " · fury " + battle.fury : ""}${battle.focus ? " · focused" : ""} · Gold ${state.coins || 0}</small><button class="ghost" data-buy="heal">Buy heal ${HORDE_CONFIG.potionPrice.heal}g</button><button class="ghost" data-buy="fury">Buy fury ${HORDE_CONFIG.potionPrice.fury}g</button></div></div>`;
+  const fx = (battle.crit ? " crit" : "") + (battle.phase === "potion" ? " potion-" + battle.potion : "");
+  const burst = battle.phase === "potion" ? `<div class="lc-burst">${Array.from({ length: 14 }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div>` : "";
+  const heal = battle.phase === "potion" && battle.healed ? `<b class="dmg heal">+${battle.healed}</b>` : "";
+  modal.innerHTML = `<div class="cutscene hit gate lc3d${fx} phase-${phase} ${battle.struck && battle.phase !== "potion" ? "shake" : ""}" data-cls="${esc(state.className)}" data-gender="${esc(state.gender || "male")}"><img class="backdrop" src="assets/battle-gate.jpg" alt=""><div class="flash"></div><div class="eyebrow">HORDE GATE</div><h2>${esc(battle.name)}</h2><div class="lc-stage"><div class="lc-floor"></div><div class="lc-fog"></div>${burst}${heal}<div class="duel"><div class="duelist you"><img src="${charArt(state.className, state.level, state.gender)}" alt=""><b>You</b><small data-you-hp>${Math.max(0, battle.you)} / ${battle.youMax}</small><i style="width:${youPct}%"></i></div><div class="pack-wrap">${dmg}${sparks}<img class="pack" src="${frame}" alt=""></div><div class="duelist foe"><b>${esc(battle.name)}</b><small>${battle.count} figures · <span data-foe-hp>${Math.max(0, battle.foe)} / ${battle.foeMax}</span></small><i style="width:${foePct}%"></i></div></div></div><p class="note">${esc(battle.log)}</p><div class="actions"><button class="primary" data-act="special" ${battle.cd > 0 ? "disabled" : ""}>${sp}</button><button class="ghost" data-act="strike">Strike</button><button class="ghost" data-act="guard">Guard</button><button class="ghost" data-act="potion" data-id="heal" ${potions().heal > 0 ? "" : "disabled"}>Heal ×${potions().heal || 0}</button><button class="ghost" data-act="potion" data-id="fury" ${potions().fury > 0 ? "" : "disabled"}>Fury ×${potions().fury || 0}</button><button class="ghost" data-act="leave-battle">Leave</button></div><div class="lc-shop"><small>Turn ${battle.turn + 1}${battle.fury ? " · fury " + battle.fury : ""}${battle.focus ? " · focused" : ""} · Gold ${state.coins || 0}</small><button class="ghost" data-buy="heal">Buy heal ${HORDE_CONFIG.potionPrice.heal}g</button><button class="ghost" data-buy="fury">Buy fury ${HORDE_CONFIG.potionPrice.fury}g</button></div></div>`;
 }
 function winBattle() {
   const b = battle;
@@ -309,6 +346,7 @@ function winBattle() {
   const C = HORDE_CONFIG;
   const horde = FIELD.hordes.find((item) => item.id === b.id) || { name: b.name };
   const quest = { id: "horde-" + b.id, title: "Hold the " + horde.name, pillar: "Body", type: "Personal", xp: Math.round(C.xpBase + b.level * C.xpPerLvl), coins: Math.round(C.goldBase + b.level * C.goldPerLvl), status: "active" };
+  const lvl0 = state.level;
   const result = LifeCraftEngine.completeQuest(state, quest, { seal: "horde" });
   if (result.success) {
     state = { ...state, ...result.updatedUser };
@@ -323,6 +361,7 @@ function winBattle() {
   world.gated = "";
   const drop = result.success ? result.chest : null;
   revealRitual(drop ? drop.name : "You hold the ground", (drop && drop.img) || "assets/cache-open.jpg", `+${quest.xp} XP · +${quest.coins} gold. ${drop ? esc(drop.buff || "") : "The cache held a note."} ${potion ? "Found a " + (potion === "heal" ? "healing" : "fury") + " potion. " : ""}The horde scatters and gathers elsewhere.`, "THE HORDE BREAKS", quest.xp, drop && drop.rarity);
+  SFX.play("victory"); setTimeout(() => SFX.play(state.level > lvl0 ? "levelup" : "loot"), 450);
   paintWorld();
 }
 function loseBattle() {
@@ -330,6 +369,7 @@ function loseBattle() {
   battle = null;
   state.hp = Math.max(1, Math.round(playerMaxHp() * HORDE_CONFIG.retreatHp)); // HP only; rest restores it
   save();
+  SFX.play("defeat");
   document.getElementById("modal").innerHTML = `<div class="cutscene"><div class="eyebrow">YOU STEP BACK</div><h2>The horde still waits.</h2><p class="note">No XP, gold, level, or gear was taken. Guard to set up blows and use your class move. You can return later.</p><button class="primary" data-act="close">Leave the ground</button></div>`;
 }
-window.LCBattle = { rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };
+window.LCBattle = { SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };
