@@ -73,3 +73,11 @@
 
 ## v11 chests (2026-10-18)
 chest_common/rare/epic (closed,opening,open,loot_burst), mimic (idle,snap_open,chomp,hit,death), loot_cache (hidden,found,found_loop,sealing). Blender src/chest.py, 46-63 KB each. Preview art/previews/v11_chests.png. Known: mimic teeth hard to read, epic bands read brown not gold. Phone atlases done (v10, 8.5 MB). FX next.
+## v11.1–v16 map art (2026-10-18 ~3:00–3:30 PM MDT)
+- v11.1 chests: epic bands gold (+emissive), mimic teeth bigger/brighter, thinner lid bands. v11 archived in sprites/_archive/chests_v11. Preview previews/v11_1_chests.png.
+- v12 fx/ (tools/fx.py, procedural numpy): loot_sparkle, hit_spark, ember, fog_wisp, shrine_glow (additive, albedo premultiplied) + blood_splat (alpha). previews/v12_fx.png. fog_wisp has a faint loop seam.
+- v13 haunts/ (src/haunts.py): window_face, shadow_runner, ground_hands, red_eyes, headless_rider, ghost_wagon, cursed_lantern, wisp_trail, elevator_scream (256 overlay), pumpjack_lurch, whisper_vignette (screen overlay). Simple procedural silhouettes, v1 quality.
+- v14 player/avatar (src/humanoid.py rig, Blender): dirs S,SE,E,NE,N (+mirror for SW,W,NW) each own atlas in dirs/<d>/, directions.json; clips idle, walk, run, attack, hurt, victory, injured. 293 KB total. Hooded wanderer with warm lantern and sword. Mannequin-level detail.
+- v15 npcs/: moss (staff with light, raven on shoulder, lantern), villager_a (hat), villager_b (pitchfork); idle, talk; same 5-dir layout.
+- v16 props/ (src/props.py, src/road_decals.py): grain_elevator, ruined_barn, grain_bins, pumpjack (pump loop + lurch with red glow), broken_fence, shelterbelt_tree (sway), hay_bale, gravel_road_{straight,end,puddle} (top-down decals).
+- Bone File kit detail (tools/bone_kit_detail.py): eye colour sampled from KIT_PARTS.jpg "Glowing red eyes"; added to emissive only where painted albedo has small red specks in the head band, front/34 views (+phone). Painted sheets remain the base; grunt_front.png canonical; nothing else from the kit applied. Originals: hordes/bone_file/_archive/pre_kit_detail/. Log: hordes/bone_file/_kit_detail.json.
