@@ -1,17 +1,17 @@
 {
  "cell": [
-  120,
-  188
+  100,
+  143
  ],
  "cols": 8,
- "rows": 5,
+ "rows": 6,
  "atlas": [
-  960,
-  940
+  800,
+  858
  ],
  "pivot_px": [
-  60.0,
-  188
+  50.0,
+  143
  ],
  "clips": {
   "idle": {
@@ -38,8 +38,14 @@
    "fps": 12,
    "loop": false
   },
-  "death": {
+  "injured": {
    "start": 24,
+   "count": 6,
+   "fps": 6,
+   "loop": true
+  },
+  "death": {
+   "start": 30,
    "count": 12,
    "fps": 10,
    "loop": false

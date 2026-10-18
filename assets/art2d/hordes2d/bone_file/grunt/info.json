@@ -10,25 +10,29 @@
   "walk",
   "attack",
   "hit",
+  "injured",
   "death"
  ],
  "vfx": {
-  "death": "bone_dust",
-  "eyes": "#ff2a1a"
+  "death": "reward_burst",
+  "hit": "warm_flash"
  },
  "views": [
   "front",
+  "34",
   "back"
  ],
  "atlas_bytes": {
-  "front": 130620,
-  "back": 116490
+  "front": 138718,
+  "34": 103962,
+  "back": 114180
  },
- "atlas_total_kb": 241.3,
+ "atlas_total_kb": 348.5,
  "source": {
-  "concept": "web/assets/horde-bone.jpg",
+  "concept": "art/template2d/sources/bone_file/grunt_front.png",
   "views": {
-   "front": "art/template2d/sources/bone_file/grunt_front_alt_kontext.png",
+   "front": "art/template2d/sources/bone_file/grunt_front.png",
+   "34": "art/template2d/sources/bone_file/grunt_34.png",
    "back": "art/template2d/sources/bone_file/grunt_back.png"
   }
  }

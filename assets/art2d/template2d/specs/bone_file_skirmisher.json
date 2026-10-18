@@ -1,28 +1,42 @@
 {
  "horde": "bone_file",
- "concept": "web/assets/horde-bone.jpg",
- "vfx": {
-  "death": "bone_dust",
-  "eyes": "#ff2a1a"
- },
  "creature": "skirmisher",
  "name": "Marrow Crawler",
- "bbox": [
-  790,
-  509,
-  1089,
-  810
- ],
  "height_m": 1.0,
- "head_r": 0.18,
- "waist": 0.45,
- "mist_fade": 0.1,
- "island_frac": 0.2,
- "out": "art/hordes2d/bone_file/skirmisher",
- "views": {
-  "front": "art-drop/modelsheets/bone/skirmisher_front_2d.png",
-  "34": "art-drop/modelsheets/bone/skirmisher_34_2d.png",
-  "side": "art-drop/modelsheets/bone/skirmisher_side_2d.png",
-  "back": "art-drop/modelsheets/bone/skirmisher_back_2d.png"
+ "out": "art/sprites/hordes/bone_file/skirmisher",
+ "concept": "art/template2d/sources/bone_file/skirmisher_front.png",
+ "upscale": 1,
+ "max_h": 1024,
+ "mist_fade": 0,
+ "matting": "isnet-general-use",
+ "island_frac": 0.03,
+ "cell_h": 144,
+ "webp_q": 52,
+ "alpha_q": 45,
+ "aux_scale": 0.5,
+ "normal_q": 60,
+ "emissive_q": 45,
+ "head_r": 0.075,
+ "waist": 0.55,
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "angle_views": {
+  "front": {
+   "src": "art/template2d/sources/bone_file/skirmisher_front.png"
+  },
+  "34": {
+   "src": "art/template2d/sources/bone_file/skirmisher_34.png",
+   "webp_q": 44,
+   "alpha_q": 36,
+   "cell_h": 128
+  },
+  "back": {
+   "src": "art/template2d/sources/bone_file/skirmisher_back.png",
+   "webp_q": 44,
+   "alpha_q": 36,
+   "cell_h": 128
+  }
  }
 }

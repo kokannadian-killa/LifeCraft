@@ -38,6 +38,122 @@
    "height_m": 1.6,
    "kb": 58.7,
    "thumb": "thumb.webp"
+  },
+  "hordes/bone_file/grunt": {
+   "category": "hordes",
+   "horde": "bone_file",
+   "creature": "grunt",
+   "name": "Skeleton Footman",
+   "dir": "hordes/bone_file/grunt/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.8,
+   "kb": 348.5,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/bone_file/caster": {
+   "category": "hordes",
+   "horde": "bone_file",
+   "creature": "caster",
+   "name": "Bone Archer",
+   "dir": "hordes/bone_file/caster/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "kb": 350.0,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/bone_file/skirmisher": {
+   "category": "hordes",
+   "horde": "bone_file",
+   "creature": "skirmisher",
+   "name": "Marrow Crawler",
+   "dir": "hordes/bone_file/skirmisher/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.2,
+   "kb": 592.1,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/bone_file/elite": {
+   "category": "hordes",
+   "horde": "bone_file",
+   "creature": "elite",
+   "name": "Ossuary Knight",
+   "dir": "hordes/bone_file/elite/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 2.4,
+   "kb": 275.5,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
   }
  }
 }

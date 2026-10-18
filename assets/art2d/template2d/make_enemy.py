@@ -25,9 +25,13 @@ def lut_tone(rgb,A,pal,lift=1.0,keep_red=True):
         r,g,b=a[...,0],a[...,1],a[...,2]; red=(r>120)&(r>g*1.8)&(r>b*1.8); out[red]=a[red]
     return np.clip(255*(np.clip(out,0,255)/255)**(1/lift),0,255).astype(np.uint8)
 def load_figure(spec, view=None):
-    v=view or {}; img=Image.open(P(v.get('src',spec['concept']))).convert('RGB'); src=np.array(img)
+    v=view or {}; raw=Image.open(P(v.get('src',spec['concept']))); img=raw.convert('RGB'); src=np.array(img)
+    rawA=np.array(raw.convert('RGBA'))[...,3] if raw.mode in ('RGBA','LA','P') else None
+    if rawA is not None and (rawA<10).mean()<.02: rawA=None          # alpha channel present but unused
     l,t,r,b=v.get('bbox',spec.get('bbox',[0,0,img.width,img.height])); crop=src[t:b,l:r]; spec=dict(spec,**{k:x for k,x in v.items() if k not in('src','bbox')})
-    A=cutout.soft_alpha(crop, close=spec.get('close',8), max_hole=spec.get('max_hole',12000))
+    A=(rawA[t:b,l:r]/255.) if rawA is not None else (cutout.matte(crop,spec['matting']) if spec.get('matting') else None)
+    if A is None: A=cutout.soft_alpha(crop, lo=spec.get('alpha_lo'), hi=spec.get('alpha_hi'), close=spec.get('close',8), max_hole=spec.get('max_hole',12000), bg_field=spec.get('bg_field',False))
+    if spec.get('floor_cut'): A[int(A.shape[0]*spec['floor_cut']):]=0
     # neighbour figures overlap the bbox: keep only our side of min-alpha seams
     h,w=A.shape; X=np.arange(w)[None]; keep=np.ones_like(A)
     for side,gx in spec.get('seams',{}).items():
@@ -83,8 +87,9 @@ def puppet(img, glow, spec):
     upper_m=(1-lower_m)
     def lay(m): b=a.copy(); b[...,3]=(A*m*255).astype(np.uint8); return Image.fromarray(b)
     # body without head: inpaint the head disc from surrounding body colour so the head can move without a hole
-    hole=head_m>.05; idx=nd.distance_transform_edt(hole,return_distances=False,return_indices=True)
-    fill=a[idx[0],idx[1]].astype(float); fill[...,:3]=nd.gaussian_filter(fill[...,:3],(4,4,0))*.75  # darker = in shadow under skull
+    hole=head_m>.05; src_ok=(~hole)&(A>.6)          # fill only from opaque body pixels (never the transparent backdrop)
+    idx=nd.distance_transform_edt(~src_ok,return_distances=False,return_indices=True)
+    fill=a[idx[0],idx[1]].astype(float); fill[...,:3]=nd.gaussian_filter(fill[...,:3],(6,6,0))*.9
     body=a.astype(float); body[hole]=fill[hole]; body=body.astype(np.uint8)
     def layb(m): b=body.copy(); b[...,3]=(A*m*255).astype(np.uint8); return Image.fromarray(b)
     layers={'lower':(layb(lower_m),(w/2,waist)),'upper':(layb(upper_m),(w/2,waist)),'head':(lay(head_m),(cx,cy+hr*.8))}
@@ -93,7 +98,7 @@ def puppet(img, glow, spec):
         wm=Image.new('L',(w,h),0); ImageDraw.Draw(wm).polygon([tuple(p) for p in spec['_weapon_poly']],fill=255)
         wm=np.array(wm.filter(ImageFilter.GaussianBlur(2)))/255.
         whole=np.maximum(head_m,0); hole2=(wm>.05)
-        idx=nd.distance_transform_edt(hole2,return_distances=False,return_indices=True)
+        idx=nd.distance_transform_edt(~((~hole2)&(A>.6)),return_distances=False,return_indices=True)
         b2=body.astype(float); f2=b2[idx[0],idx[1]]; f2[...,:3]=nd.gaussian_filter(f2[...,:3],(5,5,0))*.92
         # behind the arm: only fill where the body silhouette continues (don't invent a slab where the arm sticks out)
         inside=nd.binary_closing(A>.5,iterations=10)&hole2&(nd.distance_transform_edt(~hole2)<1)
@@ -132,6 +137,11 @@ def pose(L, t, clip, k, nf, W):
         for n in L: o[n].update(dx=-e*W*.05)
         o['upper'].update(angle=7*e); o['head'].update(angle=12*e, dx=-e*W*.07); flash=max(0,1-u*1.3)
         if 'weapon' in o: o['weapon'].update(angle=18*e, dx=-e*W*.05)
+    elif clip=='injured':   # slumped, slow laboured breathing, head drooping: hurt but still dangerous
+        ph=math.sin(2*math.pi*k/nf)
+        for n in L: o[n].update(angle=-5, dy=6, dx=-W*.01)
+        o['upper'].update(angle=-9+1.5*ph, dy=8-2.5*ph, sy=1+.02*ph); o['head'].update(angle=-14+3*ph, dy=14-3*ph)
+        if 'weapon' in o: o['weapon'].update(angle=22+2*ph, dy=10)
     elif clip=='walk':
         ph=math.sin(2*math.pi*k/nf)
         for n in L: o[n].update(dy=-abs(ph)*6, angle=2*ph)
@@ -143,7 +153,7 @@ def pose(L, t, clip, k, nf, W):
         if 'weapon' in o: o['weapon'].update(angle=-60*e, dy=30*e, dx=-W*.06*e)   # scythe drops away
     return o,flash,dis
 
-CLIPS={'idle':(6,True,7),'walk':(6,True,9),'attack':(8,False,12),'hit':(4,False,12),'death':(12,False,10)}   # frames, loop, fps
+CLIPS={'idle':(6,True,7),'walk':(6,True,9),'attack':(8,False,12),'hit':(4,False,12),'injured':(6,True,6),'death':(12,False,10)}   # frames, loop, fps
 GOLD=np.array([255,205,110]); SOUL=np.array([150,230,255])
 
 def _spark(arr,x,y,r,col,a=255):
@@ -180,7 +190,7 @@ def render(spec, base, D, N, Em, layers, out, cell_h):
             if clip=='attack' and 'weapon' in LS and .35<=u<=.6 and reward:      # swing smear: warm arc glow on the blade frames
                 wa=np.array(Image.fromarray(ca).getchannel('A')).astype(float)
             if flash:   # satisfying hit flash: warm gold-white body + bright emissive edge
-                f=flash; ca=ca.astype(float); ca[...,:3]=ca[...,:3]*(1-f*.28)+np.array([250,240,225])*f*.28; ca=ca.astype(np.uint8)
+                f=flash; ca=ca.astype(float); ca[...,:3]=ca[...,:3]*(1-f*.2)+np.array([250,240,225])*f*.2; ca=ca.astype(np.uint8)
                 A=ca[...,3]>40; edge=A&~nd.binary_erosion(A,iterations=3)
                 ea[...,:3][edge]=(np.array([255,225,170])*f*.6).astype(np.uint8); ea[...,3][edge]=255
                 ea[...,:3][A]=np.maximum(ea[...,:3][A],(np.array([255,180,90])*f*.18).astype(np.uint8))
@@ -234,6 +244,8 @@ def build_view(spec, view, out):
     if 'weapon_poly' in view:
         vs['_weapon_poly']=[tf(p) for p in view['weapon_poly']]; vs['_weapon_pivot']=tf(view['weapon_pivot'])
         bx=view.get('body_x',[0,1e9]); a,b=tf((bx[0],0))[0],tf((bx[1],0))[0]; vs['_body_cx']=(a+b)/2; vs['_body_hw']=(b-a)/2
+    if vs.get('levels'):
+        lv=vs['levels']; a_=np.array(fig).astype(float); a_[...,:3]=np.clip((a_[...,:3]/255)**(1/lv.get('gamma',1))*lv.get('gain',1)*255,0,255); fig=Image.fromarray(a_.astype(np.uint8))
     import readability; fig=Image.fromarray(readability.apply(np.array(fig.convert('RGBA')),vs.get('readability')))   # template default lift
     fig.save(f'{out}/sprite.png',optimize=True)
     if vs.get('_ct_report'): json.dump(vs['_ct_report'],open(f'{out}/color_report.json','w'),indent=1)
