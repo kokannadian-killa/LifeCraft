@@ -35,9 +35,30 @@
   }
   const M_LAT = 111320, mLng = (lat) => 111320 * Math.cos(lat * Math.PI / 180);
   function hasData() { return typeof realm !== "undefined" && [...realm.cells.values()].some((c) => c && c.status === "ok" && !c.synthetic); }
+  // Coverage of the spawn radius: every z15 cell overlapping a SPAWN_R box around the player must be resolved
+  // (real data, or a placeholder whose fetch already failed at least twice) before dataReady turns true.
+  const SPAWN_R = 650;
+  function coverage(lat, lng, radiusM) {
+    const out = { need: 0, real: 0, synthetic: 0, loading: 0, cells: [] };
+    if (typeof realm === "undefined" || typeof realmCellOf !== "function") return out;
+    if (lat == null) { const p = typeof stand === "function" ? stand() : null; if (!p) return out; lat = p.lat; lng = p.lng; }
+    const r = radiusM || SPAWN_R, dLat = r / M_LAT, dLng = r / mLng(lat);
+    const [x0, y0] = realmCellOf(lat + dLat, lng - dLng), [x1, y1] = realmCellOf(lat - dLat, lng + dLng);
+    for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) {
+      const k = x + "/" + y, c = realm.cells.get(k) || (typeof realmLoadCell === "function" ? realmLoadCell(k) : null);
+      out.need++; out.cells.push(k);
+      if (c && c.status === "ok" && !c.synthetic) out.real++;
+      else if (c && c.synthetic && (c.tries || 0) >= 1) out.synthetic++;
+      else out.loading++;
+    }
+    out.ready = out.need > 0 && out.loading === 0 && out.real > 0;
+    return out;
+  }
+  function covered() { return coverage().ready === true; }
   // Uniform point in the ring [minM, maxM] around center that isWalkable; rejection sampling (60 tries).
   // Returns {lat, lng} or null. Without map data every point is walkable, so it simply returns a ring point.
   function randomWalkablePoint(center, minM, maxM, rnd) {
+    if (!hasData()) return null; // no map data yet: never guess (callers retry on lifecraft:mapdata)
     const r = rnd || Math.random, lat0 = +center.lat, lng0 = +center.lng;
     minM = Math.max(0, +minM || 0); maxM = Math.max(minM + 1, +maxM || minM + 50);
     for (let i = 0; i < 60; i++) {
@@ -118,7 +139,7 @@
     return out;
   }
   const api = window.LifeCraftMap = Object.assign(window.LifeCraftMap || {}, {
-    randomWalkablePoint, nearestRoad, nearestPath: nearestRoad, edgePoints, syntheticCell, hasData,
+    randomWalkablePoint, nearestRoad, nearestPath: nearestRoad, edgePoints, syntheticCell, hasData: covered,
     // A believable standing spot near (lat,lng): unchanged if walkable, else the sidewalk of the nearest road
     // (4.5 m from its centreline, on the side of the original point). Null when no change is needed/possible.
     believableSpot(lat, lng) {
@@ -131,7 +152,8 @@
     isWalkable(lat, lng) { if (!isFinite(lat) || !isFinite(lng)) return true; try { return !blockedBy(+lat, +lng); } catch { return true; } },
     blockedBy
   });
-  Object.defineProperty(api, "dataReady", { get: hasData, configurable: true, enumerable: true });
+  Object.defineProperty(api, "dataReady", { get: covered, configurable: true, enumerable: true });
+  api.coverage = coverage; api.anyData = hasData; api.SPAWN_R = SPAWN_R;
   // Place lore: when the player lingers (stays within LINGER_M for LINGER_MS) the map reports the spot once to
   // LifeCraftStory.placeVisit({lat, lng, tags, name}); it reports again only after leaving and lingering elsewhere.
   const LINGER_M = 40, LINGER_MS = 5 * 60 * 1000;
@@ -149,6 +171,62 @@
       return LifeCraftStory.placeVisit({ lat: p.lat, lng: p.lng, tags }); // story picks the nearest park/landuse feature (and its name) itself
     } catch { return null; }
   }
+
+  // ---------- world props for the 3D map (render-side; spawn/reward rules live in app.js) ----------
+  // Ravens: deterministic per z16 tile (seeded by tile coords) so nearby players see the same birds.
+  const RAVEN_Z = 16;
+  function tileRng(x, y, salt) { let a = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(salt || 1, 83492791)) >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function tileOf(lat, lng, z) { const n = 2 ** z, s = Math.sin(lat * Math.PI / 180); return [Math.floor((lng + 180) / 360 * n), Math.floor((0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n)]; }
+  function tileBox(x, y, z) { const n = 2 ** z, un = (yy) => 180 / Math.PI * Math.atan(Math.sinh(Math.PI - 2 * Math.PI * yy / n)); return { w: x / n * 360 - 180, e: (x + 1) / n * 360 - 180, n: un(y), s: un(y + 1) }; }
+  function ravensNear(lat, lng, radiusM) {
+    const R = radiusM || 300, [tx, ty] = tileOf(lat, lng, RAVEN_Z), out = [];
+    for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) {
+      const x = tx + dx, y = ty + dy, rnd = tileRng(x, y, 7), b = tileBox(x, y, RAVEN_Z);
+      if (rnd() > 0.55) continue;
+      let pick = null;
+      for (let i = 0; i < 8 && !pick; i++) { const p = { lat: b.s + rnd() * (b.n - b.s), lng: b.w + rnd() * (b.e - b.w) }; if (api.isWalkable(p.lat, p.lng)) pick = p; }
+      if (!pick) continue;
+      if (Math.hypot((pick.lat - lat) * M_LAT, (pick.lng - lng) * mLng(lat)) > R) continue;
+      out.push({ id: `rv-${RAVEN_Z}-${x}-${y}`, lat: pick.lat, lng: pick.lng });
+    }
+    return out;
+  }
+  function crumbQuestId() {
+    try { const q = (state.quests || []).find((x) => x.status === "active" && /crumb/i.test(x.title || "") && /raven/i.test(x.title || "")); return q ? q.id : null; } catch { return null; }
+  }
+  // Default prop provider for the 3D layer. Replace LifeCraftMap.mapProps to feed other lists; shape:
+  // { chests:[{id,lat,lng,rarity}], caches:[{id,lat,lng}], hordes:[{id,kind,lat,lng,count,level}], ravens:[{id,lat,lng}] }
+  function mapProps() {
+    const F = typeof FIELD !== "undefined" ? FIELD : {}, claims = (typeof state !== "undefined" && state.claims) || {};
+    const me = typeof stand === "function" ? stand() : null;
+    return {
+      chests: (F.caches || []).filter((c) => !claims["field-" + c.id] && !c.opened).map((c) => ({ id: c.id, lat: c.lat, lng: c.lng, rarity: c.rarity || "common" })),
+      caches: (F.lootCaches || F.loot || []).filter((c) => !c.opened && !claims["cache-" + c.id]).map((c) => ({ id: c.id, lat: c.lat, lng: c.lng, rarity: c.rarity })),
+      hordes: (F.hordes || []).map((h) => ({ id: h.id, kind: h.kind || h.id, lat: h.lat, lng: h.lng, count: h.count, level: h.level })),
+      ravens: me ? ravensNear(me.lat, me.lng, 300) : []
+    };
+  }
+  // 3D world FX API (worldfx.js, loaded with the close view). Calls made before it loads are forwarded once ready.
+  const fx = () => window.__lcFxApi || null;
+  function ensure3d() { try { if (!fx() && typeof setZoom === "function" && typeof world !== "undefined" && world.zoom < 18) setZoom(19); } catch {} }
+  const stageProxy = {};
+  ["hit", "lunge", "recoil", "injured", "victory", "death"].forEach((k) => { stageProxy[k] = (...a) => { const f = fx(); if (f && f.stage) return f.stage[k](...a); }; });
+  Object.defineProperty(stageProxy, "active", { get: () => !!(fx() && fx().staged()) });
+  function stageBattle(opts) {
+    ensure3d();
+    const go = () => { const f = fx(); if (!f) return false; const o = Object.assign({}, opts || {}); if (!o.heroSrc && typeof charArt === "function" && typeof state !== "undefined") try { o.heroSrc = charArt(state.className, state.level, state.gender); } catch {} f.stageBattle(o); document.getElementById("world") && document.getElementById("world").classList.add("staging"); return true; };
+    if (!go()) { let n = 0; const iv = setInterval(() => { if (go() || ++n > 40) clearInterval(iv); }, 150); }
+    return stageProxy;
+  }
+  function endStage() { const f = fx(); if (f) f.endStage(); const w = document.getElementById("world"); if (w) w.classList.remove("staging"); }
+  Object.assign(api, {
+    ravensNear, mapProps, crumbQuestId, tileOf,
+    stageBattle, endStage, stage: stageProxy,
+    feedRaven: (id) => !!(fx() && fx().feedRaven(id)),
+    scoutRaven: (id) => !!(fx() && fx().scoutRaven(id)),
+    revealCaches: (ids) => fx() && fx().revealCaches(ids),
+    fxState: () => fx() && fx().state()
+  });
   api.lingerCheck = lingerCheck; api.linger = linger;
   setInterval(() => { if (!document.hidden) lingerCheck(); }, 30000);
 })();

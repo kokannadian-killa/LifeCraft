@@ -1452,7 +1452,7 @@ function geoInit() {
   const granted = state.sensors && state.sensors.place === "granted";
   if (granted) startGps();
   else if (navigator.permissions && navigator.permissions.query) {
-    navigator.permissions.query({ name: "geolocation" }).then((p) => { if (p.state === "granted") startGps(); }).catch(() => {});
+    navigator.permissions.query({ name: "geolocation" }).then((p) => { if (p.state === "granted" || (p.state === "prompt" && state.toured && !DEV)) startGps(); }).catch(() => {});
   }
   window.addEventListener("keydown", (e) => {
     if (!DEV || e.target.closest("input, textarea, select")) return;
@@ -1482,9 +1482,13 @@ function onFix(pos) {
   const before = geo.fieldCenter;
   maybeReseed(fix);
   if (pos.coords.heading != null && isFinite(pos.coords.heading) && (pos.coords.speed || 0) > 0.6) geo.heading = pos.coords.heading;
-  if (geoMode() === "gps" || (first && geoMode() === "sim")) {
+  const now = performance.now(), gap = geo.lastFixAt ? now - geo.lastFixAt : 1000; geo.lastFixAt = now;
+  // GPS jitter: a fix that moved less than max(2.5 m, 35% of its accuracy) while no walk is under way is noise.
+  const jitter = !first && !geo.walk && meters(stand(), fix) < Math.max(2.5, (fix.acc || 0) * 0.35);
+  if (!jitter && (geoMode() === "gps" || (first && geoMode() === "sim"))) {
     const far = meters(stand(), fix) > 400;
-    walkTo(fix, { dur: far || first ? 0 : 900, fromGps: true });
+    // Smooth walking: glide to each fix over the time the next one usually takes (no stop-start between fixes).
+    walkTo(fix, { dur: far || first ? 0 : Math.max(350, Math.min(2500, gap * 1.05)), fromGps: true });
     if (first) world.follow = true;
   }
   if (geo.target && meters(stand(), geo.target) < 15) geo.target = null;
@@ -1548,12 +1552,15 @@ function geoFrame(t) {
   if (geo.walk) {
     const k = Math.min(1, (t - geo.walk.t0) / geo.walk.dur);
     const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-    geo.pos = { lat: geo.walk.from.lat + (geo.walk.to.lat - geo.walk.from.lat) * e, lng: geo.walk.from.lng + (geo.walk.to.lng - geo.walk.from.lng) * e };
+    geo.pos = { lat: geo.walk.from.lat + (geo.walk.to.lat - geo.walk.from.lat) * e, lng: geo.walk.from.lng + (geo.walk.to.lng - geo.walk.from.lng) * e }; geo.movedAt = t;
     if (k >= 1) geo.walk = null; else busy = true;
   }
-  if (DEV && stepSim(dt)) busy = true;
+  if (DEV && stepSim(dt)) { busy = true; geo.movedAt = t; }
   // Pitch eases toward the 2D/3D target; bearing eases toward the heading.
-  const wantPitch = geo.third ? pitchFor(world.zoom) : 0;
+  const wa = geo.third && gl3d.full && gl3d.stats && gl3d.stats.wallAhead;
+  const wallBoost = wa && wa.h > 5 && wa.d < 16 ? Math.min(14, (16 - wa.d) / 16 * 18) : 0; // look down over a near wall
+  geo.wallBoost = wallBoost;
+  const wantPitch = geo.third ? Math.min(78, pitchFor(world.zoom) + wallBoost) : 0;
   if (Math.abs(geo.pitch - wantPitch) > 0.2) { geo.pitch += (wantPitch - geo.pitch) * Math.min(1, dt / 140); busy = true; } else geo.pitch = wantPitch;
   const head = chaseHeading();
   const wantBearing = geo.third ? -head : 0;
@@ -1754,7 +1761,7 @@ async function realmFetch(key, cx, cy) {
   const timed = async (url, opts, ms) => { const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), ms); try { return await fetch(url, { ...opts, signal: ctl.signal }); } finally { clearTimeout(tm); } };
   let ok = false;
   // 1) Same-origin proxy (Cloudflare Pages _worker.js): cached, mirror failover, no CORS.
-  if (!realm.noProxy) {
+  if (!realm.noProxy || Date.now() > (realm.noProxyUntil || 0)) {
     try {
       const res = await timed(`/api/osm?bbox=${bb.s.toFixed(5)},${bb.w.toFixed(5)},${bb.n.toFixed(5)},${bb.e.toFixed(5)}`, {}, 45000);
       const type = res.headers.get("Content-Type") || "";
@@ -1765,7 +1772,10 @@ async function realmFetch(key, cx, cy) {
         else if (Array.isArray(j.f) && !j.degraded) { realmStore(key, j.f); ok = true; realm.source = "proxy"; }
         else { realm.proxyDegraded = true; if (j.warming) realm.warming = true; }
       }
-      else if (res.status === 404 || !type.includes("json")) realm.noProxy = true; // static host without the worker
+      else if (res.status === 404 || !type.includes("json")) { // static host without the worker: back off, retry later
+        realm.noProxy = true; realm.proxyMiss = (realm.proxyMiss || 0) + 1;
+        realm.noProxyUntil = Date.now() + Math.min(10 * 60000, 30000 * 2 ** Math.min(5, realm.proxyMiss - 1));
+      } else if (res.ok) { realm.noProxy = false; realm.proxyMiss = 0; }
     } catch {}
   }
   // 2) Bundled cells for the default area (Lee Ridge / Mill Woods), so the start spot always has the overlay.
@@ -1795,12 +1805,14 @@ async function realmFetch(key, cx, cy) {
   } else { realm.failed = false; realm.warming = false; }
   realm.busy = false; realm.ver++;
   // Other modules (battle spawns) listen for this: fired whenever OSM data loads or changes; LifeCraftMap.dataReady
-  // is true once any real (non-placeholder) cell is loaded.
+  // is true once every cell covering the 650 m spawn radius has resolved (LifeCraftMap.coverage()).
   try { window.dispatchEvent(new CustomEvent("lifecraft:mapdata", { detail: { cell: key, real: !!ok, ver: realm.ver, ready: !!(window.LifeCraftMap && LifeCraftMap.dataReady) } })); } catch {}
   if (typeof paintNote === "function") paintNote();
+  realm.drawKey = ""; try { applyCamera(); } catch {} // paint the streets now, not on the next camera move
   geoKick();
   // Keep filling the neighbouring cells, one request at a time.
-  clearTimeout(realm.next); realm.next = setTimeout(() => { realm.drawKey = ""; geoKick(); }, 1600);
+  const cov = window.LifeCraftMap && LifeCraftMap.coverage ? LifeCraftMap.coverage() : null; // spawn radius not covered yet: fetch faster
+  clearTimeout(realm.next); realm.next = setTimeout(() => { realm.drawKey = ""; geoKick(); }, cov && cov.loading ? 250 : 1600);
 }
 // Ask for the cells around the player (3x3 at most). One request in flight, 1.5 s apart, back off after a failure.
 function realmWant() {
@@ -1816,7 +1828,8 @@ function realmWant() {
     const have = realmLoadCell(k);
     if (have && !(have.synthetic && Date.now() > have.retryAt)) continue;
     if (!holdForFix && !realm.busy && Date.now() > realm.failUntil && Date.now() - realm.last > 1500) realmFetch(k, cx + dx, cy + dy);
-    else if (!realm.busy) { clearTimeout(realm.next); realm.next = setTimeout(() => { realm.drawKey = ""; geoKick(); }, 1600); }
+    else if (!realm.busy) { const cov = window.LifeCraftMap && LifeCraftMap.coverage ? LifeCraftMap.coverage() : null; // spawn radius not covered yet: fetch faster
+  clearTimeout(realm.next); realm.next = setTimeout(() => { realm.drawKey = ""; geoKick(); }, cov && cov.loading ? 250 : 1600); }
   }
   return keys.slice(0, 9);
 }
@@ -1836,7 +1849,9 @@ function glFrame(el, cam) {
   try {
     const u = 2 ** zp() / (156543.03392 * Math.cos(HERE.lat * Math.PI / 180));
     if (buildSprites.ver !== realm.ver) { buildSprites(el); placeSprites(el, cam, planePoint(stand().lat, stand().lng)); }
-    gl3d.stats = gl3d.mod.frame({ canvas: cv, W: cam.W, H: cam.H, ps: cam.ps, pitch: geo.pitch, bearing: geo.bearing, persp: PERSP, u, origin: { lat: HERE.lat, lng: HERE.lng }, me: stand(), feats: realmFeatures(), ver: realm.ver + ":" + realm.cells.size, figures: glFigures(), wanderArt: document.body.classList.contains("reduce") ? [] : WANDER_ART });
+    gl3d.stats = gl3d.mod.frame({ canvas: cv, W: cam.W, H: cam.H, ps: cam.ps, pitch: geo.pitch, bearing: geo.bearing, persp: PERSP, u, origin: { lat: HERE.lat, lng: HERE.lng }, me: stand(), feats: realmFeatures(), ver: realm.ver + ":" + realm.cells.size, figures: glFigures(), wanderArt: document.body.classList.contains("reduce") ? [] : WANDER_ART,
+      props: window.LifeCraftMap && LifeCraftMap.mapProps ? LifeCraftMap.mapProps() : null, heading: -geo.bearing, level: state.level || 0 });
+    markSprites(el, gl3d.stats);
     // Ambient life (wanderers, late textures) redraws at ~12 fps on its own timer, never through geo.raf.
     if (!gl3d.tick) gl3d.tick = setInterval(() => { const w = document.getElementById("world"); if (gl3d.full && w && !document.hidden && !geo.raf) applyCamera(); }, 85);
   } catch (e) { gl3d.failed = true; console.warn("3D realm off:", e); el.classList.remove("gl-on", "gl-full"); return false; }
@@ -1845,6 +1860,14 @@ function glFrame(el, cam) {
   gl3d.full = a >= 1;
   el.classList.add("gl-on"); el.classList.toggle("gl-full", gl3d.full); el.classList.toggle("gl-figs", gl3d.full);
   return gl3d.full;
+}
+// Labels / tap targets follow the GL depth: a sprite hidden behind a house gets .occluded (no label, no tap);
+// things worldfx draws as real 3D objects (chests, caches, hordes) hide their DOM standee (.fx-owned).
+function markSprites(el, st) {
+  if (!st) return;
+  const occ = new Set(st.occluded || []), own = new Set(st.fxOwned || []);
+  el.querySelectorAll(".sprites .sprite").forEach((n, i) => { const k = (n.dataset.act || "") + ":" + (n.dataset.id || i); n.classList.toggle("occluded", occ.has(k)); n.classList.toggle("fx-owned", own.has(k)); });
+  el.classList.toggle("staging", !!(st.fx && st.fx.staged));
 }
 function realmFeatures() {
   const keys = realmWant(); const all = [];
@@ -1970,7 +1993,7 @@ function applyCamera() {
   el.style.setProperty("--bb", ang < 1e-4 ? "none" : (x / sn).toFixed(4) + " " + (y / sn).toFixed(4) + " " + (zq / sn).toFixed(4) + " " + ang.toFixed(4) + "rad");
   // Player pin and walk range follow the live position.
   const pin = el.querySelector("[data-pin]"), range = el.querySelector("[data-range]");
-  if (pin) { pin.style.left = me.x + "px"; pin.style.top = me.y + "px"; }
+  if (pin) { pin.style.left = me.x + "px"; pin.style.top = me.y + "px"; pin.dataset.face = ((geo.moveHeading || 0) + 360) % 360 > 180 ? "left" : "right"; pin.classList.toggle("moving", !!(geo.walk || Object.keys(geo.keys).length)); }
   // Screen-space hero for the close view (no perspective squash), plus the torch light around the player.
   const hero = el.querySelector(".hero3d"), torch = el.querySelector(".torch");
   const lift = Math.max(0, Math.min(1, geo.pitch / PITCH3D));
@@ -1980,6 +2003,11 @@ function applyCamera() {
     if (!img.onerror) img.onerror = () => { if (/-f\.png$/.test(img.dataset.want || "")) { backArt.missing = true; img.setAttribute("src", backArt(state.className, "")); } };
     if (img.dataset.want !== src) { img.dataset.want = src; img.setAttribute("src", src); }
     hero.dataset.view = "back";
+    const moving = !!(geo.walk || Object.keys(geo.keys).length || (geo.movedAt && performance.now() - geo.movedAt < 700));
+    hero.classList.toggle("moving", moving);
+    // Travel direction relative to the camera: back view when walking away, mirrored when walking left.
+    const rel = (((geo.moveHeading || 0) + geo.bearing) % 360 + 540) % 360 - 180;
+    hero.dataset.face = !moving || Math.abs(rel) < 35 ? "away" : Math.abs(rel) > 145 ? "toward" : rel < 0 ? "left" : "right";
     hero.dataset.cls = state.className || "";
     hero.querySelector("small").textContent = state.name || "";
     hero.style.left = cam.ps.x + "px"; hero.style.top = cam.ps.y + "px";
@@ -2002,7 +2030,9 @@ function applyCamera() {
   const glOn = glFrame(el, cam);
   // At life-size close zoom the raster tiles and the SVG realm would be thousands of px per tile, far too
   // heavy to paint: they are skipped and the WebGL world (or, without WebGL, a themed ground) replaces them.
-  const deep = geo.third && zp() > 20.5;
+  // Only fall back to the flat themed ground when the WebGL realm can't take over (no GL / disabled); while the
+  // close camera is still pitching in, keep the streets drawn so startup never shows an empty dark field.
+  const deep = geo.third && zp() > 20.5 && (gl3d.failed || el.dataset.gl === "off" || !el.querySelector(".gl3d") || zp() > 22.5);
   el.classList.toggle("deep", deep);
   if (glOn || deep) {
     el.querySelectorAll(".sprites .realm-house").forEach((n) => n.remove()); realm.houseKey = "gl";
