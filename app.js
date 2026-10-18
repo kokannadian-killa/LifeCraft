@@ -1417,6 +1417,7 @@ function stopSpawns() {
     FIELD.caches.splice(0, FIELD.caches.length, ...FIELD.caches.filter((c) => !c.spawn), ...(spawnState.base || []));
   }
   if (typeof HORDE_CONFIG !== "undefined" && spawnState.cfgCount != null) HORDE_CONFIG.count = spawnState.cfgCount;
+  if (typeof topUpHordes === "function" && typeof initHordes === "function" && initHordes.done) try { topUpHordes(true); } catch {} // battle.js refills its own field
 }
 window.addEventListener("lifecraft:mapdata", () => revalidateSpawns());
 // battle.js hooks: a won spawned horde stays gone for its window; spawned hordes never wander or get

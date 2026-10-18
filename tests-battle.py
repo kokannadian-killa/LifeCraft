@@ -24,6 +24,7 @@ with sync_playwright() as p:
     FAKE_MANIFEST='{"hordes":{"horde_ash_walkers":{"file":"hordes/horde_ash_walkers.glb","animated":true},"horde_bone_file":{"file":"hordes/horde_bone_file.glb","animated":true}}}'
     if vp['width']==1366: c.route('**/art/manifest.json', lambda r: r.fulfill(status=200, content_type='application/json', body=FAKE_MANIFEST))
     else: c.route('**/art/manifest.json', lambda r: r.fulfill(status=404, body='nope'))
+    c.route('**/assets/osm/*', lambda r: r.fulfill(status=404, body=''))  # no bundled OSM tiles: map data never flips mid-test (spawn stubs stay in force)
     pg=c.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.on('console',lambda m: m.type=='error' and 'Failed to load resource' not in m.text and errs.append(m.text))
     pg.goto(f'{BASE}/?dev=0'); pg.wait_for_timeout(500)
@@ -46,6 +47,7 @@ with sync_playwright() as p:
     ok(tag+' respawn obeys walkable + moves', pg.evaluate("FIELD.hordes.every(h=>h.lat>stand().lat) && FIELD.hordes.length===LCBattle.HORDE_CONFIG.count && meters({lat:__old[0],lng:__old[1]}, FIELD.hordes[0])>=LCBattle.HORDE_CONFIG.respawnMove-1"))
     pg.evaluate("LifeCraftMap.isWalkable=()=>false; window.__n=FIELD.hordes.length; LCBattle.respawnHorde(FIELD.hordes[1].id)")
     ok(tag+' no walkable spot: graceful (dropped, no crash)', pg.evaluate("FIELD.hordes.length===__n-1"))
+    pg.evaluate("LifeCraftMap.isWalkable=()=>true; LCBattle.topUpHordes(true)")  # un-stub: master's bundled OSM tiles flip dataReady later and revalidate would drop every horde under the all-blocked stub
     # --- roster: 8 hordes x 4 creatures, bands, encounter exposure, art ---
     R=pg.evaluate("LCBattle.HORDE_ROSTER")
     ids=['ash_walkers','bone_file','iron_shades','moss_court','fallen_choir','fly_court','drowned_tide','velvet_masque']
