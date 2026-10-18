@@ -18,15 +18,15 @@ with sync_playwright() as p:
     n=pg.evaluate("FIELD.hordes.length"); ok(tag+' spawn count == config', n==pg.evaluate("LCBattle.HORDE_CONFIG.count"), n)
     lv=pg.evaluate("FIELD.hordes.map(h=>h.level-state.level)"); ok(tag+' levels spread below/at/above', min(lv)<0 or max(lv)>0, lv)
     # turn flow
-    pg.evaluate("world.gated='x'; openBattle(FIELD.hordes[0].id)")
+    pg.evaluate("world.gated='x'; LCBattle.HORDE_CONFIG.idleMs=60000; openBattle(FIELD.hordes[0].id)")
     ok(tag+' battle open with two HP bars', pg.locator('.duelist i').count()==2)
     hp0=pg.evaluate("battle.foe"); pg.click('[data-act=strike]'); pg.wait_for_timeout(900)
     ok(tag+' strike lowers foe HP, foe answers', pg.evaluate("battle.foe")<hp0 and pg.evaluate("battle.you<battle.youMax"), pg.evaluate("[battle.foe,battle.you,battle.turn]"))
     # potion buy + use
     pg.evaluate("state.coins=100; state.potions={heal:0,fury:0}"); pg.click('.lc-shop [data-buy=heal]'); pg.wait_for_timeout(100)
     ok(tag+' buy potion costs gold', pg.evaluate("state.potions.heal===1 && state.coins===100-LCBattle.HORDE_CONFIG.potionPrice.heal"))
-    pg.evaluate("battle.you=5; state.hp=5"); pg.click('[data-act=potion][data-id=heal]'); pg.wait_for_timeout(150)
-    ok(tag+' heal potion used as turn', pg.evaluate("state.potions.heal===0 && battle.you>5"), pg.evaluate("battle.you")); pg.wait_for_timeout(600)
+    pg.evaluate("battle.you=5; state.hp=5"); pg.evaluate("battle.busy=false; document.querySelector('[data-act=potion][data-id=heal]').click()"); pg.wait_for_timeout(150)
+    ok(tag+' heal potion used as turn', pg.evaluate("state.potions.heal===0 && battle.healed>0 && battle.turn===2"), pg.evaluate("[battle.you,battle.youMax,battle.log,battle.busy,battle.turn,state.potions]")); pg.wait_for_timeout(600)
     # win: loot + xp + gold + relocation
     before=pg.evaluate("({xp:state.xp,lvl:state.level,coins:state.coins,inv:(state.inventory||[]).length,id:battle.id,pos:[FIELD.hordes[0].lat,FIELD.hordes[0].lng]})")
     pg.evaluate("battle.foe=1; battle.busy=false"); pg.click('[data-act=strike]'); pg.wait_for_timeout(900)
