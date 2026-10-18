@@ -736,7 +736,7 @@ function openSatchel() {
   openSatchel.open = true;
   const p = potions(), P = HORDE_CONFIG.potionPrice;
   modal.hidden = false;
-  modal.innerHTML = `<div class="cutscene satchel"><div class="eyebrow">SATCHEL</div><h2>Potions</h2><p class="note">HP ${playerHp()} / ${playerMaxHp()}. Gold ${state.coins || 0}. Rest (stand still) to recover HP.</p><div class="lc-hp"><i style="width:${playerHp() / playerMaxHp() * 100}%"></i></div><p>Healing potion ×${p.heal || 0} · Fury potion ×${p.fury || 0}</p><div class="actions"><button class="ghost" data-buy="heal">Buy healing (${P.heal}g)</button><button class="ghost" data-buy="fury">Buy fury (${P.fury}g)</button><label class="toggle lc-vibe"><input type="checkbox" data-vibrate ${HAPTICS.on ? "checked" : ""}> Vibration (crits, wins, defeats)</label><button class="primary" data-satchel-close>Close</button></div></div>`;
+  modal.innerHTML = `<div class="cutscene satchel"><div class="eyebrow">SATCHEL</div><h2>Potions</h2><p class="note">HP ${playerHp()} / ${playerMaxHp()}. Gold ${state.coins || 0}. Rest (stand still) to recover HP.</p><div class="lc-hp"><i style="width:${playerHp() / playerMaxHp() * 100}%"></i></div><p>Healing potion ×${p.heal || 0} · Fury potion ×${p.fury || 0}</p><div class="actions"><button class="ghost" data-buy="heal">Buy healing (${P.heal}g)</button><button class="ghost" data-buy="fury">Buy fury (${P.fury}g)</button><label class="toggle lc-vibe"><input type="checkbox" data-vibrate ${HAPTICS.on ? "checked" : ""}> Vibration (crits, wins, defeats)</label><button class="ghost" data-tut>How battles work</button><button class="primary" data-satchel-close>Close</button></div></div>`;
 }
 document.addEventListener("click", (e) => {
   const vib = e.target.closest && e.target.closest("[data-vibrate]");
@@ -769,16 +769,18 @@ function openBattle(id) {
   paintBattle();
   armIdle();
   fanfare("gate");
+  if (!tutorialSeen()) openTutorial(0);
 }
 function armIdle() {
   const b = battle;
   if (!b) return;
   clearTimeout(b.idleTimer);
+  if (b.paused) return; // tutorial open: the horde waits; re-armed (full idleMs) when it closes
   b.idleTimer = setTimeout(() => {
     if (battle !== b) return;
     const m = document.getElementById("modal");
     if (m.hidden || !m.querySelector(".lc3d")) { battle = null; lcSound("music", "hub"); return; } // battle screen was closed elsewhere
-    if (!b.busy) battleAct("idle");
+    if (!b.busy && !b.paused) battleAct("idle");
   }, HORDE_CONFIG.idleMs);
 }
 function battleAct(action) {
@@ -863,7 +865,7 @@ function paintBattle() {
   const fx = (battle.crit ? " crit" : "") + (battle.phase === "potion" ? " potion-" + battle.potion : "");
   const burst = battle.phase === "potion" ? `<div class="lc-burst">${Array.from({ length: 14 }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div>` : "";
   const heal = battle.phase === "potion" && battle.healed ? `<b class="dmg heal">+${battle.healed}</b>` : "";
-  modal.innerHTML = `<div class="cutscene hit gate lc3d${battle.boss ? " lc-boss" : ""}${fx} phase-${phase} ${battle.struck && battle.phase !== "potion" ? "shake" : ""}" data-cls="${esc(state.className)}" data-gender="${esc(state.gender || "male")}"><img class="backdrop" src="assets/battle-gate.jpg" alt=""><div class="flash"></div><div class="eyebrow">HORDE GATE</div><h2>${esc(battle.name)}</h2><div class="lc-stage"><div class="lc-floor"></div><div class="lc-fog"></div>${burst}${heal}<div class="duel"><div class="duelist you"><img src="${charArt(state.className, state.level, state.gender)}" alt=""><b>You</b><small data-you-hp>${Math.max(0, battle.you)} / ${battle.youMax}</small><i style="width:${youPct}%"></i></div><div class="pack-wrap">${battle.boss ? `<div class="lc-boss-aura"></div><div class="lc-sprite lc-boss-overlay" aria-hidden="true"></div>` : ""}${dmg}${sparks}${hordeFigures(battle)}</div><div class="duelist foe"><b>${esc(battle.name)}</b>${battle.trait ? `<span class="lc-trait" data-trait="${battle.trait.id}" title="${esc(battle.trait.tip)}" aria-label="${esc(battle.trait.name + ": " + battle.trait.tip)}"><b class="lc-ticon">${battle.trait.icon}</b>${esc(battle.trait.name)}</span>` : ""}<small>${esc(battle.creature ? battle.creature.name : "")} · ${battle.count} figures · <span data-foe-hp>${Math.max(0, battle.foe)} / ${battle.foeMax}</span></small><i style="width:${foePct}%"></i></div></div></div><p class="note">${esc(battle.log)}</p><div class="actions"><button class="primary" data-act="special" ${battle.cd > 0 ? "disabled" : ""}>${sp}</button><button class="ghost" data-act="strike">Strike</button><button class="ghost" data-act="guard">Guard</button><button class="ghost lc-chip lc-rarity lc-rarity-uncommon" data-act="potion" data-id="heal" ${potions().heal > 0 ? "" : "disabled"}>Heal ×${potions().heal || 0}</button><button class="ghost lc-chip lc-rarity lc-rarity-rare" data-act="potion" data-id="fury" ${potions().fury > 0 ? "" : "disabled"}>Fury ×${potions().fury || 0}</button><button class="ghost" data-act="leave-battle">Leave</button></div><div class="lc-shop"><small>${battle.gear && (battle.gear.atk || battle.gear.def) ? `<span class="lc-gear" title="From equipped gear">Gear +${Math.round(battle.gear.atk * 100)}% atk · -${Math.round(battle.gear.def * 100)}% dmg</span> · ` : ""}Turn ${battle.turn + 1}${battle.fury ? " · fury " + battle.fury : ""}${battle.focus ? " · focused" : ""} · Gold ${state.coins || 0}</small><button class="ghost" data-buy="heal">Buy heal ${HORDE_CONFIG.potionPrice.heal}g</button><button class="ghost" data-buy="fury">Buy fury ${HORDE_CONFIG.potionPrice.fury}g</button></div></div>`;
+  modal.innerHTML = `<div class="cutscene hit gate lc3d${battle.boss ? " lc-boss" : ""}${fx} phase-${phase} ${battle.struck && battle.phase !== "potion" ? "shake" : ""}" data-cls="${esc(state.className)}" data-gender="${esc(state.gender || "male")}"><img class="backdrop" src="assets/battle-gate.jpg" alt=""><div class="flash"></div><div class="eyebrow">HORDE GATE</div><h2>${esc(battle.name)}</h2><div class="lc-stage"><div class="lc-floor"></div><div class="lc-fog"></div>${burst}${heal}<div class="duel"><div class="duelist you"><img src="${charArt(state.className, state.level, state.gender)}" alt=""><b>You</b><small data-you-hp>${Math.max(0, battle.you)} / ${battle.youMax}</small><i style="width:${youPct}%"></i></div><div class="pack-wrap">${battle.boss ? `<div class="lc-boss-aura"></div><div class="lc-sprite lc-boss-overlay" aria-hidden="true"></div>` : ""}${dmg}${sparks}${hordeFigures(battle)}</div><div class="duelist foe"><b>${esc(battle.name)}</b>${battle.trait ? `<span class="lc-trait" data-trait="${battle.trait.id}" title="${esc(battle.trait.tip)}" aria-label="${esc(battle.trait.name + ": " + battle.trait.tip)}"><b class="lc-ticon">${battle.trait.icon}</b>${esc(battle.trait.name)}</span>` : ""}<small>${esc(battle.creature ? battle.creature.name : "")} · ${battle.count} figures · <span data-foe-hp>${Math.max(0, battle.foe)} / ${battle.foeMax}</span></small><i style="width:${foePct}%"></i></div></div></div><p class="note">${esc(battle.log)}</p><div class="actions"><button class="primary" data-act="special" ${battle.cd > 0 ? "disabled" : ""}>${sp}</button><button class="ghost" data-act="strike">Strike</button><button class="ghost" data-act="guard">Guard</button><button class="ghost lc-chip lc-rarity lc-rarity-uncommon" data-act="potion" data-id="heal" ${potions().heal > 0 ? "" : "disabled"}>Heal ×${potions().heal || 0}</button><button class="ghost lc-chip lc-rarity lc-rarity-rare" data-act="potion" data-id="fury" ${potions().fury > 0 ? "" : "disabled"}>Fury ×${potions().fury || 0}</button><button class="ghost" data-act="leave-battle">Leave</button><button class="ghost lc-tut-btn" data-tut aria-label="How battles work">?</button></div><div class="lc-shop"><small>${battle.gear && (battle.gear.atk || battle.gear.def) ? `<span class="lc-gear" title="From equipped gear">Gear +${Math.round(battle.gear.atk * 100)}% atk · -${Math.round(battle.gear.def * 100)}% dmg</span> · ` : ""}Turn ${battle.turn + 1}${battle.fury ? " · fury " + battle.fury : ""}${battle.focus ? " · focused" : ""} · Gold ${state.coins || 0}</small><button class="ghost" data-buy="heal">Buy heal ${HORDE_CONFIG.potionPrice.heal}g</button><button class="ghost" data-buy="fury">Buy fury ${HORDE_CONFIG.potionPrice.fury}g</button></div></div>`;
   if (battle.boss) paintBossOverlay();
 }
 function winBattle() {
@@ -932,6 +934,38 @@ function decorateReveal(drop) {
   } catch (e) {}
 }
 function paintBossOverlay() { const el = document.querySelector("#modal .lc-boss-overlay"); if (el && !el.classList.contains("on")) spriteSheet(el, uiArt("boss_overlay"), ["loop"]); }
+// ---- First-fight tutorial: 4 short steps, skippable, shown once (state.battleTutorial + localStorage fallback),
+// replayable from the battle "?" button or the Satchel. The horde's idle auto-attack is paused while it's open.
+const TUTORIAL = [
+  { t: "Health bars", b: "The bar under you is your health. The bar under the horde is theirs. Empty theirs first to win." },
+  { t: "Strike or Guard", b: "Strike hits the horde. Guard blocks most of the next blow and makes your next attack stronger. Standing idle lets the horde hit you for free." },
+  { t: "Your class move", b: "The gold button is your class move. It hits much harder and is ready every 3 turns." },
+  { t: "Potions, and no risk", b: "Heal and Fury potions use a turn. Buy more with gold in the shop row or the Satchel. Losing costs nothing: you're healed and can try again." }
+];
+const TUT_KEY = "lifecraft.battleTutorial";
+function tutorialSeen() { try { if (state && state.battleTutorial) return true; return localStorage.getItem(TUT_KEY) === "1"; } catch (e) { return !!(state && state.battleTutorial); } }
+function markTutorialSeen() { try { state.battleTutorial = 1; save(); } catch (e) {} try { localStorage.setItem(TUT_KEY, "1"); } catch (e) {} }
+function openTutorial(step) {
+  step = step || 0;
+  let el = document.getElementById("lc-tut");
+  if (!el) { el = document.createElement("div"); el.id = "lc-tut"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); document.body.appendChild(el); }
+  if (battle) { battle.paused = true; clearTimeout(battle.idleTimer); }
+  const s = TUTORIAL[step], last = step === TUTORIAL.length - 1;
+  el.dataset.step = step;
+  el.innerHTML = `<div class="lc-tut-card"><div class="lc-tut-dots">${TUTORIAL.map((_, i) => `<i class="${i === step ? "on" : ""}"></i>`).join("")}</div><small>HOW BATTLES WORK · ${step + 1}/${TUTORIAL.length}</small><h3>${esc(s.t)}</h3><p>${esc(s.b)}</p><div class="lc-tut-actions"><button class="ghost" data-tut-skip>Skip</button><button class="primary" data-tut-next>${last ? "Got it" : "Next"}</button></div></div>`;
+  el.hidden = false;
+}
+function closeTutorial() {
+  const el = document.getElementById("lc-tut"); if (el) { el.hidden = true; el.innerHTML = ""; }
+  markTutorialSeen();
+  if (battle) { battle.paused = false; armIdle(); }
+}
+document.addEventListener("click", (e) => {
+  const c = e.target.closest ? e.target : null; if (!c) return;
+  if (c.closest("[data-tut-next]")) { e.stopPropagation(); const n = +document.getElementById("lc-tut").dataset.step + 1; if (n >= TUTORIAL.length) closeTutorial(); else openTutorial(n); return; }
+  if (c.closest("[data-tut-skip]")) { e.stopPropagation(); closeTutorial(); return; }
+  if (c.closest("[data-tut]")) { e.stopPropagation(); openTutorial(0); }
+}, true);
 function loseBattle() {
   // Losing is just not winning: no game over. HP is restored (defeatHpRestore) and NOTHING else changes
   // (xp, gold, items, potions untouched). The horde stays on the field and can be re-fought right away.
@@ -952,4 +986,4 @@ document.addEventListener("click", (e) => {
   const m = document.getElementById("modal"); m.hidden = true; m.innerHTML = "";
   openBattle(btn.dataset.battleRefight);
 }, true);
-window.LCBattle = { weeklyBoss, isoWeek, ensureBoss, bossBeaten, uiArt, spriteSheet, rollGear, randomizeDrop, equippedRolls, rarityClass, decorateReveal, RARITY_ORDER, atkCurve, defCurve, typicalGear, battleStats, gearBonus, HAPTICS, get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };
+window.LCBattle = { openTutorial, closeTutorial, tutorialSeen, TUTORIAL, weeklyBoss, isoWeek, ensureBoss, bossBeaten, uiArt, spriteSheet, rollGear, randomizeDrop, equippedRolls, rarityClass, decorateReveal, RARITY_ORDER, atkCurve, defCurve, typicalGear, battleStats, gearBonus, HAPTICS, get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };

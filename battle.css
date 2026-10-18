@@ -172,3 +172,18 @@ body.lc-mythic-shake #modal { animation: lc-mshake .6s cubic-bezier(.36,.07,.19,
 .horde[data-id^="boss-"] small { color: #ffd34d; font-weight: 800; }
 @media (max-width: 600px) { .lc-boss .lc-horde { transform: scale(1.2); } .lc-boss-aura { filter: blur(4px); } }
 @media (prefers-reduced-motion: reduce) { .lc-boss-aura { animation: none; } }
+
+/* ===== First-fight tutorial ===== */
+#lc-tut { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: flex-end; justify-content: center; padding: 16px 12px calc(24px + env(safe-area-inset-bottom)); background: rgba(5,4,3,.55); backdrop-filter: blur(2px); }
+#lc-tut[hidden] { display: none; }
+.lc-tut-card { max-width: 420px; width: 100%; background: linear-gradient(160deg, #2b2116, #120d08); border: 1px solid #c9a24a; border-radius: 14px; padding: 16px 18px; color: #f2e9d8; box-shadow: 0 0 30px rgba(201,162,74,.35), 0 12px 30px rgba(0,0,0,.6); animation: lc-tut-in .25s ease-out; }
+.lc-tut-card small { color: #c9a24a; letter-spacing: .12em; font-weight: 700; font-size: 11px; }
+.lc-tut-card h3 { margin: 6px 0 6px; font-size: 20px; color: #ffe6a8; }
+.lc-tut-card p { margin: 0 0 12px; line-height: 1.45; font-size: 15px; }
+.lc-tut-actions { display: flex; justify-content: space-between; gap: 10px; }
+.lc-tut-dots { display: flex; gap: 6px; margin-bottom: 8px; }
+.lc-tut-dots i { width: 22px; height: 4px; border-radius: 2px; background: #5a4a33; }
+.lc-tut-dots i.on { background: #ffcf5a; }
+.lc-tut-btn { min-width: 40px; }
+@keyframes lc-tut-in { from { transform: translateY(16px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .lc-tut-card { animation: none; } }
