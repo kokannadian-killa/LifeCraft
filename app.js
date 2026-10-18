@@ -1685,7 +1685,8 @@ function placeSprites(el, cam, me) {
 // localStorage), throttled to one request at a time, culled to the view.
 // ---------------------------------------------------------------------------
 const REALM_Z = 15, REALM_TTL = 7 * 864e5, REALM_KEY = "lifecraft.realm2.";
-const REALM_ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+// Fallback mirrors for Canadian players: reliable public instances first; maps.mail.ru dropped (RU-hosted).
+const REALM_ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
 const realm = { cells: new Map(), busy: false, last: 0, failUntil: 0, ver: 0, drawKey: "", failed: false, names: true };
 try { realm.names = localStorage.getItem("lifecraft.streetNames") !== "0"; } catch {}
 function realmCellOf(lat, lng) { const P = project(lat, lng, REALM_Z); return [Math.floor(P.x / 256), Math.floor(P.y / 256)]; }

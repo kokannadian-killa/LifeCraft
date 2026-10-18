@@ -5,6 +5,7 @@
 // lifecraft:toofar, lifecraft:hordetapped); reward/spawn logic listens to those (see MAP-NOTES.md).
 import * as THREE from "./vendor/three.module.min.js";
 import { art, loadGLB, cloneModel } from "./art3d.js";
+import { loadSpriteManifest, entriesFor, makeSpriteCreature, useManifest, sprites } from "./sprites25d.js";
 
 export const CFG = {
   chestRange: 25, cacheRange: 18, cacheRevealedRange: 25, ravenFeedRange: 30, ravenScoutRange: 60, scoutRadius: 250,
@@ -51,6 +52,8 @@ function shared() {
 function glowMat(c) { const S = shared(); return S.glow[c] || (S.glow[c] = S.add(c, 0.75)); }
 function pillarMat(c) { const S = shared(); if (!S.pillar[c]) { const m = S.add(c, 0.55); m.map = S.pillarTex; m.side = THREE.DoubleSide; S.pillar[c] = m; } return S.pillar[c]; }
 
+const CW = { x: 0, y: 0 };
+function camW() { const c = F.R && F.R.camW; if (c) { CW.x = c[0]; CW.y = c[1]; } return CW; }
 function toWorld(lat, lng) { return F.s.toM(lat, lng); }
 function distMe(o) { const me = F.R.me; return Math.hypot(o.x - me[0], o.y - me[1]); }
 function manifest() { return art.manifest || {}; }
@@ -166,19 +169,16 @@ function openBox(o) {
 }
 
 // ---------- hordes: camp + creatures ----------
-function creatureEntries(kind) {
-  const name = HORDE_ART[kind] || kind, list = (manifest().horde_creatures || []).filter((c) => c.horde === name);
-  return list;
-}
+// Enemies are 2.5D billboard sprites (sprites25d.js). Fallbacks: the 4 horde GLBs, then procedural shades.
+const artName = (kind) => HORDE_ART[kind] || kind;
 function hordeModels(kind) {
   const key = "horde:" + kind;
   if (F.models[key] !== undefined) return F.models[key];
   F.models[key] = null;
   if (!art.ready) { delete F.models[key]; return null; }
-  const list = creatureEntries(kind), M = manifest();
+  const M = manifest();
   const done = (arr) => { F.models[key] = arr.filter(Boolean); for (const h of F.hordes.values()) if (h.kind === kind) h.rebuild = true; if (F.stage && F.stage.kind === kind) F.stage.rebuild = true; };
-  if (list.length) Promise.all(list.map((c) => loadGLB(c.glb, c.height_m).then((m) => m && { m, entry: c }))).then(done);
-  else { const e = (M.hordes || {})["horde_" + (HORDE_ART[kind] || kind)]; if (e) loadGLB(e.file, e.size_m && e.size_m.y_up).then((m) => done([m && { m, entry: { name: kind, clips: (m.anims || []).map((a) => a.name) } }])); else done([]); }
+  { const e = (M.hordes || {})["horde_" + (HORDE_ART[kind] || kind)]; if (e) loadGLB(e.file, e.size_m && e.size_m.y_up).then((m) => done([m && { m, entry: { name: kind, clips: (m.anims || []).map((a) => a.name) } }])); else done([]); }
   const camp = (M.models || {}).horde_camp; if (camp && !F.models.camp) loadGLB(camp.file, camp.size_m && camp.size_m.y_up).then((m) => { F.models.camp = m; for (const h of F.hordes.values()) h.rebuild = true; });
   return null;
 }
@@ -192,6 +192,9 @@ function makeCreature(pick, i) {
   return cr;
 }
 function creaturesFor(kind, n) {
+  if (sprites.manifest === undefined) { loadSpriteManifest().then(() => { for (const h of F.hordes.values()) h.rebuild = true; if (F.stage) F.stage.rebuild = true; }); return null; }
+  const se = entriesFor(artName(kind));
+  if (se && se.length) { const out = []; for (let i = 0; i < n; i++) out.push(makeSpriteCreature(se[i % se.length], i)); return out; }
   const ms = hordeModels(kind); if (!ms || !ms.length) return null;
   const out = []; for (let i = 0; i < n; i++) { const c = makeCreature(ms[i % ms.length], i); if (c) out.push(c); }
   return out;
@@ -221,7 +224,7 @@ function syncHordes(list) {
   }
   for (const [id, o] of F.hordes) if (!seen.has(id)) { R.world.remove(o.root); F.hordes.delete(id); }
   // animate only the nearest few (phones)
-  [...F.hordes.values()].sort((a, b) => a.d - b.d).slice(0, CFG.hordeAnimated).forEach((o) => o.crs.forEach((c) => c.mixer.update(F.dt)));
+  [...F.hordes.values()].sort((a, b) => a.d - b.d).forEach((o, k) => o.crs.forEach((c) => { if (c.sprite) c.update(k < CFG.hordeAnimated ? F.dt : 0, camW()); else if (k < CFG.hordeAnimated) c.mixer.update(F.dt); }));
 }
 
 // ---------- ravens ----------
@@ -362,7 +365,7 @@ function stageTick(st) {
   if (st.rebuild) stageBuild(st);
   const t = F.t, R = F.R;
   for (const c of st.crs) {
-    if (c.mixer) c.mixer.update(F.dt);
+    if (c.mixer) c.mixer.update(F.dt); else if (c.sprite) c.update(F.dt, st.cam.position);
     if (c.lunge) { const k = Math.min(1, (t - c.lunge.t0) / 0.7), f = Math.sin(k * Math.PI) * 2.6; c.node.position.set(c.home[0] - st.dir[0] * f, c.home[1] - st.dir[1] * f, 0); if (k >= 1) { c.lunge = null; c.play("idle"); } }
     if (c.recoil) { const k = Math.min(1, (t - c.recoil.t0) / 0.5), f = Math.sin(k * Math.PI) * 1.1; c.node.position.set(c.home[0] + st.dir[0] * f, c.home[1] + st.dir[1] * f, 0); if (k >= 1) { c.recoil = null; if (!c.dead) c.play("idle"); } }
   }
@@ -400,6 +403,7 @@ F.stageApi = {
   get active() { return !!F.stage; }
 };
 function injure(c) {
+  if (c.sprite) { c.hurt(); return; }
   if (c.injured || !c.entry || !c.entry.damaged_tex) return; c.injured = true;
   new THREE.TextureLoader().load("assets/art3d/" + c.entry.damaged_tex.albedo, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; c.node.traverse((n) => { if (n.isMesh) { n.material = n.material.clone(); n.material.map = t; n.material.needsUpdate = true; } }); });
 }
@@ -497,4 +501,9 @@ export function owns(key) { return F.stage ? true : F.owned.has(key); }
 export function state() { return F; }
 
 export function openById(id) { const o = F.chests.get(String(id)) || F.caches.get(String(id)); if (!o) return false; openBox(o); return true; }
-window.__lcFxApi = { openById, stageBattle, endStage, feedRaven, scoutRaven, revealCaches, staged, CFG, state: () => F, stage: F.stageApi };
+export function spriteDemo(on = true) {
+  const done = () => { for (const k of Object.keys(F.models)) if (k.startsWith("horde:")) delete F.models[k]; for (const h of F.hordes.values()) h.rebuild = true; if (F.stage) F.stage.rebuild = true; };
+  if (!on) { useManifest({}); done(); return Promise.resolve(false); }
+  return fetch("assets/art3d/sprites/_demo/demo.json").then((r) => r.json()).then((m) => { useManifest(m); done(); return true; });
+}
+window.__lcFxApi = { spriteDemo, openById, stageBattle, endStage, feedRaven, scoutRaven, revealCaches, staged, CFG, state: () => F, stage: F.stageApi };

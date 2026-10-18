@@ -9,7 +9,6 @@ const Z = 15, FRESH = 7 * 864e5, KEEP = 30 * 86400, MIRROR_TIMEOUT = 40000, STAG
 // (a new mirror starts every 2.5 s while earlier ones are still running) and the first good answer wins.
 export const MIRRORS = [
   "https://overpass-api.de/api/interpreter",
-  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
   "https://overpass.kumi.systems/api/interpreter",
   "https://overpass.private.coffee/api/interpreter",
   "https://overpass.osm.jp/api/interpreter"

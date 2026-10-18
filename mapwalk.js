@@ -58,14 +58,22 @@
   // Uniform point in the ring [minM, maxM] around center that isWalkable; rejection sampling (60 tries).
   // Returns {lat, lng} or null. Without map data every point is walkable, so it simply returns a ring point.
   function randomWalkablePoint(center, minM, maxM, rnd) {
-    if (!hasData()) return null; // no map data yet: never guess (callers retry on lifecraft:mapdata)
+    // No data yet: never guess (callers retry on lifecraft:mapdata). Remote areas whose fetches all failed still
+    // resolve once coverage settles (placeholder ground), so spawns never wait forever.
+    if (!hasData() && !(coverage(center.lat, center.lng).need && !coverage(center.lat, center.lng).loading)) return null;
     const r = rnd || Math.random, lat0 = +center.lat, lng0 = +center.lng;
     minM = Math.max(0, +minM || 0); maxM = Math.max(minM + 1, +maxM || minM + 50);
-    for (let i = 0; i < 60; i++) {
-      const a = r() * Math.PI * 2, d = Math.sqrt(minM * minM + r() * (maxM * maxM - minM * minM));
-      const p = { lat: lat0 + Math.sin(a) * d / M_LAT, lng: lng0 + Math.cos(a) * d / mLng(lat0) };
-      if (api.isWalkable(p.lat, p.lng)) return p;
+    // Sparse rural / northern ground: widen the ring (x1, x2, x4), then snap to the nearest road or path.
+    for (const k of [1, 2, 4]) {
+      const lo = minM, hi = Math.min(maxM * k, 5000);
+      for (let i = 0; i < 60; i++) {
+        const a = r() * Math.PI * 2, d = Math.sqrt(lo * lo + r() * (hi * hi - lo * lo));
+        const p = { lat: lat0 + Math.sin(a) * d / M_LAT, lng: lng0 + Math.cos(a) * d / mLng(lat0) };
+        if (api.isWalkable(p.lat, p.lng)) { if (k > 1) p.widened = k; return p; }
+      }
     }
+    const road = nearestRoad(lat0, lng0, 5000);
+    if (road) return { lat: road.lat, lng: road.lng, snapped: true };
     return null;
   }
   // Closest point on any road or path from the loaded OSM data: {lat, lng, meters, name, kind} or null.
@@ -222,6 +230,7 @@
   Object.assign(api, {
     ravensNear, mapProps, crumbQuestId, tileOf,
     stageBattle, endStage, stage: stageProxy,
+    spriteDemo: (on) => fx() && fx().spriteDemo(on),
     openChest: (id) => !!(fx() && fx().openById(id)),
     feedRaven: (id) => !!(fx() && fx().feedRaven(id)),
     scoutRaven: (id) => !!(fx() && fx().scoutRaven(id)),
