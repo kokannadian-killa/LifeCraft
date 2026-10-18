@@ -1679,3 +1679,42 @@ img.art-missing { object-fit: contain; background: #1a140e; }
 .avatar-sm { overflow: hidden; }
 #dev-badge { position: fixed; top: 8px; right: 8px; z-index: 50; background: rgba(20,17,14,.75); color: #c9b89a; font: 600 11px/1 system-ui, sans-serif; letter-spacing: .1em; padding: 5px 8px; border: 1px solid #5a4632; cursor: pointer; opacity: .7; }
 #dev-badge.on { background: #e23b78; color: #fff; border-color: #fff; font-weight: 800; opacity: 1; }
+
+/* ---- Every popup fits the screen ----
+   The overlay respects safe-area insets; whatever sits inside it is capped to the
+   visible viewport (dvh, with vh fallback) and scrolls internally. Action rows stick
+   to the bottom of the scroll so Close / primary buttons stay reachable. */
+.modal {
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)) !important;
+  overflow: hidden;
+  place-items: center;
+  box-sizing: border-box;
+  height: 100vh; height: 100dvh;
+}
+.modal > * {
+  box-sizing: border-box;
+  max-width: 100% !important;
+  max-height: calc(100vh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;
+  max-height: min(90dvh, calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 auto;
+}
+.modal > .ar { height: min(78vh, 640px, calc(100dvh - 24px)) !important; overflow: hidden !important; }
+.modal > * img { max-width: 100%; }
+.modal > .cutscene img, .modal > .cache img { max-height: 42dvh; object-fit: contain; }
+.modal > * .actions { position: sticky; bottom: 0; z-index: 2; flex-wrap: wrap; padding-top: 8px; padding-bottom: 4px; background: linear-gradient(to top, rgba(14,11,16,0.0), rgba(14,11,16,0.0)); }
+.modal > .sheet .actions, .modal > .cache .actions { background: linear-gradient(to top, #e8d6ae 70%, rgba(232,214,174,0)); }
+.modal > .cutscene .actions { background: linear-gradient(to top, rgba(10,8,12,0.92) 70%, rgba(10,8,12,0)); }
+@media (max-width: 480px) {
+  .modal > .sheet, .modal > .cache { padding: 56px 34px 40px !important; }
+  html:not(.art-ok) .modal > .sheet, html:not(.art-ok) .modal > .cache { padding: 24px 18px !important; }
+  .modal > * .actions button { flex: 1 1 auto; }
+}
+/* While a popup is open, the toast moves to the top so it never covers the popup's buttons. */
+body:has(#modal:not([hidden])) .toast { top: max(10px, env(safe-area-inset-top)) !important; bottom: auto !important; }
+.toast { max-width: calc(100vw - 24px); box-sizing: border-box; }
+/* Parchment sheets are masked at the edges: keep their action rows in normal flow (they scroll into view) instead of sticking into the torn rim. */
+.modal > .sheet .actions, .modal > .cache .actions { position: static !important; background: none !important; }
