@@ -427,7 +427,10 @@ function battleAct(action) {
   clearTimeout(b.idleTimer);
   if (action === "heal" || action === "fury") { const p = potions(); if (!(p[action] > 0)) return; p[action]--; }
   b.busy = true;
+  const youBefore = b.you;
   const r = battleStep(b, action);
+  // Engine hook for tests/debug: HP right after the player's action, before the horde's counter.
+  battleAct.last = { action: r.action, dealt: r.dealt, healed: r.healed || 0, taken: r.taken, youBefore, youAfterAct: b.you + (r.taken || 0), turn: b.turn };
   const atk = attackFor(state.className, state.level);
   const verb = r.action === "special" ? atk.name + " lands for " + r.dealt + "." : r.action === "strike" ? "You land a blow for " + r.dealt + "." : r.action === "guard" ? "You raise a guard." : r.action === "heal" ? "You drink a healing potion (+" + r.healed + " HP)." : r.action === "fury" ? "Fury burns: your next " + HORDE_CONFIG.furyTurns + " attacks hit harder." : "You hesitate.";
   b.crit = !!r.crit; b.healed = r.healed || 0;
@@ -533,4 +536,4 @@ function loseBattle() {
   SFX.play("defeat");
   document.getElementById("modal").innerHTML = `<div class="cutscene"><div class="eyebrow">YOU STEP BACK</div><h2>The horde still waits.</h2><p class="note">No XP, gold, level, or gear was taken. Guard to set up blows and use your class move. You can return later.</p><button class="primary" data-act="close">Leave the ground</button></div>`;
 }
-window.LCBattle = { revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };
+window.LCBattle = { get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };
