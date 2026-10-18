@@ -983,7 +983,7 @@
     "34": "default (mirror x)"
    },
    "height_m": 0.6,
-   "kb": 57.1,
+   "kb": 56.9,
    "thumb": "thumb.webp"
   },
   "chests/chest_rare": {
@@ -1002,7 +1002,7 @@
     "34": "default (mirror x)"
    },
    "height_m": 0.6,
-   "kb": 63.3,
+   "kb": 64.0,
    "thumb": "thumb.webp"
   },
   "chests/chest_epic": {
@@ -1021,7 +1021,7 @@
     "34": "default (mirror x)"
    },
    "height_m": 0.6,
-   "kb": 62.7,
+   "kb": 81.5,
    "thumb": "thumb.webp"
   },
   "chests/mimic": {
@@ -1041,7 +1041,7 @@
     "34": "default (mirror x)"
    },
    "height_m": 0.6,
-   "kb": 55.4,
+   "kb": 64.5,
    "thumb": "thumb.webp"
   },
   "chests/loot_cache": {

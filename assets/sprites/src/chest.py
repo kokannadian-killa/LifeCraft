@@ -5,7 +5,7 @@ a=sys.argv[sys.argv.index('--')+1:]; out,var=a[0],a[1]; random.seed(7)
 K.reset(); K.lights(key_e=3.2,fill_e=1.4,rim_e=3.0); K.camera(target=(0,0,.38),ortho=1.9 if var!='cache' else 1.7)
 R={'common':dict(band=(.09,.085,.08),bm=.9,br=.45,glow=(1,.75,.35),gem=None),
    'rare':dict(band=(.32,.42,.55),bm=.95,br=.3,glow=(.35,.65,1),gem=(.3,.6,1)),
-   'epic':dict(band=(.85,.62,.22),bm=1,br=.25,glow=(.85,.45,1),gem=(.8,.3,1)),
+   'epic':dict(band=(1,.72,.2),bm=1,br=.25,glow=(.85,.45,1),gem=(.8,.3,1)),
    'mimic':dict(band=(.07,.065,.06),bm=.9,br=.5,glow=(1,.25,.15),gem=None)}
 wood=K.mat('wood',(.16,.09,.05),rough=.75,noise=.45,noise_scale=14,col2=(.26,.16,.09))
 def emat(n,c,s): return K.mat(n,c,rough=.4,emit=c,es=s)
@@ -19,7 +19,7 @@ def box(sz,loc,m,bev=.02):
     if bev: md=o.modifiers.new('b','BEVEL'); md.width=bev; md.segments=2
     K.obj_mat(o,m); return o
 if var in R:
-    r=R[var]; band=K.mat('band',r['band'],rough=r['br'],metal=r['bm'])
+    r=R[var]; band=K.mat('band',r['band'],rough=r['br'],metal=r['bm'],emit=r['band'],es=(.6 if var=='epic' else .08))
     W,D,H=.8,.5,.36
     body=box((W,D,H),(0,0,H/2),wood)
     for x in (-.3,.3): box((.06,D+.02,H+.01),(x,0,H/2),band,.01)
@@ -30,19 +30,19 @@ if var in R:
     md=lid.modifiers.new('s','SOLIDIFY'); md.thickness=.03; K.obj_mat(lid,wood); K.smooth(lid)
     lid.parent=hinge; lid.location=(0,-D/2,0)
     for x in (-.3,.3):
-        bpy.ops.mesh.primitive_cylinder_add(vertices=20,radius=D/2+.012,depth=.065,location=(x,-D/2,0),rotation=(0,math.radians(90),0)); bo=bpy.context.object
+        bpy.ops.mesh.primitive_cylinder_add(vertices=20,radius=D/2+.006,depth=.05,location=(x,-D/2,0),rotation=(0,math.radians(90),0)); bo=bpy.context.object
         bm=bmesh.new(); bm.from_mesh(bo.data); bmesh.ops.delete(bm,geom=[v for v in bm.verts if v.co.x<-1e-4],context='VERTS'); bm.to_mesh(bo.data); bm.free()
-        md=bo.modifiers.new('s','SOLIDIFY'); md.thickness=.012; K.obj_mat(bo,band); bo.parent=hinge
+        md=bo.modifiers.new('s','SOLIDIFY'); md.thickness=.008; K.obj_mat(bo,band); bo.parent=hinge
     lock=box((.12,.04,.14),(0,-D/2-.02,H-.03),band,.01)
     gemm=None
     if r['gem']:
         gemm=emat('gem',r['gem'],3.0); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1,radius=.04,location=(0,-D/2-.05,H-.03)); K.obj_mat(bpy.context.object,gemm)
     if var=='mimic':
-        tooth=K.mat('tooth',(.75,.7,.58),rough=.5); tongue=K.mat('tongue',(.45,.05,.06),rough=.35,coat=.5); eye=emat('eye',(1,.15,.08),12)
+        tooth=K.mat('tooth',(.95,.9,.75),rough=.4,emit=(1,.92,.75),es=.9); tongue=K.mat('tongue',(.45,.05,.06),rough=.35,coat=.5); eye=emat('eye',(1,.15,.08),12)
         for i in range(9):
             x=-.34+i*.085
-            bpy.ops.mesh.primitive_cone_add(vertices=5,radius1=.022,depth=.09,location=(x,-D/2+.04,H+.035),rotation=(0,0,0)); K.obj_mat(bpy.context.object,tooth)
-            bpy.ops.mesh.primitive_cone_add(vertices=5,radius1=.022,depth=.09,location=(x+.04,-D/2+.04,-.03),rotation=(math.pi,0,0)); t=bpy.context.object; K.obj_mat(t,tooth); t.parent=hinge; t.location=(x+.04,-D+.04,-.03)
+            bpy.ops.mesh.primitive_cone_add(vertices=5,radius1=.032,depth=.15,location=(x,-D/2+.04,H+.035),rotation=(0,0,0)); K.obj_mat(bpy.context.object,tooth)
+            bpy.ops.mesh.primitive_cone_add(vertices=5,radius1=.032,depth=.15,location=(x+.04,-D/2+.04,-.03),rotation=(math.pi,0,0)); t=bpy.context.object; K.obj_mat(t,tooth); t.parent=hinge; t.location=(x+.04,-D+.04,-.03)
         bpy.ops.mesh.primitive_uv_sphere_add(radius=.16,location=(0,-.05,H-.02)); tg=bpy.context.object; tg.scale=(1.3,1,.35); K.obj_mat(tg,tongue); K.smooth(tg)
         for sx in (-1,1):
             bpy.ops.mesh.primitive_uv_sphere_add(radius=.03,location=(sx*.14,-D/2-.03,.05)); e=bpy.context.object; K.obj_mat(e,eye); e.parent=hinge; e.location=(sx*.14,-D-.005,.14)
