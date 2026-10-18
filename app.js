@@ -1880,7 +1880,7 @@ function record(id, seal) {
   if (!result.success) return toast(result.error);
   state = { ...state, ...result.updatedUser };
   const bump = state.level >= 70 ? 1.5 : state.level >= 30 ? 1.25 : 1;
-  if (bump > 1 && result.rewardsGained) { state.xp += Math.round(result.rewardsGained.xp * (bump - 1)); state.gold += Math.round((result.rewardsGained.gold || 0) * (bump - 1)); }
+  if (bump > 1 && result.rewardsGained) { state.xp += Math.round(result.rewardsGained.xp * (bump - 1)); state.coins = (state.coins || 0) + Math.round((result.rewardsGained.gold || 0) * (bump - 1)); while (state.xp >= LifeCraftEngine.xpToNext(state.level)) { state.xp -= LifeCraftEngine.xpToNext(state.level); state.level += 1; state.talents = (state.talents || 0) + 1; result.levelsGained += 1; } }
   save();
   ui.undo = before;
   const modal = document.getElementById("modal");

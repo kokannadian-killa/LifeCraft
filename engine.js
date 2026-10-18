@@ -83,7 +83,7 @@ const LifeCraftEngine = (() => {
   GEAR.push(...RUNES);
 
   function xpToNext(level) {
-    return Math.floor(100 * Math.pow(level, 1.15));
+    return Math.floor(100 * Math.pow(Math.max(1, level || 1), 1.15));
   }
 
   function clone(value) {
