@@ -1,0 +1,32 @@
+{
+ "horde": "npc",
+ "creature": "warden",
+ "name": "Warden Ash",
+ "height_m": 1.8,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "talk"
+ ],
+ "vfx": {},
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 27052,
+  "34": 21330,
+  "back": 22638
+ },
+ "atlas_total_kb": 69.4,
+ "source": {
+  "concept": "art/template2d/sources/chars/warden_front.png",
+  "views": {
+   "front": "art/template2d/sources/chars/warden_front.png",
+   "34": "art/template2d/sources/chars/warden_34.png",
+   "back": "art/template2d/sources/chars/warden_back.png"
+  }
+ }
+}
