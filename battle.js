@@ -37,13 +37,27 @@ const HORDE_CONFIG = {
   ],
   bandMix: 0.3,              // chance a spawn uses a neighbouring band's horde (still at its own level)
   bandScale: 0.01,           // per band above 1: +3% creature hp/atk on top of level scaling
+  // One readable mechanic per horde (shown in the battle UI as icon + one-line tooltip).
+  traits: {
+    ash_walkers: { id: "burn", icon: "🔥", name: "Burn", tip: "Their blows set you alight: you burn for a little extra damage over the next 2 turns.", burnFrac: 0.025, burnTurns: 2 },
+    bone_file: { id: "thorns", icon: "🦴", name: "Thorns", tip: "Bone spurs: each of your hits stings you for a share of the damage dealt.", thornsFrac: 0.1 },
+    iron_shades: { id: "guardbreak", icon: "⛓️", name: "Guard Break", tip: "Iron cuts through your Guard: guarding blocks less than usual.", guardTaken: 0.5 },
+    moss_court: { id: "regrow", icon: "🌿", name: "Regrow", tip: "The Court knits itself back together a little each turn.", healFrac: 0.02 },
+    fallen_choir: { id: "crescendo", icon: "🎶", name: "Crescendo", tip: "When the Choir falls below 40% HP, its attacks swell in power.", below: 0.4, atkMult: 1.3 },
+    fly_court: { id: "swarm", icon: "🪰", name: "Swarm", tip: "Many small bites: a chance to strike again for reduced damage.", chance: 0.3, mult: 0.45 },
+    drowned_tide: { id: "undertow", icon: "🌊", name: "Undertow", tip: "The tide drains potions: healing is weaker and Fury fades faster.", healMult: 0.7, furyDrain: 1 },
+    velvet_masque: { id: "veil", icon: "🎭", name: "Veil", tip: "Masked dancers: a chance to slip past your attacks (crits always land).", dodge: 0.05 }
+  },
+  // Gear (read-only from the save via LifeCraftEngine.totals): class main stat -> attack, Ward -> damage reduction.
+  // A full on-level 6-slot set (~5.7 x (1 + level/8) main stat) gives ~+12% attack; Ward gives 2%/point.
+  gear: { atkPerSet: 0.12, atkCap: 0.15, defPerWard: 0.02, defCap: 0.10 },
   creatureWeights: { grunt: 45, caster: 25, skirmisher: 22, elite: 8 },
   // 3D art manifest URL. Ko's art lives in /workspace/lifecraft/art (not under the site root yet), so this stays
   // null (no request, no 404) until it's served; then set "art/manifest.json". Falls back to 2D art either way.
   artManifest: null, artRoot: "art/hordes/",
   figures: [3, 6],
   // combat
-  foeHpBase: 24, foeHpPerLvl: 7,
+  foeHpBase: 28, foeHpPerLvl: 7,
   youHpBase: 60.7, youHpPerLvl: 13.8, youHpPerSkill: 5.5, // new player = 80 (was 22/5/2 = 29), x2.76
   hpVersion: 2, oldHp: { base: 22, perLvl: 5, perSkill: 2 }, // for save migration
   regenEveryMs: 3000, regenAmount: 1, // free-roam regen outside battle (rest bonus stacks on top)
@@ -142,6 +156,21 @@ function artFor(hordeId, creatureId) {
   const e = m && (m["horde_" + hordeId + "_" + creatureId] || m[hordeId + "/" + creatureId] || m["horde_" + hordeId]);
   return { dir, model: e && e.file ? "art/" + e.file : null, animated: !!(e && e.animated), fallback: (HORDE_ROSTER[hordeId] || {}).img || "assets/horde-ash.png" };
 }
+// ---- Haptics: navigator.vibrate on crits/defeat/victory. No vibration option existed, so battle.js owns one
+// (localStorage "lifecraft.vibrate", default on; toggle in the Satchel). Silently skipped where unsupported.
+const HAPTICS = {
+  patterns: { crit: [35], defeat: [90, 60, 90, 60, 180], victory: [40, 40, 90] },
+  get on() { try { return localStorage.getItem("lifecraft.vibrate") !== "0"; } catch (e) { return true; } },
+  set(on) { try { localStorage.setItem("lifecraft.vibrate", on ? "1" : "0"); } catch (e) {} },
+  log: [],
+  buzz(kind) {
+    const p = this.patterns[kind];
+    if (!p || !this.on) return false;
+    const nav = typeof navigator !== "undefined" ? navigator : null;
+    if (!nav || typeof nav.vibrate !== "function") return false;
+    try { nav.vibrate(p); this.log.push(kind); return true; } catch (e) { return false; }
+  }
+};
 let battle = null;
 const LCCurrent = { v: null }; // last encounter's creature (stays after the fight for UI/tests)
 // Soundtrack/SFX hooks (sound.js); silent no-ops when it is absent.
@@ -364,7 +393,8 @@ function newBattle(horde, playerLevel, skills, creatureId, rng) {
   const cid = creatureId || pickCreature(rng);
   const cr = creatureStats(hordeId, cid, horde.band || bandFor(level).band);
   const foeMax = Math.round(s.foeMax * cr.hp);
-  return { id: horde.id, name: horde.name, count: horde.count, img: horde.img, level, hordeId, creatureId: cid, creature: cr,
+  const trait = HORDE_CONFIG.traits[hordeId] || null;
+  return { trait, burn: 0, id: horde.id, name: horde.name, count: horde.count, img: horde.img, level, hordeId, creatureId: cid, creature: cr,
     pl: playerLevel, skills, foe: foeMax, foeMax, you: s.youMax, youMax: s.youMax, turn: 0, focus: false, cd: 0, fury: 0 };
 }
 // action: "strike" | "special" | "guard" | "idle". Returns { dealt, taken, over: "win"|"lose"|null }
@@ -372,6 +402,7 @@ function battleStep(b, action, rng) {
   rng = rng || Math.random;
   const C = HORDE_CONFIG;
   let crit = false;
+  const T = b.trait, ev = []; let thorns = 0, burnDmg = 0, regrow = 0;
   if (action === "special" && b.cd > 0) action = "strike";
   let dealt = 0, taken = 0;
   if (action === "strike" || action === "special") {
@@ -381,15 +412,20 @@ function battleStep(b, action, rng) {
     if (b.fury > 0) { hit *= C.furyMult; b.fury--; }
     if (rng() < C.critChance) { hit *= 1.5; crit = true; }
     if (b.creature) hit *= 1 - b.creature.def;
+    if (b.gear) hit *= 1 + b.gear.atk;
     dealt = Math.round(hit);
+    if (T && T.id === "veil" && !crit && rng() < T.dodge) { dealt = 0; ev.push("dodge"); }
     b.foe -= dealt;
+    if (T && T.id === "thorns" && dealt > 0) { thorns = Math.max(1, Math.round(dealt * T.thornsFrac)); b.you -= thorns; ev.push("thorns"); }
   }
   let healed = 0;
-  if (action === "heal") { healed = Math.min(b.youMax - b.you, Math.round(b.youMax * C.potionHeal)); b.you += healed; }
+  if (action === "heal") { healed = Math.min(b.youMax - b.you, Math.round(b.youMax * C.potionHeal * (T && T.id === "undertow" ? T.healMult : 1))); b.you += healed; if (T && T.id === "undertow") ev.push("undertow"); }
   if (action === "fury") b.fury = C.furyTurns;
   if (action !== "special" && b.cd > 0) b.cd--;
   b.turn++;
-  if (b.foe <= 0) return { dealt, taken, healed, crit, over: "win", action };
+  const tx = () => ({ events: ev, thorns, burn: burnDmg, regrow });
+  if (b.foe <= 0) return { dealt, taken, healed, crit, over: "win", action, ...tx() };
+  if (b.you <= 0) return { dealt, taken, healed, crit, over: "lose", action, ...tx() }; // thorns can finish you
   const diff = b.level - b.pl;
   let back = (C.foeDmgBase + b.level * C.foeDmgPerLvl + Math.floor(rng() * C.foeDmgRand)) * Math.max(0.4, 1 + diff * C.foeDmgPerLvlDiff);
   let atkName = null;
@@ -398,10 +434,19 @@ function battleStep(b, action, rng) {
     back *= b.creature.atk * atk.mult; atkName = atk.name;
     if (rng() < Math.max(0, (b.creature.speed - 1) * 0.5)) back *= 1.5; // quick follow-up hit at half damage
   }
-  if (action === "guard") { back *= C.guardTaken; b.focus = true; }
+  if (T && T.id === "crescendo" && b.foe < b.foeMax * T.below) { back *= T.atkMult; ev.push("crescendo"); }
+  if (T && T.id === "swarm" && rng() < T.chance) { back *= 1 + T.mult; ev.push("swarm"); }
+  if (action === "guard") { back *= (T && T.id === "guardbreak") ? T.guardTaken : C.guardTaken; b.focus = true; if (T && T.id === "guardbreak") ev.push("guardbreak"); }
+  if (b.gear) back *= 1 - b.gear.def;
   taken = Math.max(1, Math.round(back));
   b.you -= taken;
-  return { dealt, taken, healed, crit, atkName, over: b.you <= 0 ? "lose" : null, action };
+  if (T && T.id === "burn") {
+    if (b.burn > 0) { burnDmg = Math.max(1, Math.round(b.youMax * T.burnFrac)); b.you -= burnDmg; b.burn--; ev.push("burn"); }
+    b.burn = T.burnTurns;
+  }
+  if (T && T.id === "regrow" && b.foe < b.foeMax) { regrow = Math.min(b.foeMax - b.foe, Math.round(b.foeMax * T.healFrac)); b.foe += regrow; if (regrow) ev.push("regrow"); }
+  if (T && T.id === "undertow" && b.fury > 0) { b.fury = Math.max(0, b.fury - T.furyDrain); ev.push("undertow"); }
+  return { dealt, taken, healed, crit, atkName, over: b.you <= 0 ? "lose" : null, action, ...tx() };
 }
 // Headless sim for tuning: policy(b) -> action. Returns win rate.
 function simBattles(playerLevel, foeLevel, policy, n, out, hordeId, creatureId) {
@@ -419,6 +464,20 @@ const POLICIES = {
   smart: (b) => b.cd === 0 ? "special" : (b.focus ? "strike" : (b.turn % 2 ? "guard" : "strike"))
 };
 
+function gearBonus(user) {
+  const G = HORDE_CONFIG.gear, out = { atk: 0, def: 0, main: 0, ward: 0 };
+  try {
+    const E = typeof LifeCraftEngine !== "undefined" ? LifeCraftEngine : null;
+    if (!E || typeof E.totals !== "function" || !user) return out;
+    const st = (E.totals(user) || {}).stats || {};
+    const cls = (E.CLASSES || {})[user.className];
+    const L = Math.max(1, user.level || 1);
+    out.main = (cls && st[cls.stat]) || 0; out.ward = st.Ward || 0;
+    out.atk = Math.min(G.atkCap, Math.max(0, G.atkPerSet * out.main / (5.7 * (1 + L / 8))));
+    out.def = Math.min(G.defCap, Math.max(0, G.defPerWard * out.ward));
+  } catch (e) {}
+  return out;
+}
 // ---- Player HP, potions, rest (persisted on state; a defeat never touches xp/coins/items) ----
 function playerMaxHp() { return battleStats(state.level || 1, (state.skills || []).length, 1).youMax; }
 // Save migration to the 80-HP scale. Idempotent via state.hpVer; keeps HP %, never lowers max.
@@ -488,9 +547,11 @@ function openSatchel() {
   openSatchel.open = true;
   const p = potions(), P = HORDE_CONFIG.potionPrice;
   modal.hidden = false;
-  modal.innerHTML = `<div class="cutscene satchel"><div class="eyebrow">SATCHEL</div><h2>Potions</h2><p class="note">HP ${playerHp()} / ${playerMaxHp()}. Gold ${state.coins || 0}. Rest (stand still) to recover HP.</p><div class="lc-hp"><i style="width:${playerHp() / playerMaxHp() * 100}%"></i></div><p>Healing potion ×${p.heal || 0} · Fury potion ×${p.fury || 0}</p><div class="actions"><button class="ghost" data-buy="heal">Buy healing (${P.heal}g)</button><button class="ghost" data-buy="fury">Buy fury (${P.fury}g)</button><button class="primary" data-satchel-close>Close</button></div></div>`;
+  modal.innerHTML = `<div class="cutscene satchel"><div class="eyebrow">SATCHEL</div><h2>Potions</h2><p class="note">HP ${playerHp()} / ${playerMaxHp()}. Gold ${state.coins || 0}. Rest (stand still) to recover HP.</p><div class="lc-hp"><i style="width:${playerHp() / playerMaxHp() * 100}%"></i></div><p>Healing potion ×${p.heal || 0} · Fury potion ×${p.fury || 0}</p><div class="actions"><button class="ghost" data-buy="heal">Buy healing (${P.heal}g)</button><button class="ghost" data-buy="fury">Buy fury (${P.fury}g)</button><label class="toggle lc-vibe"><input type="checkbox" data-vibrate ${HAPTICS.on ? "checked" : ""}> Vibration (crits, wins, defeats)</label><button class="primary" data-satchel-close>Close</button></div></div>`;
 }
 document.addEventListener("click", (e) => {
+  const vib = e.target.closest && e.target.closest("[data-vibrate]");
+  if (vib) { e.stopPropagation(); HAPTICS.set(vib.checked); if (vib.checked) HAPTICS.buzz("crit"); return; }
   const buy = e.target.closest && e.target.closest("[data-buy]");
   if (buy) { e.stopPropagation(); buyPotion(buy.dataset.buy); return; }
   if (e.target.closest && e.target.closest("[data-satchel-close]")) { openSatchel.open = false; const m = document.getElementById("modal"); m.hidden = true; m.innerHTML = ""; }
@@ -508,6 +569,7 @@ function openBattle(id) {
   battle = newBattle(horde, state.level || 1, (state.skills || []).length);
   guardCombatMusic(); lcSound("music", "combat");
   battle.you = playerHp();
+  battle.gear = gearBonus(state);
   loadArtManifest();
   const cur = { spawnId: horde.id, hordeId: battle.hordeId, creatureId: battle.creatureId, creatureName: battle.creature.name, band: horde.band || bandFor(battle.level).band, level: battle.level, art: artFor(battle.hordeId, battle.creatureId) };
   battle.current = cur; LCCurrent.v = cur;
@@ -537,11 +599,11 @@ function battleAct(action) {
   const youBefore = b.you;
   const r = battleStep(b, action);
   // Engine hook for tests/debug: HP right after the player's action, before the horde's counter.
-  battleAct.last = { action: r.action, dealt: r.dealt, healed: r.healed || 0, taken: r.taken, youBefore, youAfterAct: b.you + (r.taken || 0), turn: b.turn };
+  battleAct.last = { action: r.action, dealt: r.dealt, healed: r.healed || 0, taken: r.taken, youBefore, youAfterAct: youBefore + (r.healed || 0) - (r.thorns || 0), turn: b.turn };
   const atk = attackFor(state.className, state.level);
   const verb = r.action === "special" ? atk.name + " lands for " + r.dealt + "." : r.action === "strike" ? "You land a blow for " + r.dealt + "." : r.action === "guard" ? "You raise a guard." : r.action === "heal" ? "You drink a healing potion (+" + r.healed + " HP)." : r.action === "fury" ? "Fury burns: your next " + HORDE_CONFIG.furyTurns + " attacks hit harder." : "You hesitate.";
   b.crit = !!r.crit; b.healed = r.healed || 0;
-  if (r.dealt) { b.struck = true; b.phase = "strike"; b.lastHit = r.dealt; b.log = (r.crit ? "CRITICAL! " : "") + verb; SFX.play(r.crit ? "crit" : r.action === "special" ? "special" : "attack"); }
+  if (r.dealt) { b.struck = true; b.phase = "strike"; b.lastHit = r.dealt; b.log = (r.crit ? "CRITICAL! " : "") + verb; SFX.play(r.crit ? "crit" : r.action === "special" ? "special" : "attack"); if (r.crit) HAPTICS.buzz("crit"); }
   else if (r.action === "heal" || r.action === "fury") { b.phase = "potion"; b.potion = r.action; b.log = verb; SFX.play("potion"); }
   else { b.phase = r.action === "guard" ? "guard" : "open"; b.log = verb; if (r.action === "idle") SFX.play("miss"); }
   state.hp = Math.max(0, b.you);
@@ -550,7 +612,8 @@ function battleAct(action) {
   setTimeout(() => {
     if (battle !== b) return;
     b.phase = "answer"; b.lastHit = r.taken; state.hp = Math.max(0, b.you);
-    b.log = verb + " " + (r.atkName ? b.creature.name + ": " + r.atkName + " for " + r.taken + "." : "They answer for " + r.taken + ".") + (b.focus ? " Your guard sets up the next blow." : "");
+    const extra = (r.events || []).map((e) => ({ dodge: "Dodged!", thorns: "Thorns sting for " + r.thorns + ".", burn: "You burn for " + r.burn + ".", regrow: "They regrow " + r.regrow + ".", crescendo: "Crescendo!", swarm: "The swarm bites again.", guardbreak: "Your guard cracks.", undertow: "The undertow drains your potion." }[e])).filter(Boolean);
+    b.log = extra.join(" ") + (extra.length ? " " : "") + verb + " " + (r.atkName ? b.creature.name + ": " + r.atkName + " for " + r.taken + "." : "They answer for " + r.taken + ".") + (b.focus ? " Your guard sets up the next blow." : "");
     b.crit = false;
     SFX.play("hit"); if (r.taken >= Math.max(1, b.youMax * 0.15) || r.over === "lose") setTimeout(() => SFX.play("injured"), 250);
     paintBattle();
@@ -609,7 +672,7 @@ function paintBattle() {
   const fx = (battle.crit ? " crit" : "") + (battle.phase === "potion" ? " potion-" + battle.potion : "");
   const burst = battle.phase === "potion" ? `<div class="lc-burst">${Array.from({ length: 14 }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div>` : "";
   const heal = battle.phase === "potion" && battle.healed ? `<b class="dmg heal">+${battle.healed}</b>` : "";
-  modal.innerHTML = `<div class="cutscene hit gate lc3d${fx} phase-${phase} ${battle.struck && battle.phase !== "potion" ? "shake" : ""}" data-cls="${esc(state.className)}" data-gender="${esc(state.gender || "male")}"><img class="backdrop" src="assets/battle-gate.jpg" alt=""><div class="flash"></div><div class="eyebrow">HORDE GATE</div><h2>${esc(battle.name)}</h2><div class="lc-stage"><div class="lc-floor"></div><div class="lc-fog"></div>${burst}${heal}<div class="duel"><div class="duelist you"><img src="${charArt(state.className, state.level, state.gender)}" alt=""><b>You</b><small data-you-hp>${Math.max(0, battle.you)} / ${battle.youMax}</small><i style="width:${youPct}%"></i></div><div class="pack-wrap">${dmg}${sparks}${hordeFigures(battle)}</div><div class="duelist foe"><b>${esc(battle.name)}</b><small>${esc(battle.creature ? battle.creature.name : "")} · ${battle.count} figures · <span data-foe-hp>${Math.max(0, battle.foe)} / ${battle.foeMax}</span></small><i style="width:${foePct}%"></i></div></div></div><p class="note">${esc(battle.log)}</p><div class="actions"><button class="primary" data-act="special" ${battle.cd > 0 ? "disabled" : ""}>${sp}</button><button class="ghost" data-act="strike">Strike</button><button class="ghost" data-act="guard">Guard</button><button class="ghost" data-act="potion" data-id="heal" ${potions().heal > 0 ? "" : "disabled"}>Heal ×${potions().heal || 0}</button><button class="ghost" data-act="potion" data-id="fury" ${potions().fury > 0 ? "" : "disabled"}>Fury ×${potions().fury || 0}</button><button class="ghost" data-act="leave-battle">Leave</button></div><div class="lc-shop"><small>Turn ${battle.turn + 1}${battle.fury ? " · fury " + battle.fury : ""}${battle.focus ? " · focused" : ""} · Gold ${state.coins || 0}</small><button class="ghost" data-buy="heal">Buy heal ${HORDE_CONFIG.potionPrice.heal}g</button><button class="ghost" data-buy="fury">Buy fury ${HORDE_CONFIG.potionPrice.fury}g</button></div></div>`;
+  modal.innerHTML = `<div class="cutscene hit gate lc3d${fx} phase-${phase} ${battle.struck && battle.phase !== "potion" ? "shake" : ""}" data-cls="${esc(state.className)}" data-gender="${esc(state.gender || "male")}"><img class="backdrop" src="assets/battle-gate.jpg" alt=""><div class="flash"></div><div class="eyebrow">HORDE GATE</div><h2>${esc(battle.name)}</h2><div class="lc-stage"><div class="lc-floor"></div><div class="lc-fog"></div>${burst}${heal}<div class="duel"><div class="duelist you"><img src="${charArt(state.className, state.level, state.gender)}" alt=""><b>You</b><small data-you-hp>${Math.max(0, battle.you)} / ${battle.youMax}</small><i style="width:${youPct}%"></i></div><div class="pack-wrap">${dmg}${sparks}${hordeFigures(battle)}</div><div class="duelist foe"><b>${esc(battle.name)}</b>${battle.trait ? `<span class="lc-trait" data-trait="${battle.trait.id}" title="${esc(battle.trait.tip)}" aria-label="${esc(battle.trait.name + ": " + battle.trait.tip)}"><b class="lc-ticon">${battle.trait.icon}</b>${esc(battle.trait.name)}</span>` : ""}<small>${esc(battle.creature ? battle.creature.name : "")} · ${battle.count} figures · <span data-foe-hp>${Math.max(0, battle.foe)} / ${battle.foeMax}</span></small><i style="width:${foePct}%"></i></div></div></div><p class="note">${esc(battle.log)}</p><div class="actions"><button class="primary" data-act="special" ${battle.cd > 0 ? "disabled" : ""}>${sp}</button><button class="ghost" data-act="strike">Strike</button><button class="ghost" data-act="guard">Guard</button><button class="ghost" data-act="potion" data-id="heal" ${potions().heal > 0 ? "" : "disabled"}>Heal ×${potions().heal || 0}</button><button class="ghost" data-act="potion" data-id="fury" ${potions().fury > 0 ? "" : "disabled"}>Fury ×${potions().fury || 0}</button><button class="ghost" data-act="leave-battle">Leave</button></div><div class="lc-shop"><small>${battle.gear && (battle.gear.atk || battle.gear.def) ? `<span class="lc-gear" title="From equipped gear">Gear +${Math.round(battle.gear.atk * 100)}% atk · -${Math.round(battle.gear.def * 100)}% dmg</span> · ` : ""}Turn ${battle.turn + 1}${battle.fury ? " · fury " + battle.fury : ""}${battle.focus ? " · focused" : ""} · Gold ${state.coins || 0}</small><button class="ghost" data-buy="heal">Buy heal ${HORDE_CONFIG.potionPrice.heal}g</button><button class="ghost" data-buy="fury">Buy fury ${HORDE_CONFIG.potionPrice.fury}g</button></div></div>`;
 }
 function winBattle() {
   const b = battle;
@@ -632,7 +695,7 @@ function winBattle() {
   world.gated = "";
   const drop = result.success ? result.chest : null;
   revealRitual(drop ? drop.name : "You hold the ground", (drop && drop.img) || "assets/cache-open.jpg", `+${quest.xp} XP · +${quest.coins} gold. ${drop ? esc(drop.buff || "") : "The cache held a note."} ${potion ? "Found a " + (potion === "heal" ? "healing" : "fury") + " potion. " : ""}The horde scatters and gathers elsewhere.`, "THE HORDE BREAKS", quest.xp, drop && drop.rarity);
-  SFX.play("victory"); setTimeout(() => SFX.play(state.level > lvl0 ? "levelup" : "loot"), 450);
+  SFX.play("victory"); HAPTICS.buzz("victory"); setTimeout(() => SFX.play(state.level > lvl0 ? "levelup" : "loot"), 450);
   paintWorld();
 }
 function loseBattle() {
@@ -643,7 +706,7 @@ function loseBattle() {
   state.hp = Math.max(1, Math.round(playerMaxHp() * HORDE_CONFIG.defeatHpRestore));
   loseBattle.lastId = b ? b.id : null;
   save();
-  SFX.play("defeat");
+  SFX.play("defeat"); HAPTICS.buzz("defeat");
   const again = loseBattle.lastId && FIELD.hordes.some((h) => h.id === loseBattle.lastId) ? `<button class="primary" data-battle-refight="${esc(loseBattle.lastId)}">Fight again</button>` : "";
   document.getElementById("modal").innerHTML = `<div class="cutscene lc-defeat"><div class="eyebrow">NOT THIS TIME</div><h2>The horde holds. You're restored, try again!</h2><p class="note">HP fully restored. No XP, gold, items, or potions were lost. Tip: guard to set up a big blow and use your class move when it's ready.</p><div class="actions">${again}<button class="ghost" data-act="close">Back to the map</button></div></div>`;
   paintSatchelBtn();
@@ -655,4 +718,4 @@ document.addEventListener("click", (e) => {
   const m = document.getElementById("modal"); m.hidden = true; m.innerHTML = "";
   openBattle(btn.dataset.battleRefight);
 }, true);
-window.LCBattle = { get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };
+window.LCBattle = { gearBonus, HAPTICS, get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };

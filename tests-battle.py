@@ -70,6 +70,54 @@ with sync_playwright() as p:
       pg.wait_for_timeout(300)
       ok(tag+' no manifest -> 2D art fallback', pg.evaluate("LCBattle.ART.manifest===null && LCBattle.artFor('fly_court','grunt').model===null && /assets\/horde-.*\.png/.test(LCBattle.artFor('fly_court','grunt').fallback)"))
     ok(tag+' max HP still 80 (hpVer 2)', pg.evaluate("LCBattle.playerMaxHp()===80 && LCBattle.HORDE_CONFIG.hpVersion===2"))
+    # --- horde traits ---
+    tr=pg.evaluate("Object.keys(LCBattle.HORDE_ROSTER).map(h=>{const t=LCBattle.HORDE_CONFIG.traits[h];return [h,t&&t.id,!!(t&&t.icon&&t.tip&&t.tip.length>20)]})")
+    ok(tag+' 8 distinct traits with icon + tooltip', len(set(x[1] for x in tr))==8 and all(x[2] for x in tr), tr)
+    T=pg.evaluate('''(()=>{const C=LCBattle.HORDE_CONFIG,cc=C.critChance;C.critChance=0;const mk=(h)=>{const b=LCBattle.newBattle({id:'t',level:5,hordeId:h},5,0,'grunt');b.you=b.youMax-1;return b};
+      const hi=()=>0.99,lo=()=>0.01,out={};
+      let b=mk('ash_walkers');LCBattle.battleStep(b,'strike',hi);out.burn=LCBattle.battleStep(b,'strike',hi).burn>0;
+      out.thorns=LCBattle.battleStep(mk('bone_file'),'strike',hi).thorns>0;
+      const g1=LCBattle.battleStep(mk('iron_shades'),'guard',hi).taken, b0=mk('iron_shades');b0.trait=null;const g0=LCBattle.battleStep(b0,'guard',hi).taken;out.guardbreak=g1>g0;
+      b=mk('moss_court');out.regrow=LCBattle.battleStep(b,'strike',hi).regrow>0;
+      b=mk('fallen_choir');b.foe=Math.floor(b.foeMax*0.3);out.crescendo=LCBattle.battleStep(b,'guard',hi).events.includes('crescendo');
+      out.swarm=LCBattle.battleStep(mk('fly_court'),'guard',lo).events.includes('swarm');
+      b=mk('drowned_tide');b.you=10;const h1=LCBattle.battleStep(b,'heal',hi).healed;b=mk('drowned_tide');b.trait=null;b.you=10;const h0=LCBattle.battleStep(b,'heal',hi).healed;
+      b=mk('drowned_tide');b.fury=3;LCBattle.battleStep(b,'guard',hi);out.undertow=h1<h0&&b.fury===2;
+      b=mk('velvet_masque');const f=b.foe;const r=LCBattle.battleStep(b,'strike',lo);out.veil=r.dealt===0&&r.events.includes('dodge')&&b.foe===f;
+      C.critChance=cc;return out})()''')
+    ok(tag+' each trait mechanic works (deterministic rng)', all(T.values()), T)
+    pg.evaluate("LCBattle.HORDE_CONFIG.idleMs=1e6; world.gated='x'; const h=FIELD.hordes[0]; h.hordeId='iron_shades'; h.kind='iron_shades'; openBattle(h.id)")
+    chip=pg.evaluate("(()=>{const e=document.querySelector('#modal .lc-trait');return e&&[e.dataset.trait,e.title,e.textContent]})()")
+    ok(tag+' trait chip shown in battle UI (icon + tooltip)', chip and chip[0]=='guardbreak' and 'Guard' in chip[1], chip)
+    pg.evaluate("battle=null; document.getElementById('modal').hidden=true")
+    # --- haptics ---
+    pg.evaluate("window.__vib=[]; Object.defineProperty(navigator,'vibrate',{configurable:true,value:(p)=>{__vib.push(JSON.stringify(p));return true}}); LCBattle.HAPTICS.set(true)")
+    pg.evaluate("LCBattle.HORDE_CONFIG.idleMs=1e6; world.gated='x'; openBattle(FIELD.hordes[2].id); const cc=LCBattle.HORDE_CONFIG.critChance; LCBattle.HORDE_CONFIG.critChance=1; battle.busy=false; document.querySelector('[data-act=strike]').click(); LCBattle.HORDE_CONFIG.critChance=cc")
+    pg.evaluate("battle.busy=false; battle.foe=1; battle.youMax=battle.youMax; LCBattle.HORDE_CONFIG.critChance=0; document.querySelector('[data-act=strike]').click()")
+    pg.wait_for_function("LCBattle.HAPTICS.log.includes('victory')", timeout=5000)
+    v=pg.evaluate("__vib")
+    ok(tag+' haptics: short buzz on crit, pattern on victory', v[:1]==['[35]'] and '[40,40,90]' in v, v)
+    pg.evaluate("LCBattle.HORDE_CONFIG.critChance=0.12; document.getElementById('modal').hidden=true; LCBattle.HORDE_CONFIG.idleMs=200; openBattle(FIELD.hordes[3].id); battle.you=1")
+    pg.wait_for_function("LCBattle.HAPTICS.log.includes('defeat')", timeout=5000)
+    ok(tag+' haptics: pattern on defeat', '[90,60,90,60,180]' in pg.evaluate("__vib"))
+    pg.evaluate("LCBattle.HORDE_CONFIG.idleMs=1e6; document.getElementById('modal').hidden=true; __vib.length=0; LCBattle.openSatchel()")
+    pg.evaluate("document.querySelector('[data-vibrate]').click()")
+    off=pg.evaluate("[localStorage.getItem('lifecraft.vibrate'), LCBattle.HAPTICS.buzz('crit'), __vib.length]")
+    ok(tag+' vibration toggle in Satchel turns haptics off', off==['0', False, 0], off)
+    pg.evaluate("document.querySelector('[data-satchel-close]').click(); LCBattle.HAPTICS.set(true); Object.defineProperty(navigator,'vibrate',{configurable:true,value:undefined})")
+    ok(tag+' unsupported vibrate: silently skipped', pg.evaluate("LCBattle.HAPTICS.buzz('defeat')===false"))
+    # --- gear (read-only) ---
+    g=pg.evaluate('''(()=>{const E=LifeCraftEngine,cls=state.className,set=E.CLASSES[cls];const snap=JSON.stringify(state);
+      const u0={...state,equipped:{},runes:[],trinkets:[]};const g0=LCBattle.gearBonus(u0);
+      const pieces=E.GEAR.filter(x=>x.class===cls&&x.level===100);const eq={};pieces.forEach(p=>eq[p.slot]=p.id);
+      const big=LCBattle.gearBonus({...state,level:1,equipped:eq,runes:[],trinkets:[]});
+      const typ=LCBattle.gearBonus({...state,level:10,equipped:Object.fromEntries(E.GEAR.filter(x=>x.class===cls&&x.level===10).map(p=>[p.slot,p.id])),runes:[],trinkets:[]});
+      return {g0,big,typ,unchanged:snap===JSON.stringify(state),caps:LCBattle.HORDE_CONFIG.gear}})()''')
+    ok(tag+' gear: none = no bonus; save not modified', g['g0']['atk']==0 and g['g0']['def']==0 and g['unchanged'], g['g0'])
+    ok(tag+' gear: bonuses capped', g['big']['atk']<=g['caps']['atkCap']+1e-9 and g['big']['def']<=g['caps']['defCap']+1e-9 and g['big']['atk']>0, g['big'])
+    ok(tag+' gear: on-level set gives modest bonus', 0.08<=g['typ']['atk']<=0.15, g['typ'])
+    d=pg.evaluate("(()=>{const C=LCBattle.HORDE_CONFIG,cc=C.critChance;C.critChance=0;const mk=()=>{const b=LCBattle.newBattle({id:'t',level:5,hordeId:'fallen_choir'},5,0,'grunt');return b};const a=mk(),b=mk();b.gear={atk:0.15,def:0.1};const r=()=>0.99;const ra=LCBattle.battleStep(a,'strike',r),rb=LCBattle.battleStep(b,'strike',r);C.critChance=cc;return [ra.dealt,rb.dealt,ra.taken,rb.taken]})()")
+    ok(tag+' gear applied in combat (more dealt, less taken)', d[1]>d[0] and d[3]<d[2], d)
     # --- map-2 hooks (stubbed) ---
     pg.evaluate("window.__LCM=Object.assign({},window.LifeCraftMap)")
     INIT="initHordes.done=false; LCBattle.initHordes(); FIELD.hordes.length"
@@ -137,7 +185,7 @@ with sync_playwright() as p:
     ok(tag+' heal potion used as turn', pg.evaluate("state.potions.heal===0") and lt['action']=='heal' and lt['healed']>0 and lt['youBefore']==5 and lt['youAfterAct']==5+lt['healed'] and lt['turn']==2, lt); pg.wait_for_timeout(600)
     # win: loot + xp + gold + relocation
     before=pg.evaluate("({xp:state.xp,lvl:state.level,coins:state.coins,inv:(state.inventory||[]).length,id:battle.id,pos:[FIELD.hordes[0].lat,FIELD.hordes[0].lng]})")
-    pg.evaluate("battle.foe=1; battle.busy=false"); pg.evaluate("document.querySelector('[data-act=strike]').click()"); pg.wait_for_timeout(900)
+    pg.evaluate("battle.foe=1; battle.trait=null; battle.busy=false"); pg.evaluate("document.querySelector('[data-act=strike]').click()"); pg.wait_for_timeout(900)
     after=pg.evaluate("({xp:state.xp,lvl:state.level,coins:state.coins,inv:(state.inventory||[]).length,ids:FIELD.hordes.map(h=>h.id),h:FIELD.hordes[0]})")
     ok(tag+' win gives loot+xp+gold', after['coins']>before['coins'] and after['inv']>before['inv'] and (after['xp']>before['xp'] or after['lvl']>before['lvl']), (before,after['coins'],after['inv']))
     moved=pg.evaluate(f"meters({{lat:{before['pos'][0]},lng:{before['pos'][1]}}}, FIELD.hordes[0])")
@@ -161,7 +209,7 @@ with sync_playwright() as p:
     pg.evaluate("document.getElementById('modal').hidden=true; LCBattle.rest.debug=false; state.sound=true; window.__snd=[]; const L=window.LifeCraftSound; if(L){['play','music'].forEach(f=>{const o=L[f]; L[f]=(a)=>{__snd.push(f+':'+a); try{return o(a)}catch(e){}}})}")
     if pg.evaluate("!!window.LifeCraftSound"):
       pg.evaluate("openBattle(FIELD.hordes[3].id); battle.cd=0"); pg.evaluate("document.querySelector('[data-act=special]').click()"); pg.wait_for_timeout(900); pg.evaluate("render()"); want=pg.evaluate("LifeCraftSound._state().wanted")
-      pg.evaluate("battle.foe=1; battle.busy=false; document.querySelector('[data-act=strike]').click()"); pg.wait_for_timeout(1200)
+      pg.evaluate("battle.foe=1; battle.trait=null; battle.busy=false; document.querySelector('[data-act=strike]').click()"); pg.wait_for_timeout(1200)
       snd=pg.evaluate("__snd")
       ok(tag+' battle sounds delegate to LifeCraftSound', all(x in snd for x in ['music:combat','play:strike','play:horde-answer','play:quest-complete','music:hub']), snd)
       i=snd.index('play:quest-complete') if 'play:quest-complete' in snd else len(snd)
