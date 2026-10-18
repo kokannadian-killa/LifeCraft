@@ -61,6 +61,17 @@ const SHARED = [
   { id: "hand", pillar: "Connect", name: "Open Hand", text: "Invest in the people who make the quest worth it.", cost: 1 }
 ];
 
+// Dev mode: ?dev=1 turns it on (kept in localStorage), ?dev=0 turns it off.
+// While on, sensor/location/camera checks auto-pass and any quest can be recorded instantly.
+const DEV_KEY = "lifecraft.dev";
+let DEV = (() => {
+  try {
+    const q = new URLSearchParams(location.search).get("dev");
+    if (q === "1") localStorage.setItem(DEV_KEY, "1");
+    if (q === "0") localStorage.removeItem(DEV_KEY);
+    return localStorage.getItem(DEV_KEY) === "1";
+  } catch { return false; }
+})();
 let state = load();
 let ui = { view: "sanctum", pillar: "All", type: "All", status: "Active", undo: null };
 
@@ -218,7 +229,7 @@ function side() {
       <div class="nav-label">NAVIGATE</div>
       <nav class="nav">${items.map(([id, name, sub]) => `<button class="${ui.view === id ? "on" : ""}" data-act="view" data-id="${id}"><span class="ico">${icons[id]}</span><span>${name}<small>${sub}</small></span></button>`).join("")}</nav>
     </div>
-    <button class="player" data-act="view" data-id="profile"><span class="avatar-sm">${initials(state.name)}</span><span>${esc(state.name)}<small>Level ${state.level} ${esc(state.title)}</small><i class="lvl" style="width:${Math.min(100, Math.round((state.xp % Math.max(1, state.xpToNext || 100)) / Math.max(1, state.xpToNext || 100) * 100))}%"></i></span></button>`;
+    <button class="player" data-act="view" data-id="profile"><span class="avatar-sm">${state.begun && state.className ? `<img class="char-portrait" data-cls="${esc(state.className)}" src="${portrait()}" alt="">` : initials(state.name)}</span><span>${esc(state.name)}<small>Level ${state.level} ${esc(state.title)}</small><i class="lvl" style="width:${Math.min(100, Math.round((state.xp % Math.max(1, state.xpToNext || 100)) / Math.max(1, state.xpToNext || 100) * 100))}%"></i></span></button>`;
 }
 function mast() {
   const names = { sanctum: "Sanctum", lens: "Field Lens", armory: "Armory", guilds: "Guilds", market: "Market", skills: "Skill tree", profile: "Profile", options: "Options" };
@@ -1189,9 +1200,12 @@ function dust(host) {
 
 // Map tiles bundled in assets/tiles (regenerate if tiles are added).
 const LOCAL_TILES = new Set(["16/12120_21209", "16/12120_21210", "16/12120_21211", "16/12120_21212", "16/12120_21213", "16/12120_21214", "16/12120_21215", "16/12121_21209", "16/12121_21210", "16/12121_21211", "16/12121_21212", "16/12121_21213", "16/12121_21214", "16/12121_21215", "16/12122_21209", "16/12122_21210", "16/12122_21211", "16/12122_21212", "16/12122_21213", "16/12122_21214", "16/12122_21215", "16/12123_21209", "16/12123_21210", "16/12123_21211", "16/12123_21212", "16/12123_21213", "16/12123_21214", "16/12123_21215", "16/12124_21209", "16/12124_21210", "16/12124_21211", "16/12124_21212", "16/12124_21213", "16/12124_21214", "16/12124_21215", "16/12125_21209", "16/12125_21210", "16/12125_21211", "16/12125_21212", "16/12125_21213", "16/12125_21214", "16/12125_21215", "16/12126_21209", "16/12126_21210", "16/12126_21211", "16/12126_21212", "16/12126_21213", "16/12126_21214", "16/12126_21215"]);
+const CLASS_ALIAS = { necro: "Necromancer", necromancer: "Necromancer", sorc: "Sorcerer", sorcerer: "Sorcerer", assassin: "Assassin", sin: "Assassin", barb: "Barbarian", barbarian: "Barbarian", knight: "Holy Knight", "holy knight": "Holy Knight", "holy-knight": "Holy Knight" };
+// The player's figure everywhere: a selfie blend if they made one, otherwise their own class/gender/level art.
+function portrait() { return state.portrait || charArt(state.className, state.level, state.gender); }
 function charArt(cls, level, gender) {
-  const tiers = [10, 20, 30, 50, 70, 100];
-  const pick = tiers.filter((t) => level >= t).pop() || 10;
+  // Pick the highest art tier the level has reached; every key in the map is a real file (10..80, 100 = top art).
+  const pick = Math.max(10, Number(level) || 0);
   const female = gender === "female";
   const map = female ? {
     Necromancer: { 10: "assets/char-necro-f-10.png", 30: "assets/char-necro-f-30.png", 40: "assets/char-necro-f-40.png", 50: "assets/char-necro-f-50.png", 60: "assets/char-necro-f-60.png", 100: "assets/char-necro-f.png" },
@@ -1206,7 +1220,7 @@ function charArt(cls, level, gender) {
     Barbarian: { 10: "assets/char-barb-10.png", 30: "assets/char-barb-30.png", 40: "assets/char-barb-40.png", 50: "assets/char-barb-50.png", 100: "assets/char-barb.png" },
     "Holy Knight": { 10: "assets/char-knight-10.png", 30: "assets/char-knight-30.png", 40: "assets/char-knight-40.png", 50: "assets/char-knight-50.png", 100: "assets/char-knight.png" }
   };
-  const set = map[cls] || map["Holy Knight"];
+  const set = map[cls] || map[CLASS_ALIAS[String(cls || "").toLowerCase()]] || map.Necromancer;
   const keys = Object.keys(set).map(Number).sort((a, b) => a - b);
   const best = keys.filter((k) => k <= pick).pop() || keys[0];
   return set[best];
@@ -1497,7 +1511,7 @@ function viewArmory() {
       }).join("");
       return `<div class="slot-row"><i>${slot}</i>${items}</div>`;
     }).join("");
-    return `<div class="class-set"><b>${name}</b>${pieces}</div>`;
+    return `<div class="class-set"><b><img class="class-thumb" data-cls="${esc(name)}" src="${charArt(name, state.level, state.gender)}" alt="">${name}</b>${pieces}</div>`;
   }).join("");
   const runes = GEAR.filter((item) => item.kind === "rune").map((item) => {
     const owned = (state.owned || []).includes(item.id);
@@ -1509,6 +1523,7 @@ function viewArmory() {
   return `<section class="armory">
     <div class="panel">
       <div class="eyebrow">DRESS THE PATH</div>
+      <img class="char-portrait armory-portrait" data-cls="${esc(state.className || "")}" src="${portrait()}" alt="${esc(state.className || "")} figure">
       <h2>${esc(build)}</h2>
       <p>${statLine()}. Stats change the look of the build and tint a matching pillar. They never reduce a mismatched action, and they are not a diagnosis.</p>
       <div class="doll">${worn}${jewels}${sockets}</div>
@@ -1537,6 +1552,7 @@ function openSeal(id) {
   modal.innerHTML = `<div class="cache"><div class="eyebrow">CACHE SEAL · ${plan.kind.toUpperCase()}</div><h2>${esc(q.title)}</h2><p class="note">${esc(q.text)} ${plan.note} Accept starts the measure. Decline leaves the seal open and costs nothing.</p><div class="sense"><i data-sense style="width:0%"></i></div><p class="seal-read" data-seal>Waiting</p><div class="actions"><button class="ghost" data-act="decline-seal" data-id="${id}">Decline</button><button class="ghost" data-act="accept-seal" data-id="${id}">Accept</button><button class="primary" data-act="record" data-id="${id}">I did it · record</button></div><p class="note">No sensor needed. The manual record always counts in full.</p></div>`;
 }
 function askSensor(kind, then) {
+  if (DEV) return then(true);
   state.sensors = state.sensors || { place: null, motion: null, camera: null };
   if (state.sensors[kind] === "granted") return then(true);
   if (state.sensors[kind] === "declined") return then(false);
@@ -1553,6 +1569,7 @@ function watchQuest(id) {
   let got = 0;
   state.watching = state.watching || {};
   state.watching[id] = { kind: plan.kind, need: plan.need, got: 0 };
+  if (DEV) { delete state.watching[id]; record(id, "dev"); return; }
   const done = () => {
     stop();
     delete state.watching[id];
@@ -1588,7 +1605,7 @@ function openPlaceSeal(id) {
   const modal = document.getElementById("modal");
   modal.hidden = false;
   modal.dataset.place = id;
-  modal.innerHTML = `<div class="cache"><div class="eyebrow">${p.distance} m FROM THE MARK</div><h2>${p.skin}</h2><p class="note">${gearLine(p.gear)}. Within 180 m the place seals the cache and rolls a drop: armor, a weapon, a rune, a ring, a necklace, a quest item, or another quest. Motion can seal it from here. Skip still costs nothing.</p><p class="seal-read" data-seal>Waiting for a place fix or a motion seal.</p><div class="actions"><button class="ghost" data-act="fix" data-id="${id}">Read this place</button><button class="ghost" data-act="motion" data-id="${id}">Seal with motion</button><button class="ghost" data-act="ar" data-id="${id}">Camera claim</button></div></div>`;
+  modal.innerHTML = `<div class="cache"><div class="eyebrow">${p.distance} m FROM THE MARK</div><h2>${p.skin}</h2><p class="note">${gearLine(p.gear)}. Within 180 m the place seals the cache and rolls a drop: armor, a weapon, a rune, a ring, a necklace, a quest item, or another quest. Motion can seal it from here. Skip still costs nothing.</p><p class="seal-read" data-seal>Waiting for a place fix or a motion seal.</p><div class="actions"><button class="ghost" data-act="fix" data-id="${id}">Read this place</button><button class="ghost" data-act="motion" data-id="${id}">Seal with motion</button><button class="ghost" data-act="ar" data-id="${id}">Camera claim</button>${DEV ? `<button class="primary" data-act="record-place" data-id="${id}">DEV · record now</button>` : ""}</div></div>`;
 }
 function sealNote(text) {
   const node = document.querySelector("[data-seal]");
@@ -1650,6 +1667,7 @@ function finishPlace(id, seal) {
   document.getElementById("modal").hidden = true;
 }
 function readFix(placeId) {
+  if (DEV) { if (placeId) return finishPlace(placeId, "dev"); const qid = document.getElementById("modal").dataset.quest; if (qid) return record(qid, "dev"); return; }
   sealNote("Asking the device for a place fix…");
   if (!navigator.geolocation) return sealNote("This browser has no place fix. Record the action anyway.");
   navigator.geolocation.getCurrentPosition((pos) => {
@@ -1680,6 +1698,7 @@ function readFix(placeId) {
   }, () => sealNote("Place fix declined. The quest is still yours to record."), { enableHighAccuracy: true, timeout: 8000, maximumAge: 20000 });
 }
 function readMotion(placeId) {
+  if (DEV) { if (placeId) return finishPlace(placeId, "dev"); const qid = document.getElementById("modal").dataset.quest; if (qid) return record(qid, "dev"); return; }
   sealNote("Tilt or lift the device to seal the cache…");
   const finish = () => {
     window.removeEventListener("devicemotion", onMotion);
@@ -1709,7 +1728,7 @@ function openAr(id) {
   const p = placeLens().find((item) => item.id === id) || placeLens()[0];
   const modal = document.getElementById("modal");
   modal.hidden = false;
-  modal.innerHTML = `<div class="ar"><video autoplay playsinline muted></video><img src="${state.portrait || "assets/figure.jpg"}" alt=""><div class="ar-card"><b>${p.skin}</b><span>${p.distance} m · ${p.cache}</span><div class="actions"><button class="ghost" data-act="close">Skip</button><button class="primary" data-act="claim-ar" data-id="${p.id}">Claim the cache</button></div></div></div>`;
+  modal.innerHTML = `<div class="ar"><video autoplay playsinline muted></video><img src="${portrait()}" alt=""><div class="ar-card"><b>${p.skin}</b><span>${p.distance} m · ${p.cache}</span><div class="actions"><button class="ghost" data-act="close">Skip</button><button class="primary" data-act="claim-ar" data-id="${p.id}">Claim the cache</button></div></div></div>`;
   const video = modal.querySelector("video");
   if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
     navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then((stream) => { video.srcObject = stream; modal._stream = stream; }).catch(() => {});
@@ -1736,7 +1755,7 @@ function viewSanctum() {
       </div>
       <aside class="figure-card ${glow()}">
         <div class="vials"><b>WILLPOWER</b><b>FOCUS</b></div>
-        <img src="${state.portrait || "assets/figure.jpg"}" alt="Cosmetic sanctum figure" />
+        <img class="char-portrait" data-cls="${esc(state.className || "")}" src="${portrait()}" alt="${esc(state.className || "Traveler")} figure" />
         <div class="chip">ARMORY · COSMETIC</div>
         <div class="gear-row">${["head", "chest", "weapon"].map((slot) => {
           const item = GEAR.find((g) => g.id === state.equipped[slot]);
@@ -1828,7 +1847,7 @@ function viewProfile() {
   const counts = Object.fromEntries(PILLARS.map((p) => [p, state.history.filter((h) => h.pillar === p).length]));
   return `<section class="panel compact-head"><div class="eyebrow">THE PLAYER</div><h2>Profile</h2></section>
     <div class="profile-grid">
-      <section class="identity panel"><div class="eyebrow">PATHFINDER PROFILE</div><div class="who"><div class="lvl">${initials(state.name)}</div><div><strong>${esc(state.name)}</strong><br><span>Level ${state.level} ${esc(state.title)} · built through real actions</span></div></div>
+      <section class="identity panel"><div class="eyebrow">PATHFINDER PROFILE</div><div class="who"><img class="char-portrait profile-portrait" data-cls="${esc(state.className || "")}" src="${portrait()}" alt="${esc(state.className || "")} figure"><div class="lvl">${initials(state.name)}</div><div><strong>${esc(state.name)}</strong><br><span>Level ${state.level} ${esc(state.title)} · built through real actions</span></div></div>
         <div class="counts"><div><strong>${state.history.length}</strong><span>CLEARED</span></div><div><strong>${wins()}</strong><span>MOMENTUM</span></div><div><strong>${state.skills.length}</strong><span>SKILLS</span></div></div></section>
       <section class="panel"><div class="eyebrow">YOUR BALANCE</div><div class="balance">${PILLARS.map((p) => `<article><header><span>${p}</span></header><strong>${counts[p] || 0}</strong><span class="tag">quests cleared</span><i style="width:${Math.min(100, (counts[p] || 0) * 30)}%;background:var(--${p.toLowerCase()})"></i></article>`).join("")}</div></section>
     </div>
@@ -1855,7 +1874,7 @@ function viewOptions() {
       <label class="toggle"><input type="checkbox" data-act="sensor-pref" data-id="camera" ${state.sensors && state.sensors.camera === "granted" ? "checked" : ""}> Allow camera</label>
       <p class="note">A place fix or a motion seal finishes a quest cache. The compass reads magnetic north. Declining either still leaves a manual record, and nothing already earned is taken back.</p>
       <div class="eyebrow">ACCOUNT TOOLS</div>
-      <div class="actions"><button class="ghost" data-act="preview">Preview the app</button><button class="ghost" data-act="export-save">Export save</button><button class="ghost" data-act="clear-sensors">Clear sensor grants</button><button class="ghost" data-act="new-game">New game</button><button class="ghost" data-act="reset">Reset this character</button></div><p class="note privacy-note">Camera, location and motion are optional; declining never costs progress. Saves stay in this browser only. <a href="privacy.html" target="_blank" rel="noopener">Read the privacy note</a>.</p>
+      <div class="actions"><button class="ghost" data-act="preview">Preview the app</button><button class="ghost" data-act="export-save">Export save</button><button class="ghost" data-act="clear-sensors">Clear sensor grants</button><button class="ghost" data-act="new-game">New game</button><button class="ghost" data-act="reset">Reset this character</button><button class="ghost dev-opt" data-act="dev-toggle" aria-pressed="${DEV}">Dev mode: ${DEV ? "ON" : "off"}</button></div><p class="note privacy-note">Camera, location and motion are optional; declining never costs progress. Saves stay in this browser only. <a href="privacy.html" target="_blank" rel="noopener">Read the privacy note</a>.</p>
       <p class="note">New game and Reset both clear this browser save and return you to character creation at level 0. Nothing is kept.</p>
       <p class="note">V1.0 Sanctum is local. A place fix, a motion seal, guilds, the market, and the map hordes are in this build. Cash checkout is not collected. Nothing already earned is taken back.</p>
     </section>`;
@@ -1884,7 +1903,7 @@ function openForge() {
   </form>`;
 }
 function record(id, seal) {
-  if (!state.toured) return toast("Finish the tour first. It takes nothing and it pays nothing.");
+  if (!state.toured && !DEV) return toast("Finish the tour first. It takes nothing and it pays nothing.");
   const q = state.quests.find((item) => item.id === id);
   if (!q) return;
   const before = JSON.parse(JSON.stringify(state));
@@ -1954,6 +1973,7 @@ function onClick(e) {
   const act = b.dataset.act;
   const id = b.dataset.id;
   tone(act === "view" ? "tab" : act === "open-cache" || act === "record" ? "cache" : act === "take-loot" ? "loot" : "click");
+  if (act === "dev-toggle") { setDev(!DEV); toast(DEV ? "Dev mode on. Sensor checks auto-pass." : "Dev mode off. Normal play."); return render(); }
   if (act === "pick-class") {
     document.querySelectorAll(".class-card").forEach((el) => el.classList.remove("on"));
     b.classList.add("on");
@@ -1965,6 +1985,7 @@ function onClick(e) {
     document.querySelectorAll(".gender-row button").forEach((el) => el.classList.toggle("on", el === b));
     const hidden = document.querySelector(".create input[name=gender]");
     if (hidden) hidden.value = id;
+    document.querySelectorAll(".create .class-thumb").forEach((img) => { img.src = charArt(img.dataset.cls, 0, id); });
     return;
   }
   if (act === "tour-practice") {
@@ -2352,14 +2373,14 @@ function blendFace(dataUrl) {
       save();
       toast("Your face is on the figure.");
     };
-    base.src = "assets/figure.jpg";
+    base.src = charArt((document.querySelector(".create input[name=className]") || {}).value || (openCreate.draft || {}).className || state.className, 0, (openCreate.draft || {}).gender || state.gender);
   };
   img.src = dataUrl;
 }
 function openCreate() {
   const modal = document.getElementById("modal");
   modal.hidden = false;
-  const cards = CLASSES_UI.map((c) => `<button type="button" class="class-card" data-act="pick-class" data-id="${c.id}"><b>${c.id}</b><small>${c.line}</small></button>`).join("");
+  const cards = CLASSES_UI.map((c) => `<button type="button" class="class-card" data-act="pick-class" data-id="${c.id}"><img class="class-thumb" data-cls="${c.id}" src="${charArt(c.id, 0, (openCreate.draft || {}).gender || "male")}" alt="${c.id}"><b>${c.id}</b><small>${c.line}</small></button>`).join("");
   modal.innerHTML = `<form class="sheet create" data-act="save-create"><div class="eyebrow">A NEW TRAVELER</div><h2>Name yourself. Choose a path.</h2><p class="note">You begin at level 0, with nothing worn and nothing owed. A class tints a matching action. It never reduces another. After this, a short tour. Then the Sanctum opens.</p><label class="field">Name<input name="name" required maxlength="24" placeholder="Your name"></label><div class="gender-row"><button type="button" class="ghost" data-act="pick-gender" data-id="male">Male</button><button type="button" class="ghost" data-act="pick-gender" data-id="female">Female</button></div><input type="hidden" name="gender" value="male"><div class="class-grid">${cards}</div><input type="hidden" name="className" value=""><div class="actions"><button type="button" class="ghost" data-act="selfie">Add your face</button><button class="primary" type="submit">Begin the tour</button></div><p class="note">A face is optional. Skip leaves the iron portrait. Nothing is taken either way.</p><p class="note privacy-note">Camera, location and motion are always optional. Your save stays in this browser. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p></form>`;
   const d = { gender: "male", ...(openCreate.draft || {}) };
   if (d.name) modal.querySelector("input[name=name]").value = d.name;
@@ -2455,6 +2476,20 @@ document.addEventListener("keydown", (e) => {
   }
   modal.hidden = true;
 });
+function setDev(on) {
+  DEV = !!on;
+  try { if (DEV) localStorage.setItem(DEV_KEY, "1"); else localStorage.removeItem(DEV_KEY); } catch {}
+  paintDev();
+}
+function paintDev() {
+  let badge = document.getElementById("dev-badge");
+  if (!badge) { badge = document.createElement("button"); badge.id = "dev-badge"; badge.type = "button"; badge.dataset.act = "dev-toggle"; document.body.appendChild(badge); }
+  badge.classList.toggle("on", DEV);
+  badge.textContent = DEV ? "DEV" : "Dev";
+  badge.title = DEV ? "Dev mode ON: quests complete with no location, motion or camera. Click to turn off." : "Dev mode off. Click to turn on.";
+  badge.setAttribute("aria-pressed", DEV ? "true" : "false");
+}
+paintDev();
 render();
 stride();
 if (!state.begun) openCreate();
