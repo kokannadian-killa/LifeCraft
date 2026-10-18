@@ -29,6 +29,7 @@ with sync_playwright() as p:
     b=p.chromium.launch()
     for w,h,mob in SIZES:
         c=b.new_context(viewport={'width':w,'height':h},is_mobile=mob,has_touch=mob,device_scale_factor=2 if mob else 1)
+        c.route('**/api/interpreter', lambda r: r.fulfill(status=200, content_type='application/json', body='{"elements":[]}'))  # offline OSM stub
         pg=c.new_page(); pg.on('pageerror',lambda e:errs.append(f'{w}x{h} '+str(e)))
         pg.goto('http://localhost:8765/?dev=0'); pg.wait_for_timeout(500)
         pg.fill('form.create input[name=name]','Fit'); pg.click('.class-card[data-id=Sorcerer]',force=True); pg.click('form.create button[type=submit]',force=True); pg.wait_for_timeout(300)

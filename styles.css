@@ -1941,3 +1941,33 @@ body.reduce #world .hero3d .hero-fig { animation: none; }
 /* Dialogue: full-body cut-out figure instead of a framed portrait. */
 .dialogue img.npc-face.npc-figure { width: auto !important; height: clamp(150px, 26vh, 240px) !important; max-width: 60%; object-fit: contain !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: none !important; display: block; margin: 0 auto 6px;
   filter: drop-shadow(0 0 2px rgba(255, 233, 196, 0.7)) drop-shadow(0 10px 10px rgba(0,0,0,0.55)); }
+/* ---- Realm layer: real streets and houses redrawn as a decrepit dark-fantasy town. ---- */
+#world .realm { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 1; }
+#world.realm-on .ground { opacity: 0.28; }
+#world.realm-on .geo-overlay { opacity: 0.12; }
+#world .realm .rg.park { fill: url(#rp-park); }
+#world .realm .rg.wood { fill: url(#rp-wood); }
+#world .realm .rg.grave { fill: url(#rp-grave); }
+#world .realm .rg { stroke: #14160f; stroke-width: 1.2; opacity: 0.95; }
+#world .realm .rw { fill: url(#rp-marsh); stroke: #0e1513; stroke-width: 1.5; }
+#world .realm .rwl { fill: none; stroke: #1c2a25; stroke-linecap: round; stroke-linejoin: round; }
+#world .realm path[class^="rr-"] { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#world .realm .rr-major-edge, #world .realm .rr-minor-edge { stroke: #1a120c; }
+#world .realm .rr-major { stroke: #7b6a52; }
+#world .realm .rr-minor { stroke: #6b5b46; }
+#world .realm .rr-major-stones, #world .realm .rr-minor-stones { stroke: #4e4234; stroke-dasharray: 2.5 3.5; stroke-linecap: butt !important; opacity: 0.85; }
+#world .realm .rr-path-edge { stroke: #1d150e; opacity: 0.7; }
+#world .realm .rr-path { stroke: #8a7556; stroke-dasharray: 5 3; }
+#world .realm .rr-path-stones { stroke: none; }
+#world .realm .rb-shadow { fill: rgba(0, 0, 0, 0.55); transform: translate(2px, 3px); }
+#world .realm .rb { fill: url(#rp-roof); stroke: #0b0706; stroke-width: 1.3; stroke-linejoin: round; }
+#world .realm .rb.chapel { fill: #3a3634; stroke: #c9a24a; }
+#world .realm .rb.hall { stroke: #8a6230; }
+#world .realm .rl { fill: #f2e6c9; stroke: #140d08; stroke-width: 3px; paint-order: stroke; font-family: Cinzel, Georgia, serif; font-weight: 700; letter-spacing: 0.04em; }
+#world .realm .rpl { fill: #f2e6c9; stroke: #140d08; stroke-width: 3px; paint-order: stroke; text-anchor: middle; font-weight: 700; }
+#world .realm .rp use { filter: drop-shadow(0 2px 2px rgba(0,0,0,0.7)); }
+#world.third .realm .rl, #world.third .realm .rps { display: none; }
+#world .sprites img.sprite.cottage.realm-house { height: calc(var(--u) * var(--m, 6) * 0.32) !important; pointer-events: none; filter: drop-shadow(0 10px 8px rgba(0,0,0,0.7)) brightness(1.1) sepia(0.15); }
+#world .sprites img.sprite.cottage.realm-house.flip { transform: translate(-50%, -100%) scale(var(--k, 1)) scaleX(-1) !important; }
+#world .world-chrome [data-act=street-names] { font: 700 14px/1 Cinzel, Georgia, serif; }
+#world.realm-on .marks .cottage, #world.realm-on .sprites .cottage:not(.realm-house) { display: none !important; }

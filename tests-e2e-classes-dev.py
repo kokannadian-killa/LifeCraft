@@ -14,6 +14,7 @@ with sync_playwright() as p:
     b=p.chromium.launch()
     # creation picker thumbs
     c=b.new_context(viewport={'width':1366,'height':900}); pg=c.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
+    c.route('**/api/interpreter', lambda r: r.fulfill(status=200, content_type='application/json', body='{"elements":[]}'))  # offline OSM stub
     pg.goto('http://localhost:8765/'); pg.wait_for_timeout(500)
     for g in ['male','female']:
         pg.click(f'[data-act=pick-gender][data-id={g}]'); pg.wait_for_timeout(300)
@@ -25,6 +26,7 @@ with sync_playwright() as p:
         seen={}
         for cls in CL:
             c=b.new_context(viewport={'width':1366,'height':900}); pg=c.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
+            c.route('**/api/interpreter', lambda r: r.fulfill(status=200, content_type='application/json', body='{"elements":[]}'))  # offline OSM stub
             create(pg,cls,g)
             src=pg.get_attribute('.figure-card img.char-portrait','src'); w=pg.evaluate("document.querySelector('.figure-card img.char-portrait').naturalWidth")
             side=pg.get_attribute('.avatar-sm img','src')
@@ -40,6 +42,7 @@ with sync_playwright() as p:
         ok(f'5 distinct class portraits ({g})', len(set(seen.values()))==5, json.dumps(seen))
     # dev mode
     c=b.new_context(viewport={'width':1366,'height':900}); pg=c.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
+    c.route('**/api/interpreter', lambda r: r.fulfill(status=200, content_type='application/json', body='{"elements":[]}'))  # offline OSM stub
     pg.goto('http://localhost:8765/'); pg.wait_for_timeout(300)
     ok('public visitor: no floating dev button', pg.query_selector('#dev-badge') is None)
     pg.evaluate("document.getElementById('modal').hidden=true;ui.view='options';render()"); pg.wait_for_timeout(200)

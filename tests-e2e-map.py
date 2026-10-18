@@ -16,12 +16,28 @@ def boot(pg):
 def clear_modal(pg):
     pg.evaluate("try{battle=null}catch(e){};const m=document.getElementById('modal');if(m)m.hidden=true;world.gated=''")
 
+
+import json as _json, re as _re, urllib.parse as _up
+_FIX = {k: _json.load(open(f'fixtures/overpass-{k}.json')) for k in ('leeridge', 'london')}
+def realm_route(r):
+    body = _up.unquote_plus(r.request.post_data or '')
+    m = _re.search(r'\(([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)\)', body)
+    s, w, n, e = map(float, m.groups())
+    src = _FIX['london' if s > 50 and w > -10 else 'leeridge']
+    def inside(el):
+        g = [q for q in (el.get('geometry') or [{'lat': el.get('lat'), 'lon': el.get('lon')}]) if q and q.get('lat') is not None]
+        if not g: return False
+        la = sum(q['lat'] for q in g) / len(g); lo = sum(q['lon'] for q in g) / len(g)
+        return s <= la < n and w <= lo < e
+    r.fulfill(status=200, content_type='application/json', body=_json.dumps({'elements': [el for el in src['elements'] if inside(el)]}))
+
 ERR = []
 with sync_playwright() as p:
     b = p.chromium.launch()
     # 1. Mobile, GPS granted: map is the default, unobstructed view
     c = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True,
                       geolocation={'latitude': 53.5461, 'longitude': -113.4938}, permissions=['geolocation'])
+    c.route('**/api/interpreter', realm_route)
     pg = c.new_page(); pg.on('pageerror', lambda e: ERR.append(str(e)))
     boot(pg); pg.wait_for_timeout(1200)
     ok('mobile: geo mode is gps', pg.evaluate('geoMode()') == 'gps')
@@ -114,6 +130,7 @@ with sync_playwright() as p:
 
     # 2. Location denied -> fallback note, tap-to-move across many points (free mode)
     c = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+    c.route('**/api/interpreter', realm_route)
     pg = c.new_page(); pg.on('pageerror', lambda e: ERR.append(str(e)))
     boot(pg); pg.wait_for_timeout(1500)
     note = pg.evaluate("document.querySelector('[data-geo-note]').textContent")
@@ -150,6 +167,7 @@ with sync_playwright() as p:
 
     # 3. Dev mode simulation
     c = b.new_context(viewport={'width': 1366, 'height': 860})
+    c.route('**/api/interpreter', realm_route)
     pg = c.new_page(); pg.on('pageerror', lambda e: ERR.append(str(e)))
     pg.goto(URL + '?dev=1'); pg.wait_for_timeout(400); boot(pg)
     ok('dev: sim mode', pg.evaluate('geoMode()') == 'sim')
@@ -165,7 +183,52 @@ with sync_playwright() as p:
     ch = pg.evaluate("(()=>{const a=document.querySelector('#world .world-chrome').getBoundingClientRect(),p=document.getElementById('pane').getBoundingClientRect();return [a.right,p.left]})()")
     ok('desktop: map controls not under the side pane', ch[0] <= ch[1] + 1, ch)
     pg.screenshot(path='shots/map-desktop-panel.png')
-    c.close(); b.close()
+    c.close()
+
+    # 4. Realm overlay from real OSM features: Lee Ridge Road (Mill Woods) and London
+    for tag, lat, lng in (('leeridge', 53.46739, -113.44159), ('london', 51.5115, -0.1250)):
+        c = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, geolocation={'latitude': lat, 'longitude': lng}, permissions=['geolocation'])
+        c.route('**/api/interpreter', realm_route)
+        pg = c.new_page(); pg.on('pageerror', lambda e: ERR.append(str(e)))
+        boot(pg); pg.wait_for_timeout(9000)
+        sh = pg.evaluate("realm.shown")
+        ok(f'realm {tag}: houses and streets drawn from OSM', sh['b'] > 100 and sh['r'] > 20 and pg.evaluate("document.getElementById('world').classList.contains('realm-on')"), sh)
+        ok(f'realm {tag}: caps respected', sh['b'] <= 900 and sh['r'] <= 600)
+        ok(f'realm {tag}: cached by cell', pg.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('lifecraft.realm.')).length") >= 1)
+        # registration: a building vertex projects to the same plane point as a mark would
+        reg = pg.evaluate("""(()=>{const f=realmFeatures().find(f=>f.t==='b');const P=project(f.c[0][0],f.c[0][1],world.zoom);const d=document.querySelector('#world .realm .rb').getAttribute('d');return [P.x-geo.anchor.x,P.y-geo.anchor.y,d.slice(0,40)]})()""")
+        ok(f'realm {tag}: geo-anchored in plane coords', 'M' in reg[2], reg)
+        pg.evaluate('setZoom(17)'); pg.wait_for_timeout(1500)
+        labels = pg.evaluate("document.querySelectorAll('#world .realm text.rl').length")
+        ok(f'realm {tag}: street names readable', labels >= 1, labels)
+        pg.click('#world [data-act=street-names]'); pg.wait_for_timeout(600)
+        ok(f'realm {tag}: street names can be hidden', pg.evaluate("document.querySelectorAll('#world .realm text.rl').length") == 0)
+        pg.click('#world [data-act=street-names]'); pg.wait_for_timeout(600)
+        pg.evaluate("document.querySelectorAll('.toast,#toast').forEach(t=>t.hidden=true)")
+        if tag == 'leeridge': pg.screenshot(path='shots/map-overlay-flat.png')
+        else: pg.screenshot(path='shots/map-overlay-flat-london.png')
+        pg.evaluate('setZoom(18)'); pg.wait_for_timeout(2000)
+        hs = pg.evaluate("[...document.querySelectorAll('#world .sprites .realm-house')].filter(n=>n.style.visibility!=='hidden'&&n.style.display!=='none').map(n=>Math.round(n.getBoundingClientRect().height))")
+        ok(f'realm {tag}: houses stand up in 3D', len(hs) >= 3 and all(h > 20 for h in hs), hs[:6])
+        if tag == 'leeridge':
+            pg.evaluate("document.querySelectorAll('.toast,#toast').forEach(t=>t.hidden=true)")
+            pg.screenshot(path='shots/map-overlay-3d.png')
+        c.close()
+    # Desktop overlay
+    c = b.new_context(viewport={'width': 1366, 'height': 860}, geolocation={'latitude': 53.46739, 'longitude': -113.44159}, permissions=['geolocation'])
+    c.route('**/api/interpreter', realm_route)
+    pg = c.new_page(); boot(pg); pg.wait_for_timeout(9000); pg.evaluate('setZoom(17)'); pg.wait_for_timeout(1500)
+    pg.screenshot(path='shots/map-overlay-desktop.png'); c.close()
+    # Fallback: Overpass unreachable -> basic map + note, no errors
+    c = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, geolocation={'latitude': 53.46739, 'longitude': -113.44159}, permissions=['geolocation'])
+    c.route('**/api/interpreter', lambda r: r.abort())
+    pg = c.new_page(); pg.on('pageerror', lambda e: ERR.append(str(e)))
+    boot(pg); pg.wait_for_timeout(4000)
+    note = pg.evaluate("document.querySelector('[data-geo-note]').textContent")
+    ok('realm fallback: basic map + note when data fails', pg.evaluate("realm.failed && !document.getElementById('world').classList.contains('realm-on')") and "couldn't load" in note, note)
+    ok('realm fallback: tiles still drawn', pg.evaluate("document.querySelectorAll('#world .ground img').length") > 4)
+    c.close()
+    b.close()
 ok('no page errors', not ERR, ERR[:3])
 print(f"\n{sum(1 for _, v in R if v)}/{len(R)} passed")
 sys.exit(0 if all(v for _, v in R) else 1)

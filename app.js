@@ -278,7 +278,7 @@ function mast() {
   const pct = Math.min(100, Math.round(into / nxt * 100));
   return `<div class="crumb">Sanctum > <b>${names[ui.view]}</b></div><div class="hud"><span class="levelbar" title="${into} / ${nxt} XP"><b>Lv ${state.level}</b><span class="track"><i style="width:${pct}%"></i></span><small>${into}/${nxt}</small></span><span>✦ ${wins()} wins recorded</span><span>◎ ${state.coins}</span><span id="saved">Saved</span></div>`;
 }
-const HERE = { lat: 53.44637, lng: -113.40182, label: "Mill Woods", accuracy: null };
+const HERE = { lat: 53.46739, lng: -113.44159, label: "Mill Woods", accuracy: null }; // Lee Ridge Road NW, Mill Woods, Edmonton
 const world = { zoom: 16, panX: 0, panY: 0, follow: true, key: "", stand: null, gated: "" };
 function shift(lat, lng, east, north) {
   return { lat: lat + north / 111320, lng: lng + east / (111320 * Math.cos(lat * Math.PI / 180)) };
@@ -452,7 +452,7 @@ function showTalk(npc, nodeId) {
   const text = typeof node.text === "function" ? node.text(mem) : node.text;
   const choices = (node.choices || []).map((choice, i) => `<button type="button" class="${i === 0 ? "primary" : "ghost"}" data-act="talk-choice" data-id="${esc(npc.id)}" data-next="${esc(choice.next)}" data-choice="${esc(choice.id)}"><b>${esc(choice.label)}</b><small>What happens · ${esc(choice.stake || "You lose nothing.")}</small></button>`).join("");
   modal.hidden = false;
-  modal.innerHTML = `<div class="cache dialogue"><img class="npc-face npc-figure" src="${npc.figure || npc.img}" alt=""><div class="eyebrow">${esc(npc.role)}</div><h2>${esc(npc.name)}</h2><p class="note">${esc(text)}</p>${pending ? `<p class="stake"><b>WHAT CHANGED</b>${esc(pending)}</p>` : ""}${memoryLine(npc, nodeId)}<div class="actions talk-choices">${choices}<button type="button" class="ghost" data-act="talk-choice" data-id="${esc(npc.id)}" data-next="leave" data-choice=""><b>Bye for now</b><small>What happens · You leave the chat. You lose nothing.</small></button></div></div>`;
+  modal.innerHTML = `<div class="cache dialogue"><img class="npc-face npc-figure" src="${figureOf(npc)}" alt=""><div class="eyebrow">${esc(npc.role)}</div><h2>${esc(npc.name)}</h2><p class="note">${esc(text)}</p>${pending ? `<p class="stake"><b>WHAT CHANGED</b>${esc(pending)}</p>` : ""}${memoryLine(npc, nodeId)}<div class="actions talk-choices">${choices}<button type="button" class="ghost" data-act="talk-choice" data-id="${esc(npc.id)}" data-next="leave" data-choice=""><b>Bye for now</b><small>What happens · You leave the chat. You lose nothing.</small></button></div></div>`;
   if (pending) save();
 }
 function applyTalkChoice(npc, choice) {
@@ -538,6 +538,7 @@ const mossOffers = [
 const NPCS = [
   {
     id: "sera",
+    villager: "assets/npc-sera.png",
     figure: "assets/char-knight-f-30.png",
     name: "Sera Voss",
     role: "Hearth keeper",
@@ -563,6 +564,7 @@ const NPCS = [
   },
   {
     id: "brann",
+    villager: "assets/npc-brann.png",
     figure: "assets/char-barb-40.png",
     name: "Brann Hale",
     role: "Quiet smith",
@@ -588,6 +590,7 @@ const NPCS = [
   },
   {
     id: "ilya",
+    villager: "assets/npc-ilya.png",
     figure: "assets/char-sorc-f-30.png",
     name: "Ilya Page",
     role: "Night reader",
@@ -612,6 +615,7 @@ const NPCS = [
   },
   {
     id: "warden",
+    villager: "assets/npc-warden.png",
     figure: "assets/char-assassin-40.png",
     name: "Warden Ash",
     role: "Road warden",
@@ -637,6 +641,7 @@ const NPCS = [
   },
   {
     id: "moss",
+    villager: "assets/npc-moss.png",
     figure: "assets/char-necro-f-30.png",
     name: "Moss",
     role: "Raven keeper",
@@ -668,6 +673,7 @@ const NPCS = [
 const FOLK = [
   {
     id: "mara",
+    villager: "assets/npc-mara.png",
     figure: "assets/char-barb-f-30.png",
     name: "Mara Voss",
     role: "Circle walker",
@@ -699,6 +705,7 @@ const FOLK = [
   },
   {
     id: "jon",
+    villager: "assets/npc-jon.png",
     figure: "assets/char-knight-30.png",
     name: "Jon Hale",
     role: "Forge hand",
@@ -1538,8 +1545,217 @@ function placeSprites(el, cam, me) {
     n.style.setProperty("--k", k.toFixed(3));
     n.style.zIndex = String(1000 + Math.round(sy));
     // Buildings near the camera fade so they never hide the player or the people around them.
-    if (n.classList.contains("cottage")) n.style.opacity = Math.max(0.2, Math.min(1, (0.8 - k) / 0.25)).toFixed(2);
+    if (n.classList.contains("realm-house")) { const o = k > 0.93 ? 0 : Math.min(1, (0.93 - k) / 0.12); n.style.opacity = o.toFixed(2); n.style.visibility = o < 0.03 ? "hidden" : ""; }
+    else if (n.classList.contains("cottage")) n.style.opacity = Math.max(0.2, Math.min(1, (0.8 - k) / 0.25)).toFixed(2);
   }
+}
+// ---------------------------------------------------------------------------
+// Realm layer: real OpenStreetMap features (Overpass API) redrawn as a
+// dark-fantasy version of the same place. Cached per z15 cell (memory +
+// localStorage), throttled to one request at a time, culled to the view.
+// ---------------------------------------------------------------------------
+const REALM_Z = 15, REALM_TTL = 7 * 864e5, REALM_KEY = "lifecraft.realm.";
+const REALM_ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+const realm = { cells: new Map(), busy: false, last: 0, failUntil: 0, ver: 0, drawKey: "", failed: false, names: true };
+try { realm.names = localStorage.getItem("lifecraft.streetNames") !== "0"; } catch {}
+function realmCellOf(lat, lng) { const P = project(lat, lng, REALM_Z); return [Math.floor(P.x / 256), Math.floor(P.y / 256)]; }
+function realmCellBox(cx, cy) {
+  const a = unproject(cx * 256, cy * 256, REALM_Z), b = unproject((cx + 1) * 256, (cy + 1) * 256, REALM_Z);
+  return { s: b.lat, w: a.lng, n: a.lat, e: b.lng };
+}
+function realmQuery(bb) {
+  const B = `(${bb.s.toFixed(5)},${bb.w.toFixed(5)},${bb.n.toFixed(5)},${bb.e.toFixed(5)})`;
+  return `[out:json][timeout:25];(way["building"]${B};way["highway"]${B};way["leisure"~"park|garden|playground|pitch|nature_reserve"]${B};way["landuse"~"grass|forest|meadow|recreation_ground|cemetery"]${B};way["natural"~"wood|water|scrub|wetland"]${B};way["waterway"~"river|stream|canal"]${B};node["amenity"~"place_of_worship|school|marketplace|cafe|restaurant|library|pub|community_centre"]${B};node["shop"]${B};);out geom qt;`;
+}
+const R5 = (v) => Math.round(v * 1e5) / 1e5;
+function realmParse(json) {
+  const out = [];
+  for (const e of (json && json.elements) || []) {
+    const t = e.tags || {};
+    if (e.type === "node") {
+      const k = t.amenity === "place_of_worship" ? "chapel" : (t.shop || /marketplace|cafe|restaurant|pub/.test(t.amenity || "")) ? "stall" : (t.amenity === "school" || t.amenity === "library") ? "hall" : "hall";
+      out.push({ t: "p", k, n: t.name || "", c: [[R5(e.lat), R5(e.lon)]] });
+      continue;
+    }
+    if (!e.geometry || e.geometry.length < 2) continue;
+    const c = e.geometry.map((g) => [R5(g.lat), R5(g.lon)]);
+    let f = null;
+    if (t.building) f = { t: "b", k: t.amenity === "place_of_worship" || t.building === "church" ? "chapel" : t.building === "school" ? "hall" : "" };
+    else if (t.highway) {
+      const h = t.highway;
+      const k = /motorway|trunk|primary|secondary|tertiary/.test(h) ? "major" : /residential|unclassified|living_street|service|road/.test(h) ? "minor" : /footway|path|cycleway|steps|pedestrian|track|bridleway/.test(h) ? "path" : "";
+      if (!k) continue;
+      f = { t: "r", k };
+    } else if (t.natural === "water" || t.waterway || t.natural === "wetland") f = { t: "w", k: t.waterway ? "line" : "area" };
+    else if (t.leisure || t.landuse || t.natural) f = { t: "g", k: (t.natural === "wood" || t.landuse === "forest") ? "wood" : t.landuse === "cemetery" ? "grave" : "park" };
+    if (!f) continue;
+    f.n = t.name || ""; f.c = c; out.push(f);
+  }
+  return out;
+}
+function realmLoadCell(key) {
+  if (realm.cells.has(key)) return realm.cells.get(key);
+  try {
+    const raw = localStorage.getItem(REALM_KEY + key);
+    if (raw) { const v = JSON.parse(raw); if (Date.now() - v.at < REALM_TTL) { realm.cells.set(key, { status: "ok", feats: v.f }); return realm.cells.get(key); } }
+  } catch {}
+  return null;
+}
+function realmStore(key, feats) {
+  realm.cells.set(key, { status: "ok", feats });
+  const body = JSON.stringify({ at: Date.now(), f: feats });
+  for (let tries = 0; tries < 6; tries++) {
+    try { localStorage.setItem(REALM_KEY + key, body); return; } catch {
+      // Storage full: drop the oldest cached cell and retry.
+      const keys = Object.keys(localStorage).filter((k) => k.startsWith(REALM_KEY));
+      if (!keys.length) return;
+      let oldest = keys[0], at = Infinity;
+      keys.forEach((k) => { try { const a = JSON.parse(localStorage.getItem(k)).at; if (a < at) { at = a; oldest = k; } } catch { oldest = k; at = -1; } });
+      localStorage.removeItem(oldest);
+    }
+  }
+}
+async function realmFetch(key, cx, cy) {
+  realm.busy = true; realm.last = Date.now();
+  realm.cells.set(key, { status: "loading", feats: [] });
+  const body = "data=" + encodeURIComponent(realmQuery(realmCellBox(cx, cy)));
+  let ok = false;
+  for (const url of REALM_ENDPOINTS) {
+    try {
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 30000);
+      const res = await fetch(url, { method: "POST", body, headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: ctl.signal });
+      clearTimeout(tm);
+      if (!res.ok) continue;
+      realmStore(key, realmParse(await res.json()));
+      ok = true; break;
+    } catch {}
+  }
+  if (!ok) { realm.cells.delete(key); realm.failUntil = Date.now() + 30000; realm.failed = true; }
+  else realm.failed = false;
+  realm.busy = false; realm.ver++;
+  if (typeof paintNote === "function") paintNote();
+  geoKick();
+  // Keep filling the neighbouring cells, one request at a time.
+  clearTimeout(realm.next); realm.next = setTimeout(() => { realm.drawKey = ""; geoKick(); }, ok ? 1600 : 30500);
+}
+// Ask for the cells around the player (3x3 at most). One request in flight, 1.5 s apart, back off after a failure.
+function realmWant() {
+  const p = stand();
+  const holdForFix = geo.waiting && !geo.gps; const [cx, cy] = realmCellOf(p.lat, p.lng);
+  const P = project(p.lat, p.lng, REALM_Z), fx = P.x / 256 - cx, fy = P.y / 256 - cy;
+  const order = [[0, 0], [fx < 0.5 ? -1 : 1, 0], [0, fy < 0.5 ? -1 : 1], [fx < 0.5 ? -1 : 1, fy < 0.5 ? -1 : 1], [-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]];
+  const keys = [];
+  for (const [dx, dy] of order) {
+    const k = (cx + dx) + "/" + (cy + dy);
+    if (keys.includes(k)) continue;
+    keys.push(k);
+    if (realmLoadCell(k)) continue;
+    if (!holdForFix && !realm.busy && Date.now() > realm.failUntil && Date.now() - realm.last > 1500) realmFetch(k, cx + dx, cy + dy);
+    else if (!realm.busy) { clearTimeout(realm.next); realm.next = setTimeout(() => { realm.drawKey = ""; geoKick(); }, 1600); }
+  }
+  return keys.slice(0, 9);
+}
+function realmFeatures() {
+  const keys = realmWant(); const all = [];
+  keys.forEach((k) => { const c = realm.cells.get(k); if (c && c.status === "ok") all.push(...c.feats); });
+  return all;
+}
+function realmHash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
+function realmMpp() { return 156543.03392 * Math.cos(stand().lat * Math.PI / 180) / (2 ** world.zoom); }
+// Draw the realm SVG for the current view rectangle (plane px). Rebuilt only when zoom, anchor, data or the view area changes.
+function drawRealm(el, view) {
+  const svg = el.querySelector(".realm");
+  if (!svg) return;
+  const z = world.zoom, A = geo.anchor;
+  const pad = Math.max(view.maxX - view.minX, view.maxY - view.minY) * 0.35;
+  const q = 400 * 2 ** (z - 16);
+  const key = [z, A.x, A.y, realm.ver, realm.names, Math.round(view.minX / q), Math.round(view.minY / q), Math.round(view.maxX / q), Math.round(view.maxY / q)].join(",");
+  if (key === realm.drawKey) return;
+  realm.drawKey = key;
+  const feats = realmFeatures();
+  el.classList.toggle("realm-on", feats.length > 0);
+  if (!feats.length) { svg.innerHTML = ""; realm.shown = { b: 0, r: 0, g: 0, w: 0, p: 0 }; realm.houses = []; return; }
+  const x0 = view.minX - pad, x1 = view.maxX + pad, y0 = view.minY - pad, y1 = view.maxY + pad;
+  const mpp = realmMpp();
+  const pt = (c) => { const P = project(c[0], c[1], z); return [P.x - A.x, P.y - A.y]; };
+  const shown = { b: 0, r: 0, g: 0, w: 0, p: 0 };
+  const caps = { b: 900, r: 600, g: 120, w: 60, p: 60 };
+  const layers = { g: [], w: [], wl: [], r: { major: [], minor: [], path: [] }, b: [], bs: [], p: [], lab: [] };
+  const seenName = new Set(); const houses = [];
+  for (const f of feats) {
+    if (shown[f.t] >= caps[f.t]) continue;
+    const pts = f.c.map(pt);
+    let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
+    for (const [x, y] of pts) { if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; }
+    if (bx1 < x0 || bx0 > x1 || by1 < y0 || by0 > y1) continue;
+    shown[f.t]++;
+    const d = "M" + pts.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L");
+    if (f.t === "b") {
+      layers.bs.push(d + "Z"); layers.b.push(`<path class="rb${f.k ? " " + f.k : ""}" d="${d}Z"/>`);
+      const area = Math.abs(pts.reduce((s, p, i) => { const n = pts[(i + 1) % pts.length]; return s + p[0] * n[1] - n[0] * p[1]; }, 0) / 2) * mpp * mpp;
+      houses.push({ x: (bx0 + bx1) / 2, y: (by0 + by1) / 2, area, k: f.k, h: realmHash(d) });
+    } else if (f.t === "r") {
+      layers.r[f.k].push(d);
+      if (f.n && f.k !== "path" && !seenName.has(f.n) && pts.length > 1) {
+        const len = pts.reduce((s, p, i) => i ? s + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0, 0);
+        if (len > 120) { seenName.add(f.n); const rev = pts[pts.length - 1][0] < pts[0][0]; const dd = rev ? "M" + pts.slice().reverse().map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") : d; layers.lab.push({ d: dd, n: f.n }); }
+      }
+    } else if (f.t === "g") layers.g.push(`<path class="rg ${f.k}" d="${d}Z"/>`);
+    else if (f.t === "w") (f.k === "line" ? layers.wl : layers.w).push(d + (f.k === "line" ? "" : "Z"));
+    else if (f.t === "p") layers.p.push({ x: pts[0][0], y: pts[0][1], k: f.k, n: f.n });
+  }
+  realm.shown = shown; realm.houses = houses;
+  const W = (m, min) => Math.max(min, m / mpp).toFixed(1);
+  const road = (arr, cls, w) => arr.length ? `<path class="${cls}-edge" stroke-width="${(w * 1.0 + 3).toFixed(1)}" d="${arr.join("")}"/><path class="${cls}" stroke-width="${w}" d="${arr.join("")}"/><path class="${cls}-stones" stroke-width="${(w * 0.62).toFixed(1)}" d="${arr.join("")}"/>` : "";
+  const fs = Math.max(10, Math.min(15, 11 * 2 ** ((z - 16) * 0.35)));
+  const labels = realm.names && z >= 15 ? layers.lab.slice(0, 40).map((l, i) => `<path id="rl${i}" d="${l.d}" fill="none" stroke="none"/><text class="rl" font-size="${fs.toFixed(1)}"><textPath href="#rl${i}" startOffset="50%" text-anchor="middle">${esc(l.n)}</textPath></text>`).join("") : "";
+  const poi = layers.p.map((p) => `<g class="rp ${p.k}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><use href="#rp-${p.k}"/>${p.n && z >= 16 ? `<text class="rpl" y="16" font-size="${(fs - 1).toFixed(1)}">${esc(p.n.slice(0, 22))}</text>` : ""}</g>`).join("");
+  svg.innerHTML = `<defs>
+    <pattern id="rp-roof" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="6" height="6" fill="#33251f"/><path d="M0 3H6" stroke="#4a372b" stroke-width="2"/><path d="M0 0.5H6" stroke="#1d1411" stroke-width="1"/></pattern>
+    <pattern id="rp-wood" width="26" height="26" patternUnits="userSpaceOnUse"><rect width="26" height="26" fill="#23261a"/><path d="M8 20 L8 12 M8 15 L4 11 M8 14 L12 9 M20 9 L20 2 M20 5 L17 1 M20 4 L23 0" stroke="#5d5a46" stroke-width="1.3" fill="none"/></pattern>
+    <pattern id="rp-park" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="#2a2c1f"/><path d="M10 26 L10 18 M10 21 L6 16 M10 20 L14 15" stroke="#6a6650" stroke-width="1.2" fill="none"/><circle cx="26" cy="9" r="1.2" fill="#4c4a38"/></pattern>
+    <pattern id="rp-grave" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#26261f"/><path d="M6 16 v-6 a3 3 0 0 1 6 0 v6z" fill="#5a574c"/></pattern>
+    <pattern id="rp-marsh" width="24" height="12" patternUnits="userSpaceOnUse"><rect width="24" height="12" fill="#18231f"/><path d="M0 6 q6 -4 12 0 t12 0" stroke="#2f4038" stroke-width="1.2" fill="none"/></pattern>
+    <symbol id="rp-chapel" overflow="visible"><path d="M-8 6 V-6 L0 -14 L8 -6 V6Z" fill="#3a3330" stroke="#c9a24a" stroke-width="1.5"/><path d="M0 -24 V-14 M-4 -20 H4" stroke="#e9dcc0" stroke-width="2"/></symbol>
+    <symbol id="rp-stall" overflow="visible"><path d="M-10 -6 L10 -6 L8 -12 L-8 -12Z" fill="#8a2f2f" stroke="#e9dcc0" stroke-width="1"/><rect x="-8" y="-6" width="16" height="10" fill="#4a3424" stroke="#c9a24a" stroke-width="1.2"/></symbol>
+    <symbol id="rp-hall" overflow="visible"><path d="M-10 6 V-4 L0 -12 L10 -4 V6Z" fill="#3b3028" stroke="#c9a24a" stroke-width="1.4"/><rect x="-3" y="-1" width="6" height="7" fill="#f0b45a" opacity="0.8"/></symbol>
+  </defs>
+  <g class="rgs">${layers.g.join("")}</g>
+  <g class="rws">${layers.w.length ? `<path class="rw" d="${layers.w.join("")}"/>` : ""}${layers.wl.length ? `<path class="rwl" stroke-width="${W(6, 3)}" d="${layers.wl.join("")}"/>` : ""}</g>
+  <g class="rrs">${road(layers.r.path, "rr-path", W(2.2, 1.6))}${road(layers.r.minor, "rr-minor", W(7, 3))}${road(layers.r.major, "rr-major", W(11, 4.5))}</g>
+  <g class="rbs">${layers.bs.length ? `<path class="rb-shadow" d="${layers.bs.join("")}"/>` : ""}${layers.b.join("")}</g>
+  <g class="rls">${labels}</g><g class="rps">${poi}</g>`;
+}
+// Close view: the nearest real buildings stand up as decrepit houses (5-8 m, scaled to footprint).
+function realmHouseSprites(me) {
+  const list = (realm.houses || []).map((h) => ({ ...h, d: Math.hypot(h.x - me.x, h.y - me.y) }))
+    .filter((h) => { const m = h.d * realmMpp(); return m > 28 && m < 260; }).sort((a, b) => a.d - b.d)
+    .reduce((keep, h) => { const gap = 26 / realmMpp(); if (keep.length < 14 && keep.every((o) => Math.hypot(o.x - h.x, o.y - h.y) > gap)) keep.push(h); return keep; }, []);
+  return list.map((h) => {
+    const side = Math.sqrt(Math.max(20, h.area));
+    const m = Math.max(5, Math.min(8, 3.6 + side * 0.22));
+    const art = h.k === "chapel" ? "assets/bell-cut.png" : (h.h % 2 ? "assets/realm-house-a.png" : "assets/realm-house-b.png");
+    const img = document.createElement("img");
+    img.className = "sprite cottage realm-house" + (h.h % 3 === 0 ? " flip" : "");
+    img.src = art; img.alt = "";
+    img.style.setProperty("--m", m.toFixed(2));
+    img._gx = h.x; img._gy = h.y;
+    return img;
+  });
+}
+function toggleStreetNames() {
+  realm.names = !realm.names;
+  try { localStorage.setItem("lifecraft.streetNames", realm.names ? "1" : "0"); } catch {}
+  realm.drawKey = ""; toast(realm.names ? "Street names on." : "Street names off."); geoKick();
+}
+
+// Villager art (assets/npc-<id>.png) replaces the class art as soon as the file is present.
+const VILLAGER_OK = {};
+function figureOf(n) { return n && (VILLAGER_OK[n.id] ? n.villager : (n.figure || n.img)); }
+// Ids whose villager art has been added to assets/. Listed explicitly so missing files never cause 404s.
+const VILLAGER_READY = new Set([]);
+function loadVillagers() {
+  [...NPCS, ...FOLK].forEach((n) => { if (!n.villager || !VILLAGER_READY.has(n.id)) return; const im = new Image(); im.onload = () => { VILLAGER_OK[n.id] = true; if (document.querySelector("#world .marks")) paintMarks(); }; im.src = n.villager; });
 }
 function cut(src) { return String(src || "").replace(/\.(png|jpg)$/, "-cut.png"); }
 function applyCamera() {
@@ -1592,6 +1808,14 @@ function applyCamera() {
   const minX = Math.min(...pts.map((q) => q.x)) + me.x, maxX = Math.max(...pts.map((q) => q.x)) + me.x;
   const minY = Math.min(...pts.map((q) => q.y)) + me.y, maxY = Math.max(...pts.map((q) => q.y)) + me.y;
   buildTiles(minX + geo.anchor.x, maxX + geo.anchor.x, minY + geo.anchor.y, maxY + geo.anchor.y);
+  drawRealm(el, { minX, maxX, minY, maxY });
+  const layer = el.querySelector(".sprites");
+  if (layer && realm.houseKey !== realm.drawKey) {
+    realm.houseKey = realm.drawKey;
+    layer.querySelectorAll(".realm-house").forEach((n) => n.remove());
+    realmHouseSprites(me).forEach((n) => layer.appendChild(n));
+    placeSprites(el, cam, me);
+  }
 }
 function buildTiles(wx0, wx1, wy0, wy1) {
   const el = document.getElementById("world"), z = world.zoom, tile = 256, n = 2 ** z;
@@ -1649,7 +1873,8 @@ function paintNote() {
   const n = document.querySelector("#world [data-geo-note]");
   if (!n) return;
   const mode = geoMode();
-  n.textContent = mode === "sim" ? "DEV · simulated walking: arrows / WASD / pad, or tap to walk. " + (geo.gps ? "GPS seen." : "") : geo.note;
+  const realmNote = realm.failed && !document.querySelector("#world.realm-on") ? " Map details couldn't load, so you see the basic map. Retrying soon." : "";
+  n.textContent = (mode === "sim" ? "DEV · simulated walking: arrows / WASD / pad, or tap to walk. " + (geo.gps ? "GPS seen." : "") : geo.note) + realmNote;
   n.dataset.mode = mode;
   const f = document.querySelector("#world [data-act=geo-follow]");
   if (f) f.hidden = !!geo.gps || geo.waiting;
@@ -1659,7 +1884,7 @@ function paintWorld() {
   if (!el) return;
   if (!el.dataset.built) {
     el.dataset.built = "1";
-    el.innerHTML = `<div class="stage"><div class="tilt"><div class="plane"><div class="ground"></div><div class="geo-overlay" aria-hidden="true"></div><div class="marks"></div><i class="walk-line" hidden></i><i class="walk-target" hidden></i></div></div><i class="horizon" aria-hidden="true"></i></div><div class="sprites"></div><i class="torch" aria-hidden="true"></i><div class="hero3d" aria-hidden="true"><i class="hero-shadow"></i><img class="hero-fig" alt=""><small></small></div><div class="abyss" aria-hidden="true"><i class="abyss-ink"></i><i class="abyss-ash"></i><i class="abyss-fog"></i><i class="abyss-embers"></i></div><button class="nordic-compass" type="button" data-act="compass" aria-label="Nordic compass, magnetic north"><span class="rose"></span><span class="needle"></span><small data-head>N</small></button><div class="world-chrome"><button type="button" data-act="zoom" data-id="in" aria-label="Zoom in">+</button><button type="button" data-act="zoom" data-id="out" aria-label="Zoom out">−</button><button type="button" data-act="recenter" aria-label="Center on you" title="Center on you">◎</button><button type="button" data-act="geo-follow" aria-label="Follow my real location" title="Follow my real location">📍</button></div><div class="dev-pad" aria-label="Dev movement"><button type="button" data-act="sim-step" data-id="n" aria-label="North">▲</button><button type="button" data-act="sim-step" data-id="w" aria-label="West">◀</button><button type="button" data-act="sim-step" data-id="e" aria-label="East">▶</button><button type="button" data-act="sim-step" data-id="s" aria-label="South">▼</button></div><p class="geo-note" data-geo-note></p><p class="map-credit"></p>`;
+    el.innerHTML = `<div class="stage"><div class="tilt"><div class="plane"><div class="ground"></div><div class="geo-overlay" aria-hidden="true"></div><svg class="realm" aria-hidden="true" width="1" height="1" overflow="visible"></svg><div class="marks"></div><i class="walk-line" hidden></i><i class="walk-target" hidden></i></div></div><i class="horizon" aria-hidden="true"></i></div><div class="sprites"></div><i class="torch" aria-hidden="true"></i><div class="hero3d" aria-hidden="true"><i class="hero-shadow"></i><img class="hero-fig" alt=""><small></small></div><div class="abyss" aria-hidden="true"><i class="abyss-ink"></i><i class="abyss-ash"></i><i class="abyss-fog"></i><i class="abyss-embers"></i></div><button class="nordic-compass" type="button" data-act="compass" aria-label="Nordic compass, magnetic north"><span class="rose"></span><span class="needle"></span><small data-head>N</small></button><div class="world-chrome"><button type="button" data-act="zoom" data-id="in" aria-label="Zoom in">+</button><button type="button" data-act="zoom" data-id="out" aria-label="Zoom out">−</button><button type="button" data-act="recenter" aria-label="Center on you" title="Center on you">◎</button><button type="button" data-act="geo-follow" aria-label="Follow my real location" title="Follow my real location">📍</button><button type="button" data-act="street-names" aria-label="Show or hide street names" title="Street names">Aa</button></div><div class="dev-pad" aria-label="Dev movement"><button type="button" data-act="sim-step" data-id="n" aria-label="North">▲</button><button type="button" data-act="sim-step" data-id="w" aria-label="West">◀</button><button type="button" data-act="sim-step" data-id="e" aria-label="East">▶</button><button type="button" data-act="sim-step" data-id="s" aria-label="South">▼</button></div><p class="geo-note" data-geo-note></p><p class="map-credit"></p>`;
     bindWorld(el);
   }
   el.dataset.zoom = String(world.zoom);
@@ -1693,10 +1918,10 @@ function paintMarks() {
   const npcs = spaced.filter((i) => i.kind === "npc").map((i) => {
     const met = state.talks && state.talks[i.data.id];
     const phrase = standingPhrase(i.data);
-    return `<button class="npc bb ${met ? "met" : ""}" data-act="talk" data-id="${i.data.id}" data-mark="${esc((met && met.last) || "")}" title="${esc(phrase || i.data.role)}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><img src="${i.data.figure || i.data.img}" alt=""><small>${esc(i.data.name)}</small></button>`;
+    return `<button class="npc bb ${met ? "met" : ""}" data-act="talk" data-id="${i.data.id}" data-mark="${esc((met && met.last) || "")}" title="${esc(phrase || i.data.role)}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><img src="${figureOf(i.data)}" alt=""><small>${esc(i.data.name)}</small></button>`;
   }).join("");
   const marks = LENS.map((p) => { const pt = project(p.lat, p.lng, z); return `<button class="node bb" data-act="lens-poi" data-id="${p.id}" style="left:${pt.x + ox}px;top:${pt.y + oy}px"><em></em><small>${esc(p.skin)}</small></button>`; }).join("");
-  const people = others().map((p) => { const pt = project(p.lat, p.lng, z); const who = speakerById(p.id); const fig = (who && who.figure) || "assets/char-necro-f-10.png"; return `<button class="npc folk bb" data-act="talk" data-id="${esc(p.id)}" style="left:${pt.x + ox}px;top:${pt.y + oy}px;--s:${sc}"><img src="${fig}" alt=""><small>${esc(p.name)}</small></button>`; }).join("");
+  const people = others().map((p) => { const pt = project(p.lat, p.lng, z); const who = speakerById(p.id); const fig = figureOf(who) || "assets/char-necro-f-10.png"; return `<button class="npc folk bb" data-act="talk" data-id="${esc(p.id)}" style="left:${pt.x + ox}px;top:${pt.y + oy}px;--s:${sc}"><img src="${fig}" alt=""><small>${esc(p.name)}</small></button>`; }).join("");
   const me = planePoint(stand().lat, stand().lng);
   el.querySelector(".marks").innerHTML = `${houses}${caches}${hordes}${life}${npcs}${people}<i class="range" data-range style="left:${me.x}px;top:${me.y}px"></i><span class="player-pin char bb" data-pin data-cls="${esc(state.className || "Pathfinder")}" style="left:${me.x}px;top:${me.y}px"><img class="fig" src="${charArt(state.className, state.level, state.gender)}" alt=""><small>${esc(state.name)}</small></span>${marks}`;
   buildSprites(el);
@@ -2370,6 +2595,7 @@ function onClick(e) {
   }
   if (act === "forge") return openForge();
   if (act === "view") { ui.view = id; location.hash = id; sheetOpen(true); }
+  if (act === "street-names") { toggleStreetNames(); return; }
   if (act === "recenter") { world.follow = true; world.panX = 0; world.panY = 0; geo.manualBearing = null; geo.target = null; world.gated = ""; geoKick(); return; }
   if (act === "geo-follow") { return askSensor("place", (ok) => { if (ok) startGps(); else { geo.note = "Location declined. Tap the map to walk. Nothing is lost."; paintNote(); } }); }
   if (act === "sim-step") { if (DEV) simStep(id); return; }
@@ -2861,6 +3087,7 @@ buildShell();
 geoInit();
 render();
 stride();
+loadVillagers();
 if (!state.begun) openCreate();
 else if (!state.toured && !location.hash) openTour(0);
 if (location.hash === "#forge") openForge();
