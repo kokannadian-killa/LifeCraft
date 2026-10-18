@@ -76,7 +76,7 @@ aside {
   height: 256px;
   max-width: none;
   display: block;
-  filter: grayscale(1) sepia(0.55) contrast(1.45) brightness(0.18);
+  filter: grayscale(0.85) sepia(0.5) contrast(1.3) brightness(0.48) saturate(1.1);
 }
 .world .tile.stained, .world .tile[data-stained="1"] { filter: none; }
 .world .marks { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
@@ -1750,11 +1750,11 @@ body { overflow: hidden; overscroll-behavior: none; }
   background-image: url("assets/land-cracks.jpg"), url("assets/sanctuary-mask.jpg"),
     linear-gradient(108deg, transparent 47%, rgba(255, 84, 24, 0.22) 50%, transparent 53%);
   background-repeat: repeat, repeat, repeat;
-  mix-blend-mode: multiply; opacity: 0.78;
+  mix-blend-mode: multiply; opacity: 0.42;
 }
 /* Screen-space atmosphere only (vignette + weather). The ground texture lives in .geo-overlay. */
 #world .abyss { z-index: 2; }
-#world .abyss .abyss-ink { background: radial-gradient(ellipse at 50% 45%, transparent 10%, rgba(0,0,0,0.3) 55%, rgba(0,0,0,0.78) 100%) !important; opacity: 1; mix-blend-mode: normal; }
+#world .abyss .abyss-ink { background: radial-gradient(ellipse at 50% 45%, transparent 10%, rgba(0,0,0,0.12) 45%, rgba(0,0,0,0.62) 100%) !important; opacity: 1; mix-blend-mode: normal; }
 #world .horizon { position: absolute; left: 0; right: 0; top: 0; height: 46%; pointer-events: none; opacity: 0; transition: opacity 0.5s ease;
   background: linear-gradient(180deg, #070505 0%, rgba(14, 8, 6, 0.92) 30%, rgba(30, 12, 8, 0.45) 62%, transparent 100%); }
 #world.third .horizon { opacity: 1; }
@@ -1862,3 +1862,79 @@ body.sheet-open #pane { transform: none; }
 }
 #world .horizon { height: 58%; }
 @media (min-width: 981px) { #world .geo-note { top: 88px; } }
+
+/* Torch light: warm radius around the player, screen-space, above the vignette. */
+#world .torch { position: absolute; width: min(110vw, 760px); aspect-ratio: 1; transform: translate(-50%, -50%); z-index: 3; pointer-events: none; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 196, 120, 0.34) 0%, rgba(255, 150, 70, 0.18) 28%, rgba(255, 110, 40, 0.06) 52%, transparent 70%);
+  mix-blend-mode: screen; animation: torch-flicker 3.2s ease-in-out infinite; }
+#world.third .torch { width: min(140vw, 1000px); aspect-ratio: 1.7; }
+@keyframes torch-flicker { 0%,100% { opacity: 1; } 40% { opacity: 0.86; } 70% { opacity: 0.95; } }
+body.reduce #world .torch { animation: none; }
+/* Flat-view figure: larger, glowing. */
+#world .player-pin.char { width: 64px; height: 92px; margin: -86px 0 0 -32px; }
+#world .player-pin.char img.fig { width: 64px; height: 80px; filter: drop-shadow(0 0 2px #fff3d6) drop-shadow(0 0 9px rgba(255,170,90,0.8)) drop-shadow(0 6px 4px rgba(0,0,0,0.7)) brightness(1.2); }
+#world .player-pin.char small { color: #fff3d6; text-shadow: 0 1px 3px #000, 0 0 6px #000; font-weight: 700; }
+#world .player-pin.char::before { content: ""; position: absolute; left: 50%; bottom: 8px; width: 46px; height: 14px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse, rgba(0,0,0,0.6), transparent 70%); }
+#world.third .player-pin.char { width: 64px; height: 92px; margin: -86px 0 0 -32px; }
+/* Third-person hero: screen space, feet on the ground point, ~22% of screen height. */
+#world .hero3d { position: absolute; z-index: 4; pointer-events: none; opacity: 0; transition: opacity 0.25s;
+  height: calc(var(--u, 34px) * 1.8); aspect-ratio: 0.67; transform: translate(-50%, -96%) scale(var(--hs, 1)); transform-origin: 50% 96%; }
+#world .hero3d .hero-fig { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%;
+  filter: drop-shadow(0 0 1.5px #ffe9c4) drop-shadow(0 0 12px rgba(255, 170, 90, 0.75)) drop-shadow(0 0 26px rgba(255, 120, 50, 0.35)) brightness(1.18) contrast(1.05);
+  animation: char-walk 1.1s ease-in-out infinite; }
+#world .hero3d .hero-shadow { position: absolute; left: 50%; bottom: -6%; width: 92%; height: 13%; transform: translateX(-50%); border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.35) 45%, transparent 72%); }
+#world .hero3d small { position: absolute; left: 50%; bottom: -16%; transform: translateX(-50%); color: #fff3d6; font: 700 13px/1 inherit; text-shadow: 0 1px 3px #000, 0 0 6px #000; white-space: nowrap; }
+body.reduce #world .hero3d .hero-fig { animation: none; }
+/* Third-person icons: upright billboards with a pedestal and ground shadow. Perspective sizes them by distance; preserve-3d depth-sorts them. */
+#world.third .marks .bb:not([data-pin]) { transform-style: preserve-3d; filter: drop-shadow(0 0 6px rgba(255, 190, 120, 0.35)); }
+#world.third .marks .bb:not([data-pin])::after { content: ""; position: absolute; left: 50%; bottom: -10px; width: 120%; height: 20px; transform: translateX(-50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse, rgba(255, 196, 120, 0.4) 0%, rgba(90, 50, 24, 0.55) 38%, rgba(0,0,0,0.55) 56%, transparent 74%);
+  box-shadow: inset 0 -3px 0 rgba(201, 162, 74, 0.55); z-index: -1; }
+#world .marks .node, #world .marks .npc, #world .marks .horde, #world .marks .field-cache, #world .marks .life, #world .marks .other-pin { filter: brightness(1.15); }
+
+/* ---- Cut-out map figures: no frames, boxes or card backgrounds (flat and 3D). ---- */
+#world .marks .npc img, #world .marks .horde img, #world .marks .field-cache img, #world .marks .life img, #world .marks .cottage {
+  border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; object-fit: contain !important; }
+#world .marks .npc img { width: 46px; height: 76px; object-position: 50% 100%; filter: drop-shadow(0 0 1px #f6e7c8) drop-shadow(0 0 6px rgba(255, 190, 120, 0.45)); }
+#world .marks .npc.met img { filter: drop-shadow(0 0 1px #f6e7c8) drop-shadow(0 0 8px rgba(201, 162, 74, 0.8)); }
+#world .marks .horde img { width: 96px; height: 54px; filter: drop-shadow(0 0 6px rgba(226, 59, 120, 0.55)); }
+#world .marks .field-cache img { width: 46px; height: 44px; }
+#world .marks small { background: none !important; border: 0 !important; color: #fff1d6; font-weight: 700; text-shadow: 0 1px 2px #000, 0 0 5px #000, 0 0 9px #000; padding: 0 !important; white-space: nowrap; }
+#world .marks .horde .aura, #world .marks .field-cache .glow { opacity: 0.6; }
+/* ---- Close view: real-world sizes in metres via --u (px per metre on the ground plane). ---- */
+#world.third .marks .npc, #world.third .marks .horde, #world.third .marks .field-cache, #world.third .marks .life {
+  transform: translate(-50%, -100%) !important; transform-origin: 50% 100%; width: auto; margin: 0; }
+#world.third .marks .cottage { transform: translate(-50%, -100%) !important; transform-origin: 50% 100%; margin: 0 !important; width: auto !important; height: calc(var(--u) * 6.5) !important; }
+#world.third .marks .npc img { width: auto; height: calc(var(--u) * 1.8); }
+#world.third .marks .horde img { width: auto; height: calc(var(--u) * 1.9); }
+#world.third .marks .field-cache img { width: auto; height: calc(var(--u) * 0.8); }
+#world.third .marks .life img { width: auto; height: calc(var(--u) * 1.2); }
+#world.third .marks .life.gate img { height: calc(var(--u) * 3.2); }
+#world.third .marks .life.bell img { height: calc(var(--u) * 2.2); }
+#world.third .marks .horde .aura, #world.third .marks .field-cache .glow { display: none; }
+#world.third .marks small { font-size: 12px; }
+
+/* ---- Close-view sprites (screen space). --k = perspective scale at the ground point. ---- */
+#world .sprites { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+#world .sprites[hidden] { display: none; }
+#world.third .marks .bb:not([data-pin]) { visibility: hidden; }
+#world .sprites .sprite { position: absolute; margin: 0 !important; width: auto !important; pointer-events: auto; padding: 0; border: 0; background: none;
+  transform: translate(-50%, -100%) scale(var(--k, 1)) !important; transform-origin: 50% 100%; text-align: center; animation: none; filter: none; }
+#world .sprites .sprite::before { content: ""; position: absolute; left: 50%; bottom: -0.35em; width: 110%; min-width: 30px; height: 0.9em; transform: translateX(-50%); border-radius: 50%; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.35) 50%, transparent 72%); font-size: calc(var(--u) * 0.9); }
+#world .sprites .sprite img { display: block; margin: 0 auto; border: 0 !important; box-shadow: none !important; background: none !important; border-radius: 0 !important; object-fit: contain !important; width: auto !important;
+  filter: drop-shadow(0 0 1px rgba(255, 233, 196, 0.8)) drop-shadow(0 0 7px rgba(255, 170, 90, 0.4)); }
+#world .sprites img.sprite.cottage { height: calc(var(--u) * 5.5) !important; transition: opacity 0.3s; filter: drop-shadow(0 10px 8px rgba(0,0,0,0.7)) brightness(1.15); pointer-events: none; }
+#world .sprites .npc img { height: calc(var(--u) * 1.8) !important; }
+#world .sprites .horde img { height: calc(var(--u) * 1.9) !important; filter: drop-shadow(0 0 8px rgba(226, 59, 120, 0.6)) brightness(1.2); }
+#world .sprites .field-cache img { height: calc(var(--u) * 0.8) !important; }
+#world .sprites .life img { height: calc(var(--u) * 1.2) !important; }
+#world .sprites .life.gate img { height: calc(var(--u) * 3.2) !important; }
+#world .sprites .life.bell img { height: calc(var(--u) * 2.2) !important; }
+#world .sprites .glow, #world .sprites .aura { display: none; }
+#world .sprites .node { position: absolute; }
+#world .sprites small { display: block; background: none !important; border: 0 !important; color: #fff1d6; font: 700 12px/1.2 inherit; text-shadow: 0 1px 2px #000, 0 0 5px #000, 0 0 9px #000; white-space: nowrap; margin-top: 4px; }
+#world .sprites .sprite img, #world .sprites img.sprite { max-width: none !important; min-width: 0 !important; width: auto !important; }
+#world .sprites .sprite { max-width: none !important; }
+#world .tile.stained, #world .tile[data-stained="1"] { filter: brightness(1.75) contrast(1.12) saturate(1.1); }

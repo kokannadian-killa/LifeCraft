@@ -403,9 +403,9 @@ function buildNpc(spec) {
   return Object.assign({
     hello: { text: spec.hello, choices },
     again: { text: spec.again, choices },
-    waiting: { text: () => focusTitle(spec.id) + " is still on your board. Seal it if it happened. Set it aside if today is the wrong day. A second copy was not added.", choices },
-    aside: { text: () => "You set " + (talkMem(spec.id).lastQuest || "that action") + " aside. It can return when you ask. Nothing already earned left with it.", choices },
-    kept: { text: () => "You sealed " + (talkMem(spec.id).lastQuest || "that action") + ". I noticed. That did not start a debt. I will not set it again unless you ask.", choices },
+    waiting: { text: () => focusTitle(spec.id) + " is still on your board. If you did it, mark it done. If today is not the day, set it aside. No rush.", choices },
+    aside: { text: () => "You set " + (talkMem(spec.id).lastQuest || "that one") + " aside. That's fine. You can pick it up again anytime, and you keep everything you earned.", choices },
+    kept: { text: () => "You finished " + (talkMem(spec.id).lastQuest || "that one") + ". Well done. I saw it. I won't give you another unless you ask.", choices },
     leave: { close: true }
   }, backs, scenes);
 }
@@ -514,7 +514,7 @@ const brannOffers = [
 ];
 const ilyaPages = { id: "ilya-pages", label: "I'll take six pages.", next: "pages", mark: "pages", stake: "A Mind quest, six pages. Stopping earlier keeps what you already read.", quest: { pillar: "Mind", type: "Daily", title: "Read six honest pages", text: "Any book. Stop at six. The rest can wait until you want it.", xp: 20, coins: 30, effort: "Short" } };
 const ilyaQuiet = { id: "ilya-quiet", label: "I'd rather sit quietly.", next: "quiet", mark: "quiet", stake: "A different Mind quest, ten quiet minutes. The book can stay closed.", quest: { pillar: "Mind", type: "Daily", title: "Ten quiet minutes with Ilya", text: "Sit, walk, or breathe without a feed. Stop when the time is done.", xp: 40, coins: 8, effort: "Short" } };
-const ilyaLine = { id: "ilya-line", label: "Read one line, then stop.", next: "line", mark: "line", stake: "No quest. One line goes in your pack. It pays no experience.", keepsake: { id: "ilya-line", name: "One stopped line", text: "Stop while it is still yours. Ilya asked for nothing else.", img: "assets/scroll.jpg" } };
+const ilyaLine = { id: "ilya-line", label: "Read one line, then stop.", next: "line", mark: "line", stake: "No quest. One line goes in your pack. It pays no experience.", keepsake: { id: "ilya-line", name: "One stopped line", text: "\"Stop while you still enjoy it.\" A gift from Ilya.", img: "assets/scroll.jpg" } };
 const ilyaOffers = [
   ilyaPages,
   ilyaQuiet,
@@ -538,120 +538,125 @@ const mossOffers = [
 const NPCS = [
   {
     id: "sera",
+    figure: "assets/char-knight-f-30.png",
     name: "Sera Voss",
     role: "Hearth keeper",
     img: "assets/guild-hearth.jpg",
     token: "Hearth ember",
-    tokenText: "A coal from Sera's fire. A keepsake, not a score.",
+    tokenText: "A warm coal from Sera's fire. Just a keepsake.",
     nodes: buildNpc({
       id: "sera",
-      hello: "The fire is lit. You do not have to sit. If you do, I will not count the minutes, and I will not mark the ones you miss.",
-      again: "You came back. The chair is still empty if you want it, and still yours if you do not.",
+      hello: "Hi, come warm up. The fire's going. Stay as long as you like. Nobody's keeping track here.",
+      again: "You're back! Good to see you. Your seat is still here whenever you want it.",
       offers: seraOffers,
       backs: {
-        "back-asked": "You asked what this hall expects. A real action, when you have one. A rest day is not a debt.",
-        "back-sat": "You sat, and you took no task. The chair kept that. Anything already on your board is still there.",
-        "back-walked": "You kept walking. I did not count it as a miss. The chair is still empty if you want it."
+        "back-asked": "Like I said: do one real thing when you can. Resting is okay too. You don't owe anyone.",
+        "back-sat": "Last time you just sat with me. That was nice. Your quests are still on your board.",
+        "back-walked": "You walked on last time. That's fine. The seat is still here for you."
       },
       scenes: {
-        expect: { text: "A real action, when you have one. A rest day is not a debt. Leaving a quest on the board does not sour the fire.", choices: [{ id: "sera-enough", label: "That is enough.", next: "leave", stake: "Nothing further is added." }] },
-        thanks: { text: "Then name one kindness you actually saw. If it is already on your board, leave it there. Not today still keeps the reward waiting.", choices: [{ id: "sera-carry", label: "I'll carry it.", next: "leave", stake: "The quest stays. Carrying it is not a debt." }] },
-        sit: { text: "Then sit. I am not writing this down. When you stand, the fire is the same size.", choices: [{ id: "sera-stood", label: "That's all I wanted.", next: "leave", stake: "You sat. No task was written." }] }
+        expect: { text: "Just one real thing, when you can. Rest days are okay. A quest can wait on your board. Nobody's upset.", choices: [{ id: "sera-enough", label: "That is enough.", next: "leave", stake: "Nothing further is added." }] },
+        thanks: { text: "Lovely. Think of one kind thing you saw someone do, and say it. If not today, that's fine. The reward will wait.", choices: [{ id: "sera-carry", label: "I'll carry it.", next: "leave", stake: "The quest stays. Carrying it is not a debt." }] },
+        sit: { text: "Sit down, then. No task, no list. Just a rest by the fire.", choices: [{ id: "sera-stood", label: "That's all I wanted.", next: "leave", stake: "You sat. No task was written." }] }
       }
     })
   },
   {
     id: "brann",
+    figure: "assets/char-barb-40.png",
     name: "Brann Hale",
     role: "Quiet smith",
     img: "assets/guild-forge.jpg",
     token: "Warm rivet",
-    tokenText: "A rivet from Brann's anvil. The piece stays yours either way.",
+    tokenText: "A rivet from Brann's forge. A small thank-you.",
     nodes: buildNpc({
       id: "brann",
-      hello: "The forge is warm. A rough piece is still yours. If the gate says you cannot wear it yet, it waits in the armory. Nothing is melted down.",
-      again: "Still warm. I did not bank the coals because you were away.",
+      hello: "Hey there. The forge is hot. If some gear is too high level for you, don't worry. It stays safe in your armory until you're ready.",
+      again: "Welcome back. The fire's still going. I kept it warm for you.",
       offers: brannOffers,
       backs: {
-        "back-gates": "You asked why a piece can refuse you. It still waits in the armory. Refusal is not a fine.",
-        "back-held": "You left the piece in the armory. It is still yours. I did not melt it, and I did not start a task.",
-        "back-away": "You were not at the anvil. The coals stayed. Nothing was taken for the day you missed."
+        "back-gates": "About that gear you can't wear yet: it's still yours, safe in the armory.",
+        "back-held": "Your gear is still in the armory, just where you left it.",
+        "back-away": "You took a day off. Good. You didn't lose anything."
       },
       scenes: {
-        gates: { text: "Level, and sometimes a skill you have already kept. If either is short, the plate stays owned. Come back when you want. The refusal is not a fine.", choices: [{ id: "brann-mine", label: "The piece stays mine.", next: "leave", stake: "It stays owned. Nothing is taken for waiting." }] },
-        loop: { text: "Shape one rough thing and seal it when it is real. If today is the wrong day, set it aside. The anvil does not forget you.", choices: [{ id: "brann-see", label: "I'll see.", next: "leave", stake: "The quest stays on the board. Setting it aside takes nothing." }] },
-        held: { text: "Then it waits. Owned, unworn, and not melted. Come back when you want the weight, or do not.", choices: [{ id: "brann-wait", label: "Let it wait.", next: "leave", stake: "The piece stays in the armory. No quest was written." }] }
+        gates: { text: "Some gear needs a higher level or a certain skill. Until then, it stays yours in the armory. You lose nothing by waiting.", choices: [{ id: "brann-mine", label: "The piece stays mine.", next: "leave", stake: "It stays owned. Nothing is taken for waiting." }] },
+        loop: { text: "Make one small thing. It doesn't have to be pretty. Mark it done when it's finished. If today's not the day, set it aside.", choices: [{ id: "brann-see", label: "I'll see.", next: "leave", stake: "The quest stays on the board. Setting it aside takes nothing." }] },
+        held: { text: "Sure. It'll wait in your armory. Wear it whenever you like.", choices: [{ id: "brann-wait", label: "Let it wait.", next: "leave", stake: "The piece stays in the armory. No quest was written." }] }
       }
     })
   },
   {
     id: "ilya",
+    figure: "assets/char-sorc-f-30.png",
     name: "Ilya Page",
     role: "Night reader",
     img: "assets/scroll.jpg",
     token: "Uncut page",
-    tokenText: "A page Ilya did not ask you to finish. Six is enough. The rest can wait.",
+    tokenText: "A page from Ilya. Six pages is plenty.",
     nodes: buildNpc({
       id: "ilya",
-      hello: "I keep the lamp low. Six pages is a whole act. Stopping there is not quitting. The rest of the book is allowed to stay closed.",
-      again: "The lamp is still low. I did not turn it up to scold you.",
+      hello: "Hi. Come in, it's quiet here. Reading just six pages is a real win. You don't have to finish the book.",
+      again: "Hello again. It's still nice and quiet in here.",
       offers: ilyaOffers,
       backs: {
-        "back-line": "The stopped line is still in your pack. I will not turn it into a page count.",
-        "back-night": "You left it for another night. The lamp stayed low. That was not quitting."
+        "back-line": "You still have that line in your pack. No page count needed.",
+        "back-night": "You said another night. That's fine. Stopping isn't quitting."
       },
       scenes: {
-        pages: { text: "Six honest pages. Any book. When they are done, seal the cache. If you stop at two, the two still happened. Nothing is clawed back.", choices: [{ id: "ilya-six", label: "I'll stop at six.", next: "leave", stake: "Six pages stay on the board. Stopping earlier takes nothing back." }] },
-        quiet: { text: "Ten quiet minutes. A walk counts. A window counts. A feed does not. Ending early is allowed.", choices: [{ id: "ilya-then", label: "Quiet, then.", next: "leave", stake: "The quiet quest stays. Ending early is allowed." }] },
-        line: { text: "Stop while it is still yours. That is the whole line. I will not ask what comes after.", choices: [{ id: "ilya-hold", label: "I'll hold that line.", next: "leave", stake: "The line stays in your pack. No experience was paid." }] }
+        pages: { text: "Read six pages of any book, then mark it done. If you only read two, those two still count.", choices: [{ id: "ilya-six", label: "I'll stop at six.", next: "leave", stake: "Six pages stay on the board. Stopping earlier takes nothing back." }] },
+        quiet: { text: "Take ten quiet minutes. A walk is good. Looking out a window is good. Just no phone feed. Stopping early is okay.", choices: [{ id: "ilya-then", label: "Quiet, then.", next: "leave", stake: "The quiet quest stays. Ending early is allowed." }] },
+        line: { text: "Here's the line: \"Stop while you still enjoy it.\" That's all. Keep it with you.", choices: [{ id: "ilya-hold", label: "I'll hold that line.", next: "leave", stake: "The line stays in your pack. No experience was paid." }] }
       }
     })
   },
   {
     id: "warden",
+    figure: "assets/char-assassin-40.png",
     name: "Warden Ash",
     role: "Road warden",
     img: "assets/guild-road.jpg",
     token: "Road chalk",
-    tokenText: "A chalk mark from the warden. The road does not grade you.",
+    tokenText: "A chalk mark from the warden. Good luck out there.",
     nodes: buildNpc({
       id: "warden",
-      hello: "The land has coffers, hordes, and small lights. Touch what you want. A horde you lose to takes nothing. A light you skip keeps the same worth.",
-      again: "Still the same road. I did not move the marks while you were gone.",
+      hello: "Hey, traveler. Out here you'll find chests, monster groups, and little lights. Tap whatever you like. Losing a fight costs you nothing.",
+      again: "Welcome back. Everything is right where you left it.",
       offers: wardenOffers,
       backs: {
-        "back-rules": "You asked where to walk. The coffers, hordes, and lights are where you left them. None of them grade you.",
-        "back-lights": "You asked for the lights, not a fight. The first touch of a life mark pays a little. Skipping one keeps the same worth. The hordes were not removed.",
-        "back-known": "You know this road. I will not mark your turns, and I will not explain it again unless you ask."
+        "back-rules": "Last time you asked where to go. The chests, monsters, and lights are all still around.",
+        "back-lights": "You wanted the lights, not fights. Tap one for a small reward the first time. The monsters are still there if you change your mind.",
+        "back-known": "You know your way. I'll leave you to it. Ask me anytime."
       },
       scenes: {
-        way: { text: "Gold coffers pay when you seal them. Magenta packs are hordes: strike, guard, or leave. Life marks pay a little the first time you touch them. None of them measure you.", choices: [{ id: "warden-pace", label: "I'll choose my own pace.", next: "leave", stake: "Nothing is added. The road stays as it is." }] },
-        walk: { text: "Walk a road you already know. If the day turns, set it aside. The chalk stays.", choices: [{ id: "warden-wait", label: "The road can wait.", next: "leave", stake: "The walk stays on the board. Weather is not a failure." }] },
-        lights: { text: "Then look for the small lights: the wisp, the gate, the bell, the moths. The first touch pays a little. A skip keeps the same worth. I am not taking the hordes off the road.", choices: [{ id: "warden-look", label: "I'll look for the lights.", next: "leave", stake: "No quest. The hordes are still there if you want them." }] }
+        way: { text: "Gold chests give a reward when you open them. The pink groups are monsters: you can fight, defend, or walk away. The little lights give a small reward the first time you tap them.", choices: [{ id: "warden-pace", label: "I'll choose my own pace.", next: "leave", stake: "Nothing is added. The road stays as it is." }] },
+        walk: { text: "Take a walk on a route you know. If the weather turns, save it for another day.", choices: [{ id: "warden-wait", label: "The road can wait.", next: "leave", stake: "The walk stays on the board. Weather is not a failure." }] },
+        lights: { text: "Look for the little lights: the wisp, the gate, the bell, and the moths. Tap one for a small reward. The monsters stay around if you want them later.", choices: [{ id: "warden-look", label: "I'll look for the lights.", next: "leave", stake: "No quest. The hordes are still there if you want them." }] }
       }
     })
   },
   {
     id: "moss",
+    figure: "assets/char-necro-f-30.png",
     name: "Moss",
     role: "Raven keeper",
     img: "assets/figure.jpg",
     token: "Black feather",
-    tokenText: "A feather Moss did not ask you to earn. The raven crosses when it wants.",
+    tokenText: "A black feather from Moss. A free gift.",
     nodes: buildNpc({
       id: "moss",
-      hello: "The raven crosses the pane when it wants. Your absence does not sour it. I am not a diagnosis, and neither is the bird.",
-      again: "Still on the fence. It did not leave because you did.",
+      hello: "Hi! This is my raven. It comes and goes as it likes. It doesn't mind if you've been away.",
+      again: "Look, the raven's still here. It waited for you.",
       offers: mossOffers,
       backs: {
-        "back-asked": "You asked what the raven wants. It wants nothing. A crumb is still allowed, and still not a contract.",
-        "back-stay": "You asked it to stay. It does not stay on a promise. That ask did not become a quest, and it did not pay.",
-        "back-flew": "You let it fly. The fence did not take that as a loss. A crumb is still allowed."
+        "back-asked": "The raven doesn't need anything. You can still leave a crumb if you'd like.",
+        "back-stay": "You asked the raven to stay. It does its own thing, and that's okay.",
+        "back-flew": "You let it fly away. That's fine. It'll be back."
       },
       scenes: {
-        crumb: { text: "Nothing. A crumb is a kindness, not a contract. If it does not land, you still kept the minute.", choices: [{ id: "moss-relief", label: "That's a relief.", next: "leave", stake: "Nothing is added. The bird owes you nothing." }] },
-        board: { text: "I set the crumb on your board. Seal it if you do the thing. Skip it and the feather stays in your pack.", choices: [{ id: "moss-choose", label: "The bird can choose.", next: "leave", stake: "The crumb stays on the board. The bird does not have to come." }] },
-        stay: { text: "It will not stay because you asked. A promise is not a leash. If you want a minute at the window, that is a crumb, and the bird still does not have to come.", choices: [mossCrumb, mossFly] }
+        crumb: { text: "Nothing at all. A crumb is just a kind gesture. Even if the bird doesn't come, it was still nice.", choices: [{ id: "moss-relief", label: "That's a relief.", next: "leave", stake: "Nothing is added. The bird owes you nothing." }] },
+        board: { text: "I put it on your board. Mark it done when you do it. If you skip it, you keep the feather anyway.", choices: [{ id: "moss-choose", label: "The bird can choose.", next: "leave", stake: "The crumb stays on the board. The bird does not have to come." }] },
+        stay: { text: "It won't stay just because we ask. But you can spend a minute at the window. That counts as a crumb.", choices: [mossCrumb, mossFly] }
       }
     })
   }
@@ -667,12 +672,12 @@ const FOLK = [
     role: "Circle walker",
     img: "assets/guild-hearth.jpg",
     token: "Circle thread",
-    tokenText: "A thread from Mara's circle. A keepsake, not a score.",
+    tokenText: "A thread from Mara's walking group. Just a keepsake.",
     standing: { circle: "asked what the circle walks", pace: "offered one walk beside Mara", harness: "asked about the harness", edge: "stayed at the edge", stepped: "stepped back" },
     nodes: buildNpc({
       id: "mara",
-      hello: "The circle is walking. You can fall in, or watch from the edge. I do not count who is missing.",
-      again: "You came back to the circle. Your place did not close while you were away.",
+      hello: "Hey! We're out walking. Join us, or just watch. Either is fine.",
+      again: "You're back! There's still a spot for you in the group.",
       offers: [
         { id: "mara-circle", label: "What is the circle walking?", next: "circle", mark: "circle", stake: "Nothing is added. She only tells you the pace." },
         { id: "mara-pace", label: "I'll walk one with you.", next: "pace", mark: "pace", stake: "A Body quest goes on the board. The circle does not fine a miss.", quest: { pillar: "Body", type: "Personal", title: "One walk beside Mara", text: "Any safe route, at the slower pace. If you walk it alone, it still counts.", xp: 35, coins: 10, effort: "Short" } },
@@ -680,14 +685,14 @@ const FOLK = [
         { id: "mara-edge", label: "I'll stay at the edge.", next: "leave", mark: "edge", stake: "No quest. She remembers you watched. Nothing is taken." }
       ],
       backs: {
-        "back-circle": "You asked what the circle walks. Eight real actions, any safe pace. A late step is not marked.",
-        "back-harness": "You asked about the harness. It is still listed. Buying it is separate, and refusing it costs nothing.",
-        "back-edge": "You stayed at the edge. The circle did not take that as a refusal of you."
+        "back-circle": "Our group goal is eight real walks, at any pace. Late is fine.",
+        "back-harness": "The harness is still for sale. No pressure to buy it.",
+        "back-edge": "You watched from the side last time. That's okay. You're still welcome."
       },
       scenes: {
-        circle: { text: "Real walks. Any safe pace. Eight of them close the hall's count, and a person who does not add one is not shamed.", choices: [{ id: "mara-heard", label: "Then I know the pace.", next: "leave", stake: "Nothing further is added." }] },
-        pace: { text: "One walk, beside me or not. If the day turns, set it aside. The thread in your pack stays either way.", choices: [{ id: "mara-hold", label: "The walk can wait.", next: "leave", stake: "The quest stays. Missing the circle takes nothing." }] },
-        harness: { text: "The ash harness is on the market if you want the look. Gold pays half the listed cash. Leaving it there does not sour the circle.", choices: [{ id: "mara-leave-list", label: "Leave it listed.", next: "leave", stake: "No purchase. The listing stays." }] }
+        circle: { text: "Real walks, at any safe pace. The group needs eight in total. If you don't add one, that's okay.", choices: [{ id: "mara-heard", label: "Then I know the pace.", next: "leave", stake: "Nothing further is added." }] },
+        pace: { text: "One walk, with me or on your own. If the day gets away from you, just set it aside.", choices: [{ id: "mara-hold", label: "The walk can wait.", next: "leave", stake: "The quest stays. Missing the circle takes nothing." }] },
+        harness: { text: "The ash harness is in the market if you like the look. You can pay half in gold. No pressure.", choices: [{ id: "mara-leave-list", label: "Leave it listed.", next: "leave", stake: "No purchase. The listing stays." }] }
       }
     })
   },
@@ -697,12 +702,12 @@ const FOLK = [
     role: "Forge hand",
     img: "assets/guild-forge.jpg",
     token: "Forge thread",
-    tokenText: "A thread from Jon's bench. The piece stays yours either way.",
+    tokenText: "A thread from Jon's bench. A small thank-you.",
     standing: { ask: "asked what he is sealing", seal: "took one seal of their own", wrap: "asked about the wrap", quiet: "left the forge quiet", stepped: "stepped back" },
     nodes: buildNpc({
       id: "jon",
-      hello: "I'm sealing small things. You can take one of your own, or leave the bench as it is. A missed seal is not a fine.",
-      again: "The bench is as you left it. I did not clear your side.",
+      hello: "Hi! I'm finishing small projects. Want one of your own? No pressure.",
+      again: "Welcome back. Your spot at the bench is still here.",
       offers: [
         { id: "jon-ask", label: "What are you sealing?", next: "seal", mark: "ask", stake: "Nothing is added. He only names the work." },
         { id: "jon-seal", label: "Give me one seal of my own.", next: "own", mark: "seal", stake: "A Skills quest goes on the board. An unfinished one still counts as yours.", quest: { pillar: "Skills", type: "Daily", title: "Seal one small cache with Jon", text: "A note, a mend, or a meal. Ugly and finished both count. Jon does not have to watch.", xp: 40, coins: 12, effort: "Short" } },
@@ -710,14 +715,14 @@ const FOLK = [
         { id: "jon-quiet", label: "The forge can keep.", next: "leave", mark: "quiet", stake: "No quest. He remembers you left it quiet. Nothing is taken." }
       ],
       backs: {
-        "back-ask": "You asked what he is sealing. Six caches for the hall, and yours is separate. A late one is not marked.",
-        "back-wrap": "You asked about the storm wrap. It is still listed. Refusing the look costs nothing.",
-        "back-quiet": "You left the forge quiet. The coals stayed. Nothing was taken for the day you missed."
+        "back-ask": "The group is finishing six small projects. Yours is separate. Late is fine.",
+        "back-wrap": "The storm wrap is still for sale. No need to buy it.",
+        "back-quiet": "You took a break last time. You didn't lose anything."
       },
       scenes: {
-        seal: { text: "Small caches. A note, a mend, a meal. The hall counts six. Yours can be one, or none. I am not the gate.", choices: [{ id: "jon-heard", label: "Then the bench is clear.", next: "leave", stake: "Nothing further is added." }] },
-        own: { text: "Then seal one thing that is already yours. If it stays rough, set the quest aside. I will not melt it.", choices: [{ id: "jon-see", label: "I'll see.", next: "leave", stake: "The quest stays. Setting it aside takes nothing." }] },
-        wrap: { text: "The storm wrap is a look, listed for gold at half the cash. Wear it or do not. The forge does not rank you by it.", choices: [{ id: "jon-leave-list", label: "Leave it listed.", next: "leave", stake: "No purchase. The wrap stays on the market." }] }
+        seal: { text: "Small things, like a note, a repair, or a meal. The group is aiming for six. You can add one, or none.", choices: [{ id: "jon-heard", label: "Then the bench is clear.", next: "leave", stake: "Nothing further is added." }] },
+        own: { text: "Pick one small thing and finish it. Rough is fine. If it's not the day, set it aside.", choices: [{ id: "jon-see", label: "I'll see.", next: "leave", stake: "The quest stays. Setting it aside takes nothing." }] },
+        wrap: { text: "The storm wrap is just a look. You can pay half in gold. Wear it or don't. It doesn't change anything.", choices: [{ id: "jon-leave-list", label: "Leave it listed.", next: "leave", stake: "No purchase. The wrap stays on the market." }] }
       }
     })
   }
@@ -738,8 +743,8 @@ function friendSpeaker(name) {
     standing: { ask: "asked how they are", walk: "offered a walk together", later: "said you would write later", apart: "let them be", stepped: "stepped back" },
     nodes: buildNpc({
       id,
-      hello: safe + " is here. You do not have to talk. Leaving later takes nothing.",
-      again: safe + " is still here. They did not keep a tally while you were away.",
+      hello: safe + " is here. Say hi if you like. No pressure to chat.",
+      again: safe + " is still here, happy to see you.",
       offers: [
         { id: id + "-ask", label: "How are you, really?", next: "how", mark: "ask", stake: "Nothing is added. They answer, and that is all." },
         { id: id + "-walk", label: "Walk with me when you can.", next: "walk", mark: "walk", stake: "A Body quest goes on the board. They do not have to come.", quest: { pillar: "Body", type: "Personal", title: "Walk with " + safe, text: "Any safe route, together or apart. If they cannot come, the walk still counts.", xp: 30, coins: 8, effort: "Short" } },
@@ -752,9 +757,9 @@ function friendSpeaker(name) {
         "back-apart": "You let " + safe + " be. That was not a snub they are keeping."
       },
       scenes: {
-        how: { text: "Tired, and still here. You do not have to fix it. A question was enough.", choices: [{ id: id + "-enough", label: "That's enough.", next: "leave", stake: "Nothing further is added." }] },
-        walk: { text: "Then put the walk on your board. If I cannot come, go anyway or set it aside. Neither one costs what you already earned.", choices: [{ id: id + "-hold", label: "The walk can wait.", next: "leave", stake: "The quest stays. Their absence is not a fine." }] },
-        note: { text: "Write if you want. Do not write if the day turns. I will not measure the gap.", choices: [{ id: id + "-loose", label: "Then it stays loose.", next: "leave", stake: "No letter is owed." }] }
+        how: { text: "Honestly? A bit tired, but okay. Thanks for asking. That means a lot.", choices: [{ id: id + "-enough", label: "That's enough.", next: "leave", stake: "Nothing further is added." }] },
+        walk: { text: "I'd like that. I put it on your board. If I can't make it, go anyway or save it for later.", choices: [{ id: id + "-hold", label: "The walk can wait.", next: "leave", stake: "The quest stays. Their absence is not a fine." }] },
+        note: { text: "Write whenever you want. No rush at all.", choices: [{ id: id + "-loose", label: "Then it stays loose.", next: "leave", stake: "No letter is owed." }] }
       }
     })
   };
@@ -1503,6 +1508,38 @@ function ensureAnchor() {
   }
   return false;
 }
+// Close view: icons are screen-space sprites placed by projecting their ground point, so they stay upright,
+// unsquashed, scale with distance (k), and depth-sort by screen depth. Plane marks stay as the flat-view source.
+function buildSprites(el) {
+  const layer = el.querySelector(".sprites");
+  if (!layer) return;
+  const src = [...el.querySelectorAll(".marks .bb:not([data-pin])")];
+  layer.innerHTML = "";
+  src.forEach((m) => { const c = m.cloneNode(true); c.classList.remove("bb"); c.classList.add("sprite"); c.style.left = "0px"; c.style.top = "0px"; c._gx = parseFloat(m.style.left) || 0; c._gy = parseFloat(m.style.top) || 0; layer.appendChild(c); });
+}
+function placeSprites(el, cam, me) {
+  const layer = el.querySelector(".sprites");
+  if (!layer) return;
+  const on = geo.pitch > PITCH3D * 0.35;
+  layer.hidden = !on;
+  if (!on) return;
+  const c = Math.cos(cam.p), s = Math.sin(cam.p), cb = Math.cos(cam.b), sb = Math.sin(cam.b);
+  for (const n of layer.children) {
+    const x = n._gx - me.x, y = n._gy - me.y;
+    const u1 = x * cb - y * sb, v1 = x * sb + y * cb;
+    const den = PERSP - v1 * s;
+    const k = den > 40 ? PERSP / den : 0;
+    const sx = cam.ps.x + u1 * k, sy = cam.ps.y + v1 * c * k;
+    if (!k || k < 0.12 || sx < -300 || sx > cam.W + 300 || sy < -100 || sy > cam.H + 600) { n.style.display = "none"; continue; }
+    n.style.display = "";
+    n.style.left = sx.toFixed(1) + "px"; n.style.top = sy.toFixed(1) + "px";
+    n.style.setProperty("--k", k.toFixed(3));
+    n.style.zIndex = String(1000 + Math.round(sy));
+    // Buildings near the camera fade so they never hide the player or the people around them.
+    if (n.classList.contains("cottage")) n.style.opacity = Math.max(0.2, Math.min(1, (0.8 - k) / 0.25)).toFixed(2);
+  }
+}
+function cut(src) { return String(src || "").replace(/\.(png|jpg)$/, "-cut.png"); }
 function applyCamera() {
   const el = document.getElementById("world");
   if (!el || !el.dataset.built) return;
@@ -1525,6 +1562,23 @@ function applyCamera() {
   // Player pin and walk range follow the live position.
   const pin = el.querySelector("[data-pin]"), range = el.querySelector("[data-range]");
   if (pin) { pin.style.left = me.x + "px"; pin.style.top = me.y + "px"; }
+  // Screen-space hero for the close view (no perspective squash), plus the torch light around the player.
+  const hero = el.querySelector(".hero3d"), torch = el.querySelector(".torch");
+  const lift = Math.max(0, Math.min(1, geo.pitch / PITCH3D));
+  if (torch) { torch.style.left = cam.ps.x + "px"; torch.style.top = cam.ps.y + "px"; }
+  if (hero) {
+    const img = hero.querySelector("img"), src = charArt(state.className, state.level, state.gender);
+    if (img.getAttribute("src") !== src) img.setAttribute("src", src);
+    hero.dataset.cls = state.className || "";
+    hero.querySelector("small").textContent = state.name || "";
+    hero.style.left = cam.ps.x + "px"; hero.style.top = cam.ps.y + "px";
+    hero.style.opacity = lift < 0.35 ? 0 : ((lift - 0.35) / 0.65).toFixed(2);
+    hero.style.setProperty("--hs", (0.8 + 0.2 * lift).toFixed(3));
+  }
+  if (pin) pin.style.opacity = lift > 0.35 ? 0 : 1;
+  placeSprites(el, cam, me);
+  // World scale for the close view: px per metre, so a 1.8 m figure is ~22% of the screen at zoom 18.
+  el.style.setProperty("--u", (0.22 * cam.H / 1.8 * 2 ** (world.zoom - 18)).toFixed(2) + "px");
   if (range) {
     const mpp = 156543.03392 * Math.cos(stand().lat * Math.PI / 180) / (2 ** world.zoom);
     const size = (180 / mpp) * 2;
@@ -1603,7 +1657,7 @@ function paintWorld() {
   if (!el) return;
   if (!el.dataset.built) {
     el.dataset.built = "1";
-    el.innerHTML = `<div class="stage"><div class="tilt"><div class="plane"><div class="ground"></div><div class="geo-overlay" aria-hidden="true"></div><div class="marks"></div><i class="walk-line" hidden></i><i class="walk-target" hidden></i></div></div><i class="horizon" aria-hidden="true"></i></div><div class="abyss" aria-hidden="true"><i class="abyss-ink"></i><i class="abyss-ash"></i><i class="abyss-fog"></i><i class="abyss-embers"></i></div><button class="nordic-compass" type="button" data-act="compass" aria-label="Nordic compass, magnetic north"><span class="rose"></span><span class="needle"></span><small data-head>N</small></button><div class="world-chrome"><button type="button" data-act="zoom" data-id="in" aria-label="Zoom in">+</button><button type="button" data-act="zoom" data-id="out" aria-label="Zoom out">−</button><button type="button" data-act="recenter" aria-label="Center on you" title="Center on you">◎</button><button type="button" data-act="geo-follow" aria-label="Follow my real location" title="Follow my real location">📍</button></div><div class="dev-pad" aria-label="Dev movement"><button type="button" data-act="sim-step" data-id="n" aria-label="North">▲</button><button type="button" data-act="sim-step" data-id="w" aria-label="West">◀</button><button type="button" data-act="sim-step" data-id="e" aria-label="East">▶</button><button type="button" data-act="sim-step" data-id="s" aria-label="South">▼</button></div><p class="geo-note" data-geo-note></p><p class="map-credit"></p>`;
+    el.innerHTML = `<div class="stage"><div class="tilt"><div class="plane"><div class="ground"></div><div class="geo-overlay" aria-hidden="true"></div><div class="marks"></div><i class="walk-line" hidden></i><i class="walk-target" hidden></i></div></div><i class="horizon" aria-hidden="true"></i></div><div class="sprites"></div><i class="torch" aria-hidden="true"></i><div class="hero3d" aria-hidden="true"><i class="hero-shadow"></i><img class="hero-fig" alt=""><small></small></div><div class="abyss" aria-hidden="true"><i class="abyss-ink"></i><i class="abyss-ash"></i><i class="abyss-fog"></i><i class="abyss-embers"></i></div><button class="nordic-compass" type="button" data-act="compass" aria-label="Nordic compass, magnetic north"><span class="rose"></span><span class="needle"></span><small data-head>N</small></button><div class="world-chrome"><button type="button" data-act="zoom" data-id="in" aria-label="Zoom in">+</button><button type="button" data-act="zoom" data-id="out" aria-label="Zoom out">−</button><button type="button" data-act="recenter" aria-label="Center on you" title="Center on you">◎</button><button type="button" data-act="geo-follow" aria-label="Follow my real location" title="Follow my real location">📍</button></div><div class="dev-pad" aria-label="Dev movement"><button type="button" data-act="sim-step" data-id="n" aria-label="North">▲</button><button type="button" data-act="sim-step" data-id="w" aria-label="West">◀</button><button type="button" data-act="sim-step" data-id="e" aria-label="East">▶</button><button type="button" data-act="sim-step" data-id="s" aria-label="South">▼</button></div><p class="geo-note" data-geo-note></p><p class="map-credit"></p>`;
     bindWorld(el);
   }
   el.dataset.zoom = String(world.zoom);
@@ -1630,19 +1684,20 @@ function paintMarks() {
   (FIELD.life || []).forEach((mark) => { const pt = project(mark.lat, mark.lng, z); icons.push({ kind: "life", x: pt.x, y: pt.y, data: mark }); });
   NPCS.forEach((npc) => { const pt = project(npc.lat, npc.lng, z); icons.push({ kind: "npc", x: pt.x, y: pt.y, data: npc }); });
   const spaced = spread(icons, minDist);
-  const houses = spaced.filter((i) => i.kind === "house").map((i) => `<img class="cottage deep bb" alt="" src="${i.i % 2 ? "assets/cottage-iron.png" : "assets/cottage-ash.png"}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}">`).join("");
-  const caches = spaced.filter((i) => i.kind === "cache").map((i) => `<button class="field-cache deep bb" data-act="field-cache" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><i class="glow"></i><img src="assets/cache-deep.png" alt=""><small>${esc(i.data.name)}</small></button>`).join("");
-  const hordes = spaced.filter((i) => i.kind === "horde").map((i) => `<button class="horde deep bb" data-act="horde" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><i class="aura"></i><img src="${i.data.img}" alt=""><small>${esc(i.data.name)} · ${i.data.count}</small></button>`).join("");
-  const life = spaced.filter((i) => i.kind === "life").map((i) => `<button class="life bb ${i.data.kind}" data-act="life" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><img src="${i.data.img}" alt=""><small>${esc(i.data.name)}</small></button>`).join("");
+  const houses = spaced.filter((i) => i.kind === "house").map((i) => `<img class="cottage deep bb" alt="" src="${i.i % 2 ? "assets/cottage-iron-cut.png" : "assets/cottage-ash-cut.png"}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}">`).join("");
+  const caches = spaced.filter((i) => i.kind === "cache").map((i) => `<button class="field-cache deep bb" data-act="field-cache" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><i class="glow"></i><img src="assets/cache-deep-cut.png" alt=""><small>${esc(i.data.name)}</small></button>`).join("");
+  const hordes = spaced.filter((i) => i.kind === "horde").map((i) => `<button class="horde deep bb" data-act="horde" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><i class="aura"></i><img src="${cut(i.data.img)}" alt=""><small>${esc(i.data.name)} · ${i.data.count}</small></button>`).join("");
+  const life = spaced.filter((i) => i.kind === "life").map((i) => `<button class="life bb ${i.data.kind}" data-act="life" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><img src="${cut(i.data.img)}" alt=""><small>${esc(i.data.name)}</small></button>`).join("");
   const npcs = spaced.filter((i) => i.kind === "npc").map((i) => {
     const met = state.talks && state.talks[i.data.id];
     const phrase = standingPhrase(i.data);
-    return `<button class="npc bb ${met ? "met" : ""}" data-act="talk" data-id="${i.data.id}" data-mark="${esc((met && met.last) || "")}" title="${esc(phrase || i.data.role)}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><img src="${i.data.img}" alt=""><small>${esc(i.data.name)}</small></button>`;
+    return `<button class="npc bb ${met ? "met" : ""}" data-act="talk" data-id="${i.data.id}" data-mark="${esc((met && met.last) || "")}" title="${esc(phrase || i.data.role)}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><img src="${i.data.figure || i.data.img}" alt=""><small>${esc(i.data.name)}</small></button>`;
   }).join("");
   const marks = LENS.map((p) => { const pt = project(p.lat, p.lng, z); return `<button class="node bb" data-act="lens-poi" data-id="${p.id}" style="left:${pt.x + ox}px;top:${pt.y + oy}px"><em></em><small>${esc(p.skin)}</small></button>`; }).join("");
   const people = others().map((p) => { const pt = project(p.lat, p.lng, z); return `<button class="other-pin bb" data-act="talk" data-id="${esc(p.id)}" style="left:${pt.x + ox}px;top:${pt.y + oy}px">${initials(p.name)}<small>${esc(p.name)}</small></button>`; }).join("");
   const me = planePoint(stand().lat, stand().lng);
   el.querySelector(".marks").innerHTML = `${houses}${caches}${hordes}${life}${npcs}${people}<i class="range" data-range style="left:${me.x}px;top:${me.y}px"></i><span class="player-pin char bb" data-pin data-cls="${esc(state.className || "Pathfinder")}" style="left:${me.x}px;top:${me.y}px"><img class="fig" src="${charArt(state.className, state.level, state.gender)}" alt=""><small>${esc(state.name)}</small></span>${marks}`;
+  buildSprites(el);
 }
 function bindWorld(el) {
   el.addEventListener("load", (e) => { if (e.target.classList && e.target.classList.contains("tile")) stainAbyss(e.target); }, true);

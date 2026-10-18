@@ -68,11 +68,35 @@ with sync_playwright() as p:
     pg.click('#dock button:nth-child(1)'); pg.wait_for_timeout(500)
     ok('dock: map button closes the sheet', not pg.evaluate("document.body.classList.contains('sheet-open')"))
     # Zoom past threshold -> third-person
-    pg.evaluate('setZoom(18)'); pg.wait_for_timeout(1600)
+    c.set_geolocation({'latitude': 53.5461, 'longitude': -113.4938}); pg.wait_for_timeout(1500)
+    pg.evaluate('geo.target=null;setZoom(18)'); pg.wait_for_timeout(1600)
     st = pg.evaluate("[document.getElementById('world').classList.contains('third'), geo.pitch]")
     ok('zoom>=18: third-person view', st[0] and abs(st[1] - 58) < 1, st)
-    pinr = pg.evaluate("(()=>{const r=document.querySelector('[data-pin]').getBoundingClientRect();return [r.height,r.width]})()")
-    ok('zoom>=18: figure billboards upright', pinr[0] > pinr[1], pinr)
+    hr = pg.evaluate("(()=>{const h=document.querySelector('#world .hero3d'),r=h.getBoundingClientRect(),i=h.querySelector('img');return [r.height,r.width,getComputedStyle(h).opacity,r.bottom,camera().ps.y+document.getElementById('world').getBoundingClientRect().y,i.naturalWidth/i.naturalHeight]})()")
+    ok('3D hero: 18-25% of screen height', 0.18*844 <= hr[0] <= 0.25*844, hr)
+    ok('3D hero: unsquashed proportions + visible', abs(hr[1]/hr[0] - 0.67) < 0.05 and float(hr[2]) > 0.9, hr)
+    ok('3D hero: feet at the ground point', abs((hr[3] - hr[0]*0.04) - hr[4]) < 12, hr)
+    sp = pg.evaluate("""(()=>{const H=innerHeight,W=innerWidth;return [...document.querySelectorAll('#world .sprites .sprite')].filter(n=>getComputedStyle(n).display!=='none').map(n=>{const r=n.getBoundingClientRect();const i=n.querySelector('img')||n;const ir=i.getBoundingClientRect();return {cls:n.className,k:parseFloat(n.style.getPropertyValue('--k')),bottom:r.bottom,top:parseFloat(n.style.top),left:parseFloat(n.style.left),z:+n.style.zIndex,ih:ir.height,iw:ir.width,nat:(i.naturalWidth||1)/(i.naturalHeight||1),cx:r.x+r.width/2,cy:ir.y+ir.height/2,rot:getComputedStyle(n).rotate}})})()""")
+    print('   dbg', pg.evaluate("[document.querySelectorAll('#world .sprites .sprite').length, document.querySelector('#world .sprites').hidden, document.querySelectorAll('#world .marks .bb').length, [...document.querySelectorAll('#world .sprites .sprite')].slice(0,3).map(n=>n.style.cssText)]"))
+    print('   bad', [(x['cls'][:20], round(x['iw']), round(x['ih']), round(x['nat'],2)) for x in sp if x['ih']>10 and abs(x['iw']/max(1,x['ih'])-x['nat'])>=0.08])
+    ok('3D icons: sprites shown (no squash: image keeps natural aspect)', len(sp) >= 5 and all(abs(x['iw']/max(1,x['ih']) - x['nat']) < 0.08 for x in sp if x['ih'] > 10), len(sp))
+    ok('3D icons: upright (no plane rotation)', all(x['rot'] in ('none', '') for x in sp))
+    ok('3D icons: farther = smaller (k drops with screen height)', all(a['k'] >= b2['k'] - 1e-3 for a in sp for b2 in sp if a['top'] > b2['top'] + 2))
+    ok('3D icons: depth-sorted (nearer draws on top)', all(a['z'] >= b2['z'] for a in sp for b2 in sp if a['top'] > b2['top'] + 1))
+    u = pg.evaluate("parseFloat(getComputedStyle(document.getElementById('world')).getPropertyValue('--u'))")
+    npcs = [x for x in sp if 'npc' in x['cls']]
+    ok('3D scale: NPCs are player height (1.8 m x k)', npcs and all(abs(x['ih'] - 1.8*u*x['k']) < 3 for x in npcs), [(round(x['ih']), round(1.8*u*x['k'])) for x in npcs][:3])
+    ch = [x for x in sp if 'field-cache' in x['cls']]; hs = [x for x in sp if 'cottage' in x['cls']]
+    ok('3D scale: chests knee-to-waist (~0.8 m), houses several times taller', all(abs(x['ih'] - 0.8*u*x['k']) < 3 for x in ch) and all(abs(x['ih'] - 5.5*u*x['k']) < 4 for x in hs), (len(ch), len(hs)))
+    tgt = None
+    for x in sorted(sp, key=lambda a: -a['z']):
+        if 'cottage' in x['cls'] or not (0 < x['cx'] < 330 and 130 < x['cy'] < 760): continue
+        hit = pg.evaluate(f"(()=>{{const e=document.elementFromPoint({x['cx']},{x['cy']});const m=e&&e.closest('#world .sprites .sprite');return m?m.dataset.act||'':null}})()")
+        if hit: tgt = hit; break
+    ok('3D icons: tappable (hit-test reaches a sprite)', tgt is not None, tgt)
+    if tgt:
+        pass
+    pg.evaluate("document.querySelectorAll('.toast,#toast').forEach(t=>t.hidden=true)")
     pg.screenshot(path='shots/map-mobile-3d.png')
     pg.evaluate('setZoom(16)'); pg.wait_for_timeout(1600)
     st = pg.evaluate("[document.getElementById('world').classList.contains('third'), geo.pitch]")
