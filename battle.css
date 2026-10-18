@@ -177,3 +177,7 @@ body.lc-mythic-shake #modal { animation: lc-mshake .6s cubic-bezier(.36,.07,.19,
   background-repeat: no-repeat; display: none; filter: drop-shadow(0 0 10px rgba(160, 20, 10, 0.45)); }
 .lc-fig .lc-enemy-sprite.on { display: block; }
 .lc-fig.has-sprite img { visibility: hidden; }
+/* Lily: rarity tiles inside parchment panels (Armory / Caches) keep readable text above the sheen overlay */
+.lc-chip.lc-rarity > * { position: relative; z-index: 3; }
+.lc-chip.lc-rarity li, .lc-chip.lc-rarity li *, .lc-chip.lc-rarity b, .lc-chip.lc-rarity span, .lc-chip.lc-rarity small, .lc-chip.lc-rarity em { color: #f4efe4 !important; text-shadow: 0 1px 2px #000; }
+.lc-chip.lc-rarity .lc-r-badge, .lc-chip.lc-rarity .lc-r-badge * { color: var(--rc) !important; }
