@@ -1054,12 +1054,43 @@ function abyssTone(r, g, b, x, y) {
   if (l > 160) return [clamp(14 + n / 2), 10, 8];
   return [clamp(7 + n / 3), 5, 4];
 }
+// Tile staining runs in a Worker (ImageBitmap -> OffscreenCanvas, separable 5x5 box blur = the same clamped 25-tap
+// average, JPEG blob) so map tiles no longer cost ~100 ms of main thread each; the inline path below is the fallback.
+const abyssWork = { w: null, seq: 0, wait: new Map(), off: false };
+function abyssWorker() {
+  if (abyssWork.w || abyssWork.off) return abyssWork.w;
+  if (typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined" || typeof createImageBitmap !== "function") { abyssWork.off = true; return null; }
+  const src = `const tone=${abyssTone.toString()};
+onmessage=async(e)=>{const {id,bm}=e.data;try{const c=new OffscreenCanvas(256,256),x=c.getContext("2d",{willReadFrequently:true});x.drawImage(bm,0,0,256,256);bm.close&&bm.close();
+const f=x.getImageData(0,0,256,256),d=f.data,W=256,h=new Float32Array(W*W*3),v=new Float32Array(W*W*3),cl=(q)=>q<0?0:q>255?255:q;
+for(let y=0;y<W;y++)for(let X=0;X<W;X++){let r=0,g=0,b=0;for(let k=-2;k<=2;k++){const i=(y*W+cl(X+k))*4;r+=d[i];g+=d[i+1];b+=d[i+2];}const o=(y*W+X)*3;h[o]=r;h[o+1]=g;h[o+2]=b;}
+for(let y=0;y<W;y++)for(let X=0;X<W;X++){let r=0,g=0,b=0;for(let k=-2;k<=2;k++){const o=(cl(y+k)*W+X)*3;r+=h[o];g+=h[o+1];b+=h[o+2];}const o=(y*W+X)*4,t=tone((r/25)|0,(g/25)|0,(b/25)|0,X,y);d[o]=t[0];d[o+1]=t[1];d[o+2]=t[2];}
+x.putImageData(f,0,0);const blob=await c.convertToBlob({type:"image/jpeg",quality:0.72});postMessage({id,blob});}catch(err){postMessage({id,err:String(err)});}};`;
+  try {
+    abyssWork.w = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+    abyssWork.w.onmessage = (e) => { const cb = abyssWork.wait.get(e.data.id); abyssWork.wait.delete(e.data.id); if (cb) cb(e.data); };
+    abyssWork.w.onerror = () => { abyssWork.off = true; abyssWork.w = null; abyssWork.wait.forEach((cb) => cb({ err: "worker" })); abyssWork.wait.clear(); };
+  } catch { abyssWork.off = true; abyssWork.w = null; }
+  return abyssWork.w;
+}
+const abyssPending = new Map(); // raw url -> [img, ...] waiting on the worker
 function stainAbyss(img) {
   if (!img || img.dataset.stained === "1") return;
   const raw = img.dataset.raw || img.src;
   if (abyssCache.has(raw)) {
     img.dataset.stained = "1";
     img.src = abyssCache.get(raw);
+    return;
+  }
+  const wk = abyssWorker();
+  if (wk && !img.dataset.inlineStain) {
+    if (abyssPending.has(raw)) { abyssPending.get(raw).push(img); return; }
+    abyssPending.set(raw, [img]); img.dataset.stained = "1"; // claimed: the load listener will not restart it
+    createImageBitmap(img).then((bm) => new Promise((res) => { const id = ++abyssWork.seq; abyssWork.wait.set(id, res); wk.postMessage({ id, bm }, [bm]); })).catch((e) => ({ err: String(e) })).then((r) => {
+      const imgs = abyssPending.get(raw) || []; abyssPending.delete(raw);
+      if (r.blob) { const url = URL.createObjectURL(r.blob); abyssCache.set(raw, url); imgs.forEach((im) => { if ((im.dataset.raw || im.src) === raw) { /* tile element not reused meanwhile */ im.dataset.stained = "1"; im.src = url; } }); }
+      else imgs.forEach((im) => { im.dataset.stained = ""; if (/worker/.test(r.err || "")) { im.dataset.inlineStain = "1"; stainAbyss(im); } else im.classList.add("unstained"); });
+    });
     return;
   }
   const canvas = document.createElement("canvas");
@@ -1889,10 +1920,10 @@ function glFrame(el, cam) {
   const cv = el.querySelector(".gl3d");
   if (!cv || gl3d.failed || geo.pitch <= 1 || el.dataset.gl === "off") {
     if (gl3d.full || el.classList.contains("gl-on")) { el.classList.remove("gl-on", "gl-full"); if (cv) cv.style.opacity = 0; }
-    gl3d.full = false; return false;
+    if (gl3d.full) { gl3d.full = false; artHydrate(); } return false;
   }
   if (!gl3d.mod) {
-    if (!gl3d.loading) { gl3d.loading = true; import("./realm3d.js").then((m) => { gl3d.mod = m; geo.tileKey = ""; applyCamera(); }).catch(() => { gl3d.failed = true; }); }
+    if (!gl3d.loading) { gl3d.loading = true; import("./realm3d.js").then((m) => { gl3d.mod = m; geo.tileKey = ""; applyCamera(); }).catch(() => { gl3d.failed = true; artSettle(); }); }
     return false;
   }
   try {
@@ -1904,10 +1935,11 @@ function glFrame(el, cam) {
     markSprites(el, gl3d.stats);
     // Ambient life (wanderers, late textures) redraws at ~12 fps on its own timer, never through geo.raf.
     if (!gl3d.tick) gl3d.tick = setInterval(() => { const w = document.getElementById("world"); if (gl3d.full && w && !document.hidden && !geo.raf) applyCamera(); }, 85);
-  } catch (e) { gl3d.failed = true; console.warn("3D realm off:", e); el.classList.remove("gl-on", "gl-full"); return false; }
+  } catch (e) { gl3d.failed = true; artSettle(); console.warn("3D realm off:", e); el.classList.remove("gl-on", "gl-full"); return false; }
+  if (!artGate.settled && gl3d.stats && gl3d.stats.roads > 0) setTimeout(artSettle, 1500); // first 3D streets drawn
   const a = Math.min(1, geo.pitch / 30);
   cv.style.opacity = a.toFixed(2);
-  gl3d.full = a >= 1;
+  const wasFull = gl3d.full; gl3d.full = a >= 1; if (wasFull && !gl3d.full) artHydrate(); // back to the 2D map: load its deferred art
   el.classList.add("gl-on"); el.classList.toggle("gl-full", gl3d.full); el.classList.toggle("gl-figs", gl3d.full);
   return gl3d.full;
 }
@@ -2001,7 +2033,7 @@ function realmHouseSprites(me) {
     const art = h.k === "chapel" ? "assets/bell-cut.png" : (h.h % 2 ? "assets/realm-house-a.png" : "assets/realm-house-b.png");
     const img = document.createElement("img");
     img.className = "sprite cottage realm-house" + (h.h % 3 === 0 ? " flip" : "");
-    img.src = art; img.alt = "";
+    if (artDeferred()) { img.src = ART_BLANK; img.dataset.art = art; } else img.src = art; img.alt = "";
     img.style.setProperty("--m", m.toFixed(2));
     img._gx = h.x; img._gy = h.y;
     return img;
@@ -2166,6 +2198,16 @@ function paintNote() {
   const f = document.querySelector("#world [data-act=geo-follow]");
   if (f) f.hidden = !!geo.gps || geo.waiting;
 }
+// 2D map deep art (cottage / cache / horde / realm-house cut-outs, ~6 MB) is deferred: at boot it held the load event
+// for tens of seconds on Fast 3G and is never visible while the 3D view owns the screen. Until boot settles (first 3D
+// streets, 3D unavailable, or 25 s after load) and whenever gl3d.full, images get a blank src + data-art; artHydrate() swaps them in.
+var ART_BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+var artGate = { settled: false };
+function artDeferred() { return !artGate.settled || (typeof gl3d !== "undefined" && gl3d.full); }
+function asrc(url) { return artDeferred() ? `src="${ART_BLANK}" data-art="${url}"` : `src="${url}"`; }
+function artHydrate() { if (artDeferred()) return; document.querySelectorAll("img[data-art]").forEach((im) => { im.src = im.dataset.art; im.removeAttribute("data-art"); }); }
+function artSettle() { if (artGate.settled) return; artGate.settled = true; artHydrate(); }
+window.addEventListener("load", () => setTimeout(artSettle, 25000)); // 2D-only / no-WebGL safety net
 function paintWorld() {
   const el = document.getElementById("world");
   if (!el) return;
@@ -2198,9 +2240,9 @@ function paintMarks() {
   (FIELD.life || []).forEach((mark) => { const pt = project(mark.lat, mark.lng, z); icons.push({ kind: "life", x: pt.x, y: pt.y, data: mark }); });
   NPCS.forEach((npc) => { const pt = project(npc.lat, npc.lng, z); icons.push({ kind: "npc", x: pt.x, y: pt.y, data: npc }); });
   const spaced = spread(icons, minDist);
-  const houses = spaced.filter((i) => i.kind === "house").map((i) => `<img class="cottage deep bb" alt="" src="${i.i % 2 ? "assets/cottage-iron-cut.png" : "assets/cottage-ash-cut.png"}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}">`).join("");
-  const caches = spaced.filter((i) => i.kind === "cache").map((i) => `<button class="field-cache deep bb${i.data.loot ? " loot" : ""}${i.data.tour ? " tour" : ""}" data-act="field-cache" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><i class="glow"></i><img src="assets/cache-deep-cut.png" alt=""><small>${esc(i.data.name)}</small></button>`).join("");
-  const hordes = spaced.filter((i) => i.kind === "horde").map((i) => `<button class="horde deep bb" data-act="horde" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><i class="aura"></i><img src="${cut(i.data.img)}" alt=""><small>${esc(i.data.name)} · ${i.data.count}</small></button>`).join("");
+  const houses = spaced.filter((i) => i.kind === "house").map((i) => `<img class="cottage deep bb" alt="" ${asrc(i.i % 2 ? "assets/cottage-iron-cut.png" : "assets/cottage-ash-cut.png")} style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}">`).join("");
+  const caches = spaced.filter((i) => i.kind === "cache").map((i) => `<button class="field-cache deep bb${i.data.loot ? " loot" : ""}${i.data.tour ? " tour" : ""}" data-act="field-cache" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><i class="glow"></i><img ${asrc("assets/cache-deep-cut.png")} alt=""><small>${esc(i.data.name)}</small></button>`).join("");
+  const hordes = spaced.filter((i) => i.kind === "horde").map((i) => `<button class="horde deep bb" data-act="horde" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><i class="aura"></i><img ${asrc(cut(i.data.img))} alt=""><small>${esc(i.data.name)} · ${i.data.count}</small></button>`).join("");
   const life = spaced.filter((i) => i.kind === "life").map((i) => `<button class="life bb ${i.data.kind}" data-act="life" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><img src="${cut(i.data.img)}" alt=""><small>${esc(i.data.name)}</small></button>`).join("");
   const npcs = spaced.filter((i) => i.kind === "npc").map((i) => {
     const met = state.talks && state.talks[i.data.id];

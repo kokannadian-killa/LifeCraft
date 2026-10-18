@@ -25,7 +25,7 @@ STREETS = "gl3d.full && gl3d.stats && (gl3d.stats.roads>=1 || gl3d.stats.prairie
 
 def boot(g):
     pg = g.page; g.boot(); g.wait_data(90000)
-    pg.evaluate("localStorage.setItem('lc.scareLevel','2')")
+    pg.evaluate("localStorage.setItem('lifecraft.scares','2')")
     pg.evaluate(PROPS)
     pg.wait_for_function("gl3d.full && gl3d.stats && !geo.raf", timeout=120000, polling=500)
     pg.evaluate("LifeCraftMap.revealCaches(['sk-1'])")

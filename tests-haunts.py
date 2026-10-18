@@ -18,7 +18,10 @@ with serve(WEB) as port:
           const me=stand(),k=1/111320,kl=1/(111320*Math.cos(me.lat*Math.PI/180));
           window.__tp={chests:[],caches:[{id:'hc1',lat:me.lat+60*k,lng:me.lng}],hordes:[],ravens:[]};LifeCraftMap.mapProps=()=>__tp;
           LifeCraftMap.setScareLevel(0); setZoom(19)""")
-        ok('scare level persists before 3D loads', pg.evaluate("localStorage.getItem('lc.scareLevel')") == '0')
+        pg.evaluate("localStorage.removeItem('lifecraft.scares'); localStorage.setItem('lc.scareLevel','1')")
+        ok('old lc.scareLevel migrates once to lifecraft.scares', pg.evaluate("LifeCraftMap.scareLevel()") == 1 and pg.evaluate("[localStorage.getItem('lifecraft.scares'), localStorage.getItem('lc.scareLevel')]") == ['1', None])
+        pg.evaluate("LifeCraftMap.setScareLevel(0)")
+        ok('scare level persists before 3D loads', pg.evaluate("localStorage.getItem('lifecraft.scares')") == '0' and pg.evaluate("localStorage.getItem('lc.scareLevel')") is None)
         pg.wait_for_function("gl3d.full && window.__lcHauntApi && gl3d.stats", timeout=90000, polling=500)
         pg.wait_for_timeout(2500)
         types = pg.evaluate("LifeCraftMap.hauntTypes()")

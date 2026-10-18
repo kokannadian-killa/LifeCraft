@@ -2,7 +2,7 @@
 // RENDER + EVENTS ONLY. Fires window CustomEvents:
 //   lifecraft:haunt        {id, type, big, lootable, pos:{lat,lng}, level}
 //   lifecraft:hauntclaimed {id, type, pos:{lat,lng}, how:"tap"|"chase"|"reach"}   -> app.js grants any reward
-// Player respect: LifeCraftMap.setScareLevel(0..3) (0 = off; stored in localStorage "lc.scareLevel"), nothing while a
+// Player respect: LifeCraftMap.setScareLevel(0..3) (0 = off; stored in localStorage "lifecraft.scares", shared with hauntloot.js; the old "lc.scareLevel" is migrated once), nothing while a
 // battle is staged / a modal is open / the page is hidden, one BIG scare per ~3 min, no strobe (every light change is a
 // single slow fade), haptics are one short pulse. Dev: LifeCraftMap.debugHaunt(type) triggers deterministically.
 import * as THREE from "./vendor/three.module.min.js";
@@ -29,10 +29,12 @@ const TYPES = {
   wisp:      { big: false, w: 2, loot: true, needs: "cache" }
 };
 export const HAUNT_TYPES = Object.keys(TYPES);
+const SCARE_KEY = "lifecraft.scares";
 const H = { level: readLevel(), lastBig: -1e12, lastAny: -1e12, lastType: {}, live: [], seq: 0, R: null, s: null, cam: null, shake: 0, zoom: 0, vig: 0, log: [], tickAcc: 0, rnd: Math.random };
 window.__lcHaunt = H;
-function readLevel() { try { const v = localStorage.getItem("lc.scareLevel"); return v == null ? 2 : Math.max(0, Math.min(3, +v | 0)); } catch { return 2; } }
-export function setScareLevel(n) { H.level = Math.max(0, Math.min(3, Math.round(+n) || 0)); try { localStorage.setItem("lc.scareLevel", String(H.level)); } catch {} if (!H.level) clearAll(); return H.level; }
+export function migrateScareKey() { try { const o = localStorage.getItem("lc.scareLevel"); if (o != null) { if (localStorage.getItem(SCARE_KEY) == null) localStorage.setItem(SCARE_KEY, String(Math.max(0, Math.min(3, +o | 0)))); localStorage.removeItem("lc.scareLevel"); } } catch {} }
+function readLevel() { migrateScareKey(); try { const v = localStorage.getItem(SCARE_KEY); return v == null ? 2 : Math.max(0, Math.min(3, +v | 0)); } catch { return 2; } }
+export function setScareLevel(n) { H.level = Math.max(0, Math.min(3, Math.round(+n) || 0)); try { localStorage.setItem(SCARE_KEY, String(H.level)); } catch {} if (!H.level) clearAll(); return H.level; }
 export function scareLevel() { return H.level; }
 const emit = (type, detail) => { try { window.dispatchEvent(new CustomEvent("lifecraft:" + type, { detail })); } catch {} };
 const sound = (n) => { try { const S = window.LifeCraftSound; if (S && typeof S.play === "function") S.play(n); } catch {} };
@@ -270,7 +272,7 @@ function pick() {
 }
 // per frame from realm3d.js (after FX.update), before render
 export function update(R, s, dt, cam) {
-  H.R = R; H.s = s; H.dt = dt; H.cam = cam; tickSprites(dt); if (WV === undefined) whisperOverlay(); if (!H.pre) { H.pre = 1; manifest().then(() => { for (const v of Object.values(HAUNT_ART)) { const [c, n] = v.split("/"), e = entry(c, n); if (e) e.keep = true; spriteFor(c, n); } }); } // haunt atlases are small; preload so short scares show their art
+  H.R = R; H.s = s; H.dt = dt; H.cam = cam; tickSprites(dt); if (WV === undefined) whisperOverlay(); if (!H.pre && !H.preAt) H.preAt = performance.now() + 8000; /* haunt atlases (~13) wait until the first streets have drawn */ if (!H.pre && performance.now() > H.preAt) { H.pre = 1; manifest().then(() => { for (const v of Object.values(HAUNT_ART)) { const [c, n] = v.split("/"), e = entry(c, n); if (e) e.keep = true; spriteFor(c, n); } }); } // haunt atlases are small; preload so short scares show their art
   // the world origin re-anchors as the player walks: keep live haunts pinned to their spot on the ground
   if (s && s.toM) { if (!H.refLL && typeof stand === "function") { const p = stand(); if (p) H.refLL = { lat: p.lat, lng: p.lng }; } const ref = H.refLL ? s.toM(H.refLL.lat, H.refLL.lng) : [0, 0]; if (H.ref) { const dx = ref[0] - H.ref[0], dy = ref[1] - H.ref[1]; if (dx || dy) for (const ev of H.live) { ev.x += dx; ev.y += dy; if (ev.root) { ev.root.position.x += dx; ev.root.position.y += dy; } if (ev.shift) ev.shift(dx, dy); } } H.ref = ref; }
   const now = performance.now(), why = blocked();

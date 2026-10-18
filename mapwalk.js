@@ -54,6 +54,8 @@
     return dr <= dt ? { lat, lng: ix * dLng, meters: Math.round(dr * 10) / 10, name: "Range Road " + (((ix % 100) + 100) % 100 + 100), kind: "minor", syn: 1 }
       : { lat: iy * dLat, lng, meters: Math.round(dt * 10) / 10, name: "Township Road " + (((iy % 100) + 100) % 100 + 500), kind: "minor", syn: 1 };
   }
+  // Scare level lives in "lifecraft.scares" (hauntloot.js's key); migrate the old "lc.scareLevel" once at load.
+  try { const o = localStorage.getItem("lc.scareLevel"); if (o != null) { if (localStorage.getItem("lifecraft.scares") == null) localStorage.setItem("lifecraft.scares", String(Math.max(0, Math.min(3, +o | 0)))); localStorage.removeItem("lc.scareLevel"); } } catch {}
   function hasData() { return typeof realm !== "undefined" && [...realm.cells.values()].some((c) => c && c.status === "ok" && !c.synthetic); }
   // Coverage of the spawn radius: every z15 cell overlapping a SPAWN_R box around the player must be resolved
   // (real data, or a placeholder whose fetch already failed) before dataReady turns true.
@@ -262,8 +264,8 @@
     ravensNear, mapProps, crumbQuestId, tileOf,
     stageBattle, endStage, stage: stageProxy,
     // haunts (haunts.js, loaded with the 3D view). setScareLevel works before that: the level is stored.
-    setScareLevel: (n) => { const h = window.__lcHauntApi; if (h) return h.setScareLevel(n); const v = Math.max(0, Math.min(3, Math.round(+n) || 0)); try { localStorage.setItem("lc.scareLevel", String(v)); } catch {} return v; },
-    scareLevel: () => { const h = window.__lcHauntApi; if (h) return h.scareLevel(); try { const v = localStorage.getItem("lc.scareLevel"); return v == null ? 2 : +v; } catch { return 2; } },
+    setScareLevel: (n) => { const h = window.__lcHauntApi; if (h) return h.setScareLevel(n); const v = Math.max(0, Math.min(3, Math.round(+n) || 0)); try { localStorage.removeItem("lc.scareLevel"); localStorage.setItem("lifecraft.scares", String(v)); } catch {} return v; },
+    scareLevel: () => { const h = window.__lcHauntApi; if (h) return h.scareLevel(); try { const o = localStorage.getItem("lc.scareLevel"); if (o != null) { if (localStorage.getItem("lifecraft.scares") == null) localStorage.setItem("lifecraft.scares", o); localStorage.removeItem("lc.scareLevel"); } const v = localStorage.getItem("lifecraft.scares"); return v == null ? 2 : +v; } catch { return 2; } },
     debugHaunt: (type) => { const h = window.__lcHauntApi; return h ? h.debugHaunt(type) : { error: "3D view not loaded" }; },
     claimHaunt: (id) => !!(window.__lcHauntApi && __lcHauntApi.claim(id, "tap")),
     hauntState: () => window.__lcHauntApi && __lcHauntApi.state(),

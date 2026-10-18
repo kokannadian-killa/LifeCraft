@@ -401,7 +401,7 @@ function init(canvas) {
 
 function build(s, cx, cy, skip) {
   // cx,cy: build centre in metres. Features from every loaded cell, culled to RADIUS.
-  if (R.group) { R.world.remove(R.group); R.group.traverse((o) => { if (o.geometry && o.geometry !== R.treeGeo) o.geometry.dispose(); }); }
+  if (R.group) { R.world.remove(R.group); R.group.traverse((o) => { if (o.geometry && o.geometry !== R.treeGeo && !o.geometry.userData.keep) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); /* frees instanceMatrix/instanceColor GL buffers (leaked ~65 per rebuild) */ }); }
   // Batches per material and per quadrant around the build centre: still few draw calls, but the
   // quadrants behind the camera are frustum-culled.
   const KINDS = ["grass", "marsh", "dirt", "cobble", "path", "wall", "lit", "roof", "fence", "stone", "hedge"];
@@ -562,16 +562,23 @@ export function frame(s) {
   const size = renderer.getSize(new THREE.Vector2());
   if (size.x !== s.W || size.y !== s.H) renderer.setSize(s.W, s.H, false);
   // metres from the fixed origin, Web Mercator so it matches the CSS plane exactly
-  const k = 40075016.686 * Math.cos(s.origin.lat * Math.PI / 180), ox = mercX(s.origin.lng), oy = mercY(s.origin.lat);
+  // The metre frame is anchored once and kept while walking: app.js's origin (HERE) moves with every GPS fix, and
+  // keying the scene on it rebuilt everything once a second (the walk's long tasks). The camera translates by -me,
+  // so the anchor never shows; re-anchor only 3 km out (float precision) or when the caller jumps (teleport).
+  const o = s.origin, A0 = R.anchor;
+  if (!A0 || Math.abs(o.lat - A0.lat) * 111320 > 3000 || Math.abs(o.lng - A0.lng) * 111320 * Math.cos(o.lat * Math.PI / 180) > 3000) R.anchor = { lat: o.lat, lng: o.lng };
+  const k = 40075016.686 * Math.cos(R.anchor.lat * Math.PI / 180), ox = mercX(R.anchor.lng), oy = mercY(R.anchor.lat);
   s.toM = (lat, lng) => [(mercX(lng) - ox) * k, (mercY(lat) - oy) * k];
   const me = s.toM(s.me.lat, s.me.lng);
-  const key = s.origin.lat + "," + s.origin.lng;
+  const key = R.anchor.lat + "," + R.anchor.lng;
   // Standing inside a mapped footprint (GPS drift, malls, the default address)? Rebuild without that house.
   let inside = "";
   for (const h of R.nearList || []) if (pointIn(h.pts, me[0], me[1])) { inside = h.id; break; }
   if (R.built && R.built.skip && !inside && (R.nearSkip || []).some((h) => pointIn(h.pts, me[0], me[1]))) inside = R.built.skip;
   if (!R.built || R.built.ver !== s.ver || R.built.key !== key || Math.hypot(me[0] - R.built.x, me[1] - R.built.y) > REBUILD_AT || inside !== R.built.skip) {
     const skipPts = inside && (R.nearList || []).find((h) => h.id === inside);
+    const why = !R.built ? "first" : R.built.ver !== s.ver ? "ver" : R.built.key !== key ? "origin" : inside !== R.built.skip ? "skip" : "move";
+    R.rebuilds = R.rebuilds || {}; R.rebuilds[why] = (R.rebuilds[why] || 0) + 1;
     build(s, me[0], me[1], inside); R.built = { ver: s.ver, key, x: me[0], y: me[1], skip: inside };
     R.nearSkip = skipPts ? [skipPts] : (inside ? R.nearSkip : []);
   }
