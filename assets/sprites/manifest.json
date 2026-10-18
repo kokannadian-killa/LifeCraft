@@ -850,6 +850,122 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    }
+  },
+  "hordes/velvet_masque/grunt": {
+   "category": "hordes",
+   "horde": "velvet_masque",
+   "creature": "grunt",
+   "name": "Velvet Masque Grunt",
+   "dir": "hordes/velvet_masque/grunt/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.8,
+   "kb": 323.5,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/velvet_masque/caster": {
+   "category": "hordes",
+   "horde": "velvet_masque",
+   "creature": "caster",
+   "name": "Velvet Masque Caster",
+   "dir": "hordes/velvet_masque/caster/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "kb": 258.9,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/velvet_masque/skirmisher": {
+   "category": "hordes",
+   "horde": "velvet_masque",
+   "creature": "skirmisher",
+   "name": "Velvet Masque Skirmisher",
+   "dir": "hordes/velvet_masque/skirmisher/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.2,
+   "kb": 295.6,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
+  },
+  "hordes/velvet_masque/elite": {
+   "category": "hordes",
+   "horde": "velvet_masque",
+   "creature": "elite",
+   "name": "Velvet Masque Elite",
+   "dir": "hordes/velvet_masque/elite/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "attack",
+    "hit",
+    "injured",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 2.4,
+   "kb": 333.9,
+   "thumb": "thumb.webp",
+   "additive": false,
+   "vfx": {
+    "death": "reward_burst",
+    "hit": "warm_flash"
+   }
   }
  }
 }
