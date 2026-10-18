@@ -1062,6 +1062,84 @@
    "height_m": 0.5,
    "kb": 46.1,
    "thumb": "thumb.webp"
+  },
+  "fx/loot_sparkle": {
+   "category": "fx",
+   "name": "loot_sparkle",
+   "dir": "fx/loot_sparkle/",
+   "frames": "frames.json",
+   "clips": [
+    "loot_sparkle"
+   ],
+   "additive": true,
+   "height_m": 1.0,
+   "kb": 19.2,
+   "thumb": "thumb.webp"
+  },
+  "fx/hit_spark": {
+   "category": "fx",
+   "name": "hit_spark",
+   "dir": "fx/hit_spark/",
+   "frames": "frames.json",
+   "clips": [
+    "hit_spark"
+   ],
+   "additive": true,
+   "height_m": 1.0,
+   "kb": 21.8,
+   "thumb": "thumb.webp"
+  },
+  "fx/blood_splat": {
+   "category": "fx",
+   "name": "blood_splat",
+   "dir": "fx/blood_splat/",
+   "frames": "frames.json",
+   "clips": [
+    "blood_splat"
+   ],
+   "additive": false,
+   "height_m": 1.0,
+   "kb": 5.0,
+   "thumb": "thumb.webp"
+  },
+  "fx/ember": {
+   "category": "fx",
+   "name": "ember",
+   "dir": "fx/ember/",
+   "frames": "frames.json",
+   "clips": [
+    "ember"
+   ],
+   "additive": true,
+   "height_m": 1.0,
+   "kb": 29.9,
+   "thumb": "thumb.webp"
+  },
+  "fx/fog_wisp": {
+   "category": "fx",
+   "name": "fog_wisp",
+   "dir": "fx/fog_wisp/",
+   "frames": "frames.json",
+   "clips": [
+    "fog_wisp"
+   ],
+   "additive": true,
+   "height_m": 1.0,
+   "kb": 108.7,
+   "thumb": "thumb.webp"
+  },
+  "fx/shrine_glow": {
+   "category": "fx",
+   "name": "shrine_glow",
+   "dir": "fx/shrine_glow/",
+   "frames": "frames.json",
+   "clips": [
+    "shrine_glow"
+   ],
+   "additive": true,
+   "height_m": 1.0,
+   "kb": 58.0,
+   "thumb": "thumb.webp"
   }
  }
 }
