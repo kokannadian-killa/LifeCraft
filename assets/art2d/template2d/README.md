@@ -37,3 +37,12 @@ Demo: serve `art/` over HTTP and open `billboard_demo/index.html` (`?clip=death`
 
 ## Per-angle views
 If `art-drop/modelsheets/<horde>/<role>_<view>.png` sheets that are faithful to the concept appear, add them under `views`. Run each view as its own spec (bbox = the full sheet) and the game picks the atlas by camera angle (front, 3/4, side, back; mirror for the other side). The Bone File generated views were judged inaccurate (MAPPING.md), so they are NOT used; only the concept crops are.
+
+## v8 additions (Footman)
+- `angle_views`: `{front:{src,bbox?,weapon_poly,weapon_pivot,body_x}, back:{src}, 34:{src}}`. Each view is built into `views/<v>/` with its own atlases and frames.json. The root `frames.json` lists the `views`, and `enemy2d.js` switches by camera angle (within 60° of facing = front, 60–120° = 34 mirrored, beyond 120° = back; it falls back to the nearest view).
+- `weapon_poly`/`weapon_pivot` (source px): the weapon arm becomes its own puppet layer, drawn on top and rotated about the shoulder. Attack = wind-up, scythe arc, recover. The gap is filled only inside the body outline.
+- `palette_from`: re-tones line-art model sheets to the concept's colours (luminance histogram match + colour LUT sampled from the concept crop); `lift` brightens.
+- Reward cues (`reward`: true by default, per style.json motivation_rule): warm hit flash with gold edge and impact sparks; death = gold-rim dissolve, sparkle ring, rising soul orb and a loot glint; demo has a warm god-ray, a gold spot light and a loot gem.
+- Phone size: `cell_h`, `webp_q`, `alpha_q`, `aux_scale` (half-res normal/emissive), `normal_q`, `emissive_q`, all also settable per view. `info.json.atlas_total_kb` reports the result.
+- Demo: `billboard_demo/footman.html` (`?cam=close|back&clip=...&shot&t=N`).
+- v7 is kept at `art/hordes2d/_archive/v7/` and `art/template2d/_archive/v7/`.

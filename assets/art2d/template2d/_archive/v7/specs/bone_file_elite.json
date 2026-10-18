@@ -1,0 +1,31 @@
+{
+ "horde": "bone_file",
+ "concept": "web/assets/horde-bone.jpg",
+ "vfx": {
+  "death": "bone_dust",
+  "eyes": "#ff2a1a"
+ },
+ "creature": "elite",
+ "name": "Ossuary Knight",
+ "bbox": [
+  948,
+  105,
+  1431,
+  810
+ ],
+ "seams": {
+  "left": 960
+ },
+ "height_m": 2.4,
+ "head_r": 0.11,
+ "waist": 0.6,
+ "out": "art/hordes2d/bone_file/elite",
+ "views": {
+  "front": "art-drop/modelsheets/bone/elite_front_2d.png",
+  "34": "art-drop/modelsheets/bone/elite_34_2d.png",
+  "side": "art-drop/modelsheets/bone/elite_side_2d.png",
+  "back": "art-drop/modelsheets/bone/elite_back_2d.png"
+ },
+ "close": 14,
+ "max_hole": 40000
+}

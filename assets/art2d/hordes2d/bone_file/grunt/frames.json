@@ -1,54 +1,73 @@
 {
  "cell": [
-  256,
-  271
+  124,
+  188
  ],
  "cols": 8,
  "rows": 5,
  "atlas": [
-  2048,
-  1355
+  992,
+  940
  ],
  "pivot_px": [
-  128.0,
-  271
+  62.0,
+  188
  ],
  "clips": {
   "idle": {
    "start": 0,
-   "count": 8,
-   "fps": 8,
+   "count": 6,
+   "fps": 7,
    "loop": true
   },
   "walk": {
-   "start": 8,
-   "count": 8,
-   "fps": 10,
+   "start": 6,
+   "count": 6,
+   "fps": 9,
    "loop": true
   },
   "attack": {
-   "start": 16,
+   "start": 12,
    "count": 8,
    "fps": 12,
    "loop": false
   },
   "hit": {
-   "start": 24,
+   "start": 20,
    "count": 4,
    "fps": 12,
    "loop": false
   },
   "death": {
-   "start": 28,
+   "start": 24,
    "count": 12,
    "fps": 10,
    "loop": false
   }
  },
  "maps": {
-  "albedo": "atlas_albedo.webp",
-  "normal": "atlas_normal.webp",
-  "emissive": "atlas_emissive.webp"
+  "albedo": "views/front/atlas_albedo.webp",
+  "normal": "views/front/atlas_normal.webp",
+  "emissive": "views/front/atlas_emissive.webp"
  },
- "notes": "normal is tangent-space +Y up (OpenGL); alpha is in albedo; pivot = feet (bottom-centre of cell)"
+ "notes": "normal is tangent-space +Y up (OpenGL); alpha is in albedo; pivot = feet (bottom-centre of cell); normal/emissive may be lower-res than albedo (same UV layout)",
+ "views": {
+  "front": {
+   "dir": "views/front/",
+   "cell": [
+    124,
+    188
+   ],
+   "mirror_of": null
+  },
+  "back": {
+   "dir": "views/back/",
+   "cell": [
+    120,
+    188
+   ],
+   "mirror_of": null
+  }
+ },
+ "view_rule": "angle = camera direction relative to the enemy facing (+Z): |a|<=60 front, 60-120 34 (mirror x for the other side), >120 back; missing views fall back to the nearest"
 }

@@ -1,0 +1,28 @@
+{
+ "horde": "bone_file",
+ "concept": "web/assets/horde-bone.jpg",
+ "vfx": {
+  "death": "bone_dust",
+  "eyes": "#ff2a1a"
+ },
+ "creature": "skirmisher",
+ "name": "Marrow Crawler",
+ "bbox": [
+  790,
+  509,
+  1089,
+  810
+ ],
+ "height_m": 1.0,
+ "head_r": 0.18,
+ "waist": 0.45,
+ "mist_fade": 0.1,
+ "island_frac": 0.2,
+ "out": "art/hordes2d/bone_file/skirmisher",
+ "views": {
+  "front": "art-drop/modelsheets/bone/skirmisher_front_2d.png",
+  "34": "art-drop/modelsheets/bone/skirmisher_34_2d.png",
+  "side": "art-drop/modelsheets/bone/skirmisher_side_2d.png",
+  "back": "art-drop/modelsheets/bone/skirmisher_back_2d.png"
+ }
+}
