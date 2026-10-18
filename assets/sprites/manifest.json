@@ -1125,7 +1125,7 @@
    ],
    "additive": true,
    "height_m": 1.0,
-   "kb": 108.7,
+   "kb": 130.3,
    "thumb": "thumb.webp"
   },
   "fx/shrine_glow": {
@@ -1164,7 +1164,7 @@
    ],
    "additive": false,
    "height_m": 1.8,
-   "kb": 16.6,
+   "kb": 26.6,
    "thumb": "thumb.webp"
   },
   "haunts/ground_hands": {
@@ -1177,7 +1177,7 @@
    ],
    "additive": false,
    "height_m": 1.0,
-   "kb": 16.4,
+   "kb": 17.9,
    "thumb": "thumb.webp"
   },
   "haunts/red_eyes": {
