@@ -104,7 +104,7 @@ Rust, Android, Windows, and macOS host the same Sanctum. A feature that is done 
 - [x] XP curve floor(100 * level^1.15). Level 0 uses the level-1 floor.
 - [x] Multi-level grant from one quest.
 - [x] Attunement +15% XP only on a matching pillar.
-- [x] Loot stays at or under the character level.
+- [x] Gear and loot drops range from 10 levels below to 10 levels above the character level (Ko, Oct 18, 2026).
 - [x] Loot matches the worn class or the pillar’s class.
 - [x] Drop can be armor, weapon, rune, ring, torc, quest item, or a quest.
 - [x] Reward ritual: plate, clash frame, XP count, chime.
@@ -167,7 +167,7 @@ No Unity project exists. Boxes stay open until the proof in docs/UNITY-INTEGRATI
 Before the project:
 
 - [x] JS syntax check and engine.test.js pass in this tree.
-- [x] Loot stays at or under level. A loss writes no claim.
+- [x] Gear and loot drops range from 10 levels below to 10 levels above the character level (Ko, Oct 18, 2026). A loss writes no claim.
 - [x] Android debug APK verifies.
 - [x] Rust hall builds and falls through 4173–4176.
 - [ ] Re-run the fixture on the machine that will author Unity.
