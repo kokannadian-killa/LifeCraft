@@ -148,3 +148,27 @@ body.lc-mythic-shake #modal { animation: lc-mshake .6s cubic-bezier(.36,.07,.19,
   .lc-rarity::after, .lc-r-badge::after, .lc-reveal::before, .lc-r-item, .lc-r-edge i, .lc-r-bolt, body.lc-mythic-shake #modal { animation: none !important; }
   .lc-r-edge, .lc-r-bolt { display: none; }
 }
+
+/* ===== ArtBot hooks: sprite sheets (additive), rarity frames, stat icons ===== */
+.lc-sprite { position: absolute; pointer-events: none; background-repeat: no-repeat; opacity: 0; transition: opacity .2s; }
+.lc-sprite.on { opacity: 1; }
+.lc-additive { mix-blend-mode: screen; mix-blend-mode: plus-lighter; }
+.lc-r-sprite { left: 50%; top: 52%; width: min(92vw, 420px); aspect-ratio: 1; transform: translate(-50%, -50%); z-index: 2; }
+.lc-r-wrap { position: relative; display: block; width: fit-content; margin: 0 auto; z-index: 3; }
+.lc-r-frame { position: absolute; inset: -7%; width: 114%; height: 114%; pointer-events: none; z-index: 4; }
+.lc-has-frame .lc-r-item { border-color: transparent; }
+.lc-r-icon { width: 18px; height: 18px; vertical-align: -4px; margin-right: 4px; }
+.lc-r-badge img { width: 20px; height: 20px; }
+/* ===== Weekly boss: bigger stage presence + aura; optional ArtBot overlay sprite on top ===== */
+.lc-boss .lc-horde { transform: scale(1.35) translateY(-4%); transform-origin: 50% 90%; }
+.lc-boss h2 { color: #ffcf5a; text-shadow: 0 0 14px rgba(255,90,20,.8), 0 2px 0 #000; }
+.lc-boss-aura { position: absolute; left: 50%; bottom: 6%; width: 120%; aspect-ratio: 2.2; transform: translateX(-50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 60%, rgba(255,120,30,.55), rgba(160,0,20,.25) 45%, transparent 70%); filter: blur(6px); animation: lc-bossaura 1.6s ease-in-out infinite alternate; z-index: 0; }
+@keyframes lc-bossaura { from { opacity: .55; transform: translateX(-50%) scale(.95); } to { opacity: 1; transform: translateX(-50%) scale(1.06); } }
+.lc-boss-overlay { left: 50%; bottom: 0; width: 115%; aspect-ratio: 1; transform: translateX(-50%); z-index: 12; }
+.lc-boss-overlay.on ~ .lc-horde .lc-embers, .lc-boss-overlay.on + .lc-boss-aura { opacity: .5; }
+/* map marker for the boss (app.js renders data-id="boss-...") */
+.horde[data-id^="boss-"] { --s: 1.35 !important; filter: drop-shadow(0 0 10px #ff7a1a) drop-shadow(0 0 3px #ffd34d); z-index: 5; }
+.horde[data-id^="boss-"] small { color: #ffd34d; font-weight: 800; }
+@media (max-width: 600px) { .lc-boss .lc-horde { transform: scale(1.2); } .lc-boss-aura { filter: blur(4px); } }
+@media (prefers-reduced-motion: reduce) { .lc-boss-aura { animation: none; } }

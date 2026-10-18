@@ -35,7 +35,7 @@ with sync_playwright() as p:
     ok(tag+' new player max HP 80, starts full', pg.evaluate("[LCBattle.playerMaxHp(), LCBattle.playerHp()]")==[80,80], pg.evaluate("[LCBattle.playerMaxHp(), state.hp]"))
     # --- spawn rules (walkable stub: only north of the player is walkable) ---
     REINIT="LifeCraftMap.isWalkable=(lat,lng)=>%s; initHordes.done=false; LCBattle.initHordes(); FIELD.hordes.map(h=>[h.lat,h.lng])"
-    pg.evaluate("window.LifeCraftMap=window.LifeCraftMap||{}")
+    pg.evaluate("window.LifeCraftMap=window.LifeCraftMap||{}; LCBattle.HORDE_CONFIG.boss.enabled=false")  # boss tested separately
     pg.evaluate(REINIT % "lat>stand().lat")
     d=pg.evaluate("FIELD.hordes.map(h=>meters(stand(),h))")
     ok(tag+' spawn distance within 40-400 m', len(d)==C['count'] and min(d)>=C['spawnMin']-1 and max(d)<=C['spawnMax']+1, (min(d),max(d),len(d)))
@@ -108,6 +108,22 @@ with sync_playwright() as p:
     ok(tag+' vibration toggle in Satchel turns haptics off', off==['0', False, 0], off)
     pg.evaluate("document.querySelector('[data-satchel-close]').click(); LCBattle.HAPTICS.set(true); Object.defineProperty(navigator,'vibrate',{configurable:true,value:undefined})")
     ok(tag+' unsupported vibrate: silently skipped', pg.evaluate("LCBattle.HAPTICS.buzz('defeat')===false"))
+    # --- weekly boss ---
+    pg.evaluate("LCBattle.HORDE_CONFIG.boss.enabled=true; if(window.LifeCraftMap) LifeCraftMap.isWalkable=()=>true; FIELD.hordes.splice(0,2)")
+    wb=pg.evaluate("""(()=>{const a=LCBattle.weeklyBoss(new Date(2026,9,18)),b=LCBattle.weeklyBoss(new Date(2026,9,14)),c=LCBattle.weeklyBoss(new Date(2026,9,25));
+      const wk=new Set();for(let i=0;i<20;i++)wk.add(LCBattle.weeklyBoss(new Date(2026,0,1+7*i)).hordeId);
+      return {a,b,c,var:wk.size,iso:LCBattle.isoWeek(new Date(2026,0,1))}})()""")
+    ok(tag+' weekly boss deterministic per ISO week, varies across weeks', wb['a']==wb['b'] and wb['a']['week']=='2026-W42' and wb['c']['week']=='2026-W43' and wb['var']>=3 and wb['iso']=='2026-W01', wb)
+    bs=pg.evaluate("""(()=>{const st=JSON.stringify(state);LCBattle.initHordes();const h=LCBattle.ensureBoss();const n=FIELD.hordes.filter(x=>x.boss).length;LCBattle.ensureBoss();const n2=FIELD.hordes.filter(x=>x.boss).length;
+      const reg=LCBattle.newBattle({id:'r',level:20,hordeId:h?h.hordeId:'ash_walkers'},20,0,'elite'),bb=LCBattle.newBattle({id:'b',level:20,hordeId:h?h.hordeId:'ash_walkers',boss:true},20,0);
+      return {h:!!h,id:h&&h.id,n,n2,name:h&&h.name,bigger:bb.foeMax>reg.foeMax,boss:bb.boss}})()""")
+    ok(tag+' boss spawns once, marked on the map, more HP', bs['h'] and bs['n']==1 and bs['n2']==1 and bs['id'].startswith('boss-') and 'Weekly Boss' in bs['name'] and bs['bigger'] and bs['boss'], bs)
+    bw=pg.evaluate("""(()=>{const h=FIELD.hordes.find(x=>x.boss);const xp0=state.xp,c0=state.coins,lv=state.level;LCBattle.HORDE_CONFIG.idleMs=1e9;
+      document.getElementById('modal').hidden=true;openBattle(h.id);const cur=LCBattle.current;const boss=document.querySelector('#modal .lc-boss .lc-boss-aura')!==null;
+      battle.foe=1;battle.cd=0;document.querySelector('[data-act=special]').click();return new Promise(r=>setTimeout(()=>{const el=document.querySelector('#modal .cutscene.ritual');
+      r({cur,boss,rar:el&&el.dataset.rarity,eyebrow:el&&el.querySelector('.eyebrow').textContent,beaten:LCBattle.bossBeaten(),left:FIELD.hordes.some(x=>x.boss),again:!!LCBattle.ensureBoss(),gold:state.coins-c0})},1500))})()""")
+    ok(tag+' boss fight: boss stage, Epic+ reveal, recorded once/week, gone after win', bw['cur']['creatureId']=='boss' and bw['boss'] and bw['rar'] in ('epic','legendary','mythic') and 'BOSS' in bw['eyebrow'] and bw['beaten'] and not bw['left'] and not bw['again'] and bw['gold']>0, bw)
+    pg.evaluate("document.getElementById('modal').hidden=true")
     # --- randomized gear drops + rarity visuals ---
     rg=pg.evaluate("""(()=>{let s=1;const r=()=>{s=(s*16807)%2147483647;return s/2147483647};const L=40,out=[];for(let i=0;i<400;i++)out.push(LCBattle.rollGear(L,r));
       const C=LCBattle.HORDE_CONFIG.loot,cnt=Object.fromEntries(C.rarities.map(x=>[x.id,x.rolls]));
@@ -116,7 +132,7 @@ with sync_playwright() as p:
       const low=Array.from({length:200},()=>LCBattle.rollGear(1,r).ilvl).every(v=>v>=1);
       const ilvls=new Set(out.map(g=>g.ilvl)).size, rars=new Set(out.map(g=>g.rarity)).size;
       const boss=LCBattle.rollGear(20,r,{minRarity:'Epic'});
-      return {lvOk,cOk,fmt,low,ilvls,rars,boss:LCBattle.RARITY_ORDER.indexOf(boss.rarity)>=3,sample:out[0].lines}})()""")
+      return {above:out.some(g=>g.ilvl>L)&&C.ilvlAbove===10&&C.ilvlBelow===-10,lvOk,cOk,fmt,low,ilvls,rars,boss:LCBattle.RARITY_ORDER.indexOf(boss.rarity)>=3,sample:out[0].lines}})()""")
     ok(tag+' gear drop ilvl within band (<= player level per checklist), clamped >=1', rg['lvOk'] and rg['low'] and rg['ilvls']>5, rg)
     ok(tag+' gear drop roll count by rarity, readable lines', rg['cOk'] and rg['fmt'] and rg['rars']>=4, rg['sample'])
     ok(tag+' minRarity option (boss) honoured', rg['boss'])
@@ -211,9 +227,9 @@ with sync_playwright() as p:
     lt=pg.evaluate("LCBattle.lastTurn")  # read synchronously from the engine hook: HP after the heal, before the counter-hit
     ok(tag+' heal potion used as turn', pg.evaluate("state.potions.heal===0") and lt['action']=='heal' and lt['healed']>0 and lt['youBefore']==5 and lt['youAfterAct']==5+lt['healed'] and lt['turn']==2, lt); pg.wait_for_timeout(600)
     # win: loot + xp + gold + relocation
-    before=pg.evaluate("({xp:state.xp,lvl:state.level,coins:state.coins,inv:(state.inventory||[]).length,id:battle.id,pos:[FIELD.hordes[0].lat,FIELD.hordes[0].lng]})")
+    before=pg.evaluate("({xp:state.xp,lvl:state.level,coins:state.coins,inv:(state.inventory||[]).length+(state.trinkets||[]).length+(state.questItems||[]).length+(state.quests||[]).length+(state.owned||[]).length,id:battle.id,pos:[FIELD.hordes[0].lat,FIELD.hordes[0].lng]})")
     pg.evaluate("battle.foe=1; battle.trait=null; battle.busy=false"); pg.evaluate("document.querySelector('[data-act=strike]').click()"); pg.wait_for_timeout(900)
-    after=pg.evaluate("({xp:state.xp,lvl:state.level,coins:state.coins,inv:(state.inventory||[]).length,ids:FIELD.hordes.map(h=>h.id),h:FIELD.hordes[0]})")
+    after=pg.evaluate("({xp:state.xp,lvl:state.level,coins:state.coins,inv:(state.inventory||[]).length+(state.trinkets||[]).length+(state.questItems||[]).length+(state.quests||[]).length+(state.owned||[]).length,ids:FIELD.hordes.map(h=>h.id),h:FIELD.hordes[0]})")
     ok(tag+' win gives loot+xp+gold', after['coins']>before['coins'] and after['inv']>before['inv'] and (after['xp']>before['xp'] or after['lvl']>before['lvl']), (before,after['coins'],after['inv']))
     moved=pg.evaluate(f"meters({{lat:{before['pos'][0]},lng:{before['pos'][1]}}}, FIELD.hordes[0])")
     ok(tag+' defeated horde respawns elsewhere', before['id'] not in after['ids'] and moved>60 and len(after['ids'])==n, moved)
