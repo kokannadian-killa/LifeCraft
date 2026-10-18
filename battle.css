@@ -92,3 +92,5 @@ body:has(#modal:not([hidden])) #lc-satchel { display: none; }
   .lc-fig:nth-last-of-type(n+3) { display: none; } /* phone: at most 2 ranks */
 }
 body.reduce .lc-fig, body.reduce .lc-fig img, body.reduce .lc-shadow, body.reduce .lc-embers { animation: none !important; }
+.lc-trait { display: inline-flex; align-items: center; gap: 4px; margin: 2px 0; padding: 1px 7px; border-radius: 10px; border: 1px solid rgba(226,59,120,.6); background: rgba(30,10,18,.75); color: #f6d6e2; font-size: 11px; cursor: help; }
+.lc-trait .lc-ticon { font-weight: normal; }

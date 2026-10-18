@@ -70,6 +70,26 @@ with sync_playwright() as p:
       pg.wait_for_timeout(300)
       ok(tag+' no manifest -> 2D art fallback', pg.evaluate("LCBattle.ART.manifest===null && LCBattle.artFor('fly_court','grunt').model===null && /assets\/horde-.*\.png/.test(LCBattle.artFor('fly_court','grunt').fallback)"))
     ok(tag+' max HP still 80 (hpVer 2)', pg.evaluate("LCBattle.playerMaxHp()===80 && LCBattle.HORDE_CONFIG.hpVersion===2"))
+    # --- horde traits ---
+    tr=pg.evaluate("Object.keys(LCBattle.HORDE_ROSTER).map(h=>{const t=LCBattle.HORDE_CONFIG.traits[h];return [h,t&&t.id,!!(t&&t.icon&&t.tip&&t.tip.length>20)]})")
+    ok(tag+' 8 distinct traits with icon + tooltip', len(set(x[1] for x in tr))==8 and all(x[2] for x in tr), tr)
+    T=pg.evaluate('''(()=>{const C=LCBattle.HORDE_CONFIG,cc=C.critChance;C.critChance=0;const mk=(h)=>{const b=LCBattle.newBattle({id:'t',level:5,hordeId:h},5,0,'grunt');b.you=b.youMax-1;return b};
+      const hi=()=>0.99,lo=()=>0.01,out={};
+      let b=mk('ash_walkers');LCBattle.battleStep(b,'strike',hi);out.burn=LCBattle.battleStep(b,'strike',hi).burn>0;
+      out.thorns=LCBattle.battleStep(mk('bone_file'),'strike',hi).thorns>0;
+      const g1=LCBattle.battleStep(mk('iron_shades'),'guard',hi).taken, b0=mk('iron_shades');b0.trait=null;const g0=LCBattle.battleStep(b0,'guard',hi).taken;out.guardbreak=g1>g0;
+      b=mk('moss_court');out.regrow=LCBattle.battleStep(b,'strike',hi).regrow>0;
+      b=mk('fallen_choir');b.foe=Math.floor(b.foeMax*0.3);out.crescendo=LCBattle.battleStep(b,'guard',hi).events.includes('crescendo');
+      out.swarm=LCBattle.battleStep(mk('fly_court'),'guard',lo).events.includes('swarm');
+      b=mk('drowned_tide');b.you=10;const h1=LCBattle.battleStep(b,'heal',hi).healed;b=mk('drowned_tide');b.trait=null;b.you=10;const h0=LCBattle.battleStep(b,'heal',hi).healed;
+      b=mk('drowned_tide');b.fury=3;LCBattle.battleStep(b,'guard',hi);out.undertow=h1<h0&&b.fury===2;
+      b=mk('velvet_masque');const f=b.foe;const r=LCBattle.battleStep(b,'strike',lo);out.veil=r.dealt===0&&r.events.includes('dodge')&&b.foe===f;
+      C.critChance=cc;return out})()''')
+    ok(tag+' each trait mechanic works (deterministic rng)', all(T.values()), T)
+    pg.evaluate("LCBattle.HORDE_CONFIG.idleMs=1e6; world.gated='x'; const h=FIELD.hordes[0]; h.hordeId='iron_shades'; h.kind='iron_shades'; openBattle(h.id)")
+    chip=pg.evaluate("(()=>{const e=document.querySelector('#modal .lc-trait');return e&&[e.dataset.trait,e.title,e.textContent]})()")
+    ok(tag+' trait chip shown in battle UI (icon + tooltip)', chip and chip[0]=='guardbreak' and 'Guard' in chip[1], chip)
+    pg.evaluate("battle=null; document.getElementById('modal').hidden=true")
     # --- map-2 hooks (stubbed) ---
     pg.evaluate("window.__LCM=Object.assign({},window.LifeCraftMap)")
     INIT="initHordes.done=false; LCBattle.initHordes(); FIELD.hordes.length"
