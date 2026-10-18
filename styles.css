@@ -1656,3 +1656,14 @@ img.art-missing { object-fit: contain; background: #1a140e; }
 .quest .ghost:disabled, .panel .ghost:disabled { opacity: 0.7; }
 .q-pay small, .figure-card small, .quest .tag, .panel .tag { color: #4e3b28 !important; }
 .q-pay .gold { background-image: linear-gradient(115deg, #5a3f10 0%, #8a6420 45%, #6e5218 100%) !important; }
+.privacy-note a { color: #6a2a10; text-decoration: underline; }
+@media (max-width: 600px) {
+  .hud { flex-wrap: wrap; gap: 8px; }
+  .hud span { white-space: nowrap; }
+  .hud .levelbar { flex: 1 1 100%; }
+}
+/* Armory rows: keep each piece's name and status stacked beside its picture, no overlap. */
+#view .slot-row .ward { display: grid !important; grid-template-columns: 64px 1fr; grid-template-rows: auto auto; column-gap: 10px; row-gap: 2px; align-items: center; flex: 0 0 196px !important; width: 196px; min-width: 196px; }
+#view .slot-row .ward img { grid-row: 1 / span 2; width: 64px !important; height: 64px !important; }
+#view .slot-row .ward small { grid-column: 2; align-self: end; font-size: 13px; line-height: 1.25; position: static !important; }
+#view .slot-row .ward em { grid-column: 2; align-self: start; font-size: 11px; position: static !important; transform: none !important; }

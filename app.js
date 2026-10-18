@@ -132,10 +132,19 @@ function freshState(name, cls) {
     toured: false
   };
 }
+function blankState() {
+  return { ...freshState("Traveler", ""), className: "", begun: false, toured: false, quests: [], owned: [], sensors: { place: null, motion: null, camera: null }, talks: {}, playerId: "p" + Math.random().toString(36).slice(2, 8) };
+}
 function load() {
   try {
-    const next = { ...defaultState(), ...JSON.parse(localStorage.getItem(KEY) || "null") };
-    next.equipped = { ...defaultState().equipped, ...(next.equipped || {}) };
+    const raw = localStorage.getItem(KEY);
+    // First visit: a clean, empty start behind the create sheet (no demo character).
+    if (!raw) return blankState();
+    const saved = JSON.parse(raw);
+    // Saves made by the create flow carry `begun`; only very old saves fall back to the demo base.
+    const base = saved && "begun" in saved ? blankState() : defaultState();
+    const next = { ...base, ...saved };
+    next.equipped = { ...base.equipped, ...(next.equipped || {}) };
     next.owned = next.owned || defaultState().owned;
     next.runes = next.runes || [];
     next.claims = next.claims || {};
@@ -1178,6 +1187,8 @@ function dust(host) {
 }
 
 
+// Map tiles bundled in assets/tiles (regenerate if tiles are added).
+const LOCAL_TILES = new Set(["16/12120_21209", "16/12120_21210", "16/12120_21211", "16/12120_21212", "16/12120_21213", "16/12120_21214", "16/12120_21215", "16/12121_21209", "16/12121_21210", "16/12121_21211", "16/12121_21212", "16/12121_21213", "16/12121_21214", "16/12121_21215", "16/12122_21209", "16/12122_21210", "16/12122_21211", "16/12122_21212", "16/12122_21213", "16/12122_21214", "16/12122_21215", "16/12123_21209", "16/12123_21210", "16/12123_21211", "16/12123_21212", "16/12123_21213", "16/12123_21214", "16/12123_21215", "16/12124_21209", "16/12124_21210", "16/12124_21211", "16/12124_21212", "16/12124_21213", "16/12124_21214", "16/12124_21215", "16/12125_21209", "16/12125_21210", "16/12125_21211", "16/12125_21212", "16/12125_21213", "16/12125_21214", "16/12125_21215", "16/12126_21209", "16/12126_21210", "16/12126_21211", "16/12126_21212", "16/12126_21213", "16/12126_21214", "16/12126_21215"]);
 function charArt(cls, level, gender) {
   const tiers = [10, 20, 30, 50, 70, 100];
   const pick = tiers.filter((t) => level >= t).pop() || 10;
@@ -1266,9 +1277,10 @@ function paintWorld() {
       for (let y = y0; y <= y1; y += 1) {
         if (y < 0 || y >= n) continue;
         const wx = ((x % n) + n) % n;
-        const local = `assets/tiles/${z}/${wx}_${y}.png`;
         const remote = `https://tile.openstreetmap.org/${z}/${wx}/${y}.png`;
-        tiles += `<img class="tile" alt="" width="256" height="256" style="left:${x * tile + ox}px;top:${y * tile + oy}px" src="${abyssCache.get(local) || local}" data-raw="${local}" data-remote="${remote}" data-stained="${abyssCache.has(local) ? "1" : ""}" onerror="if(this.dataset.remote){this.dataset.raw=this.dataset.remote;this.src=this.dataset.remote;this.dataset.remote='';}">`;
+        // Only ask for a bundled tile when it ships in assets/tiles; otherwise go straight to OSM (no 404s).
+        const local = LOCAL_TILES.has(`${z}/${wx}_${y}`) ? `assets/tiles/${z}/${wx}_${y}.png` : remote;
+        tiles += `<img class="tile" alt="" width="256" height="256" style="left:${x * tile + ox}px;top:${y * tile + oy}px" src="${abyssCache.get(local) || local}" data-raw="${local}" data-remote="${local === remote ? "" : remote}" data-stained="${abyssCache.has(local) ? "1" : ""}" onerror="if(this.dataset.remote){this.dataset.raw=this.dataset.remote;this.src=this.dataset.remote;this.dataset.remote='';}">`;
       }
     }
     ground.innerHTML = tiles;
@@ -1843,7 +1855,7 @@ function viewOptions() {
       <label class="toggle"><input type="checkbox" data-act="sensor-pref" data-id="camera" ${state.sensors && state.sensors.camera === "granted" ? "checked" : ""}> Allow camera</label>
       <p class="note">A place fix or a motion seal finishes a quest cache. The compass reads magnetic north. Declining either still leaves a manual record, and nothing already earned is taken back.</p>
       <div class="eyebrow">ACCOUNT TOOLS</div>
-      <div class="actions"><button class="ghost" data-act="preview">Preview the app</button><button class="ghost" data-act="export-save">Export save</button><button class="ghost" data-act="clear-sensors">Clear sensor grants</button><button class="ghost" data-act="new-game">New game</button><button class="ghost" data-act="reset">Reset this character</button></div>
+      <div class="actions"><button class="ghost" data-act="preview">Preview the app</button><button class="ghost" data-act="export-save">Export save</button><button class="ghost" data-act="clear-sensors">Clear sensor grants</button><button class="ghost" data-act="new-game">New game</button><button class="ghost" data-act="reset">Reset this character</button></div><p class="note privacy-note">Camera, location and motion are optional; declining never costs progress. Saves stay in this browser only. <a href="privacy.html" target="_blank" rel="noopener">Read the privacy note</a>.</p>
       <p class="note">New game and Reset both clear this browser save and return you to character creation at level 0. Nothing is kept.</p>
       <p class="note">V1.0 Sanctum is local. A place fix, a motion seal, guilds, the market, and the map hordes are in this build. Cash checkout is not collected. Nothing already earned is taken back.</p>
     </section>`;
@@ -2219,7 +2231,7 @@ function onClick(e) {
   }
   if (act === "confirm-reset") {
     localStorage.removeItem(KEY);
-    state = { begun: false, toured: false, level: 0, xp: 0, coins: 0, name: "", className: "", quests: [], history: [], inventory: [], owned: [], equipped: {}, sound: true, motion: true };
+    state = blankState();
     save();
     location.hash = "";
     openCreate();
@@ -2348,7 +2360,7 @@ function openCreate() {
   const modal = document.getElementById("modal");
   modal.hidden = false;
   const cards = CLASSES_UI.map((c) => `<button type="button" class="class-card" data-act="pick-class" data-id="${c.id}"><b>${c.id}</b><small>${c.line}</small></button>`).join("");
-  modal.innerHTML = `<form class="sheet create" data-act="save-create"><div class="eyebrow">A NEW TRAVELER</div><h2>Name yourself. Choose a path.</h2><p class="note">You begin at level 0, with nothing worn and nothing owed. A class tints a matching action. It never reduces another. After this, a short tour. Then the Sanctum opens.</p><label class="field">Name<input name="name" required maxlength="24" placeholder="Your name"></label><div class="gender-row"><button type="button" class="ghost" data-act="pick-gender" data-id="male">Male</button><button type="button" class="ghost" data-act="pick-gender" data-id="female">Female</button></div><input type="hidden" name="gender" value="male"><div class="class-grid">${cards}</div><input type="hidden" name="className" value=""><div class="actions"><button type="button" class="ghost" data-act="selfie">Add your face</button><button class="primary" type="submit">Begin the tour</button></div><p class="note">A face is optional. Skip leaves the iron portrait. Nothing is taken either way.</p></form>`;
+  modal.innerHTML = `<form class="sheet create" data-act="save-create"><div class="eyebrow">A NEW TRAVELER</div><h2>Name yourself. Choose a path.</h2><p class="note">You begin at level 0, with nothing worn and nothing owed. A class tints a matching action. It never reduces another. After this, a short tour. Then the Sanctum opens.</p><label class="field">Name<input name="name" required maxlength="24" placeholder="Your name"></label><div class="gender-row"><button type="button" class="ghost" data-act="pick-gender" data-id="male">Male</button><button type="button" class="ghost" data-act="pick-gender" data-id="female">Female</button></div><input type="hidden" name="gender" value="male"><div class="class-grid">${cards}</div><input type="hidden" name="className" value=""><div class="actions"><button type="button" class="ghost" data-act="selfie">Add your face</button><button class="primary" type="submit">Begin the tour</button></div><p class="note">A face is optional. Skip leaves the iron portrait. Nothing is taken either way.</p><p class="note privacy-note">Camera, location and motion are always optional. Your save stays in this browser. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p></form>`;
   const d = { gender: "male", ...(openCreate.draft || {}) };
   if (d.name) modal.querySelector("input[name=name]").value = d.name;
   if (d.gender) { modal.querySelector("input[name=gender]").value = d.gender; const g = modal.querySelector(`[data-act=pick-gender][data-id="${d.gender}"]`); if (g) g.classList.add("on"); }
