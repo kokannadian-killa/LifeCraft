@@ -1996,6 +1996,10 @@ html.intro-on, html.intro-on body { overflow: hidden; }
 #world.gl-full .abyss-ink { opacity: 0.55; }
 /* Satchel chip (battle.js) sits bottom-left so it never covers the map zoom/recenter/street-name buttons. */
 body #lc-satchel { right: auto; left: 10px; bottom: calc(108px + env(safe-area-inset-bottom)); }
+@media (max-width: 899px) {
+  body.dev #lc-satchel { bottom: calc(216px + env(safe-area-inset-bottom)); } /* dev: sit above the movement pad (top of pad ~206 px up) */
+  body.sheet-open #lc-satchel { display: none; } /* a phone pane is full-screen: the chip covered its buttons (e.g. "Seal this cache"); back on the map it returns */
+}
 @media (min-width: 900px) { body #lc-satchel { left: auto; right: 70px; bottom: 24px; } }
 /* WebGL standees replace the sprite pictures (depth-tested against houses); the DOM sprites stay for taps + labels. */
 #world.gl-figs .sprites .sprite img, #world.gl-figs .sprites img.sprite { opacity: 0 !important; }
