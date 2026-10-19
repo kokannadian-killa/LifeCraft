@@ -998,14 +998,16 @@ function fanfare(kind) {
   [262, 330, 392, 523, 659].forEach((f, i) => toneVoice(ctx, "triangle", f, now + 0.06 + i * 0.07, 0.32, 0.045));
   [784, 988, 1175].forEach((f, i) => toneVoice(ctx, "sine", f, now + 0.38 + i * 0.05, 0.22, 0.025));
 }
-function revealRitual(title, img, note, eyebrow, xp, rarity) {
+function revealRitual(title, img, note, eyebrow, xp, rarity, words) {
+  // Scroll drops carry their own words (the item's flavour), not a second copy of the reward line printed below.
+  const scrollWords = words ? esc(words) : String(note || "").replace(/^\s*\+\d+ XP · \+\d+ gold\.\s*/, "");
   const modal = document.getElementById("modal");
   modal.hidden = false;
   const rank = rarity || "Common";
   const backdrop = eyebrow && String(eyebrow).indexOf("HORDE") >= 0 ? "assets/battle-break.jpg" : "assets/cache-burst.jpg";
   const count = rank === "Epic" ? 22 : rank === "Rare" ? 16 : 10;
   const motes = Array.from({ length: count }, (_, i) => `<i class="mote" style="--d:${i}"></i>`).join("");
-  modal.innerHTML = `<div class="cutscene ritual rush rarity-${rank.toLowerCase()}"><img class="backdrop" src="${backdrop}" alt=""><img class="surge" src="assets/gold-metal.jpg" alt=""><div class="flash"></div><div class="flash late"></div>${motes}<b class="xp-count" data-xp>+0 XP</b><b class="gold-count" data-gold></b><div class="eyebrow">${esc(eyebrow || "REWARD")}</div><h2>${esc(title)}</h2>${/scroll|parchment/.test(String(img)) ? `<div class="loot-scroll loot-pop"><img src="${img}" alt=""><div class="scroll-text"><b>${esc(title)}</b></div></div>` : `<img class="loot-pop" src="${img}" alt="">`}<p class="note reward-note">${note}</p><button class="primary" data-act="close">Keep the reward</button></div>`;
+  modal.innerHTML = `<div class="cutscene ritual rush rarity-${rank.toLowerCase()}"><img class="backdrop" src="${backdrop}" alt=""><img class="surge" src="assets/gold-metal.jpg" alt=""><div class="flash"></div><div class="flash late"></div>${motes}<b class="xp-count" data-xp>+0 XP</b><b class="gold-count" data-gold></b><div class="eyebrow">${esc(eyebrow || "REWARD")}</div><h2>${esc(title)}</h2>${/scroll|parchment/.test(String(img)) ? `<div class="loot-scroll loot-pop"><img src="${img}" alt=""><div class="scroll-text"><b>${esc(title)}</b>${scrollWords ? `<span>${scrollWords}</span>` : ""}</div></div>` : `<img class="loot-pop" src="${img}" alt="">`}<p class="note reward-note">${note}</p><button class="primary" data-act="close">Keep the reward</button></div>`;
   fanfare(rank === "Epic" || (eyebrow && String(eyebrow).indexOf("HORDE") >= 0) || (window.__lcLevels > 0) ? "level" : "win");
   tickXp(xp || 0);
   tickGold(window.__lcGold || 0);
@@ -1051,7 +1053,7 @@ function openFieldCache(id) {
   if (loot && state.sound !== false && window.LifeCraftSound) try { LifeCraftSound.play("loot"); } catch {}
   save();
   const drop = result.success ? result.chest : null;
-  revealRitual(drop ? drop.name : cache.name, (drop && drop.img) || "assets/cache-burst.jpg", `+${quest.xp} XP · +${quest.coins} gold. ${drop ? esc(drop.name) + " · " + esc(drop.buff || "") : "A note."} The drop stays at or under your level.`, loot ? "LOOT CACHE" : "FIELD CACHE", quest.xp, drop && drop.rarity);
+  revealRitual(drop ? drop.name : cache.name, (drop && drop.img) || "assets/cache-burst.jpg", `+${quest.xp} XP · +${quest.coins} gold. ${drop ? esc(drop.name) + " · " + esc(drop.buff || "") : "A note."} The drop stays at or under your level.`, loot ? "LOOT CACHE" : "FIELD CACHE", quest.xp, drop && drop.rarity, drop && drop.text);
   decorateDrop(drop);
   paintWorld();
 }
