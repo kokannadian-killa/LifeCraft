@@ -1386,8 +1386,19 @@ function planCell(cell, w) {
   }
   return out;
 }
+// New-player ramp (levels 1-5): hordes near where the session started roll player-1..player+1; only farther out
+// (>= rampNearM) can they reach +2, and the full spread (up to +4) only past rampFarM. The raw roll is re-mapped,
+// not re-drawn, so each spawn stays deterministic per cell/window and the mix stays random.
+const SPAWN_RAMP = { maxLevel: 5, nearM: 250, farM: 450 };
+function rampOffset(off, d, L) {
+  if (L > SPAWN_RAMP.maxLevel || d >= SPAWN_RAMP.farM) return off;
+  if (d >= SPAWN_RAMP.nearM) return off > 2 ? off - 2 : off;          // middle ring: -3..+2
+  return off < -1 ? -1 : off > 1 ? [1, -1, 0][(off - 2) % 3] : off; // near: -1..+1 (2->+1, 3->-1, 4->0)
+}
 function spawnHordeObj(s) {
-  const level = Math.max(1, (state.level || 1) + (s.off || 0));
+  const L = state.level || 1;
+  if (!spawnState.anchor) { const p = stand(); spawnState.anchor = { lat: p.lat, lng: p.lng }; }
+  const level = Math.max(1, L + rampOffset(s.off || 0, meters(spawnState.anchor, s), L));
   let kind = s.kind, base = s.base, img = s.img, band;
   try {
     const C = HORDE_CONFIG;
