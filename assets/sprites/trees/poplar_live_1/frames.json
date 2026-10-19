@@ -22,13 +22,13 @@
   185.3
  ],
  "maps": {
-  "albedo": "views/front/atlas_albedo.webp",
-  "normal": "views/front/atlas_normal.webp",
-  "emissive": "views/front/atlas_emissive.webp"
+  "albedo": "views/front/views/front/atlas_albedo.webp",
+  "normal": "views/front/views/front/atlas_normal.webp",
+  "emissive": "views/front/views/front/atlas_emissive.webp"
  },
  "notes": "Artbot2: pre-rendered decrepit-gothic Blender model, consistent views, painted post (tools/paint25d.py); lit windows in emissive",
  "view": "front",
- "m_per_px": 0.06518826773933446,
+ "m_per_px": 0.06523966542057073,
  "kind": "tree_live_poplar",
  "seed": 17,
  "size_m": [
@@ -36,7 +36,7 @@
   12.07,
   3.8
  ],
- "height_m": 12.516,
+ "height_m": 12.526,
  "pivot_note": "pivot_px = base centre (world origin) in each view",
  "view_rule": "single view (radially symmetric)",
  "views": {

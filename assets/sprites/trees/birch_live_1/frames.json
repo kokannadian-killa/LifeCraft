@@ -22,13 +22,13 @@
   184.9
  ],
  "maps": {
-  "albedo": "views/front/atlas_albedo.webp",
-  "normal": "views/front/atlas_normal.webp",
-  "emissive": "views/front/atlas_emissive.webp"
+  "albedo": "views/front/views/front/atlas_albedo.webp",
+  "normal": "views/front/views/front/atlas_normal.webp",
+  "emissive": "views/front/views/front/atlas_emissive.webp"
  },
  "notes": "Artbot2: pre-rendered decrepit-gothic Blender model, consistent views, painted post (tools/paint25d.py); lit windows in emissive",
  "view": "front",
- "m_per_px": 0.05237193457238997,
+ "m_per_px": 0.052442207554510484,
  "kind": "tree_live_birch",
  "seed": 18,
  "size_m": [
@@ -36,7 +36,7 @@
   9.36,
   4.5
  ],
- "height_m": 10.055,
+ "height_m": 10.069,
  "pivot_note": "pivot_px = base centre (world origin) in each view",
  "view_rule": "single view (radially symmetric)",
  "views": {
