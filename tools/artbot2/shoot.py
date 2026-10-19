@@ -11,6 +11,6 @@ with sync_playwright() as p:
         for st in (['props','fx'] if ov in('lucifer','leviathan') else ['props']):
             for ph in [0,1]:
                 pg.goto(f'http://127.0.0.1:47311/tools/artbot2/scene.html?overlay={ov}&set={st}'+('&phone=1' if ph else '')); pg.wait_for_function('window.__done',timeout=60000)
-                n=f'scene_v9p1_{ov}_{st}'+('_phone' if ph else '')+'.png'; pg.screenshot(path=OUT+n); rep[n]=pg.evaluate('window.__report')
+                n=f'scene_v9p2_{ov}_{st}'+('_phone' if ph else '')+'.png'; pg.screenshot(path=OUT+n); rep[n]=pg.evaluate('window.__report')
     b.close()
 srv.terminate(); print('ERRORS',sorted(set(errs))); print('SHOTS',sorted(rep)); print('LOADED',{k:len(v) for k,v in rep.items()}); print('FAILED',[r for v in rep.values() for r in v if 'err' in r])

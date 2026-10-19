@@ -66,7 +66,7 @@ elif kind=='lamp_post':
     size=[.8,h+.1,.9]
 elif kind=='well':
     gstone=pbr('wellstone','stone',tint=(.32,.31,.29),dirt=1.,lichen=1.,scale=1.2)
-    r=1.0; bpy.ops.mesh.primitive_cylinder_add(vertices=14,radius=r,depth=.9,location=(0,0,.45)); o=bpy.context.object; md=o.modifiers.new('s','SOLIDIFY'); md.thickness=.25; K.obj_mat(o,gstone)
+    r=1.0; bpy.ops.mesh.primitive_cylinder_add(vertices=14,radius=r,depth=.9,location=(0,0,.45),end_fill_type='NOTHING'); o=bpy.context.object; md=o.modifiers.new('s','SOLIDIFY'); md.thickness=.25; K.obj_mat(o,gstone)
     B.cyl(r*.75,.05,(0,0,.3),K.mat('wellwater',(.01,.015,.01),rough=.05))
     for i in range(4): B.box((.3,.25,.22),(math.cos(i*1.6)*r,math.sin(i*1.6)*r,.95),gstone,(0,0,i))
     for x in (-r*.9,r*.9): post(x,0,2.3,oldwood,.08,3)
@@ -242,7 +242,9 @@ if not kind.startswith('tree_live_') and kind not in('ghost_wagon','hedge_live')
     for o in mesh:
         mn=mname(o); bpy.context.view_layer.update(); ax=(o.matrix_world.to_3x3()@Vector((0,0,1))).normalized(); dz=o.dimensions.z
         if kind in SNAP and mn in('oldwood','barrelwood','charwood') and dz>.5 and dz>4*max(o.dimensions.x,o.dimensions.y) and ax.z>.85 and rng.random()<.3:
-            f=rng.uniform(.45,.8); o.scale.z*=f; o.location-=ax*(1-f)*dz/2; top=o.location+ax*f*dz/2
+            from mathutils import Matrix
+            bb=[o.matrix_world@Vector(c) for c in o.bound_box]; c0=sum(bb,Vector())/8; o.data.transform(Matrix.Translation(-(o.matrix_world.inverted()@c0))); o.location=c0   # B.box bakes loc/rot: move origin to the piece's centre first
+            f=rng.uniform(.45,.8); o.scale.z*=f; o.location.z-=(1-f)*dz/2; top=o.location+Vector((0,0,f*dz/2))
             bpy.ops.mesh.primitive_cone_add(vertices=4,radius1=max(o.dimensions.x,.03)*.6,depth=.14,location=top+Vector((0,0,.05)),rotation=(R_(rng.uniform(-15,15)),R_(rng.uniform(-15,15)),0)); K.obj_mat(bpy.context.object,o.data.materials[0])   # splintered stump
             B.box((max(o.dimensions.x,.04),max(o.dimensions.y,.03),(1-f)*dz),(o.location.x+rng.uniform(-.3,.3),o.location.y-rng.uniform(.15,.5),.03),o.data.materials[0],(R_(90),0,rng.uniform(-.6,.6)))   # the broken-off top on the ground
         vol=o.dimensions.x*o.dimensions.y*o.dimensions.z
