@@ -1344,6 +1344,7 @@ function stalkerTick(opts) {
 }
 function spawnLurker(id, p, rng, now) {
   const C = STALKER_CFG; let at = mapRandomWalkable(p, C.lurkMin, C.lurkMax);
+  if (at && meters(p, at) < C.lurkMin * 0.9) at = null; // Lily: the map's walkable picker can return a point inside lurkMin (seen at Lee Ridge); fall back to the ring
   if (!at) { const a = rng() * Math.PI * 2, d = C.lurkMin + rng() * (C.lurkMax - C.lurkMin); at = { lat: p.lat + Math.cos(a) * d / 111320, lng: p.lng + Math.sin(a) * d / (111320 * Math.cos(p.lat * Math.PI / 180)) }; }
   STALK.lurker = { id, lat: at.lat, lng: at.lng, t: now || Date.now() };
   try { const M = window.LifeCraftMap; if (M && typeof M.addMarker === "function") M.addMarker({ id: "stalker-lurk", kind: "stalker", lat: at.lat, lng: at.lng, className: "lc-stalker-marker" }); } catch (e) {}
