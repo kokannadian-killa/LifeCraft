@@ -4109,8 +4109,8 @@
    "height_m": 4.608,
    "object_height_m": 2.6,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 33.5,
-   "phone_kb": 21.7,
+   "kb": 33.8,
+   "phone_kb": 21.9,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -4222,11 +4222,11 @@
     1.35,
     2.0
    ],
-   "height_m": 4.03,
+   "height_m": 2.758,
    "object_height_m": 1.35,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 8.3,
-   "phone_kb": 5.9,
+   "kb": 10.8,
+   "phone_kb": 7.2,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -4251,11 +4251,11 @@
     1.35,
     2.0
    ],
-   "height_m": 4.029,
+   "height_m": 2.758,
    "object_height_m": 1.35,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 8.7,
-   "phone_kb": 6.1,
+   "kb": 10.6,
+   "phone_kb": 7.8,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -4280,11 +4280,11 @@
     1.35,
     2.0
    ],
-   "height_m": 4.028,
+   "height_m": 2.758,
    "object_height_m": 1.35,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 7.7,
-   "phone_kb": 5.2,
+   "kb": 10.1,
+   "phone_kb": 6.6,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -4474,11 +4474,11 @@
     8.58,
     4.4
    ],
-   "height_m": 9.128,
+   "height_m": 9.372,
    "object_height_m": 8.58,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 23.6,
-   "phone_kb": 13.7,
+   "kb": 33.4,
+   "phone_kb": 17.4,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"

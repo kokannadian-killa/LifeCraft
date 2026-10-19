@@ -86,7 +86,7 @@ elif kind=='market_stall':
     for v in [v for v in bm.verts if not v.link_faces]: bm.verts.remove(v)
     bm.to_mesh(me); bm.free(); o=bpy.data.objects.new('awn',me); sc.collection.objects.link(o); md=o.modifiers.new('s','SOLIDIFY'); md.thickness=.012
     for f in o.data.polygons: f.use_smooth=True
-    K.obj_mat(o,K.mat('cloth2',(.15,.008,.01),rough=.9,noise=.7,noise_scale=7,col2=(.06,.006,.008)))
+    K.obj_mat(o,K.mat('cloth2',(.25,.008,.01),rough=.85,noise=.6,noise_scale=7,col2=(.15,.005,.008)))
     for i in range(7):   # hanging torn strips
         x=-w/2+random.uniform(0,w); L=random.uniform(.3,.7); B.box((.08+J(.03),.01,L),(x,-ad/2-.1,2.0-L/2-.15),cloth,(R_(J(6)),R_(J(10)),0))
     for i in range(14):   # rotting produce heaps
@@ -120,7 +120,7 @@ elif kind.startswith('gravestone'):
     elif v=='b': B.box((.14,.14,1.3),(0,0,.65),gstone,(R_(J(6)),R_(J(12)),0)); B.box((.6,.14,.14),(0,0,1.0),gstone,(0,R_(J(6)),0))
     else:
         B.box((.7,.2,.55),(0,0,.27),gstone,(R_(12),R_(J(6)),0)); B.box((.6,.2,.4),(.25,-.35,.06),gstone,(R_(80),0,R_(30)))   # snapped, top fallen
-    B.box((.9,1.8,.12),(0,-1.0,.04),K.mat('dirt',(.12,.1,.08),rough=1,noise=.8,noise_scale=4,col2=(.07,.08,.04)),(R_(J(2)),0,0))
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=8,radius=1,location=(0,-.7,-.02)); c=bpy.context.object; c.scale=(.32,.6,.07); d_=c.modifiers.new('d','DISPLACE'); tx=bpy.data.textures.new('n','CLOUDS'); tx.noise_scale=.15; d_.texture=tx; d_.strength=.04; K.obj_mat(c,K.mat('dirt',(.05,.045,.035),rough=1,noise=.8,noise_scale=6,col2=(.03,.04,.02)))   # sunken grave mound
     size=[1.0,1.35,2.0]
 elif kind=='hedge_dead' or kind=='hedge_live':
     L=3.0; m=hedgem if kind=='hedge_live' else bark
@@ -166,10 +166,16 @@ elif kind.startswith('tree_live_'):
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3,radius=r,location=loc); c=bpy.context.object; d_=c.modifiers.new('d','DISPLACE'); tx=bpy.data.textures.new('n','CLOUDS'); tx.noise_scale=.35; d_.texture=tx; d_.strength=r*.5; K.obj_mat(c,m); c.parent=piv
     if t=='spruce':
         Ht=9+J(1.5); o=B.cyl(.2,Ht,(0,0,Ht/2),bark,8,r2=.05); o.parent=piv
-        for i in range(10):
-            z=1.2+i*(Ht-1.4)/10; r=(1-z/Ht)*2.0+.25
-            for k in range(7):
-                a_=k*0.9+i; bl=(math.cos(a_)*r*.6,math.sin(a_)*r*.6,z+.2); blob(bl,r*.45+.15,K.mat('spr',(.02,.06,.03),rough=.95,noise=.8,noise_scale=14,col2=(.06,.05,.02)))
+        sprm=K.mat('spr',(.025,.055,.03),rough=.95,noise=.8,noise_scale=18,col2=(.05,.07,.03))
+        for i in range(22):   # drooping branch sprays per whorl (flattened, tapered, displaced), not clumps
+            z=1.0+i*(Ht-1.3)/22; L=(1-z/Ht)*2.3+.35; n=max(4,int(9*(1-z/Ht))+3)
+            for k in range(n):
+                a_=k*6.283/n+i*.7+J(.2); dirv=Vector((math.cos(a_),math.sin(a_),-.25-.15*(1-z/Ht)))
+                mid=Vector((0,0,z))+dirv.normalized()*L*.5
+                bpy.ops.mesh.primitive_uv_sphere_add(segments=8,ring_count=6,radius=1,location=mid); c=bpy.context.object
+                c.scale=(L*.55,.22+.12*(1-z/Ht),.09); c.rotation_euler=(0,math.atan2(-dirv.z,1)*.8,a_)
+                d_=c.modifiers.new('d','DISPLACE'); tx=bpy.data.textures.new('n','CLOUDS'); tx.noise_scale=.12; d_.texture=tx; d_.strength=.08
+                K.obj_mat(c,sprm); c.parent=piv
         size=[4.4,Ht,4.4]
     elif t=='poplar':
         Ht=12+J(1.5); o=B.cyl(.28,Ht*.8,(0,0,Ht*.4),bark,8,r2=.1); o.parent=piv
