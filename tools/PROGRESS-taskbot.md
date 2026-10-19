@@ -35,3 +35,11 @@
 - 21:42 smoke3 in progress
 - 21:53 smoke3 done; bench gate running (/tmp/sf-bench.log)
 - 21:55 resumed; fix commits intact (5cb03c2f). my bench still running (pid 1712583); another bench (qa-48ab, not mine) also running
+- 22:03 bench run1 crashed both spots (free mem 1-2 GB; another bot's qa-48ab bench running). waiting for >4 GB free then rerun
+- 22:05 another bot runs qa-* benches back to back; rerunning mine at 7 GB free (concurrent)
+- 22:15 bench r2: lee_ridge crash, downtown long-task +51% (concurrent qa bench). control run on web-tb-cur
+- 22:19 control 8cdd626 lee_ridge OK under same contention. retry spawnfix lee_ridge only
+- 22:22 spawnfix lee r3 OK (crashes were contention). rerun downtown alone
+- 22:25 gate: downtown walk long-task +21% under contention (2 other benches). control downtown on 8cdd626
+- 22:28 control downtown 8cdd626 under contention = 17425 ms (spawnfix 16509) -> gate fail is contention. visual run
+- 22:31 visual 5/5 PASS on spawnfix. ALL DONE

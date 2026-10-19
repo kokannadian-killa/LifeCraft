@@ -1,0 +1,30 @@
+{
+  "label": "spawnfix-5cb03c2f",
+  "timestamp": "20261018-215323",
+  "root": "/workspace/lifecraft/web-tb-spawnfix",
+  "commit": "5cb03c2f Map: spawn rejection sampling never keeps a point on motorway lanes (nearestRoad {lanes:true})",
+  "dirty": false,
+  "no_throttle": false,
+  "spots": [
+    {
+      "spot": "lee_ridge",
+      "lat": 53.46739,
+      "lng": -113.44159,
+      "mem_free_gb_at_start": 4.1,
+      "boot_s": 43.6,
+      "note_3d": "3D view did not show streets within 120 s",
+      "error": "Error: Page.wait_for_function: Target crashed ",
+      "page_errors": []
+    },
+    {
+      "spot": "edm_downtown",
+      "lat": 53.5444,
+      "lng": -113.4909,
+      "mem_free_gb_at_start": 8.8,
+      "boot_s": 49.1,
+      "error": "Error: Page.evaluate: Target crashed ",
+      "page_errors": []
+    }
+  ],
+  "heap_limit_mb": 512
+}

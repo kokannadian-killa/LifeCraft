@@ -1,0 +1,10 @@
+run spawnfix-5cb03c2f @ 5cb03c2f Map: spawn rejection sampling never keeps a point on motorway lanes (nearestRoad {lanes:true})  vs  baseline mapbot-2dad590-base @ 2dad590 (git archive of mapbot)
+FAIL lee_ridge      walk long-task ms total  missing/crash
+FAIL lee_ridge      walk GL buffers          missing/crash
+FAIL lee_ridge      walk heap max MB         missing/crash
+FAIL lee_ridge      first 3D streets s       missing/crash
+FAIL edm_downtown   walk long-task ms total  missing/crash
+FAIL edm_downtown   walk GL buffers          missing/crash
+FAIL edm_downtown   walk heap max MB         missing/crash
+FAIL edm_downtown   first 3D streets s       missing/crash
+GATE FAIL

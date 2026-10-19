@@ -1,0 +1,63 @@
+{
+ "web": "web-tb-spawnfix",
+ "update": false,
+ "scenes": {
+  "lee_ridge": {
+   "ok": true,
+   "errors": [],
+   "dpr": 1,
+   "calls": 44,
+   "pass": true,
+   "ssim": 0.9945,
+   "changed_px": 0.0009
+  },
+  "edm_downtown": {
+   "ok": true,
+   "errors": [],
+   "dpr": 1,
+   "calls": 41,
+   "pass": true,
+   "ssim": 0.9956,
+   "changed_px": 0.0007
+  },
+  "rural_farm_road": {
+   "ok": true,
+   "errors": [],
+   "dpr": 1,
+   "calls": 16,
+   "pass": true,
+   "ssim": 0.989,
+   "changed_px": 0.0017
+  },
+  "battle": {
+   "ok": true,
+   "errors": [],
+   "dpr": 1,
+   "calls": 49,
+   "pass": true,
+   "ssim": 0.9945,
+   "changed_px": 0.001
+  },
+  "haunt": {
+   "ok": true,
+   "errors": [],
+   "dpr": 1,
+   "calls": 44,
+   "haunt": {
+    "id": "haunt-sprint-1",
+    "type": "sprint",
+    "big": true,
+    "lootable": false,
+    "pos": {
+     "lat": 53.467534,
+     "lng": -113.441771
+    },
+    "level": 2,
+    "forced": true
+   },
+   "pass": true,
+   "ssim": 0.9986,
+   "changed_px": 0.0002
+  }
+ }
+}

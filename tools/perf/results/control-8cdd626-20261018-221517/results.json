@@ -1,0 +1,338 @@
+{
+  "label": "control-8cdd626",
+  "timestamp": "20261018-221517",
+  "root": "/workspace/lifecraft/web-tb-cur",
+  "commit": "",
+  "dirty": false,
+  "no_throttle": false,
+  "spots": [
+    {
+      "spot": "lee_ridge",
+      "lat": 53.46739,
+      "lng": -113.44159,
+      "mem_free_gb_at_start": 4.4,
+      "boot_s": 46.6,
+      "time_to_data_s": 27.15,
+      "time_to_first_3d_streets_s": 63.5,
+      "zoom": 19,
+      "third": true,
+      "idle": {
+        "seconds": 21.3,
+        "raf_fps_mean": 0.7,
+        "raf_fps_p5_1s": 0,
+        "frame_ms_p95": 2233.2,
+        "frame_ms_max": 2266.5,
+        "game_renders_per_s": 5.5,
+        "long_tasks": 20,
+        "long_task_ms_total": 11872,
+        "long_task_ms_max": 1380,
+        "heap_mb_start": 12.7,
+        "heap_mb_end": 11.8,
+        "heap_mb_max": 13.2,
+        "gl_stats": {
+          "calls": 36,
+          "triangles": 27847,
+          "points": 320,
+          "lines": 0,
+          "frame": 161,
+          "textures": 13,
+          "geometries": 32,
+          "programs": 13,
+          "dpr": 1.25,
+          "sprites": {
+            "defs": 21,
+            "tex": 81,
+            "phone": true,
+            "disposed": 0
+          }
+        },
+        "renderer_calls_tris": {
+          "rural": {
+            "wheat": 0,
+            "posts": 0,
+            "pumpjacks": 0,
+            "elevators": 0,
+            "bins": 0
+          },
+          "prairie": 0,
+          "houses": 203,
+          "roads": 52,
+          "trees": 62,
+          "props": 13,
+          "draws": 30,
+          "avgH": 6.3,
+          "avgFootprint": 156,
+          "kinds": [
+            "dirt",
+            "cobble",
+            "path",
+            "wall",
+            "lit",
+            "roof",
+            "grass",
+            "trees",
+            "lamps"
+          ],
+          "skipped": "",
+          "fxTaps": [
+            {
+              "key": "raven:rv-17-24232-42412",
+              "kind": "raven",
+              "id": "rv-17-24232-42412",
+              "x": null,
+              "y": null,
+              "occluded": false,
+              "meters": 154,
+              "tag": "circle"
+            },
+            {
+              "key": "raven:rv-17-24233-42412",
+              "kind": "raven",
+              "id": "rv-17-24233-42412",
+              "x": null,
+              "y": null,
+              "occluded": false,
+              "meters": 145,
+              "tag": "circle"
+            }
+          ],
+          "fx": {
+            "chests": 0,
+            "caches": 0,
+            "hordes": 0,
+            "ravens": 2,
+            "revealed": 0,
+            "staged": false,
+            "art": false,
+            "failed": 0,
+            "sprites": {
+              "defs": 21,
+              "tex": 81,
+              "phone": true,
+              "disposed": 0,
+              "chests": 0,
+              "ravens": 2,
+              "hordes": 0,
+              "hero": false
+            }
+          },
+          "fxOwned": [],
+          "avatar3d": false,
+          "sprites": {
+            "props": 0,
+            "decals": 0,
+            "npcs": 0
+          },
+          "ambient": {
+            "season": "snow",
+            "particles": 320,
+            "wisps": 0,
+            "crows": 2,
+            "puddles": 8
+          },
+          "occluded": [],
+          "wallAhead": null,
+          "dpr": 1.25,
+          "figures": 7,
+          "wanderers": 7,
+          "calls": 36,
+          "tris": 27847
+        },
+        "gl_live_objects": {
+          "tex": 17,
+          "buf": 181,
+          "prog": 13
+        },
+        "scene": {
+          "houses": 203,
+          "roads": 52,
+          "trees": 62,
+          "draws": 30
+        },
+        "gl_full": true,
+        "gl_failed": false,
+        "window_exposes_renderer": []
+      },
+      "walk": {
+        "seconds": 65.1,
+        "raf_fps_mean": 0.9,
+        "raf_fps_p5_1s": 0,
+        "frame_ms_p95": 1399.9,
+        "frame_ms_max": 2649.9,
+        "game_renders_per_s": 1.4,
+        "long_tasks": 74,
+        "long_task_ms_total": 20077,
+        "long_task_ms_max": 1608,
+        "heap_mb_start": 13.8,
+        "heap_mb_end": 13.0,
+        "heap_mb_max": 20.6,
+        "gl_stats": {
+          "calls": 40,
+          "triangles": 22264,
+          "points": 320,
+          "lines": 0,
+          "frame": 307,
+          "textures": 38,
+          "geometries": 37,
+          "programs": 20,
+          "dpr": 1.25,
+          "sprites": {
+            "defs": 25,
+            "tex": 111,
+            "phone": true,
+            "disposed": 7
+          }
+        },
+        "renderer_calls_tris": {
+          "rural": {
+            "wheat": 0,
+            "posts": 0,
+            "pumpjacks": 0,
+            "elevators": 0,
+            "bins": 0
+          },
+          "prairie": 0,
+          "houses": 200,
+          "roads": 53,
+          "trees": 61,
+          "props": 14,
+          "draws": 32,
+          "avgH": 6.3,
+          "avgFootprint": 155,
+          "kinds": [
+            "dirt",
+            "cobble",
+            "path",
+            "wall",
+            "lit",
+            "roof",
+            "grass",
+            "trees",
+            "lamps"
+          ],
+          "skipped": "",
+          "fxTaps": [
+            {
+              "key": "chest:sc--30069_23808_165961-0",
+              "kind": "chest",
+              "id": "sc--30069_23808_165961-0",
+              "x": 2115,
+              "y": 425,
+              "occluded": true,
+              "meters": 124,
+              "tag": "common"
+            },
+            {
+              "key": "raven:rv-17-24232-42412",
+              "kind": "raven",
+              "id": "rv-17-24232-42412",
+              "x": null,
+              "y": null,
+              "occluded": false,
+              "meters": 162,
+              "tag": "circle"
+            },
+            {
+              "key": "raven:rv-17-24233-42412",
+              "kind": "raven",
+              "id": "rv-17-24233-42412",
+              "x": null,
+              "y": null,
+              "occluded": false,
+              "meters": 136,
+              "tag": "perch"
+            },
+            {
+              "key": "raven:rv-17-24234-42411",
+              "kind": "raven",
+              "id": "rv-17-24234-42411",
+              "x": 1130,
+              "y": 378,
+              "occluded": false,
+              "meters": 201,
+              "tag": "circle"
+            },
+            {
+              "key": "horde:sh--30071_23807_165961-0",
+              "kind": "horde",
+              "id": "sh--30071_23807_165961-0",
+              "x": null,
+              "y": null,
+              "occluded": false,
+              "meters": 43,
+              "tag": ""
+            }
+          ],
+          "fx": {
+            "chests": 1,
+            "caches": 0,
+            "hordes": 1,
+            "ravens": 3,
+            "revealed": 0,
+            "staged": false,
+            "art": true,
+            "failed": 0,
+            "sprites": {
+              "defs": 25,
+              "tex": 111,
+              "phone": true,
+              "disposed": 7,
+              "chests": 1,
+              "ravens": 3,
+              "hordes": 1,
+              "hero": false
+            }
+          },
+          "fxOwned": [
+            "field-cache:sc--30069_23808_165961-0",
+            "horde:sh--30071_23807_165961-0"
+          ],
+          "avatar3d": true,
+          "sprites": {
+            "props": 0,
+            "decals": 0,
+            "npcs": 2,
+            "avatar": {
+              "dir": "N",
+              "clip": "walk"
+            }
+          },
+          "ambient": {
+            "season": "snow",
+            "particles": 320,
+            "wisps": 6,
+            "crows": 2,
+            "puddles": 8
+          },
+          "occluded": [],
+          "wallAhead": null,
+          "dpr": 1.25,
+          "figures": 5,
+          "wanderers": 7,
+          "calls": 40,
+          "tris": 22264
+        },
+        "gl_live_objects": {
+          "tex": 42,
+          "buf": 200,
+          "prog": 20
+        },
+        "scene": {
+          "houses": 200,
+          "roads": 53,
+          "trees": 61,
+          "draws": 32
+        },
+        "gl_full": true,
+        "gl_failed": false,
+        "window_exposes_renderer": []
+      },
+      "cells_served": 9,
+      "cells_missing": 0,
+      "overpass_blocked": 0,
+      "webgl": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "page_errors": []
+    }
+  ],
+  "heap_limit_mb": 512
+}
