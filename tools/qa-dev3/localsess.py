@@ -4,7 +4,7 @@ sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parents[1]
 from lc import *
 from harness import serve, fixture_body, cell_of
 @contextlib.contextmanager
-def local(step, cls='Sorcerer', dev=True, pre=None):
+def local(step, cls='Sorcerer', dev=True, pre=None, gender='male'):
     with serve(QA) as port:
         with Session(step, profile=f'/tmp/qa-local-{step}', fresh=True) as s:
             def osm(route):
@@ -14,9 +14,9 @@ def local(step, cls='Sorcerer', dev=True, pre=None):
             s.ctx.route('**/api/osm*', osm)
             s.ctx.route('**/api/interpreter*', lambda r: r.abort())
             p = s.page; s.base = f'http://127.0.0.1:{port}/'
-            p.goto(s.base + ('?dev=1' if dev else '?dev=0'), wait_until='load'); p.wait_for_selector('form.create', state='visible')
+            p.goto(s.base + ('?dev=1' if dev else '?dev=0'), wait_until='load', timeout=90000); p.wait_for_selector('form.create', state='visible')
             if pre: p.wait_for_timeout(1200); pre(s)
-            p.fill('form.create input[name=name]', 'Ko L'); p.locator(f'.class-card[data-id="{cls}"]').click()
+            p.fill('form.create input[name=name]', 'Ko L'); p.click(f'form.create [data-act=pick-gender][data-id={gender}]'); p.locator(f'.class-card[data-id="{cls}"]').click()
             p.click('form.create button[type=submit]'); p.wait_for_timeout(800)
             s.ev("state.toured=true;save();document.getElementById('modal').hidden=true;const k=document.getElementById('coach');if(k)k.hidden=true;sheetOpen(false)")
             p.wait_for_timeout(1000)
