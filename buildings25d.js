@@ -9,33 +9,43 @@
 // Trees: single view, instanced, sway clip (all instances of a variant share the frame, two phase groups).
 // Nothing swaps in until every atlas of the set has loaded; until then realm3d keeps the 3D cottages / trees.
 import * as THREE from "./vendor/three.module.min.js";
-import { peek } from "./sprites25d.js";
+import { peek, manifest, manifestJSON } from "./sprites25d.js";
 
 // ArtBot v27 building types -> variant letters (assets/sprites/buildings/<type>_<v>/). Loaded per type, on first use.
-export const TYPES = { house: "abc", two_storey: "ab", shed: "ab", garage: "ab", apartment: "ab", shop: "abc", chapel: "a", school: "ab",
-  farmhouse: "ab", barn: "ab", grain_bins: "abc", elevator: "a", warehouse: "ab" };
-// Ruin slot (ArtBot's destroyed / medieval houses are next): RUINS[type] = variant letters of "<type>_ruin_<v>"; a building
-// becomes a ruin with chance RUIN_CHANCE (deterministic per OSM id) once that type has ruin art. Empty until it ships.
-export const RUINS = {}; export let RUIN_CHANCE = 0.12;
-export function setRuins(map, chance) { Object.assign(RUINS, map || {}); if (chance != null) RUIN_CHANCE = chance; }
+// v28: names come from the sprite manifest, never a hard-coded list. "<kind>_<n|m|w>" (narrow/medium/wide) and
+// "<kind>_ruin_<n|m|w>"; legacy letters ("elevator_a") still index. KINDS[kind] = { base: [...], ruin: [...] }; "rubble" is a kind.
+export const KINDS = {}; export let RUIN_CHANCE = 0.12, RUIN_ABANDONED = 0.65;
+export function setRuins(_map, chance) { if (chance != null) RUIN_CHANCE = chance; }
+let idxP = null;
+export function indexReady(onReady) {
+  if (Object.keys(KINDS).length) return true;
+  if (!idxP) idxP = manifest().then(() => { const j = manifestJSON(); for (const k of Object.keys((j && j.entries) || {})) { const m = /^buildings\/(.+?)(_ruin)?_([nmw]|[a-z])$/.exec(k); if (!m) continue; const K = KINDS[m[1]] || (KINDS[m[1]] = { base: [], ruin: [] }); K[m[2] ? "ruin" : "base"].push(k.slice(10)); } }).catch(() => {});
+  if (onReady) idxP.then(onReady); return false;
+}
+export const has = (kind) => !!(KINDS[kind] && KINDS[kind].base.length);
 const ELEV_RE = /elevator|pool|ugg|cargill|richardson|viterra|parrish|p&h|paterson|louis dreyfus|bunge/i;
 // OSM tags (f.b raw building=, f.am amenity, f.lv levels, f.h metres, f.k realmParse kind, f.t "s" = silo) -> type
 export function typeOf(f, A) {
-  const b = String(f.b || "").toLowerCase(), k = f.k || "", lv = f.lv || 0, h = f.h || 0;
+  f._A = A;
+  const b = String(f.b || "").toLowerCase(), k = f.k || "", lv = f.lv || 0, h = f.h || 0, am = f.am || "", mm = f.mm || "", u = hid({ id: (f.id || 1) * 13 + 5 });
+  const pick = (want, fb) => (has(want) ? want : fb);
   if (f.t === "s") return h > 15 || ELEV_RE.test(f.n || "") ? "elevator" : "grain_bins";
+  if (/^(pub|bar|restaurant|biergarten)$/.test(am)) return pick("tavern", "shop");
+  if (/^(tower|water_tower)$/.test(b) || /^(tower|water_tower)$/.test(mm)) return pick("watchtower", "house");
   if (/^(garage|garages|carport)$/.test(b)) return "garage";
   if (/^(shed|hut)$/.test(b)) return "shed";
   if (/^(apartments|dormitory)$/.test(b)) return "apartment";
   if (/^(retail|commercial|shop|supermarket|kiosk)$/.test(b)) return "shop";
-  if (k === "chapel" || /^(church|chapel|cathedral)$/.test(b) || f.am === "place_of_worship") return "chapel";
+  if (k === "chapel" || /^(church|chapel|cathedral)$/.test(b) || am === "place_of_worship") return "chapel";
   if (/^(school|kindergarten|college|university)$/.test(b) || k === "hall") return "school";
   if (/^(farm|farm_auxiliary)$/.test(b)) return "farmhouse";
   if (/^(barn|cowshed|stable)$/.test(b) || (!b && k === "barn")) return "barn";
   if (/^(silo|storage_tank)$/.test(b)) return h > 15 || ELEV_RE.test(f.n || "") ? "elevator" : "grain_bins";
   if (/^(industrial|warehouse)$/.test(b)) return "warehouse";
-  if (!b && k === "barn") return "barn";
   if (A > 600) return "warehouse"; // big untyped "yes" boxes (malls, depots) never read as a cottage
-  return lv >= 2 || h >= 7.5 || A > 170 ? "two_storey" : "house"; // house / detached / residential / bungalow / yes / default
+  if (/^(detached|house|yes|)$/.test(b) && A > 230 && lv < 3) return pick("manor", "two_storey"); // large detached
+  if (lv >= 2 || h >= 7.5 || A > 170) return "two_storey";
+  return u < 0.16 ? pick("cottage_timber", "house") : u < 0.28 ? pick("cottage_stone", "house") : "house"; // medieval variety
 }
 const hid = (f) => { const v = f.id || (f.c && f.c[0] ? f.c[0][0] * 1e5 + f.c[0][1] * 1e3 : 1); const x = Math.sin(v * 12.9898) * 43758.5453; return x - Math.floor(x); };
 const TREES = { live: ["spruce_live_1", "poplar_live_1", "birch_live_1"], spruce: ["dead_spruce_1", "dead_spruce_2"], poplar: ["dead_poplar_1", "dead_poplar_2"], birch: ["dead_birch_1", "dead_birch_2"], shrub: ["bare_shrub_1", "bare_shrub_2"], stump: ["stump_1", "stump_2"] };
@@ -55,9 +65,10 @@ export function ready(onReady) {
   if (!B.tdefs) { B.tdefs = gather("trees", Object.values(TREES).flat(), onReady); if (B.tdefs) Object.values(B.tdefs).forEach(hold); }
   return { trees: B.tdefs };
 }
-const namesOf = (type) => [...(TYPES[type] || "")].map((v) => type + "_" + v).concat([...(RUINS[type] || "")].map((v) => type + "_ruin_" + v));
+const namesOf = (type) => KINDS[type] ? KINDS[type].base.concat(KINDS[type].ruin, (KINDS.rubble && KINDS.rubble.base) || []) : [];
 // Defs for every variant of one building type (null while loading; onReady fires as each lands).
 export function defsFor(type, onReady) {
+  if (!indexReady(onReady) || !has(type)) return null;
   let t = B.types.get(type); if (t && t.defs && !Object.values(t.defs).some((d) => d.disposed)) return t.defs;
   const defs = gather("buildings", namesOf(type), onReady); if (defs) { Object.values(defs).forEach(hold); B.types.set(type, { defs }); }
   return defs;
@@ -73,10 +84,14 @@ function mat(key, sh, cut) { // shared per (variant, view): base textures, no cl
   m = cut ? cut(m) : m; m.userData.sheet = sh; B.mats.set(key, m); return m;
 }
 // variant: the painted widths closest to the footprint (within 1.5 m of the best), then one of those by OSM id; ruin slot
+// ruin roll per OSM id: ~12 %, 65 % for abandoned / disused / ruins=yes; rubble for demolished or tiny footprints
+export function ruinState(f, A) { const u = hid(f); if (f.dm || (f.ab && A < 30)) return "rubble"; return u < (f.ab ? RUIN_ABANDONED : RUIN_CHANCE) ? (A < 22 ? "rubble" : "ruin") : ""; }
 function pickVariant(type, w, f) {
-  const defs = B.types.get(type).defs, u = hid(f), ruins = [...(RUINS[type] || "")].map((v) => type + "_ruin_" + v).filter((n) => defs[n]);
-  const pool = ruins.length && u < RUIN_CHANCE ? ruins : [...TYPES[type]].map((v) => type + "_" + v).filter((n) => defs[n]);
-  const dw = (n) => Math.abs(sizeOf(defs[n])[0] - w), best = Math.min(...pool.map(dw)), near = pool.filter((n) => dw(n) <= best + 1.5);
+  const defs = B.types.get(type).defs, K = KINDS[type], st = ruinState(f, f._A || w * w);
+  const ok = (l) => (l || []).filter((n) => defs[n]), rub = ok(KINDS.rubble && KINDS.rubble.base), ru = ok(K.ruin);
+  let pool = st === "rubble" && rub.length ? rub : st === "ruin" && ru.length ? ru : st === "ruin" && f.ab && rub.length ? rub : ok(K.base);
+  if (!pool.length) pool = ok(K.base);
+  const dw = (n) => Math.abs(sizeOf(defs[n])[0] - w), best = Math.min(...pool.map(dw)), near = pool.filter((n) => dw(n) <= best + 1.5); // width class from the footprint
   return near[Math.floor(hid({ id: (f.id || 1) * 7 + 3 }) * near.length) % near.length];
 }
 function sizeOf(def) { const m = def.root || def.meta || {}; return m.size_m || [8, m.height_m || 8, 10]; }

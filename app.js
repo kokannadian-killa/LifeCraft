@@ -1776,7 +1776,7 @@ function realmParse(json) {
       f = { t: "b", k: t.amenity === "place_of_worship" || t.building === "church" ? "chapel" : t.building === "school" ? "hall" : /barn|farm_auxiliary|cowshed|stable|shed|greenhouse/.test(t.building) ? "barn" : /^(farm|house|detached|yes)$/.test(t.building) ? "home" : "" };
       // Height in metres: explicit height, else levels x 3 m, else a typical value for the building type.
       const hh = parseFloat(t.height), lv = parseFloat(t["building:levels"]);
-      f.b = t.building; if (t.amenity) f.am = t.amenity; if (t.shop) f.b = f.b === "yes" ? "retail" : f.b; if (isFinite(lv) && lv > 0) f.lv = lv; if (e.id) f.id = e.id; // raw OSM type / levels / id for the 2.5D building styles
+      f.b = t.building; if (t.amenity) f.am = t.amenity; if (t.shop) f.b = f.b === "yes" ? "retail" : f.b; if (isFinite(lv) && lv > 0) f.lv = lv; if (e.id) f.id = e.id; if (t.man_made) f.mm = t.man_made; if (t.abandoned === "yes" || t.disused === "yes" || t.ruins === "yes" || t.building === "ruins" || t["abandoned:building"] || t["disused:building"]) f.ab = 1; if (t["demolished:building"] || t.demolished === "yes") f.dm = 1; // ruin hints; raw OSM type / levels / id for the 2.5D building styles
       f.h = isFinite(hh) && hh > 1 ? Math.min(80, hh) : isFinite(lv) && lv > 0 ? Math.min(80, lv * 3 + 1) : /garage|shed|carport|roof/.test(t.building) ? 3 : /apartments|commercial|retail|school|church|industrial|office/.test(t.building) ? 9 : 0;
     }
     else if (t.barrier) f = { t: "x", k: t.barrier === "hedge" ? "hedge" : t.barrier === "wall" ? "wall" : "fence" };

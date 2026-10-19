@@ -42,7 +42,8 @@ async function settle(sheets) { // resolve once atlases decode (clones made befo
 }
 function sheet(dir, meta) { // one atlas: meta + base textures (shared, never mutated)
   const m = meta.maps || {};
-  const T = (f, srgb) => { const u = absU(dir, f); if (!u) return null; const e = baseTex(u, srgb); return { url: u, e }; };
+  const T = (f, srgb) => { if (f) f = f.replace(/(views\/[^/]+\/)\1+/g, "$1"); // Artbot2 roots repeat the view dir ("views/front/views/front/...")
+    const u = absU(dir, f); if (!u) return null; const e = baseTex(u, srgb); return { url: u, e }; };
   return { dir, meta, maps: { albedo: T(m.albedo, true), normal: T(m.normal, false), emissive: T(m.emissive, true) } };
 }
 // Load one billboard definition from a directory (cached). Resolves to null if the frames file is missing.
@@ -81,6 +82,7 @@ async function loadDirectional(dir, opts, rec) {
   const def = { dir, key: rec && dir, rec, meta: main.meta, sheet: main, views: {}, dirs, mirror: dj.mirror || { SW: "SE", W: "E", NW: "NE" }, additive: false, height: opts.height_m || 1.8, entry: opts };
   if (rec) rec.def = def; return def;
 }
+export const manifestJSON = () => S.manifest;
 export function manifest() { return S.manP || (S.manP = loadManifest()); }
 async function loadManifest() {
   const j = await getJSON(ROOT + "manifest.json");

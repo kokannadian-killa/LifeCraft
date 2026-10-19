@@ -642,7 +642,8 @@ export function frame(s) {
     // 210 m build follows on the next frame, after that one has been drawn.
     const first = !R.built && !R.firstDone; R.firstDone = true;
     build(s, me[0], me[1], inside, first ? 90 : 0);
-    if (!R.terK) { R.terK = 1; TER.init(!!(window.__lcSprites && window.__lcSprites.phone)).then((ok) => { if (ok && TER.apply(R.M) && R.built) R.built.ver = "terrain"; }); } // ArtBot terrain after the first build R.built = { ver: s.ver, key, x: me[0], y: me[1], skip: inside, partial: first };
+    if (!R.terK) { R.terK = 1; TER.init(!!(window.__lcSprites && window.__lcSprites.phone)).then((ok) => { if (ok && TER.apply(R.M) && R.built) R.built.ver = "terrain"; }); } // ArtBot terrain after the first build
+    R.built = { ver: s.ver, key, x: me[0], y: me[1], skip: inside, partial: first };
     R.nearSkip = skipPts ? [skipPts] : (inside ? R.nearSkip : []);
   }
   // CSS camera: perspective `persp` px at origin ps; plane rotateX(pitch) rotateZ(bearing); 1 m = u px.
