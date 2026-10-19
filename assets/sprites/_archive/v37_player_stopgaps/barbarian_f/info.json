@@ -1,0 +1,42 @@
+{
+ "horde": "player",
+ "creature": "barbarian_f",
+ "name": "Barbarian (F)",
+ "height_m": 1.75,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "run",
+  "attack",
+  "hurt",
+  "victory",
+  "death"
+ ],
+ "vfx": {
+  "victory": "loot_glint"
+ },
+ "views": [
+  "front",
+  "34",
+  "back",
+  "side"
+ ],
+ "atlas_bytes": {
+  "front": 112148,
+  "34": 90356,
+  "back": 94976,
+  "side": 82828
+ },
+ "atlas_total_kb": 371.4,
+ "source": {
+  "concept": "art/template2d/sources/players/barbarian_f_front.png",
+  "views": {
+   "front": "art/template2d/sources/players/barbarian_f_front.png",
+   "34": "art/template2d/sources/players/barbarian_f_34.png",
+   "back": "art/template2d/sources/players/barbarian_f_back.png",
+   "side": "art/template2d/sources/players/barbarian_f_side.png"
+  }
+ }
+}

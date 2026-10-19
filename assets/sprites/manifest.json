@@ -4645,6 +4645,316 @@
    "phone_kb": 23.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "player/necromancer": {
+   "category": "player",
+   "name": "necromancer",
+   "title": "Necromancer",
+   "class": "necromancer",
+   "gender": "m",
+   "dir": "player/necromancer/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 508.2,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/necromancer_f": {
+   "category": "player",
+   "name": "necromancer_f",
+   "title": "Necromancer (F)",
+   "class": "necromancer",
+   "gender": "f",
+   "dir": "player/necromancer_f/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 490.2,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/sorcerer": {
+   "category": "player",
+   "name": "sorcerer",
+   "title": "Sorcerer",
+   "class": "sorcerer",
+   "gender": "m",
+   "dir": "player/sorcerer/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 396.2,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/sorcerer_f": {
+   "category": "player",
+   "name": "sorcerer_f",
+   "title": "Sorcerer (F)",
+   "class": "sorcerer",
+   "gender": "f",
+   "dir": "player/sorcerer_f/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 421.9,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/assassin": {
+   "category": "player",
+   "name": "assassin",
+   "title": "Assassin",
+   "class": "assassin",
+   "gender": "m",
+   "dir": "player/assassin/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 543.8,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/assassin_f": {
+   "category": "player",
+   "name": "assassin_f",
+   "title": "Assassin (F)",
+   "class": "assassin",
+   "gender": "f",
+   "dir": "player/assassin_f/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 522.1,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/barbarian": {
+   "category": "player",
+   "name": "barbarian",
+   "title": "Barbarian",
+   "class": "barbarian",
+   "gender": "m",
+   "dir": "player/barbarian/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 597.7,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/barbarian_f": {
+   "category": "player",
+   "name": "barbarian_f",
+   "title": "Barbarian (F)",
+   "class": "barbarian",
+   "gender": "f",
+   "dir": "player/barbarian_f/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 572.9,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/holy_knight": {
+   "category": "player",
+   "name": "holy_knight",
+   "title": "Holy Knight",
+   "class": "holy_knight",
+   "gender": "m",
+   "dir": "player/holy_knight/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 465.2,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/holy_knight_f": {
+   "category": "player",
+   "name": "holy_knight_f",
+   "title": "Holy Knight (F)",
+   "class": "holy_knight",
+   "gender": "f",
+   "dir": "player/holy_knight_f/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 461.7,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
   }
  },
  "lords": {

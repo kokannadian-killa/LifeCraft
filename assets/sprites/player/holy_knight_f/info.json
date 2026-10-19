@@ -1,0 +1,42 @@
+{
+ "horde": "player",
+ "creature": "holy_knight_f",
+ "name": "Holy Knight (F)",
+ "height_m": 1.75,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "run",
+  "attack",
+  "hurt",
+  "victory",
+  "death"
+ ],
+ "vfx": {
+  "victory": "loot_glint"
+ },
+ "views": [
+  "front",
+  "34",
+  "back",
+  "side"
+ ],
+ "atlas_bytes": {
+  "front": 245814,
+  "34": 205756,
+  "back": 212670,
+  "side": 185740
+ },
+ "atlas_total_kb": 830.1,
+ "source": {
+  "concept": "art/template2d/sources/players/holy_knight_f_front.png",
+  "views": {
+   "front": "art/template2d/sources/players/holy_knight_f_front.png",
+   "34": "art/template2d/sources/players/holy_knight_f_34.png",
+   "back": "art/template2d/sources/players/holy_knight_f_back.png",
+   "side": "art/template2d/sources/players/holy_knight_f_side.png"
+  }
+ }
+}
