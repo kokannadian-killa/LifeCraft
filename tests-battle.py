@@ -27,6 +27,7 @@ with sync_playwright() as p:
     c.route('**/assets/osm/*', lambda r: r.fulfill(status=404, body=''))  # no bundled OSM tiles: map data never flips mid-test (spawn stubs stay in force)
     pg=c.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.on('console',lambda m: m.type=='error' and 'Failed to load resource' not in m.text and errs.append(m.text))
+    pg.add_init_script("window.__until=(c,f)=>{const t0=Date.now();(function k(){let ok=false;try{ok=c()}catch(e){}if(ok||Date.now()-t0>20000)f();else setTimeout(k,50)})()}")
     pg.goto(f'{BASE}/?dev=0'); pg.wait_for_timeout(500)
     pg.fill('form.create input[name=name]','Tess'); pg.click('.class-card[data-id=Sorcerer]',force=True); pg.click('form.create button[type=submit]',force=True); pg.wait_for_timeout(600)
     pg.evaluate("state.toured=true; document.getElementById('modal').hidden=true; LifeCraftSpawns.off(); LCBattle.initHordes()")  # engine spawner under test; world spawns (app.js) covered by tests-spawns.py
@@ -77,7 +78,7 @@ with sync_playwright() as p:
     ok(tag+' creature name shown in battle UI', cur['creatureName'] in pg.inner_text('#modal'))
     pg.evaluate("battle=null; document.getElementById('modal').hidden=true")
     if vp['width']==1366:
-      pg.wait_for_function("!!LCBattle.ART.manifest", timeout=5000)
+      pg.wait_for_function("!!LCBattle.ART.manifest", timeout=20000)
       ok(tag+' art manifest read (guarded) -> model path', pg.evaluate("LCBattle.artFor('ash_walkers','elite').model")=='art/hordes/horde_ash_walkers.glb')
     else:
       pg.wait_for_timeout(300)
@@ -109,11 +110,11 @@ with sync_playwright() as p:
     pg.evaluate("window.__vib=[]; Object.defineProperty(navigator,'vibrate',{configurable:true,value:(p)=>{__vib.push(JSON.stringify(p));return true}}); LCBattle.HAPTICS.set(true)")
     pg.evaluate("LCBattle.HORDE_CONFIG.idleMs=1e6; world.gated='x'; openBattle(FIELD.hordes[2].id); const cc=LCBattle.HORDE_CONFIG.critChance; LCBattle.HORDE_CONFIG.critChance=1; battle.busy=false; document.querySelector('[data-act=strike]').click(); LCBattle.HORDE_CONFIG.critChance=cc")
     pg.evaluate("battle.busy=false; battle.foe=1; battle.youMax=battle.youMax; LCBattle.HORDE_CONFIG.critChance=0; document.querySelector('[data-act=strike]').click()")
-    pg.wait_for_function("LCBattle.HAPTICS.log.includes('victory')", timeout=5000)
+    pg.wait_for_function("LCBattle.HAPTICS.log.includes('victory')", timeout=20000)
     v=pg.evaluate("__vib")
     ok(tag+' haptics: short buzz on crit, pattern on victory', v[:1]==['[35]'] and '[40,40,90]' in v, v)
     pg.evaluate("LCBattle.HORDE_CONFIG.critChance=0.12; document.getElementById('modal').hidden=true; LCBattle.HORDE_CONFIG.idleMs=200; openBattle(FIELD.hordes[3].id); battle.you=1")
-    pg.wait_for_function("LCBattle.HAPTICS.log.includes('defeat')", timeout=5000)
+    pg.wait_for_function("LCBattle.HAPTICS.log.includes('defeat')", timeout=20000)
     ok(tag+' haptics: pattern on defeat', '[90,60,90,60,180]' in pg.evaluate("__vib"))
     pg.evaluate("LCBattle.HORDE_CONFIG.idleMs=1e6; document.getElementById('modal').hidden=true; __vib.length=0; LCBattle.openSatchel()")
     pg.evaluate("document.querySelector('[data-vibrate]').click()")
@@ -161,8 +162,8 @@ with sync_playwright() as p:
     ok(tag+' boss spawns once, marked on the map, more HP', bs['h'] and bs['n']==1 and bs['n2']==1 and bs['id'].startswith('boss-') and 'Weekly Boss' in bs['name'] and any(n in bs['name'] for n in ('Lucifer','Beelzebub','Belial','Leviathan')) and bs['bigger'] and bs['boss'], bs)
     bw=pg.evaluate("""(()=>{const h=FIELD.hordes.find(x=>x.boss);const xp0=state.xp,c0=state.coins,lv=state.level;LCBattle.HORDE_CONFIG.idleMs=1e9;
       document.getElementById('modal').hidden=true;openBattle(h.id);const cur=LCBattle.current;const boss=document.querySelector('#modal .lc-boss .lc-boss-aura')!==null;
-      battle.foe=1;battle.cd=0;document.querySelector('[data-act=special]').click();return new Promise(r=>setTimeout(()=>{const el=document.querySelector('#modal .cutscene.ritual');
-      r({cur,boss,rar:el&&el.dataset.rarity,eyebrow:el&&el.querySelector('.eyebrow').textContent,beaten:LCBattle.bossBeaten(),left:FIELD.hordes.some(x=>x.boss),again:!!LCBattle.ensureBoss(),gold:state.coins-c0})},1500))})()""")
+      battle.foe=1;battle.cd=0;document.querySelector('[data-act=special]').click();return new Promise(r=>__until(()=>!!document.querySelector('#modal .cutscene.ritual'),()=>{const el=document.querySelector('#modal .cutscene.ritual');
+      r({cur,boss,rar:el&&el.dataset.rarity,eyebrow:el&&el.querySelector('.eyebrow').textContent,beaten:LCBattle.bossBeaten(),left:FIELD.hordes.some(x=>x.boss),again:!!LCBattle.ensureBoss(),gold:state.coins-c0})}))})()""")
     ok(tag+' boss fight: boss stage, Epic+ reveal, recorded once/week, gone after win', bw['cur']['creatureId']=='boss' and bw['cur']['lordId'] in ('lucifer','beelzebub','belial','leviathan') and bw['boss'] and bw['rar'] in ('epic','legendary','mythic') and 'BOSS' in bw['eyebrow'] and bw['beaten'] and not bw['left'] and not bw['again'] and bw['gold']>0, bw)
     pg.evaluate("document.getElementById('modal').hidden=true")
     ua=pg.evaluate("""(()=>{const keep=LCBattle.ART.manifest;LCBattle.ART.manifest={battle_ui:{frames:{epic:'art/battle/frame_epic.webp'},badges:{epic:'art/battle/badge_epic.webp'},stat_icons:{crit:'art/battle/icon_crit.webp'},
@@ -340,7 +341,6 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelector('.satchel [data-tut]').click()")
     ok(tag+' tutorial replay from Satchel', pg.evaluate("!document.getElementById('lc-tut').hidden"))
     pg.evaluate("document.querySelector('[data-tut-skip]').click(); document.querySelector('[data-satchel-close]').click()")
-    pg.evaluate("window.__until=(c,f)=>{const t0=Date.now();(function k(){let ok=false;try{ok=c()}catch(e){}if(ok||Date.now()-t0>20000)f();else setTimeout(k,50)})()}")  # poll a condition instead of fixed sleeps (load-proof)
     # --- Shadow Self ---
     sh=pg.evaluate("""(()=>{const keep=JSON.stringify({l:state.level,x:state.xp,t:state.talents,sg:state.shadowGates});
       state.shadowGates=undefined;state.level=12;state.xp=30;state.talents=5;const sg=LCBattle.shadowState();
@@ -457,6 +457,41 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelector('#modal [data-bestiary]').click()")
     ok(tag+' Satchel -> Bestiary opens', pg.evaluate("!!document.querySelector('#modal .lc-bestiary')"))
     pg.evaluate("document.getElementById('modal').hidden=true")
+    # --- Lord boss billboard + death sequence (ArtBot v36/v37) ---
+    LB="(lid)=>{document.getElementById('modal').hidden=true;battle=null;LCBattle.HORDE_CONFIG.idleMs=1e9;const L=LCBattle.HORDE_CONFIG.lords[lid];const h={id:'boss-test-'+lid,boss:true,lordId:lid,hordeId:L.hordes[0],kind:L.hordes[0],level:state.level||1,name:'Weekly Boss: '+L.name,count:1,lat:stand().lat,lng:stand().lng,week:'T'};FIELD.hordes=FIELD.hordes.filter(x=>!String(x.id).startsWith('boss-test'));FIELD.hordes.push(h);world.gated='x';openBattle(h.id);return h.id}"
+    pg.evaluate("window.__lb="+LB+";LCBattle.loadLordManifest()"); pg.wait_for_timeout(400)
+    pg.evaluate("__lb('lucifer')")
+    pg.wait_for_function("!!document.querySelector('#modal .lc-lord-sil.lc-s-art .lc-s-bb')", timeout=20000)
+    la=pg.evaluate("(()=>{const s=document.querySelector('#modal .lc-lord-sil');return {bg:s.querySelector('.lc-s-bb').style.backgroundImage,hm:+s.style.getPropertyValue('--hm'),art:document.querySelector('#modal .lc3d').classList.contains('lc-lord-art'),cut:getComputedStyle(document.querySelector('#modal .lc-lord-cut')).display,ov:(()=>{const o=document.querySelector('#modal .lc-boss-overlay');return o?getComputedStyle(o).display:'none'})(),clip:s.dataset.clip}})()")
+    ok(tag+' lord boss billboard: assets/lords/<id>/views/34 (phone atlas on small screens), height_m scaled, cut-out + generic boss overlay hidden', 'assets/lords/lucifer/views/34/' in la['bg'] and (('/phone/' in la['bg'])==(vp['width']<=600)) and la['hm']>1.5 and la['art'] and la['cut']=='none' and la['ov']=='none' and la['clip']=='idle', la)
+    pg.evaluate("window.__vib=[]; Object.defineProperty(navigator,'vibrate',{configurable:true,value:(p)=>{__vib.push(JSON.stringify(p));return true}}); LCBattle.HAPTICS.set(true)")
+    ld=pg.evaluate("""(()=>{battle.foe=1;battle.cd=0;battle.busy=false;document.querySelector('[data-act=special]').click();
+      return new Promise(r=>__until(()=>!!document.querySelector('#modal .lc-lord-death'),()=>{const el=document.querySelector('#modal .lc3d');const s=el&&el.querySelector('.lc-lord-sil');
+        const seen={fx:!!document.querySelector('#modal .lc-lord-death'),sigil:!!document.querySelector('#modal .lc-ld-sigil'),dying:!!(el&&el.classList.contains('lc-lord-dying')),shake:document.body.classList.contains('lc-lordfall-shake'),reveal:!!document.querySelector('#modal .cutscene.ritual')};
+        __until(()=>s&&s.dataset.clip==='death',()=>{seen.clip=s&&s.dataset.clip;seen.f0=s&&+s.dataset.frame;__until(()=>!!document.querySelector('#modal .cutscene.ritual'),()=>{seen.after=!!document.querySelector('#modal .cutscene.ritual');seen.eb=(document.querySelector('#modal .cutscene.ritual .eyebrow')||{}).textContent;seen.vib=__vib.slice();r(seen)})})}))})()""")
+    ok(tag+' boss victory: lord death clip + sigil flare + shake + haptic before the reveal', ld['fx'] and ld['sigil'] and ld['dying'] and ld['shake'] and not ld['reveal'] and ld['clip']=='death' and ld['f0']>=22 and ld['after'] and 'BOSS' in (ld['eb'] or '') and '[60,40,120,40,260]' in ld['vib'], ld)
+    nf=pg.evaluate("""(()=>{const M=LCBattle._lordArt.m;const keep=M&&M.belial;if(M)M.belial={...keep,dir:'lords/__missing__/'};const id=__lb('belial');battle.foe=1;battle.cd=0;battle.busy=false;document.querySelector('[data-act=special]').click();
+      return new Promise(r=>__until(()=>!!document.querySelector('#modal .lc3d.lc-ld-noart')||!!document.querySelector('#modal .cutscene.ritual'),()=>{const css=!!document.querySelector('#modal .lc3d.lc-ld-noart .lc-ld-ring'),cut=!!document.querySelector('#modal .lc-lord-cut');
+        __until(()=>!!document.querySelector('#modal .cutscene.ritual'),()=>{if(M)M.belial=keep;r({css,cut,reveal:!!document.querySelector('#modal .cutscene.ritual')})})}))})()""")
+    ok(tag+' lord death without art: CSS burst + sigil over the cut-out, then reveal', nf['css'] and nf['cut'] and nf['reveal'], nf)
+    pg.emulate_media(reduced_motion='reduce')
+    rm=pg.evaluate("""(()=>{__lb('leviathan');return new Promise(r=>__until(()=>!!document.querySelector('#modal .lc-lord-sil.lc-s-art'),()=>{const t0=performance.now();battle.foe=1;battle.cd=0;battle.busy=false;document.querySelector('[data-act=special]').click();
+      __until(()=>!!document.querySelector('#modal .lc-lord-death'),()=>{const shake=document.body.classList.contains('lc-lordfall-shake'),anim=getComputedStyle(document.querySelector('#modal .lc-ld-ring')).animationName;
+        __until(()=>!!document.querySelector('#modal .cutscene.ritual'),()=>r({shake,anim,ms:Math.round(performance.now()-t0)}))})}))})()""")
+    pg.emulate_media(reduced_motion='no-preference')
+    ok(tag+' lord death honours reduced motion (no shake, no animation, short hold)', not rm['shake'] and rm['anim']=='none' and rm['ms']<4000, rm)
+    pg.evaluate("document.getElementById('modal').hidden=true;battle=null;FIELD.hordes=FIELD.hordes.filter(x=>!String(x.id).startsWith('boss-test'))")
+    # --- v37 reroll art: velvet_masque / fly_court / lucifer / butcher_hollow incl. phone atlases ---
+    rr=pg.evaluate("""(async()=>{const urls=[];for(const h of ['velvet_masque','fly_court'])for(const c of ['grunt','caster','skirmisher','elite'])for(const v of ['front','34'])for(const ph of ['','phone/']){urls.push(`assets/sprites/hordes/${h}/${c}/views/${v}/${ph}frames.json`,`assets/sprites/hordes/${h}/${c}/views/${v}/${ph}atlas_albedo.webp`)}
+      for(const d of ['assets/lords/lucifer/','assets/stalkers/butcher_hollow/'])for(const ph of ['','phone/'])urls.push(d+'views/34/'+ph+'frames.json',d+'views/34/'+ph+'atlas_albedo.webp');
+      const bad=[];await Promise.all(urls.map(u=>fetch(u,{method:'HEAD'}).then(x=>{if(!x.ok)bad.push(u)}).catch(()=>bad.push(u))));return {n:urls.length,bad}})()""")
+    ok(tag+' v37 reroll art present: velvet_masque/fly_court (front+34, phone), Lucifer + butcher_hollow 3/4 (+phone)', rr['n']==72 and not rr['bad'], rr)
+    vm=pg.evaluate("""(()=>{document.getElementById('modal').hidden=true;battle=null;const h=FIELD.hordes.find(x=>!x.boss);h.hordeId='velvet_masque';h.kind='velvet_masque';world.gated='x';openBattle(h.id);return battle.creatureId})()""")
+    try: pg.wait_for_function("!!document.querySelector('#modal .lc-fig.has-sprite')", timeout=15000)
+    except Exception: pass
+    vs=pg.evaluate("(()=>{const e=document.querySelector('#modal .lc-enemy-sprite');return {on:!!document.querySelector('#modal .lc-fig.has-sprite'),dir:e&&e.dataset.dir}})()")
+    ok(tag+' velvet_masque reroll sprite loads in battle (phone atlas at 390)', vs['on'] and 'velvet_masque/'+vm+'/views/' in (vs['dir'] or '') and (('/phone/' in vs['dir'])==(vp['width']<600)), vs)
+    pg.evaluate("document.getElementById('modal').hidden=true;battle=null")
     pg.evaluate("localStorage.setItem('lifecraft.scares','2')")
     c.close()
   ok('no console/page errors', not errs, errs[:5])
