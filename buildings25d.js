@@ -30,8 +30,13 @@ export function typeOf(f, A) {
   const b = String(f.b || "").toLowerCase(), k = f.k || "", lv = f.lv || 0, h = f.h || 0, am = f.am || "", mm = f.mm || "", u = hid({ id: (f.id || 1) * 13 + 5 });
   const pick = (want, fb) => (has(want) ? want : fb);
   if (f.t === "s") return h > 15 || ELEV_RE.test(f.n || "") ? "elevator" : "grain_bins";
-  if (/^(pub|bar|restaurant|biergarten)$/.test(am)) return pick("tavern", "shop");
-  if (/^(tower|water_tower)$/.test(b) || /^(tower|water_tower)$/.test(mm)) return pick("watchtower", "house");
+  // v42 buildings_v2 (deterministic per OSM id via u2): ruined/abandoned or a sparse flavour share of the matching kind
+  const u2 = hid({ id: (f.id || 1) * 29 + 11 }), ab = !!(f.ab || f.dm);
+  if (/^(windmill|watermill|mill)$/.test(mm) || /^(mill|windmill|watermill)$/.test(b)) return pick("rotted_mill", pick("barn", "house"));
+  if (/^(pub|bar|restaurant|biergarten)$/.test(am)) return (ab || u2 < 0.3) && has("burned_tavern") ? "burned_tavern" : pick("tavern", "shop");
+  if (/^(tower|water_tower)$/.test(b) || /^(tower|water_tower)$/.test(mm)) return (ab || u2 < 0.35) && has("sagging_watchtower") ? "sagging_watchtower" : pick("watchtower", "house");
+  if ((k === "chapel" || /^(church|chapel|cathedral)$/.test(b) || am === "place_of_worship") && (ab || u2 < 0.25) && has("collapsed_chapel")) return "collapsed_chapel";
+  if (ab && A >= 50 && A <= 400 && /^(detached|house|yes|residential|)$/.test(b) && u2 < 0.4 && has("plague_house")) return "plague_house";
   if (/^(garage|garages|carport)$/.test(b)) return "garage";
   if (/^(shed|hut)$/.test(b)) return "shed";
   if (/^(apartments|dormitory)$/.test(b)) return "apartment";
@@ -45,6 +50,7 @@ export function typeOf(f, A) {
   if (A > 600) return "warehouse"; // big untyped "yes" boxes (malls, depots) never read as a cottage
   if (/^(detached|house|yes|)$/.test(b) && A > 230 && lv < 3) return pick("manor", "two_storey"); // large detached
   if (lv >= 2 || h >= 7.5 || A > 170) return "two_storey";
+  if (u2 < 0.025 && A >= 60 && A <= 250 && has("plague_house")) return "plague_house"; // rare flavour among ordinary houses
   return u < 0.16 ? pick("cottage_timber", "house") : u < 0.28 ? pick("cottage_stone", "house") : "house"; // medieval variety
 }
 const hid = (f) => { const v = f.id || (f.c && f.c[0] ? f.c[0][0] * 1e5 + f.c[0][1] * 1e3 : 1); const x = Math.sin(v * 12.9898) * 43758.5453; return x - Math.floor(x); };
