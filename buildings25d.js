@@ -114,14 +114,14 @@ export function buildHouses(R, list, cut) {
 function instFaced(g, items, D, cut, pre, R) { // the 4 view atlases of a variant are bound together and a per-instance index (variant * 4 + view) picks one in the shader; on GPUs with enough sampler units (desktop: 32) several variants share one InstancedMesh
   const cnt = new Map(); for (const it of items) cnt.set(it.name, (cnt.get(it.name) || 0) + 1);
   const names = [...cnt.keys()].filter((n) => sheetOf(D[n], "front"));
-  const maxT = (R && R.renderer && R.renderer.capabilities.maxTextures) || 16, per = window.__lcFacedPer || (maxT >= 32 ? 2 : 1); // 4 views x (albedo + emissive)
+  const maxT = (R && R.renderer && R.renderer.capabilities.maxTextures) || 16, per = window.__lcFacedPer || (maxT >= 32 ? 2 : 1); // 2 variants x 4 views x (albedo + emissive) = 16 samplers: only on 32-unit GPUs // 4 views x (albedo + emissive)
   const by = new Map(), groups = [];
   for (let gi = 0; gi * per < names.length; gi++) {
     const gn = names.slice(gi * per, gi * per + per), n = gn.reduce((a, k) => a + cnt.get(k), 0);
     const shs = gn.flatMap((k) => { const f = sheetOf(D[k], "front"); return VIEWS.map((v) => sheetOf(D[k], v) || f); });
     const geo = plane().clone(); geo.setAttribute("aView", new THREE.InstancedBufferAttribute(new Float32Array(n), 1));
     const im = new THREE.InstancedMesh(geo, matV(pre + gn.join("+"), shs, cut), n); im.count = 0; im.name = pre + gn.join("+"); im.frustumCulled = false; im.userData.shs = shs; im.userData.sh = shs[0];
-    const b = { im, names: gn }; groups.push(b); for (const k of gn) by.set(k, b);
+    const b = { im, names: gn }; groups.push(b); g.add(im); for (const k of gn) by.set(k, b);
   }
   g.userData.items = items; g.userData.by = by; g.userData.groups = groups; g.userData.kind = "faced"; g.userData.camKey = "";
 }
@@ -136,7 +136,7 @@ function matV(key, shs, cut) {
   m.onBeforeCompile = (sh, r) => {
     if (prev) prev.call(m, sh, r); Object.assign(sh.uniforms, U);
     sh.vertexShader = "attribute float aView;\nvarying float vView;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvView = aView;");
-    const pick = (a, b) => { let e = `texture2D(${a}, vMapUv)`; for (let i = NV - 1; i >= 1; i--) e = `(vView < ${i - 0.5} ? ${e} : texture2D(${b}${i}, vMapUv))`; return e; };
+    const pick = (a, b) => { let e = `texture2D(${a}, vMapUv)`; for (let i = 1; i < NV; i++) e = `(vView < ${i - 0.5} ? ${e} : texture2D(${b}${i}, vMapUv))`; return e; };
     const decl = (b) => "uniform sampler2D " + Array.from({ length: NV - 1 }, (_, i) => b + (i + 1)).join(", ") + ";\n";
     sh.fragmentShader = "varying float vView;\n" + decl("uMap") + (anyEm ? decl("uEm") : "") + sh.fragmentShader
       .replace("#include <map_fragment>", "#ifdef USE_MAP\n  diffuseColor *= " + pick("map", "uMap") + ";\n#endif")
@@ -196,7 +196,7 @@ function treeMat(key, shs, cut) {
   const U = { uTime: { value: 0 }, uClip: { value: shs.map((h) => { const c = (h.meta.clips && (h.meta.clips.sway || h.meta.clips.idle)) || { start: 0, count: 1, fps: 1 }; return new THREE.Vector4(c.start || 0, Math.max(1, c.count || 1), c.fps || 5, 0); }) },
     uGrid: { value: shs.map((h) => new THREE.Vector2(h.meta.cols || 1, h.meta.rows || 1)) } };
   for (let i = 1; i < N; i++) { U["uA" + i] = { value: tx(shs[i], "albedo") }; if (anyN) U["uN" + i] = { value: tx(shs[i], "normal", FLATN) }; if (anyE) U["uE" + i] = { value: tx(shs[i], "emissive", BLACK) }; }
-  const pick = (base, pre, uvv) => { let e = `texture2D(${base}, ${uvv})`; for (let i = N - 1; i >= 1; i--) e = `(vTex < ${i - 0.5} ? ${e} : texture2D(${pre}${i}, ${uvv}))`; return e; };
+  const pick = (base, pre, uvv) => { let e = `texture2D(${base}, ${uvv})`; for (let i = 1; i < N; i++) e = `(vTex < ${i - 0.5} ? ${e} : texture2D(${pre}${i}, ${uvv}))`; return e; };
   const decl = (pre) => (N > 1 ? "uniform sampler2D " + Array.from({ length: N - 1 }, (_, i) => pre + (i + 1)).join(", ") + ";\n" : "");
   m.onBeforeCompile = (sh, r) => {
     if (prev) prev.call(m, sh, r); Object.assign(sh.uniforms, U);
