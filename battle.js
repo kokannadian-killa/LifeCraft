@@ -277,7 +277,7 @@ function lordOf(hordeId) { const L = HORDE_CONFIG.lords; for (const id of Object
 const LORD_ART = { m: null, tried: false };
 function loadLordManifest() {
   if (LORD_ART.tried || typeof fetch !== "function" || !HORDE_CONFIG.lordManifest) return; LORD_ART.tried = true;
-  try { fetch(HORDE_CONFIG.lordManifest, { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).then((j) => { if (j && j.lords) LORD_ART.m = j.lords; }).catch(() => {}); } catch (e) {}
+  try { fetch(HORDE_CONFIG.lordManifest, { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).then((j) => { if (j && j.lords) LORD_ART.m = j.lords; if (j && j.stalkers) LORD_ART.stalkers = j.stalkers; }).catch(() => {}); } catch (e) {}
 }
 function lordArt(lordId) {
   loadLordManifest();
@@ -1300,10 +1300,50 @@ function eligibleStalkers(hour, place) {
     return { id, w: (STALKER_CFG.rarityW[s.rarity] || 1) * (place && s.place === place ? STALKER_CFG.placeBoost : 1) }; });
 }
 function pickStalker(hour, place, rng) { const l = eligibleStalkers(hour, place); return l.length ? pickW(l, rng || Math.random).id : null; }
+// Stalker art (ArtBot): manifest stalkers.<id> {dir, frames, portrait, height_m} from assets/sprites/manifest.json (shared with lords).
+// Lazy: only the encountered stalker's frames.json + one atlas are fetched; codex portraits load on demand (loading=lazy, found only).
+const STALKER_ART = { frames: {}, pending: {} };
+function stalkerManifest() { loadLordManifest(); return LORD_ART.stalkers || (ART.manifest && (ART.manifest.stalkers || (ART.manifest.battle_ui || {}).stalkers)) || null; }
 function stalkerArt(id) {
-  const m = ART.manifest && (ART.manifest.stalkers || (ART.manifest.battle_ui || {}).stalkers), e = m && m[id], dir = STALKER_CFG.artRoot + id + "/";
-  const f = (x) => x ? (/^(assets|art)\//.test(x) ? x : "art/" + x) : null;
-  return { dir, portrait: e ? f(e.portrait || e.image || (typeof e === "string" ? e : null)) : null };
+  const m = stalkerManifest(), e = m && m[id];
+  const dir = e && e.dir ? (/^(assets|art)\//.test(e.dir) ? e.dir : "assets/" + e.dir).replace(/\/?$/, "/") : STALKER_CFG.artRoot + id + "/";
+  const f = (x) => x ? (/^(assets|art)\//.test(x) ? x : dir + x) : null;
+  return { dir, portrait: e ? f(e.portrait || "portrait.webp") : null, frames: e && e.frames !== false ? f(e.frames || "frames.json") : null, height_m: (e && +e.height_m) || 1.8, fromManifest: !!e };
+}
+function stalkerPhone() { return typeof matchMedia === "function" && matchMedia("(max-width: 600px)").matches; }
+// Fetch (once) the per-view frames for this stalker: views/34[/phone]/frames.json, atlas path resolved next to it.
+function loadStalkerFrames(id, cb) {
+  const a = stalkerArt(id); if (!a.frames || typeof fetch !== "function") return cb && cb(null);
+  const key = id + (stalkerPhone() ? ":phone" : "");
+  if (STALKER_ART.frames[key] !== undefined) return cb && cb(STALKER_ART.frames[key]);
+  (STALKER_ART.pending[key] = STALKER_ART.pending[key] || []).push(cb);
+  if (STALKER_ART.pending[key].length > 1) return;
+  const vdir = a.dir + "views/34/" + (stalkerPhone() ? "phone/" : "");
+  const done = (v) => { STALKER_ART.frames[key] = v; (STALKER_ART.pending[key] || []).forEach((f) => f && f(v)); delete STALKER_ART.pending[key]; };
+  try {
+    fetch(vdir + "frames.json").then((r) => r.ok ? r.json() : null).then((j) => {
+      if (!j || !j.clips || !j.cell) return done(null);
+      const alb = j.maps && j.maps.albedo ? (/^views\//.test(j.maps.albedo) ? a.dir + j.maps.albedo : vdir + j.maps.albedo) : vdir + "atlas_albedo.webp";
+      const img = new Image(); img.onload = () => done({ ...j, src: alb }); img.onerror = () => done(null); img.src = alb;
+    }).catch(() => done(null));
+  } catch (e) { done(null); }
+}
+// Billboard: CSS sprite on .lc-stalker-sil, clip by battle phase, scaled by height_m; CSS silhouette stays as fallback underneath.
+function mountStalkerBillboard(host, id, clip) {
+  if (!host) return;
+  loadStalkerFrames(id, (F) => {
+    if (!F || !host.isConnected) return;
+    const a = stalkerArt(id), C = F.clips[clip] || F.clips.idle; if (!C) return;
+    let bb = host.querySelector(".lc-s-bb");
+    if (!bb) { bb = document.createElement("i"); bb.className = "lc-s-bb"; host.appendChild(bb); }
+    host.classList.add("lc-s-art"); host.style.setProperty("--hm", (a.height_m / 1.8).toFixed(3));
+    const [cw, ch] = F.cell, [aw, ah] = F.atlas || [cw * F.cols, ch * F.rows];
+    bb.style.cssText = `background-image:url('${F.src}');aspect-ratio:${cw}/${ch};`;
+    const show = (i) => { const n = C.start + i, x = n % F.cols, y = Math.floor(n / F.cols); bb.style.backgroundSize = `${aw / cw * 100}% ${ah / ch * 100}%`; bb.style.backgroundPosition = `${F.cols > 1 ? x / (F.cols - 1) * 100 : 0}% ${F.rows > 1 ? y / (F.rows - 1) * 100 : 0}%`; };
+    clearInterval(host._t); let i = 0; show(0);
+    if (reducedMotion()) { show(clip === "death" ? C.count - 1 : 0); return; }
+    host._t = setInterval(() => { if (!host.isConnected) return clearInterval(host._t); i++; if (i >= C.count) { if (C.loop) i = 0; else { clearInterval(host._t); if (clip !== "death") mountStalkerBillboard(host, id, "idle"); return; } } show(i); }, 1000 / (C.fps || 8));
+  });
 }
 function stalkerStats() {
   const st = battleStatsState(); if (!st) return null;
@@ -1384,7 +1424,8 @@ function stalkerAmbush(id) {
   const S = STALKERS[id], o = stalkerStats(), now = Date.now(), rm = reducedMotion(), lvl = scareLevel();
   STALK.last = now; if (o) o.last = now;
   const j = document.createElement("div"); j.id = "lc-jump"; j.className = "lc-scare-" + lvl + (rm ? " lc-rm" : ""); j.setAttribute("role", "alert");
-  j.innerHTML = `<div class="lc-j-fig">${stalkerFigure(id)}</div><div class="lc-j-text"><b>${esc(S.name)}</b><span>${esc(S.intro)}</span></div>`;
+  const pa = stalkerArt(id).portrait; loadStalkerFrames(id); // warm this one stalker's atlas during the scare
+  j.innerHTML = `<div class="lc-j-fig">${pa ? `<img class="lc-j-portrait" src="${pa}" alt="" onerror="this.remove()">` : ""}${stalkerFigure(id)}</div><div class="lc-j-text"><b>${esc(S.name)}</b><span>${esc(S.intro)}</span></div>`;
   document.body.appendChild(j);
   if (!rm) { document.body.classList.add("lc-jump-shake"); setTimeout(() => document.body.classList.remove("lc-jump-shake"), 600); }
   if (!stalkerSound("stalker-sting")) SFX.play("crit");
@@ -1394,7 +1435,7 @@ function stalkerAmbush(id) {
 }
 function stalkerFigure(id) {
   const a = stalkerArt(id), S = STALKERS[id];
-  return `<span class="lc-stalker-sil" data-stalker="${id}" data-place="${S.place}">${a.portrait ? `<img src="${a.portrait}" alt="" onerror="this.remove()">` : ""}<i class="lc-s-head"></i><i class="lc-s-body"></i><i class="lc-s-eyes"></i></span>`;
+  return `<span class="lc-stalker-sil" data-stalker="${id}" data-place="${S.place}" style="--hm:${(a.height_m / 1.8).toFixed(3)}"><i class="lc-s-head"></i><i class="lc-s-body"></i><i class="lc-s-eyes"></i></span>`;
 }
 function openStalker(id) {
   const m = document.getElementById("modal");
@@ -1439,7 +1480,8 @@ function stalkerCodexHtml() {
   const o = stalkerStats(); if (!o) return "";
   const ids = Object.keys(STALKERS), found = ids.filter((id) => o.codex[id]).length;
   return `<h3>Stalkers</h3><div class="lc-st-stalk"><div><b>${o.met}</b><small>Ambushes</small></div><div><b>${o.defeated}</b><small>Defeated</small></div><div><b>${o.survived}</b><small>Escaped</small></div><div><b>${found}/${ids.length}</b><small>Codex</small></div></div>
-    <ul class="lc-st-codex">${ids.map((id) => { const c = o.codex[id], S = STALKERS[id]; return c ? `<li class="found ${rarityClass(S.rarity)}" title="${esc(S.intro)}"><b>${esc(S.name)}</b><small>${esc(S.trait.name)} · ${esc(S.weapon)} · ${c.defeated}/${c.met} beaten</small></li>` : `<li class="unknown"><b>? ? ?</b><small>Not yet met</small></li>`; }).join("")}</ul>`;
+    <ul class="lc-st-codex">${ids.map((id) => { const c = o.codex[id], S = STALKERS[id]; const pa = c && stalkerArt(id).portrait;
+    return c ? `<li class="found ${rarityClass(S.rarity)}" title="${esc(S.intro)}">${pa ? `<img class="lc-cx-portrait" loading="lazy" src="${pa}" alt="" onerror="this.remove()">` : ""}<b>${esc(S.name)}</b><small>${esc(S.trait.name)} · ${esc(S.weapon)} · ${c.defeated}/${c.met} beaten</small></li>` : `<li class="unknown"><b>? ? ?</b><small>Not yet met</small></li>`; }).join("")}</ul>`;
 }
 function stalkerEscape(b) { const o = stalkerStats(); if (o && b && b.stalker) o.survived++; }
 // Battle-screen dressing: dark arena classes, no Leave on turn 1, low-HP blood vignette, scare intensity.
@@ -1448,6 +1490,7 @@ function dressStalker() {
   el.classList.add("lc-stalker-fight", "lc-scare-" + (scareLevel() || 1)); if (reducedMotion()) el.classList.add("lc-rm");
   if (b.you <= b.youMax * 0.3) el.classList.add("lc-lowhp");
   el.dataset.stalker = b.stalker;
+  mountStalkerBillboard(el.querySelector(".lc-stalker-sil"), b.stalker, b.phase === "answer" ? "attack" : b.phase === "strike" ? "hit" : "idle");
   if (b.turn < (b.noFleeTurns || 0)) { const l = el.querySelector('[data-act="leave-battle"]'); if (l) { l.disabled = true; l.title = "It's too close to run."; l.textContent = "Can't run"; } }
   const eb = el.querySelector(".eyebrow"); if (eb) eb.outerHTML = `<div class="lc-lord lc-stalker-tag" style="--lord:#c01818"><b class="lc-lord-sigil">🔪</b><span>STALKER · ${esc(STALKERS[b.stalker].rarity.toUpperCase())}</span></div>`;
   el.insertAdjacentHTML("beforeend", `<i class="lc-s-grain" aria-hidden="true"></i><i class="lc-s-flicker" aria-hidden="true"></i><i class="lc-s-blood" aria-hidden="true"></i>`);
@@ -1457,4 +1500,4 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
   setInterval(() => { try { if (STALK.lurker && !stalkerBusy()) { const r = lurkerStep(stand(), Date.now(), false); if (!r) paintUnease(); } } catch (e) {} }, 3000);
   document.addEventListener("click", (e) => { const t = e.target.closest && e.target.closest('[data-act="leave-battle"]'); if (t && battle && battle.stalker) stalkerEscape(battle); }, true);
 }
-window.LCBattle = { _lordArt: LORD_ART, loadLordManifest, STALKERS, STALKER_CFG, stalkerStats, newStalkerBattle, stalkerTick, stalkerAmbush, openStalker, pickStalker, eligibleStalkers, inHours, scareLevel, uneaseLevel, stalkerArt, _stalk: STALK, shadowState, activeGate, shadowGateApply, shadowRelease, newShadowBattle, openShadow, shadowTaunt, lordOf, lordArt, bossWinsState, openStats, recordFight, battleStatsState, openTutorial, closeTutorial, tutorialSeen, TUTORIAL, weeklyBoss, isoWeek, ensureBoss, bossBeaten, uiArt, spriteSheet, rollGear, randomizeDrop, equippedRolls, rarityClass, decorateReveal, RARITY_ORDER, atkCurve, defCurve, typicalGear, battleStats, gearBonus, HAPTICS, get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };
+window.LCBattle = { loadStalkerFrames, _stalkerArt: STALKER_ART, _lordArt: LORD_ART, loadLordManifest, STALKERS, STALKER_CFG, stalkerStats, newStalkerBattle, stalkerTick, stalkerAmbush, openStalker, pickStalker, eligibleStalkers, inHours, scareLevel, uneaseLevel, stalkerArt, _stalk: STALK, shadowState, activeGate, shadowGateApply, shadowRelease, newShadowBattle, openShadow, shadowTaunt, lordOf, lordArt, bossWinsState, openStats, recordFight, battleStatsState, openTutorial, closeTutorial, tutorialSeen, TUTORIAL, weeklyBoss, isoWeek, ensureBoss, bossBeaten, uiArt, spriteSheet, rollGear, randomizeDrop, equippedRolls, rarityClass, decorateReveal, RARITY_ORDER, atkCurve, defCurve, typicalGear, battleStats, gearBonus, HAPTICS, get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };
