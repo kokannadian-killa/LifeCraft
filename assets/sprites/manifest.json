@@ -1309,12 +1309,10 @@
    ],
    "additive": false,
    "views": [
-    "front",
-    "34",
-    "back"
+    "front"
    ],
    "height_m": 1.7,
-   "kb": 58.2,
+   "kb": 29.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -1474,6 +1472,25 @@
    ],
    "height_m": 1.8,
    "kb": 79.1,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "npcs/warden": {
+   "category": "npcs",
+   "name": "warden",
+   "title": "Warden Ash",
+   "dir": "npcs/warden/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "talk"
+   ],
+   "additive": false,
+   "views": [
+    "front"
+   ],
+   "height_m": 1.8,
+   "kb": 30.5,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   }
