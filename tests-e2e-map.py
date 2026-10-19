@@ -36,8 +36,17 @@ def realm_route(r):
 ERR = []
 def settle(pg, t=60000):
     pg.wait_for_function('!geo.raf && !geo.walk', timeout=t, polling=200); pg.wait_for_timeout(300)
+# SwiftShader's GPU process keeps 1-2.4 GB after a 3D section and is shared by every context of a browser; on the shared
+# box that got the run OOM-killed (TaskBot diag E2E-LONDON-CRASH.md: desktop chase cam ~check 76). A fresh browser
+# before each 3D-heavy context gives that memory back.
+ARGS = ['--renderer-process-limit=1']
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    b = p.chromium.launch(args=ARGS)
+    def fresh():
+        global b
+        try: b.close()
+        except Exception: pass
+        b = p.chromium.launch(args=ARGS); return b
     # 1. Mobile, GPS granted: map is the default, unobstructed view
     c = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True,
                       geolocation={'latitude': 53.5461, 'longitude': -113.4938}, permissions=['geolocation'])
@@ -227,7 +236,7 @@ with sync_playwright() as p:
 
     # 4. Realm overlay from real OSM features: Lee Ridge Road (Mill Woods) and London
     for tag, lat, lng in (('leeridge', 53.46739, -113.44159), ('london', 51.5115, -0.1250)):
-        c = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, geolocation={'latitude': lat, 'longitude': lng}, permissions=['geolocation'])
+        fresh(); c = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, geolocation={'latitude': lat, 'longitude': lng}, permissions=['geolocation'])
         c.route('**/api/interpreter', realm_route)
         pg = c.new_page(); pg.on('pageerror', lambda e: ERR.append(str(e)))
         boot(pg); pg.wait_for_timeout(9000)
@@ -297,7 +306,7 @@ with sync_playwright() as p:
     def settle(pg, t=60000):
         pg.wait_for_function("!geo.raf && !geo.walk", timeout=t, polling=150); pg.wait_for_timeout(200)
     for vw, vh, mob, shot in ((390, 844, True, 'shots/map-chase-cam.png'), (1366, 860, False, 'shots/map-chase-cam-desktop.png')):
-        c = b.new_context(viewport={'width': vw, 'height': vh}, is_mobile=mob, has_touch=mob, geolocation={'latitude': 53.46739, 'longitude': -113.44159}, permissions=['geolocation'])
+        fresh(); c = b.new_context(viewport={'width': vw, 'height': vh}, is_mobile=mob, has_touch=mob, geolocation={'latitude': 53.46739, 'longitude': -113.44159}, permissions=['geolocation'])
         c.route('**/api/osm*', osm); c.route('**/api/interpreter', realm_route)
         pg = c.new_page(); pg.on('pageerror', lambda e: ERR.append(str(e)))
         boot(pg); pg.wait_for_timeout(3000)
@@ -333,7 +342,7 @@ with sync_playwright() as p:
         c.close()
     # 3D realm (WebGL) at close zoom: real footprints, true heights, tiles hidden; flat view unchanged
     for vw, vh, mob, tag in ((390, 844, True, 'mobile'), (1366, 860, False, 'desktop')):
-        c = b.new_context(viewport={'width': vw, 'height': vh}, is_mobile=mob, has_touch=mob, geolocation={'latitude': 53.46739, 'longitude': -113.44159}, permissions=['geolocation'])
+        fresh(); c = b.new_context(viewport={'width': vw, 'height': vh}, is_mobile=mob, has_touch=mob, geolocation={'latitude': 53.46739, 'longitude': -113.44159}, permissions=['geolocation'])
         c.route('**/api/interpreter', realm_route); c.route('**/api/osm*', lambda r: r.fulfill(status=404, body='no'))
         pg = c.new_page(); pg.on('pageerror', lambda e: ERR.append(str(e)))
         pg.add_init_script("addEventListener('lifecraft:mapdata',()=>{window.__mapEv=(window.__mapEv||0)+1})")
