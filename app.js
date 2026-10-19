@@ -168,6 +168,8 @@ function load() {
     next.sensors = next.sensors || { place: null, motion: null, camera: null };
     next.trinkets = next.trinkets || [];
     next.questItems = next.questItems || [];
+    // Necklace art: torc-storm.jpg is painted as a ring, so torcs/charms saved with it showed ring art.
+    [next.trinkets, next.inventory || []].forEach((list) => list.forEach((it) => { if (it && (it.kind === "necklace" || it.slot === "necklace") && it.img === "assets/torc-storm.jpg") it.img = /Charm$/.test(it.name || "") ? "assets/charm-ward.svg" : "assets/torc-bone.jpg"; }));
     next.talks = next.talks || {};
     next.friends = next.friends || [];
     next.guildId = next.guildId || "";

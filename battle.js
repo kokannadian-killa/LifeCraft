@@ -998,7 +998,7 @@ function lineHtml(drop, i, l) {
 function bossJewel() {
   const stamp = "item-boss-" + Date.now(), kind = Math.random() < 0.5 ? "ring" : "necklace";
   return { uniqueItemID: stamp, id: stamp, baseItemID: stamp, name: (weeklyBoss().name + (kind === "ring" ? "'s Signet" : "'s Torc")), class: state.className || "Any",
-    slot: kind, kind, stats: {}, type: "JEWEL", level: Math.max(1, state.level || 1), img: kind === "ring" ? "assets/ring-rune.jpg" : "assets/torc-storm.jpg", text: "Taken from the weekly boss.", quantity: 1 };
+    slot: kind, kind, stats: {}, type: "JEWEL", level: Math.max(1, state.level || 1), img: kind === "ring" ? "assets/ring-rune.jpg" : "assets/torc-bone.jpg", text: "Taken from the weekly boss.", quantity: 1 };
 }
 function decorateReveal(drop) {
   try {
@@ -1465,7 +1465,7 @@ function stalkerWin(b) {
   const lvl0 = state.level; let drop = null;
   const result = LifeCraftEngine.completeQuest(state, quest, { seal: "horde" });
   if (result.success) { state = { ...state, ...result.updatedUser }; shadowGateApply(state); drop = result.chest;
-    if (!isGearDrop(drop)) { drop = bossJewel(); drop.name = S.name + "'s " + (drop.kind === "ring" ? "Ring" : "Charm"); drop.text = "Taken from " + S.name + "."; }
+    if (!isGearDrop(drop)) { drop = bossJewel(); drop.name = S.name + "'s " + (drop.kind === "ring" ? "Ring" : "Charm"); if (drop.kind !== "ring") drop.img = "assets/charm-ward.svg"; drop.text = "Taken from " + S.name + "."; }
     randomizeDrop(drop, state.level, null, { minRarity: K.minRarity });
     if (drop.kind === "ring" || drop.kind === "necklace") { state.trinkets = state.trinkets || []; state.trinkets.unshift(drop); } else keepDrop(drop); }
   const o = stalkerStats();

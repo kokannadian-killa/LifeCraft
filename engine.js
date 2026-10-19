@@ -206,8 +206,8 @@ const LifeCraftEngine = (() => {
         ? ["Ash Torc", "Storm Torc", "Bone Torc", "Sun Torc", "Night Torc"]
         : ["Iron Band", "Rune Band", "Oath Ring", "Gale Ring", "Grave Ring"];
       const name = names[Math.floor(Math.random() * names.length)];
-      const ringArt = ["assets/ring-rune.jpg", "assets/ring-sun.jpg"];
-      const torcArt = ["assets/torc-bone.jpg", "assets/torc-storm.jpg"];
+      const ringArt = ["assets/ring-rune.jpg", "assets/ring-sun.jpg", "assets/torc-storm.jpg"]; // torc-storm.jpg is painted as a gemmed ring
+      const torcArt = ["assets/torc-bone.jpg"];
       return {
         uniqueItemID: stamp,
         id: stamp,

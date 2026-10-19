@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Charm">
+  <!-- Fallback art for stalker/boss "Charm" drops (no painted charm exists yet): a cord pendant, distinct from rings and torcs. -->
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="55%" r="60%"><stop offset="0" stop-color="#1c1712"/><stop offset="1" stop-color="#050404"/></radialGradient>
+    <radialGradient id="gem" cx="42%" cy="38%" r="65%"><stop offset="0" stop-color="#d9fff4"/><stop offset=".35" stop-color="#3fc1a6"/><stop offset="1" stop-color="#0c3b3a"/></radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d58a"/><stop offset=".5" stop-color="#a57a2c"/><stop offset="1" stop-color="#5b3d14"/></linearGradient>
+  </defs>
+  <rect width="256" height="256" fill="url(#bg)"/>
+  <path d="M44 22 Q70 120 128 132 Q186 120 212 22" fill="none" stroke="#6b4a2a" stroke-width="5" stroke-linecap="round"/>
+  <path d="M44 22 Q70 120 128 132 Q186 120 212 22" fill="none" stroke="#b08a5a" stroke-width="1.5" stroke-dasharray="3 5"/>
+  <circle cx="128" cy="134" r="9" fill="none" stroke="url(#gold)" stroke-width="5"/>
+  <path d="M128 142 C 98 162 92 196 128 232 C 164 196 158 162 128 142 Z" fill="url(#gold)"/>
+  <path d="M128 154 C 106 170 104 196 128 220 C 152 196 150 170 128 154 Z" fill="url(#gem)"/>
+  <ellipse cx="128" cy="188" rx="11" ry="15" fill="#06201f" opacity=".85"/>
+  <ellipse cx="124" cy="182" rx="3.5" ry="5" fill="#e9fff9" opacity=".8"/>
+  <path d="M117 166 Q122 160 128 158" stroke="#effff9" stroke-width="2" fill="none" opacity=".7" stroke-linecap="round"/>
+</svg>
