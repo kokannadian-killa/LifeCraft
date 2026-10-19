@@ -1,0 +1,114 @@
+[
+ {
+  "step": "3D lee 1",
+  "tex_mb": 114.6,
+  "live_tex": 94,
+  "gl_tex": 92,
+  "gl_geo": 36,
+  "sprites": {
+   "defs": 85,
+   "tex": 813,
+   "phone": true,
+   "disposed": 0
+  },
+  "heapMB": 48.1,
+  "renderer": 867,
+  "gpu": 1579
+ },
+ {
+  "step": "flat 1",
+  "tex_mb": 193.4,
+  "live_tex": 350,
+  "gl_tex": 348,
+  "gl_geo": 46,
+  "sprites": {
+   "defs": 98,
+   "tex": 813,
+   "phone": true,
+   "disposed": 0
+  },
+  "heapMB": 48.1,
+  "renderer": 899,
+  "gpu": 673
+ },
+ {
+  "step": "3D downtown 2",
+  "tex_mb": 162.4,
+  "live_tex": 433,
+  "gl_tex": 431,
+  "gl_geo": 148,
+  "sprites": {
+   "defs": 134,
+   "tex": 1255,
+   "phone": true,
+   "disposed": 0
+  },
+  "heapMB": 48.1,
+  "renderer": 952,
+  "gpu": 1997
+ },
+ {
+  "step": "flat 2",
+  "tex_mb": 213.8,
+  "live_tex": 463,
+  "gl_tex": 461,
+  "gl_geo": 171,
+  "sprites": {
+   "defs": 134,
+   "tex": 1255,
+   "phone": true,
+   "disposed": 0
+  },
+  "heapMB": 48.1,
+  "renderer": 1003,
+  "gpu": 818
+ },
+ {
+  "step": "3D lee 3",
+  "tex_mb": 180.1,
+  "live_tex": 448,
+  "gl_tex": 446,
+  "gl_geo": 186,
+  "sprites": {
+   "defs": 134,
+   "tex": 1255,
+   "phone": true,
+   "disposed": 0
+  },
+  "heapMB": 48.1,
+  "renderer": 1032,
+  "gpu": 1757
+ },
+ {
+  "step": "flat 3",
+  "tex_mb": 226.5,
+  "live_tex": 475,
+  "gl_tex": 473,
+  "gl_geo": 186,
+  "sprites": {
+   "defs": 134,
+   "tex": 1255,
+   "phone": true,
+   "disposed": 0
+  },
+  "heapMB": 48.1,
+  "renderer": 1039,
+  "gpu": 1672
+ },
+ {
+  "step": "3D downtown 4",
+  "tex_mb": 217.3,
+  "live_tex": 466,
+  "gl_tex": 464,
+  "gl_geo": 239,
+  "sprites": {
+   "defs": 134,
+   "tex": 1255,
+   "phone": true,
+   "disposed": 0
+  },
+  "heapMB": 48.1,
+  "renderer": 1060,
+  "gpu": 1551
+ }
+]

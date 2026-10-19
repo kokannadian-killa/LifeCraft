@@ -1,0 +1,15 @@
+{"ev": "launch", "args": ["--js-flags=--max-old-space-size=96"], "tags": ["london"], "web": "/workspace/lifecraft/web-tb-head", "t": 1792409213.2}
+{"ev": "osm", "status": 404, "url": "http://localhost:38531/api/osm?bbox=53.46189,-113.44482,53.46843,-113.43384", "t": 1792409213.8}
+{"ev": "console", "tag": "london", "text": "Failed to load resource: the server responded with a status of 404 (File not found)", "t": 1792409213.8}
+{"ev": "interpreter", "bbox": [51.50874, -0.13184, 51.51558, -0.12085], "elements": 2168, "t": 1792409215.4}
+{"ev": "interpreter", "bbox": [51.50874, -0.12085, 51.51558, -0.10986], "elements": 155, "t": 1792409216.9}
+{"ev": "interpreter", "bbox": [51.5019, -0.13184, 51.50874, -0.12085], "elements": 1, "t": 1792409218.5}
+{"ev": "interpreter", "bbox": [51.5019, -0.12085, 51.50874, -0.10986], "elements": 2, "t": 1792409220.2}
+{"ev": "interpreter", "bbox": [51.50874, -0.14282, 51.51558, -0.13184], "elements": 0, "t": 1792409221.9}
+{"ev": "interpreter", "bbox": [51.51558, -0.13184, 51.52242, -0.12085], "elements": 0, "t": 1792409223.6}
+{"ev": "flat", "tag": "london", "heapMB": 9.5, "lost": 0, "gls": null, "full": false, "failed": false, "stats": null, "cells": 7, "shown": {"b": 706, "r": 600, "g": 5, "w": 0, "p": 60}, "t": 1792409224.4}
+{"ev": "interpreter", "bbox": [51.51558, -0.14282, 51.52242, -0.13184], "elements": 0, "t": 1792409225.3}
+{"ev": "zoom18", "tag": "london", "t": 1792409226.0}
+{"ev": "sample", "tag": "london", "i": 0, "heapMB": 9.5, "lost": 0, "gls": null, "full": false, "failed": false, "stats": null, "cells": 8, "shown": {"b": 706, "r": 600, "g": 5, "w": 0, "p": 60}, "t": 1792409226.0}
+{"ev": "sample", "tag": "london", "i": 1, "heapMB": 9.5, "lost": 0, "gls": {"calls": 24, "triangles": 29997, "points": 320, "lines": 0, "frame": 2, "textures": 9, "geometries": 20, "programs": 11, "dpr": 1, "sprites": {"defs": 0, "tex": 0, "phone": true, "disposed": 0}}, "full": true, "failed": false, "stats": {"houses": 305, "roads": 412, "trees": 36, "draws": 21}, "cells": 8, "shown": {"b": 706, "r": 600, "g": 5, "w": 0, "p": 60}, "t": 1792409227.3}
+{"ev": "3D-OK", "tag": "london", "t": 1792409227.3}

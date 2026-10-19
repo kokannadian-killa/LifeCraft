@@ -1,0 +1,282 @@
+{"ev": "launch", "args": null, "t": 1792408825.7}
+{"ev": "context", "i": 1, "viewport": {"width": 390, "height": 844}, "geo": {"latitude": 53.5461, "longitude": -113.4938}, "t": 1792408825.9}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 1, "t": 1792408827.0}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 1, "t": 1792408828.0}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792408829.0}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 3, "t": 1792408830.0}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 3, "t": 1792408831.0}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 4, "t": 1792408832.0}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 5, "t": 1792408833.0}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 5, "t": 1792408834.0}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 15, "tris": 7423, "tex": 6, "geo": 13, "prog": 7}, "full": true, "stats": {"h": 0, "r": 1}, "zoom": 18, "cells": 6, "t": 1792408835.2}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 15, "tris": 7423, "tex": 6, "geo": 13, "prog": 7}, "full": true, "stats": {"h": 0, "r": 1}, "zoom": 18, "cells": 6, "t": 1792408836.0}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 15, "tris": 7423, "tex": 6, "geo": 13, "prog": 7}, "full": true, "stats": {"h": 0, "r": 1}, "zoom": 18, "cells": 6, "t": 1792408837.0}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 16, "tris": 3440, "tex": 62, "geo": 21, "prog": 19}, "full": true, "stats": {"h": 0, "r": 1}, "zoom": 18, "cells": 7, "t": 1792408838.6}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 16, "tris": 3440, "tex": 62, "geo": 24, "prog": 19}, "full": true, "stats": {"h": 0, "r": 1}, "zoom": 18, "cells": 7, "t": 1792408839.0}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 16, "tris": 3440, "tex": 65, "geo": 30, "prog": 19}, "full": true, "stats": {"h": 0, "r": 1}, "zoom": 18, "cells": 8, "t": 1792408840.0}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 16, "tris": 3440, "tex": 65, "geo": 30, "prog": 19}, "full": true, "stats": {"h": 0, "r": 1}, "zoom": 18, "cells": 8, "t": 1792408841.0}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 20, "tris": 4550, "tex": 71, "geo": 41, "prog": 23}, "full": true, "stats": {"h": 0, "r": 1}, "zoom": 18, "cells": 9, "t": 1792408842.0}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 24, "tris": 4992, "tex": 72, "geo": 44, "prog": 23}, "full": true, "stats": {"h": 0, "r": 1}, "zoom": 18, "cells": 10, "t": 1792408843.1}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 24, "tris": 4992, "tex": 72, "geo": 47, "prog": 23}, "full": true, "stats": {"h": 0, "r": 1}, "zoom": 18, "cells": 10, "t": 1792408844.0}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 24, "tris": 4992, "tex": 72, "geo": 47, "prog": 23}, "full": true, "stats": {"h": 0, "r": 1}, "zoom": 18, "cells": 10, "t": 1792408845.0}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 24, "tris": 4992, "tex": 72, "geo": 47, "prog": 23}, "full": true, "stats": {"h": 0, "r": 1}, "zoom": 18, "cells": 10, "t": 1792408846.4}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 24, "tris": 4992, "tex": 72, "geo": 47, "prog": 23}, "full": true, "stats": {"h": 0, "r": 1}, "zoom": 18, "cells": 10, "t": 1792408847.0}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 24, "tris": 4992, "tex": 72, "geo": 47, "prog": 23}, "full": true, "stats": {"h": 0, "r": 1}, "zoom": 18, "cells": 10, "t": 1792408848.0}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 24, "tris": 4992, "tex": 72, "geo": 47, "prog": 23}, "full": true, "stats": {"h": 0, "r": 1}, "zoom": 18, "cells": 10, "t": 1792408849.0}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 24, "tris": 4992, "tex": 72, "geo": 47, "prog": 23}, "full": true, "stats": {"h": 0, "r": 1}, "zoom": 18, "cells": 10, "t": 1792408850.4}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 24, "tris": 4992, "tex": 72, "geo": 47, "prog": 23}, "full": true, "stats": {"h": 0, "r": 1}, "zoom": 18, "cells": 10, "t": 1792408851.0}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 24, "tris": 4992, "tex": 72, "geo": 47, "prog": 23}, "full": true, "stats": {"h": 0, "r": 1}, "zoom": 18, "cells": 10, "t": 1792408852.4}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 24, "tris": 4992, "tex": 72, "geo": 47, "prog": 23}, "full": true, "stats": {"h": 0, "r": 1}, "zoom": 18, "cells": 10, "t": 1792408853.0}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 23, "tris": 4990, "tex": 72, "geo": 47, "prog": 23}, "full": true, "stats": {"h": 0, "r": 1}, "zoom": 18, "cells": 10, "t": 1792408854.7}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 93, "tris": 5134, "tex": 87, "geo": 47, "prog": 23}, "full": false, "stats": {"h": 0, "r": 1}, "zoom": 16, "cells": 10, "t": 1792408855.2}
+{"ev": "probe", "ctx": 1, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 93, "tris": 5134, "tex": 90, "geo": 47, "prog": 23}, "full": false, "stats": {"h": 0, "r": 1}, "zoom": 16, "cells": 10, "t": 1792408856.0}
+{"ev": "context", "i": 2, "viewport": {"width": 390, "height": 844}, "geo": null, "t": 1792408856.3}
+{"ev": "probe", "ctx": 2, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 1, "t": 1792408857.4}
+{"ev": "probe", "ctx": 2, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792408858.4}
+{"ev": "probe", "ctx": 2, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792408859.4}
+{"ev": "probe", "ctx": 2, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 3, "t": 1792408860.4}
+{"ev": "probe", "ctx": 2, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 4, "t": 1792408861.4}
+{"ev": "probe", "ctx": 2, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 4, "t": 1792408862.4}
+{"ev": "probe", "ctx": 2, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 5, "t": 1792408863.4}
+{"ev": "probe", "ctx": 2, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 5, "t": 1792408864.4}
+{"ev": "probe", "ctx": 2, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 6, "t": 1792408865.4}
+{"ev": "probe", "ctx": 2, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 6, "t": 1792408866.4}
+{"ev": "probe", "ctx": 2, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 7, "t": 1792408867.4}
+{"ev": "probe", "ctx": 2, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 8, "t": 1792408868.4}
+{"ev": "probe", "ctx": 2, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 8, "t": 1792408869.4}
+{"ev": "probe", "ctx": 2, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 9, "t": 1792408870.4}
+{"ev": "probe", "ctx": 2, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 29, "tris": 30275, "tex": 11, "geo": 24, "prog": 13}, "full": true, "stats": {"h": 171, "r": 52}, "zoom": 18, "cells": 10, "t": 1792408871.8}
+{"ev": "probe", "ctx": 2, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 27, "tris": 30167, "tex": 12, "geo": 23, "prog": 13}, "full": true, "stats": {"h": 171, "r": 52}, "zoom": 18, "cells": 10, "t": 1792408872.4}
+{"ev": "probe", "ctx": 2, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 34, "tris": 19513, "tex": 92, "geo": 30, "prog": 30}, "full": true, "stats": {"h": 171, "r": 52}, "zoom": 18, "cells": 11, "t": 1792408875.0}
+{"ev": "probe", "ctx": 2, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 34, "tris": 19513, "tex": 92, "geo": 38, "prog": 30}, "full": true, "stats": {"h": 171, "r": 52}, "zoom": 18, "cells": 12, "t": 1792408875.8}
+{"ev": "context", "i": 3, "viewport": {"width": 1366, "height": 860}, "geo": null, "t": 1792408876.3}
+{"ev": "probe", "ctx": 3, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 1, "t": 1792408878.2}
+{"ev": "probe", "ctx": 3, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792408879.2}
+{"ev": "probe", "ctx": 3, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792408880.2}
+{"ev": "probe", "ctx": 3, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 1, "t": 1792408881.3}
+{"ev": "probe", "ctx": 3, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792408882.3}
+{"ev": "context", "i": 4, "viewport": {"width": 390, "height": 844}, "geo": {"latitude": 53.46739, "longitude": -113.44159}, "t": 1792408882.7}
+{"ev": "probe", "ctx": 4, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 1, "t": 1792408883.7}
+{"ev": "probe", "ctx": 4, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792408884.7}
+{"ev": "probe", "ctx": 4, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792408885.7}
+{"ev": "probe", "ctx": 4, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 3, "t": 1792408886.7}
+{"ev": "probe", "ctx": 4, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 3, "t": 1792408887.7}
+{"ev": "probe", "ctx": 4, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 4, "t": 1792408888.7}
+{"ev": "probe", "ctx": 4, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 5, "t": 1792408889.7}
+{"ev": "probe", "ctx": 4, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 5, "t": 1792408890.7}
+{"ev": "probe", "ctx": 4, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 6, "t": 1792408891.7}
+{"ev": "probe", "ctx": 4, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 6, "t": 1792408892.7}
+{"ev": "probe", "ctx": 4, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 17, "cells": 7, "t": 1792408893.7}
+{"ev": "probe", "ctx": 4, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 17, "cells": 8, "t": 1792408894.7}
+{"ev": "probe", "ctx": 4, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 17, "cells": 8, "t": 1792408895.7}
+{"ev": "probe", "ctx": 4, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 27, "tris": 27913, "tex": 10, "geo": 22, "prog": 11}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 9, "t": 1792408897.4}
+{"ev": "probe", "ctx": 4, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 29, "tris": 27917, "tex": 12, "geo": 24, "prog": 13}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 9, "t": 1792408897.7}
+{"ev": "probe", "ctx": 4, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 29, "tris": 27917, "tex": 12, "geo": 24, "prog": 13}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 9, "t": 1792408898.7}
+{"ev": "probe", "ctx": 4, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 36, "tris": 17503, "tex": 94, "geo": 32, "prog": 28}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 9, "t": 1792408900.5}
+{"ev": "probe", "ctx": 4, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 36, "tris": 17503, "tex": 94, "geo": 36, "prog": 28}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 9, "t": 1792408901.1}
+{"ev": "probe", "ctx": 4, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 36, "tris": 17503, "tex": 94, "geo": 36, "prog": 28}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 9, "t": 1792408902.3}
+{"ev": "context", "i": 5, "viewport": {"width": 390, "height": 844}, "geo": {"latitude": 51.5115, "longitude": -0.125}, "t": 1792408903.2}
+{"ev": "probe", "ctx": 5, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 1, "t": 1792408904.3}
+{"ev": "probe", "ctx": 5, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792408905.3}
+{"ev": "probe", "ctx": 5, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792408906.3}
+{"ev": "probe", "ctx": 5, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 3, "t": 1792408907.3}
+{"ev": "probe", "ctx": 5, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 4, "t": 1792408908.3}
+{"ev": "probe", "ctx": 5, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 4, "t": 1792408909.3}
+{"ev": "probe", "ctx": 5, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 5, "t": 1792408910.3}
+{"ev": "probe", "ctx": 5, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 5, "t": 1792408911.3}
+{"ev": "probe", "ctx": 5, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 6, "t": 1792408912.3}
+{"ev": "probe", "ctx": 5, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 7, "t": 1792408913.3}
+{"ev": "probe", "ctx": 5, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 17, "cells": 7, "t": 1792408914.3}
+{"ev": "probe", "ctx": 5, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 17, "cells": 8, "t": 1792408915.3}
+{"ev": "probe", "ctx": 5, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 17, "cells": 8, "t": 1792408916.3}
+{"ev": "probe", "ctx": 5, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 18, "cells": 9, "t": 1792408917.3}
+{"ev": "probe", "ctx": 5, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 24, "tris": 29997, "tex": 9, "geo": 20, "prog": 11}, "full": true, "stats": {"h": 305, "r": 412}, "zoom": 18, "cells": 10, "t": 1792408918.3}
+{"ev": "context", "i": 6, "viewport": {"width": 1366, "height": 860}, "geo": {"latitude": 53.46739, "longitude": -113.44159}, "t": 1792408919.3}
+{"ev": "probe", "ctx": 6, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 1, "t": 1792408920.4}
+{"ev": "probe", "ctx": 6, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792408921.4}
+{"ev": "probe", "ctx": 6, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792408922.4}
+{"ev": "probe", "ctx": 6, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 3, "t": 1792408923.4}
+{"ev": "probe", "ctx": 6, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 3, "t": 1792408924.4}
+{"ev": "probe", "ctx": 6, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 4, "t": 1792408925.4}
+{"ev": "probe", "ctx": 6, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 5, "t": 1792408926.4}
+{"ev": "probe", "ctx": 6, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 5, "t": 1792408927.4}
+{"ev": "probe", "ctx": 6, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 6, "t": 1792408928.4}
+{"ev": "probe", "ctx": 6, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 7, "t": 1792408929.4}
+{"ev": "probe", "ctx": 6, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 17, "cells": 7, "t": 1792408930.4}
+{"ev": "probe", "ctx": 6, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 17, "cells": 8, "t": 1792408931.4}
+{"ev": "context", "i": 7, "viewport": {"width": 390, "height": 844}, "geo": {"latitude": 53.5461, "longitude": -113.4938}, "t": 1792408932.2}
+{"ev": "probe", "ctx": 7, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 1, "t": 1792408933.3}
+{"ev": "probe", "ctx": 7, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792408934.3}
+{"ev": "probe", "ctx": 7, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792408935.3}
+{"ev": "probe", "ctx": 7, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 3, "t": 1792408936.3}
+{"ev": "probe", "ctx": 7, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 4, "t": 1792408937.3}
+{"ev": "probe", "ctx": 7, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 22, "tris": 49376, "tex": 11, "geo": 20, "prog": 12}, "full": false, "stats": {"h": 57, "r": 13}, "zoom": 18, "cells": 4, "t": 1792408938.7}
+{"ev": "probe", "ctx": 7, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 33, "tris": 49323, "tex": 11, "geo": 29, "prog": 14}, "full": true, "stats": {"h": 57, "r": 13}, "zoom": 18, "cells": 5, "t": 1792408939.3}
+{"ev": "probe", "ctx": 7, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 28, "tris": 5528, "tex": 142, "geo": 32, "prog": 30}, "full": true, "stats": {"h": 58, "r": 13}, "zoom": 18, "cells": 5, "t": 1792408941.8}
+{"ev": "probe", "ctx": 7, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 28, "tris": 5506, "tex": 142, "geo": 50, "prog": 30}, "full": true, "stats": {"h": 57, "r": 13}, "zoom": 18, "cells": 6, "t": 1792408942.3}
+{"ev": "probe", "ctx": 7, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 28, "tris": 5506, "tex": 142, "geo": 50, "prog": 30}, "full": true, "stats": {"h": 57, "r": 13}, "zoom": 18, "cells": 6, "t": 1792408943.3}
+{"ev": "context", "i": 8, "viewport": {"width": 390, "height": 844}, "geo": {"latitude": 53.46739, "longitude": -113.44159}, "t": 1792408943.3}
+{"ev": "probe", "ctx": 8, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 1, "t": 1792408944.4}
+{"ev": "probe", "ctx": 8, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792408945.4}
+{"ev": "probe", "ctx": 8, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792408946.4}
+{"ev": "probe", "ctx": 8, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 3, "t": 1792408947.4}
+{"ev": "probe", "ctx": 8, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 4, "t": 1792408948.4}
+{"ev": "probe", "ctx": 8, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 4, "t": 1792408949.4}
+{"ev": "context", "i": 9, "viewport": {"width": 390, "height": 844}, "geo": {"latitude": 53.46739, "longitude": -113.44159}, "t": 1792408949.9}
+{"ev": "probe", "ctx": 9, "heapMB": 24.8, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 1, "t": 1792408950.9}
+{"ev": "probe", "ctx": 9, "heapMB": 24.8, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792408951.9}
+{"ev": "probe", "ctx": 9, "heapMB": 24.8, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792408952.9}
+{"ev": "probe", "ctx": 9, "heapMB": 24.8, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 3, "t": 1792408953.9}
+{"ev": "probe", "ctx": 9, "heapMB": 24.8, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 4, "t": 1792408954.9}
+{"ev": "context", "i": 10, "viewport": {"width": 390, "height": 844}, "geo": {"latitude": 53.46739, "longitude": -113.44159}, "t": 1792408955.8}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 1, "t": 1792408956.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792408957.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792408958.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 3, "t": 1792408959.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 25, "tris": 27873, "tex": 10, "geo": 21, "prog": 11}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 4, "t": 1792408961.4}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 27, "tris": 27913, "tex": 10, "geo": 22, "prog": 11}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 4, "t": 1792408961.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 36, "tris": 18181, "tex": 70, "geo": 30, "prog": 28}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 4, "t": 1792408962.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 35, "tris": 17489, "tex": 99, "geo": 32, "prog": 40}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 5, "t": 1792408966.2}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 36, "tris": 17801, "tex": 311, "geo": 45, "prog": 43}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 6, "t": 1792408967.2}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 36, "tris": 17801, "tex": 311, "geo": 64, "prog": 43}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 6, "t": 1792408967.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 36, "tris": 17801, "tex": 311, "geo": 102, "prog": 43}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 7, "t": 1792408969.0}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 36, "tris": 17801, "tex": 311, "geo": 102, "prog": 43}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 7, "t": 1792408969.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 36, "tris": 17801, "tex": 311, "geo": 140, "prog": 43}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 8, "t": 1792408970.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 36, "tris": 17801, "tex": 311, "geo": 140, "prog": 43}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 8, "t": 1792408971.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 36, "tris": 17801, "tex": 311, "geo": 178, "prog": 43}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 9, "t": 1792408973.1}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 36, "tris": 17801, "tex": 311, "geo": 178, "prog": 43}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408974.5}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 36, "tris": 17801, "tex": 311, "geo": 178, "prog": 43}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408974.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 36, "tris": 17801, "tex": 311, "geo": 178, "prog": 43}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408975.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 36, "tris": 17801, "tex": 311, "geo": 178, "prog": 43}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408976.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 38, "tris": 17805, "tex": 311, "geo": 178, "prog": 43}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408978.1}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 38, "tris": 17805, "tex": 311, "geo": 178, "prog": 43}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408979.0}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 35, "tris": 17799, "tex": 314, "geo": 178, "prog": 43}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408980.0}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 39, "tris": 17807, "tex": 316, "geo": 180, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408980.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 40, "tris": 17809, "tex": 317, "geo": 180, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408981.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 40, "tris": 17809, "tex": 317, "geo": 180, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408982.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 42, "tris": 17813, "tex": 318, "geo": 180, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408983.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 42, "tris": 17813, "tex": 318, "geo": 180, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408984.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 42, "tris": 17813, "tex": 318, "geo": 180, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408985.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 42, "tris": 17813, "tex": 318, "geo": 180, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408986.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 42, "tris": 17813, "tex": 318, "geo": 180, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408987.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 42, "tris": 17813, "tex": 318, "geo": 180, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408988.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 42, "tris": 17813, "tex": 318, "geo": 180, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408989.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 35, "tris": 17799, "tex": 318, "geo": 180, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408990.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 36, "tris": 17801, "tex": 321, "geo": 180, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408991.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 35, "tris": 17799, "tex": 321, "geo": 180, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408992.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 33, "tris": 17795, "tex": 321, "geo": 180, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408994.0}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 33, "tris": 17795, "tex": 321, "geo": 180, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408995.0}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 36, "tris": 17801, "tex": 321, "geo": 180, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408995.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 36, "tris": 17801, "tex": 321, "geo": 180, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408996.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 36, "tris": 17801, "tex": 321, "geo": 180, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408997.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 36, "tris": 17801, "tex": 321, "geo": 180, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408998.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 36, "tris": 17801, "tex": 321, "geo": 180, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792408999.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 40, "tris": 17809, "tex": 331, "geo": 181, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409001.1}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 40, "tris": 17809, "tex": 331, "geo": 181, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409001.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 40, "tris": 17809, "tex": 331, "geo": 181, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409002.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 40, "tris": 17809, "tex": 331, "geo": 181, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409003.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 40, "tris": 17809, "tex": 331, "geo": 181, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409004.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 40, "tris": 17809, "tex": 331, "geo": 181, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409005.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 40, "tris": 17809, "tex": 331, "geo": 181, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409006.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 40, "tris": 17809, "tex": 331, "geo": 181, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409007.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 40, "tris": 17809, "tex": 331, "geo": 181, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409008.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 40, "tris": 17809, "tex": 331, "geo": 181, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409009.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 40, "tris": 17809, "tex": 331, "geo": 181, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 19, "cells": 9, "t": 1792409011.2}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 40, "tris": 17809, "tex": 331, "geo": 181, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 19, "cells": 9, "t": 1792409011.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 40, "tris": 17809, "tex": 331, "geo": 181, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 19, "cells": 9, "t": 1792409013.2}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 40, "tris": 17809, "tex": 331, "geo": 181, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 19, "cells": 9, "t": 1792409013.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 40, "tris": 17807, "tex": 331, "geo": 181, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 19, "cells": 9, "t": 1792409014.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 40, "tris": 17809, "tex": 331, "geo": 181, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 19, "cells": 9, "t": 1792409016.8}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 40, "tris": 17809, "tex": 331, "geo": 181, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 19, "cells": 9, "t": 1792409016.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 40, "tris": 17809, "tex": 331, "geo": 181, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 19, "cells": 9, "t": 1792409017.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 40, "tris": 17809, "tex": 331, "geo": 181, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 19, "cells": 9, "t": 1792409020.7}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 145, "tris": 18023, "tex": 354, "geo": 182, "prog": 44}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 16, "cells": 9, "t": 1792409020.9}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 173, "tris": 18079, "tex": 360, "geo": 182, "prog": 44}, "full": false, "stats": {"h": 203, "r": 52}, "zoom": 16, "cells": 9, "t": 1792409022.6}
+{"ev": "probe", "ctx": 10, "heapMB": 12.1, "glctx": 1, "lost": 0, "gl": {"calls": 170, "tris": 18073, "tex": 366, "geo": 182, "prog": 44}, "full": false, "stats": {"h": 203, "r": 52}, "zoom": 16, "cells": 9, "t": 1792409022.9}
+{"ev": "context", "i": 11, "viewport": {"width": 1366, "height": 860}, "geo": {"latitude": 53.46739, "longitude": -113.44159}, "t": 1792409023.9}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 1, "t": 1792409025.0}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792409025.9}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792409026.9}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 3, "t": 1792409028.0}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 4, "t": 1792409029.1}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 0, "gl": {"calls": 36, "tris": 28160, "tex": 10, "geo": 29, "prog": 13}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 4, "t": 1792409030.7}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 0, "gl": {"calls": 36, "tris": 28160, "tex": 10, "geo": 29, "prog": 13}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 5, "t": 1792409031.2}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 0, "gl": {"calls": 33, "tris": 27933, "tex": 15, "geo": 31, "prog": 16}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 5, "t": 1792409032.5}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 0, "gl": {"calls": 35, "tris": 17517, "tex": 67, "geo": 37, "prog": 21}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 6, "t": 1792409034.9}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 0, "gl": {"calls": 35, "tris": 17517, "tex": 67, "geo": 40, "prog": 21}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 7, "t": 1792409036.0}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 0, "gl": {"calls": 36, "tris": 17791, "tex": 82, "geo": 44, "prog": 24}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 7, "t": 1792409036.9}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 0, "gl": {"calls": 38, "tris": 18113, "tex": 309, "geo": 54, "prog": 39}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 8, "t": 1792409044.3}
+{"ev": "probe", "ctx": 11, "lost": 1, "t": 1792409044.3}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 1, "gl": {"calls": 38, "tris": 18113, "tex": 309, "geo": 46, "prog": 39}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 9, "t": 1792409045.1}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 1, "gl": {"calls": 0, "tris": 0, "tex": 0, "geo": 0, "prog": 0}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 9, "t": 1792409045.9}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 1, "gl": {"calls": 0, "tris": 0, "tex": 0, "geo": 0, "prog": 0}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 9, "t": 1792409046.9}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 1, "gl": {"calls": 38, "tris": 18113, "tex": 288, "geo": 33, "prog": 15}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 9, "t": 1792409050.5}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 1, "gl": {"calls": 38, "tris": 18113, "tex": 288, "geo": 33, "prog": 15}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409050.9}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 1, "gl": {"calls": 38, "tris": 18113, "tex": 288, "geo": 33, "prog": 15}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409052.7}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 1, "gl": {"calls": 38, "tris": 18113, "tex": 288, "geo": 33, "prog": 15}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409052.9}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 1, "gl": {"calls": 38, "tris": 18113, "tex": 288, "geo": 33, "prog": 15}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409054.0}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 1, "gl": {"calls": 38, "tris": 18113, "tex": 288, "geo": 33, "prog": 15}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409054.9}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 1, "gl": {"calls": 38, "tris": 18113, "tex": 288, "geo": 33, "prog": 15}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409055.9}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 1, "gl": {"calls": 40, "tris": 18117, "tex": 296, "geo": 35, "prog": 16}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409057.7}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 1, "gl": {"calls": 40, "tris": 18117, "tex": 296, "geo": 35, "prog": 16}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409057.9}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 1, "gl": {"calls": 44, "tris": 18125, "tex": 298, "geo": 35, "prog": 16}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409058.9}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 1, "gl": {"calls": 46, "tris": 18129, "tex": 298, "geo": 35, "prog": 16}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409059.9}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 1, "gl": {"calls": 46, "tris": 18129, "tex": 298, "geo": 35, "prog": 16}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409060.9}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 1, "gl": {"calls": 46, "tris": 18129, "tex": 298, "geo": 35, "prog": 16}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409061.9}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 1, "gl": {"calls": 46, "tris": 18129, "tex": 298, "geo": 35, "prog": 16}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409062.9}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 1, "gl": {"calls": 46, "tris": 18129, "tex": 298, "geo": 35, "prog": 16}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409064.0}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 1, "gl": {"calls": 46, "tris": 18129, "tex": 298, "geo": 35, "prog": 16}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409065.3}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 1, "gl": {"calls": 46, "tris": 18129, "tex": 298, "geo": 35, "prog": 16}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409065.9}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 1, "gl": {"calls": 46, "tris": 18129, "tex": 298, "geo": 35, "prog": 16}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409067.8}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 1, "gl": {"calls": 195, "tris": 18431, "tex": 330, "geo": 37, "prog": 16}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 16, "cells": 9, "t": 1792409068.7}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 1, "gl": {"calls": 239, "tris": 18519, "tex": 349, "geo": 37, "prog": 16}, "full": false, "stats": {"h": 203, "r": 52}, "zoom": 16, "cells": 9, "t": 1792409069.1}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 1, "gl": {"calls": 257, "tris": 18555, "tex": 355, "geo": 37, "prog": 16}, "full": false, "stats": {"h": 203, "r": 52}, "zoom": 16, "cells": 9, "t": 1792409070.0}
+{"ev": "probe", "ctx": 11, "heapMB": 18.4, "glctx": 1, "lost": 1, "gl": {"calls": 257, "tris": 18555, "tex": 355, "geo": 37, "prog": 16}, "full": false, "stats": {"h": 203, "r": 52}, "zoom": 16, "cells": 9, "t": 1792409070.9}
+{"ev": "context", "i": 12, "viewport": {"width": 390, "height": 844}, "geo": {"latitude": 53.46739, "longitude": -113.44159}, "t": 1792409071.2}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 1, "t": 1792409072.2}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792409073.2}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792409074.2}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 27, "tris": 27913, "tex": 10, "geo": 22, "prog": 11}, "full": false, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 3, "t": 1792409075.3}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 29, "tris": 27917, "tex": 12, "geo": 24, "prog": 13}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 3, "t": 1792409076.2}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 35, "tris": 17487, "tex": 93, "geo": 31, "prog": 28}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 4, "t": 1792409078.5}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 35, "tris": 17487, "tex": 93, "geo": 43, "prog": 28}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 5, "t": 1792409079.2}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 36, "tris": 17503, "tex": 94, "geo": 44, "prog": 28}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 5, "t": 1792409080.3}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 31, "tris": 17853, "tex": 222, "geo": 73, "prog": 30}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 6, "t": 1792409081.8}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 31, "tris": 17853, "tex": 222, "geo": 99, "prog": 30}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 7, "t": 1792409082.2}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 31, "tris": 17853, "tex": 222, "geo": 99, "prog": 30}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 7, "t": 1792409083.2}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 31, "tris": 17853, "tex": 222, "geo": 125, "prog": 30}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 8, "t": 1792409084.5}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 31, "tris": 17853, "tex": 222, "geo": 138, "prog": 30}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 9, "t": 1792409085.5}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 31, "tris": 17853, "tex": 222, "geo": 151, "prog": 30}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 9, "t": 1792409086.2}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 31, "tris": 17853, "tex": 222, "geo": 151, "prog": 30}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 9, "t": 1792409087.4}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 31, "tris": 17853, "tex": 222, "geo": 151, "prog": 30}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 9, "t": 1792409088.2}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 31, "tris": 17853, "tex": 222, "geo": 151, "prog": 30}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 9, "t": 1792409089.2}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 31, "tris": 17853, "tex": 222, "geo": 151, "prog": 30}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 9, "t": 1792409090.2}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 31, "tris": 17853, "tex": 222, "geo": 151, "prog": 30}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 9, "t": 1792409091.5}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 31, "tris": 17853, "tex": 222, "geo": 151, "prog": 30}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 9, "t": 1792409092.2}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 31, "tris": 17853, "tex": 222, "geo": 151, "prog": 30}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409094.4}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 31, "tris": 17853, "tex": 222, "geo": 151, "prog": 30}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409095.2}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 31, "tris": 17853, "tex": 222, "geo": 151, "prog": 30}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409096.2}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 31, "tris": 17853, "tex": 222, "geo": 151, "prog": 30}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409097.2}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 30, "tris": 17851, "tex": 222, "geo": 151, "prog": 30}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409099.9}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 30, "tris": 17851, "tex": 222, "geo": 151, "prog": 30}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409100.2}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 30, "tris": 17851, "tex": 222, "geo": 151, "prog": 30}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409102.1}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 30, "tris": 17851, "tex": 222, "geo": 151, "prog": 30}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 20, "cells": 9, "t": 1792409102.4}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 160, "tris": 18115, "tex": 257, "geo": 152, "prog": 31}, "full": false, "stats": {"h": 203, "r": 52}, "zoom": 16, "cells": 9, "t": 1792409103.7}
+{"ev": "probe", "ctx": 12, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 170, "tris": 18135, "tex": 275, "geo": 152, "prog": 31}, "full": false, "stats": {"h": 203, "r": 52}, "zoom": 16, "cells": 9, "t": 1792409104.4}
+{"ev": "context", "i": 13, "viewport": {"width": 1366, "height": 860}, "geo": {"latitude": 53.46739, "longitude": -113.44159}, "t": 1792409104.8}
+{"ev": "probe", "ctx": 13, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 1, "t": 1792409105.8}
+{"ev": "probe", "ctx": 13, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792409106.8}
+{"ev": "probe", "ctx": 13, "heapMB": 9.5, "glctx": 0, "lost": 0, "full": false, "stats": null, "zoom": 16, "cells": 2, "t": 1792409107.9}
+{"ev": "probe", "ctx": 13, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 33, "tris": 27925, "tex": 11, "geo": 24, "prog": 13}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 3, "t": 1792409109.6}
+{"ev": "probe", "ctx": 13, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 31, "tris": 27885, "tex": 14, "geo": 24, "prog": 13}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 3, "t": 1792409109.9}
+{"ev": "probe", "ctx": 13, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 31, "tris": 27885, "tex": 14, "geo": 24, "prog": 13}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 3, "t": 1792409110.8}
+{"ev": "probe", "ctx": 13, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 44, "tris": 17269, "tex": 102, "geo": 31, "prog": 26}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 4, "t": 1792409114.2}
+{"ev": "probe", "ctx": 13, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 44, "tris": 17269, "tex": 105, "geo": 39, "prog": 26}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 5, "t": 1792409115.2}
+{"ev": "probe", "ctx": 13, "heapMB": 9.5, "glctx": 1, "lost": 0, "gl": {"calls": 44, "tris": 17269, "tex": 105, "geo": 43, "prog": 26}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 5, "t": 1792409117.0}
+{"ev": "probe", "ctx": 13, "lost": 1, "t": 1792409117.1}
+{"ev": "probe", "ctx": 13, "heapMB": 9.5, "glctx": 1, "lost": 1, "gl": {"calls": 44, "tris": 17269, "tex": 103, "geo": 26, "prog": 26}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 6, "t": 1792409117.8}
+{"ev": "probe", "ctx": 13, "heapMB": 9.5, "glctx": 1, "lost": 1, "gl": {"calls": 0, "tris": 0, "tex": 0, "geo": 0, "prog": 0}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 6, "t": 1792409118.8}
+{"ev": "probe", "ctx": 13, "heapMB": 9.5, "glctx": 1, "lost": 1, "gl": {"calls": 0, "tris": 0, "tex": 0, "geo": 0, "prog": 0}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 6, "t": 1792409119.9}
+{"ev": "probe", "ctx": 13, "heapMB": 9.5, "glctx": 1, "lost": 1, "gl": {"calls": 0, "tris": 0, "tex": 0, "geo": 0, "prog": 0}, "full": true, "stats": {"h": 203, "r": 52}, "zoom": 18, "cells": 6, "t": 1792409122.4}
+{"ev": "CRASH", "ctx": 13, "t": 1792409122.4}
+{"ev": "end", "t": 1792409122.8}

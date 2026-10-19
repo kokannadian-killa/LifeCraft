@@ -48,3 +48,20 @@
 - 00:14 spawnfix done; control running
 - 00:20 gate: spawnfix FAIL (downtown walk LT 16011, +18%), control PASS (14105). microbench randomWalkablePoint cost
 - 00:21 rwp cost +0.1-0.2 ms/call (negligible). DONE
+- 03:32 NEW: 3 alternating downtown pairs. load 5.35; other bot's web/tests-e2e-map.py just started; qa-48ab-r3 hung 0%. waiting up to ~12 min for e2e
+- 03:41 box busy (load ~25: other bots' tests-battle/e2e + git pack in web/). running pairs anyway via tools/perf/pairs.sh (log results/pairs-log.txt, skips done runs)
+- 04:06 pairs in progress
+- 04:07 pairs crashed under load; stopped, waiting for quieter box
+- 04:49 NEW: e2e London crash debug. pairs stopped
+- 04:55 wrote tools/diag/e2e_london.py; box load ~147, waiting
+- 05:08 still loaded (load 39, avail 4G); waiting
+- 05:17 load ~9, avail 6G: repro run head-both
+- 05:18 isolated sec4 on head: no crash (3D OK both). running full e2e on head
+- 05:20 full e2e on head crashed at line 176 (sec 2 setZoom(18)), 34 PASS. -> crash not London-specific. instrumented run
+- 05:26 instrumented: GPU process exit_code=9 x2 + renderer Target crashed; dmesg: global OOM killer killed chrome-headless (shmem ~590MB, anon ~370MB, oom_score_adj 300). heap <=25MB, contexts fresh. root cause = box OOM
+- 05:27 e2e_guard.py written; running on head (bg, log tools/diag/e2e_guard-head.jsonl)
+- 05:38 guard run: CRASH at line 284, 70 PASS; test tree peak 4.3 GB (gpu-process anon up to 2440 MB + shmem 500, renderer 350+590); avail fell to 0.8 GB at crash. measuring texture bytes
+- 05:40 static: no cross-section leak (gpu anon back to ~60MB between contexts); 90-366 live textures per 3D context; atlases 2368x1355 x3 maps (~16MB each w/ mips). waiting <=20 min for 4GB to run gl_texmem
+- 05:41 gl_texmem: mobile 306 live tex/137 MB, desktop 341/312 MB; sprites registry tex 850, disposed 0. running cycle test
+- 05:42 gl_cycle: in one page live tex 94->475, geometries 36->239, sprite registry tex 813->1255 disposed 0, renderer RSS 867->1060 MB; gpu 1.5-2.0 GB in 3D. => within-page accumulation (game) + big per-view footprint
+- 05:44 cycle+sweep run crashed (started at 3 GB avail - my mistake); no more heavy runs. writing report

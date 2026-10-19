@@ -1,0 +1,23 @@
+{"ev": "launch", "args": [], "tags": ["leeridge", "london"], "web": "/workspace/lifecraft/web-tb-head", "t": 1792408646.3}
+{"ev": "osm", "status": 404, "url": "http://localhost:34377/api/osm?bbox=53.46189,-113.44482,53.46843,-113.43384", "t": 1792408646.9}
+{"ev": "console", "tag": "leeridge", "text": "Failed to load resource: the server responded with a status of 404 (File not found)", "t": 1792408646.9}
+{"ev": "flat", "tag": "leeridge", "heapMB": 15.4, "lost": 0, "gls": null, "full": false, "failed": false, "stats": null, "cells": 7, "shown": {"b": 900, "r": 600, "g": 120, "w": 0, "p": 9}, "t": 1792408657.2}
+{"ev": "zoom18", "tag": "leeridge", "t": 1792408659.0}
+{"ev": "sample", "tag": "leeridge", "i": 0, "heapMB": 15.4, "lost": 0, "gls": null, "full": false, "failed": false, "stats": null, "cells": 8, "shown": {"b": 900, "r": 249, "g": 47, "w": 0, "p": 0}, "t": 1792408659.1}
+{"ev": "sample", "tag": "leeridge", "i": 1, "heapMB": 15.4, "lost": 0, "gls": {"calls": 23, "triangles": 6058, "points": 320, "lines": 0, "frame": 1, "textures": 11, "geometries": 20, "programs": 13, "dpr": 1, "sprites": {"defs": 0, "tex": 0, "phone": true, "disposed": 0}}, "full": true, "failed": false, "stats": {"houses": 35, "roads": 11, "trees": 7, "draws": 20}, "cells": 8, "shown": {"b": 900, "r": 249, "g": 47, "w": 0, "p": 0}, "t": 1792408660.2}
+{"ev": "3D-OK", "tag": "leeridge", "t": 1792408660.2}
+{"ev": "osm", "status": 404, "url": "http://localhost:34377/api/osm?bbox=53.46189,-113.44482,53.46843,-113.43384", "t": 1792408660.7}
+{"ev": "console", "tag": "london", "text": "Failed to load resource: the server responded with a status of 404 (File not found)", "t": 1792408660.7}
+{"ev": "interpreter", "bbox": [51.50874, -0.13184, 51.51558, -0.12085], "elements": 2168, "t": 1792408662.3}
+{"ev": "interpreter", "bbox": [51.50874, -0.12085, 51.51558, -0.10986], "elements": 155, "t": 1792408663.9}
+{"ev": "interpreter", "bbox": [51.5019, -0.13184, 51.50874, -0.12085], "elements": 1, "t": 1792408665.7}
+{"ev": "interpreter", "bbox": [51.5019, -0.12085, 51.50874, -0.10986], "elements": 2, "t": 1792408667.3}
+{"ev": "interpreter", "bbox": [51.50874, -0.14282, 51.51558, -0.13184], "elements": 0, "t": 1792408668.9}
+{"ev": "interpreter", "bbox": [51.51558, -0.13184, 51.52242, -0.12085], "elements": 0, "t": 1792408670.6}
+{"ev": "flat", "tag": "london", "heapMB": 9.5, "lost": 0, "gls": null, "full": false, "failed": false, "stats": null, "cells": 7, "shown": {"b": 706, "r": 600, "g": 5, "w": 0, "p": 60}, "t": 1792408671.2}
+{"ev": "interpreter", "bbox": [51.51558, -0.14282, 51.52242, -0.13184], "elements": 0, "t": 1792408672.3}
+{"ev": "zoom18", "tag": "london", "t": 1792408672.9}
+{"ev": "sample", "tag": "london", "i": 0, "heapMB": 9.5, "lost": 0, "gls": null, "full": false, "failed": false, "stats": null, "cells": 8, "shown": {"b": 706, "r": 600, "g": 5, "w": 0, "p": 60}, "t": 1792408673.0}
+{"ev": "interpreter", "bbox": [51.51558, -0.12085, 51.52242, -0.10986], "elements": 0, "t": 1792408675.1}
+{"ev": "sample", "tag": "london", "i": 1, "heapMB": 9.5, "lost": 0, "gls": {"calls": 24, "triangles": 29997, "points": 320, "lines": 0, "frame": 2, "textures": 9, "geometries": 20, "programs": 11, "dpr": 1, "sprites": {"defs": 0, "tex": 0, "phone": true, "disposed": 0}}, "full": true, "failed": false, "stats": {"houses": 305, "roads": 412, "trees": 36, "draws": 21}, "cells": 9, "shown": {"b": 706, "r": 600, "g": 5, "w": 0, "p": 60}, "t": 1792408675.2}
+{"ev": "3D-OK", "tag": "london", "t": 1792408675.2}
