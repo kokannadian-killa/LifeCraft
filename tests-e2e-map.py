@@ -386,7 +386,7 @@ with sync_playwright() as p:
         px = [sum(1 for v in d if v > 40), round(sum(d) / len(d), 1)]
         ok(f'3D realm {tag}: rendered world has visible lit content', px[0] > 150 and px[1] > 18, px)
         hr = pg.evaluate("(()=>{const h=document.querySelector('#world .hero3d').getBoundingClientRect();return [h.height/innerHeight, document.querySelector('#world .hero3d img').getAttribute('src')]})()")
-        ok(f'3D realm {tag}: player back view kept at life size', 0.18 <= hr[0] <= 0.3 and 'back-' in hr[1], hr)
+        ok(f'3D realm {tag}: player back view kept at life size', 0.18 <= hr[0] <= 0.3 and ('back-' in hr[1] or '/views/back/' in hr[1]), hr)  # 1e8ba4db: the DOM hero uses the class sprite's own back view
         pg.evaluate("document.querySelectorAll('.toast,#toast').forEach(t=>t.hidden=true)")
         clear_modal(pg); pg.evaluate("document.getElementById('modal').hidden=true")
         pg.screenshot(path=f'shots/map3d-after-{tag}.png')
