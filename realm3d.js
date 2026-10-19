@@ -9,7 +9,7 @@ import * as RURAL from "./rural3d.js";
 import * as HAUNT from "./haunts.js";
 import * as MS from "./mapsprites.js";
 import * as AMB from "./ambient3d.js";
-import { peek as peekSprite } from "./sprites25d.js";
+import { peek as peekSprite, flushShadows } from "./sprites25d.js";
 import * as BB25 from "./buildings25d.js";
 import * as TER from "./terrain3d.js";
 import * as BD from "./backdrop3d.js";
@@ -374,7 +374,7 @@ function init(canvas) {
   const dpr = Math.min(window.devicePixelRatio || 1, (canvas.clientWidth || innerWidth) < 700 ? 1.25 : 1.5);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: dpr < 1.4, alpha: false, powerPreference: "high-performance" });
   renderer.setPixelRatio(dpr); renderer.setClearColor(FOG, 1); renderer.localClippingEnabled = true;
-  const scene = new THREE.Scene();
+  const scene = new THREE.Scene(); scene.onBeforeRender = () => { try { flushShadows(scene); } catch (e) {} }; // all contact shadows: 1 draw
   scene.fog = new THREE.Fog(FOG, 1000, 2000);
   const camera = new THREE.PerspectiveCamera(60, 1, 5, 1e6);
   const world = new THREE.Group(); world.matrixAutoUpdate = false; scene.add(world);
@@ -427,7 +427,10 @@ function build(s, cx, cy, skip, rad) {
   // Batches per material and per quadrant around the build centre: still few draw calls, but the
   // quadrants behind the camera are frustum-culled.
   const KINDS = ["grass", "stubble", "forest", "parking", "marsh", "dirt", "gravel", "cobble", "path", "sidewalk", "mud", "wall", "lit", "roof", "fence", "stone", "hedge"];
-  const Q = [0, 1, 2, 3].map(() => Object.fromEntries(KINDS.map((k) => [k, new Batch()])));
+  // Flat ground layers (roads, verges, paths, lots, fields) are one batch each, not one per quadrant: they are cheap
+  // to draw and quadrant culling barely saved anything at street level, but it cost ~10 draw calls.
+  const FLATK = new Set(["grass", "stubble", "parking", "marsh", "dirt", "gravel", "cobble", "path", "sidewalk", "mud"]), FB = Object.fromEntries([...FLATK].map((k) => [k, new Batch()]));
+  const Q = [0, 1, 2, 3].map(() => Object.fromEntries(KINDS.map((k) => [k, FLATK.has(k) ? FB[k] : new Batch()])));
   const quad = (pts) => { let x = 0, y = 0; for (const p of pts) { x += p[0]; y += p[1]; } x /= pts.length; y /= pts.length; return (x > cx ? 1 : 0) + (y > cy ? 2 : 0); };
   let B = Q[0];
   const walkways = []; // sidewalk segments for ambient wanderers
@@ -539,7 +542,7 @@ function build(s, cx, cy, skip, rad) {
     if (o && d2 < OCC_R * OCC_R) occ.push(o);
   }
   const group = new THREE.Group();
-  Q.forEach((B, qi) => { for (const k in B) { const g = B[k].geom(); if (g) { const m = new THREE.Mesh(g, R.M[k]); m.name = k; m.userData.q = qi; group.add(m); } } });
+  const doneB = new Set(); Q.forEach((B, qi) => { for (const k in B) { if (doneB.has(B[k])) continue; doneB.add(B[k]); const g = B[k].geom(); if (g) { const m = new THREE.Mesh(g, R.M[k]); m.name = k; m.userData.q = qi; group.add(m); } } });
   if (bbList.length) { // depth-only footprint boxes (+ cutaway shader) after the billboards, then the billboards
     if (!R.M.depth) R.M.depth = cutMat(new THREE.MeshBasicMaterial({ colorWrite: false }));
     for (const k in DQ) { const g = DQ[k].geom(); if (g) { const m = new THREE.Mesh(g, R.M.depth); m.name = "depth-" + k; m.renderOrder = 2; group.add(m); } }
