@@ -33,3 +33,11 @@
 - run 1 f6a6 load start [10.26 12.86 12.90] end [15.34 15.27 13.92] dir /workspace/lifecraft/qa/tools/perf/results/qa-f6a6-r1-20261018-235212 ::  idle  lt= 13178/3695  n= 14  fps= 0.5 ;  walk  lt= 23647/2025  n= 66  fps= 0.8 ; 
 - run 2 48ab load start [15.34 15.27 13.92] end [2.43 3.05 7.87] dir  :: FAILED: 
 - run 2 f6a6 load start [2.39 3.03 7.84] end [7.48 5.04 7.79] dir /workspace/lifecraft/qa/tools/perf/results/qa-f6a6-r2-20261019-000914 ::  idle  lt= 13532/1526  n= 21  fps= 0.8 ;  walk  lt= 16652/1215  n= 80  fps= 1.1 ; 
+
+## Task 1 conclusion (2026-10-19 03:40 MDT)
+- Pooled valid runs (lee_ridge + edm_downtown, host load 8-15, 4x CPU, Fast 3G). Long-task total ms:
+  - idle: 48ab1bc n=6 mean 12482 (range 9955-15033); f6a68f6/3d2c56a n=10 mean 12832 (range 10850-16178) -> +3%, inside noise.
+  - walk: 48ab1bc n=6 mean 26089 (range 18937-36289); f6a68f6/3d2c56a n=8 mean 18509 (range 16306-23647) -> -29%.
+- Run-to-run spread (about 50% on 48ab walk) is far bigger than the reported +11%/+25% gap, and many runs hit renderer "Target crashed" from host resource exhaustion. The reported regression is noise from a contended host; no perf fix committed.
+- The final run 3 hung for 3 h (load avg 44) and was killed.
+- Recommend re-measuring on a quiet host (load < 1) before acting on future small long-task deltas.
