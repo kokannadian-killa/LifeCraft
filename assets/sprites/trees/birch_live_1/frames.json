@@ -36,9 +36,20 @@
   9.36,
   4.5
  ],
- "height_m": 9.36,
+ "height_m": 10.055,
  "pivot_note": "pivot_px = base centre (world origin) in each view",
  "view_rule": "single view (radially symmetric)",
+ "views": {
+  "front": {
+   "dir": "views/front/",
+   "cell": [
+    192,
+    192
+   ],
+   "mirror_of": null
+  }
+ },
+ "object_height_m": 9.36,
  "author": "Artbot2",
  "phone": {
   "note": "views/<v>/phone/ = 50% atlases"

@@ -58,3 +58,23 @@ Not checked in a three.js scene yet. Market goods and the trees are still simple
   - The market stall awning reads as a flat board.
   - The ghost wagon body is brighter than the horse.
   - Nothing has been checked in a three.js scene.
+
+## v4: in-scene test + shape pass (2026-10-18 ~10:30 PM MDT)
+- **Test page:** tools/artbot2/scene.html loads the props and trees through the real sprites25d.js and manifest.json. It also loads the haunt FX from art-drop/artbot2 and applies each overlay's fog, sky, ambient/rim light and decals. tools/artbot2/shoot.py takes the Playwright screenshots; it expects a static server on 127.0.0.1:47311 at the worktree root (port 8791 is taken by the sandbox tunnel).
+- **Screenshots** (_contact/):
+  - props for all four overlays: scene_v4_<overlay>_props.png
+  - haunt FX for lucifer and leviathan: scene_v4_<overlay>_fx.png
+  - phone atlases: scene_v4_lucifer_props_phone.png
+  - No 404s or console errors.
+- **Fixed: scale.** sprites25d.js scales the whole cell to height_m, but my entries had the object height, so the props would have rendered too small. height_m is now the cell height (cell_h * m_per_px); the object height moved to object_height_m. I fixed the haunt FX frames.json the same way: ghost_wagon 2.2 -> 3.02, dust_gust 3 -> 4.
+- **Fixed: tree phone atlases.** Single-view trees dropped `views`, so phone/ was never loaded. Root frames.json now always lists views.
+- **Awning:** the market stall now has a draped, sagging cloth awning with a ragged hem, tears, moth holes and hanging strips.
+- **Shape pass:** bevels on all hard edges, warped wood (subsurf + clouds displace) and chipped stone (voronoi displace). Names, schema and file sizes are unchanged (about 10-25 KB per view).
+- **Contact sheets** (_contact/):
+  - props_v4.png and props_v4_detail.png
+  - haunt_fx_v4.png: the FX art is the same as v3; only height_m changed.
+- **Still weak:**
+  - The live spruce reads as stacked clumps.
+  - The LUT colour grade is not applied in the test page (it needs a post-process pass in realm3d).
+  - In the test the ember-crack decal is tiled over the whole ground; the game should scatter it at overlay.json's density.
+  - The gravestone ground slab dominates its silhouette.

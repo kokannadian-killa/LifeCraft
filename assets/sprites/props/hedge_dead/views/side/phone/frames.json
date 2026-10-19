@@ -28,7 +28,7 @@
  },
  "notes": "pre-rendered (Blender Cycles), camera elev 35deg yaw 45deg ortho; normal = camera space (+X right,+Y up,+Z to camera); mirror x for the opposite side",
  "view": "side",
- "m_per_px": 0.02881098285317421,
+ "m_per_px": 0.028826448358595373,
  "painted": true,
  "author": "Artbot2"
 }
