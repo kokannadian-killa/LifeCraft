@@ -16,18 +16,46 @@ export const headingToWorld = (deg) => Math.atan2(-Math.cos(deg * Math.PI / 180)
 // ---------- avatar ----------
 // s.walking (bool), s.moveHeading (deg), s.speed (m/s, optional). Returns true when the 3D avatar is drawn
 // (app.js then hides the DOM hero art).
+// Player class (read only from app.js's save, "lifecraft.v1.sanctum": className + gender). Polled every 1.5 s, plus the
+// cross-tab "storage" event and an optional "lifecraft:classchange" event, so a class change swaps the avatar live.
+// Art lookup per class: manifest player/<slug>_f (female), player/<slug>, then the shared Wanderer (player/avatar).
+export const CLASS_SLUG = { Necromancer: "necromancer", Sorcerer: "sorcerer", Assassin: "assassin", Barbarian: "barbarian", "Holy Knight": "holy_knight" };
+const CLASS_FILL = { necromancer: 0xb8ffd0, sorcerer: 0xb8d0ff, assassin: 0xffd9b8, barbarian: 0xffc8a0, holy_knight: 0xfff0c0 }; // fill-light tint, a hint of the class even on shared art
+const SAVE_KEY = "lifecraft.v1.sanctum";
+function readClass() {
+  try { const j = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); return { cls: (j && j.className) || "", gender: (j && j.gender) || "male" }; } catch { return { cls: "", gender: "male" }; }
+}
+M.cls = readClass(); M.clsAt = 0;
+const reClass = (d) => { const n = d && d.className != null ? { cls: d.className || "", gender: d.gender || M.cls.gender } : readClass(); if (n.cls !== M.cls.cls || n.gender !== M.cls.gender) { M.cls = n; M.clsKey = null; } };
+try { window.addEventListener("storage", (e) => { if (e.key === SAVE_KEY) reClass(); }); window.addEventListener("lifecraft:classchange", (e) => reClass(e.detail)); } catch {}
+// candidate sprite names, best first; peek() caches a miss, so missing art costs one manifest lookup
+function avatarDef() {
+  const now = performance.now(); if (now - M.clsAt > 1500) { M.clsAt = now; reClass(); }
+  const slug = CLASS_SLUG[M.cls.cls] || (M.cls.cls ? String(M.cls.cls).toLowerCase().replace(/\W+/g, "_") : "");
+  const names = slug ? (M.cls.gender === "female" ? [slug + "_f", slug] : [slug]) : [];
+  for (const n of names) { const d = peek("player", n); if (d) { M.stats.avatarArt = n; return d; } }
+  M.stats.avatarArt = "avatar"; return peek("player", "avatar", () => { M.avatarFail = false; });
+}
+export function avatarClass() { return { ...M.cls, art: M.stats.avatarArt || null }; }
 export function avatar(R, s, dt, me) {
-  const def = peek("player", "avatar", () => { M.avatarFail = false; });
+  const def = avatarDef();
   if (!def || s.avatar3d === false) { if (M.avatar) M.avatar.node.visible = false; return false; }
-  if (!M.avatar || M.avatar.def !== def) { if (M.avatar) M.avatar.release(); M.avatar = makeBillboard(def, { height: 1.8 }); R.world.add(M.avatar.node); }
+  if (!M.avatar || M.avatar.def !== def) { if (M.avatar) M.avatar.release(); M.avatar = makeBillboard(def, { height: def.height && def.height > 1.4 && def.height < 2.3 ? def.height : 1.8, shadowScale: 0.8 }); R.world.add(M.avatar.node); }
   const a = M.avatar; a.node.visible = true;
   if (!a.node.parent) R.world.add(a.node);
-  const walking = !!s.walking, run = walking && (s.speed || 0) > 2.6, want = walking ? (run && a.has("run") ? "run" : "walk") : "idle";
+  // ground speed from the player's own world position (GPS fixes are eased by app.js), smoothed; s.speed wins when given
+  if (M.lastMe && dt > 0) { const v = Math.hypot(me[0] - M.lastMe[0], me[1] - M.lastMe[1]) / dt; if (v < 15) M.vel = (M.vel || 0) + (v - (M.vel || 0)) * Math.min(1, dt * 3); }
+  M.lastMe = [me[0], me[1]];
+  const spd = s.speed != null ? s.speed : (M.vel || 0);
+  const walking = !!s.walking, run = walking && spd > 2.6, want = walking ? (run && a.has("run") ? "run" : "walk") : "idle";
   if (s.moveHeading != null) a.face = headingToWorld(s.moveHeading);
   // debug / screenshots: __lcMapSprites.force = { view: "front"|"back"|"side", clip: "walk" } poses the avatar
   const fo = M.force; let want2 = want;
   if (fo) { const cp0 = camP(R); if (fo.view && cp0) { const toCam = Math.atan2(cp0.y - me[1], cp0.x - me[0]); a.face = toCam + (fo.view === "back" ? Math.PI : fo.view === "side" ? Math.PI / 2 : 0); } if (fo.clip && a.has(fo.clip)) want2 = fo.clip; }
   if (a.curAnim !== want2) a.play(want2);
+  // stride sync: walk clip paced for 1.4 m/s, run for 3.2 m/s; clamped so a GPS jump never strobes the legs
+  a.rate = want2 === "walk" ? Math.max(0.6, Math.min(1.6, (spd || 1.4) / 1.4)) : want2 === "run" ? Math.max(0.8, Math.min(1.5, spd / 3.2)) : 1;
+  if (a.shadow) { const sh = walking ? 0.9 : 1; a.shadow.scale.x = Math.abs(a.shadow.scale.x) / (a.shadowK || 1) * sh; a.shadow.scale.y = Math.abs(a.shadow.scale.y) / (a.shadowK || 1) * sh; a.shadowK = sh; } // contact shadow tightens mid-stride
   a.node.position.set(me[0], me[1], 0); a.update(dt, camP(R));
   // Player fill / rim: the back view faces away from the torch and read as a dark cut-out. A short-range warm fill
   // sits 1.6 m camera-side at chest height (stronger on the back view); the back sheet also gets a faint emissive lift.
@@ -36,10 +64,11 @@ export function avatar(R, s, dt, me) {
   const cp = camP(R), back = a.view === "back"; let fx = 0, fy = -1;
   if (cp) { const dx = cp.x - me[0], dy = cp.y - me[1], L = Math.hypot(dx, dy) || 1; fx = dx / L; fy = dy / L; }
   M.fill.position.set(me[0] + fx * 1.6, me[1] + fy * 1.6, 1.5); M.fill.intensity = back ? 5 : 3;
+  { const tint = CLASS_FILL[CLASS_SLUG[M.cls.cls]] || 0xffd9b8; if (M.fillTint !== tint) { M.fillTint = tint; M.fill.color.setHex(tint); } }
   // the warden turnaround is painted near-black (mean albedo ~40/255): lift the albedo, most on the back sheet
   if (a.mat && a.mat.color) { const k = back ? 1.7 : a.view === "34" ? 1.35 : 1.25; if (a.mat.color.r !== k) a.mat.color.setScalar(k); }
   if (walking) { M.stepT = (M.stepT || 0) + dt; if (M.stepT > (run ? 0.32 : 0.48)) { M.stepT = 0; try { const S = window.LifeCraftSound; if (S && S.events && S.events.includes("footstep")) S.play("footstep"); } catch {} } } // footstep hook
-  M.stats.avatar = { dir: a.dir, clip: a.curAnim };
+  M.stats.avatar = { dir: a.dir, clip: a.curAnim, cls: M.cls.cls, art: M.stats.avatarArt, rate: +(a.rate || 1).toFixed(2), speed: +spd.toFixed(2) };
   return true;
 }
 

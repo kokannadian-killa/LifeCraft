@@ -189,7 +189,7 @@ export function makeBillboard(def, opts = {}) {
     },
     index() { const c = cr.clip || { start: 0, count: 1, fps: 1 }; let k = Math.floor(cr.t * (c.fps || 8)); if (cr.once || c.loop === false) { if (k >= c.count) { k = c.count - 1; cr.done = true; } } else k %= c.count; return c.start + k; },
     update(dt, camPos) {
-      cr.t += dt;
+      cr.t += dt * (cr.rate || 1);
       if (camPos && !opts.flat) {
         node.updateWorldMatrix(true, false); node.getWorldPosition(V); if (S.world && S.world.matrixWorld) S.world.worldToLocal(V); /* camPos is in world-group metres */ const a = Math.atan2(camPos.y - V.y, camPos.x - V.x), rel = wrap(cr.face - a);
         let mir = !!opts.mirror;
