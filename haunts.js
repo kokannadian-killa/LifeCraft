@@ -6,7 +6,7 @@
 // battle is staged / a modal is open / the page is hidden, one BIG scare per ~3 min, no strobe (every light change is a
 // single slow fade), haptics are one short pulse. Dev: LifeCraftMap.debugHaunt(type) triggers deterministically.
 import * as THREE from "./vendor/three.module.min.js";
-import { spriteFor, makeBillboard, manifest, entry } from "./sprites25d.js";
+import { spriteFor, makeBillboard, manifest, entry, freeTree } from "./sprites25d.js";
 
 export const HCFG = {
   baseRate: 1 / 70,              // expected events per second at scare level 2, player level 0
@@ -244,7 +244,7 @@ function start(type, forced) {
 }
 function finish(ev) {
   if (ev.root && ev.root.parent) ev.root.parent.remove(ev.root);
-  if (ev.root) ev.root.traverse((n) => { n.userData.dead = true; });
+  if (ev.root) { ev.root.traverse((n) => { n.userData.dead = true; }); try { freeTree(ev.root, SH); } catch (e) {} } // per-haunt fallback meshes (faces, riders, lanterns, mimic) were never disposed
   if (ev.dom) ev.dom.remove(); if (ev.btn) ev.btn.remove(); if (ev.end) try { ev.end(); } catch {}
   H.live = H.live.filter((x) => x !== ev);
 }

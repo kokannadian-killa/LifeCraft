@@ -397,12 +397,13 @@ function trackGL(gl) {
   wrap("deleteRenderbuffer", (x) => { T.rb -= T.rbs.get(x) || 0; T.rbs.delete(x); });
   return T;
 }
-// Desktop texture detail: full-resolution sprite / building atlases only when a 1.75 m figure covers about twice the
-// phone atlas cell (~110 device px); hysteresis so a pinch at the threshold does not thrash.
-const HI_PXM = 64;
+// Desktop texture detail: phone atlases at the normal chase zooms, full-resolution sprite / building atlases only when
+// zoomed in close; hysteresis so a pinch at the threshold does not thrash.
+const HI_PXM = 160; // measured CSS px per metre at the player (desktop 1280x800): z18 ~67, z19 133, z21 187 -> phone atlases at z18-19, full only zoomed in past ~z20
 function texDetail(s) {
-  const pxm = s.u * (R.dpr || 1), near = R.texNear ? pxm > HI_PXM * 0.8 : pxm > HI_PXM; R.texNear = near; R.pxm = pxm;
-  if (setDetail(near) && R.built) R.built.ver = "detail"; // rebuild: buildings pick up the new atlas set
+  const pxm = s.u * (R.dpr || 1), near = R.texNear ? pxm > HI_PXM * 0.875 : pxm > HI_PXM; R.texNear = near; R.pxm = pxm;
+  if (setDetail(near)) { if (R.built) R.built.ver = "detail"; // rebuild: buildings pick up the new atlas set
+    for (const ms of [10000, 25000]) setTimeout(() => { try { BB25.prune(5000); R.swept = (R.swept || 0) + sweepUnused(); } catch (e) {} }, ms); } // then free the other resolution's set once the new one draws
   const now = performance.now(); if (R.budgetAt && now - R.budgetAt < 5000) return; R.budgetAt = now;
   const capMB = SPRS.lowGPU ? 256 : 640; // over budget: free every atlas nothing draws right now (sprite defs with no billboards, stale building sets)
   if (GLT.bytes / 1048576 > capMB) { try { BB25.prune(5000); _sweepNow(0); } catch (e) {} R.budgetSweeps = (R.budgetSweeps || 0) + 1; }
@@ -478,7 +479,7 @@ function init(canvas) {
   const shadowTex = canvasTex(64, 64, (g, w, h) => { const gr = g.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, "rgba(0,0,0,0.75)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, false);
   R = { renderer, scene, camera, world, T, M, ground, torch, moon, hemi, cutU, figs, shadowTex, figMeshes: new Map(), figMat: new Map(), cutMats: new Map(), mergedParts: null, art: null, texCache: new Map(), wanderers: [], dpr, dprMax: dpr, slow: 0, fast: 0, built: null, group: null, treeGeo: deadTreeGeometry(), stats: {} };
   // Debug / perf harness: read-only three.js renderer stats (draw calls, triangles, live textures/geometries, programs).
-  window.__lcGLStats = () => { const i = renderer.info; return { calls: i.render.calls, triangles: i.render.triangles, points: i.render.points, lines: i.render.lines, frame: i.render.frame, textures: i.memory.textures, geometries: i.memory.geometries, programs: (i.programs || []).length, texMB: +(GLT.bytes / 1048576).toFixed(1), texN: GLT.map.size, rbMB: +(GLT.rb / 1048576).toFixed(1), texPeakMB: +(GLT.peak / 1048576).toFixed(1), texNear: !!R.texNear, budgetSweeps: R.budgetSweeps || 0, dpr: R && R.dpr, sprites: window.__lcSprites ? { defs: __lcSprites.defs.size, tex: __lcSprites.tex.size, phone: __lcSprites.phone, disposed: __lcSprites.disposed, capped: __lcSprites.capped, cap: __lcSprites.cap, near: __lcSprites.near } : null }; };
+  window.__lcGLStats = () => { const i = renderer.info; return { calls: i.render.calls, triangles: i.render.triangles, points: i.render.points, lines: i.render.lines, frame: i.render.frame, textures: i.memory.textures, geometries: i.memory.geometries, programs: (i.programs || []).length, texMB: +(GLT.bytes / 1048576).toFixed(1), texN: GLT.map.size, rbMB: +(GLT.rb / 1048576).toFixed(1), texPeakMB: +(GLT.peak / 1048576).toFixed(1), texNear: !!R.texNear, pxm: R.pxm && +R.pxm.toFixed(1), suspends: R.suspends || 0, jumps: R.jumps || 0, swept: R.swept || 0, budgetSweeps: R.budgetSweeps || 0, dpr: R && R.dpr, sprites: window.__lcSprites ? { defs: __lcSprites.defs.size, tex: __lcSprites.tex.size, phone: __lcSprites.phone, disposed: __lcSprites.disposed, capped: __lcSprites.capped, cap: __lcSprites.cap, near: __lcSprites.near } : null }; };
   FX.setOccluder(occludedAt); FX.setBlocker && FX.setBlocker(blocked);
   import("./art3d.js").then((m) => { R.mergedParts = m.mergedParts; R.art = m.art; m.loadArt(R); }).catch(() => {});
   return R;

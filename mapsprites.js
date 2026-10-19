@@ -147,7 +147,7 @@ function decals(R, lines, cx, cy, retry) {
     list.forEach((t, i) => { e.set(0, 0, t[2] + Math.PI / 2); q.setFromEuler(e); M4.compose(new THREE.Vector3(t[0], t[1], 0.06), q, new THREE.Vector3(5.5, 4.2, 1)); im.setMatrixAt(i, M4); });
     g.add(im); count += list.length;
   }
-  g.count = count; g.dispose = () => g.children.forEach((m) => m.material.dispose());
+  g.count = count; g.dispose = () => { geo.dispose(); g.children.forEach((m) => { m.material.dispose(); m.dispose(); }); }; // geometry + instance buffers too (props retry every 1.5 s while art loads: each rebuild leaked one)
   R.group.add(g); M.decals = g;
 }
 export function updateProps(R, dt) {

@@ -133,7 +133,7 @@ function instFaced(g, items, D, cut, pre, R) { // the 4 view atlases of a varian
   for (let gi = 0; gi * per < names.length; gi++) {
     const gn = names.slice(gi * per, gi * per + per), n = gn.reduce((a, k) => a + cnt.get(k), 0);
     const shs = gn.flatMap((k) => { const f = sheetOf(D[k], "front"); return VIEWS.map((v) => sheetOf(D[k], v) || f); });
-    const geo = plane().clone(); geo.setAttribute("aView", new THREE.InstancedBufferAttribute(new Float32Array(n), 1));
+    const geo = plane().clone(); geo.userData = {}; /* the clone inherited keep: realm3d's group teardown never freed it (~24 per rebuild) */ geo.setAttribute("aView", new THREE.InstancedBufferAttribute(new Float32Array(n), 1));
     const im = new THREE.InstancedMesh(geo, matV(pre + gn.map((k) => D[k].key || k).join("+"), shs, cut), n); im.count = 0; im.name = pre + gn.join("+"); im.frustumCulled = false; im.userData.shs = shs; im.userData.sh = shs[0];
     const b = { im, names: gn, faces: gn.map((k) => (D[k].root && D[k].root.faces) || "left") }; im.material.userData.defs = gn.map((k) => D[k]); groups.push(b); g.add(im); for (const k of gn) by.set(k, b);
   }
@@ -189,7 +189,7 @@ export function buildTrees(R, list, cut) {
   for (let gi = 0; gi * per < names.length; gi++) groups.push(names.slice(gi * per, gi * per + per));
   for (const gn of groups) {
     const shs = gn.map((n) => sheetOf(B.tdefs[n], "front")), n = items.filter((i) => gn.includes(i.name)).length;
-    const geo = plane().clone(); geo.setAttribute("aTP", new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2));
+    const geo = plane().clone(); geo.userData = {}; /* the clone inherited keep: realm3d's group teardown never freed it (~24 per rebuild) */ geo.setAttribute("aTP", new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2));
     const im = new THREE.InstancedMesh(geo, treeMat("trees|" + gn.join(","), shs, cut), n); im.count = 0; im.name = "trees-" + gn.join("+"); im.frustumCulled = false;
     const b = { im, names: gn, shs }; g.add(im); for (const nm of gn) by.set(nm, b);
   }

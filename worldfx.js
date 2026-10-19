@@ -6,7 +6,7 @@
 import * as BD from "./backdrop3d.js";
 import * as THREE from "./vendor/three.module.min.js";
 import { art, loadGLB, cloneModel } from "./art3d.js";
-import { manifest as spriteManifest, hordeCreature, makeBillboard, setDemo, sprites, peek, hordeNames } from "./sprites25d.js";
+import { manifest as spriteManifest, hordeCreature, makeBillboard, setDemo, sprites, peek, hordeNames, freeTree } from "./sprites25d.js";
 
 export const CFG = {
   chestRange: 25, cacheRange: 18, cacheRevealedRange: 25, ravenFeedRange: 30, ravenScoutRange: 60, scoutRadius: 250,
@@ -119,7 +119,7 @@ function syncBoxes(list, map, cache) {
     seen.add(id);
     let o = map.get(id);
     if (!o || o.rebuild) {
-      if (o) { R.world.remove(o.v.root); if (o.v.sp) o.v.sp.release(); }
+      if (o) { R.world.remove(o.v.root); if (o.v.sp) o.v.sp.release(); freeTree(o.v.root, shared()); }
       const was = o; o = { id, kind: cache ? "cache" : "chest", rarity: String(p.rarity || "common").toLowerCase(), seed: hashId(id), lat: p.lat, lng: p.lng, key: (p.key || (cache ? "loot-cache:" : "field-cache:") + id) };
       o.v = buildChest(o, cache); R.world.add(o.v.root); map.set(id, o); void was;
     }
@@ -127,7 +127,7 @@ function syncBoxes(list, map, cache) {
     F.owned.add(o.key);
     animateBox(o, cache);
   }
-  for (const [id, o] of map) if (!seen.has(id)) { R.world.remove(o.v.root); if (o.v.sp) o.v.sp.release(); map.delete(id); }
+  for (const [id, o] of map) if (!seen.has(id)) { R.world.remove(o.v.root); if (o.v.sp) o.v.sp.release(); freeTree(o.v.root, shared()); map.delete(id); }
 }
 function hashId(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
 function animateBox(o, cache) {
@@ -246,7 +246,7 @@ function syncHordes(list) {
     seen.add(id);
     let o = F.hordes.get(id);
     if (!o || o.rebuild) {
-      if (o) { R.world.remove(o.root); o.crs.forEach((c) => c.release && c.release()); }
+      if (o) { R.world.remove(o.root); o.crs.forEach((c) => c.release && c.release()); freeTree(o.root, shared()); }
       const crs = creaturesFor(h.kind || "ash", Math.min(CFG.maxCreatures, h.count || 3));
       if (!crs) { if (o) F.hordes.delete(id); continue; } // models still loading: the billboard standee stays
       const root = new THREE.Group(), S = shared();
@@ -261,7 +261,7 @@ function syncHordes(list) {
     o.aura.material.opacity = 0.35 + 0.15 * Math.sin(F.t * 2 + hashId(id) * 6);
     F.owned.add(o.key);
   }
-  for (const [id, o] of F.hordes) if (!seen.has(id)) { R.world.remove(o.root); o.crs.forEach((c) => c.release && c.release()); F.hordes.delete(id); }
+  for (const [id, o] of F.hordes) if (!seen.has(id)) { R.world.remove(o.root); o.crs.forEach((c) => c.release && c.release()); freeTree(o.root, shared()); F.hordes.delete(id); }
   // animate only the nearest few (phones)
   for (const o of F.hordes.values()) o.crs.forEach((c, i) => { if (!c.sprite) return; // turn toward the player, idle shuffle in place
     const s0 = hashId(o.id) * 9 + i * 2.3; c.face = Math.atan2(me[1] - o.y, me[0] - o.x) + Math.sin(F.t * 0.4 + s0) * 0.35;
@@ -479,7 +479,7 @@ function injure(c) {
 }
 export function endStage(quiet) {
   const st = F.stage; if (!st) return;
-  F.R.world.remove(st.root); if (st.backdropOff) st.backdropOff(); if (st.bd) F.R.world.remove(st.bd); (st.crs || []).forEach((c) => c.release && c.release()); if (st.heroSp) st.heroSp.release(); F.stage = null; F.R.scene.fog.color.setHex(F.fogHex || 0x1b1714);
+  F.R.world.remove(st.root); freeTree(st.root, shared()); if (st.backdropOff) st.backdropOff(); if (st.bd) F.R.world.remove(st.bd); (st.crs || []).forEach((c) => c.release && c.release()); if (st.heroSp) st.heroSp.release(); F.stage = null; F.R.scene.fog.color.setHex(F.fogHex || 0x1b1714);
   if (!quiet) emit("stage", { type: "end", hordeId: st.hordeId });
 }
 export function staged() { return !!F.stage; }
