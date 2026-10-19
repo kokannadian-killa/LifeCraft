@@ -33,7 +33,7 @@ function typeOf0(f, A) {
   // Debug: window.__lcForceLandmark = "bell_tower" (etc.) places that landmark on ~1 in 8 large footprints.
   const force = typeof window !== "undefined" && window.__lcForceLandmark;
   f._A = A; const sd = seedOf(f);
-  if (force && has(force) && (f._A || 80) > 80 && (sd % 8) === 0) return force;
+  if (force && has(force) && (f._A || 40) > 40 && (sd % 3) === 0) return force;
   const b = String(f.b || "").toLowerCase(), k = f.k || "", lv = f.lv || 0, h = f.h || 0, am = f.am || "", mm = f.mm || "", u = hid({ id: sd * 13 + 5 });
   const pick = (want, fb) => (has(want) ? want : fb);
   if (f.t === "s") return h > 15 || ELEV_RE.test(f.n || "") ? "elevator" : "grain_bins";
