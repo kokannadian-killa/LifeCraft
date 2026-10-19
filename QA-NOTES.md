@@ -7,3 +7,26 @@
   - hero proportions: read the DOM hero mid way through its 0.25 s opacity transition / before the 3D avatar is up (gl3d.full is true before gl3d.stats.avatar3d).
   - tap-to-move: fixed 450 ms wait; at ~1 fps rAF the walk hasn't finished yet when stand() is read.
 - Fix (test-only): wait for opacity to settle or avatar3d to be live; require avatar3d for the "faded is OK" exemption; wait for !geo.walk && !geo.raf instead of 450 ms. Patched test 116/116 PASS on f6a68f6.
+
+## Task 1: perf interleaved reruns (edm_downtown, idle 20 s + walk 60 s, 4x CPU, Fast 3G)
+- Earlier interrupted sessions (no load recorded; host load 8-13 throughout): long-task ms total, A=48ab1bc, B=f6a68f6 (3d2c56a = f6a68f6 + test-only change)
+  - qa-48ab-r1-20261018-211048 lee_ridge ERR Error: Page.wait_for_function: Target crashed 
+  - qa-48ab-r2-20261018-212430 lee_ridge ERR Error: Page.wait_for_function: Target crashed 
+  - qa-48ab-r2-20261018-213432 48ab1bc lee_ridge idle: n=14 lt=14966 fps=0.3 walk: n=63 lt=36289 fps=0.5
+  - qa-48ab-r3-20261018-214117 lee_ridge ERR Error: Page.wait_for_function: Target crashed 
+  - qa-48ab-r3-20261018-215119 lee_ridge ERR Error: Page.wait_for_function: Target crashed 
+  - qa-48ab-r3-20261018-220119 48ab1bc lee_ridge idle: n=19 lt=12137 fps=0.7 walk: n=77 lt=26435 fps=0.9
+  - qa-base-r1-20261018-230819 48ab1bc lee_ridge idle: n=16 lt=9955 fps=0.6 walk: n=87 lt=18937 fps=1.1
+  - qa-base-r1-20261018-230819 48ab1bc edm_downtown idle: n=25 lt=11009 fps=1.1 walk: n=88 lt=20658 fps=1.2
+  - qa-base-r2-20261018-232047 48ab1bc lee_ridge idle: n=26 lt=11789 fps=1.0 walk: n=82 lt=25522 fps=1.0
+  - qa-base-r2-20261018-232047 48ab1bc edm_downtown idle: n=20 lt=15033 fps=0.5 walk: n=73 lt=28690 fps=0.8
+  - qa-f6a6-r1-20261018-212104 f6a68f6 lee_ridge idle: n=21 lt=16178 fps=0.3
+  - qa-f6a6-r2-20261018-213831 f6a68f6 lee_ridge idle: n=17 lt=14657 fps=0.4
+  - qa-f6a6-r3-20261018-220455 lee_ridge ERR Error: Page.wait_for_function: Target crashed 
+  - qa-f6a6-x1-20261018-223935 f6a68f6 lee_ridge idle: n=24 lt=10885 fps=1.0 walk: n=87 lt=18181 fps=1.1
+  - qa-f6a6-x2-20261018-224220 f6a68f6 lee_ridge idle: n=22 lt=10850 fps=0.9 walk: n=82 lt=16840 fps=1.1
+  - qa-qa-r1-20261018-231513 3d2c56a lee_ridge idle: n=20 lt=11944 fps=0.8 walk: n=80 lt=16306 fps=1.1
+  - qa-qa-r1-20261018-231513 3d2c56a edm_downtown idle: n=20 lt=11865 fps=0.8 walk: n=86 lt=16401 fps=1.2
+  - qa-qa-r2-20261018-232931 3d2c56a lee_ridge idle: n=22 lt=12991 fps=0.8 walk: n=79 lt=19743 fps=1.0
+  - qa-qa-r2-20261018-232931 3d2c56a edm_downtown idle: n=11 lt=12241 fps=0.3 walk: n=69 lt=20305 fps=0.8
+- run 1 48ab load start [14.69 11.43 10.97] end [10.26 12.86 12.90] dir /workspace/lifecraft/qa/tools/perf/results/qa-48ab-r1-20261018-234110 :: FAILED: Error: Page.wait_for_function: Target crashed  
