@@ -1616,8 +1616,8 @@
    "height_m": 4.608,
    "object_height_m": 2.6,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 33.3,
-   "phone_kb": 21.6,
+   "kb": 33.5,
+   "phone_kb": 21.7,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -2018,6 +2018,51 @@
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
+  },
+  "haunts_ab2/red_eyes": {
+   "category": "haunts_ab2",
+   "name": "red_eyes",
+   "dir": "haunts_ab2/red_eyes/",
+   "frames": "frames.json",
+   "clips": [
+    "blink"
+   ],
+   "additive": true,
+   "height_m": 1.6,
+   "kb": 161.4,
+   "phone_kb": 49.1,
+   "author": "Artbot2",
+   "note": "phone atlases in phone/ (50%)"
+  },
+  "haunts_ab2/dust_gust": {
+   "category": "haunts_ab2",
+   "name": "dust_gust",
+   "dir": "haunts_ab2/dust_gust/",
+   "frames": "frames.json",
+   "clips": [
+    "gust"
+   ],
+   "additive": true,
+   "height_m": 3.999,
+   "kb": 721.2,
+   "phone_kb": 249.8,
+   "author": "Artbot2",
+   "note": "phone atlases in phone/ (50%)"
+  },
+  "haunts_ab2/ghost_wagon": {
+   "category": "haunts_ab2",
+   "name": "ghost_wagon",
+   "dir": "haunts_ab2/ghost_wagon/",
+   "frames": "frames.json",
+   "clips": [
+    "ghost_wagon"
+   ],
+   "additive": true,
+   "height_m": 3.016,
+   "kb": 75.2,
+   "phone_kb": 31.8,
+   "author": "Artbot2",
+   "note": "phone atlases in phone/ (50%)"
   }
  },
  "props": {

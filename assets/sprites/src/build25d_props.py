@@ -86,7 +86,7 @@ elif kind=='market_stall':
     for v in [v for v in bm.verts if not v.link_faces]: bm.verts.remove(v)
     bm.to_mesh(me); bm.free(); o=bpy.data.objects.new('awn',me); sc.collection.objects.link(o); md=o.modifiers.new('s','SOLIDIFY'); md.thickness=.012
     for f in o.data.polygons: f.use_smooth=True
-    K.obj_mat(o,K.mat('cloth2',(.3,.07,.05),rough=.95,noise=1.0,noise_scale=7,col2=(.09,.07,.05)))
+    K.obj_mat(o,K.mat('cloth2',(.15,.008,.01),rough=.9,noise=.7,noise_scale=7,col2=(.06,.006,.008)))
     for i in range(7):   # hanging torn strips
         x=-w/2+random.uniform(0,w); L=random.uniform(.3,.7); B.box((.08+J(.03),.01,L),(x,-ad/2-.1,2.0-L/2-.15),cloth,(R_(J(6)),R_(J(10)),0))
     for i in range(14):   # rotting produce heaps

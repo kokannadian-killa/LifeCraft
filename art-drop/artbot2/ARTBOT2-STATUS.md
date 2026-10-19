@@ -78,3 +78,13 @@ Not checked in a three.js scene yet. Market goods and the trees are still simple
   - The LUT colour grade is not applied in the test page (it needs a post-process pass in realm3d).
   - In the test the ember-crack decal is tiled over the whole ground; the game should scatter it at overlay.json's density.
   - The gravestone ground slab dominates its silhouette.
+
+## v5 (2026-10-18 ~10:20 PM MDT)
+- Haunt FX added to the runtime manifest:
+  - keys: haunts_ab2/red_eyes, haunts_ab2/dust_gust, haunts_ab2/ghost_wagon (additive:true)
+  - files: assets/sprites/haunts_ab2/<name>/, with phone/ at 50%
+  - Each root frames.json lists views.front (dir "./") so sprites25d.js loads the phone atlases.
+  - Checked in tools/artbot2/scene.html via spriteFor('haunts_ab2', name), in hi and phone mode, with no errors.
+  - ArtBot's sprites/haunts/ghost_wagon is untouched.
+- Market stall awning is now deep red. The paint pass mutes it to a dark maroon.
+- Screenshots: _contact/scene_v5_haunts_ab2.png and _contact/scene_v5_haunts_ab2_phone.png

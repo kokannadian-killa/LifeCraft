@@ -18,7 +18,7 @@ const pole=new THREE.Mesh(new THREE.BoxGeometry(.05,.05,1.8),new THREE.MeshBasic
 await SP.manifest(); const bbs=[], report=[];
 let items=[];
 if(set==='props') items=(SP.sprites.manifest.props||{items:[]}).items.map(k=>({k,p:SP.spriteFor(...k.split(/\/(.*)/s).slice(0,2))}));
-else items=['red_eyes','dust_gust','ghost_wagon'].map(n=>({k:'fx/'+n,p:SP.loadBillboard(`./art-drop/artbot2/haunt-fx/${n}/`)}));
+else items=['red_eyes','dust_gust','ghost_wagon'].map(n=>({k:'fx/'+n,p:SP.spriteFor('haunts_ab2',n)}));
 let x=0,row=0;
 for(const it of items){const def=await it.p; if(!def){report.push({k:it.k,err:'LOAD FAILED'});continue;}
   const b=SP.makeBillboard(def,{i:bbs.length}); const wdt=def.height*def.meta.cell[0]/def.meta.cell[1];
