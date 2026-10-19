@@ -5156,28 +5156,6 @@
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
   },
-  "haunts/dust_gust": {
-   "category": "haunts",
-   "name": "dust_gust",
-   "dir": "haunts/dust_gust/",
-   "frames": "frames.json",
-   "clips": [
-    "gust"
-   ],
-   "additive": true,
-   "author": "Artbot2"
-  },
-  "haunts/ghost_wagon_spectral": {
-   "category": "haunts",
-   "name": "ghost_wagon_spectral",
-   "dir": "haunts/ghost_wagon_spectral/",
-   "frames": "frames.json",
-   "clips": [
-    "ghost_wagon"
-   ],
-   "additive": true,
-   "author": "Artbot2"
-  },
   "haunts_ab2/red_eyes": {
    "category": "haunts_ab2",
    "name": "red_eyes",
