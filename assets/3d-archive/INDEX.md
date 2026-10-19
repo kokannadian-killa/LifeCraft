@@ -12,4 +12,5 @@ Rebuild needs: /workspace/lifecraft/.artvenv (python: trimesh numpy pillow pyglt
 | v4 template Footman | 13:35 | spec->GLB template, procedural rig/parts/materials/anims | previews/v4_sheet.png | "doesn't match yet" | `v4-v6_template/template/make_character.sh specs/...` (v4 spec lost: overwritten by v5/v6) |
 | v5 template Footman | 13:45 | armour layers, solid scythe, smooth normals, eased anims; 4 critique rounds | previews/v5_sheet.png | "Try harder" | same script, git artbot @16acb1a has v5 spec |
 | v6-wip | 13:52 | UAL rig + clips, high->low detail bake, model-sheet parts | none (never completed) | stopped: Ko switched enemies to 2.5D | same script with current spec (untested) |
+| art v50 bell_tower | 2026-10-19 ~08:05 MDT | bell_tower n/m/w rebuilt: front + 34_v3 + side_v3 (stair-right consistent); faces left on front/34/side; game scale 0.5; phone + manifest | ../previews/v50_bell_tower.jpg | pending | `cd art/template2d && ../../.artvenv/bin/python build_bldg_v2.py --set buildings_v3 --scale 0.5 bell_tower` |
 Git: branch artbot in /workspace/lifecraft/web-art (assets/art3d) holds v3 (11bc424), template v4 (55b366a), v5 (16acb1a), v6-wip (4d4f63a).
