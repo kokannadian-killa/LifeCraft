@@ -174,3 +174,12 @@ Rendered-style body jump (4 cm grid IoU, v52 → v53):
 - Belial 34↔side still 0.24 (art lean)
 
 Preview: assets/previews/v53_pivots.jpg.
+
+---
+# Handoff Note (v54)
+- **Bot:** ArtBot
+- **Task:** v54 QA-v53 final pivot pass — bone_file minimax feet↔torso; iron grunt leg lift
+- **Branch / worktree:** artbot (/workspace/lifecraft/web-art)
+- **What changed:** template2d/stance.py minimax_view_pivots (9-step feet↔torso, IoU+em15, body≤0.15 m); repack.py wires it for bone_file skirmisher/caster/elite; chain_lady torso; injured=v53; iron_shades grunt front leg midtone+rim lift; all chars re-unified + phone; preview v54_pivots.jpg.
+- **Body (4 cm atlas IoU):** bone skirm idle 0.24 / inj 0.16; bone elite idle 0.08; bone caster idle 0.16; Belial 0.24; rest ≤0.20 as v53.
+- **Ready to merge?** no — do not push; parent/user pushes after review.

@@ -1,4 +1,4 @@
-"""v53 (QA-v52 M6 / N-d): shared stance-centre for repack pivot x.
+"""v54 (QA-v53 N-f / N-i): shared stance-centre for repack pivot x.
 
 Locomotion (idle/walk/run): keep v52 foot-mid — 2-D band CCs, prefer clean
 leg blobs, torso only on cape/tail/blade merge, blend on disagree.
@@ -7,10 +7,11 @@ Collapsed clips (injured/hurt/hit) and force-torso entities (chain_lady): use
 the v51-style torso/body centre (25–70% of figure height). A collapsed pose
 has no clean upright stance; the body is what the eye tracks.
 
-Cross-view guard (applied in repack.unify): after choosing feet vs body per
-view, the body-offset jump between any two locomotion views must stay
-≤ BODY_JUMP_M (0.15 m). If the feet choice violates that, that view falls
-back to the torso.
+Cross-view (repack.unify): default hard feet→torso guard keeps body-offset
+jump ≤ BODY_JUMP_M (0.15 m). bone_file skirmisher/caster/elite use a 9-step
+minimax blend along feet↔torso that minimises max(body_jump, em15_jump)
+subject to body_jump ≤ 0.15 m. chain_lady stays torso; injured re-centre
+unchanged (body stance).
 
 Per-clip = median over frames. Per-view pivot = median of locomotion clips;
 collapsed clips are re-centred onto that pivot during unify using body stance.
@@ -178,6 +179,106 @@ def stance_cx_view(alpha, fv, frac=BAND_FRAC, skip=None, mode='auto'):
 def body_cx_clip(alpha, fv, clip_name='idle'):
     """Median torso centre over a clip (for the cross-view guard)."""
     return stance_cx_clip(alpha, fv, clip_name, mode='body')
+
+
+MINIMAX_ENTITIES = ('skirmisher', 'caster', 'elite')  # under bone_file only (see minimax_entity)
+MINIMAX_STEPS = 9  # samples along feet→torso segment (inclusive ends)
+
+
+def minimax_entity(ent_path):
+    """bone_file skirmisher / caster / elite get the feet↔torso minimax blend."""
+    p = ent_path.rstrip('/').replace('\\', '/')
+    if 'bone_file' not in p:
+        return False
+    name = p.split('/')[-1].lower()
+    return name in MINIMAX_ENTITIES
+
+
+def _em15_cx(tile):
+    """Extent-mid of the bottom 15% band (atlas em15)."""
+    on = tile if tile.dtype == bool else tile >= ALPHA
+    ys = np.nonzero(on.any(1))[0]
+    if not len(ys):
+        return None
+    top, bot = int(ys.min()), int(ys.max())
+    h = bot - top + 1
+    nb = max(3, int(0.15 * h))
+    fx = np.nonzero(on[bot - nb + 1:bot + 1].any(0))[0]
+    if not len(fx):
+        return None
+    return float(fx.min() + fx.max() + 1) / 2
+
+
+def em15_cx_clip(alpha, fv, clip_name='idle'):
+    cw, ch = fv['cell']; cols = fv['cols']
+    cl = fv['clips'].get(clip_name)
+    if not cl:
+        return None
+    a = alpha if alpha.dtype == bool else alpha >= ALPHA
+    xs = []
+    for i in range(cl['start'], cl['start'] + cl.get('count', 1)):
+        t = a[(i // cols) * ch:(i // cols + 1) * ch, (i % cols) * cw:(i % cols + 1) * cw]
+        if not t.any():
+            continue
+        x = _em15_cx(t)
+        if x is not None:
+            xs.append(x)
+    return float(np.median(xs)) if xs else None
+
+
+def minimax_view_pivots(view_data, mpp, jump_max=BODY_JUMP_M, n_steps=MINIMAX_STEPS,
+                       iou_fn=None):
+    """Per-view x on feet→torso; keep v53 body wins, improve em15/feet.
+
+    Hard caps:
+      - body-centre offset jump ≤ jump_max (0.15 m)
+      - silhouette IoU body jump ≤ max(jump_max, torso_iou) when iou_fn given
+        (never worse than all-torso by more than one 4 cm cell)
+    Objective among feasible: minimise em15 jump, then IoU body, then prefer feet.
+    view_data: dict key -> (feet_x, body_x, em15_x)
+    """
+    keys = list(view_data.keys())
+    if not keys:
+        return {}
+    ts = [i / (n_steps - 1) for i in range(n_steps)]
+    cands = {}
+    for k in keys:
+        feet_x, body_x, em15_x = view_data[k]
+        cands[k] = [feet_x * (1 - t) + body_x * t for t in ts]
+
+    def pair_jump(offs):
+        vs = list(offs)
+        if len(vs) < 2:
+            return 0.0
+        return max(abs(offs[a] - offs[b]) for a in vs for b in vs)
+
+    torso = {k: view_data[k][1] for k in keys}
+    torso_iou = float(iou_fn(torso)) if iou_fn is not None else 0.0
+    # allow up to the better of the hard cap and the all-torso IoU (+1 cell)
+    iou_cap = max(jump_max, torso_iou) + 1e-9
+
+    best = None
+    from itertools import product
+    for idxs in product(range(n_steps), repeat=len(keys)):
+        piv = {k: cands[k][idxs[i]] for i, k in enumerate(keys)}
+        body_off = {k: (view_data[k][1] - piv[k]) * mpp for k in keys}
+        em_off = {k: (view_data[k][2] - piv[k]) * mpp for k in keys}
+        bj_cx = pair_jump(body_off)
+        if bj_cx > jump_max + 1e-9:
+            continue
+        ej = pair_jump(em_off)
+        bj = float(iou_fn(piv)) if iou_fn is not None else bj_cx
+        if bj > iou_cap:
+            continue
+        mean_t = sum(idxs) / (len(keys) * max(1, (n_steps - 1)))
+        # minimise em15 jump (feet), then IoU body, then prefer feet (low t)
+        key = (ej, bj, mean_t)
+        if best is None or key < best[0]:
+            best = (key, piv, bj, ej)
+    if best is None:
+        return torso
+    return best[1]
+
 
 
 def choose_view_pivots(view_data, mpp, force_body=False, jump_max=BODY_JUMP_M):

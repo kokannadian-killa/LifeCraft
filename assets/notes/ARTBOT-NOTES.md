@@ -290,3 +290,5 @@ Rendered-style body jump (4 cm grid IoU, v52 → v53):
 - Belial 34↔side still 0.24 (art lean)
 
 Preview: assets/previews/v53_pivots.jpg.
+
+- v54 (2026-10-19 ~10:15 MDT): QA-v53 final pivot pass (N-f / N-i / N-h). Replaced the hard feet→torso locomotion guard with a per-entity 9-step minimax along the feet↔torso segment for bone_file skirmisher / caster / elite: pick the combo that minimises em15 feet jump subject to body-centre jump ≤0.15 m and silhouette IoU body jump ≤ all-torso (incl. mirrored qa_iou pairs). chain_lady stays torso; injured/hurt re-centre unchanged (v53). All characters re-unified + phone atlases re-derived. N-h: iron_shades grunt front got the same lower-body midtone lift + cool rim as v52 N-g (bot40 L≈65, pct>40=1.0; atlas figure height reads 1.8 m). Atlas IoU body (4 cm): bone skirm idle holds 0.24, inj 0.16; bone elite idle 0.24→0.08; bone caster idle 0.12→0.16; every other v53 body win holds (≤0.20 except Belial 0.24). Atlas loco feet>0.15 rows 9→3 (bone skirm/caster cleared). Preview: assets/previews/v54_pivots.jpg.

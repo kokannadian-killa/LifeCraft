@@ -80,12 +80,12 @@
   }
  },
  "view_rule": "angle = camera direction relative to the enemy facing (+Z): |a|<=60 front, 60-120 34 (mirror x for the other side), >120 back; missing views fall back to the nearest",
- "pivot_rule": "v53 repack: shared cell; loco=stance.py feet (guard body-jump\u22640.15m) or torso for chain_lady; collapsed clips re-centred on torso; \u22658 px margin",
+ "pivot_rule": "v54 repack: shared cell; loco=feet (bone_file minimax feet\u2194torso) / guard\u22640.15m / chain_lady torso; collapsed re-centred on torso; \u22658 px margin",
  "faces": "left",
  "faces_note": "34/side art faces image-LEFT: show un-mirrored when the camera sees the character moving screen-left (mir = faces===\"left\" ? rel>0 : rel<0)",
  "figure_height_m": 1.85,
  "height_m": 2.027,
  "phone": {
-  "note": "views/<v>/phone/"
+  "note": "views/<v>/phone/ has the same frames.json/maps with cells <=128 px; load dir+view.dir+\"phone/\""
  }
 }

@@ -1,4 +1,4 @@
-"""v53 view unifier: shared cell + stance.py pivot (feet for loco, torso for
+"""v54 view unifier: shared cell + stance.py pivot (feet for loco, torso for
 collapsed clips / chain_lady, cross-view body-jump guard ≤0.15 m).
 Every view of a billboard entity gets the SAME cell w×h and base-centre pivot.
 """
@@ -129,12 +129,100 @@ def _height_m_for(ent):
     return None
 
 
+def _make_iou_fn(data, cands, mpp, hm, n_steps=9):
+    """Return pivots -> max |IoU body shift| incl. mirrored 34/side (qa_iou pairs)."""
+    from PIL import Image as _Image
+    from stance import MINIMAX_STEPS
+    n_steps = n_steps or MINIMAX_STEPS
+    CM = 0.04; R0 = 30
+    # Prefer view-name keys: map dir -> view label (front/34/side/back)
+    dir_to_views = {}
+    # data keys are dirs; recover view names from frames root later via cands dirs only
+    cache = {}  # dir -> {step_i: sil, 'm'+step: mirrored sil}
+    meta = {}
+    for d, (fv, A, aux) in data.items():
+        if d not in cands:
+            continue
+        feet_x, body_x = cands[d][0], cands[d][1]
+        a = np.asarray(A)[..., 3]
+        cw, ch = fv['cell']; cols = fv['cols']
+        cl = fv['clips'].get('idle') or next(iter(fv['clips'].values()))
+        i = cl['start']
+        t = a[(i // cols) * ch:(i // cols + 1) * ch, (i % cols) * cw:(i % cols + 1) * cw]
+        sc = hm / ch / CM
+        im0 = _Image.fromarray(t).resize((max(1, round(cw * sc)), max(1, round(ch * sc))), _Image.BILINEAR)
+        m0 = np.asarray(im0) >= 102
+        entry = {}
+        for si in range(n_steps):
+            tt = si / max(1, n_steps - 1)
+            piv_x = feet_x * (1 - tt) + body_x * tt
+            G = np.zeros((m0.shape[0], 600), bool)
+            o = int(300 - piv_x * sc)
+            x0, x1 = max(0, o), min(600, o + m0.shape[1])
+            G[:, x0:x1] = m0[:, x0 - o:x1 - o]
+            entry[si] = G
+            entry[round(piv_x, 4)] = G
+        cache[d] = entry
+        meta[d] = (feet_x, body_x, sc, m0)
+
+    def sil_at(d, piv_x, mirror=False):
+        entry = cache[d]
+        key = round(piv_x, 4)
+        if key in entry:
+            G = entry[key]
+        else:
+            best_k = min((k for k in entry if isinstance(k, float)), key=lambda k: abs(k - piv_x))
+            G = entry[best_k]
+        return G[:, ::-1] if mirror else G
+
+    def best_shift(A, B):
+        h = min(A.shape[0], B.shape[0]); A, B = A[-h:], B[-h:]
+        best = 0; best_iou = -1.0
+        for sh in range(-R0, R0 + 1):
+            Bs = np.roll(B, sh, 1)
+            iou = (A & Bs).sum() / max(1, (A | Bs).sum())
+            if iou > best_iou:
+                best_iou = iou; best = sh
+        return abs(best) * CM
+
+    # Label dirs by path suffix
+    def label(d):
+        d = d.rstrip('/')
+        return d.split('/')[-1]  # front, 34, side, back
+
+    L = {label(d): d for d in cache}
+    # qa_iou pairs
+    pair_specs = []  # (dir_a, mir_a, dir_b, mir_b)
+    if 'front' in L and '34' in L:
+        pair_specs += [(L['front'], False, L['34'], False), (L['front'], False, L['34'], True)]
+        if 'side' in L:
+            pair_specs.append((L['34'], False, L['side'], False))
+        if 'back' in L:
+            pair_specs += [(L['34'], False, L['back'], False), (L['34'], True, L['back'], False)]
+    elif 'front' in L and 'side' in L:
+        pair_specs += [(L['front'], False, L['side'], False), (L['front'], False, L['side'], True)]
+    # fallback: all unordered pairs
+    if not pair_specs:
+        keys = list(cache)
+        pair_specs = [(a, False, b, False) for i, a in enumerate(keys) for b in keys[i + 1:]]
+
+    def iou_fn(piv):
+        if len(cache) < 2:
+            return 0.0
+        return max(best_shift(sil_at(a, piv[a], ma), sil_at(b, piv[b], mb))
+                   for a, ma, b, mb in pair_specs)
+
+    return iou_fn
+
+
+
 def unify_single(ent, quality=None, margin=MARGIN, verbose=True):
     return unify(ent, quality, margin, verbose, single=True)
 
 
 def unify(ent, quality=None, margin=MARGIN, verbose=True, single=False):
     from stance import (LOCOMOTION, force_torso_entity, choose_view_pivots,
+                        minimax_view_pivots, minimax_entity, em15_cx_clip,
                         stance_cx_frame, BODY_JUMP_M)
     rp = f'{ent}/frames.json'; root = json.load(open(rp)); V = root.get('views')
     if single:
@@ -163,16 +251,33 @@ def unify(ent, quality=None, margin=MARGIN, verbose=True, single=False):
     ch0 = data[front_d][0]['cell'][1]
     mpp = (hm / ch0) if hm else (1.8 / ch0)  # fallback ~human
 
-    # feet + body candidates per view dir
+    # feet + body (+ em15 for bone_file minimax ents) per view dir
+    use_mm = minimax_entity(ent)
     cands = {}
     for d, (fv, A, aux) in data.items():
         feet, body = _idle_body_and_feet(A, fv)
-        cands[d] = (feet, body)
+        if use_mm:
+            a = np.asarray(A)[..., 3]
+            cn = 'idle' if 'idle' in fv.get('clips', {}) else next(iter(fv.get('clips', {})), None)
+            em = em15_cx_clip(a, fv, cn) if cn else None
+            if em is None:
+                em = feet
+            cands[d] = (feet, body, float(em))
+        else:
+            cands[d] = (feet, body)
 
     force_body = force_torso_entity(ent)
     base = os.path.basename(ent.rstrip('/'))
-    jump = 0.10 if (base == 'leviathan' or (base == 'skirmisher' and 'bone_file' in ent)) else BODY_JUMP_M
-    pivots = choose_view_pivots(cands, mpp, force_body=force_body, jump_max=jump)
+    if force_body:
+        pivots = choose_view_pivots(
+            {k: (v[0], v[1]) for k, v in cands.items()}, mpp, force_body=True)
+    elif use_mm:
+        # silhouette IoU body-jump at 4 cm (same grid as tasbot) for the score
+        iou_fn = _make_iou_fn(data, cands, mpp, hm)
+        pivots = minimax_view_pivots(cands, mpp, jump_max=BODY_JUMP_M, iou_fn=iou_fn)
+    else:
+        jump = 0.10 if base == 'leviathan' else BODY_JUMP_M
+        pivots = choose_view_pivots(cands, mpp, force_body=False, jump_max=jump)
 
     measured = {}
     for d, (fv, A, aux) in data.items():
@@ -233,15 +338,15 @@ def unify(ent, quality=None, margin=MARGIN, verbose=True, single=False):
                 o = o.resize((max(1, round(o.width * s)), max(1, round(o.height * s))), Image.LANCZOS)
             o.save(f'{dd}/{fv["maps"][k]}', quality=q.get(k, 72 if k == 'normal' else 60), method=6)
         fv.update(cell=[W, H], rows=rows, atlas=[W * cols, H * rows], pivot_px=[half, top],
-                  pivot_rule=('v53 repack: shared cell; loco=stance.py feet (guard body-jump≤0.15m) '
-                              'or torso for chain_lady; collapsed clips re-centred on torso; ≥8 px margin'))
+                  pivot_rule=('v54 repack: shared cell; loco=feet (bone_file minimax feet↔torso) / '
+                              'guard≤0.15m / chain_lady torso; collapsed re-centred on torso; ≥8 px margin'))
         if any(v in ('34', 'side') for v in own[d]):
             fv['faces'] = 'left'
         json.dump(fv, open(f'{dd}/frames.json', 'w'), indent=1)
         if os.path.isdir(f'{dd}/phone'):
             shutil.rmtree(f'{dd}/phone')
         if verbose:
-            which = 'body' if abs(px - cands[d][1]) < abs(px - cands[d][0]) else 'feet'
+            which = 'body' if abs(px - cands[d][1]) <= abs(px - cands[d][0]) + 1e-6 else 'feet'
             print(f'  {os.path.basename(ent)}/{d} cell {cw}x{ch} -> {W}x{H} pivot {which} shift {dx:+d},{dy:+d}')
 
     if single:

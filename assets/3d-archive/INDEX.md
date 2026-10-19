@@ -16,3 +16,4 @@ Rebuild needs: /workspace/lifecraft/.artvenv (python: trimesh numpy pillow pyglt
 | art v52 pivots | 2026-10-19 ~09:20 MDT | QA-v51 N-f/N-g: prefer clean foot mid, torso only on cape/tail/blade merge, blend on disagree; leg lift iron skirm + bone elite front; re-unified + phone | ../previews/v52_pivots.jpg | pending | stance.py v52 + repack.unify |
 | art v53 pivots | 2026-10-19 ~09:50 MDT | QA-v52: torso for injured/hurt + chain_lady; body-jump guard ≤0.15 m (feet→torso); keep loco feet; re-unified + phone | ../previews/v53_pivots.jpg | pending | stance.py v53 + repack.unify |
 Git: branch artbot in /workspace/lifecraft/web-art (assets/art3d) holds v3 (11bc424), template v4 (55b366a), v5 (16acb1a), v6-wip (4d4f63a).
+- v54: QA-v53 — bone_file minimax feet↔torso (IoU+em15, body≤0.15 m); iron grunt front leg lift; re-unified + phone; preview v54_pivots.jpg
