@@ -144,3 +144,12 @@ Rules (`HCFG` in haunts.js):
 - Rarity glows: common grey, rare blue, epic red-gold, legendary gold. Loot cache invisible beyond 25 m, rune pulse inside.
 - Tests: tests-sprites.py (every manifest entry loads, phone atlases, each map feature uses its art, sweep disposal,
   city + rural screenshots).
+
+## Perf / data robustness (2026-10-18, 2dad590)
+- realm3d keeps its own metre anchor (`R.anchor`), re-anchored only 3 km out. app.js's origin (HERE) moves with every GPS fix, and keying the scene on it rebuilt everything once a second while walking.
+- Rebuild teardown calls `InstancedMesh.dispose()` (instance buffers leaked about 65 per rebuild). `R.rebuilds` counts the reason for each rebuild.
+- `window.__lcGLStats()` is a read-only debug hook (draw calls, triangles, textures, geometries, programs, sprite cache).
+- 2D deep art (`asrc()` / `artHydrate()` in app.js) is deferred until the first 3D streets and while gl3d.full. Haunt atlases preload 8 s after the first haunt tick. Tile staining runs in a Worker.
+- Coverage: `realmWant` also requests every cell `coverage()` needs. North of about 55°, 650 m spans 4 tile columns (Whitehorse). realmFetch has a 60 s watchdog that turns a stuck cell into a synthetic placeholder, and the abort timer now covers body reads.
+- Survey-grid roads: where OSM is sparse (fewer than 14 real b/r within 450 m), mapwalk's `nearestRoad`/`edgePoints` include the prairie-fill range roads (every mile) and township roads (every 2 miles), on the same 0.5° band grid as rural3d.js. `randomWalkablePoint` snaps 72% of picks to a road (150 m; 900 m on the grid) when that stays inside the ring.
+- The scare level is stored in `lifecraft.scares` (hauntloot's key). `lc.scareLevel` is migrated once and then removed.
