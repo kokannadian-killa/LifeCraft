@@ -94,8 +94,10 @@
         if (!api.isWalkable(p.lat, p.lng)) continue;
         const sparse = sparseAt(p.lat, p.lng);
         if (r() < (sparse ? 0.9 : 0.72)) { // on-road bias (players walk roads; rural = city, so higher where roads are sparse): snap as far as the ring allows (cap 900 m), never onto motorway lanes
+          // long snaps (> half the ring) only half the time: a road clipping the ring edge would pile every spawn onto one short chord
           const rd = nearestRoad(p.lat, p.lng, Math.min(900, hi), { foot: true });
-          if (rd) { const dd = Math.hypot((rd.lat - lat0) * M_LAT, (rd.lng - lng0) * mLng(lat0)); if (dd >= lo && dd <= hi && api.isWalkable(rd.lat, rd.lng)) { const q = { lat: rd.lat, lng: rd.lng, onRoad: true }; if (k > 1) q.widened = k; return q; } }
+          if (rd) { const dd = Math.hypot((rd.lat - lat0) * M_LAT, (rd.lng - lng0) * mLng(lat0)); if (dd >= lo && dd <= hi && api.isWalkable(rd.lat, rd.lng) && (rd.meters <= hi * 0.5 || r() < 0.5)) { const q = { lat: rd.lat, lng: rd.lng, onRoad: true }; if (k > 1) q.widened = k; return q; } }
+          if (rd && rd.meters > hi * 0.5) { if (k > 1) p.widened = k; return p; } // far road declined: keep this raw point
           if (!fallback) fallback = p; continue; // snap failed: resample; the off-road point is only the last resort
         }
         if (k > 1) p.widened = k; return p;
