@@ -5229,15 +5229,15 @@
     8.92,
     9.0
    ],
-   "height_m": 12.379,
+   "height_m": 12.965,
    "object_height_m": 8.92,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 26.4,
-   "phone_kb": 16.2,
+   "kb": 73.7,
+   "phone_kb": 29.5,
    "thumb": "thumb.webp",
-   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "style": "2.5D painted-over (v11: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (6/8/10 m) + different collapse side/chimney (v11)"
   },
   "buildings/farmhouse_stone_ruined_n": {
    "key": "buildings/farmhouse_stone_ruined_n",
@@ -5477,15 +5477,15 @@
     9.76,
     9.0
    ],
-   "height_m": 13.556,
+   "height_m": 14.16,
    "object_height_m": 9.76,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 26.0,
-   "phone_kb": 16.2,
+   "kb": 82.4,
+   "phone_kb": 32.5,
    "thumb": "thumb.webp",
-   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "style": "2.5D painted-over (v11: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (6/8/10 m) + different collapse side/chimney (v11)"
   },
   "buildings/farmhouse_stone_ruined_m": {
    "key": "buildings/farmhouse_stone_ruined_m",
@@ -5721,19 +5721,19 @@
     "back"
    ],
    "size_m": [
-    10.6,
+    13.0,
     10.6,
     9.0
    ],
-   "height_m": 14.911,
+   "height_m": 15.981,
    "object_height_m": 10.6,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 25.3,
-   "phone_kb": 16.3,
+   "kb": 87.2,
+   "phone_kb": 33.6,
    "thumb": "thumb.webp",
-   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "style": "2.5D painted-over (v11: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (6/8/10 m) + different collapse side/chimney (v11)"
   },
   "buildings/farmhouse_stone_ruined_w": {
    "key": "buildings/farmhouse_stone_ruined_w",

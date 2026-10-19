@@ -195,3 +195,11 @@ props_v7.png, props_v7_detail.png, props_v6_vs_v7.png (v6 and v7 side by side, 3
 - Part-2 fixes: plague cart = 3 separate rope-bound shrouded bodies; burned stall properly charred; wall blocks irregular (bevel+displace) on a recessed mortar bed; fill light neutral (was blue) -> all 35 props re-rendered.
 - scene.html gained ?set=buildings. Validator 0/0 (62 entries); scene check hi+phone 0 errors. Sheets: _contact/buildings_v10_part3.png, props_v10_part2_fixes.png, scene_v10_*.png.
 - Weak: building walls are single slabs (stone texture reads as streaky grime, no coursed stone at 256 px); back views are plain; n/m/w differ mostly by width (same layout); interiors are just a dark ash floor; booleans skip roof shells (holes come from gable hole/slabs only).
+
+## v11 sample — 2026-10-19 (painted-over building: farmhouse_burned_n/_m/_w)
+- ArtBot: v10 buildings read as flat blocky renders. Sample fix on farmhouse_burned: 9 free GenerateImage paint-overs (front/34/side x n/m/w) of the Blender renders, target look = New TaskBot modelsheets/buildings_v2 (burned_tavern).
+- GenerateImage WORKED; files landed in this bot's store attachments/ under different hashes (not at the reported agent-data path). Sheets + refs + mapping: art-drop/_artbot2/v11/.
+- Variants now differ beyond width: _n collapse right + chimney left end; _m collapse left + chimney right; _w front corner blown open to the ground (embers) + chimney mid-back + burned lean-to.
+- Cell 384 (was 256) for the painted detail; pivot/m_per_px scaled from the render; back = mirrored painted front (glow removed, slightly darker); emissive = one amber window (+ embers on _w); normals = luminance relief; phone 50%.
+- Validator 0/0, scene check hi+phone 0 errors. Sheet: _contact/sample_v11_painted.png (v10 render vs v11 n/m/w vs phone vs buildings_v2 reference).
+- Weak: painted views are not strictly consistent with each other (GenerateImage drifts: e.g. _w side shows the chimney at the left gable, _n front has extra thatch); back is a mirror, not a real back; relief normals are approximate; the other 21 v10 buildings are still renders.

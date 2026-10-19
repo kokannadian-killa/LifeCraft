@@ -116,11 +116,21 @@ elif v=='longhouse_ruined':
     for i,x in enumerate((-w*.35,-w*.1,w*.18)): window(x,-d/2,1.9,.6,.55,lit=(i==0))
     door(w*.38,-d/2); slump_roof(w,d,h+.5,rh,slateB,.12); rubble(w/2+.8,0,1.6,12,[stoneB,timberB]); size=[w+.8,h+rh+.3,d+1.2]
 elif v=='farmhouse_burned':
+    # v11: variants differ beyond width -> n: collapse on the right, chimney left end; m: collapse left, chimney right; w: front corner gone, chimney mid-back + burned lean-to
+    var={1:'n',2:'m',3:'w'}.get(seed,'m'); cs=1 if var=='n' else -1
     h=5.6; rh=w*.42; shell(w,d,2.8,stoneB,.45); shell(w,d,2.8,plasterB,.3,2.8); frame(w,d,2.8,charB,2.8)
-    rafters(w,d,h,rh,charB,.35); chimney(w/2-.45,d*.15,h+rh+.6); B.box((w-.5,d-.5,.15),(J(.4),.2,2.6),charB,(R_(9),R_(-7),0))   # upper floor dropped on one side
-    for i,x in enumerate((-w*.3,0,w*.28)): window(x,-d/2,1.5,.7,.9,lit=(i==2)); window(x,-d/2,4.2,.7,.9,shut=False)
-    cut((-w*.2,-d/2,h),2.0,(1.3,1,1.2)); cut((-w/2,0,h*.75),1.6,(1,1.5,1)); embers(14,w,d); rubble(-w*.3,-d/2-.9,1.8,14,[ashB,charB,plasterB,stoneB])
-    size=[w+.6,h+rh+.8,d+2.0]
+    rafters(w,d,h,rh,charB,{'n':.5,'m':.35,'w':.22}[var])
+    if var=='w': chimney(0,d/2-.45,h+rh+.9)
+    else: chimney(-cs*(w/2-.45),d*.15,h+rh+.6)
+    B.box((w-.5,d-.5,.15),(J(.4),.2,2.6),charB,(R_(9),R_(cs*7),0))   # upper floor dropped on one side
+    for i,x in enumerate((-w*.3,0,w*.28)): window(x,-d/2,1.5,.7,.9,lit=(i==(0 if var=='n' else 2))); window(x,-d/2,4.2,.7,.9,shut=False)
+    if var=='w':
+        cut((-w*.38,-d/2,h*.6),2.6,(1.2,1.2,1.4)); cut((w*.15,-d/2,h),1.6,(1.4,1,1))
+        wallbox(-w/2-1.5,0,.4,d*.8,1.6,stoneB); wallbox(-w/2-.8,-d*.4,1.6,.4,1.2,stoneB); B.box((2.4,d*.8,.12),(-w/2-1.3,0,.9),charB,(R_(6),R_(-25),0))   # burned lean-to
+        rubble(-w*.35,-d/2-1.0,2.2,18,[ashB,charB,plasterB,stoneB])
+    else:
+        cut((cs*w*.2,-d/2,h),2.0,(1.3,1,1.2)); cut((cs*w/2,0,h*.75),1.6,(1,1.5,1)); rubble(cs*w*.3,-d/2-.9,1.8,14,[ashB,charB,plasterB,stoneB])
+    embers(14,w,d); size=[w+.6+(2.4 if var=='w' else 0),h+rh+.8,d+2.0]
 elif v=='farmhouse_stone_ruined':
     h=5.2; rh=w*.4; shell(w,d,h,stoneB,.5); o=B.gable(w+.7,d+.9,rh,(0,0,h),slateB,hole=True); B.endwall(w,d,rh-.05,(0,0,h),stoneB); chimney(-w/2+.5,d*.2,h+rh+.7)
     for i,x in enumerate((-w*.28,w*.28)): window(x,-d/2,1.6,.8,1.0,lit=(i==1),shut=(i==0)); window(x,-d/2,4.0,.8,1.0,shut=False)
