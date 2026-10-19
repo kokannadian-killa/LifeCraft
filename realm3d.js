@@ -439,7 +439,7 @@ function build(s, cx, cy, skip, rad) {
   // ArtBot 2.5D buildings / trees: once every atlas is in, houses become painted billboards (their 3D box stays depth-only)
   const bbCb = () => { clearTimeout(R.bbT); R.bbT = setTimeout(() => { if (R.built) R.built.ver = "art"; }, 600); }; // one rebuild once a batch has landed
   const BBD = s.bb25 === false ? {} : BB25.ready(bbCb), bbOn = s.bb25 !== false;
-  const bio = { b: 0, bArea: 0, water: 0, wood: 0, field: 0 }, roadsP = [], bbList = [], DQ = { wall: new Batch(), lit: new Batch(), roof: new Batch() };
+  const poleLines = [], ends = [], bio = { b: 0, bArea: 0, water: 0, wood: 0, field: 0 }, roadsP = [], bbList = [], DQ = { wall: new Batch(), lit: new Batch(), roof: new Batch() };
   for (const f of prairie.length ? s.feats.concat(prairie) : s.feats) {
     const id = f.t + f.c[0][0] + "," + f.c[0][1] + "," + f.c.length;
     if (seen.has(id)) continue; seen.add(id); // features straddling two cells come twice
@@ -460,7 +460,7 @@ function build(s, cx, cy, skip, rad) {
     }
     if (f.t === "b") nearHouses.push([f, pts, Math.min(...pts.map((p) => (p[0] - cx) ** 2 + (p[1] - cy) ** 2))]);
     else if (f.t === "r") {
-      roads++; if (f.k !== "path") roadsP.push(pts);
+      roads++; if (f.k !== "path") { roadsP.push(pts); if (f.k === "major" || f.gravel) poleLines.push([pts, f.k === "major" ? 11 : 7]); ends.push([pts[0], pts[1]], [pts[pts.length - 1], pts[pts.length - 2]]); }
       if (f.k === "path") { const sw = f.hw === "sidewalk" || f.hw === "footway"; ribbon(sw ? B.sidewalk : B.mud, pts, sw ? 2 : 2.4, 0.06, TER.tile(sw ? "sidewalk" : "mud", 4), [0.9, 0.85, 0.8]); }
       else if (f.gravel) { ribbon(B.gravel, pts, 7, 0.04, TER.tile("gravel", 6), [0.85, 0.8, 0.72]); if (rsp.gravelLines.length < 40 && pts.some((p) => (p[0] - cx) ** 2 + (p[1] - cy) ** 2 < 100 * 100)) rsp.gravelLines.push(pts); for (let i = 0; i < pts.length - 1 && gravel.length < 60; i++) if (Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) > 25) gravel.push([pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]]); continue; } // gravel range road: no lanterns, no verge trees
       else {
@@ -571,14 +571,32 @@ function build(s, cx, cy, skip, rad) {
     trees.forEach(([x, y, r], i) => { const h = 6 + r * 6; e.set((r - 0.5) * 0.12, (hash(r * 7) - 0.5) * 0.12, r * 6.28); q.setFromEuler(e); sc.set(h, h, h); p.set(x, y, 0); m.compose(p, q, sc); inst.setMatrixAt(i, m); });
     inst.computeBoundingSphere(); group.add(inst);
   }
+  // ---- Artbot2 2.5D props (instanced billboards, lazy per prop; 3D models stay for any prop whose art is not in yet)
+  const PN = ["lamp_post_gaslamp", "power_pole_wires", "mailbox_rusted", "stop_sign_gothic", "fence_picket_rot", "fence_rail_split", "fence_iron_cemetery", "hedge_dead", "hedge_overgrown", "well_stone", "cart_broken", "market_stall_tattered", "barrels_rotten", "gravestone_rounded", "gravestone_cross", "gravestone_broken"];
+  const PD = bbOn ? BB25.propDefs(PN, bbCb) : {}, PL = [], inR = (x, y) => (x - cx) ** 2 + (y - cy) ** 2 < PROP_R2, cap = {}, put = (name, x, y, face, lim) => { if (!PD[name] || !inR(x, y) || (cap[name] = (cap[name] || 0) + 1) > (lim || 120)) return; PL.push({ name, x, y, face }); };
+  const GRAVES = ["gravestone_rounded", "gravestone_cross", "gravestone_broken"];
+  spots.lamp.forEach((t) => put("lamp_post_gaslamp", t[0], t[1], t[2] + Math.PI, 160));
+  spots.grave.forEach((t, i) => put(GRAVES[Math.floor(hash(t[0] * 3.1 + t[1]) * 3) % 3], t[0], t[1], t[2] - Math.PI / 2, 240));
+  spots.stall.forEach((t) => put("market_stall_tattered", t[0], t[1], t[2], 40)); spots.barrel.forEach((t) => put("barrels_rotten", t[0], t[1], t[2], 60));
+  spots.cart.forEach((t) => put("cart_broken", t[0], t[1], t[2], 30)); spots.well.forEach((t) => put("well_stone", t[0], t[1], t[2], 20));
+  for (const [pts, w] of poleLines) { let run = 0; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 1) continue; for (let d = 45 - run % 45; d < L; d += 45) { const o = w / 2 + 2.4; put("power_pole_wires", a[0] + dx / L * d + dy / L * o, a[1] + dy / L * d - dx / L * o, Math.atan2(dy, dx) - Math.PI / 2, 60); } run += L; } } // opposite verge to the lamps
+  { const seenE = new Map(); for (const [p, q] of ends) { const k = Math.round(p[0]) + "," + Math.round(p[1]); seenE.set(k, (seenE.get(k) || []).concat([[p, q]])); }
+    for (const list of seenE.values()) if (list.length >= 2) { const [p, q] = list[0], dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy) || 1; put("stop_sign_gothic", p[0] + dx / L * 5 + dy / L * 4.6, p[1] + dy / L * 5 - dx / L * 4.6, Math.atan2(-dy, -dx), 30); } } // intersections: shared road ends
+  for (const hb of bbList) { const fx = Math.cos(hb.face), fy = Math.sin(hb.face), sx = -fy, sy = fx, u = hash(hb.x * 0.13 + hb.y * 0.71);
+    if (/^(house|two_storey|farmhouse)$/.test(hb.type)) put("mailbox_rusted", hb.x + fx * (hb.d / 2 + 2.6) + sx * hb.w * 0.3, hb.y + fy * (hb.d / 2 + 2.6) + sy * hb.w * 0.3, hb.face, 80);
+    if (/^(house|two_storey)$/.test(hb.type) && u < 0.55) { const nm = u < 0.15 ? "hedge_dead" : u < 0.22 ? "hedge_overgrown" : "fence_picket_rot", side = u < 0.35 ? 1 : -1; for (const dd of [-1.6, 1.4]) put(nm, hb.x + sx * side * (hb.w / 2 + 1.6) + fx * dd, hb.y + sy * side * (hb.w / 2 + 1.6) + fy * dd, hb.face + Math.PI / 2, 140); } // lot line, runs front to back
+    if (hb.type === "chapel") for (let i = 0; i < 9; i++) { const a = hb.face + Math.PI * (0.55 + i * 0.1), r = Math.max(hb.w, hb.d) / 2 + 4 + (i % 3) * 2.2; put(GRAVES[i % 3], hb.x + Math.cos(a) * r, hb.y + Math.sin(a) * r, hb.face, 240); if (i % 3 === 0) put("fence_iron_cemetery", hb.x + Math.cos(a) * (r + 3), hb.y + Math.sin(a) * (r + 3), a, 60); }
+    if (hb.type === "farmhouse" || hb.type === "barn") { put("well_stone", hb.x + fx * (hb.d / 2 + 7) - sx * 4, hb.y + fy * (hb.d / 2 + 7) - sy * 4, hb.face, 20); if (u < 0.6) put("cart_broken", hb.x + sx * (hb.w / 2 + 5), hb.y + sy * (hb.w / 2 + 5), hb.face + 0.6, 30); for (const k of [-1, 0, 1]) put("fence_rail_split", hb.x + fx * (hb.d / 2 + 11) + sx * k * 3, hb.y + fy * (hb.d / 2 + 11) + sy * k * 3, hb.face, 120); }
+  }
+  R.bbProps = PL.length ? BB25.buildProps(R, PL, cutMat) : null; if (R.bbProps) group.add(R.bbProps); propCount += PL.length;
   if (A) {
-    propCount += instance(A.lamp && R.mergedParts(A.lamp), spots.lamp, () => 1, "lamps");
-    propCount += instance(A.grave && R.mergedParts(A.grave), spots.grave, (t) => 0.9 + Math.abs(t[2]) * 0.4, "graves");
-    propCount += instance(A.stall && R.mergedParts(A.stall), spots.stall, () => 1, "stalls");
-    propCount += instance(A.barrel && R.mergedParts(A.barrel), spots.barrel, () => 1, "barrels");
-    propCount += instance(A.cart && R.mergedParts(A.cart), spots.cart, () => 1, "carts");
-    propCount += instance(A.well && R.mergedParts(A.well), spots.well, () => 1, "wells");
-  } else if (spots.lamp.length) { // procedural fallback: iron post + ember lantern
+    if (!PD.lamp_post_gaslamp) propCount += instance(A.lamp && R.mergedParts(A.lamp), spots.lamp, () => 1, "lamps");
+    if (!PD.gravestone_rounded) propCount += instance(A.grave && R.mergedParts(A.grave), spots.grave, (t) => 0.9 + Math.abs(t[2]) * 0.4, "graves");
+    if (!PD.market_stall_tattered) propCount += instance(A.stall && R.mergedParts(A.stall), spots.stall, () => 1, "stalls");
+    if (!PD.barrels_rotten) propCount += instance(A.barrel && R.mergedParts(A.barrel), spots.barrel, () => 1, "barrels");
+    if (!PD.cart_broken) propCount += instance(A.cart && R.mergedParts(A.cart), spots.cart, () => 1, "carts");
+    if (!PD.well_stone) propCount += instance(A.well && R.mergedParts(A.well), spots.well, () => 1, "wells");
+  } else if (spots.lamp.length && !PD.lamp_post_gaslamp) { // procedural fallback: iron post + ember lantern
     if (!R.lampGeo) { const post = new THREE.BoxGeometry(0.14, 0.14, 3).translate(0, 0, 1.5), lan = new THREE.BoxGeometry(0.32, 0.32, 0.42).translate(0, 0.25, 2.8); R.lampGeo = [post, lan]; R.lampMat = [cutMat(new THREE.MeshLambertMaterial({ color: 0x1c1712 })), new THREE.MeshBasicMaterial({ color: 0xff9a40, fog: true })]; }
     propCount += instance([{ geo: R.lampGeo[0], mat: R.lampMat[0] }, { geo: R.lampGeo[1], mat: R.lampMat[1] }], spots.lamp, () => 1, "lamps");
   }
@@ -651,7 +669,7 @@ export function frame(s) {
   const t0 = performance.now();
   const nowMs = performance.now(), dtf = Math.min(0.25, (nowMs - (R.lastFx || nowMs)) / 1000); R.lastFx = nowMs;
   try { FX.update(R, s, dtf); } catch (e) { if (!R.fxErr) { R.fxErr = String(e); console.warn("worldfx", e); } }
-  R.clock = (R.clock || 0) + dtf; try { BB25.update(R, R.bbHouses, R.clock); BB25.update(R, R.bbTrees, R.clock); R.stats.bb25 = BB25.stats(); } catch (e) { if (!R.bbErr) { R.bbErr = String(e); console.warn("bb25", e); } }
+  R.clock = (R.clock || 0) + dtf; try { BB25.update(R, R.bbHouses, R.clock); BB25.update(R, R.bbTrees, R.clock); BB25.update(R, R.bbProps, R.clock); R.stats.bb25 = BB25.stats(); } catch (e) { if (!R.bbErr) { R.bbErr = String(e); console.warn("bb25", e); } }
   try { HAUNT.update(R, s, dtf, FX.camera() || camera); } catch (e) { if (!R.hauntErr) { R.hauntErr = String(e); console.warn("haunts", e); } }
   window.__lcSprites.world = world;
   try { R.stats.avatar3d = !FX.staged() && MS.avatar(R, s, dtf, me); if (FX.staged() && MS.avatar && window.__lcMapSprites.avatar) window.__lcMapSprites.avatar.node.visible = false; MS.updateProps(R, dtf); R.stats.sprites = MS.stats(); R.stats.ambient = AMB.update(R, FX.staged() ? { ...s, u: 1 } : s, dtf, me); /* stage renders with an identity world matrix */ } catch (e) { if (!R.msErr) { R.msErr = String(e); console.warn("mapsprites", e); } }

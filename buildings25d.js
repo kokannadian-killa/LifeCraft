@@ -38,7 +38,7 @@ export function typeOf(f, A) {
   return lv >= 2 || h >= 7.5 || A > 170 ? "two_storey" : "house"; // house / detached / residential / bungalow / yes / default
 }
 const hid = (f) => { const v = f.id || (f.c && f.c[0] ? f.c[0][0] * 1e5 + f.c[0][1] * 1e3 : 1); const x = Math.sin(v * 12.9898) * 43758.5453; return x - Math.floor(x); };
-const TREES = { spruce: ["dead_spruce_1", "dead_spruce_2"], poplar: ["dead_poplar_1", "dead_poplar_2"], birch: ["dead_birch_1", "dead_birch_2"], shrub: ["bare_shrub_1", "bare_shrub_2"], stump: ["stump_1", "stump_2"] };
+const TREES = { live: ["spruce_live_1", "poplar_live_1", "birch_live_1"], spruce: ["dead_spruce_1", "dead_spruce_2"], poplar: ["dead_poplar_1", "dead_poplar_2"], birch: ["dead_birch_1", "dead_birch_2"], shrub: ["bare_shrub_1", "bare_shrub_2"], stump: ["stump_1", "stump_2"] };
 const VIEWS = ["front", "34", "side", "back"];
 const B = { types: new Map(), tdefs: null, held: new Set(), mats: new Map(), stats: { buildings: 0, trees: 0, meshes: 0 }, plane: null };
 window.__lcBuildings = B;
@@ -92,22 +92,36 @@ export function buildHouses(R, list, cut) {
     const sx = Math.max(0.6, Math.min(1.8, o.w / sz[0])), sy = o.h ? Math.max(0.7, Math.min(1.7, o.h / heightOf(def))) : sx;
     return { x: o.x, y: o.y, face: o.face, type: o.type, name, def, sx, sy };
   });
-  const by = new Map(); // "name|view" -> InstancedMesh (capacity = houses of that variant)
+  instFaced(g, items, D, cut, "bb-"); B.stats.buildings = items.length; B.stats.meshes = g.userData.by.size;
+  return g;
+}
+// shared: one InstancedMesh per (name, view), capacity = items of that name; update() re-buckets by camera angle
+function instFaced(g, items, D, cut, pre) {
+  const by = new Map();
   for (const it of items) for (const v of VIEWS) { const k = it.name + "|" + v; if (!by.has(k)) by.set(k, { n: 0, v, name: it.name }); by.get(k).n++; }
   for (const [k, b] of by) {
     const sh = sheetOf(D[b.name], b.v); if (!sh) { by.delete(k); continue; }
-    const im = new THREE.InstancedMesh(plane(), mat(k, sh, cut), b.n); im.count = 0; im.name = "bb-" + k; im.frustumCulled = false; im.userData.sh = sh; b.im = im; g.add(im);
+    const im = new THREE.InstancedMesh(plane(), mat(k, sh, cut), b.n); im.count = 0; im.name = pre + k; im.frustumCulled = false; im.userData.sh = sh; b.im = im; g.add(im);
   }
-  g.userData.items = items; g.userData.by = by; g.userData.kind = "houses"; g.userData.camKey = "";
-  B.stats.buildings = items.length; B.stats.meshes = by.size;
-  return g;
+  g.userData.items = items; g.userData.by = by; g.userData.kind = "faced"; g.userData.camKey = "";
+}
+// ---- props (Artbot2: lamps, poles, mailboxes, stop signs, fences, hedges, wells, carts, stalls, gravestones, barrels)
+const P = { defs: {} };
+export function propDefs(names, onReady) { // the subset of names already loaded (lazy: each loads on first request)
+  const out = {}; for (const n of new Set(names)) { const d = peek("props", n, onReady); if (d && !d.disposed) { hold(d); out[n] = d; } } return out;
+}
+// items: [{ x, y, face, name, s? }]; real size from the atlas (m_per_px); items whose art is not loaded yet are skipped
+export function buildProps(R, items, cut) {
+  const D = propDefs(items.map((i) => i.name)); const list = items.filter((i) => D[i.name]).map((i) => ({ x: i.x, y: i.y, face: i.face || 0, name: i.name, sx: i.s || 1, sy: i.s || 1 }));
+  if (!list.length) return null; const g = new THREE.Group(); g.name = "props25d"; instFaced(g, list, D, cut, "prop-");
+  B.stats.props = list.length; return g;
 }
 // trees: [{ x, y, r (0..1 hash), kind? ("spruce"|"poplar"|"birch"|"shrub"|"stump"), s (scale) }]
 export function buildTrees(R, list, cut) {
   if (!B.tdefs || !list.length) return null;
   const g = new THREE.Group(); g.name = "trees25d"; const by = new Map();
   const items = list.map((t) => {
-    const kinds = t.kind && TREES[t.kind] ? TREES[t.kind] : t.r < 0.05 ? TREES.stump : t.r < 0.16 ? TREES.shrub : t.r < 0.55 ? TREES.spruce : t.r < 0.8 ? TREES.poplar : TREES.birch;
+    const kinds = t.kind && TREES[t.kind] ? TREES[t.kind] : t.r < 0.05 ? TREES.stump : t.r < 0.16 ? TREES.shrub : t.r < 0.42 ? TREES.spruce : t.r < 0.6 ? TREES.poplar : t.r < 0.75 ? TREES.birch : TREES.live; // ~25 % live (Artbot2), the rest dead
     const name = kinds[Math.floor(t.r * 997) % kinds.length], phase = Math.floor(t.r * 131) % 2;
     return { ...t, name, k: name + "|" + phase, mir: t.r * 7 % 1 < 0.5 };
   });
