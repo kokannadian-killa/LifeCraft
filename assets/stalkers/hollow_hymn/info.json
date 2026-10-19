@@ -15,19 +15,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 203568,
-  "34": 208136,
-  "back": 188640
+  "front": 202568,
+  "34": 207406,
+  "side": 129156,
+  "back": 187828
  },
- "atlas_total_kb": 586.3,
+ "atlas_total_kb": 709.9,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/hollow_hymn/front.png",
   "views": {
    "front": "art-drop/modelsheets/stalkers/hollow_hymn/front.png",
    "34": "art-drop/modelsheets/stalkers/hollow_hymn/34.png",
+   "side": "art-drop/modelsheets/stalkers/hollow_hymn/side.png",
    "back": "art-drop/modelsheets/stalkers/hollow_hymn/back.png"
   }
  }

@@ -25,16 +25,16 @@
  ],
  "atlas_bytes": {
   "front": 194948,
-  "34": 160484,
-  "side": 61870,
+  "34": 150754,
+  "side": 124608,
   "back": 170630
  },
- "atlas_total_kb": 574.2,
+ "atlas_total_kb": 625.9,
  "source": {
   "concept": "art/template2d/sources/drowned_tide/grunt_front.png",
   "views": {
    "front": "art/template2d/sources/drowned_tide/grunt_front.png",
-   "34": "art/template2d/sources/drowned_tide/grunt_34.png",
+   "34": "art-drop/modelsheets/drowned_tide/grunt_34_v2.png",
    "side": "art/template2d/sources/drowned_tide/grunt_side.png",
    "back": "art/template2d/sources/drowned_tide/grunt_back.png"
   }

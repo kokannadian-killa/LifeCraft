@@ -40,7 +40,8 @@
  ],
  "_dirs": {
   "hordes/bone_file/skirmisher": "bone_skirmisher",
-  "lords/beelzebub": "beelzebub"
+  "lords/beelzebub": "beelzebub",
+  "stalkers/the_conductor": "the_conductor"
  },
  "hordes/bone_file/skirmisher": [
   "side"
@@ -103,6 +104,36 @@
   },
   "stalkers/butcher_hollow": {
    "side": "art-drop/modelsheets/stalkers/butcher_hollow/side.png"
+  },
+  "stalkers/rain_coat": {
+   "side": "art-drop/modelsheets/stalkers/rain_coat/side.png"
+  },
+  "stalkers/the_drowned_bride": {
+   "side": "art-drop/modelsheets/stalkers/the_drowned_bride/side.png"
+  },
+  "stalkers/hollow_hymn": {
+   "side": "art-drop/modelsheets/stalkers/hollow_hymn/side.png"
+  },
+  "stalkers/the_mourner": {
+   "side": "art-drop/modelsheets/stalkers/the_mourner/side.png"
+  },
+  "stalkers/the_conductor": {
+   "side": "art-drop/modelsheets/stalkers/the_conductor/side.png"
+  },
+  "stalkers/chain_lady": {
+   "side": "art-drop/modelsheets/stalkers/chain_lady/side.png"
+  },
+  "hordes/iron_shades/elite": {
+   "34": "art-drop/modelsheets/iron/elite_34_v2.png"
+  },
+  "hordes/drowned_tide/grunt": {
+   "34": "art-drop/modelsheets/drowned_tide/grunt_34_v2.png"
+  },
+  "hordes/drowned_tide/caster": {
+   "34": "art-drop/modelsheets/drowned_tide/caster_34_v2.png"
+  },
+  "lords/lucifer": {
+   "side": "art-drop/modelsheets/lords/lucifer/side.png"
   }
  },
  "hordes/fallen_choir/grunt": [
@@ -120,13 +151,14 @@
  ],
  "_rejected": {
   "lords/leviathan": "2 side gens lost his bulk (ArtBot v42)",
-  "lords/lucifer side": "TaskBot side carries the sheet torch, lord_prep sword layer not measured for side yet",
   "hordes/velvet_masque/skirmisher 34_v2": "rejected by New TaskBot",
   "bone_skirmisher 34": "gen came back as a second side",
   "vm_elite side, fc_caster side (ArtBot gens)": "style drift (photo look)",
   "hordes/velvet_masque/grunt 34_v2": "floating halberd x2 (TaskBot)",
   "stalkers/grinning_gus 34_v2": "TaskBot: 25 then ~85deg",
-  "stalkers/butcher_hollow 34_v2": "TaskBot: 25 then ~90deg"
+  "stalkers/butcher_hollow 34_v2": "TaskBot: 25 then ~90deg",
+  "lords/leviathan side (TaskBot, 1.4x widened)": "uniform 1.4x stretch widens his head, horns and blade too, so it no longer matches the concept; needs a torso-only widen or a bulkier regen",
+  "stalkers/the_conductor 34": "ACCEPTED instead: raw/conductor_34a_candidate_mirror.jpg mirrored to face left (~35-40deg, matches the capped front; the sheet 34 is a hooded figure)"
  },
  "hordes/ash_walkers/skirmisher": [
   "34",
@@ -161,7 +193,36 @@
  "stalkers/butcher_hollow": [
   "side"
  ],
- "_noside": [
-  "hordes/fly_court/grunt"
+ "_noside": [],
+ "stalkers/rain_coat": [
+  "side"
+ ],
+ "stalkers/the_drowned_bride": [
+  "side"
+ ],
+ "stalkers/hollow_hymn": [
+  "side"
+ ],
+ "stalkers/the_mourner": [
+  "side"
+ ],
+ "stalkers/the_conductor": [
+  "34",
+  "side"
+ ],
+ "stalkers/chain_lady": [
+  "side"
+ ],
+ "hordes/iron_shades/elite": [
+  "34"
+ ],
+ "hordes/drowned_tide/grunt": [
+  "34"
+ ],
+ "hordes/drowned_tide/caster": [
+  "34"
+ ],
+ "lords/lucifer": [
+  "side"
  ]
 }

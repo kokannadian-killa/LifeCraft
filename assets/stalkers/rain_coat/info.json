@@ -15,19 +15,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 210798,
-  "34": 192184,
-  "back": 190924
+  "front": 210398,
+  "34": 191910,
+  "side": 110518,
+  "back": 190342
  },
- "atlas_total_kb": 580.0,
+ "atlas_total_kb": 686.7,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/rain_coat/front.png",
   "views": {
    "front": "art-drop/modelsheets/stalkers/rain_coat/front.png",
    "34": "art-drop/modelsheets/stalkers/rain_coat/34.png",
+   "side": "art-drop/modelsheets/stalkers/rain_coat/side.png",
    "back": "art-drop/modelsheets/stalkers/rain_coat/back.png"
   }
  }

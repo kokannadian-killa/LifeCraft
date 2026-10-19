@@ -329,7 +329,7 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 529.5,
+   "kb": 572.0,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -356,10 +356,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.2,
-   "kb": 516.1,
+   "kb": 579.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -386,10 +387,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 2.4,
-   "kb": 554.2,
+   "kb": 607.3,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -660,10 +662,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.8,
-   "kb": 640.5,
+   "kb": 798.6,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -725,7 +728,7 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 547.5,
+   "kb": 543.1,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -787,7 +790,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 574.2,
+   "kb": 625.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -818,7 +821,7 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 664.9,
+   "kb": 739.3,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -849,7 +852,7 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 546.5,
+   "kb": 598.6,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -880,7 +883,7 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 718.7,
+   "kb": 796.0,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -6011,13 +6014,14 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 3.4,
    "sigil": "sigil.png",
    "banner": "banner.webp",
    "phone": true,
-   "kb": 1004.5,
+   "kb": 1273.1,
    "thumb": "thumb.webp",
    "lore": "Paradise Lost; Binsfeld (pride)",
    "portrait": "portrait.webp"
@@ -6331,12 +6335,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 385.9,
+   "kb": 493.9,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6457,12 +6462,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 326.8,
+   "kb": 412.0,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6507,12 +6513,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 380.0,
+   "kb": 510.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6608,12 +6615,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 387.7,
+   "kb": 500.8,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6633,12 +6641,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 415.2,
+   "kb": 521.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6683,12 +6692,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 383.9,
+   "kb": 510.0,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },

@@ -15,19 +15,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 173926,
-  "34": 159718,
-  "back": 175274
+  "front": 173242,
+  "34": 156576,
+  "side": 89972,
+  "back": 174082
  },
- "atlas_total_kb": 497.0,
+ "atlas_total_kb": 580.0,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/the_conductor/front.png",
   "views": {
    "front": "art-drop/modelsheets/stalkers/the_conductor/front.png",
-   "34": "art-drop/modelsheets/stalkers/the_conductor/34.png",
+   "34": "art/template2d/turnaround/out/the_conductor/34.png",
+   "side": "art-drop/modelsheets/stalkers/the_conductor/side.png",
    "back": "art-drop/modelsheets/stalkers/the_conductor/back.png"
   }
  }
