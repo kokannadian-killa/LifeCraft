@@ -138,6 +138,21 @@ setInterval(sweep, 10000);
 export function _sweepNow(ageMs = 0) { for (const rec of S.defs.values()) rec.last = Math.min(rec.last, performance.now() - 30000 - ageMs); sweep(); }
 
 let PLANE = null, FLAT = null, SHADOW = null;
+// ---- batched contact shadows: billboards hold an Object3D proxy; scene.onBeforeRender (after matrixWorld update,
+// before projection) copies every visible, attached proxy into one InstancedMesh at the scene root.
+const SHADOWS = new Set(); let SHIM = null;
+function shown(o, scene) { for (let p = o; p; p = p.parent) { if (!p.visible) return false; if (p === scene) return true; } return false; }
+export function flushShadows(scene) {
+  if (!SHADOW) return;
+  if (!SHIM || SHIM.userData.cap < SHADOWS.size) {
+    const cap = Math.max(64, Math.ceil(SHADOWS.size * 1.5)); if (SHIM) { SHIM.parent && SHIM.parent.remove(SHIM); SHIM.dispose(); }
+    SHIM = new THREE.InstancedMesh(SHADOW.geo, SHADOW.mat, cap); SHIM.userData.cap = cap; SHIM.name = "shadows25d"; SHIM.frustumCulled = false; SHIM.renderOrder = 1; SHIM.count = 0;
+  }
+  if (SHIM.parent !== scene) scene.add(SHIM);
+  let n = 0; for (const o of SHADOWS) if (shown(o, scene)) SHIM.setMatrixAt(n++, o.matrixWorld);
+  SHIM.count = n; SHIM.visible = n > 0; SHIM.instanceMatrix.needsUpdate = true;
+}
+export function shadowCount() { return SHIM ? SHIM.count : 0; }
 const V = new THREE.Vector3();
 const DIR8 = ["S", "SE", "E", "NE", "N", "NW", "W", "SW"];
 const wrap = (a) => ((a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
@@ -167,7 +182,7 @@ export function makeBillboard(def, opts = {}) {
   if (!opts.flat && !add && opts.shadow !== false) {
     if (!SHADOW) { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), gr = g.createRadialGradient(32, 32, 1, 32, 32, 31); gr.addColorStop(0, "rgba(0,0,0,0.7)"); gr.addColorStop(0.55, "rgba(0,0,0,0.35)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
       SHADOW = { geo: new THREE.PlaneGeometry(1, 1), mat: new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, fog: true, polygonOffset: true, polygonOffsetFactor: -4 }) }; }
-    shadow = new THREE.Mesh(SHADOW.geo, SHADOW.mat); const sw = Math.min(w, h * 0.7) * (opts.shadowScale || 0.95); shadow.scale.set(sw, sw * 0.42, 1); shadow.position.z = 0.025; shadow.renderOrder = 1; node.add(shadow);
+    shadow = new THREE.Object3D(); shadow.material = SHADOW.mat; SHADOWS.add(shadow); const sw = Math.min(w, h * 0.7) * (opts.shadowScale || 0.95); shadow.scale.set(sw, sw * 0.42, 1); shadow.position.z = 0.025; node.add(shadow); // a transform proxy: every contact shadow is one instance of a shared InstancedMesh (1 draw for all)
   }
   const seed = (opts.i || 0) * 1.7, pup = Object.assign({ bob: def.dirs || opts.flat || opts.shared ? 0 : 0.03, lean: 0.12 }, opts.puppet || {});
   let cur = def.sheet, curKey = def.dirs ? "S" : "front", mirrored = false;
@@ -223,7 +238,7 @@ export function makeBillboard(def, opts = {}) {
       return true;
     },
     release() { // drop GPU clones; the def is disposed by the sweep once nothing uses it
-      if (cr.released) return; cr.released = true; if (node.parent) node.parent.remove(node);
+      if (cr.released) return; cr.released = true; if (node.parent) node.parent.remove(node); if (shadow) SHADOWS.delete(shadow);
       if (!opts.shared) for (const s of sheetT.values()) { for (const t of Object.values(s.T)) if (t) t.dispose(); s.mat.dispose(); }
       if (rec) { rec.refs--; rec.last = performance.now(); }
     }
