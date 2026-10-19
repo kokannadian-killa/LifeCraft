@@ -110,11 +110,15 @@ const LifeCraftEngine = (() => {
       for (const [stat, value] of Object.entries(piece.stats || {})) stats[stat] += value;
     }
     const ranked = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-    const build = ranked[0][1] > 0 && (!ranked[1] || ranked[0][1] !== ranked[1][1]) ? ranked[0][0] : "Pathfinder";
+    // Build: the class most of the worn gear belongs to; with no gear lead, the player's own class (was "Pathfinder",
+    // which read wrong for a fresh Sorcerer). Attune ("class tint" +15%) follows the build's class pillar, so a stray
+    // trinket stat (e.g. Might 1 on a Sorcerer) no longer re-labels the class; stat lead only when there is no class.
+    const build = ranked[0][1] > 0 && (!ranked[1] || ranked[0][1] !== ranked[1][1]) ? ranked[0][0] : (CLASSES[user.className] ? user.className : "Pathfinder");
     const statRank = Object.entries(stats).filter(([name]) => name !== "Ward").sort((a, b) => b[1] - a[1]);
     const lead = statRank[0];
     const pillar = { Might: "Body", Sight: "Mind", Craft: "Skills", Bond: "Connect" }[lead[0]];
-    return { stats, counts, build, attune: lead[1] > 0 && lead[1] !== statRank[1][1] ? pillar : null };
+    const attune = CLASSES[build] ? CLASSES[build].pillar : lead[1] > 0 && lead[1] !== statRank[1][1] ? pillar : null;
+    return { stats, counts, build, attune };
   }
 
   // Listeners run after a quest is recorded: fn(quest, nextUser, info). They may add quests to nextUser.quests.
