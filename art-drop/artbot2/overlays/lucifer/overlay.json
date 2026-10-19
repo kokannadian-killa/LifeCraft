@@ -1,0 +1,41 @@
+{
+ "name": "lucifer",
+ "min_level": 1,
+ "lut": {
+  "file": "lut_32.png",
+  "size": 32,
+  "layout": "1024x32 strip: x=b*32+r, y=g (0 at top)"
+ },
+ "fog_sky": "fog_sky.json",
+ "decals": [
+  {
+   "name": "ember_cracks",
+   "albedo": "decal_ember_cracks.webp",
+   "phone": "phone/decal_ember_cracks.webp",
+   "tile_m": 8.0,
+   "tileable": true,
+   "blend": "alpha",
+   "density": 0.35,
+   "random_rotate": true,
+   "scale_jitter": [
+    0.8,
+    1.25
+   ]
+  },
+  {
+   "name": "brimstone",
+   "albedo": "decal_brimstone.webp",
+   "phone": "phone/decal_brimstone.webp",
+   "tile_m": 8.0,
+   "tileable": true,
+   "blend": "alpha",
+   "density": 0.35,
+   "random_rotate": true,
+   "scale_jitter": [
+    0.8,
+    1.25
+   ]
+  }
+ ],
+ "author": "Artbot2"
+}
