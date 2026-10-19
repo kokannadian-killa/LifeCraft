@@ -1,16 +1,16 @@
 {
  "cell": [
-  128,
+  92,
   161
  ],
  "cols": 8,
  "rows": 7,
  "atlas": [
-  1024,
+  736,
   1127
  ],
  "pivot_px": [
-  64.0,
+  46.0,
   161
  ],
  "clips": {
@@ -67,7 +67,7 @@
   "front": {
    "dir": "views/front/",
    "cell": [
-    128,
+    92,
     161
    ],
    "mirror_of": null
@@ -75,7 +75,7 @@
   "34": {
    "dir": "views/34/",
    "cell": [
-    108,
+    72,
     143
    ],
    "mirror_of": null
@@ -83,7 +83,7 @@
   "back": {
    "dir": "views/back/",
    "cell": [
-    116,
+    80,
     143
    ],
    "mirror_of": null
@@ -91,7 +91,7 @@
   "side": {
    "dir": "views/side/",
    "cell": [
-    84,
+    56,
     143
    ],
    "mirror_of": null

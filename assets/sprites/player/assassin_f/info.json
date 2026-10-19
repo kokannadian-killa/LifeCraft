@@ -24,12 +24,12 @@
   "side"
  ],
  "atlas_bytes": {
-  "front": 250360,
-  "34": 199664,
-  "back": 212854,
-  "side": 183574
+  "front": 286278,
+  "34": 221714,
+  "back": 237126,
+  "side": 195492
  },
- "atlas_total_kb": 826.6,
+ "atlas_total_kb": 918.6,
  "source": {
   "concept": "art/template2d/sources/players/assassin_f_front.png",
   "views": {
