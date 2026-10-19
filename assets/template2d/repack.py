@@ -25,17 +25,20 @@ def _rescale(fv,A,aux,s):
         return o
     fv=dict(fv,cell=[nw,nh]); return fv,rt(A),{k:(rt(im),sc) for k,(im,sc) in aux.items()}
 def _measure(A,fv):
-    from stance import stance_cx_view
+    from stance import stance_cx_view, stance_cx_frame, LOCOMOTION
     from scipy import ndimage as nd
     cw,ch=fv['cell']; cols=fv['cols']; a=np.asarray(A)[...,3]; n=_nframes(fv)
     i0=fv['clips'].get('idle',{'start':0})['start']; t=a[(i0//cols)*ch:(i0//cols+1)*ch,(i0%cols)*cw:(i0%cols+1)*cw]>128
     rows=t.sum(1); thr=max(3,rows.max()*.02); ys=np.where(rows>=thr)[0]
     if not len(ys): return None
     yb=ys.max()+1
-    # v49 (QA-v48 N-a): pivot x = robust both-feet stance centre (shared stance.py): 15% band, largest contact
-    # blobs, median over each clip's frames, then median across non-death clips -> one pivot per view
+    # v51: locomotion pivot; non-locomotion frames are extent-measured as if already re-centred onto it
     px=stance_cx_view(a,fv)
-    ext=[0,0,0,0]   # left,right,top,bottom around pivot
+    inj=set()
+    for cn,c in fv['clips'].items():
+        if cn not in LOCOMOTION and cn not in ('death','die'):
+            inj|=set(range(c['start'],c['start']+c['count']))
+    ext=[0,0,0,0]
     skip=set()
     for cn,c in fv['clips'].items():
         if cn in ('death','die'): skip|=set(range(c['start'],c['start']+c['count']))
@@ -44,9 +47,14 @@ def _measure(A,fv):
         f=a[(i//cols)*ch:(i//cols+1)*ch,(i%cols)*cw:(i%cols+1)*cw]>24
         if not f.any(): continue
         lab,k=nd.label(f)
-        if k>1:   # hit-flash sparks count (padded); only drop 1-5 px specks
+        if k>1:
             sz=nd.sum(f,lab,range(1,k+1)); f=np.isin(lab,1+np.where(sz>=6)[0])
-        yy,xx=np.nonzero(f); ext=[max(ext[0],px-xx.min()),max(ext[1],xx.max()+1-px),max(ext[2],yb-yy.min()),max(ext[3],yy.max()+1-yb)]
+        yy,xx=np.nonzero(f)
+        ref=px
+        if i in inj:
+            sx=stance_cx_frame(a[(i//cols)*ch:(i//cols+1)*ch,(i%cols)*cw:(i%cols+1)*cw])
+            if sx is not None: ref=sx   # extent around the frame's own stance (= where it will sit after re-centre)
+        ext=[max(ext[0],ref-xx.min()),max(ext[1],xx.max()+1-ref),max(ext[2],yb-yy.min()),max(ext[3],yy.max()+1-yb)]
     return px,float(yb),ext
 def unify_single(ent,quality=None,margin=MARGIN,verbose=True): return unify(ent,quality,margin,verbose,single=True)
 def unify(ent,quality=None,margin=MARGIN,verbose=True,single=False):
@@ -68,10 +76,24 @@ def unify(ent,quality=None,margin=MARGIN,verbose=True,single=False):
     q=quality or {}
     for d,(fv,A,aux,(px,py,ext)) in data.items():
         cw,ch=fv['cell']; cols=fv['cols']; n=_nframes(fv); rows=math.ceil(n/cols); dx,dy=int(round(half-px)),int(round(top-py))
+        # v51: per-frame extra x shift for injured/hurt so their stance lands on the locomotion pivot
+        from stance import stance_cx_frame, LOCOMOTION
+        inj=set()
+        for cn,c in fv['clips'].items():
+            if cn in LOCOMOTION or cn in ('death','die'): continue
+            inj |= set(range(c['start'], c['start']+c['count']))
+        a_arr=np.asarray(A)[...,3]
+        xshift=[0]*n
+        for i in inj:
+            t=a_arr[(i//cols)*ch:(i//cols+1)*ch,(i%cols)*cw:(i%cols+1)*cw]
+            if not (t>24).any(): continue
+            sx=stance_cx_frame(t)
+            if sx is not None: xshift[i]=int(round(px-sx))
         def pack(src,bg,mode):
             out=Image.new(mode,(W*cols,H*rows),bg)
             for i in range(n):
-                tile=src.crop(((i%cols)*cw,(i//cols)*ch,(i%cols+1)*cw,(i//cols+1)*ch)); fr=Image.new(mode,(W,H),bg); fr.paste(tile,(dx,dy)); out.paste(fr,((i%cols)*W,(i//cols)*H))
+                tile=src.crop(((i%cols)*cw,(i//cols)*ch,(i%cols+1)*cw,(i//cols+1)*ch))
+                fr=Image.new(mode,(W,H),bg); fr.paste(tile,(dx+xshift[i],dy)); out.paste(fr,((i%cols)*W,(i//cols)*H))
             return out
         dd=f'{ent}/{d}'; A2=pack(A,(0,0,0,0),'RGBA'); A2.save(f'{dd}/{fv["maps"]["albedo"]}',quality=q.get('albedo',74),alpha_quality=q.get('alpha',62),method=6)
         for k,(im,s) in aux.items():
@@ -81,7 +103,7 @@ def unify(ent,quality=None,margin=MARGIN,verbose=True,single=False):
             if s!=1: o=o.resize((max(1,round(o.width*s)),max(1,round(o.height*s))),Image.LANCZOS)
             o.save(f'{dd}/{fv["maps"][k]}',quality=q.get(k,72 if k=='normal' else 60),method=6)
         fv.update(cell=[W,H],rows=rows,atlas=[W*cols,H*rows],pivot_px=[half,top],
-                  pivot_rule='v49 repack: shared cell for all views; pivot = feet line (lowest solid idle row) x robust both-feet stance centre (15% band, largest contact blobs, per-clip then across-clip median; stance.py); >=8 px margin round every non-death frame incl. hit sparks')
+                  pivot_rule='v51 repack: shared cell; pivot = stance.py (2-D band CCs, two lowest-reaching leg-like blobs, reject thin/wide cape-tail-blade; locomotion clips only; body fallback); injured frames re-centred onto that pivot; >=8 px margin')
         if any(v in ('34','side') for v in own[d]): fv['faces']='left'
         json.dump(fv,open(f'{dd}/frames.json','w'),indent=1)
         if os.path.isdir(f'{dd}/phone'): shutil.rmtree(f'{dd}/phone')   # stale: re-run phone_atlas.py
