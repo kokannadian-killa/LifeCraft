@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 141808,
-  "34": 134590,
-  "back": 135056
+  "front": 213914,
+  "34": 202992,
+  "back": 200992
  },
- "atlas_total_kb": 401.8,
+ "atlas_total_kb": 603.4,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/dollmaker/front.png",
   "views": {

@@ -1,0 +1,34 @@
+{
+ "horde": "stalker",
+ "creature": "rain_coat",
+ "name": "Rain Coat",
+ "height_m": 1.85,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "attack",
+  "hit",
+  "death"
+ ],
+ "vfx": {},
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 142076,
+  "34": 128770,
+  "back": 127600
+ },
+ "atlas_total_kb": 389.1,
+ "source": {
+  "concept": "art-drop/modelsheets/stalkers/rain_coat/front.png",
+  "views": {
+   "front": "art-drop/modelsheets/stalkers/rain_coat/front.png",
+   "34": "art-drop/modelsheets/stalkers/rain_coat/34.png",
+   "back": "art-drop/modelsheets/stalkers/rain_coat/back.png"
+  }
+ }
+}

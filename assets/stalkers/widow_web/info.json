@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 128000,
-  "34": 128052,
-  "back": 116904
+  "front": 191904,
+  "34": 192412,
+  "back": 178052
  },
- "atlas_total_kb": 364.2,
+ "atlas_total_kb": 549.2,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/widow_web/front.png",
   "views": {

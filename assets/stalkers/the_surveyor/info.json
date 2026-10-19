@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 248566,
-  "34": 222462,
-  "back": 227288
+  "front": 247248,
+  "34": 223090,
+  "back": 226290
  },
- "atlas_total_kb": 681.9,
+ "atlas_total_kb": 680.3,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/the_surveyor/front.png",
   "views": {

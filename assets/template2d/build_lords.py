@@ -45,7 +45,7 @@ for l in (sys.argv[1:] or list(L)):
     sp=f'{T}/specs/lord_{l}.json'; json.dump(spec,open(sp,'w'),indent=1)
     r=subprocess.run([f'{ROOT}/.artvenv/bin/python',f'{T}/make_enemy.py',sp],capture_output=True,text=True); print(l,r.stdout.strip().split('\n')[-1] if r.returncode==0 else r.stderr[-1500:])
     if r.returncode: continue
-    sg=sigil(l,t['tint']); sg.save(f'{ROOT}/{out}/sigil.png'); bn=banner(l,t['tint'],sg,src(l,'front')); bn.convert('RGB').save(f'{ROOT}/{out}/banner.webp',quality=80); bn.convert('RGB').save(f'{ROOT}/{out}/banner.png')
+    sg=sigil(l,t['tint']); sg.save(f'{ROOT}/{out}/sigil.png'); subprocess.run([f'{ROOT}/.artvenv/bin/python',f'{T}/lord_death_fx.py',f'{ROOT}/{out}',','.join(map(str,t['tint']))]); bn=banner(l,t['tint'],sg,src(l,'front')); bn.convert('RGB').save(f'{ROOT}/{out}/banner.webp',quality=80); bn.convert('RGB').save(f'{ROOT}/{out}/banner.png')
     kb=sum(os.path.getsize(os.path.join(a,f)) for a,_,fs in os.walk(f'{ROOT}/{out}') for f in fs if f.startswith('atlas_') and f.endswith('.webp') and '/phone' not in a)/1024
     M['lords'][l]={'title':t['title'],'rules':t['rules'],'replaces':'per-horde bosses of '+', '.join(t['rules']),'dir':f'lords/{l}/','frames':'frames.json','clips':list(CL),'views':['front','34','back'],
       'height_m':t['h'],'sigil':'sigil.png','banner':'banner.webp','phone':True,'kb':round(kb,1),'thumb':'thumb.webp','lore':t['lore']}

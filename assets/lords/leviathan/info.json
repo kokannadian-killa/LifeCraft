@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 359816,
-  "34": 313582,
-  "back": 319092
+  "front": 467670,
+  "34": 407514,
+  "back": 416310
  },
- "atlas_total_kb": 969.2,
+ "atlas_total_kb": 1261.2,
  "source": {
   "concept": "art-drop/modelsheets/lords/leviathan/front.png",
   "views": {

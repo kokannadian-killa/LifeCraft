@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 142076,
-  "34": 128770,
-  "back": 127600
+  "front": 210798,
+  "34": 192184,
+  "back": 190924
  },
- "atlas_total_kb": 389.1,
+ "atlas_total_kb": 580.0,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/rain_coat/front.png",
   "views": {
