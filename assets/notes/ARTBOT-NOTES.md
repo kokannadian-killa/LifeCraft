@@ -294,3 +294,27 @@ Preview: assets/previews/v53_pivots.jpg.
 - v54 (2026-10-19 ~10:15 MDT): QA-v53 final pivot pass (N-f / N-i / N-h). Replaced the hard feet→torso locomotion guard with a per-entity 9-step minimax along the feet↔torso segment for bone_file skirmisher / caster / elite: pick the combo that minimises em15 feet jump subject to body-centre jump ≤0.15 m and silhouette IoU body jump ≤ all-torso (incl. mirrored qa_iou pairs). chain_lady stays torso; injured/hurt re-centre unchanged (v53). All characters re-unified + phone atlases re-derived. N-h: iron_shades grunt front got the same lower-body midtone lift + cool rim as v52 N-g (bot40 L≈65, pct>40=1.0; atlas figure height reads 1.8 m). Atlas IoU body (4 cm): bone skirm idle holds 0.24, inj 0.16; bone elite idle 0.24→0.08; bone caster idle 0.12→0.16; every other v53 body win holds (≤0.20 except Belial 0.24). Atlas loco feet>0.15 rows 9→3 (bone skirm/caster cleared). Preview: assets/previews/v54_pivots.jpg.
 
 - v55 (2026-10-19 ~10:45 MDT): QA-v54 pivot close-out. Adopted tasbot's rendered metric (offline copy of qa-tasbot.html RGB>|bg|+18 masks + qa_rmask turn pairs) as the minimax objective (assets/template2d/rendered_metric.py); body ≤0.20 hard cap, feet/em15 second. Bone skirmisher: minimax could not beat v53 under the body cap → **kept v53 pivots** (idle/walk rendered body back to 0.20 from v54's 0.32/0.36). Bone elite: cannot reach ≤0.16 (34↔side art lean stays 0.20) → **kept v53**. Bone caster: **kept v54** (feet rows 4→0). Reverted fly_court caster + iron_shades skirmisher to v53 (v54 reunify noise). iron_shades grunt **side** got the same leg lift as the front (both ~1.81 m on dark-ground threshold). Preview: assets/previews/v55_pivots.jpg. **Pivot work is closing.** Residuals: N-f loco feet rows still ~35 (chain_lady 5 by design; drowned/velvet elite 4; Belial 6; Leviathan 6; ferryman 2; widow_web 4); bone elite 34↔side body 0.20 (art); bone caster walk body 0.16→0.20 trade for feet win; N-e phone stance noise; open Lows L1/L3/L4/L7/L9–L12/L14/I2/N-c.
+
+- v56 (2026-10-19 ~12:20 MDT): NEW WORKSTREAM, player walk/attack animation. Split: ArtBot does assassin, barbarian, holy_knight (+ _f). Artbot2 does necromancer and sorcerer on the same schema.
+  - **Diagnosis.** Player walk and attack frames came from the 3-layer puppet (lower / upper+weapon / head) moved as rigid pieces. There were no leg, arm or weapon layers, so there was no stride, no arm swing and no axe arc. Walk frame 4 was identical to frame 0, and every frame was a small translate/squash (barbarian side walk IoU vs f0 was ≥0.71, attack ≥0.66). The attack was a lean/bob with the axe locked vertical.
+  - **Runtime on master is fine.** mapsprites.js avatar() plays walk (run when spd>2.6) at 10 fps × clamp(spd/1.4, 0.6, 1.6). worldfx.js fires the attack one-shot at 14 fps on stage open (:421) and on each hit (:465). sprites25d.js uses frame = floor(t·fps) % count, with puppet bob/lean only for missing clips. So the fix is art-side only.
+  - **Sample: barbarian (male), side + front, walk + attack.** Key poses are 15 GenerateImage keys from the turnaround refs (turnaround/out/barbarian/side.png, modelsheets front.png). They were taken from the store attachments by mtime and each one was checked by eye.
+    - Two wide keys (side impact/recover) went past the 148 px cell and were regenerated compact.
+    - Two keys (side contact-B v2, front passing-B) came back as duplicates and were unused.
+  - **Processing.** rembg isnet matte → LAB match to the view's sprite.png → one scale per view (side 140/655, front 130/663 crown-to-sole) → hip-locked x, sole on pivot row 165.
+  - **In-betweens.**
+    - down/up = feet-anchored squash/stretch.
+    - Front passing B = part-rig leg mirror below the belt, right of the haft, with a cross-faded seam.
+    - Side contact B = axe layer rotated 28° about the grip so it stays in the cell (hip nudge ≤0.5 px).
+    - Attack ready frames = the crisp sprite.png idle pose.
+  - **Clips.**
+    - walk(8) = contact A, down, passing A, up, contact B, down, passing B, up, with opposite arm swing and the axe swinging forward/back.
+    - attack(8) = ready, wind-up (axe cocked behind the head, two hands), coil, over-the-top, impact (axe to the ground at the front foot), follow-through settle, recover (axe hauled to the shoulder), ready.
+  - **Kept.** Cell 148x168, pivot [74,165], clip names / start / count / fps, maps. frames.json gains only an "anim" note key.
+  - **Maps and phone.** Normal/emissive regenerated per frame (make_enemy.maps + readability.rim_emissive). Phone atlases re-derived per tile (113x128, pivot [56.5,125.714]).
+  - **Silhouette IoU vs f0 after.** side walk min 0.36, side attack 0.41, front attack 0.46, front walk 0.73 (front stride is toward the camera; it reads via knee lift, bob and axe sway).
+  - **Scripts.** template2d/anim/v56_keys.py, v56_pack.py, v56_phone.py, v56_preview.py. Previews: assets/previews/v56_barbarian_anim.gif and v56_barbarian_anim.jpg.
+  - **Known items.**
+    - (1) The existing packed idle/run/hurt/victory/death tiles are soft and low-contrast next to the new frames. idle→walk shows a crispness step, so re-render idle/run from the same keys next.
+    - (2) The 34 and back views are still puppet-rigid.
+    - (3) barbarian_f, assassin and holy_knight are not started. Waiting for Ko's OK on this sample.
