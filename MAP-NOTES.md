@@ -153,3 +153,45 @@ Rules (`HCFG` in haunts.js):
 - Coverage: `realmWant` also requests every cell `coverage()` needs. North of about 55°, 650 m spans 4 tile columns (Whitehorse). realmFetch has a 60 s watchdog that turns a stuck cell into a synthetic placeholder, and the abort timer now covers body reads.
 - Survey-grid roads: where OSM is sparse (fewer than 14 real b/r within 450 m), mapwalk's `nearestRoad`/`edgePoints` include the prairie-fill range roads (every mile) and township roads (every 2 miles), on the same 0.5° band grid as rural3d.js. `randomWalkablePoint` snaps 72% of picks to a road (150 m; 900 m on the grid) when that stays inside the ring.
 - The scare level is stored in `lifecraft.scares` (hauntloot's key). `lc.scareLevel` is migrated once and then removed.
+
+## Building / tree billboard spec ("2.5D everything", ArtBot schema is canonical)
+**Files:** `assets/sprites/buildings/<type>_<v>/` and `assets/sprites/trees/<name>/`, listed in `manifest.json`.
+- Root `frames.json`: `size_m [w,h,d]`, `height_m`, `kind`, `view_rule`, `views {front|34|side|back: {dir}}`.
+- Each `views/<v>/frames.json`: `cell [w,h]`, `cols`, `rows`, `pivot_px` (the base centre, i.e. the model centre on the ground), `m_per_px`, `clips`, and `maps {albedo, normal (camera space), emissive (lit windows)}`.
+- `views/<v>/phone/`: 50 % atlases with the same fields. Phones load these (`sprites25d` `S.phone`).
+
+**Views** (angle between the building front and the camera): front ≤30°, 34 30–70°, side 70–110°, back >110°. 34 and side are mirrored in x for the other side. Trees have a single view and are mirrored at random by hash.
+- Front = the long footprint side that faces the nearest road.
+
+**Types** (`buildings25d.js` `typeOf`, from OSM `building=` / `amenity` / `building:levels` / `height` / footprint area):
+
+| OSM tags | Type |
+|---|---|
+| house / detached / residential / bungalow / yes | house (`two_storey` when levels ≥2, height ≥7.5 m or area >170 m²) |
+| untyped, area >600 m² | warehouse |
+| garage / garages / carport | garage |
+| shed / hut | shed |
+| apartments / dormitory | apartment |
+| retail / commercial / shop / supermarket / kiosk | shop |
+| church / chapel / cathedral / amenity=place_of_worship | chapel |
+| school / kindergarten / college / university | school |
+| farm / farm_auxiliary | farmhouse |
+| barn / cowshed / stable | barn |
+| man_made=silo / storage_tank | grain_bins, or elevator when height >15 m or the name matches a grain company / "elevator" |
+| industrial / warehouse | warehouse |
+| anything else | house |
+
+**Variants:** pick the painted widths (`size_m[0]`) within 1.5 m of the closest to the footprint width, then choose one of those by OSM id (deterministic).
+- **Scale:** x = footprint width / `size_m[0]` (0.6–1.8). y = OSM height / `height_m` (0.7–1.7), else the same as x.
+- **Ruin slot:** `RUINS[type] = "ab"` adds `<type>_ruin_<v>`. A building becomes a ruin with chance `RUIN_CHANCE` (0.12), deterministic by id, once that art exists (`setRuins`).
+
+**Rendering**
+- One InstancedMesh per variant × view, with a shared material (base textures, no clones) and the shared plane. Instances are re-bucketed only when the camera moves.
+- The footprint prism stays in the scene depth-only (`colorWrite: false`, renderOrder 2, cutaway shader). `R.occ` and `occludedAt` still do CPU occlusion and picking.
+- A type's art is lazy-loaded the first time it appears in view. That type stays 3D until all of its variants have landed, then one debounced rebuild swaps it in.
+- **Trees:** dead_spruce, dead_poplar, dead_birch, bare_shrub and stump (_1/_2). The `sway` clip is shared per variant with two phase groups. All trees are instanced.
+
+**Asks for ArtBot**
+- Ruin / medieval variants named `<type>_ruin_<v>`.
+- Optional: species-tagged trees (OSM `leaf_type` / `genus`).
+- Atlases: keep 256 px cells for buildings (phone 128 px) and 192 px for trees (phone 96 px). Keep `pivot_px` at the base centre and give `m_per_px` per view.
