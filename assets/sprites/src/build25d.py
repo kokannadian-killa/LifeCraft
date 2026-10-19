@@ -301,15 +301,27 @@ if views!=['front'] and kind!='rubble':
         nt.links.new(m1.outputs[2],m2.inputs[6]); m2.inputs[7].default_value=(1,1,1,1)
         dm=nt.nodes.new('ShaderNodeMix'); dm.data_type='RGBA'; nt.links.new(gr.outputs[0],dm.inputs[0]); dm.inputs[6].default_value=(.35,.36,.28,1); dm.inputs[7].default_value=(1,1,1,1)
         m3=nt.nodes.new('ShaderNodeMix'); m3.data_type='RGBA'; m3.blend_type='MULTIPLY'; m3.inputs[0].default_value=1; nt.links.new(m1.outputs[2],m3.inputs[6]); nt.links.new(dm.outputs[2],m3.inputs[7])
-        nt.links.new(m3.outputs[2],b.inputs['Base Color'])
+        last=m3.outputs[2]; nm=m_.name
+        if any(t in nm for t in ('plank','siding','trim','door','barnplank','timber')):   # peeling paint: pale flaking patches over dark wood
+            pn=nt.nodes.new('ShaderNodeTexNoise'); pn.inputs['Scale'].default_value=3.5; pn.inputs['Detail'].default_value=10; pn.inputs['Roughness'].default_value=.75; nt.links.new(tc.outputs['Object'],pn.inputs[0])
+            pr=nt.nodes.new('ShaderNodeMapRange'); pr.inputs[1].default_value=.6; pr.inputs[2].default_value=.63; nt.links.new(pn.outputs['Fac'],pr.inputs[0])
+            pm=nt.nodes.new('ShaderNodeMix'); pm.data_type='RGBA'; nt.links.new(pr.outputs[0],pm.inputs[0]); nt.links.new(last,pm.inputs[6]); pm.inputs[7].default_value=(.5,.49,.44,1); last=pm.outputs[2]
+        if b.inputs['Metallic'].default_value>.2 or any(t in nm for t in ('rust','tin','corr')):   # rust runs: vertical orange-brown streaks
+            mp2=nt.nodes.new('ShaderNodeMapping'); mp2.inputs['Scale'].default_value=(14,14,.6); nt.links.new(tc.outputs['Object'],mp2.inputs[0])
+            rn=nt.nodes.new('ShaderNodeTexNoise'); rn.inputs['Scale'].default_value=3; rn.inputs['Detail'].default_value=6; nt.links.new(mp2.outputs[0],rn.inputs[0])
+            rr=nt.nodes.new('ShaderNodeMapRange'); rr.inputs[1].default_value=.5; rr.inputs[2].default_value=.62; nt.links.new(rn.outputs['Fac'],rr.inputs[0])
+            rm=nt.nodes.new('ShaderNodeMix'); rm.data_type='RGBA'; nt.links.new(rr.outputs[0],rm.inputs[0]); nt.links.new(last,rm.inputs[6]); rm.inputs[7].default_value=(.16,.06,.025,1); last=rm.outputs[2]
+            b.inputs['Metallic'].default_value*=.5
+        nt.links.new(last,b.inputs['Base Color'])
         b.inputs['Roughness'].default_value=min(1,b.inputs['Roughness'].default_value+.15)
     ivy=K.mat('ivy',(.05,.06,.035),rough=.95,noise=.6,noise_scale=20,col2=(.14,.11,.06))
     for k in range(random.randint(2,5)):   # dead ivy runs climbing a wall
-        x=random.uniform(-Wd*.45,Wd*.45); y=-D/2-.12 if random.random()<.7 else random.uniform(-D/2,D/2); z=0; xx=x
+        x=random.uniform(-Wd*.4,Wd*.4); y=-D/2-.12; z=.3; xx=x
         for s_ in range(random.randint(6,14)):
             L=random.uniform(.5,.9); a_=random.uniform(-35,35); B.box((.07,.07,L),(xx,y if abs(y)>D/2-.01 else y,z+L/2),ivy,(0,R_(a_),0)); xx+=math.sin(R_(a_))*L; z+=math.cos(R_(a_))*L*.95
             if random.random()<.5: B.box((.35,.05,.3),(xx+random.uniform(-.2,.2),y-.02,z),ivy,(0,R_(random.uniform(0,90)),0))
-            if z>H*.75: break
+            hit,loc_,nrm,_,_,_=sc.ray_cast(bpy.context.evaluated_depsgraph_get(),Vector((xx,y-3 if y<0 else y,z)),Vector((0,1,0)) if y<0 else Vector((1,0,0)))
+            if (not hit) or (loc_.y-(y-3))>3.6 or abs(nrm.z)>.5: break
     for k in range(int(Wd*2.5)):   # debris at base: planks, shingles, stones, a bucket of rot
         side=random.choice((-1,1)); B.box((random.uniform(.15,1.6),random.uniform(.1,.4),random.uniform(.04,.25)),(random.uniform(-Wd*.55,Wd*.55),side*(D/2+random.uniform(.1,1.4)) if random.random()<.75 else random.uniform(-D/2,D/2),.05),random.choice((plank,stone,shingle,dk,rust)),(R_(random.uniform(-15,15)),R_(random.uniform(-15,15)),R_(random.uniform(0,180))))
     for k in range(int(Wd)):   # missing / slipped shingle patches + roof holes read as dark
@@ -320,6 +332,10 @@ if RUIN and views!=['front']:
     for k in range(random.randint(3,5)):
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=random.uniform(.22,.32)*min(max(Wd,H),1.6*min(Wd,H)),location=(random.uniform(-Wd*.4,Wd*.4),random.uniform(-D*.5,D*.3),random.uniform(H*.6,H*1.0) if k else H*.55))
         c=bpy.context.object; m_=c.modifiers.new('d','DISPLACE'); tx=bpy.data.textures.new('j','CLOUDS'); tx.noise_scale=.6; m_.texture=tx; m_.strength=1.2
+        sc.collection.objects.unlink(c); cut.objects.link(c); c.hide_render=True
+    if kind=='chapel':
+        for c in cut.objects: c.location.y=max(c.location.y,-D*.15+2)
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=3.2,location=(.6,-d/2-1.2,h+5+8.5)); c=bpy.context.object; m_=c.modifiers.new('d','DISPLACE'); tx=bpy.data.textures.new('j2','CLOUDS'); tx.noise_scale=.5; m_.texture=tx; m_.strength=1.0
         sc.collection.objects.unlink(c); cut.objects.link(c); c.hide_render=True
     for o in list(sc.objects):
         if o.type=='MESH' and o.users_collection[0]!=cut:
