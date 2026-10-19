@@ -412,9 +412,11 @@ function stageBuild(st) {
     for (let i = 0; i < st.count; i++) { const g = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.9, 6).rotateX(Math.PI / 2).translate(0, 0, 0.95), new THREE.MeshLambertMaterial({ color: 0x1a0d0c, emissive: 0x2a0404 })); const o = (i - (st.count - 1) / 2) * 1.4; g.position.set(st.hx + side[0] * o, st.hy + side[1] * o, 0); st.root.add(g); st.crs.push({ node: g, mixer: null, play: () => null, home: [g.position.x, g.position.y], entry: {} }); }
   }
   // the hero as a camera-facing sprite (class art)
-  const adef = peek("player", "avatar", () => { if (F.stage === st) st.rebuild = true; });
+  const MSx = window.__lcMapSprites, cdef = MSx && MSx.avatarDef ? MSx.avatarDef() : null; // the player's class art (mapsprites), else the Wanderer
+  const adef = cdef || peek("player", "avatar", () => { if (F.stage === st) st.rebuild = true; });
   if (adef) { // ArtBot avatar, back to the camera, facing the horde; attack / hurt / victory clips
     const hs = makeBillboard(adef, { height: 1.85 }); hs.face = Math.atan2(st.dir[1], st.dir[0]); hs.node.position.set(st.p[0], st.p[1], 0); st.root.add(hs.node); st.heroSp = hs;
+    if (hs.has && hs.has("attack")) hs.play("attack", true); // the hero swings as the stage opens (render only); back to idle when done
   }
   const tex = !adef && st.heroSrc ? new THREE.TextureLoader().load(st.heroSrc, (t) => { const a = t.image.width / t.image.height; hero.scale.set(1.9 * a, 1.9, 1); }) : null;
   if (tex) tex.colorSpace = THREE.SRGBColorSpace;

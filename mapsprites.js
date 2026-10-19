@@ -36,6 +36,11 @@ function avatarDef() {
   for (const n of names) { const d = peek("player", n); if (d) { M.stats.avatarArt = n; return d; } }
   M.stats.avatarArt = "avatar"; return peek("player", "avatar", () => { M.avatarFail = false; });
 }
+M.avatarDef = avatarDef; // worldfx's battle stage uses the same class art
+// One-shot clips on the map (render only; no game logic): victory on a claimed haunt or an opened chest / cache.
+// __lcMapSprites.cheer("victory"|"attack"|"hurt") plays one by hand.
+M.cheer = (clip) => { M.oneShot = clip || "victory"; };
+try { for (const ev of ["lifecraft:hauntclaimed", "lifecraft:chestopened", "lifecraft:cacheopened"]) window.addEventListener(ev, () => M.cheer("victory")); } catch {}
 export function avatarClass() { return { ...M.cls, art: M.stats.avatarArt || null }; }
 export function avatar(R, s, dt, me) {
   const def = avatarDef();
@@ -52,6 +57,9 @@ export function avatar(R, s, dt, me) {
   // debug / screenshots: __lcMapSprites.force = { view: "front"|"back"|"side", clip: "walk" } poses the avatar
   const fo = M.force; let want2 = want;
   if (fo) { const cp0 = camP(R); if (fo.view && cp0) { const toCam = Math.atan2(cp0.y - me[1], cp0.x - me[0]); a.face = toCam + (fo.view === "back" ? Math.PI : fo.view === "side" ? Math.PI / 2 : fo.view === "34" ? 0.85 : 0); } if (fo.clip && a.has(fo.clip)) want2 = fo.clip; }
+  if (M.oneShot) { const c = M.oneShot; M.oneShot = null; if (a.has(c)) { a.play(c, true); M.shot = c; } }
+  if (M.shot && (a.curAnim !== M.shot || a.done || walking)) M.shot = null; // walking off cancels the pose
+  if (M.shot) want2 = M.shot;
   if (a.curAnim !== want2) a.play(want2);
   // stride sync: walk clip paced for 1.4 m/s, run for 3.2 m/s; clamped so a GPS jump never strobes the legs
   a.rate = want2 === "walk" ? Math.max(0.6, Math.min(1.6, (spd || 1.4) / 1.4)) : want2 === "run" ? Math.max(0.8, Math.min(1.5, spd / 3.2)) : 1;
