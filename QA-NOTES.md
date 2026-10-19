@@ -30,3 +30,4 @@
   - qa-qa-r2-20261018-232931 3d2c56a lee_ridge idle: n=22 lt=12991 fps=0.8 walk: n=79 lt=19743 fps=1.0
   - qa-qa-r2-20261018-232931 3d2c56a edm_downtown idle: n=11 lt=12241 fps=0.3 walk: n=69 lt=20305 fps=0.8
 - run 1 48ab load start [14.69 11.43 10.97] end [10.26 12.86 12.90] dir /workspace/lifecraft/qa/tools/perf/results/qa-48ab-r1-20261018-234110 :: FAILED: Error: Page.wait_for_function: Target crashed  
+- run 1 f6a6 load start [10.26 12.86 12.90] end [15.34 15.27 13.92] dir /workspace/lifecraft/qa/tools/perf/results/qa-f6a6-r1-20261018-235212 ::  idle  lt= 13178/3695  n= 14  fps= 0.5 ;  walk  lt= 23647/2025  n= 66  fps= 0.8 ; 
