@@ -25,16 +25,16 @@
  ],
  "atlas_bytes": {
   "front": 326006,
-  "34": 275720,
+  "34": 281658,
   "side": 307558,
   "back": 239110
  },
- "atlas_total_kb": 1121.5,
+ "atlas_total_kb": 1127.3,
  "source": {
   "concept": "art/template2d/sources/bone_file/skirmisher_front.png",
   "views": {
    "front": "art/template2d/sources/bone_file/skirmisher_front.png",
-   "34": "art/template2d/sources/bone_file/skirmisher_34.png",
+   "34": "art-drop/modelsheets/bone/skirmisher_34_v2.png",
    "side": "art/template2d/turnaround/out/bone_skirmisher/side.png",
    "back": "art/template2d/sources/bone_file/skirmisher_back.png"
   }

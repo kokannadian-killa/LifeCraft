@@ -26,10 +26,10 @@
  "atlas_bytes": {
   "front": 176156,
   "34": 163968,
-  "side": 79098,
+  "side": 153338,
   "back": 177942
  },
- "atlas_total_kb": 583.2,
+ "atlas_total_kb": 655.7,
  "source": {
   "concept": "art/template2d/sources/bone_file/elite_front.png",
   "views": {

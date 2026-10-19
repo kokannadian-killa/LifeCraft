@@ -44,6 +44,7 @@
   "stalkers/the_conductor": "the_conductor"
  },
  "hordes/bone_file/skirmisher": [
+  "34",
   "side"
  ],
  "lords/beelzebub": [
@@ -200,6 +201,9 @@
   },
   "hordes/velvet_masque/skirmisher": {
    "34": "art-drop/modelsheets/velvet_masque/skirmisher_34_v3.png"
+  },
+  "hordes/bone_file/skirmisher": {
+   "34": "art-drop/modelsheets/bone/skirmisher_34_v2.png"
   }
  },
  "hordes/fallen_choir/grunt": [
