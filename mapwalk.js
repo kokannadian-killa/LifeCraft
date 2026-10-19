@@ -88,29 +88,33 @@
     // Sparse rural / northern ground: widen the ring (x1, x2, x4), then snap to the nearest road or path.
     for (const k of [1, 2, 4]) {
       const lo = minM, hi = Math.min(maxM * k, 5000);
+      let fallback = null; // first walkable off-road point; returned only if no try snaps to a road
       for (let i = 0; i < 60; i++) {
         const a = r() * Math.PI * 2, d = Math.sqrt(lo * lo + r() * (hi * hi - lo * lo));
         const p = { lat: lat0 + Math.sin(a) * d / M_LAT, lng: lng0 + Math.cos(a) * d / mLng(lat0) };
         if (!api.isWalkable(p.lat, p.lng)) continue;
-        if (r() < 0.72) { // on-road bias (players walk roads): snap to the nearest road (150 m; 900 m on the sparse survey grid) if it stays in the ring
-          const rd = nearestRoad(p.lat, p.lng, sparseAt(p.lat, p.lng) ? 900 : 150);
+        if (r() < 0.72) { // on-road bias (players walk roads): snap to the nearest walkable road (as far as the ring allows, 900 m cap; never motorway lanes)
+          const rd = nearestRoad(p.lat, p.lng, sparseAt(p.lat, p.lng) ? 900 : Math.min(900, hi), { foot: true });
           if (rd) { const dd = Math.hypot((rd.lat - lat0) * M_LAT, (rd.lng - lng0) * mLng(lat0)); if (dd >= lo && dd <= hi && api.isWalkable(rd.lat, rd.lng)) { const q = { lat: rd.lat, lng: rd.lng, onRoad: true }; if (k > 1) q.widened = k; return q; } }
+          if (!fallback) fallback = p; continue; // resample instead of returning an off-road point
         }
         if (k > 1) p.widened = k; return p;
       }
+      if (fallback) { if (k > 1) fallback.widened = k; return fallback; }
     }
-    const road = nearestRoad(lat0, lng0, 5000);
+    const road = nearestRoad(lat0, lng0, 5000, { foot: true });
     if (road) return { lat: road.lat, lng: road.lng, snapped: true };
     return null;
   }
   // Closest point on any road or path from the loaded OSM data: {lat, lng, meters, name, kind} or null.
-  function nearestRoad(lat, lng, maxM) {
+  function nearestRoad(lat, lng, maxM, opt) {
     if (typeof realm === "undefined") return null;
+    const foot = !!(opt && opt.foot); // walkers: skip motorway lanes (f.mw)
     const kx = mLng(lat), lim = maxM || 1500; let best = null;
     realm.cells.forEach((cell) => {
       if (!cell || cell.status !== "ok" || cell.synthetic) return;
       for (const f of cell.feats) {
-        if (f.t !== "r" || !f.c) continue;
+        if (f.t !== "r" || !f.c || (foot && f.mw)) continue;
         for (let i = 0; i < f.c.length - 1; i++) {
           const ax = (f.c[i][1] - lng) * kx, ay = (f.c[i][0] - lat) * M_LAT, bx = (f.c[i + 1][1] - lng) * kx, by = (f.c[i + 1][0] - lat) * M_LAT;
           if (Math.min(ax, bx) > lim || Math.max(ax, bx) < -lim || Math.min(ay, by) > lim || Math.max(ay, by) < -lim) continue;
@@ -158,7 +162,7 @@
       if (!cell || cell.status !== "ok" || cell.synthetic) return;
       for (const f of cell.feats) {
         const road = f.t === "r", park = f.t === "g";
-        if ((!road && !park) || !f.c) continue;
+        if ((!road && !park) || !f.c || (road && f.mw)) continue; // no sidewalk points on motorway lanes
         for (let i = 0; i < f.c.length - 1; i++) {
           const ax = (f.c[i][1] - lng) * kx, ay = (f.c[i][0] - lat) * M_LAT, bx = (f.c[i + 1][1] - lng) * kx, by = (f.c[i + 1][0] - lat) * M_LAT;
           if (Math.min(ax, bx) > R || Math.max(ax, bx) < -R || Math.min(ay, by) > R || Math.max(ay, by) < -R) continue;
@@ -185,7 +189,7 @@
     // (4.5 m from its centreline, on the side of the original point). Null when no change is needed/possible.
     believableSpot(lat, lng) {
       if (api.isWalkable(lat, lng)) return null;
-      const r = nearestRoad(lat, lng, 120); if (!r) return null;
+      const r = nearestRoad(lat, lng, 120, { foot: true }); if (!r) return null;
       const kx = mLng(lat), dx = (lng - r.lng) * kx, dy = (lat - r.lat) * M_LAT, d = Math.hypot(dx, dy) || 1;
       const o = r.kind === "path" ? 0.8 : 4.5;
       return { lat: r.lat + dy / d * o / M_LAT, lng: r.lng + dx / d * o / kx };

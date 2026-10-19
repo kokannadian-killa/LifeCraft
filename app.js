@@ -1784,6 +1784,7 @@ function realmParse(json) {
       const k = /motorway|trunk|primary|secondary|tertiary/.test(h) ? "major" : /residential|unclassified|living_street|service|road/.test(h) ? "minor" : /footway|path|cycleway|steps|pedestrian|track|bridleway/.test(h) ? "path" : "";
       if (!k) continue;
       f = { t: "r", k };
+      if (/^(motorway|motorway_link)$/.test(h) || (h === "trunk" && t.motorroad === "yes")) f.mw = 1; // no pedestrians on the lanes
       if (h === "track" || /gravel|unpaved|dirt|compacted|ground|fine_gravel/.test(t.surface || "") || (h === "unclassified" && !t.surface)) { f.gravel = 1; if (h === "track") f.k = "minor"; }
     } else if (t.natural === "water" || t.waterway || t.natural === "wetland") f = { t: "w", k: t.waterway ? "line" : "area" };
     else if (t.leisure || t.landuse || t.natural) f = { t: "g", k: (t.natural === "wood" || t.landuse === "forest") ? "wood" : t.landuse === "cemetery" ? "grave" : /farmland|meadow|orchard/.test(t.landuse || "") || t.natural === "grassland" ? "field" : t.landuse === "farmyard" ? "yard" : /scrub|heath/.test(t.natural || "") ? "scrub" : "park" };
