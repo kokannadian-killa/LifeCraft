@@ -9,7 +9,7 @@
 // Trees: single view, instanced, sway clip (all instances of a variant share the frame, two phase groups).
 // Nothing swaps in until every atlas of the set has loaded; until then realm3d keeps the 3D cottages / trees.
 import * as THREE from "./vendor/three.module.min.js";
-import { peek, manifest, manifestJSON, sprites as SPR } from "./sprites25d.js";
+import { peek, manifest, manifestJSON, sprites as SPR, mirrorFor } from "./sprites25d.js";
 
 // ArtBot v27 building types -> variant letters (assets/sprites/buildings/<type>_<v>/). Loaded per type, on first use.
 // v28: names come from the sprite manifest, never a hard-coded list. "<kind>_<n|m|w>" (narrow/medium/wide) and
@@ -36,6 +36,16 @@ function typeOf0(f, A) {
   if (f.t === "s") return h > 15 || ELEV_RE.test(f.n || "") ? "elevator" : "grain_bins";
   // v42 buildings_v2 (deterministic per OSM id via u2): ruined/abandoned or a sparse flavour share of the matching kind
   const u2 = hid({ id: sd * 29 + 11 }), ab = !!(f.ab || f.dm);
+  // a039105b landmarks (buildings/<id>_m): rare, only where the OSM building suits them; own seed u3
+  const u3 = hid({ id: sd * 41 + 17 }), nm = String(f.n || ""), church = k === "chapel" || /^(church|chapel|cathedral)$/.test(b) || am === "place_of_worship";
+  if ((/^(gatehouse|castle|fort|military|barracks)$/.test(b) || /\b(gate|fort|castle|armou?ry|barracks)\b/i.test(nm)) && has("ruined_gatehouse")) return "ruined_gatehouse";
+  if (/^(bell_tower|campanile)$/.test(b) && has("bell_tower")) return "bell_tower";
+  if (church && (b === "cathedral" || A > 250) && (ab || u3 < 0.22) && has("collapsed_church")) return "collapsed_church";
+  if (church && u3 >= 0.22 && u3 < 0.3 && has("bell_tower")) return "bell_tower";
+  if ((/^(townhall|courthouse|marketplace)$/.test(am) || /^(civic|public|government|courthouse)$/.test(b)) && u3 < 0.5 && has("gallows_square")) return "gallows_square";
+  if (k === "hall" && u3 < 0.06 && has("gallows_square")) return "gallows_square";
+  if ((/^(barn|farm_auxiliary)$/.test(b) || (!b && k === "barn")) && A > 250 && u3 < 0.2 && has("tithe_barn")) return "tithe_barn";
+  if (/^(detached|house|yes|)$/.test(b) && A > 230 && lv < 3 && (ab ? u3 < 0.5 : u3 < 0.02) && has("burned_manor")) return "burned_manor";
   if (/^(windmill|watermill|mill)$/.test(mm) || /^(mill|windmill|watermill)$/.test(b)) return pick("rotted_mill", pick("barn", "house"));
   if (/^(pub|bar|restaurant|biergarten)$/.test(am)) return (ab || u2 < 0.3) && has("burned_tavern") ? "burned_tavern" : pick("tavern", "shop");
   if (/^(tower|water_tower)$/.test(b) || /^(tower|water_tower)$/.test(mm)) return (ab || u2 < 0.35) && has("sagging_watchtower") ? "sagging_watchtower" : pick("watchtower", "house");
@@ -108,7 +118,8 @@ function pickVariant(type, w, f) {
   const dw = (n) => Math.abs(sizeOf(defs[n])[0] - w), best = Math.min(...pool.map(dw)), near = pool.filter((n) => dw(n) <= best + 1.5); // width class from the footprint
   return near[Math.floor(hid({ id: seedOf(f) * 7 + 3 }) * near.length) % near.length];
 }
-function sizeOf(def) { const m = def.root || def.meta || {}; return m.size_m || [8, m.height_m || 8, 10]; }
+// footprint the art stands for: real_size_m (a039105b: size_m became the painted width incl. overhang), else size_m
+function sizeOf(def) { const m = def.root || def.meta || {}; return m.real_size_m || m.size_m || [8, m.height_m || 8, 10]; }
 const heightOf = (def) => (def.root && def.root.height_m) || sizeOf(def)[1];
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -135,7 +146,7 @@ function instFaced(g, items, D, cut, pre, R) { // the 4 view atlases of a varian
     const shs = gn.flatMap((k) => { const f = sheetOf(D[k], "front"); return VIEWS.map((v) => sheetOf(D[k], v) || f); });
     const geo = plane().clone(); geo.userData = {}; /* the clone inherited keep: realm3d's group teardown never freed it (~24 per rebuild) */ geo.setAttribute("aView", new THREE.InstancedBufferAttribute(new Float32Array(n), 1));
     const im = new THREE.InstancedMesh(geo, matV(pre + gn.map((k) => D[k].key || k).join("+"), shs, cut), n); im.count = 0; im.name = pre + gn.join("+"); im.frustumCulled = false; im.userData.shs = shs; im.userData.sh = shs[0];
-    const b = { im, names: gn, faces: gn.map((k) => (D[k].root && D[k].root.faces) || "left") }; im.material.userData.defs = gn.map((k) => D[k]); groups.push(b); g.add(im); for (const k of gn) by.set(k, b);
+    const b = { im, names: gn, faces: gn.map((k) => (D[k].root && D[k].root.faces) || null) }; im.material.userData.defs = gn.map((k) => D[k]); groups.push(b); g.add(im); for (const k of gn) by.set(k, b);
   }
   g.userData.items = items; g.userData.by = by; g.userData.groups = groups; g.userData.kind = "faced"; g.userData.camKey = "";
 }
@@ -248,8 +259,8 @@ export function update(R, grp, t) {
     if (grp.userData.kind === "trees") { const b = grp.userData.by.get(it.name); if (!b) continue; const s = it.s || 1, n = b.im.count++, vi = b.names.indexOf(it.name), A = b.im.geometry.attributes.aTP.array; A[n * 2] = vi; A[n * 2 + 1] = it.phase; place(b.im, n, it.x, it.y, a, b.shs[vi], s, s, it.mir); continue; }
     const rel = wrap(it.face - a), ad = Math.abs(rel), v = ad <= 0.52 ? "front" : ad <= 1.22 ? "34" : ad <= 1.92 ? "side" : "back";
     const b = grp.userData.by.get(it.name); if (!b) continue; const vi = b.names.indexOf(it.name) * 4 + VIEWS.indexOf(v), n = b.im.count++;
-    const fc = b.im.userData.shs[vi].meta.faces || b.faces[b.names.indexOf(it.name)]; // 34 / side art faces image-left (QA-v44 H1/L11): mirror when it turns screen-right
-    b.im.geometry.attributes.aView.array[n] = vi; place(b.im, n, it.x, it.y, a, b.im.userData.shs[vi], it.sx, it.sy, (v === "34" || v === "side") && (fc === "right" ? rel < 0 : rel > 0));
+    const fc = b.im.userData.shs[vi].meta.faces || b.faces[b.names.indexOf(it.name)]; // per-view faces (left / right / front), as sprites25d
+    b.im.geometry.attributes.aView.array[n] = vi; place(b.im, n, it.x, it.y, a, b.im.userData.shs[vi], it.sx, it.sy, (v === "34" || v === "side") && mirrorFor(fc, rel));
   }
   for (const b of grp.userData.groups) { b.im.instanceMatrix.needsUpdate = true; const at = b.im.geometry.attributes.aView || b.im.geometry.attributes.aTP; if (at) at.needsUpdate = true; b.im.visible = b.im.count > 0; }
 }

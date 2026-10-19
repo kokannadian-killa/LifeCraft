@@ -203,6 +203,7 @@ const wrap = (a) => ((a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
 // { node, sprite:true, play(name, once), update(dt, camPos), hurt(), release(), face (world radians, travel/facing dir) }
 // opts: { height, i (seed), flat (ground decal), mirror (force mirror), shared (static: one material for all) }
 const sharedMats = new Map();
+export const mirrorFor = (faces, rel) => (faces === "left" ? rel > 0 : faces === "right" ? rel < 0 : faces === "front" ? false : rel < 0);
 export function makeBillboard(def, opts = {}) {
   if (!PLANE) { PLANE = new THREE.PlaneGeometry(1, 1).rotateX(Math.PI / 2); FLAT = new THREE.PlaneGeometry(1, 1); PLANE.userData.keep = FLAT.userData.keep = true; } // shared by every billboard: realm3d's group teardown must not dispose them
   const add = !!def.additive, rec = def.rec; if (rec) { rec.refs++; rec.last = performance.now(); }
@@ -235,10 +236,9 @@ export function makeBillboard(def, opts = {}) {
   const seed = (opts.i || 0) * 1.7, pup = Object.assign({ bob: def.dirs || opts.flat || opts.shared ? 0 : 0.03, lean: 0.12 }, opts.puppet || {});
   let cur = def.sheet, curKey = def.dirs ? "S" : "front", mirrored = false;
   fit(cur);
-  // Facing convention (QA-v44 H1): ArtBot paints 34 / side views facing image-LEFT (turnaround README), so they are
-  // mirrored when the sprite moves screen-RIGHT (rel > 0). frames.json "faces": "left" | "right" (root or per view);
-  // missing = "left" (all current art). A "right" sheet keeps the old rule (mirror when moving screen-left).
-  const rootFaces = (def.root && def.root.faces) || (def.entry && def.entry.faces) || "left";
+  // Facing (QA-v44 H1, Lily's spec): frames.json "faces" per view (else the root): "left" art is mirrored when the
+  // sprite turns screen-RIGHT (rel > 0), "right" art when it turns screen-left, "front" never; missing keeps the old rule.
+  const rootFaces = (def.root && def.root.faces) || (def.entry && def.entry.faces) || null;
   const facesOf = (sh) => (sh && sh.meta && sh.meta.faces) || rootFaces;
   const sheetT = new Map([[curKey, { T, mat }]]);
   const clipOf = (n) => (cur.meta.clips || {})[n] || null;
@@ -268,7 +268,7 @@ export function makeBillboard(def, opts = {}) {
         } else if (Object.keys(def.views).length > 1) { // front / 34 / back; 34 mirrored when facing screen-left
           const ad = Math.abs(rel), sd = !!def.views.side; // with a side view (v38 class avatars): front / 34 / side / 34 / back bands
           const v = sd ? (ad <= 0.5 ? "front" : ad < 1.2 ? "34" : ad <= 1.95 ? "side" : ad < 2.6 ? "34" : "back") : ad <= 1.05 ? "front" : ad >= 2.1 ? "back" : "34", k = def.views[v] ? v : "front";
-          swap(k, def.views[k] || def.sheet); if (k === "34" || k === "side") mir = facesOf(cur) === "right" ? rel < 0 : rel > 0; cr.view = k;
+          swap(k, def.views[k] || def.sheet); if (k === "34" || k === "side") mir = mirrorFor(facesOf(cur), rel); cr.view = k;
           cr.dir = k === "front" ? (ad < 0.4 ? "S" : rel > 0 ? "SE" : "SW") : k === "back" ? (ad > 2.75 ? "N" : rel > 0 ? "NE" : "NW") : rel > 0 ? "E" : "W";
         } else if (opts.faceMirror) mir = rel < 0;
         if (mir !== mirrored) { mirrored = mir; fit(cur); }

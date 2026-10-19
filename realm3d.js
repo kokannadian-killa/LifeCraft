@@ -368,6 +368,22 @@ function cutMat(m) {
   if (!c) { c = cutMaterial(m.clone(), R.cutU); R.cutMats.set(m, c); }
   return c;
 }
+// ---------- clutter (a039105b props/clutter_*): what lies around a building, by its 2.5D type; deterministic per lot
+const CLUTTER = ["clutter_beam_pile_a", "clutter_beam_pile_b", "clutter_bone_scatter_a", "clutter_bone_scatter_b", "clutter_cart_wheel", "clutter_chimney_stack", "clutter_dead_crows", "clutter_grave_marker_a", "clutter_grave_marker_b", "clutter_hay_bale", "clutter_plague_sacks", "clutter_rubble_a", "clutter_rubble_b", "clutter_rubble_c"];
+function clutterFor(type, f, u) {
+  const R3 = ["clutter_rubble_a", "clutter_rubble_b", "clutter_rubble_c"][Math.floor(u * 97) % 3], BM = u < 0.5 ? "clutter_beam_pile_a" : "clutter_beam_pile_b", BN = u < 0.5 ? "clutter_bone_scatter_a" : "clutter_bone_scatter_b", GM = u < 0.5 ? "clutter_grave_marker_a" : "clutter_grave_marker_b";
+  switch (type) {
+    case "burned_tavern": case "burned_manor": return [R3, BM, "clutter_chimney_stack"];
+    case "collapsed_chapel": case "collapsed_church": return [R3, GM, BM, GM];
+    case "ruined_gatehouse": case "sagging_watchtower": case "bell_tower": return [R3, BM];
+    case "plague_house": return ["clutter_plague_sacks", "clutter_dead_crows", R3];
+    case "gallows_square": return [BN, "clutter_dead_crows", BN];
+    case "rotted_mill": case "tithe_barn": return ["clutter_hay_bale", "clutter_cart_wheel", BM];
+    case "barn": case "farmhouse": return u < 0.5 ? ["clutter_hay_bale"] : u < 0.7 ? ["clutter_cart_wheel"] : [];
+    case "chapel": return [GM];
+    default: return f && (f.ab || f.dm) ? [R3, BM] : u > 0.94 ? [u > 0.97 ? R3 : "clutter_cart_wheel"] : []; // abandoned lots, and a sparse sprinkle elsewhere
+  }
+}
 // ---------- GPU texture accounting ----------
 // Wraps the WebGL context so __lcGLStats().texMB is the real uploaded texture memory (all levels, incl. mipmaps, render
 // targets and textures from every module), not an estimate. Cheap: a Map update per upload / delete.
@@ -644,7 +660,7 @@ function build(s, cx, cy, skip, rad) {
     inst.computeBoundingSphere(); group.add(inst);
   }
   // ---- Artbot2 2.5D props (instanced billboards, lazy per prop; 3D models stay for any prop whose art is not in yet)
-  const PN = ["lamp_post_gaslamp", "power_pole_wires", "mailbox_rusted", "stop_sign_gothic", "fence_picket_rot", "fence_rail_split", "fence_iron_cemetery", "hedge_dead", "hedge_overgrown", "well_stone", "cart_broken", "market_stall_tattered", "barrels_rotten", "gravestone_rounded", "gravestone_cross", "gravestone_broken"];
+  const PN = ["lamp_post_gaslamp", "power_pole_wires", "mailbox_rusted", "stop_sign_gothic", "fence_picket_rot", "fence_rail_split", "fence_iron_cemetery", "hedge_dead", "hedge_overgrown", "well_stone", "cart_broken", "market_stall_tattered", "barrels_rotten", "gravestone_rounded", "gravestone_cross", "gravestone_broken", ...CLUTTER];
   const PD = bbOn ? BB25.propDefs(PN, bbCb) : {}, PL = [], inR = (x, y) => (x - cx) ** 2 + (y - cy) ** 2 < PROP_R2, cap = {}, put = (name, x, y, face, lim) => { if (!PD[name] || !inR(x, y) || (cap[name] = (cap[name] || 0) + 1) > (lim || 120)) return; PL.push({ name, x, y, face }); };
   const GRAVES = ["gravestone_rounded", "gravestone_cross", "gravestone_broken"];
   spots.lamp.forEach((t) => put("lamp_post_gaslamp", t[0], t[1], t[2] + Math.PI, 160));
@@ -655,6 +671,7 @@ function build(s, cx, cy, skip, rad) {
   { const seenE = new Map(); for (const [p, q] of ends) { const k = Math.round(p[0]) + "," + Math.round(p[1]); seenE.set(k, (seenE.get(k) || []).concat([[p, q]])); }
     for (const list of seenE.values()) if (list.length >= 2) { const [p, q] = list[0], dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy) || 1; put("stop_sign_gothic", p[0] + dx / L * 5 + dy / L * 4.6, p[1] + dy / L * 5 - dx / L * 4.6, Math.atan2(-dy, -dx), 30); } } // intersections: shared road ends
   for (const hb of bbList) { const fx = Math.cos(hb.face), fy = Math.sin(hb.face), sx = -fy, sy = fx, u = hash(hb.x * 0.13 + hb.y * 0.71);
+    { const cl = clutterFor(hb.type, hb.f, u); for (let i = 0; i < cl.length; i++) { const a2 = hb.face + 2.4 * i + u * 6.28, r = Math.max(hb.w, hb.d) / 2 + 1.5 + hash(u * 31 + i) * 3.5; put(cl[i], hb.x + Math.cos(a2) * r, hb.y + Math.sin(a2) * r, a2 + hash(u + i) * 2, 36); } } // a039105b clutter: rubble / beams / sacks / bones / crows round ruins, graves round churches, hay by barns
     if (/^(house|two_storey|farmhouse)$/.test(hb.type)) put("mailbox_rusted", hb.x + fx * (hb.d / 2 + 2.6) + sx * hb.w * 0.3, hb.y + fy * (hb.d / 2 + 2.6) + sy * hb.w * 0.3, hb.face, 80);
     if (/^(house|two_storey)$/.test(hb.type) && u < 0.55) { const nm = u < 0.15 ? "hedge_dead" : u < 0.22 ? "hedge_overgrown" : "fence_picket_rot", side = u < 0.35 ? 1 : -1; for (const dd of [-1.6, 1.4]) put(nm, hb.x + sx * side * (hb.w / 2 + 1.6) + fx * dd, hb.y + sy * side * (hb.w / 2 + 1.6) + fy * dd, hb.face + Math.PI / 2, 140); } // lot line, runs front to back
     if (hb.type === "chapel") for (let i = 0; i < 9; i++) { const a = hb.face + Math.PI * (0.55 + i * 0.1), r = Math.max(hb.w, hb.d) / 2 + 4 + (i % 3) * 2.2; put(GRAVES[i % 3], hb.x + Math.cos(a) * r, hb.y + Math.sin(a) * r, hb.face, 240); if (i % 3 === 0) put("fence_iron_cemetery", hb.x + Math.cos(a) * (r + 3), hb.y + Math.sin(a) * (r + 3), a, 60); }

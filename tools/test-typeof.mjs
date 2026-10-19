@@ -25,6 +25,18 @@ const live = cnt([
 ]);
 console.log("live-style counts", live);
 for (const k of V2) ok((live[k] || 0) > 0, "live features pick " + k + " (" + (live[k] || 0) + ")");
+const LM = ["ruined_gatehouse", "collapsed_church", "tithe_barn", "gallows_square", "bell_tower", "burned_manor"];
+const lm = cnt([
+  ...Array.from({ length: N }, (_, i) => [mk({ b: "yes", n: i % 4 ? "Fort Edmonton Gate" : "" }, i), 300]),
+  ...Array.from({ length: N }, (_, i) => [mk({ b: "church", k: "chapel" }, i), 600]),
+  ...Array.from({ length: N }, (_, i) => [mk({ b: "barn", k: "barn" }, i), 400]),
+  ...Array.from({ length: N }, (_, i) => [mk({ b: "civic", am: "townhall" }, i), 500]),
+  ...Array.from({ length: N }, (_, i) => [mk({ b: "detached" }, i), 260]),
+]);
+console.log("landmark counts", lm);
+ok(LM.every(M.has), "manifest indexes all six landmarks");
+for (const k of LM) ok((lm[k] || 0) > 0, "suitable features reach landmark " + k + " (" + (lm[k] || 0) + ")");
+ok((live.house || 0) > 0 && LM.every((k) => !live[k] || k === "bell_tower" || k === "collapsed_church" || k === "burned_manor"), "landmarks stay off ordinary small houses / pubs / mills");
 const again = cnt([[mk({ b: "yes", am: "pub" }, 3), 200], [mk({ b: "yes", am: "pub" }, 3), 200]]);
 ok(Object.values(again).length === 1, "deterministic per OSM id");
 // bundled tiles
@@ -33,5 +45,6 @@ const area = (c) => { let a = 0; const k = 111320, kx = k * Math.cos(c[0][0] * M
 for (const f of fs.readdirSync(dir)) if (/^\d+_\d+_\d+\.json$/.test(f)) for (const x of JSON.parse(fs.readFileSync(path.join(dir, f))).f || []) if (x.t === "b" && x.c && x.c.length > 2) bund.push([x, area(x.c)]);
 const bc = cnt(bund); console.log("bundled tiles (" + bund.length + " buildings)", bc);
 ok(Object.keys(bc).filter((k) => !V2.includes(k)).length > 3, "bundled tiles get varied types (seed from coordinates, not one constant)");
+const lmB = LM.reduce((a, k) => a + (bc[k] || 0), 0); ok(lmB < bund.length * 0.01, "landmarks rare on the bundled tiles (" + lmB + " of " + bund.length + ")");
 ok((bc.plague_house || 0) + (bc.collapsed_chapel || 0) > 0, "bundled tiles reach a v2 kind (plague_house " + (bc.plague_house || 0) + ", collapsed_chapel " + (bc.collapsed_chapel || 0) + ")");
 console.log(fail ? fail + " FAIL" : "typeOf: all pass"); process.exit(fail ? 1 : 0);
