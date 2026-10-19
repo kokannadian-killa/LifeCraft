@@ -150,7 +150,26 @@ elif v=='farmhouse_sagging':
     B.box((.18,.18,4.2),(-w/2-.9,-d/2-.4,1.9),timberB,(R_(-8),R_(26),0))   # prop beam
     cut((w*.3,-d/2,h1+h2+rh*.5),1.4,(1.2,1,1)); rubble(-w/2-.4,-d/2-1.0,1.3,8,[plasterB,timberB]); size=[w+1.8,h1+h2+rh+.4,d+1.8]
 else: raise SystemExit('unknown v10 kind '+kind)
+# v12: variants differ beyond width. _w gets a type-specific extra; _n is the mirror image of the layout (collapse side, chimney, door swap)
+VAR={1:'n',2:'m',3:'w'}.get(seed,'m')
+if v!='farmhouse_burned' and VAR=='w':
+    H0=size[1]
+    def leanto(sx,hh=1.8,lw=2.4):
+        x=sx*(w/2+lw/2); wallbox(x+sx*lw/2,0,.4,d*.75,hh,stoneB); wallbox(x,-d*.37,lw,.4,hh*.6,stoneB)
+        B.box((lw+.4,d*.8,.12),(x,0,hh*.55),charB if 'burn' in v else timberB,(R_(5),R_(-sx*24),0)); rubble(x,-d/2-.6,1.0,8,[stoneB,charB,timberB])
+    if v=='cottage_burned_out': chimney(-w/2+.45,0,H0-.3); cut((w*.3,d/2,2.6),1.4)
+    elif v=='cottage_thatch_sunken': leanto(1); chimney(-w/2+.4,d*.1,H0)
+    elif v=='cottage_stone_gutted': chimney(w*.05,d/2-.3,H0-.9); cut((-w*.3,-d/2,1.6),1.5,(1.3,1,1.4)); rubble(-w*.3,-d/2-1.2,1.4,12,[stoneB])
+    elif v=='croft_collapsed': leanto(-1,1.4,2.8); B.box((w*.6,d*.7,.2),(w*.1,0,1.0),thatchB,(R_(18),R_(-6),0))
+    elif v=='longhouse_ruined': chimney(-w*.1,d*.1,H0+.4); leanto(1,1.6,3.0)
+    elif v=='farmhouse_stone_ruined': leanto(-1,2.0,2.2); chimney(w/2-.5,-d*.2,H0)
+    elif v=='farmhouse_sagging': leanto(-1,1.6,2.0); chimney(w*.15,d*.3,H0+.3); B.box((.18,.18,4.0),(w/2+.9,-d/2-.4,1.8),timberB,(R_(-8),R_(-26),0))
+    size[0]+=2.6
 apply_cuts()
+if v!='farmhouse_burned' and VAR=='n':
+    import mathutils as _mu
+    bpy.context.view_layer.update(); _M=_mu.Matrix.Diagonal((-1,1,1,1))
+    for o in [o for o in sc.objects if o.parent is None and o.type in('MESH','EMPTY')]: o.matrix_world=_M@o.matrix_world
 bpy.context.view_layer.update(); _ms=[o for o in sc.objects if o.type=='MESH' and not o.name.startswith('cut') and o.parent is None]
 _pts=[o.matrix_world@_V(c) for o in _ms for c in o.bound_box]; _dx=(min(p.x for p in _pts)+max(p.x for p in _pts))/2; _dy=(min(p.y for p in _pts)+max(p.y for p in _pts))/2
 for o in sc.objects:

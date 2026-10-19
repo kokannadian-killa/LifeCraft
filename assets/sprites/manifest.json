@@ -5074,15 +5074,15 @@
     6.1,
     6.6
    ],
-   "height_m": 10.318,
+   "height_m": 10.551,
    "object_height_m": 6.1,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 25.0,
-   "phone_kb": 16.1,
+   "kb": 88.7,
+   "phone_kb": 33.8,
    "thumb": "thumb.webp",
-   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x chimney + back-wall cut (v12)"
   },
   "buildings/cottage_thatch_sunken_n": {
    "key": "buildings/cottage_thatch_sunken_n",
@@ -5105,15 +5105,15 @@
     6.7,
     7.2
    ],
-   "height_m": 13.02,
+   "height_m": 11.11,
    "object_height_m": 6.7,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 18.6,
-   "phone_kb": 11.2,
+   "kb": 94.1,
+   "phone_kb": 33.2,
    "thumb": "thumb.webp",
-   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a +x lean-to and -x chimney (v12)"
   },
   "buildings/cottage_stone_gutted_n": {
    "key": "buildings/cottage_stone_gutted_n",
@@ -5136,15 +5136,15 @@
     7.2,
     8.0
    ],
-   "height_m": 11.592,
+   "height_m": 10.82,
    "object_height_m": 7.2,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 21.2,
-   "phone_kb": 13.3,
+   "kb": 81.4,
+   "phone_kb": 28.7,
    "thumb": "thumb.webp",
-   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds back-wall chimney, -x front breach and rubble (v12)"
   },
   "buildings/croft_collapsed_n": {
    "key": "buildings/croft_collapsed_n",
@@ -5167,15 +5167,15 @@
     4.42,
     8.6
    ],
-   "height_m": 12.837,
+   "height_m": 12.863,
    "object_height_m": 4.42,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 13.8,
-   "phone_kb": 8.9,
+   "kb": 43.3,
+   "phone_kb": 17.1,
    "thumb": "thumb.webp",
-   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to and slumped thatch slab (v12)"
   },
   "buildings/longhouse_ruined_n": {
    "key": "buildings/longhouse_ruined_n",
@@ -5198,15 +5198,15 @@
     5.18,
     8.2
    ],
-   "height_m": 13.848,
+   "height_m": 11.942,
    "object_height_m": 5.18,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 16.2,
-   "phone_kb": 9.5,
+   "kb": 61.6,
+   "phone_kb": 23.7,
    "thumb": "thumb.webp",
-   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a mid chimney and +x lean-to (v12)"
   },
   "buildings/farmhouse_burned_n": {
    "key": "buildings/farmhouse_burned_n",
@@ -5260,15 +5260,15 @@
     8.5,
     8.6
    ],
-   "height_m": 14.306,
+   "height_m": 12.305,
    "object_height_m": 8.5,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 17.8,
-   "phone_kb": 11.4,
+   "kb": 85.8,
+   "phone_kb": 28.2,
    "thumb": "thumb.webp",
-   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to and +x chimney (v12)"
   },
   "buildings/farmhouse_sagging_n": {
    "key": "buildings/farmhouse_sagging_n",
@@ -5291,15 +5291,15 @@
     8.3,
     8.8
    ],
-   "height_m": 12.973,
+   "height_m": 14.81,
    "object_height_m": 8.3,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 24.2,
-   "phone_kb": 14.1,
+   "kb": 78.2,
+   "phone_kb": 29.9,
    "thumb": "thumb.webp",
-   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to, chimney and prop beam (v12)"
   },
   "buildings/cottage_burned_out_m": {
    "key": "buildings/cottage_burned_out_m",
@@ -5325,12 +5325,12 @@
    "height_m": 11.934,
    "object_height_m": 7.0,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 25.5,
-   "phone_kb": 17.0,
+   "kb": 93.0,
+   "phone_kb": 36.9,
    "thumb": "thumb.webp",
-   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x chimney + back-wall cut (v12)"
   },
   "buildings/cottage_thatch_sunken_m": {
    "key": "buildings/cottage_thatch_sunken_m",
@@ -5356,12 +5356,12 @@
    "height_m": 13.914,
    "object_height_m": 7.9,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 18.7,
-   "phone_kb": 11.5,
+   "kb": 78.7,
+   "phone_kb": 29.2,
    "thumb": "thumb.webp",
-   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a +x lean-to and -x chimney (v12)"
   },
   "buildings/cottage_stone_gutted_m": {
    "key": "buildings/cottage_stone_gutted_m",
@@ -5387,12 +5387,12 @@
    "height_m": 13.271,
    "object_height_m": 8.2,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 20.4,
-   "phone_kb": 13.4,
+   "kb": 71.8,
+   "phone_kb": 26.5,
    "thumb": "thumb.webp",
-   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds back-wall chimney, -x front breach and rubble (v12)"
   },
   "buildings/croft_collapsed_m": {
    "key": "buildings/croft_collapsed_m",
@@ -5418,12 +5418,12 @@
    "height_m": 14.598,
    "object_height_m": 5.06,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 13.9,
-   "phone_kb": 8.9,
+   "kb": 46.4,
+   "phone_kb": 18.5,
    "thumb": "thumb.webp",
-   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to and slumped thatch slab (v12)"
   },
   "buildings/longhouse_ruined_m": {
    "key": "buildings/longhouse_ruined_m",
@@ -5449,12 +5449,12 @@
    "height_m": 15.073,
    "object_height_m": 5.94,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 15.9,
-   "phone_kb": 9.7,
+   "kb": 56.9,
+   "phone_kb": 21.8,
    "thumb": "thumb.webp",
-   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a mid chimney and +x lean-to (v12)"
   },
   "buildings/farmhouse_burned_m": {
    "key": "buildings/farmhouse_burned_m",
@@ -5511,12 +5511,12 @@
    "height_m": 16.475,
    "object_height_m": 9.3,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 17.3,
-   "phone_kb": 11.1,
+   "kb": 65.8,
+   "phone_kb": 22.4,
    "thumb": "thumb.webp",
-   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to and +x chimney (v12)"
   },
   "buildings/farmhouse_sagging_m": {
    "key": "buildings/farmhouse_sagging_m",
@@ -5542,12 +5542,12 @@
    "height_m": 14.642,
    "object_height_m": 9.2,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 23.4,
-   "phone_kb": 13.9,
+   "kb": 94.7,
+   "phone_kb": 32.5,
    "thumb": "thumb.webp",
-   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to, chimney and prop beam (v12)"
   },
   "buildings/cottage_burned_out_w": {
    "key": "buildings/cottage_burned_out_w",
@@ -5566,19 +5566,19 @@
     "back"
    ],
    "size_m": [
-    10.6,
+    13.2,
     7.9,
     6.6
    ],
-   "height_m": 13.433,
+   "height_m": 14.361,
    "object_height_m": 7.9,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 26.4,
-   "phone_kb": 17.3,
+   "kb": 90.3,
+   "phone_kb": 35.8,
    "thumb": "thumb.webp",
-   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x chimney + back-wall cut (v12)"
   },
   "buildings/cottage_thatch_sunken_w": {
    "key": "buildings/cottage_thatch_sunken_w",
@@ -5597,19 +5597,19 @@
     "back"
    ],
    "size_m": [
-    10.9,
+    13.5,
     9.1,
     7.2
    ],
-   "height_m": 16.012,
+   "height_m": 16.297,
    "object_height_m": 9.1,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 18.3,
-   "phone_kb": 11.1,
+   "kb": 79.5,
+   "phone_kb": 29.2,
    "thumb": "thumb.webp",
-   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a +x lean-to and -x chimney (v12)"
   },
   "buildings/cottage_stone_gutted_w": {
    "key": "buildings/cottage_stone_gutted_w",
@@ -5628,19 +5628,19 @@
     "back"
    ],
    "size_m": [
-    10.6,
+    13.2,
     9.2,
     8.0
    ],
-   "height_m": 13.96,
+   "height_m": 15.389,
    "object_height_m": 9.2,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 23.5,
-   "phone_kb": 15.4,
+   "kb": 83.7,
+   "phone_kb": 31.1,
    "thumb": "thumb.webp",
-   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds back-wall chimney, -x front breach and rubble (v12)"
   },
   "buildings/croft_collapsed_w": {
    "key": "buildings/croft_collapsed_w",
@@ -5659,19 +5659,19 @@
     "back"
    ],
    "size_m": [
-    10.6,
+    13.2,
     5.7,
     8.6
    ],
-   "height_m": 16.557,
+   "height_m": 15.83,
    "object_height_m": 5.7,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 14.2,
-   "phone_kb": 9.3,
+   "kb": 53.0,
+   "phone_kb": 21.3,
    "thumb": "thumb.webp",
-   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to and slumped thatch slab (v12)"
   },
   "buildings/longhouse_ruined_w": {
    "key": "buildings/longhouse_ruined_w",
@@ -5690,19 +5690,19 @@
     "back"
    ],
    "size_m": [
-    10.8,
+    13.4,
     6.7,
     8.2
    ],
-   "height_m": 17.346,
+   "height_m": 17.381,
    "object_height_m": 6.7,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 15.5,
-   "phone_kb": 9.4,
+   "kb": 57.2,
+   "phone_kb": 23.0,
    "thumb": "thumb.webp",
-   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a mid chimney and +x lean-to (v12)"
   },
   "buildings/farmhouse_burned_w": {
    "key": "buildings/farmhouse_burned_w",
@@ -5752,19 +5752,19 @@
     "back"
    ],
    "size_m": [
-    13.2,
+    15.8,
     10.1,
     8.6
    ],
-   "height_m": 17.002,
+   "height_m": 18.578,
    "object_height_m": 10.1,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 17.0,
-   "phone_kb": 11.2,
+   "kb": 70.6,
+   "phone_kb": 24.5,
    "thumb": "thumb.webp",
-   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to and +x chimney (v12)"
   },
   "buildings/farmhouse_sagging_w": {
    "key": "buildings/farmhouse_sagging_w",
@@ -5783,19 +5783,19 @@
     "back"
    ],
    "size_m": [
-    11.8,
+    14.4,
     10.1,
     8.8
    ],
-   "height_m": 17.106,
+   "height_m": 18.105,
    "object_height_m": 10.1,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 21.3,
-   "phone_kb": 12.7,
+   "kb": 81.6,
+   "phone_kb": 28.2,
    "thumb": "thumb.webp",
-   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to, chimney and prop beam (v12)"
   }
  },
  "lords": {

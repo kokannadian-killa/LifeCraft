@@ -7,7 +7,7 @@ stay from the 3D render). back = mirrored front. Emissive = amber pixels (larges
 import sys,os,json,shutil,numpy as np
 from PIL import Image
 from scipy import ndimage
-sys.path.insert(0,'/tmp'); sys.path.insert(0,os.path.dirname(__file__))
+sys.path.insert(0,os.path.dirname(__file__))
 src,out,sheets,var=sys.argv[1:5]; CELL=int(sys.argv[5]) if len(sys.argv)>5 else 384; KEEP=int(sys.argv[6]) if len(sys.argv)>6 else 1
 def key(path):
     a=np.asarray(Image.open(path).convert('RGB')).astype(float)
