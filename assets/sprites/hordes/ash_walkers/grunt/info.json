@@ -24,12 +24,12 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 195078,
-  "34": 146674,
-  "side": 123918,
-  "back": 168642
+  "front": 102810,
+  "34": 92158,
+  "side": 80636,
+  "back": 108868
  },
- "atlas_total_kb": 619.4,
+ "atlas_total_kb": 375.5,
  "source": {
   "concept": "art/template2d/sources/ash_walkers/grunt_front.png",
   "views": {

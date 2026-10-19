@@ -29,5 +29,6 @@
  "additive": false,
  "height_m": 0,
  "thumb_clip": "whisper_vignette",
- "notes": "procedural src/haunts.py; screen overlay, stretch to viewport"
+ "notes": "procedural src/haunts.py; screen overlay, stretch to viewport",
+ "faces": "front"
 }

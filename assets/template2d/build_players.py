@@ -45,7 +45,7 @@ for pid in ids:
     else:
         s34=Image.open(f'{SRC}/{pid}_34.png'); W,H=s34.size; q=s34.resize((int(W*.78),H),Image.LANCZOS); sd=Image.new('RGB',(W,H),s34.getpixel((4,4))); sd.paste(q,((W-q.width)//2,0)); sd.save(f'{SRC}/{pid}_side.png')
     av['side']={'src':os.path.relpath(f'{SRC}/{pid}_side.png',ROOT)}
-    for v in ('34','side','back'): av[v].update(webp_q=46,alpha_q=38,cell_h=128)
+    for v in ('34','side','back'): av[v].update(webp_q=46,alpha_q=38)
     spec={'horde':'player','creature':pid,'name':CL[cls]['name']+(' (F)' if fem else ''),'height_m':1.75,'out':f'art/sprites/{key}','concept':av['front']['src'],'upscale':1,'max_h':1024,'mist_fade':0,
       'matting':'isnet-general-use','fill_holes':True,'island_frac':.03,'cell_h':144,'webp_q':52,'alpha_q':45,'aux_scale':.5,'normal_q':60,'emissive_q':45,'head_r':.075,'waist':.55,
       'clips':PLAYER,'vfx':{'victory':'loot_glint'},'angle_views':av,'notes':'player class avatar (template2d/build_players.py)'+('' if sheet else ' - STOPGAP recolour of the Wanderer turnaround')}

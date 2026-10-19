@@ -8,18 +8,18 @@
   }
  },
  "cell": [
-  128,
-  128
+  192,
+  192
  ],
  "cols": 1,
  "rows": 1,
  "atlas": [
-  128,
-  128
+  192,
+  192
  ],
  "pivot_px": [
-  64.0,
-  85.45
+  96.0,
+  135.9
  ],
  "maps": {
   "albedo": "atlas_albedo.webp",
@@ -28,7 +28,9 @@
  },
  "notes": "pre-rendered (Blender Cycles), camera elev 35deg yaw 45deg ortho; normal = camera space (+X right,+Y up,+Z to camera); mirror x for the opposite side",
  "view": "side",
- "m_per_px": 0.10819043681025506,
+ "m_per_px": 0.06220036605993907,
+ "source": "v12 GenerateImage paint-over of the 3D render (silhouette/pivot from the render)",
  "painted": true,
- "author": "Artbot2"
+ "author": "Artbot2",
+ "faces": "right"
 }

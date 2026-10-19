@@ -29,5 +29,6 @@
  "additive": false,
  "height_m": 4.0,
  "thumb_clip": "decal",
- "notes": "top-down ground decal (lay flat, tile along y)"
+ "notes": "top-down ground decal (lay flat, tile along y)",
+ "faces": "front"
 }

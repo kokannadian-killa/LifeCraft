@@ -50,5 +50,6 @@
   "normal": "atlas_normal.webp",
   "emissive": "atlas_emissive.webp"
  },
- "notes": "normal is tangent-space +Y up (OpenGL); alpha is in albedo; pivot = feet (bottom-centre of cell)"
+ "notes": "normal is tangent-space +Y up (OpenGL); alpha is in albedo; pivot = feet (bottom-centre of cell)",
+ "faces": "left"
 }

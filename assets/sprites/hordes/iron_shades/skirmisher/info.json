@@ -24,12 +24,12 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 197064,
-  "34": 168536,
-  "side": 130950,
-  "back": 162906
+  "front": 103528,
+  "34": 97314,
+  "side": 81770,
+  "back": 98368
  },
- "atlas_total_kb": 644.0,
+ "atlas_total_kb": 372.1,
  "source": {
   "concept": "art/template2d/sources/iron_shades/skirmisher_front.png",
   "views": {

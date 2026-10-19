@@ -1,17 +1,17 @@
 {
  "cell": [
-  240,
-  286
+  284,
+  274
  ],
  "cols": 8,
  "rows": 5,
  "atlas": [
-  1920,
-  1430
+  2272,
+  1370
  ],
  "pivot_px": [
-  120.0,
-  286
+  142,
+  267
  ],
  "clips": {
   "idle": {
@@ -49,16 +49,16 @@
   "front": {
    "dir": "views/front/",
    "cell": [
-    240,
-    286
+    284,
+    274
    ],
    "mirror_of": null
   },
   "34": {
    "dir": "views/34/",
    "cell": [
-    224,
-    286
+    284,
+    274
    ],
    "mirror_of": null
   },
@@ -66,18 +66,21 @@
    "dir": "views/side/",
    "cell": [
     284,
-    286
+    274
    ],
    "mirror_of": null
   },
   "back": {
    "dir": "views/back/",
    "cell": [
-    212,
-    286
+    284,
+    274
    ],
    "mirror_of": null
   }
  },
- "view_rule": "angle = camera direction relative to the enemy facing (+Z): |a|<=60 front, 60-120 34 (mirror x for the other side), >120 back; missing views fall back to the nearest"
+ "view_rule": "angle = camera direction relative to the enemy facing (+Z): |a|<=60 front, 60-120 34 (mirror x for the other side), >120 back; missing views fall back to the nearest",
+ "pivot_rule": "v46 repack: shared cell for all views; pivot = feet line (lowest solid idle row) x lower-body median; >=8 px margin round every frame",
+ "faces": "left",
+ "faces_note": "34/side art faces image-LEFT: show un-mirrored when the camera sees the character moving screen-left (mir = faces===\"left\" ? rel>0 : rel<0)"
 }

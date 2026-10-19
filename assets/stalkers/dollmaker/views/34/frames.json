@@ -1,17 +1,17 @@
 {
  "cell": [
-  124,
-  215
+  144,
+  208
  ],
  "cols": 8,
  "rows": 5,
  "atlas": [
-  992,
-  1075
+  1152,
+  1040
  ],
  "pivot_px": [
-  62.0,
-  215
+  72,
+  203
  ],
  "clips": {
   "idle": {
@@ -44,5 +44,7 @@
   "normal": "atlas_normal.webp",
   "emissive": "atlas_emissive.webp"
  },
- "notes": "normal is tangent-space +Y up (OpenGL); alpha is in albedo; pivot = feet (bottom-centre of cell); normal/emissive may be lower-res than albedo (same UV layout)"
+ "notes": "normal is tangent-space +Y up (OpenGL); alpha is in albedo; pivot = feet (bottom-centre of cell); normal/emissive may be lower-res than albedo (same UV layout)",
+ "pivot_rule": "v46 repack: shared cell for all views; pivot = feet line (lowest solid idle row) x lower-body median; >=8 px margin round every frame",
+ "faces": "left"
 }

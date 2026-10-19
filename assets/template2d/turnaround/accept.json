@@ -63,15 +63,11 @@
   "hordes/fallen_choir/grunt": {
    "34": "art-drop/modelsheets/fallen_choir/grunt_34_v2.png"
   },
-  "hordes/fly_court/elite": {
-   "34": "art-drop/modelsheets/fly_court/elite_34_v2.png"
-  },
   "hordes/velvet_masque/caster": {
    "34": "art-drop/modelsheets/velvet_masque/caster_34_v2.png"
   },
   "stalkers/sister_hush": {
-   "34": "art-drop/modelsheets/stalkers/sister_hush/34_v2.png",
-   "side": "art-drop/modelsheets/stalkers/sister_hush/side.png"
+   "34": "art-drop/modelsheets/stalkers/sister_hush/34_v2.png"
   },
   "hordes/ash_walkers/skirmisher": {
    "34": "art-drop/modelsheets/ash/skirmisher_34_v2.png",
@@ -199,9 +195,6 @@
   "lords/leviathan": {
    "side": "art-drop/modelsheets/lords/leviathan/side.png"
   },
-  "hordes/velvet_masque/skirmisher": {
-   "34": "art-drop/modelsheets/velvet_masque/skirmisher_34_v3.png"
-  },
   "hordes/bone_file/skirmisher": {
    "34": "art-drop/modelsheets/bone/skirmisher_34_v2.png"
   }
@@ -209,15 +202,11 @@
  "hordes/fallen_choir/grunt": [
   "34"
  ],
- "hordes/fly_court/elite": [
-  "34"
- ],
  "hordes/velvet_masque/caster": [
   "34"
  ],
  "stalkers/sister_hush": [
-  "34",
-  "side"
+  "34"
  ],
  "_rejected": {
   "hordes/velvet_masque/skirmisher 34_v2": "rejected by New TaskBot",
@@ -228,7 +217,12 @@
   "stalkers/butcher_hollow 34_v2": "TaskBot: 25 then ~90deg",
   "stalkers/the_conductor 34": "ACCEPTED instead: raw/conductor_34a_candidate_mirror.jpg mirrored to face left (~35-40deg, matches the capped front; the sheet 34 is a hooded figure)",
   "lords/leviathan side v1 (TaskBot, 1.4x uniform widen)": "uniform 1.4x stretch widens his head, horns and blade too, so it no longer matches the concept; needs a torso-only widen or a bulkier regen",
-  "lords/leviathan (ArtBot gens)": "2 side gens lost his bulk (ArtBot v42)"
+  "lords/leviathan (ArtBot gens)": "2 side gens lost his bulk (ArtBot v42)",
+  "stalkers/sister_hush side (v46 QA)": "QA-v44 M4: side is really the 3/4 (MAD 5.6 vs 34): dropped, the 34 band covers it",
+  "hordes/velvet_masque/skirmisher 34 (v46 QA)": "QA-v44 M4: 34_v3 is really a profile (~= side): reverted to the old 34",
+  "hordes/fly_court/elite 34 (v46 QA)": "QA-v44 M10: 34_v2 flaming sword exists in no other view (identity pop): reverted to the old 34",
+  "hordes/drowned_tide/caster+elite side (v46 QA)": "QA-v44 M4: sheet side ~= 34_v2 (no real profile): dropped (_noside)",
+  "hordes/moss_court/skirmisher side (v46 QA)": "QA-v44 M12: side is a different creature (hunched long-snout beast): dropped (_noside)"
  },
  "hordes/ash_walkers/skirmisher": [
   "34",
@@ -263,7 +257,11 @@
  "stalkers/butcher_hollow": [
   "side"
  ],
- "_noside": [],
+ "_noside": [
+  "hordes/drowned_tide/caster",
+  "hordes/drowned_tide/elite",
+  "hordes/moss_court/skirmisher"
+ ],
  "stalkers/rain_coat": [
   "side"
  ],
@@ -357,9 +355,6 @@
  ],
  "lords/leviathan": [
   "side"
- ],
- "hordes/velvet_masque/skirmisher": [
-  "34"
  ],
  "_final_old34": "velvet_masque elite+grunt, fallen_choir caster, lucifer, grinning_gus, butcher_hollow, rain_coat, the_drowned_bride, hollow_hymn, the_mourner, leviathan: FINAL on old 34 (ROTATION_AUDIT s10)"
 }

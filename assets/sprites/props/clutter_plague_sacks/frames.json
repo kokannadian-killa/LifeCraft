@@ -77,5 +77,6 @@
   "note": "views/<v>/phone/ = 50% atlases, same frames.json fields"
  },
  "source": "art-drop/modelsheets/clutter/plague_sacks/",
- "design": "a pile of tied grimy burlap sacks stacked against each other, the front one daubed with a crude sooty black painted X as a plague warning (NOT a red cross - protected emblem), rope ties"
+ "design": "a pile of tied grimy burlap sacks stacked against each other, the front one daubed with a crude sooty black painted X as a plague warning (NOT a red cross - protected emblem), rope ties",
+ "faces": "left"
 }

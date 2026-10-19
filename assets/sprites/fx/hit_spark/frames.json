@@ -29,5 +29,6 @@
  "additive": true,
  "height_m": 1.0,
  "thumb_clip": "hit_spark",
- "notes": "procedural tools/fx.py"
+ "notes": "procedural tools/fx.py",
+ "faces": "front"
 }

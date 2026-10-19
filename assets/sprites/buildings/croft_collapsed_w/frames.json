@@ -8,57 +8,57 @@
   }
  },
  "cell": [
-  256,
-  256
+  384,
+  384
  ],
  "cols": 1,
  "rows": 1,
  "atlas": [
-  256,
-  256
+  384,
+  384
  ],
  "pivot_px": [
-  128.0,
-  165.5
+  192.0,
+  253.2
  ],
  "maps": {
   "albedo": "views/front/views/front/atlas_albedo.webp",
   "normal": "views/front/views/front/atlas_normal.webp",
   "emissive": "views/front/views/front/atlas_emissive.webp"
  },
- "notes": "Artbot2: pre-rendered decrepit-gothic Blender model, consistent views, painted post (tools/paint25d.py); lit windows in emissive",
+ "notes": "Artbot2 v11: painted over the Blender render with the free GenerateImage (front/34/side painted, back mirrored from front); silhouette, footprint and pivot from the 3D model",
  "view": "front",
- "m_per_px": 0.06467525497078896,
+ "m_per_px": 0.041222783128420516,
  "views": {
   "front": {
    "dir": "views/front/",
    "cell": [
-    256,
-    256
+    384,
+    384
    ],
    "mirror_of": null
   },
   "34": {
    "dir": "views/34/",
    "cell": [
-    256,
-    256
+    384,
+    384
    ],
    "mirror_of": null
   },
   "side": {
    "dir": "views/side/",
    "cell": [
-    256,
-    256
+    384,
+    384
    ],
    "mirror_of": null
   },
   "back": {
    "dir": "views/back/",
    "cell": [
-    256,
-    256
+    384,
+    384
    ],
    "mirror_of": null
   }
@@ -66,16 +66,17 @@
  "kind": "v10_croft_collapsed",
  "seed": 3,
  "size_m": [
-  10.6,
+  13.2,
   5.7,
   8.6
  ],
- "height_m": 16.557,
+ "height_m": 15.83,
  "pivot_note": "pivot_px = base centre (world origin) in each view",
  "view_rule": "front |a|<=30, 34 30-70 (mirror x for the other side), side 70-110 (mirror x), back >110",
  "object_height_m": 5.7,
  "author": "Artbot2",
  "phone": {
   "note": "views/<v>/phone/ = 50% atlases"
- }
+ },
+ "faces": "right"
 }

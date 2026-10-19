@@ -20,22 +20,19 @@
  "views": [
   "front",
   "34",
-  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 242088,
-  "34": 186318,
-  "side": 187528,
-  "back": 199202
+  "front": 135512,
+  "34": 120538,
+  "back": 126806
  },
- "atlas_total_kb": 796.0,
+ "atlas_total_kb": 373.9,
  "source": {
   "concept": "art/template2d/sources/drowned_tide/elite_front.png",
   "views": {
    "front": "art/template2d/sources/drowned_tide/elite_front.png",
    "34": "art-drop/modelsheets/drowned_tide/elite_34_v2.png",
-   "side": "art/template2d/sources/drowned_tide/elite_side.png",
    "back": "art/template2d/sources/drowned_tide/elite_back.png"
   }
  }

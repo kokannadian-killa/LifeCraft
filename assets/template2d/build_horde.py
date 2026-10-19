@@ -19,17 +19,18 @@ for r in ROLES:
     if OVR.get(r,{}).get('name'): names[r]=OVR[r]['name']   # final names (art-drop/NAMES.md)
 os.makedirs(f'{T}/sources/{horde}',exist_ok=True); os.makedirs(f'{ROOT}/art/previews/hordes',exist_ok=True)
 for role,h in ROLES.items():
+    if os.environ.get('ROLES') and role not in os.environ['ROLES'].split(','): continue   # v46: rebuild only some roles
     views={}
     for v in ('front','34','back'):
         p=f'{SD}/{role}_{v}.png'
         if not os.path.exists(p) and v=='34' and os.path.exists(f'{SD}/{role}_side.png'): p=f'{SD}/{role}_side.png'
         if not os.path.exists(p): continue
         dst=f'{T}/sources/{horde}/{role}_{v}.png'; shutil.copy(p,dst); views[v]={'src':os.path.relpath(dst,ROOT)}
-        if v!='front': views[v].update(webp_q=44,alpha_q=36,cell_h=128)
+        if v!='front': views[v].update(webp_q=44,alpha_q=36)
     sp_=f'{SD}/{role}_side.png'
     if os.path.exists(sp_) and f'hordes/{horde}/{role}' not in ta.TA.get('_noside',[]) and '34' in views and not views['34']['src'].endswith('_side.png'):   # v42: real side sheets (demon hordes) -> side view
-        dst=f'{T}/sources/{horde}/{role}_side.png'; shutil.copy(sp_,dst); views['side']={'src':os.path.relpath(dst,ROOT),'webp_q':44,'alpha_q':36,'cell_h':128}
-    turnaround(f'hordes/{horde}/{role}',views,dict(webp_q=44,alpha_q=36,cell_h=128))
+        dst=f'{T}/sources/{horde}/{role}_side.png'; shutil.copy(sp_,dst); views['side']={'src':os.path.relpath(dst,ROOT),'webp_q':44,'alpha_q':36}
+    turnaround(f'hordes/{horde}/{role}',views,dict(webp_q=44,alpha_q=36))
     spec={'horde':horde,'creature':role,'name':names[role],'height_m':h,'out':f'art/sprites/hordes/{horde}/{role}',
           'concept':views['front']['src'],'upscale':1,'max_h':1024,'mist_fade':0,'matting':'isnet-general-use','island_frac':.03,
           'cell_h':144,'webp_q':52,'alpha_q':45,'aux_scale':.5,'normal_q':60,'emissive_q':45,'head_r':.075,'waist':.55,

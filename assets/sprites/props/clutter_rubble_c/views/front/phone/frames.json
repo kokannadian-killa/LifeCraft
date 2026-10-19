@@ -29,5 +29,6 @@
  "view": "front",
  "m_per_px": 0.0038523942609094536,
  "painted": true,
- "notes": "painted concept sheet (GenerateImage, New TaskBot clutter set), rembg isnet + bg-difference cutout, readability lift; normal from painted luminance; warm accent in emissive"
+ "notes": "painted concept sheet (GenerateImage, New TaskBot clutter set), rembg isnet + bg-difference cutout, readability lift; normal from painted luminance; warm accent in emissive",
+ "faces": "left"
 }

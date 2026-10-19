@@ -77,5 +77,6 @@
   "note": "views/<v>/phone/ = 50% atlases, same frames.json fields"
  },
  "source": "art-drop/modelsheets/clutter/rubble_c/",
- "design": "a small heap of rough stones and broken masonry with a fallen carved stone corbel and weeds growing through"
+ "design": "a small heap of rough stones and broken masonry with a fallen carved stone corbel and weeds growing through",
+ "faces": "left"
 }

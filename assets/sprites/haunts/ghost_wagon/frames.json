@@ -29,5 +29,6 @@
  "additive": true,
  "height_m": 2.2,
  "thumb_clip": "ghost_wagon",
- "notes": "painted (Pollinations flux ref, free endpoint) + template matte/readability; src/haunts_painted.py"
+ "notes": "painted (Pollinations flux ref, free endpoint) + template matte/readability; src/haunts_painted.py",
+ "faces": "front"
 }

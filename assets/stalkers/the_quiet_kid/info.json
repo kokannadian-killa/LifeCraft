@@ -19,12 +19,12 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 163580,
-  "34": 165742,
-  "side": 88746,
-  "back": 172300
+  "front": 106790,
+  "34": 106444,
+  "side": 87116,
+  "back": 107634
  },
- "atlas_total_kb": 576.5,
+ "atlas_total_kb": 398.4,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/the_quiet_kid/front.png",
   "views": {

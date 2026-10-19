@@ -193,8 +193,10 @@ def _spark(arr,x,y,r,col,a=255):
     seg[...,:3]=seg[...,:3]*(1-f)+col*f; seg[...,3:]=np.maximum(seg[...,3:],f*a); arr[y0:y1,x0:x1]=seg.astype(np.uint8)
 
 def render(spec, base, D, N, Em, layers, out, cell_h):
-    sc=cell_h/base.height; cw=int(math.ceil(base.width*sc*1.25/4)*4); ch=int(cell_h*1.12)
-    ox=(cw-base.width*sc)/2; oy=ch-base.height*sc
+    sc=cell_h/base.height; cw0=int(math.ceil(base.width*sc*1.25/4)*4); ch0=int(cell_h*1.12)
+    padx=int(cell_h*.45) if spec.get('repack',True) else 0; padt=int(cell_h*.25) if spec.get('repack',True) else 0   # v46: generous render canvas (lunges/swings never hit the edge); repack.unify crops to the shared cell
+    cw=cw0+2*padx; ch=ch0+padt+(8 if padt else 0)
+    ox=(cw-base.width*sc)/2; oy=padt+ch0-base.height*sc
     def prep(im): return im.resize((max(1,int(base.width*sc)),max(1,int(base.height*sc))),Image.LANCZOS)
     def cutlike(src,lay): s=src.convert('RGBA'); s.putalpha(lay.getchannel('A')); return s
     LS={n:(prep(im),prep(cutlike(N,im)),prep(cutlike(Em,im)),(pv[0]*sc,pv[1]*sc)) for n,(im,pv) in layers.items()}
@@ -205,7 +207,7 @@ def render(spec, base, D, N, Em, layers, out, cell_h):
     for clip,(nf,loop,fps) in CL.items():
         frames[clip]={'start':len(tiles),'count':nf,'fps':fps,'loop':loop}
         for k in range(nf):
-            u=k/max(nf-1,1); o,flash,dis=pose(order,0,clip,k,nf,cw); cols=[]
+            u=k/max(nf-1,1); o,flash,dis=pose(order,0,clip,k,nf,cw0); cols=[]
             for ci in range(3):
                 canvas=Image.new('RGBA',(cw,ch),(128,128,255,0) if ci==1 else (0,0,0,0))
                 for n in order:
@@ -255,10 +257,11 @@ def render(spec, base, D, N, Em, layers, out, cell_h):
     for i,tile in enumerate(tiles):
         for j in range(3): atl[j].paste(tile[j],((i%cols_n)*cw,(i//cols_n)*ch))
     q=spec.get('webp_q',72); hs=spec.get('aux_scale',1.0)   # normal/emissive can be half-res: they're low-frequency
-    atl[0].save(f'{out}/atlas_albedo.webp',quality=q,alpha_quality=spec.get('alpha_q',60),method=6)
+    LL=dict(lossless=True,quality=60,method=2) if spec.get('repack',True) else None   # intermediate (repack re-encodes at the real quality)
+    atl[0].save(f'{out}/atlas_albedo.webp',**(LL or dict(quality=q,alpha_quality=spec.get('alpha_q',60),method=6)))
     nrm=atl[1].convert('RGB'); emi=atl[2].convert('RGB')
     if hs!=1: nrm=nrm.resize((int(aw*hs),int(ah*hs)),Image.LANCZOS); emi=emi.resize((int(aw*hs),int(ah*hs)),Image.LANCZOS)
-    nrm.save(f'{out}/atlas_normal.webp',quality=spec.get('normal_q',72),method=6); emi.save(f'{out}/atlas_emissive.webp',quality=spec.get('emissive_q',60),method=6)
+    nrm.save(f'{out}/atlas_normal.webp',**(LL or dict(quality=spec.get('normal_q',72),method=6))); emi.save(f'{out}/atlas_emissive.webp',**(LL or dict(quality=spec.get('emissive_q',60),method=6)))
     meta={'cell':[cw,ch],'cols':cols_n,'rows':rows,'atlas':[aw,ah],'pivot_px':[cw/2,ch],'clips':frames,
           'maps':{'albedo':'atlas_albedo.webp','normal':'atlas_normal.webp','emissive':'atlas_emissive.webp'},
           'notes':'normal is tangent-space +Y up (OpenGL); alpha is in albedo; pivot = feet (bottom-centre of cell); normal/emissive may be lower-res than albedo (same UV layout)'}
@@ -304,6 +307,10 @@ def main(spec_path):
     views=spec.get('angle_views')    # {'front':{src,bbox,...}, 'back':{...}, '34':{...}}
     if not views: views={'front':{}}
     res={}
+    if len(views)>1 and os.path.isdir(f'{out}/views'):   # v46: drop stale view dirs (a view removed from the accept list must not linger on disk)
+        import shutil
+        for d in os.listdir(f'{out}/views'):
+            if d not in views: shutil.rmtree(f'{out}/views/{d}')
     for v,vd in views.items():
         d=out if v=='front' and len(views)==1 else f'{out}/views/{v}'
         res[v]=build_view(spec,vd,d); print('view',v,res[v][0].size)
@@ -313,6 +320,11 @@ def main(spec_path):
         root['views']={v:{'dir':f'views/{v}/','cell':r[6]['cell'],'mirror_of':views[v].get('mirror_of')} for v,r in res.items()}
         root['view_rule']='angle = camera direction relative to the enemy facing (+Z): |a|<=60 front, 60-120 34 (mirror x for the other side), >120 back; missing views fall back to the nearest'
         json.dump(root,open(f'{out}/frames.json','w'),indent=1)
+    if spec.get('repack',True):   # v46: one shared cell + art-derived base-centre pivot for every view, faces:"left" (QA-v44 H1/H2/H3)
+        import repack
+        if len(views)>1: repack.unify(out,quality=dict(albedo=spec.get('webp_q',72),alpha=spec.get('alpha_q',60),normal=spec.get('normal_q',72),emissive=spec.get('emissive_q',60)))
+        else: repack.unify_single(out,quality=dict(albedo=spec.get('webp_q',72),alpha=spec.get('alpha_q',60),normal=spec.get('normal_q',72),emissive=spec.get('emissive_q',60)))
+        meta=json.load(open(f'{out}/views/front/frames.json' if len(views)>1 else f'{out}/frames.json'))
     th=fig.copy(); th.thumbnail((256,256)); th.save(f'{out}/thumb.webp',quality=85)
     sz={v:sum(os.path.getsize(os.path.join(r,f)) for r,_,fs in os.walk(out if (v=='front' and len(views)==1) else f'{out}/views/{v}') for f in fs if f.startswith('atlas_')) for v in res}
     info={k:spec[k] for k in ('horde','creature','name','height_m') if k in spec}

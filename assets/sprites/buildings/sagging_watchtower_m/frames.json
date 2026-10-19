@@ -29,6 +29,7 @@
  "view": "front",
  "m_per_px": 0.05519480519480519,
  "painted": true,
+ "faces": "left",
  "notes": "painted concept sheet (GenerateImage, New TaskBot buildings_v2), rembg isnet cutout, readability lift; normal from painted luminance (camera space); amber glow in emissive",
  "views": {
   "front": {
@@ -67,11 +68,19 @@
  "kind": "sagging_watchtower",
  "variant": "m",
  "size_m": [
+  8.11,
+  17.0,
+  7.45
+ ],
+ "height_m": 17.0,
+ "faces_note": "34/side art (painted sheets) shows the front facade turning to image-LEFT",
+ "size_note": "size_m = opaque art width (front) x height x opaque art width (side), in game metres",
+ "real_size_m": [
   5.0,
   17,
   5
  ],
- "height_m": 17,
+ "game_scale": 1.0,
  "pivot_note": "pivot_px = base centre (world origin) in each view",
  "view_rule": "front |a|<=30, 34 30-70 (mirror x for the other side), side 70-110 (mirror x), back >110 (mirror of front: no back sheet)",
  "phone": {

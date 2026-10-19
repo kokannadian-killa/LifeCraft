@@ -41,5 +41,16 @@
  "view_rule": "single view (radially symmetric)",
  "phone": {
   "note": "views/<v>/phone/ = 50% atlases, same frames.json fields"
+ },
+ "faces": "front",
+ "views": {
+  "front": {
+   "dir": "views/front/",
+   "cell": [
+    320,
+    320
+   ],
+   "mirror_of": null
+  }
  }
 }

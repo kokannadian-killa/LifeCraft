@@ -24,12 +24,12 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 163636,
-  "34": 128600,
-  "side": 127750,
-  "back": 136180
+  "front": 88042,
+  "34": 78996,
+  "side": 78490,
+  "back": 83550
  },
- "atlas_total_kb": 543.1,
+ "atlas_total_kb": 321.4,
  "source": {
   "concept": "art/template2d/sources/fly_court/skirmisher_front.png",
   "views": {

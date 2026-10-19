@@ -77,5 +77,6 @@
   "note": "views/<v>/phone/ = 50% atlases, same frames.json fields"
  },
  "source": "art-drop/modelsheets/clutter/beam_pile_a/",
- "design": "a pile of charred, scorched timber beams criss-crossed, black cracked charcoal surfaces with grey ash"
+ "design": "a pile of charred, scorched timber beams criss-crossed, black cracked charcoal surfaces with grey ash",
+ "faces": "left"
 }

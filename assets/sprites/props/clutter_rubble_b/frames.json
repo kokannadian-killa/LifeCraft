@@ -77,5 +77,6 @@
   "note": "views/<v>/phone/ = 50% atlases, same frames.json fields"
  },
  "source": "art-drop/modelsheets/clutter/rubble_b/",
- "design": "a low wide spill of broken red-brown bricks and mortar chunks with a snapped wooden lintel poking out"
+ "design": "a low wide spill of broken red-brown bricks and mortar chunks with a snapped wooden lintel poking out",
+ "faces": "left"
 }

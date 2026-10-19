@@ -29,5 +29,6 @@
  "notes": "pre-rendered (Blender Cycles), camera elev 35deg yaw 45deg ortho; normal = camera space (+X right,+Y up,+Z to camera); mirror x for the opposite side",
  "view": "side",
  "m_per_px": 0.07022869755824407,
- "painted": true
+ "painted": true,
+ "faces": "right"
 }

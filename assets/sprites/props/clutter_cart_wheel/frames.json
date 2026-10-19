@@ -77,5 +77,6 @@
   "note": "views/<v>/phone/ = 50% atlases, same frames.json fields"
  },
  "source": "art-drop/modelsheets/clutter/cart_wheel/",
- "design": "a broken wooden cart wheel with an iron rim, two snapped spokes, lying tilted against a rock, weathered grey wood"
+ "design": "a broken wooden cart wheel with an iron rim, two snapped spokes, lying tilted against a rock, weathered grey wood",
+ "faces": "left"
 }

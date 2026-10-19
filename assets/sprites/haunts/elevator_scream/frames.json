@@ -29,5 +29,6 @@
  "additive": true,
  "height_m": 6.0,
  "thumb_clip": "elevator_scream",
- "notes": "painted (Pollinations flux ref, free endpoint) + template matte/readability; src/haunts_painted.py"
+ "notes": "painted (Pollinations flux ref, free endpoint) + template matte/readability; src/haunts_painted.py",
+ "faces": "front"
 }

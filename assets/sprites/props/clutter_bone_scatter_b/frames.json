@@ -77,5 +77,6 @@
   "note": "views/<v>/phone/ = 50% atlases, same frames.json fields"
  },
  "source": "art-drop/modelsheets/clutter/bone_scatter_b/",
- "design": "an old dry ribcage of a large animal half sunk in dirt with a few loose dry bones and dead grass, bleached and clean, not gory"
+ "design": "an old dry ribcage of a large animal half sunk in dirt with a few loose dry bones and dead grass, bleached and clean, not gory",
+ "faces": "left"
 }

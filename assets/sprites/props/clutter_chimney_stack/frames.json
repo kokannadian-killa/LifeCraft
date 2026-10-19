@@ -77,5 +77,6 @@
   "note": "views/<v>/phone/ = 50% atlases, same frames.json fields"
  },
  "source": "art-drop/modelsheets/clutter/chimney_stack/",
- "design": "a collapsed stone and brick chimney stack, the top broken off and lying in pieces beside the leaning lower half, soot-stained"
+ "design": "a collapsed stone and brick chimney stack, the top broken off and lying in pieces beside the leaning lower half, soot-stained",
+ "faces": "left"
 }

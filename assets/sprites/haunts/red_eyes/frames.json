@@ -29,5 +29,6 @@
  "additive": true,
  "height_m": 1.0,
  "thumb_clip": "red_eyes",
- "notes": "procedural src/haunts.py"
+ "notes": "procedural src/haunts.py",
+ "faces": "front"
 }

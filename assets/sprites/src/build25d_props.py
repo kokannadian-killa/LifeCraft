@@ -306,7 +306,7 @@ if len(views)>1 and max(size)>14: cell=384
 nfr=sum(c[2]-c[1]+1 for c in clips); meta_v={}
 for v in views:
     root.rotation_euler=(0,0,R_(YAW[v])); bpy.context.view_layer.update()
-    m=K.render_clips(clips,f'{out}/views/{v}',cell=cell,cols=min(8,nfr),extra={'view':v},tmp=f'/tmp/sk_ab2_{kind}_{seed}')
+    m=K.render_clips(clips,f'{out}/views/{v}',cell=cell,cols=min(8,nfr),extra={'view':v},tmp=os.environ.get('AB2_TMP','/tmp')+f'/sk_ab2_{kind}_{seed}_{os.path.basename(out)}')
     u=world_to_camera_view(sc,cam,Vector((0,0,0))); m['pivot_px']=[round(u.x*cell,1),round((1-u.y)*cell,1)]
     m['m_per_px']=span/cell; json.dump(m,open(f'{out}/views/{v}/frames.json','w'),indent=1); meta_v[v]=m
 root_m=dict(meta_v['front']); root_m['maps']={k:'views/front/'+f for k,f in root_m['maps'].items()}
