@@ -397,6 +397,23 @@ with sync_playwright() as p:
     ok(tag+' battle record: stalker codex of 30 (discovered vs unknown)', cx['n']==30 and cx['found']>=2 and cx['hordes']==12, cx)
     rm=pg.evaluate("""(()=>{document.getElementById('modal').hidden=true;battle=null;const css=[...document.styleSheets].map(s=>{try{return [...s.cssRules].map(r=>r.cssText).join('\\n')}catch(e){return ''}}).join('\\n');return /prefers-reduced-motion[^{]*\\{[^]*lc-s-flicker/.test(css)&&/lc-scare-1/.test(css)})()""")
     ok(tag+' reduced-motion + Scares Low CSS present for stalker effects', rm)
+    # --- Stalker art (ArtBot manifest, lazy) ---
+    FJ='{"cell":[112,215],"cols":8,"rows":5,"atlas":[896,1075],"clips":{"idle":{"start":0,"count":8,"fps":6,"loop":true},"attack":{"start":8,"count":10,"fps":12,"loop":false},"hit":{"start":18,"count":4,"fps":12,"loop":false},"death":{"start":22,"count":12,"fps":9,"loop":false}},"maps":{"albedo":"atlas_albedo.webp"}}'
+    hits=[]
+    pg.route('**/assets/stalkers/**', lambda r: (hits.append(r.request.url), r.fulfill(status=200, content_type='application/json', body=FJ) if r.request.url.endswith('.json') else r.fulfill(status=200, path=os.path.join(os.path.dirname(os.path.abspath(__file__)),'assets/horde-ash.png'))))
+    sa=pg.evaluate("""(()=>{const M={};Object.keys(LCBattle.STALKERS).forEach(id=>M[id]={dir:'stalkers/'+id+'/',frames:'frames.json',portrait:'portrait.webp',height_m:id==='the_long_man'?3.0:1.8});LCBattle._lordArt.stalkers=M;
+      const a=LCBattle.stalkerArt('grinning_gus');return {d:a.dir,p:a.portrait,f:a.frames,h:LCBattle.stalkerArt('the_long_man').height_m}})()""")
+    ok(tag+' stalker art resolved via manifest under assets/stalkers/<id>/', sa=={'d':'assets/stalkers/grinning_gus/','p':'assets/stalkers/grinning_gus/portrait.webp','f':'assets/stalkers/grinning_gus/frames.json','h':3.0}, sa)
+    pg.evaluate("document.getElementById('modal').hidden=true;battle=null;LCBattle.openStalker('grinning_gus')")
+    pg.wait_for_function("!!document.querySelector('#modal .lc-stalker-sil.lc-s-art .lc-s-bb')", timeout=5000)
+    bb=pg.evaluate("(()=>{const s=document.querySelector('#modal .lc-stalker-sil');return {bg:s.querySelector('.lc-s-bb').style.backgroundImage,hm:s.style.getPropertyValue('--hm'),grain:!!document.querySelector('#modal .lc-s-grain')}})()")
+    other=[u for u in hits if '/stalkers/' in u and 'grinning_gus' not in u]
+    ok(tag+' stalker billboard animates the encountered stalker only (lazy, phone atlas on small screens), horror overlays kept', 'grinning_gus/views/34/' in bb['bg'] and (('/phone/' in bb['bg'])==(vp['width']<=600)) and bb['grain'] and not other, (bb, other[:3]))
+    pg.evaluate("document.getElementById('modal').hidden=true;battle=null;LCBattle.openStats()")
+    cp=pg.evaluate("[...document.querySelectorAll('#modal .lc-cx-portrait')].map(i=>i.getAttribute('src')+'|'+i.loading)")
+    ok(tag+' codex portraits only for discovered stalkers, lazy-loaded', cp and all('|lazy' in x for x in cp) and len(cp)<=4, cp)
+    pg.evaluate("document.getElementById('modal').hidden=true;LCBattle._lordArt.stalkers=null")
+    pg.unroute('**/assets/stalkers/**')
     pg.evaluate("localStorage.setItem('lifecraft.scares','2')")
     c.close()
   ok('no console/page errors', not errs, errs[:5])
