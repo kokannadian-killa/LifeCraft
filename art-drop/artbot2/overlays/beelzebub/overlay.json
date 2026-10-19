@@ -1,0 +1,41 @@
+{
+ "name": "beelzebub",
+ "min_level": 25,
+ "lut": {
+  "file": "lut_32.png",
+  "size": 32,
+  "layout": "1024x32 strip: x=b*32+r, y=g (0 at top)"
+ },
+ "fog_sky": "fog_sky.json",
+ "decals": [
+  {
+   "name": "fly_swarms",
+   "albedo": "decal_fly_swarms.webp",
+   "phone": "phone/decal_fly_swarms.webp",
+   "tile_m": 8.0,
+   "tileable": true,
+   "blend": "alpha",
+   "density": 0.35,
+   "random_rotate": true,
+   "scale_jitter": [
+    0.8,
+    1.25
+   ]
+  },
+  {
+   "name": "rot_puddles",
+   "albedo": "decal_rot_puddles.webp",
+   "phone": "phone/decal_rot_puddles.webp",
+   "tile_m": 8.0,
+   "tileable": true,
+   "blend": "alpha",
+   "density": 0.35,
+   "random_rotate": true,
+   "scale_jitter": [
+    0.8,
+    1.25
+   ]
+  }
+ ],
+ "author": "Artbot2"
+}

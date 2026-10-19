@@ -1,0 +1,32 @@
+{
+ "cell": [
+  128,
+  128
+ ],
+ "cols": 8,
+ "rows": 2,
+ "atlas": [
+  1024,
+  256
+ ],
+ "pivot_px": [
+  64.0,
+  128
+ ],
+ "m_per_px": 0.0125,
+ "clips": {
+  "blink": {
+   "start": 0,
+   "count": 16,
+   "fps": 6,
+   "loop": true
+  }
+ },
+ "maps": {
+  "albedo": "atlas_albedo.webp",
+  "emissive": "atlas_emissive.webp"
+ },
+ "additive": true,
+ "phone": "phone/ (50%)",
+ "notes": "additive: black = transparent; alpha also provided. Artbot2."
+}
