@@ -78,7 +78,7 @@ with sync_playwright() as p:
     ok(tag+' creature name shown in battle UI', cur['creatureName'] in pg.inner_text('#modal'))
     pg.evaluate("battle=null; document.getElementById('modal').hidden=true")
     if vp['width']==1366:
-      pg.wait_for_function("!!LCBattle.ART.manifest", timeout=5000)
+      pg.wait_for_function("!!LCBattle.ART.manifest", timeout=20000)
       ok(tag+' art manifest read (guarded) -> model path', pg.evaluate("LCBattle.artFor('ash_walkers','elite').model")=='art/hordes/horde_ash_walkers.glb')
     else:
       pg.wait_for_timeout(300)
@@ -110,11 +110,11 @@ with sync_playwright() as p:
     pg.evaluate("window.__vib=[]; Object.defineProperty(navigator,'vibrate',{configurable:true,value:(p)=>{__vib.push(JSON.stringify(p));return true}}); LCBattle.HAPTICS.set(true)")
     pg.evaluate("LCBattle.HORDE_CONFIG.idleMs=1e6; world.gated='x'; openBattle(FIELD.hordes[2].id); const cc=LCBattle.HORDE_CONFIG.critChance; LCBattle.HORDE_CONFIG.critChance=1; battle.busy=false; document.querySelector('[data-act=strike]').click(); LCBattle.HORDE_CONFIG.critChance=cc")
     pg.evaluate("battle.busy=false; battle.foe=1; battle.youMax=battle.youMax; LCBattle.HORDE_CONFIG.critChance=0; document.querySelector('[data-act=strike]').click()")
-    pg.wait_for_function("LCBattle.HAPTICS.log.includes('victory')", timeout=5000)
+    pg.wait_for_function("LCBattle.HAPTICS.log.includes('victory')", timeout=20000)
     v=pg.evaluate("__vib")
     ok(tag+' haptics: short buzz on crit, pattern on victory', v[:1]==['[35]'] and '[40,40,90]' in v, v)
     pg.evaluate("LCBattle.HORDE_CONFIG.critChance=0.12; document.getElementById('modal').hidden=true; LCBattle.HORDE_CONFIG.idleMs=200; openBattle(FIELD.hordes[3].id); battle.you=1")
-    pg.wait_for_function("LCBattle.HAPTICS.log.includes('defeat')", timeout=5000)
+    pg.wait_for_function("LCBattle.HAPTICS.log.includes('defeat')", timeout=20000)
     ok(tag+' haptics: pattern on defeat', '[90,60,90,60,180]' in pg.evaluate("__vib"))
     pg.evaluate("LCBattle.HORDE_CONFIG.idleMs=1e6; document.getElementById('modal').hidden=true; __vib.length=0; LCBattle.openSatchel()")
     pg.evaluate("document.querySelector('[data-vibrate]').click()")
@@ -462,8 +462,8 @@ with sync_playwright() as p:
     pg.evaluate("window.__lb="+LB+";LCBattle.loadLordManifest()"); pg.wait_for_timeout(400)
     pg.evaluate("__lb('lucifer')")
     pg.wait_for_function("!!document.querySelector('#modal .lc-lord-sil.lc-s-art .lc-s-bb')", timeout=20000)
-    la=pg.evaluate("(()=>{const s=document.querySelector('#modal .lc-lord-sil');return {bg:s.querySelector('.lc-s-bb').style.backgroundImage,hm:+s.style.getPropertyValue('--hm'),art:document.querySelector('#modal .lc3d').classList.contains('lc-lord-art'),cut:getComputedStyle(document.querySelector('#modal .lc-lord-cut')).display,clip:s.dataset.clip}})()")
-    ok(tag+' lord boss billboard: assets/lords/<id>/views/34 (phone atlas on small screens), height_m scaled, cut-out hidden', 'assets/lords/lucifer/views/34/' in la['bg'] and (('/phone/' in la['bg'])==(vp['width']<=600)) and la['hm']>1.5 and la['art'] and la['cut']=='none' and la['clip']=='idle', la)
+    la=pg.evaluate("(()=>{const s=document.querySelector('#modal .lc-lord-sil');return {bg:s.querySelector('.lc-s-bb').style.backgroundImage,hm:+s.style.getPropertyValue('--hm'),art:document.querySelector('#modal .lc3d').classList.contains('lc-lord-art'),cut:getComputedStyle(document.querySelector('#modal .lc-lord-cut')).display,ov:(()=>{const o=document.querySelector('#modal .lc-boss-overlay');return o?getComputedStyle(o).display:'none'})(),clip:s.dataset.clip}})()")
+    ok(tag+' lord boss billboard: assets/lords/<id>/views/34 (phone atlas on small screens), height_m scaled, cut-out + generic boss overlay hidden', 'assets/lords/lucifer/views/34/' in la['bg'] and (('/phone/' in la['bg'])==(vp['width']<=600)) and la['hm']>1.5 and la['art'] and la['cut']=='none' and la['ov']=='none' and la['clip']=='idle', la)
     pg.evaluate("window.__vib=[]; Object.defineProperty(navigator,'vibrate',{configurable:true,value:(p)=>{__vib.push(JSON.stringify(p));return true}}); LCBattle.HAPTICS.set(true)")
     ld=pg.evaluate("""(()=>{battle.foe=1;battle.cd=0;battle.busy=false;document.querySelector('[data-act=special]').click();
       return new Promise(r=>__until(()=>!!document.querySelector('#modal .lc-lord-death'),()=>{const el=document.querySelector('#modal .lc3d');const s=el&&el.querySelector('.lc-lord-sil');

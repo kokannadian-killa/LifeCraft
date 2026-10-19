@@ -396,3 +396,7 @@ body.lc-lordfall-shake { animation: lc-j-shake .6s linear; }
 .lc3d.lc-rm .lc-lord-death .lc-ld-ring { transform: scale(1.6); opacity: .5; }
 .lc3d.lc-rm .lc-lord-death .lc-ld-rays { opacity: .4; }
 @media (prefers-reduced-motion: reduce) { .lc-lord-death *, body.lc-lordfall-shake, .lc3d.lc-lord-art.phase-answer .lc-lord-sil { animation: none !important; } }
+/* Real lord art carries its own presence: drop the generic boss crown/ring overlay and the pack scale-up */
+.lc3d.lc-lord-art .lc-boss-overlay { display: none; }
+.lc3d.lc-lord-art .lc-horde.lc-lord-stage { transform: none; }
+.lc3d.lc-lord-art .lc-boss-aura { opacity: .6; }
