@@ -1,0 +1,34 @@
+{
+ "horde": "stalker",
+ "creature": "the_babysitter",
+ "name": "The Babysitter",
+ "height_m": 1.7,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "attack",
+  "hit",
+  "death"
+ ],
+ "vfx": {},
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 119746,
+  "34": 106380,
+  "back": 107790
+ },
+ "atlas_total_kb": 326.1,
+ "source": {
+  "concept": "art-drop/modelsheets/stalkers/the_babysitter/front.png",
+  "views": {
+   "front": "art-drop/modelsheets/stalkers/the_babysitter/front.png",
+   "34": "art-drop/modelsheets/stalkers/the_babysitter/34.png",
+   "back": "art-drop/modelsheets/stalkers/the_babysitter/back.png"
+  }
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "horde": "lord",
+ "creature": "beelzebub",
+ "name": "Beelzebub, Lord of the Flies",
+ "height_m": 3.2,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "attack",
+  "hit",
+  "death"
+ ],
+ "vfx": {},
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 457926,
+  "34": 457606,
+  "back": 476492
+ },
+ "atlas_total_kb": 1359.4,
+ "source": {
+  "concept": "art-drop/modelsheets/lords/beelzebub/front.png",
+  "views": {
+   "front": "art-drop/modelsheets/lords/beelzebub/front.png",
+   "34": "art-drop/modelsheets/lords/beelzebub/34.png",
+   "back": "art/template2d/sources/lords/beelzebub_back.png"
+  }
+ }
+}

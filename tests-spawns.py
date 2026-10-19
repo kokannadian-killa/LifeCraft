@@ -28,7 +28,7 @@ with sync_playwright() as p:
             go(pg, lat, lng); n = pg.evaluate(NEAR + "(300)")
             ok(tag + f' {name}: a few hordes and chests within 300 m', n['h'] >= 3 and n['c'] >= 3, n)
         # rarity of loot caches (over many cells)
-        rate = pg.evaluate("(()=>{const S=LifeCraftSpawns,w=S.window();let n=0,k=0;for(let i=0;i<20;i++)for(let j=0;j<20;j++){const cy=200000+i,cx=300000+j,rowLat=(cy+.5)*250/111320,kx=111320*Math.cos(rowLat*Math.PI/180);const p=S.planCell({cx,cy,center:{lat:rowLat,lng:(cx+.5)*250/kx}},w);k++;if(p.some(s=>s.type==='cache'))n++}return n/k})()")
+        rate = pg.evaluate("(()=>{const S=LifeCraftSpawns,w=S.window(),M=LifeCraftMap,rw=M.randomWalkablePoint;M.randomWalkablePoint=(c,a,b,r)=>({lat:c.lat+(r()-.5)*.002,lng:c.lng+(r()-.5)*.003});try{let n=0,k=0;for(let i=0;i<20;i++)for(let j=0;j<20;j++){const cy=20000+i,cx=300000+j,rowLat=(cy+.5)*250/111320,kx=111320*Math.cos(rowLat*Math.PI/180);const p=S.planCell({cx,cy,center:{lat:rowLat,lng:(cx+.5)*250/kx}},w);k++;if(p.some(s=>s.type==='cache'))n++}return n/k}finally{M.randomWalkablePoint=rw}})()")
         ok(tag + ' loot caches rare (~1 per 4-5 cells)', 0.12 <= rate <= 0.32, rate)
         # walking around: spawns stay put
         go(pg, *SPOTS['leeridge'])
@@ -46,7 +46,7 @@ with sync_playwright() as p:
         pg.evaluate("LifeCraftMap.isWalkable=(lat)=>lat<stand().lat; window.dispatchEvent(new Event('lifecraft:mapdata'))")
         ok(tag + ' mapdata re-plans cells that became unwalkable', pg.evaluate("FIELD.hordes.concat(FIELD.caches).filter(x=>x.spawn).every(x=>x.lat<stand().lat)"))
         pg.evaluate("LifeCraftMap.isWalkable=__w; LifeCraftSpawns.state.placed.clear(); LifeCraftSpawns.sync(true)")
-        ok(tag + ' no horde pops in within 45 m', pg.evaluate("FIELD.hordes.filter(h=>h.spawn).every(h=>meters(stand(),h)>=45)"))
+        ok(tag + ' no horde pops in within 45 m', pg.evaluate("FIELD.hordes.filter(h=>h.spawn).every(h=>meters(stand(),h)>=45)"), pg.evaluate("FIELD.hordes.filter(h=>h.spawn&&meters(stand(),h)<45).map(h=>[h.id,h.name,Math.round(meters(stand(),h))])"))
         # hidden loot cache: not drawn until within 40 m, reveal sound gated
         go(pg, *SPOTS['leeridge'])
         cache = pg.evaluate("(()=>{for(let i=0;i<60;i++){const c=FIELD.caches.find(x=>x.loot&&meters(stand(),x)>60);if(c)return c;geo.pos=shift(stand().lat,stand().lng,260,0);LifeCraftSpawns.sync(true)}return null})()")

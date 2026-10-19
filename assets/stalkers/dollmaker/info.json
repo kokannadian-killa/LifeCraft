@@ -1,0 +1,34 @@
+{
+ "horde": "stalker",
+ "creature": "dollmaker",
+ "name": "Dollmaker",
+ "height_m": 1.85,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "attack",
+  "hit",
+  "death"
+ ],
+ "vfx": {},
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 213914,
+  "34": 202992,
+  "back": 200992
+ },
+ "atlas_total_kb": 603.4,
+ "source": {
+  "concept": "art-drop/modelsheets/stalkers/dollmaker/front.png",
+  "views": {
+   "front": "art-drop/modelsheets/stalkers/dollmaker/front.png",
+   "34": "art-drop/modelsheets/stalkers/dollmaker/34.png",
+   "back": "art-drop/modelsheets/stalkers/dollmaker/back.png"
+  }
+ }
+}

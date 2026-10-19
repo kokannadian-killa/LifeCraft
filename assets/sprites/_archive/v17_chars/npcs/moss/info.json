@@ -1,0 +1,32 @@
+{
+ "horde": "npc",
+ "creature": "moss",
+ "name": "Moss the Raven Keeper",
+ "height_m": 1.7,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "talk"
+ ],
+ "vfx": {},
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 24244,
+  "34": 19142,
+  "back": 18766
+ },
+ "atlas_total_kb": 60.7,
+ "source": {
+  "concept": "art/template2d/sources/chars/moss_front.png",
+  "views": {
+   "front": "art/template2d/sources/chars/moss_front.png",
+   "34": "art/template2d/sources/chars/moss_34.png",
+   "back": "art/template2d/sources/chars/moss_back.png"
+  }
+ }
+}

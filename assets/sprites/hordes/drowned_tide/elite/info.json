@@ -1,7 +1,7 @@
 {
  "horde": "drowned_tide",
  "creature": "elite",
- "name": "Drowned Tide Elite",
+ "name": "Tidelord of Envy",
  "height_m": 2.4,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 244110,
-  "34": 209468,
-  "back": 200930
+  "front": 243094,
+  "34": 207706,
+  "back": 199724
  },
- "atlas_total_kb": 639.2,
+ "atlas_total_kb": 635.3,
  "source": {
   "concept": "art/template2d/sources/drowned_tide/elite_front.png",
   "views": {

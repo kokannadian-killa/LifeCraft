@@ -1,0 +1,34 @@
+{
+ "horde": "stalker",
+ "creature": "grinning_gus",
+ "name": "Grinning Gus",
+ "height_m": 1.85,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "attack",
+  "hit",
+  "death"
+ ],
+ "vfx": {},
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 243910,
+  "34": 231726,
+  "back": 254500
+ },
+ "atlas_total_kb": 713.0,
+ "source": {
+  "concept": "art-drop/modelsheets/stalkers/grinning_gus/front.png",
+  "views": {
+   "front": "art-drop/modelsheets/stalkers/grinning_gus/front.png",
+   "34": "art-drop/modelsheets/stalkers/grinning_gus/34.png",
+   "back": "art-drop/modelsheets/stalkers/grinning_gus/back.png"
+  }
+ }
+}

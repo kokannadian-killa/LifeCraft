@@ -1,7 +1,7 @@
 {
  "horde": "fallen_choir",
  "creature": "grunt",
- "name": "Fallen Choir Grunt",
+ "name": "Cindercherub",
  "height_m": 1.8,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 247256,
-  "34": 201374,
-  "back": 221640
+  "front": 245106,
+  "34": 200214,
+  "back": 220564
  },
- "atlas_total_kb": 654.6,
+ "atlas_total_kb": 650.3,
  "source": {
   "concept": "art/template2d/sources/fallen_choir/grunt_front.png",
   "views": {

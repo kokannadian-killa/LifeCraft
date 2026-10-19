@@ -1,0 +1,39 @@
+{
+ "horde": "bone_file",
+ "creature": "caster",
+ "name": "Bone Archer",
+ "height_m": 1.85,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "injured",
+  "death"
+ ],
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 261946,
+  "34": 230740,
+  "back": 184082
+ },
+ "atlas_total_kb": 660.9,
+ "source": {
+  "concept": "art/template2d/sources/bone_file/caster_front.png",
+  "views": {
+   "front": "art/template2d/sources/bone_file/caster_front.png",
+   "34": "art/template2d/sources/bone_file/caster_34.png",
+   "back": "art/template2d/sources/bone_file/caster_back.png"
+  }
+ }
+}

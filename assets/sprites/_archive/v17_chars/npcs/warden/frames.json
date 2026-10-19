@@ -1,0 +1,63 @@
+{
+ "cell": [
+  80,
+  161
+ ],
+ "cols": 8,
+ "rows": 2,
+ "atlas": [
+  640,
+  322
+ ],
+ "pivot_px": [
+  40.0,
+  161
+ ],
+ "clips": {
+  "idle": {
+   "start": 0,
+   "count": 6,
+   "fps": 6,
+   "loop": true
+  },
+  "talk": {
+   "start": 6,
+   "count": 8,
+   "fps": 8,
+   "loop": true
+  }
+ },
+ "maps": {
+  "albedo": "views/front/atlas_albedo.webp",
+  "normal": "views/front/atlas_normal.webp",
+  "emissive": "views/front/atlas_emissive.webp"
+ },
+ "notes": "normal is tangent-space +Y up (OpenGL); alpha is in albedo; pivot = feet (bottom-centre of cell); normal/emissive may be lower-res than albedo (same UV layout)",
+ "views": {
+  "front": {
+   "dir": "views/front/",
+   "cell": [
+    80,
+    161
+   ],
+   "mirror_of": null
+  },
+  "34": {
+   "dir": "views/34/",
+   "cell": [
+    72,
+    143
+   ],
+   "mirror_of": null
+  },
+  "back": {
+   "dir": "views/back/",
+   "cell": [
+    84,
+    143
+   ],
+   "mirror_of": null
+  }
+ },
+ "view_rule": "angle = camera direction relative to the enemy facing (+Z): |a|<=60 front, 60-120 34 (mirror x for the other side), >120 back; missing views fall back to the nearest"
+}

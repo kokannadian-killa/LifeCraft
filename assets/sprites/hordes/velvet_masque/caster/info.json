@@ -1,7 +1,7 @@
 {
  "horde": "velvet_masque",
  "creature": "caster",
- "name": "Velvet Masque Caster",
+ "name": "Mirror Succubus",
  "height_m": 1.85,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 180194,
-  "34": 157236,
-  "back": 165128
+  "front": 179646,
+  "34": 156266,
+  "back": 163744
  },
- "atlas_total_kb": 490.8,
+ "atlas_total_kb": 487.9,
  "source": {
   "concept": "art/template2d/sources/velvet_masque/caster_front.png",
   "views": {

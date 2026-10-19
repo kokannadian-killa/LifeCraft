@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 279220,
-  "34": 216862,
-  "back": 235100
+  "front": 277110,
+  "34": 214268,
+  "back": 233026
  },
- "atlas_total_kb": 714.0,
+ "atlas_total_kb": 707.4,
  "source": {
   "concept": "art/template2d/sources/moss_court/grunt_front.png",
   "views": {

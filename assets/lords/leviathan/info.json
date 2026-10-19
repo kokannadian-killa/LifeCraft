@@ -1,0 +1,34 @@
+{
+ "horde": "lord",
+ "creature": "leviathan",
+ "name": "Leviathan, Serpent of the Deep",
+ "height_m": 3.6,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "attack",
+  "hit",
+  "death"
+ ],
+ "vfx": {},
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 467670,
+  "34": 407514,
+  "back": 416310
+ },
+ "atlas_total_kb": 1261.2,
+ "source": {
+  "concept": "art-drop/modelsheets/lords/leviathan/front.png",
+  "views": {
+   "front": "art-drop/modelsheets/lords/leviathan/front.png",
+   "34": "art-drop/modelsheets/lords/leviathan/34.png",
+   "back": "art-drop/modelsheets/lords/leviathan/back.png"
+  }
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "horde": "ash_walkers",
+ "creature": "elite",
+ "name": "Pyre Warden",
+ "height_m": 2.4,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "injured",
+  "death"
+ ],
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 194436,
+  "34": 190534,
+  "back": 159682
+ },
+ "atlas_total_kb": 531.9,
+ "source": {
+  "concept": "art/template2d/sources/ash_walkers/elite_front.png",
+  "views": {
+   "front": "art/template2d/sources/ash_walkers/elite_front.png",
+   "34": "art/template2d/sources/ash_walkers/elite_34.png",
+   "back": "art/template2d/sources/ash_walkers/elite_back.png"
+  }
+ }
+}

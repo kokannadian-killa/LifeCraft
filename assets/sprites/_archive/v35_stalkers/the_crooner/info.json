@@ -1,0 +1,34 @@
+{
+ "horde": "stalker",
+ "creature": "the_crooner",
+ "name": "The Crooner",
+ "height_m": 1.85,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "attack",
+  "hit",
+  "death"
+ ],
+ "vfx": {},
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 145260,
+  "34": 142840,
+  "back": 134434
+ },
+ "atlas_total_kb": 412.6,
+ "source": {
+  "concept": "art-drop/modelsheets/stalkers/the_crooner/front.png",
+  "views": {
+   "front": "art-drop/modelsheets/stalkers/the_crooner/front.png",
+   "34": "art-drop/modelsheets/stalkers/the_crooner/34.png",
+   "back": "art-drop/modelsheets/stalkers/the_crooner/back.png"
+  }
+ }
+}
