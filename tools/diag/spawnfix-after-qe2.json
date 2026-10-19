@@ -1,0 +1,2206 @@
+{
+ "lee_ridge": {
+  "spot": "lee_ridge",
+  "lat": 53.46739,
+  "lng": -113.44159,
+  "osm_ways": [
+   {
+    "highway": "residential",
+    "name": "Lee Ridge Road NW",
+    "surface": "asphalt",
+    "min_m": 17
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 19
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 22
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 65
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 70
+   },
+   {
+    "highway": "residential",
+    "name": "Lee Ridge Road NW",
+    "surface": "asphalt",
+    "min_m": 72
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 77
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 80
+   },
+   {
+    "highway": "residential",
+    "name": "71 Street NW",
+    "surface": "asphalt",
+    "min_m": 85
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 88
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 89
+   },
+   {
+    "highway": "residential",
+    "name": "Lee Ridge Road NW",
+    "surface": "asphalt",
+    "min_m": 94
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 97
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "paved",
+    "min_m": 98
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 104
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 104
+   },
+   {
+    "highway": "residential",
+    "name": "Lee Ridge Road NW",
+    "surface": "asphalt",
+    "min_m": 114
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 120
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 120
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 123
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 126
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "paved",
+    "min_m": 131
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "paved",
+    "min_m": 131
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 132
+   },
+   {
+    "highway": "tertiary",
+    "name": "71 Street NW",
+    "surface": "asphalt",
+    "min_m": 133
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 134
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "paved",
+    "min_m": 137
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 137
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "concrete",
+    "min_m": 139
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "concrete",
+    "min_m": 139
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "paved",
+    "min_m": 141
+   },
+   {
+    "highway": "residential",
+    "name": "Lee Ridge Road NW",
+    "surface": "asphalt",
+    "min_m": 141
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 143
+   },
+   {
+    "highway": "residential",
+    "name": "Lee Ridge Road NW",
+    "surface": "asphalt",
+    "min_m": 149
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 159
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 159
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "concrete",
+    "min_m": 161
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 168
+   },
+   {
+    "highway": "residential",
+    "name": "35 Avenue NW",
+    "surface": "",
+    "min_m": 175
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "paved",
+    "min_m": 175
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "paved",
+    "min_m": 175
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 177
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 180
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 180
+   },
+   {
+    "highway": "residential",
+    "name": "Lee Ridge Road NW",
+    "surface": "asphalt",
+    "min_m": 183
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 184
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 184
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 184
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 189
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 192
+   },
+   {
+    "highway": "residential",
+    "name": "Lee Ridge Road NW",
+    "surface": "asphalt",
+    "min_m": 198
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 202
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 211
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "paved",
+    "min_m": 216
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 219
+   },
+   {
+    "highway": "residential",
+    "name": "Lee Ridge Road NW",
+    "surface": "asphalt",
+    "min_m": 225
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 235
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 241
+   },
+   {
+    "highway": "secondary",
+    "name": "34 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 243
+   },
+   {
+    "highway": "tertiary",
+    "name": "Millbourne Road East NW",
+    "surface": "asphalt",
+    "min_m": 248
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 248
+   },
+   {
+    "highway": "secondary",
+    "name": "34 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 251
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 253
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 260
+   },
+   {
+    "highway": "secondary",
+    "name": "34 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 263
+   },
+   {
+    "highway": "residential",
+    "name": "73 Street NW",
+    "surface": "asphalt",
+    "min_m": 268
+   },
+   {
+    "highway": "secondary",
+    "name": "34 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 270
+   },
+   {
+    "highway": "tertiary",
+    "name": "Millbourne Road East NW",
+    "surface": "asphalt",
+    "min_m": 271
+   },
+   {
+    "highway": "path",
+    "name": "",
+    "surface": "concrete",
+    "min_m": 277
+   },
+   {
+    "highway": "path",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 279
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 282
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 300
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 302
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 302
+   },
+   {
+    "highway": "tertiary",
+    "name": "36A Avenue NW",
+    "surface": "asphalt",
+    "min_m": 309
+   },
+   {
+    "highway": "residential",
+    "name": "Lee Ridge Road NW",
+    "surface": "asphalt",
+    "min_m": 310
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 310
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 311
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 312
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 313
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 316
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 317
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 318
+   },
+   {
+    "highway": "tertiary",
+    "name": "Millbourne Road East NW",
+    "surface": "asphalt",
+    "min_m": 322
+   },
+   {
+    "highway": "cycleway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 326
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 327
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 328
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 333
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 333
+   },
+   {
+    "highway": "residential",
+    "name": "33 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 333
+   },
+   {
+    "highway": "secondary_link",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 334
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 337
+   },
+   {
+    "highway": "secondary",
+    "name": "66 Street NW",
+    "surface": "asphalt",
+    "min_m": 338
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 338
+   },
+   {
+    "highway": "secondary",
+    "name": "66 Street NW",
+    "surface": "asphalt",
+    "min_m": 338
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 339
+   },
+   {
+    "highway": "residential",
+    "name": "70 Street NW",
+    "surface": "asphalt",
+    "min_m": 340
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 340
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "concrete",
+    "min_m": 342
+   },
+   {
+    "highway": "secondary",
+    "name": "66 Street NW",
+    "surface": "asphalt",
+    "min_m": 345
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 347
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 347
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 348
+   },
+   {
+    "highway": "secondary",
+    "name": "66 Street NW",
+    "surface": "asphalt",
+    "min_m": 350
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 353
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 359
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 360
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 362
+   },
+   {
+    "highway": "secondary",
+    "name": "66 Street NW",
+    "surface": "asphalt",
+    "min_m": 364
+   },
+   {
+    "highway": "secondary_link",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 364
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 369
+   },
+   {
+    "highway": "residential",
+    "name": "33 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 373
+   },
+   {
+    "highway": "residential",
+    "name": "35 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 373
+   },
+   {
+    "highway": "residential",
+    "name": "65 Street NW",
+    "surface": "asphalt",
+    "min_m": 373
+   },
+   {
+    "highway": "residential",
+    "name": "72 Street NW",
+    "surface": "asphalt",
+    "min_m": 373
+   },
+   {
+    "highway": "path",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 375
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 376
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 379
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 380
+   },
+   {
+    "highway": "secondary",
+    "name": "34 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 381
+   },
+   {
+    "highway": "secondary_link",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 383
+   },
+   {
+    "highway": "secondary",
+    "name": "34 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 383
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 387
+   },
+   {
+    "highway": "residential",
+    "name": "Lee Ridge Road NW",
+    "surface": "asphalt",
+    "min_m": 388
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 391
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 394
+   },
+   {
+    "highway": "residential",
+    "name": "34B Avenue NW",
+    "surface": "asphalt",
+    "min_m": 394
+   },
+   {
+    "highway": "residential",
+    "name": "65 Street NW",
+    "surface": "asphalt",
+    "min_m": 394
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 397
+   },
+   {
+    "highway": "secondary",
+    "name": "66 Street NW",
+    "surface": "asphalt",
+    "min_m": 397
+   },
+   {
+    "highway": "residential",
+    "name": "Lee Ridge Road NW",
+    "surface": "asphalt",
+    "min_m": 398
+   },
+   {
+    "highway": "path",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 400
+   },
+   {
+    "highway": "path",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 400
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "concrete",
+    "min_m": 400
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 401
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 401
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 404
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 407
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 413
+   },
+   {
+    "highway": "tertiary",
+    "name": "36A Avenue NW",
+    "surface": "asphalt",
+    "min_m": 413
+   },
+   {
+    "highway": "secondary",
+    "name": "66 Street NW",
+    "surface": "",
+    "min_m": 413
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 413
+   },
+   {
+    "highway": "path",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 414
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 414
+   },
+   {
+    "highway": "secondary",
+    "name": "34 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 414
+   },
+   {
+    "highway": "secondary",
+    "name": "66 Street NW",
+    "surface": "asphalt",
+    "min_m": 414
+   },
+   {
+    "highway": "residential",
+    "name": "32 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 417
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 420
+   },
+   {
+    "highway": "secondary",
+    "name": "66 Street NW",
+    "surface": "asphalt",
+    "min_m": 420
+   },
+   {
+    "highway": "secondary_link",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 420
+   },
+   {
+    "highway": "secondary",
+    "name": "66 Street NW",
+    "surface": "",
+    "min_m": 422
+   },
+   {
+    "highway": "tertiary",
+    "name": "36A Avenue NW",
+    "surface": "asphalt",
+    "min_m": 422
+   },
+   {
+    "highway": "path",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 424
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 425
+   },
+   {
+    "highway": "secondary",
+    "name": "66 Street NW",
+    "surface": "asphalt",
+    "min_m": 425
+   },
+   {
+    "highway": "secondary",
+    "name": "34 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 425
+   },
+   {
+    "highway": "path",
+    "name": "",
+    "surface": "paved",
+    "min_m": 426
+   },
+   {
+    "highway": "cycleway",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 426
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 426
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 426
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 427
+   },
+   {
+    "highway": "residential",
+    "name": "73 Street NW",
+    "surface": "asphalt",
+    "min_m": 428
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 429
+   },
+   {
+    "highway": "secondary_link",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 429
+   },
+   {
+    "highway": "secondary",
+    "name": "66 Street NW",
+    "surface": "asphalt",
+    "min_m": 429
+   },
+   {
+    "highway": "secondary",
+    "name": "34 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 429
+   },
+   {
+    "highway": "path",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 429
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 430
+   },
+   {
+    "highway": "residential",
+    "name": "36 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 430
+   },
+   {
+    "highway": "residential",
+    "name": "67 Street NW",
+    "surface": "asphalt",
+    "min_m": 431
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 432
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 433
+   },
+   {
+    "highway": "secondary_link",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 433
+   },
+   {
+    "highway": "secondary",
+    "name": "66 Street NW",
+    "surface": "asphalt",
+    "min_m": 433
+   },
+   {
+    "highway": "path",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 433
+   },
+   {
+    "highway": "path",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 434
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 435
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 435
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 435
+   },
+   {
+    "highway": "secondary",
+    "name": "34 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 435
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 436
+   },
+   {
+    "highway": "residential",
+    "name": "",
+    "surface": "",
+    "min_m": 438
+   },
+   {
+    "highway": "secondary",
+    "name": "34 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 439
+   },
+   {
+    "highway": "secondary",
+    "name": "66 Street NW",
+    "surface": "asphalt",
+    "min_m": 439
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 441
+   },
+   {
+    "highway": "residential",
+    "name": "75 Street NW",
+    "surface": "asphalt",
+    "min_m": 443
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 443
+   },
+   {
+    "highway": "residential",
+    "name": "Lee Ridge Road NW",
+    "surface": "asphalt",
+    "min_m": 446
+   },
+   {
+    "highway": "secondary",
+    "name": "66 Street NW",
+    "surface": "asphalt",
+    "min_m": 448
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 449
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 449
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 450
+   },
+   {
+    "highway": "cycleway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 451
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 452
+   },
+   {
+    "highway": "cycleway",
+    "name": "",
+    "surface": "concrete",
+    "min_m": 455
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 460
+   },
+   {
+    "highway": "residential",
+    "name": "34A Avenue NW",
+    "surface": "asphalt",
+    "min_m": 460
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 461
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "concrete",
+    "min_m": 461
+   },
+   {
+    "highway": "secondary_link",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 462
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 463
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 465
+   },
+   {
+    "highway": "residential",
+    "name": "35 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 466
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "concrete",
+    "min_m": 466
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 467
+   },
+   {
+    "highway": "secondary",
+    "name": "34 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 467
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "concrete",
+    "min_m": 470
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 471
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 472
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 474
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 477
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 477
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 478
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 480
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 482
+   },
+   {
+    "highway": "secondary",
+    "name": "66 Street NW",
+    "surface": "asphalt",
+    "min_m": 482
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 483
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 484
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 484
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 488
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 488
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 491
+   },
+   {
+    "highway": "cycleway",
+    "name": "",
+    "surface": "",
+    "min_m": 497
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 499
+   },
+   {
+    "highway": "residential",
+    "name": "33 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 503
+   },
+   {
+    "highway": "residential",
+    "name": "74 Street NW",
+    "surface": "asphalt",
+    "min_m": 503
+   },
+   {
+    "highway": "cycleway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 504
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 505
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 511
+   },
+   {
+    "highway": "residential",
+    "name": "Lee Ridge Road NW",
+    "surface": "asphalt",
+    "min_m": 512
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 512
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 513
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 513
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 514
+   },
+   {
+    "highway": "secondary",
+    "name": "66 Street NW",
+    "surface": "asphalt",
+    "min_m": 517
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 518
+   },
+   {
+    "highway": "tertiary",
+    "name": "Lakewood Road North NW",
+    "surface": "asphalt",
+    "min_m": 518
+   },
+   {
+    "highway": "tertiary",
+    "name": "Lakewood Road East NW",
+    "surface": "asphalt",
+    "min_m": 518
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 520
+   },
+   {
+    "highway": "secondary",
+    "name": "34 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 521
+   },
+   {
+    "highway": "residential",
+    "name": "34A Avenue NW",
+    "surface": "asphalt",
+    "min_m": 522
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 523
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 524
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 525
+   },
+   {
+    "highway": "residential",
+    "name": "36A Avenue NW",
+    "surface": "asphalt",
+    "min_m": 526
+   },
+   {
+    "highway": "residential",
+    "name": "67 Street NW",
+    "surface": "asphalt",
+    "min_m": 526
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 527
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 528
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 531
+   },
+   {
+    "highway": "secondary",
+    "name": "66 Street NW",
+    "surface": "asphalt",
+    "min_m": 531
+   },
+   {
+    "highway": "cycleway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 533
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 535
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 536
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 538
+   },
+   {
+    "highway": "residential",
+    "name": "Lee Ridge Road NW",
+    "surface": "asphalt",
+    "min_m": 538
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 538
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 541
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 544
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 547
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 547
+   },
+   {
+    "highway": "secondary_link",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 548
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 550
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 550
+   },
+   {
+    "highway": "residential",
+    "name": "32 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 551
+   },
+   {
+    "highway": "residential",
+    "name": "65 Street NW",
+    "surface": "asphalt",
+    "min_m": 552
+   },
+   {
+    "highway": "residential",
+    "name": "37 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 552
+   },
+   {
+    "highway": "path",
+    "name": "",
+    "surface": "",
+    "min_m": 556
+   },
+   {
+    "highway": "residential",
+    "name": "64 Street NW",
+    "surface": "asphalt",
+    "min_m": 556
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 559
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 562
+   },
+   {
+    "highway": "residential",
+    "name": "31A Avenue NW",
+    "surface": "asphalt",
+    "min_m": 562
+   },
+   {
+    "highway": "cycleway",
+    "name": "",
+    "surface": "",
+    "min_m": 566
+   },
+   {
+    "highway": "tertiary",
+    "name": "Woodvale Road West NW",
+    "surface": "asphalt",
+    "min_m": 569
+   },
+   {
+    "highway": "path",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 569
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 569
+   },
+   {
+    "highway": "residential",
+    "name": "67A Street NW",
+    "surface": "asphalt",
+    "min_m": 569
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 569
+   },
+   {
+    "highway": "residential",
+    "name": "35A Avenue NW",
+    "surface": "asphalt",
+    "min_m": 571
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 581
+   },
+   {
+    "highway": "secondary",
+    "name": "66 Street NW",
+    "surface": "asphalt",
+    "min_m": 581
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 583
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 586
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 586
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 586
+   },
+   {
+    "highway": "tertiary",
+    "name": "Lakewood Road North NW",
+    "surface": "asphalt",
+    "min_m": 590
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 590
+   },
+   {
+    "highway": "tertiary",
+    "name": "Mill Woods Road West NW",
+    "surface": "asphalt",
+    "min_m": 592
+   },
+   {
+    "highway": "secondary_link",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 592
+   },
+   {
+    "highway": "secondary",
+    "name": "34 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 592
+   },
+   {
+    "highway": "residential",
+    "name": "Lee Ridge Road NW",
+    "surface": "asphalt",
+    "min_m": 592
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 592
+   },
+   {
+    "highway": "tertiary",
+    "name": "Mill Woods Road West NW",
+    "surface": "asphalt",
+    "min_m": 593
+   },
+   {
+    "highway": "cycleway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 594
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 597
+   },
+   {
+    "highway": "tertiary",
+    "name": "Mill Woods Road West NW",
+    "surface": "asphalt",
+    "min_m": 600
+   },
+   {
+    "highway": "tertiary",
+    "name": "36 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 600
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "concrete",
+    "min_m": 604
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 607
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 608
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 608
+   },
+   {
+    "highway": "tertiary",
+    "name": "Mill Woods Road West NW",
+    "surface": "asphalt",
+    "min_m": 610
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 610
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 612
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 613
+   },
+   {
+    "highway": "residential",
+    "name": "36B Avenue NW",
+    "surface": "asphalt",
+    "min_m": 614
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 614
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 614
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 615
+   },
+   {
+    "highway": "secondary_link",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 616
+   },
+   {
+    "highway": "secondary",
+    "name": "34 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 616
+   },
+   {
+    "highway": "residential",
+    "name": "37 Avenue NW",
+    "surface": "asphalt",
+    "min_m": 616
+   },
+   {
+    "highway": "cycleway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 617
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 618
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 619
+   },
+   {
+    "highway": "secondary_link",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 620
+   },
+   {
+    "highway": "tertiary",
+    "name": "Mill Woods Road West NW",
+    "surface": "asphalt",
+    "min_m": 620
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "paved",
+    "min_m": 620
+   },
+   {
+    "highway": "secondary",
+    "name": "66 Street NW",
+    "surface": "",
+    "min_m": 622
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 623
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 623
+   },
+   {
+    "highway": "secondary",
+    "name": "66 Street NW",
+    "surface": "asphalt",
+    "min_m": 625
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 626
+   },
+   {
+    "highway": "residential",
+    "name": "Lee Ridge Road NW",
+    "surface": "asphalt",
+    "min_m": 631
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 632
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 632
+   },
+   {
+    "highway": "tertiary",
+    "name": "Mill Woods Road West NW",
+    "surface": "asphalt",
+    "min_m": 634
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 637
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 638
+   },
+   {
+    "highway": "residential",
+    "name": "75 Street NW",
+    "surface": "asphalt",
+    "min_m": 639
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 639
+   },
+   {
+    "highway": "secondary",
+    "name": "66 Street NW",
+    "surface": "",
+    "min_m": 640
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 641
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 641
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 644
+   },
+   {
+    "highway": "cycleway",
+    "name": "",
+    "surface": "paved",
+    "min_m": 645
+   },
+   {
+    "highway": "footway",
+    "name": "",
+    "surface": "",
+    "min_m": 645
+   },
+   {
+    "highway": "residential",
+    "name": "Lee Ridge Road NW",
+    "surface": "asphalt",
+    "min_m": 647
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 647
+   }
+  ],
+  "osm_water": [],
+  "feats": {
+   "r": 421,
+   "rMajor": 84,
+   "w": 0,
+   "b": 1735
+  },
+  "nearest_road_from_center": {
+   "lat": 53.46738993449645,
+   "lng": -113.44158904493617,
+   "meters": 0.1,
+   "name": "Lee Ridge Road NW",
+   "kind": "minor"
+  },
+  "sparse_center": false,
+  "grid_from_center": {
+   "lat": 53.46738993449645,
+   "lng": -113.44158904493617,
+   "meters": 0.1,
+   "name": "Lee Ridge Road NW",
+   "kind": "minor"
+  },
+  "replay_200": {
+   "unwalkable_raw": 44,
+   "bias_skipped": 50,
+   "no_road_in_lim": 0,
+   "road_outside_ring": 1,
+   "road_unwalkable": 0,
+   "snapped": 149,
+   "snapped_major": 19,
+   "snapped_syn": 0,
+   "raw_within30": 46
+  },
+  "actual_200": {
+   "returned": 200,
+   "on_road_30m": 199,
+   "on_motorway_lane_8m": 0,
+   "on_road_per20": 19.9
+  }
+ },
+ "rural_qe2_midpoint": {
+  "spot": "rural_qe2_midpoint",
+  "lat": 52.0527,
+  "lng": -113.8973,
+  "osm_ways": [
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 345
+   },
+   {
+    "highway": "unclassified",
+    "name": "Township Road 360",
+    "surface": "asphalt",
+    "min_m": 373
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 375
+   },
+   {
+    "highway": "unclassified",
+    "name": "",
+    "surface": "compacted",
+    "min_m": 407
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 427
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 497
+   },
+   {
+    "highway": "motorway",
+    "name": "Queen Elizabeth II Highway",
+    "surface": "asphalt",
+    "min_m": 502
+   },
+   {
+    "highway": "unclassified",
+    "name": "",
+    "surface": "",
+    "min_m": 502
+   },
+   {
+    "highway": "motorway",
+    "name": "Queen Elizabeth II Highway",
+    "surface": "asphalt",
+    "min_m": 502
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 505
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 564
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 614
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 628
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 641
+   }
+  ],
+  "osm_water": [],
+  "feats": {
+   "r": 21,
+   "rMajor": 7,
+   "w": 0,
+   "b": 4
+  },
+  "nearest_road_from_center": {
+   "lat": 52.052716421133795,
+   "lng": -113.89733450418674,
+   "meters": 3,
+   "name": "Queen Elizabeth II Highway",
+   "kind": "major"
+  },
+  "sparse_center": false,
+  "grid_from_center": {
+   "lat": 52.052716421133795,
+   "lng": -113.89733450418674,
+   "meters": 3,
+   "name": "Queen Elizabeth II Highway",
+   "kind": "major"
+  },
+  "replay_200": {
+   "unwalkable_raw": 2,
+   "bias_skipped": 67,
+   "no_road_in_lim": 38,
+   "road_outside_ring": 6,
+   "road_unwalkable": 0,
+   "snapped": 89,
+   "snapped_major": 37,
+   "snapped_syn": 16,
+   "raw_within30": 11
+  },
+  "actual_200": {
+   "returned": 200,
+   "on_road_30m": 134,
+   "on_motorway_lane_8m": 0,
+   "on_road_per20": 13.4
+  }
+ }
+}

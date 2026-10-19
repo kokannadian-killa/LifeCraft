@@ -28,3 +28,10 @@
 - 20:50 haunt: settle then sprint mid-run, haunt rng seeded; 2/2 pass. committing; then final full run
 - 20:52 final full visual run (log /tmp/vfinal.log)
 - 21:00 final full run 5/5 PASS. ALL DONE
+- 21:05 NEW: branch taskbot/spawn-fix @8cdd626 worktree web-tb-spawnfix; applying b,c,d
+- 21:06 fix committed; weak_spawns.py gained actual_200 (real outputs, motorway-lane check). running before (web-tb-cur) / after
+- 21:10 lanes fix committed; QEII lane spawns 22->0. running tests-e2e-map
+- 21:16 tests-e2e-map: Target crashed on spawnfix (53 PASS then crash, retry 15 then crash) AND on unmodified 8cdd626 (56 PASS then crash) -> pre-existing. starting smoke3 batches on spawnfix
+- 21:42 smoke3 in progress
+- 21:53 smoke3 done; bench gate running (/tmp/sf-bench.log)
+- 21:55 resumed; fix commits intact (5cb03c2f). my bench still running (pid 1712583); another bench (qa-48ab, not mine) also running

@@ -1,0 +1,162 @@
+{
+ "web": "web-tb-spawnfix",
+ "baseline": {
+  "spot": "lee_ridge",
+  "fixture_cells": "9/9",
+  "ready": true,
+  "pos_err_m": 0.0,
+  "ways": 338,
+  "road_m": 77140,
+  "area_ha": 98.5,
+  "spawns": 20,
+  "spawns_road": 20,
+  "max_m": 592,
+  "coverage": {
+   "need": 9,
+   "real": 9,
+   "synthetic": 0,
+   "loading": 0
+  },
+  "source": "proxy",
+  "missing_cells": 0,
+  "blocked": 0,
+  "page_errors": [],
+  "pass": true,
+  "flags": []
+ },
+ "spots": [
+  {
+   "spot": "lee_ridge",
+   "fixture_cells": "9/9",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 338,
+   "road_m": 77140,
+   "area_ha": 98.5,
+   "spawns": 20,
+   "spawns_road": 20,
+   "max_m": 592,
+   "coverage": {
+    "need": 9,
+    "real": 9,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 0,
+   "blocked": 0,
+   "page_errors": [],
+   "pass": true,
+   "flags": []
+  },
+  {
+   "spot": "rr_killam_sedgewick",
+   "fixture_cells": "6/6",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 4,
+   "road_m": 13672,
+   "area_ha": 15.3,
+   "spawns": 20,
+   "spawns_road": 15,
+   "max_m": 596,
+   "coverage": {
+    "need": 6,
+    "real": 6,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 3,
+   "blocked": 9,
+   "page_errors": [],
+   "pass": true,
+   "flags": [
+    "ways",
+    "area_ha"
+   ]
+  },
+  {
+   "spot": "rr_hardisty_amisk",
+   "fixture_cells": "9/9",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 3,
+   "road_m": 20616,
+   "area_ha": 25.1,
+   "spawns": 20,
+   "spawns_road": 16,
+   "max_m": 580,
+   "coverage": {
+    "need": 9,
+    "real": 9,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 0,
+   "blocked": 0,
+   "page_errors": [],
+   "pass": true,
+   "flags": [
+    "ways",
+    "area_ha"
+   ]
+  },
+  {
+   "spot": "rr_provost_hughenden",
+   "fixture_cells": "6/6",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 0,
+   "road_m": 0,
+   "area_ha": 17.1,
+   "spawns": 20,
+   "spawns_road": 8,
+   "max_m": 563,
+   "coverage": {
+    "need": 6,
+    "real": 6,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 3,
+   "blocked": 9,
+   "page_errors": [],
+   "pass": true,
+   "flags": [
+    "ways",
+    "area_ha",
+    "spawns_road"
+   ]
+  },
+  {
+   "spot": "rr_irma_wainwright",
+   "fixture_cells": "4/4",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 3,
+   "road_m": 5863,
+   "area_ha": 13.2,
+   "spawns": 20,
+   "spawns_road": 18,
+   "max_m": 571,
+   "coverage": {
+    "need": 4,
+    "real": 4,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 1,
+   "blocked": 3,
+   "page_errors": [],
+   "pass": true,
+   "flags": [
+    "ways",
+    "area_ha"
+   ]
+  }
+ ]
+}

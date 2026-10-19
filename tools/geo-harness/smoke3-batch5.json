@@ -1,0 +1,592 @@
+{
+ "web": "web-tb-spawnfix",
+ "baseline": {
+  "spot": "lee_ridge",
+  "fixture_cells": "9/9",
+  "ready": true,
+  "pos_err_m": 0.0,
+  "ways": 338,
+  "road_m": 77140,
+  "area_ha": 98.5,
+  "spawns": 20,
+  "spawns_road": 19,
+  "max_m": 571,
+  "coverage": {
+   "need": 9,
+   "real": 9,
+   "synthetic": 0,
+   "loading": 0
+  },
+  "source": "proxy",
+  "missing_cells": 0,
+  "blocked": 0,
+  "page_errors": [],
+  "pass": true,
+  "flags": []
+ },
+ "spots": [
+  {
+   "spot": "lee_ridge",
+   "fixture_cells": "9/9",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 338,
+   "road_m": 77140,
+   "area_ha": 98.5,
+   "spawns": 20,
+   "spawns_road": 19,
+   "max_m": 571,
+   "coverage": {
+    "need": 9,
+    "real": 9,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 0,
+   "blocked": 0,
+   "page_errors": [],
+   "pass": true,
+   "flags": []
+  },
+  {
+   "spot": "hamlet_nisku",
+   "fixture_cells": "9/9",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 75,
+   "road_m": 20194,
+   "area_ha": 50.5,
+   "spawns": 20,
+   "spawns_road": 18,
+   "max_m": 509,
+   "coverage": {
+    "need": 9,
+    "real": 9,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 0,
+   "blocked": 0,
+   "page_errors": [],
+   "pass": true,
+   "flags": [
+    "ways",
+    "area_ha"
+   ]
+  },
+  {
+   "spot": "rural_buffalo_lake_metis",
+   "fixture_cells": "9/9",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 1,
+   "road_m": 2550,
+   "area_ha": 8,
+   "spawns": 20,
+   "spawns_road": 13,
+   "max_m": 599,
+   "coverage": {
+    "need": 9,
+    "real": 9,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 0,
+   "blocked": 0,
+   "page_errors": [],
+   "pass": true,
+   "flags": [
+    "ways",
+    "area_ha",
+    "spawns_road"
+   ]
+  },
+  {
+   "spot": "rural_drayton_valley_oil",
+   "fixture_cells": "9/9",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 15,
+   "road_m": 14099,
+   "area_ha": 33.9,
+   "spawns": 20,
+   "spawns_road": 17,
+   "max_m": 596,
+   "coverage": {
+    "need": 9,
+    "real": 9,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 0,
+   "blocked": 0,
+   "page_errors": [],
+   "pass": true,
+   "flags": [
+    "ways",
+    "area_ha"
+   ]
+  },
+  {
+   "spot": "rural_hwy16_between_towns",
+   "fixture_cells": "9/9",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 5,
+   "road_m": 12763,
+   "area_ha": 13.4,
+   "spawns": 20,
+   "spawns_road": 12,
+   "max_m": 590,
+   "coverage": {
+    "need": 9,
+    "real": 9,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 0,
+   "blocked": 0,
+   "page_errors": [],
+   "pass": true,
+   "flags": [
+    "ways",
+    "area_ha",
+    "spawns_road"
+   ]
+  },
+  {
+   "spot": "rural_hwy2_innisfail_bowden",
+   "fixture_cells": "9/9",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 1,
+   "road_m": 4574,
+   "area_ha": 19.8,
+   "spawns": 20,
+   "spawns_road": 16,
+   "max_m": 563,
+   "coverage": {
+    "need": 9,
+    "real": 9,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 0,
+   "blocked": 0,
+   "page_errors": [],
+   "pass": true,
+   "flags": [
+    "ways",
+    "area_ha"
+   ]
+  },
+  {
+   "spot": "amisk",
+   "fixture_cells": "9/9",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 47,
+   "road_m": 16368,
+   "area_ha": 41.7,
+   "spawns": 20,
+   "spawns_road": 18,
+   "max_m": 519,
+   "coverage": {
+    "need": 9,
+    "real": 9,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 0,
+   "blocked": 0,
+   "page_errors": [],
+   "pass": true,
+   "flags": [
+    "ways",
+    "area_ha"
+   ]
+  },
+  {
+   "spot": "wainwright",
+   "fixture_cells": "9/9",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 208,
+   "road_m": 51757,
+   "area_ha": 106.2,
+   "spawns": 20,
+   "spawns_road": 20,
+   "max_m": 594,
+   "coverage": {
+    "need": 9,
+    "real": 9,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 0,
+   "blocked": 0,
+   "page_errors": [],
+   "pass": true,
+   "flags": [
+    "ways"
+   ]
+  },
+  {
+   "spot": "hardisty",
+   "fixture_cells": "9/9",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 114,
+   "road_m": 35608,
+   "area_ha": 64.8,
+   "spawns": 20,
+   "spawns_road": 20,
+   "max_m": 575,
+   "coverage": {
+    "need": 9,
+    "real": 9,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 0,
+   "blocked": 0,
+   "page_errors": [],
+   "pass": true,
+   "flags": [
+    "ways",
+    "area_ha"
+   ]
+  },
+  {
+   "spot": "provost",
+   "fixture_cells": "9/9",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 90,
+   "road_m": 23763,
+   "area_ha": 68.4,
+   "spawns": 20,
+   "spawns_road": 19,
+   "max_m": 597,
+   "coverage": {
+    "need": 9,
+    "real": 9,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 0,
+   "blocked": 0,
+   "page_errors": [],
+   "pass": true,
+   "flags": [
+    "ways",
+    "area_ha"
+   ]
+  },
+  {
+   "spot": "hughenden",
+   "fixture_cells": "6/6",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 40,
+   "road_m": 7745,
+   "area_ha": 30.9,
+   "spawns": 20,
+   "spawns_road": 14,
+   "max_m": 547,
+   "coverage": {
+    "need": 6,
+    "real": 6,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 3,
+   "blocked": 9,
+   "page_errors": [],
+   "pass": true,
+   "flags": [
+    "ways",
+    "area_ha"
+   ]
+  },
+  {
+   "spot": "czar",
+   "fixture_cells": "9/9",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 59,
+   "road_m": 15677,
+   "area_ha": 42,
+   "spawns": 20,
+   "spawns_road": 16,
+   "max_m": 572,
+   "coverage": {
+    "need": 9,
+    "real": 9,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 0,
+   "blocked": 0,
+   "page_errors": [],
+   "pass": true,
+   "flags": [
+    "ways",
+    "area_ha"
+   ]
+  },
+  {
+   "spot": "sedgewick",
+   "fixture_cells": "9/9",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 64,
+   "road_m": 31328,
+   "area_ha": 73.4,
+   "spawns": 20,
+   "spawns_road": 16,
+   "max_m": 585,
+   "coverage": {
+    "need": 9,
+    "real": 9,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 0,
+   "blocked": 0,
+   "page_errors": [],
+   "pass": true,
+   "flags": [
+    "ways"
+   ]
+  },
+  {
+   "spot": "killam",
+   "fixture_cells": "6/6",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 55,
+   "road_m": 25818,
+   "area_ha": 56.8,
+   "spawns": 20,
+   "spawns_road": 16,
+   "max_m": 592,
+   "coverage": {
+    "need": 6,
+    "real": 6,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 3,
+   "blocked": 9,
+   "page_errors": [],
+   "pass": true,
+   "flags": [
+    "ways",
+    "area_ha"
+   ]
+  },
+  {
+   "spot": "lougheed",
+   "fixture_cells": "9/9",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 0,
+   "road_m": 0,
+   "area_ha": 12.9,
+   "spawns": 20,
+   "spawns_road": 14,
+   "max_m": 576,
+   "coverage": {
+    "need": 9,
+    "real": 9,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 0,
+   "blocked": 0,
+   "page_errors": [],
+   "pass": true,
+   "flags": [
+    "ways",
+    "area_ha"
+   ]
+  },
+  {
+   "spot": "irma",
+   "fixture_cells": "9/9",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 44,
+   "road_m": 20303,
+   "area_ha": 47.9,
+   "spawns": 20,
+   "spawns_road": 18,
+   "max_m": 563,
+   "coverage": {
+    "need": 9,
+    "real": 9,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 0,
+   "blocked": 0,
+   "page_errors": [],
+   "pass": true,
+   "flags": [
+    "ways",
+    "area_ha"
+   ]
+  },
+  {
+   "spot": "viking",
+   "fixture_cells": "9/9",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 76,
+   "road_m": 36317,
+   "area_ha": 85.1,
+   "spawns": 20,
+   "spawns_road": 19,
+   "max_m": 578,
+   "coverage": {
+    "need": 9,
+    "real": 9,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 0,
+   "blocked": 0,
+   "page_errors": [],
+   "pass": true,
+   "flags": [
+    "ways"
+   ]
+  },
+  {
+   "spot": "daysland",
+   "fixture_cells": "9/9",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 113,
+   "road_m": 28462,
+   "area_ha": 58.9,
+   "spawns": 20,
+   "spawns_road": 18,
+   "max_m": 592,
+   "coverage": {
+    "need": 9,
+    "real": 9,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 0,
+   "blocked": 0,
+   "page_errors": [],
+   "pass": true,
+   "flags": [
+    "ways",
+    "area_ha"
+   ]
+  },
+  {
+   "spot": "edgerton",
+   "fixture_cells": "6/6",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 5,
+   "road_m": 2680,
+   "area_ha": 12.4,
+   "spawns": 20,
+   "spawns_road": 13,
+   "max_m": 593,
+   "coverage": {
+    "need": 6,
+    "real": 6,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 3,
+   "blocked": 9,
+   "page_errors": [],
+   "pass": true,
+   "flags": [
+    "ways",
+    "area_ha",
+    "spawns_road"
+   ]
+  },
+  {
+   "spot": "chauvin",
+   "fixture_cells": "6/6",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 33,
+   "road_m": 11238,
+   "area_ha": 29.6,
+   "spawns": 20,
+   "spawns_road": 15,
+   "max_m": 599,
+   "coverage": {
+    "need": 6,
+    "real": 6,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 3,
+   "blocked": 9,
+   "page_errors": [],
+   "pass": true,
+   "flags": [
+    "ways",
+    "area_ha"
+   ]
+  },
+  {
+   "spot": "consort",
+   "fixture_cells": "9/9",
+   "ready": true,
+   "pos_err_m": 0.0,
+   "ways": 118,
+   "road_m": 38294,
+   "area_ha": 89.8,
+   "spawns": 20,
+   "spawns_road": 18,
+   "max_m": 578,
+   "coverage": {
+    "need": 9,
+    "real": 9,
+    "synthetic": 0,
+    "loading": 0
+   },
+   "source": "proxy",
+   "missing_cells": 0,
+   "blocked": 0,
+   "page_errors": [],
+   "pass": true,
+   "flags": [
+    "ways"
+   ]
+  }
+ ]
+}

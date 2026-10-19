@@ -13,7 +13,7 @@ names = [x for x in a if x in SPOTS] or ['hughenden', 'rural_qe2_midpoint', 'rur
 def osm(s):
     dl, dg = 650 / 111320, 650 / (111320 * math.cos(math.radians(s['lat']))); kx = 111320 * math.cos(math.radians(s['lat']))
     (xa, ya), (xb, yb) = cell_of(s['lat'] + dl, s['lng'] - dg), cell_of(s['lat'] - dl, s['lng'] + dg)
-    ways, water, seen = {}, [], set()
+    ways, water, seen = {}, [], set(); global mw; mw = []
     for x in range(xa, xb + 1):
         for y in range(ya, yb + 1):
             for d in ('fixtures/world', 'fixtures/cells'):
@@ -24,6 +24,7 @@ def osm(s):
                     seen.add(e['id']); t = e.get('tags', {})
                     dm = min(math.hypot((g['lon'] - s['lng']) * kx, (g['lat'] - s['lat']) * 111320) for g in e['geometry'])
                     if dm > 650: continue
+                    if t.get('highway') in ('motorway', 'motorway_link'): mw.append([(g['lat'], g['lon']) for g in e['geometry']])
                     if 'highway' in t: ways[e['id']] = {'highway': t['highway'], 'name': t.get('name', ''), 'surface': t.get('surface', ''), 'min_m': round(dm)}
                     elif t.get('natural') in ('water', 'wetland') or 'waterway' in t: water.append({'id': e['id'], 'tag': t.get('natural') or 'waterway=' + t['waterway'], 'wetland': t.get('wetland', ''), 'min_m': round(dm)})
                 break
@@ -42,7 +43,9 @@ PAGE = r"""(c) => { const M = 111320, kx = M * Math.cos(c.lat * Math.PI / 180); 
       const dd = Math.hypot((rd.lat - c.lat) * M, (rd.lng - c.lng) * kx);
       if (dd < lo || dd > hi) { out.road_outside_ring++; break; } if (!LifeCraftMap.isWalkable(rd.lat, rd.lng)) { out.road_unwalkable++; break; }
       out.snapped++; if (rd.kind === 'major') out.snapped_major++; if (rd.syn) out.snapped_syn++; } }
-  return { feats, nearest_road_from_center: nr, sparse_center: !!(LifeCraftMap.nearestRoad(c.lat, c.lng, 900) || {}).syn, grid_from_center: LifeCraftMap.nearestRoad(c.lat, c.lng, 900), replay_200: out }; }"""
+  let seed2 = 999; const rnd2 = () => (seed2 = (seed2 * 16807) % 2147483647) / 2147483647; const pts = [];
+  for (let n = 0; n < 200; n++) { const q = LifeCraftMap.randomWalkablePoint(c, 50, 600, rnd2); if (q) pts.push([q.lat, q.lng, !!LifeCraftMap.nearestRoad(q.lat, q.lng, 30)]); }
+  return { actual_pts: pts, feats, nearest_road_from_center: nr, sparse_center: !!(LifeCraftMap.nearestRoad(c.lat, c.lng, 900) || {}).syn, grid_from_center: LifeCraftMap.nearestRoad(c.lat, c.lng, 900), replay_200: out }; }"""
 res = {}
 with serve(web) as port, sync_playwright() as pw:
     br = pw.chromium.launch(args=['--js-flags=--max-old-space-size=512'])
@@ -52,6 +55,17 @@ with serve(web) as port, sync_playwright() as pw:
         try:
             g.boot(); g.wait_data(90000); g.page.wait_for_timeout(1000); r.update(g.page.evaluate(PAGE, s))
         except Exception as e: r['error'] = str(e)[:200]
-        g.close(); res[n] = r; print(json.dumps({k: v for k, v in r.items() if k not in ('osm_ways', 'osm_water')}), '\n  ways:', [(x['highway'], x['min_m']) for x in r['osm_ways']][:15], '\n  water:', len(wat), [(x['tag'], x['min_m']) for x in wat][:6], flush=True)
+        g.close()
+        def lane_m(la, lo):  # distance to the nearest motorway centreline (m)
+            kx = 111320 * math.cos(math.radians(la)); best = 1e9
+            for line in mw:
+                for (a1, b1), (a2, b2) in zip(line, line[1:]):
+                    ax, ay, bx, by = (b1 - lo) * kx, (a1 - la) * 111320, (b2 - lo) * kx, (a2 - la) * 111320; dx, dy = bx - ax, by - ay
+                    t = max(0, min(1, -(ax * dx + ay * dy) / ((dx * dx + dy * dy) or 1e-9))); best = min(best, math.hypot(ax + t * dx, ay + t * dy))
+            return best
+        P = r.pop('actual_pts', []) or []
+        r['actual_200'] = {'returned': len(P), 'on_road_30m': sum(1 for p in P if p[2]), 'on_motorway_lane_8m': sum(1 for p in P if lane_m(p[0], p[1]) <= 8),
+                           'on_road_per20': round(sum(1 for p in P if p[2]) / max(1, len(P)) * 20, 1)}
+        res[n] = r; print(json.dumps({k: v for k, v in r.items() if k not in ('osm_ways', 'osm_water')}), '\n  ways:', [(x['highway'], x['min_m']) for x in r['osm_ways']][:15], '\n  water:', len(wat), [(x['tag'], x['min_m']) for x in wat][:6], flush=True)
     br.close()
-(Path(__file__).parent / 'weak_spawns.json').write_text(json.dumps(res, indent=1))
+(Path(__file__).parent / (next((x.split('=',1)[1] for x in a if x.startswith('--out=')), 'weak_spawns.json'))).write_text(json.dumps(res, indent=1))
