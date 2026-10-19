@@ -23,15 +23,53 @@ const HORDE_CONFIG = {
   levelOffsets: [-3, -2, -1, 0, 0, 1, 2, 3, 4], // picked uniformly, added to player level
   wanderMs: 6 * 60 * 1000,   // timer: one untouched horde (out of sight range) relocates
   wanderSafeRange: 150,      // never relocate a horde the player is standing near
-  kinds: [
-    { kind: "ash", name: "Ash Walkers", img: "assets/horde-ash.png" },
-    { kind: "bone", name: "Bone File", img: "assets/horde-bone.png" },
-    { kind: "iron", name: "Iron Shades", img: "assets/horde-iron.png" },
-    { kind: "moss", name: "Moss Court", img: "assets/horde-moss.png" }
+  // Demon level bands. No band/demon tables existed elsewhere (engine.js bands are gear tiers), so they
+  // live here: a horde's level picks its band; each band has one home horde (see HORDE_ROSTER).
+  bands: [
+    { band: 1, min: 1, max: 4, horde: "ash_walkers" },
+    { band: 2, min: 5, max: 9, horde: "bone_file" },
+    { band: 3, min: 10, max: 14, horde: "iron_shades" },
+    { band: 4, min: 15, max: 24, horde: "moss_court" },
+    { band: 5, min: 25, max: 34, horde: "fallen_choir" },
+    { band: 6, min: 35, max: 49, horde: "fly_court" },
+    { band: 7, min: 50, max: 69, horde: "drowned_tide" },
+    { band: 8, min: 70, max: Infinity, horde: "velvet_masque" }
   ],
+  bandMix: 0.3,              // chance a spawn uses a neighbouring band's horde (still at its own level)
+  bandScale: 0.01,           // per band above 1: +3% creature hp/atk on top of level scaling
+  // One readable mechanic per horde (shown in the battle UI as icon + one-line tooltip).
+  traits: {
+    ash_walkers: { id: "burn", icon: "🔥", name: "Burn", tip: "Their blows set you alight: you burn for a little extra damage over the next 2 turns.", burnFrac: 0.025, burnTurns: 2 },
+    bone_file: { id: "thorns", icon: "🦴", name: "Thorns", tip: "Bone spurs: each of your hits stings you for a share of the damage dealt.", thornsFrac: 0.1 },
+    iron_shades: { id: "guardbreak", icon: "⛓️", name: "Guard Break", tip: "Iron cuts through your Guard: guarding blocks less than usual.", guardTaken: 0.5 },
+    moss_court: { id: "regrow", icon: "🌿", name: "Regrow", tip: "The Court knits itself back together a little each turn.", healFrac: 0.02 },
+    fallen_choir: { id: "crescendo", icon: "🎶", name: "Crescendo", tip: "When the Choir falls below 40% HP, its attacks swell in power.", below: 0.4, atkMult: 1.3 },
+    fly_court: { id: "swarm", icon: "🪰", name: "Swarm", tip: "Many small bites: a chance to strike again for reduced damage.", chance: 0.3, mult: 0.45 },
+    drowned_tide: { id: "undertow", icon: "🌊", name: "Undertow", tip: "The tide drains potions: healing is weaker and Fury fades faster.", healMult: 0.7, furyDrain: 1 },
+    velvet_masque: { id: "veil", icon: "🎭", name: "Veil", tip: "Masked dancers: a chance to slip past your attacks (crits always land).", dodge: 0.05 }
+  },
+  // Gear (read-only from the save via LifeCraftEngine.totals): class main stat -> attack, Ward -> damage reduction.
+  // A full on-level 6-slot set (~5.7 x (1 + level/8) main stat) gives ~+12% attack; Ward gives 2%/point.
+  // Gear scales with level: a full level-appropriate set gives atkCurve(L) attack (about +15% at L1-10 rising
+  // smoothly to about +115% at L100) and defCurve(L) damage reduction (8% -> 30%). The caps rise with level too.
+  // Hordes compensate for *typical* gear (typical x curve) so geared fights stay ~5 turns; no-gear players
+  // still win at their level, just less often.
+  gear: { atkLow: 0.15, atkHigh: 1.15, atkPow: 1.3, defLow: 0.08, defHigh: 0.30, capOver: 1.05,
+    typical: 0.8, hpComp: 0.45, dmgComp: 1.8, eliteEase: 0.27, overPress: 1.2 },
+  // Per-horde creature multipliers (on top of CREATURE_BASE), used to even out trait/elite combos.
+  creatureTune: {
+    moss_court: { elite: { hp: 0.95, atk: 1.0 } },   // Regrow stretches long elite fights
+    fly_court: { elite: { hp: 0.98, atk: 0.98 } },     // Swarm extra hits
+    drowned_tide: { elite: { hp: 0.99, atk: 1.0 } },
+    velvet_masque: { elite: { hp: 0.9, atk: 0.97 } } // Veil dodges + top-band scaling
+  },
+  creatureWeights: { grunt: 45, caster: 25, skirmisher: 22, elite: 8 },
+  // 3D art manifest URL. Ko's art lives in /workspace/lifecraft/art (not under the site root yet), so this stays
+  // null (no request, no 404) until it's served; then set "art/manifest.json". Falls back to 2D art either way.
+  artManifest: "art/manifest.json", artRoot: "assets/sprites/hordes/", // site-root manifest (battle_ui art under assets/battle/)
   figures: [3, 6],
   // combat
-  foeHpBase: 24, foeHpPerLvl: 7,
+  foeHpBase: 28, foeHpPerLvl: 7,
   youHpBase: 60.7, youHpPerLvl: 13.8, youHpPerSkill: 5.5, // new player = 80 (was 22/5/2 = 29), x2.76
   hpVersion: 2, oldHp: { base: 22, perLvl: 5, perSkill: 2 }, // for save migration
   regenEveryMs: 3000, regenAmount: 1, // free-roam regen outside battle (rest bonus stacks on top)
@@ -45,18 +83,268 @@ const HORDE_CONFIG = {
   furyMult: 1.5, furyTurns: 3, // attack potion: next N attacks multiplied
   potionPrice: { heal: 15, fury: 20 },
   potionDropChance: 0.6,     // extra potion on a win (on top of the engine's loot chest)
-  retreatHp: 0.25,           // after a defeat you step back with this fraction of max HP (nothing else changes)
+  defeatHpRestore: 1.0,      // losing = not winning: HP restored to this fraction of max (1 = full); nothing else changes
   restAfterMs: 60 * 1000,    // no movement for this long = resting
   restMoveMeters: 8,
   restRegenPerMin: 0.2,      // fraction of max HP regained per minute of rest
   animMs: 380,
   battleFigures: 3,          // max figures drawn in the battle arena
   critChance: 0.12,               // snappy turn animations
+  // Randomized battle gear drops. Item level = player level + randint(ilvlBelow..ilvlAbove), min 1.
+  // Ko decided (2026-10-18): drops range player level -10..+10 (min 1). MASTER-CHECKLIST §6 still says "at or under
+  // the character level" and needs Lily to update it. Rolls count by rarity; values scale with ilvl.
+  loot: {
+    ilvlBelow: -10, ilvlAbove: 10,
+    rarities: [ // weight, roll count; "Common"/"Rare"/"Epic" match engine.js names
+      { id: "Common", w: 50, rolls: 1 }, { id: "Uncommon", w: 26, rolls: 2 }, { id: "Rare", w: 14, rolls: 2 },
+      { id: "Epic", w: 7, rolls: 3 }, { id: "Legendary", w: 2.5, rolls: 4 }, { id: "Mythic", w: 0.5, rolls: 5 }],
+    rarityMult: { Common: 0.8, Uncommon: 0.9, Rare: 1, Epic: 1.1, Legendary: 1.25, Mythic: 1.4 },
+    // per-roll ranges at item level L (pct values are %): atk ~ atkCurve(L)/6 per roll so a full set ~ the curve
+    stats: { atk: { w: 30, unit: "%", label: "Attack" }, ward: { w: 22, unit: "", label: "Ward" },
+      crit: { w: 16, unit: "%", label: "Crit" }, hp: { w: 20, unit: "", label: "Max HP" }, dodge: { w: 12, unit: "%", label: "Dodge" } },
+    caps: { crit: 0.15, dodge: 0.10, hpFrac: 0.5 } // battle caps on summed rolls
+  },
+  // The four demon lords. Each rules two hordes and lends them a subtle aura (keeps fights ~5 turns).
+  // As the weekly boss the lords rotate by ISO week number mod 4 (order below), each with a signature trait + attacks.
+  lords: {
+    lucifer: { name: "Lucifer", title: "the Fallen Light", sin: "Pride", sigil: "✶", color: "#f3d27a", hordes: ["velvet_masque", "fallen_choir"],
+      lore: "Once the brightest of all, he fell rather than kneel. His legions dance and sing to his pride.",
+      aura: { id: "pride", name: "Pride", tip: "Lucifer's pride: while above half health, his hordes take 3% less damage.", above: 0.5, dmgTaken: 0.97 },
+      boss: { name: "Lucifer, the Morning Star", trait: { id: "morningstar", icon: "✶", name: "Morning Star", tip: "Every third blow is the Fall of Light: a radiant strike for heavy damage.", every: 3, mult: 1.6 },
+        attacks: [{ id: "scorn", name: "Scornful gaze", mult: 1 }, { id: "wing", name: "Wing of embers", mult: 1.1, w: 0.6 }], fall: "Fall of Light" } },
+    beelzebub: { name: "Beelzebub", title: "Lord of Flies", sin: "Gluttony", sigil: "🜏", color: "#9bc24a", hordes: ["fly_court", "bone_file"],
+      lore: "The Lord of Flies feasts on rot. Where his court passes, nothing is left but bones and buzzing.",
+      aura: { id: "gluttony", name: "Gluttony", tip: "Beelzebub's hunger: his hordes heal for a twentieth of the damage they deal.", steal: 0.05 },
+      boss: { name: "Beelzebub, Lord of Flies", trait: { id: "plaguefeast", icon: "🪰", name: "Plague Feast", tip: "He devours: heals for a quarter of every blow he lands.", steal: 0.25 },
+        attacks: [{ id: "swarm", name: "Devouring swarm", mult: 1 }, { id: "maw", name: "The thousand mouths", mult: 1.25, w: 0.4 }] } },
+    belial: { name: "Belial", title: "the Lawless", sin: "Deceit", sigil: "⛧", color: "#ff6a2a", hordes: ["iron_shades", "ash_walkers"],
+      lore: "Prince of lies and war, bound by no law. Iron and fire march under his broken banner.",
+      aura: { id: "war", name: "War", tip: "Belial's war-drums: his hordes strike 3% harder.", atk: 1.03 },
+      boss: { name: "Belial, the Lawless", trait: { id: "hellfire", icon: "🔥", name: "Hellfire Pact", tip: "His fire clings: every blow burns you for a while after.", burnFrac: 0.035, burnTurns: 3 },
+        attacks: [{ id: "oath", name: "Broken oath", mult: 1 }, { id: "warbrand", name: "War brand", mult: 1.2, w: 0.5 }] } },
+    leviathan: { name: "Leviathan", title: "Serpent of the Abyss", sin: "Envy", sigil: "🜄", color: "#3fb6d8", hordes: ["drowned_tide", "moss_court"],
+      lore: "The coiled serpent of the deep envies all that lives in light, and drags it down.",
+      aura: { id: "envy", name: "Envy", tip: "Leviathan's envy: after you land a critical hit, his horde's next blow hits 15% harder.", afterCrit: 1.15 },
+      boss: { name: "Leviathan, Serpent of the Abyss", trait: { id: "coils", icon: "🌊", name: "Abyssal Coils", tip: "The coils crush: Guard blocks less and potions heal 30% less.", guardTaken: 0.45, healMult: 0.7 },
+        attacks: [{ id: "coil", name: "Crushing coil", mult: 1 }, { id: "maelstrom", name: "Maelstrom", mult: 1.25, w: 0.4 }] } }
+  },
+  lordOrder: ["lucifer", "beelzebub", "belial", "leviathan"],
+  // Shadow Self: a recurring rival mirroring your class, gear and level (slightly ahead). Reaching a gate level stops
+  // XP past the gate (banked, not lost) until the Shadow is beaten; then the bank is released. L100 is the final boss.
+  shadow: { enabled: true, gates: [10, 25, 40, 60, 80, 100], ahead: 1, hpMult: 1.8, atkMult: 0.51, atkLvlEase: 0.09, mirrorEvery: 3, mirrorMult: 1.7,
+    gearMirror: 0.5, xpMult: 4, goldMult: 4, minRarity: "Epic", finalRarity: "Mythic", finalTitle: "Shadowbane",
+    taunts: [
+      ["You look tired. I don't get tired.", "Every step you take, I take first.", "Go on. Strike. I know how you'll do it."],
+      ["Back again? I was getting bored waiting.", "You still swing the same way. I learned.", "Your gear fits me better."],
+      ["How many times will you crawl back?", "I am what you hide. I am winning.", "Kneel and I'll make it quick."],
+      ["You can't beat yourself. You never could.", "Every loss you've had, I kept.", "This is the last time you stand."]
+    ] },
+  lordArtRoot: "assets/lords/", lordManifest: "assets/sprites/manifest.json", // ArtBot lords.<id> {dir, frames, sigil, banner, height_m}
+  // Weekly boss: one per ISO week, horde picked deterministically from the week key (seeded), beatable once per week.
+  boss: { enabled: true, hpMult: 1.15, hpPerLvl: 0.004, atkMult: 0.5, levelAdd: 0, xpMult: 3, goldMult: 3, minRarity: "Epic",
+    spawnMin: 120, saveKey: "bossWins",
+    names: {} }, // boss names now come from HORDE_CONFIG.lords[*].boss
+  // ArtBot battle UI art (artbot branch). Looked up in manifest.battle_ui[key] first, then these default paths.
+  // Missing files fall back to CSS. Keys: frame_<tier>, badge_<tier>, icon_<stat>, loot_<tier> (atlas dir), boss_overlay.
+  battleUi: { root: "assets/battle/", bossOverlay: "assets/battle/boss_overlay/", altRoots: ["art/battle/", "art/hordes/_boss_overlay/"] },
   // rewards on a win (engine adds a random loot chest)
   xpBase: 24, xpPerLvl: 5, goldBase: 10, goldPerLvl: 2
 };
 
+// Roster: 8 hordes x 4 creatures (stable ids grunt/caster/skirmisher/elite). Archetype stats are multipliers on
+// the level formulas (hp, atk), def = fraction of player damage absorbed, speed > 1 = chance of a quick
+// follow-up hit ((speed-1) * 0.5 at half damage). Attacks: mult on base damage, w = pick weight.
+const CREATURE_BASE = {
+  grunt: { hp: 1.0, atk: 1.0, def: 0.0, speed: 1.0 },
+  caster: { hp: 0.85, atk: 1.08, def: 0.0, speed: 1.0 },
+  skirmisher: { hp: 0.85, atk: 0.85, def: 0.05, speed: 1.4 },
+  elite: { hp: 1.12, atk: 1.04, def: 0.04, speed: 1.1 }
+};
+const HORDE_ROSTER = {
+  ash_walkers: { name: "Ash Walkers", img: "assets/horde-ash.png", creatures: {
+    grunt: { name: "Cinder Husk", attacks: [{ id: "claw", name: "Ash claw", mult: 1 }] },
+    caster: { name: "Ember Speaker", attacks: [{ id: "spit", name: "Coal spit", mult: 1 }, { id: "smoke", name: "Choking smoke", mult: 0.8, w: 0.5 }] },
+    skirmisher: { name: "Soot Runner", attacks: [{ id: "slash", name: "Running slash", mult: 1 }] },
+    elite: { name: "Pyre Warden of Belial", attacks: [{ id: "brand", name: "Brand", mult: 1 }, { id: "flare", name: "Pyre flare", mult: 1.3, w: 0.35 }] } } },
+  bone_file: { name: "Bone File", img: "assets/horde-bone.png", creatures: {
+    grunt: { name: "Rattle Guard", attacks: [{ id: "jab", name: "Femur jab", mult: 1 }] },
+    caster: { name: "Marrow Cantor", attacks: [{ id: "hex", name: "Brittle hex", mult: 1 }] },
+    skirmisher: { name: "Knuckle Pike", attacks: [{ id: "pike", name: "Pike thrust", mult: 1 }, { id: "trip", name: "Trip", mult: 0.7, w: 0.5 }] },
+    elite: { name: "Rot-Feast Captain", attacks: [{ id: "cleave", name: "Rib cleave", mult: 1 }, { id: "volley", name: "Bone volley", mult: 1.3, w: 0.35 }] } } },
+  iron_shades: { name: "Iron Shades", img: "assets/horde-iron.png", creatures: {
+    grunt: { name: "Rust Shade", attacks: [{ id: "bash", name: "Gauntlet bash", mult: 1 }] },
+    caster: { name: "Lie-Smith", attacks: [{ id: "slag", name: "Slag lash", mult: 1 }] },
+    skirmisher: { name: "Chain Wraith", attacks: [{ id: "chain", name: "Chain whip", mult: 1 }] },
+    elite: { name: "Warlord of Belial", attacks: [{ id: "hammer", name: "Hammerfall", mult: 1 }, { id: "quake", name: "Anvil quake", mult: 1.3, w: 0.35 }] } } },
+  moss_court: { name: "Moss Court", img: "assets/horde-moss.png", creatures: {
+    grunt: { name: "Kelp Courtier", attacks: [{ id: "grasp", name: "Root grasp", mult: 1 }] },
+    caster: { name: "Spore Herald", attacks: [{ id: "spores", name: "Spore cloud", mult: 1 }, { id: "rot", name: "Rot curse", mult: 0.85, w: 0.5 }] },
+    skirmisher: { name: "Thorn Page", attacks: [{ id: "thorn", name: "Thorn dart", mult: 1 }] },
+    elite: { name: "Coveting Regent", attacks: [{ id: "crown", name: "Crown of thorns", mult: 1 }, { id: "bloom", name: "Grave bloom", mult: 1.3, w: 0.35 }] } } },
+  fallen_choir: { name: "Fallen Choir", img: "assets/horde-bone.png", creatures: {
+    grunt: { name: "Hollow Chorister", attacks: [{ id: "wail", name: "Wail", mult: 1 }] },
+    caster: { name: "Dirge Cantor", attacks: [{ id: "dirge", name: "Dirge", mult: 1 }, { id: "hush", name: "Deadly hush", mult: 0.85, w: 0.5 }] },
+    skirmisher: { name: "Bell Shade", attacks: [{ id: "toll", name: "Toll strike", mult: 1 }] },
+    elite: { name: "Choirmaster of the Fall", attacks: [{ id: "requiem", name: "Requiem", mult: 1 }, { id: "crescendo", name: "Crescendo", mult: 1.3, w: 0.35 }] } } },
+  fly_court: { name: "Fly Court", img: "assets/horde-moss.png", creatures: {
+    grunt: { name: "Glutton Footman", attacks: [{ id: "bite", name: "Bite", mult: 1 }] },
+    caster: { name: "Swarm Caller", attacks: [{ id: "swarm", name: "Swarm", mult: 1 }] },
+    skirmisher: { name: "Gnat Lancer", attacks: [{ id: "lance", name: "Darting lance", mult: 1 }, { id: "buzz", name: "Buzzing feint", mult: 0.7, w: 0.5 }] },
+    elite: { name: "Seneschal of Flies", attacks: [{ id: "plague", name: "Plague breath", mult: 1 }, { id: "court", name: "Court descends", mult: 1.3, w: 0.35 }] } } },
+  drowned_tide: { name: "Drowned Tide", img: "assets/horde-iron.png", creatures: {
+    grunt: { name: "Brine Thrall", attacks: [{ id: "drag", name: "Drag under", mult: 1 }] },
+    caster: { name: "Undertow Seer", attacks: [{ id: "surge", name: "Surge", mult: 1 }] },
+    skirmisher: { name: "Eel Cutter", attacks: [{ id: "cut", name: "Eel cut", mult: 1 }] },
+    elite: { name: "Tide Admiral", attacks: [{ id: "anchor", name: "Anchor swing", mult: 1 }, { id: "flood", name: "Flood", mult: 1.3, w: 0.35 }] } } },
+  velvet_masque: { name: "Velvet Masque", img: "assets/horde-ash.png", creatures: {
+    grunt: { name: "Masked Reveller", attacks: [{ id: "stab", name: "Fan blade", mult: 1 }] },
+    caster: { name: "Velvet Mesmer", attacks: [{ id: "glamour", name: "Glamour", mult: 1 }, { id: "waltz", name: "Death waltz", mult: 0.85, w: 0.5 }] },
+    skirmisher: { name: "Harlequin Knife", attacks: [{ id: "knife", name: "Flicker knife", mult: 1 }] },
+    elite: { name: "Herald of the Morning Star", attacks: [{ id: "unmask", name: "Unmasking", mult: 1 }, { id: "finale", name: "Grand finale", mult: 1.3, w: 0.35 }] } } }
+};
+const CREATURE_IDS = ["grunt", "caster", "skirmisher", "elite"];
+function bandFor(level) { const B = HORDE_CONFIG.bands; return B.find((b) => level >= b.min && level <= b.max) || B[B.length - 1]; }
+function weighted(entries, rng) { const tot = entries.reduce((a, e) => a + e[1], 0); let r = (rng || Math.random)() * tot; for (const e of entries) { r -= e[1]; if (r < 0) return e[0]; } return entries[entries.length - 1][0]; }
+function pickCreature(rng) { return weighted(CREATURE_IDS.map((id) => [id, HORDE_CONFIG.creatureWeights[id] || 0]), rng); }
+// Full creature stats for (horde, creature, band); exported for tests/sims.
+function creatureStats(hordeId, creatureId, band) {
+  const H = HORDE_ROSTER[hordeId] || HORDE_ROSTER.ash_walkers, c = H.creatures[creatureId] || H.creatures.grunt, a = CREATURE_BASE[creatureId] || CREATURE_BASE.grunt;
+  const k = 1 + HORDE_CONFIG.bandScale * Math.max(0, (band || 1) - 1);
+  const t = ((HORDE_CONFIG.creatureTune || {})[hordeId] || {})[creatureId] || {};
+  return { hordeId, creatureId, name: c.name, attacks: c.attacks, hp: a.hp * k * (t.hp || 1), atk: a.atk * k * (t.atk || 1), def: a.def, speed: a.speed };
+}
+// Optional 3D art manifest (Ko's art/manifest.json), read once at runtime, fully guarded.
+const ART = { manifest: null, tried: false, frames: {} };
+// ---- ArtBot battle UI hooks (guarded; CSS fallback when a file or manifest entry is missing) ----
+const STAT_ICON = { atk: "attack", ward: "ward", crit: "crit", hp: "max_hp", dodge: "dodge" };
+// Keys: frame_<tier>, badge_<tier>, icon_<stat>, loot_<tier> (sprite {dir,atlas,frames}), boss_overlay (sprite).
+// Reads ArtBot's manifest.battle_ui (frames/badges/stat_icons/loot_reveal/boss_overlay, loot_<tier>_128 for phones);
+// falls back to the artbot-branch default paths under HORDE_CONFIG.battleUi.root.
+function smallScreen() { return typeof innerWidth === "number" && innerWidth < 600; }
+function uiArt(key) {
+  const U = HORDE_CONFIG.battleUi, m = ART.manifest && ART.manifest.battle_ui, fix = (f) => f ? (/^(assets|art)\//.test(f) ? f : "art/" + f) : null;
+  const sprite = (e) => e && e.dir ? { dir: fix(e.dir).replace(/\/?$/, "/"), atlas: fix(e.atlas), frames: fix(e.frames) } : null;
+  let mt;
+  if (m) {
+    if ((mt = /^frame_(\w+)$/.exec(key)) && m.frames && m.frames[mt[1]]) return fix(m.frames[mt[1]]);
+    if ((mt = /^badge_(\w+)$/.exec(key)) && m.badges && m.badges[mt[1]]) return fix(m.badges[mt[1]]);
+    if ((mt = /^icon_(\w+)$/.exec(key)) && m.stat_icons && m.stat_icons[mt[1]]) return fix(m.stat_icons[mt[1]]);
+    if ((mt = /^loot_(\w+)$/.exec(key))) { const sm = smallScreen() && sprite(m["loot_" + mt[1] + "_128"]); const e = sm || sprite((m.loot_reveal || {})[mt[1]]); if (e) return e; }
+    if (key === "boss_overlay" && sprite(m.boss_overlay)) return sprite(m.boss_overlay);
+  }
+  if (key === "boss_overlay") return { dir: U.bossOverlay, atlas: U.bossOverlay + "atlas.webp", frames: U.bossOverlay + "frames.json" };
+  if ((mt = /^loot_(\w+)$/.exec(key))) { const d = U.root + key + "/", sm = smallScreen(); return { dir: d, atlas: d + (sm ? "atlas_128.webp" : "atlas.webp"), frames: d + (sm ? "frames_128.json" : "frames.json") }; }
+  return U.root + key + ".webp";
+}
+// Sprite-sheet player: reveal clip once, then loop clip; additive via mix-blend-mode. Uses frames.json from the dir.
+function spriteSheet(el, spec, clipOrder) {
+  if (!el || !spec || typeof fetch !== "function") return;
+  if (typeof spec === "string") spec = { dir: spec, frames: spec + "frames.json" };
+  const use = (fj) => {
+    if (!fj || !el.isConnected) return;
+    const cols = fj.cols || 8, rows = fj.rows || 4;
+    const atlas = spec.atlas || (spec.dir + ((fj.maps && fj.maps.albedo) || "atlas.webp"));
+    el.style.backgroundImage = `url("${atlas}")`; el.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
+    el.classList.add("on"); if (fj.additive !== false) el.classList.add("lc-additive");
+    const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const clips = (clipOrder || ["reveal", "loop"]).map((k) => (fj.clips || {})[k]).filter(Boolean);
+    if (!clips.length) clips.push({ start: 0, count: cols * rows, fps: 12, loop: true });
+    let ci = 0, f = 0;
+    const show = (n) => { el.style.backgroundPosition = `${(n % cols) / (cols - 1) * 100}% ${Math.floor(n / cols) / (rows - 1) * 100}%`; };
+    const tick = () => {
+      if (!el.isConnected) return;
+      const c = clips[ci]; show(c.start + (reduce ? c.count - 1 : f));
+      if (reduce) return;
+      f++; if (f >= c.count) { if (ci < clips.length - 1) { ci++; f = 0; } else if (c.loop) f = 0; else return; }
+      setTimeout(tick, 1000 / (clips[ci].fps || 12));
+    };
+    tick();
+  };
+  const key = spec.frames || spec.dir;
+  if (ART.frames[key]) return use(ART.frames[key]);
+  try { fetch(spec.frames || spec.dir + "frames.json").then((r) => r.ok ? r.json() : null).then((j) => { if (j) { ART.frames[key] = j; use(j); } }).catch(() => {}); } catch (e) {}
+}
+// ---- Weekly boss ----
+function isoWeek(d) {
+  d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - day);
+  const y0 = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  return d.getUTCFullYear() + "-W" + String(Math.ceil(((d - y0) / 86400000 + 1) / 7)).padStart(2, "0");
+}
+function lordOf(hordeId) { const L = HORDE_CONFIG.lords; for (const id of Object.keys(L)) if (L[id].hordes.includes(hordeId)) return id; return null; }
+// Lord art: ArtBot sprites manifest (assets/sprites/manifest.json) lords.<id>, paths relative to assets/ (dir) and dir (files).
+// Guarded: before/without the manifest we still try assets/lords/<id>/sigil.png + banner.webp; <img> onerror falls back to the emoji sigil.
+const LORD_ART = { m: null, tried: false };
+function loadLordManifest() {
+  if (LORD_ART.tried || typeof fetch !== "function" || !HORDE_CONFIG.lordManifest) return; LORD_ART.tried = true;
+  try { fetch(HORDE_CONFIG.lordManifest, { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).then((j) => { if (j && j.lords) LORD_ART.m = j.lords; if (j && j.stalkers) LORD_ART.stalkers = j.stalkers; }).catch(() => {}); } catch (e) {}
+}
+function lordArt(lordId) {
+  loadLordManifest();
+  const m = LORD_ART.m || (ART.manifest && (ART.manifest.lords || (ART.manifest.battle_ui || {}).lords)), e = m && m[lordId];
+  const root = (x) => /^(assets|art)\//.test(x) ? x : "assets/" + x;
+  const dir = e && e.dir ? root(e.dir).replace(/\/?$/, "/") : HORDE_CONFIG.lordArtRoot + lordId + "/";
+  const f = (x, d) => { x = x || d; return x ? (/^(assets|art)\//.test(x) ? x : dir + x) : null; };
+  const sprite = e && e.frames ? { dir, frames: f(e.frames), atlas: e.atlas ? f(e.atlas) : null, clips: e.clips || null, views: e.views || null, height_m: e.height_m || null } : null;
+  return { dir, title: e && e.title || null, sigil: f(e && e.sigil, "sigil.png"), banner: f(e && e.banner, "banner.webp"), sprite, overlay: sprite || uiArt("boss_overlay"), fromManifest: !!e };
+}
+// Lords rotate weekly: ISO week number mod 4 over HORDE_CONFIG.lordOrder.
+function weeklyBoss(date) {
+  const week = isoWeek(date || new Date()), n = parseInt(week.split("-W")[1], 10) || 0;
+  const O = HORDE_CONFIG.lordOrder, lordId = O[n % O.length], lord = HORDE_CONFIG.lords[lordId];
+  return { week, lordId, hordeId: lord.hordes[0], name: lord.boss.name };
+}
+// bossWins save: { "<ISO week>": timestamp | true (legacy) | {t, lordId} }. Migration keeps old weeks as beaten.
+function bossWinsState() {
+  if (typeof state === "undefined" || !state) return {};
+  const k = HORDE_CONFIG.boss.saveKey, w = state[k] && typeof state[k] === "object" ? state[k] : {};
+  for (const wk of Object.keys(w)) { const v = w[wk]; if (v === true || typeof v === "number") w[wk] = { t: typeof v === "number" ? v : 0, lordId: null }; else if (!v || typeof v !== "object") delete w[wk]; }
+  state[k] = w; return w;
+}
+function bossBeaten(week) { return !!bossWinsState()[week || weeklyBoss().week]; }
+function ensureBoss() {
+  const B = HORDE_CONFIG.boss;
+  if (!B.enabled || typeof FIELD === "undefined") return null;
+  const wb = weeklyBoss();
+  FIELD.hordes = FIELD.hordes; // keep reference
+  for (let i = FIELD.hordes.length - 1; i >= 0; i--) if (FIELD.hordes[i].boss && FIELD.hordes[i].week !== wb.week) FIELD.hordes.splice(i, 1); // old week's boss leaves
+  if (bossBeaten(wb.week) || FIELD.hordes.some((h) => h.boss)) return FIELD.hordes.find((h) => h.boss) || null;
+  const spot = hordeSpot();
+  if (!spot) return null;
+  const R = HORDE_ROSTER[wb.hordeId], level = Math.max(1, (state.level || 1) + B.levelAdd);
+  const h = { id: "boss-" + wb.week, boss: true, week: wb.week, lordId: wb.lordId, kind: wb.hordeId, hordeId: wb.hordeId, band: bandFor(level).band, base: wb.name,
+    name: HORDE_CONFIG.lords[wb.lordId].sigil + " " + wb.name + " · Weekly Boss · Lvl " + level, level, count: 9, img: R.img, ...spot };
+  FIELD.hordes.push(h);
+  return h;
+}
+function loadArtManifest() {
+  if (ART.tried || typeof fetch !== "function") return; ART.tried = true;
+  if (!HORDE_CONFIG.artManifest) return;
+  try { fetch(HORDE_CONFIG.artManifest, { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).then((m) => { if (m && typeof m === "object") ART.manifest = m; }).catch(() => {}); } catch (e) {}
+}
+function artFor(hordeId, creatureId) {
+  const dir = HORDE_CONFIG.artRoot + hordeId + "/" + creatureId + "/";
+  const m = ART.manifest && ART.manifest.hordes;
+  const e = m && (m["horde_" + hordeId + "_" + creatureId] || m[hordeId + "/" + creatureId] || m["horde_" + hordeId]);
+  return { dir, model: e && e.file ? "art/" + e.file : null, animated: !!(e && e.animated), fallback: (HORDE_ROSTER[hordeId] || {}).img || "assets/horde-ash.png" };
+}
+// ---- Haptics: navigator.vibrate on crits/defeat/victory. No vibration option existed, so battle.js owns one
+// (localStorage "lifecraft.vibrate", default on; toggle in the Satchel). Silently skipped where unsupported.
+const HAPTICS = {
+  patterns: { crit: [35], defeat: [90, 60, 90, 60, 180], victory: [40, 40, 90] },
+  get on() { try { return localStorage.getItem("lifecraft.vibrate") !== "0"; } catch (e) { return true; } },
+  set(on) { try { localStorage.setItem("lifecraft.vibrate", on ? "1" : "0"); } catch (e) {} },
+  log: [],
+  buzz(kind) {
+    const p = this.patterns[kind];
+    if (!p || !this.on) return false;
+    const nav = typeof navigator !== "undefined" ? navigator : null;
+    if (!nav || typeof nav.vibrate !== "function") return false;
+    try { nav.vibrate(p); this.log.push(kind); return true; } catch (e) { return false; }
+  }
+};
 let battle = null;
+const LCCurrent = { v: null }; // last encounter's creature (stays after the fight for UI/tests)
 // Soundtrack/SFX hooks (sound.js); silent no-ops when it is absent.
 // Keep combat music during a fight: app.js render() re-requests "hub"/"guild" on every repaint.
 // Additive wrapper around sound.js's music(); a no-op when sound.js is absent.
@@ -74,7 +362,7 @@ const lcSound = (fn, arg) => { try { if (window.LifeCraftSound && window.LifeCra
 // synth fanfare() voices from app.js, so it works before Ko's .wav files arrive. ----
 const SFX = {
   files: { attack: null, hit: null, crit: null, miss: null, potion: null, victory: null, defeat: null, loot: null, levelup: null },
-  fallback: { special: "hit", injured: null, buy: "win", attack: "hit", hit: "startle", crit: "level", miss: "croak", potion: "win", victory: "win", defeat: "croak", loot: "win", levelup: "level" },
+  fallback: { special: "hit", injured: null, buy: "win", attack: "hit", hit: "startle", crit: "level", miss: "croak", potion: "win", mythic: "level", victory: "win", defeat: "croak", loot: "win", levelup: "level" },
   volume: Number(localStorage.getItem("lifecraft.sfx.vol") || 0.8),
   muted: localStorage.getItem("lifecraft.sfx.mute") === "1",
   cache: {}, unlocked: false,
@@ -185,12 +473,16 @@ function hordeSpot(skip) {
   return { lat: pick.lat, lng: pick.lng, edge: !!pick.edge, fallback: !!pick.fallback, _e: (pick.lng - c.lng) * kx, _n: (pick.lat - c.lat) * 111320 };
 }
 function makeHorde(skip) {
-  const C = HORDE_CONFIG, k = C.kinds[Math.floor(hordeRng() * C.kinds.length)];
+  const C = HORDE_CONFIG;
   const level = hordeLevel();
+  const bi = C.bands.indexOf(bandFor(level));
+  const pickBand = hordeRng() < C.bandMix ? C.bands[Math.max(0, Math.min(C.bands.length - 1, bi + (hordeRng() < 0.5 ? -1 : 1)))] : C.bands[bi];
+  const R = HORDE_ROSTER[pickBand.horde];
+  const k = { kind: pickBand.horde, name: R.name, img: R.img };
   const count = C.figures[0] + Math.floor(hordeRng() * (C.figures[1] - C.figures[0] + 1));
   const spot = hordeSpot(skip);
   if (!spot) return null;
-  return { id: "h" + (++hordeSeq), kind: k.kind, base: k.name, name: k.name + " · Lvl " + level, level, count, img: k.img, ...spot };
+  return { id: "h" + (++hordeSeq), kind: k.kind, hordeId: k.kind, band: bandFor(level).band, base: k.name, name: k.name + " · Lvl " + level, level, count, img: k.img, ...spot };
 }
 function respawnHorde(id) {
   const i = FIELD.hordes.findIndex((h) => h.id === id);
@@ -212,8 +504,9 @@ function initHordes() {
 }
 function topUpHordes(quiet) {
   let guard = HORDE_CONFIG.count * 2;
-  while (FIELD.hordes.length < HORDE_CONFIG.count && guard-- > 0) { const h = makeHorde(); if (h) FIELD.hordes.push(h); }
-  if (FIELD.hordes.length < HORDE_CONFIG.count) setTimeout(topUpHordes, HORDE_CONFIG.retryMs); // e.g. map data still loading
+  while (FIELD.hordes.filter((h) => !h.boss).length < HORDE_CONFIG.count && guard-- > 0) { const h = makeHorde(); if (h) FIELD.hordes.push(h); }
+  try { ensureBoss(); } catch (e) {}
+  if (FIELD.hordes.filter((h) => !h.boss).length < HORDE_CONFIG.count) setTimeout(topUpHordes, HORDE_CONFIG.retryMs); // e.g. map data still loading
   if (!quiet && typeof paintWorld === "function") try { paintWorld(); } catch (e) {}
 }
 // When map data arrives, re-check placed hordes (not in battle, not near the player); relocate unwalkable ones.
@@ -259,52 +552,112 @@ function scale() {
   const name = state.level >= 70 ? "Deep" : state.level >= 30 ? "Rising" : "Calm";
   return { name };
 }
+function atkCurve(L) { const G = HORDE_CONFIG.gear, x = Math.max(0, Math.min(1, (L - 10) / 90)); return G.atkLow + (G.atkHigh - G.atkLow) * Math.pow(x, G.atkPow); }
+function defCurve(L) { const G = HORDE_CONFIG.gear, x = Math.max(0, Math.min(1, (L - 1) / 99)); return G.defLow + (G.defHigh - G.defLow) * x; }
+function typicalGear(L) { const t = HORDE_CONFIG.gear.typical; return { atk: atkCurve(L) * t, def: defCurve(L) * t }; }
 function battleStats(playerLevel, skills, foeLevel) {
-  const C = HORDE_CONFIG;
+  const C = HORDE_CONFIG, tg = typicalGear(foeLevel);
   return {
-    foeMax: Math.round(C.foeHpBase + foeLevel * C.foeHpPerLvl),
+    foeMax: Math.round((C.foeHpBase + foeLevel * C.foeHpPerLvl) * (1 + C.gear.hpComp * tg.atk)),
+    dmgScale: 1 + C.gear.dmgComp * tg.def,
     youMax: Math.round(C.youHpBase + playerLevel * C.youHpPerLvl + skills * C.youHpPerSkill)
   };
 }
-function newBattle(horde, playerLevel, skills) {
-  const s = battleStats(playerLevel, skills, horde.level || playerLevel);
-  return { id: horde.id, name: horde.name, count: horde.count, img: horde.img, level: horde.level || playerLevel,
-    pl: playerLevel, skills, foe: s.foeMax, foeMax: s.foeMax, you: s.youMax, youMax: s.youMax, turn: 0, focus: false, cd: 0, fury: 0 };
+function newBattle(horde, playerLevel, skills, creatureId, rng) {
+  const level = horde.level || playerLevel;
+  const s = battleStats(playerLevel, skills, level);
+  const hordeId = horde.hordeId || horde.kind || "ash_walkers";
+  const cid = horde.boss ? "elite" : (creatureId || pickCreature(rng));
+  const cr = creatureStats(hordeId, cid, horde.band || bandFor(level).band);
+  // High-level elites ease off a little so ungeared-but-engaged players keep a real chance (gear.eliteEase).
+  const ease = cid === "elite" ? 1 - (HORDE_CONFIG.gear.eliteEase || 0) * Math.max(0, Math.min(1, (level - 30) / 70)) : 1;
+  const BB = HORDE_CONFIG.boss;
+  const foeMax = Math.round(s.foeMax * cr.hp * (horde.boss ? BB.hpMult * (1 + (BB.hpPerLvl || 0) * level) : ease));
+  const dmgScale = s.dmgScale * (horde.boss ? BB.atkMult : 1);
+  const lordId = horde.lordId || lordOf(hordeId), lord = lordId ? HORDE_CONFIG.lords[lordId] : null;
+  const trait = horde.boss && lord ? lord.boss.trait : (HORDE_CONFIG.traits[hordeId] || null);
+  const aura = !horde.boss && lord ? lord.aura : null;
+  let creature = cr;
+  if (horde.boss && lord) creature = { ...cr, id: "boss", name: lord.boss.name, attacks: lord.boss.attacks };
+  return { dmgScale, trait, aura, lordId, burn: 0, foeTurns: 0, id: horde.id, name: horde.name, count: horde.count, img: horde.img, level, hordeId, creatureId: horde.boss && lord ? "boss" : cid, creature,
+    boss: !!horde.boss, week: horde.week || null, pl: playerLevel, skills, foe: foeMax, foeMax, you: s.youMax, youMax: s.youMax, turn: 0, focus: false, cd: 0, fury: 0 };
 }
 // action: "strike" | "special" | "guard" | "idle". Returns { dealt, taken, over: "win"|"lose"|null }
 function battleStep(b, action, rng) {
   rng = rng || Math.random;
   const C = HORDE_CONFIG;
   let crit = false;
+  const T = b.trait, ev = []; let thorns = 0, burnDmg = 0, regrow = 0;
   if (action === "special" && b.cd > 0) action = "strike";
   let dealt = 0, taken = 0;
   if (action === "strike" || action === "special") {
     let hit = (C.strikeBase + b.pl * C.strikePerLvl + Math.floor(rng() * C.strikeRand)) * (1 + b.skills * C.strikePerSkill);
-    if (action === "special") { hit *= C.specialMult; b.cd = C.specialEvery; }
+    if (action === "special") { hit *= C.specialMult; b.cd = C.specialEvery + (T && T.id === "hush" ? T.cdAdd : 0); }
     if (b.focus) { hit *= C.guardFocus; b.focus = false; }
     if (b.fury > 0) { hit *= C.furyMult; b.fury--; }
-    if (rng() < C.critChance) { hit *= 1.5; crit = true; }
+    if (rng() < C.critChance + ((b.gear && b.gear.crit) || 0)) { hit *= 1.5; crit = true; }
+    if (b.creature) hit *= 1 - b.creature.def;
+    if (b.gear) hit *= 1 + b.gear.atk;
+    const A0 = b.aura;
+    if (A0 && A0.id === "pride" && b.foe > b.foeMax * A0.above) hit *= A0.dmgTaken;
     dealt = Math.round(hit);
+    if (crit) b.critRiled = true;
+    if (T && T.id === "veil" && !crit && rng() < T.dodge) { dealt = 0; ev.push("dodge"); }
     b.foe -= dealt;
+    if (T && T.id === "thorns" && dealt > 0) { thorns = Math.max(1, Math.round(dealt * T.thornsFrac)); b.you -= thorns; ev.push("thorns"); }
   }
   let healed = 0;
-  if (action === "heal") { healed = Math.min(b.youMax - b.you, Math.round(b.youMax * C.potionHeal)); b.you += healed; }
+  if (action === "heal") { healed = Math.min(b.youMax - b.you, Math.round(b.youMax * C.potionHeal * (T && (T.id === "undertow" || T.id === "coils") ? T.healMult : 1))); b.you += healed; if (T && T.id === "undertow") ev.push("undertow"); }
   if (action === "fury") b.fury = C.furyTurns;
   if (action !== "special" && b.cd > 0) b.cd--;
   b.turn++;
-  if (b.foe <= 0) return { dealt, taken, healed, crit, over: "win", action };
+  const tx = () => ({ events: ev, thorns, burn: burnDmg, regrow });
+  if (b.foe <= 0) return { dealt, taken, healed, crit, over: "win", action, ...tx() };
+  if (b.you <= 0) return { dealt, taken, healed, crit, over: "lose", action, ...tx() }; // thorns can finish you
   const diff = b.level - b.pl;
   let back = (C.foeDmgBase + b.level * C.foeDmgPerLvl + Math.floor(rng() * C.foeDmgRand)) * Math.max(0.4, 1 + diff * C.foeDmgPerLvlDiff);
-  if (action === "guard") { back *= C.guardTaken; b.focus = true; }
+  let atkName = null;
+  back *= b.dmgScale || 1;
+  // Over-geared pressure: attack bonus above the typical-gear level makes hordes hit back harder (gear.overPress).
+  // No effect without gear or at typical gear; engaged players absorb it by guarding.
+  // Reckless pressure: back-to-back plain strikes (no guard/move between) let the horde read you; it scales with
+  // gear attack above typical, so it only bites over-geared button-mashers (no gear / typical gear: no effect).
+  b.strikeRun = action === "strike" ? (b.strikeRun || 0) + 1 : 0;
+  if (b.strikeRun >= 2 && b.gear && b.gear.atk && b.level) { const over = Math.max(0, b.gear.atk - typicalGear(b.level).atk) / Math.max(0.01, atkCurve(b.level)); back *= 1 + (HORDE_CONFIG.gear.overPress || 0) * over * Math.min(3, b.strikeRun - 1); }
+  if (b.creature) {
+    const atk = weighted(b.creature.attacks.map((a) => [a, a.w == null ? 1 : a.w]), rng);
+    back *= b.creature.atk * atk.mult; atkName = atk.name;
+    if (rng() < Math.max(0, (b.creature.speed - 1) * 0.5)) back *= 1.5; // quick follow-up hit at half damage
+  }
+  const A = b.aura; b.foeTurns = (b.foeTurns || 0) + 1;
+  if (A && A.id === "war") back *= A.atk;
+  if (A && A.id === "envy" && b.critRiled) { back *= A.afterCrit; ev.push("envy"); }
+  b.critRiled = false;
+  if (T && T.id === "mirror" && b.foeTurns % T.every === 0) { back *= T.mult; ev.push("mirror"); atkName = T.move; }
+  if (T && T.id === "morningstar" && b.foeTurns % T.every === 0) { back *= T.mult; ev.push("morningstar"); const L = HORDE_CONFIG.lords[b.lordId]; if (L && L.boss.fall) atkName = L.boss.fall; }
+  if (T && T.id === "ambush" && b.foeTurns === 1) { back *= T.mult; ev.push("ambush"); }
+  if (T && T.id === "crescendo" && b.foe < b.foeMax * T.below) { back *= T.atkMult; ev.push("crescendo"); }
+  if (T && T.id === "swarm" && rng() < T.chance) { back *= 1 + T.mult; ev.push("swarm"); }
+  if (action === "guard") { back *= (T && (T.id === "guardbreak" || T.id === "coils")) ? T.guardTaken : C.guardTaken; b.focus = true; if (T && T.id === "guardbreak") ev.push("guardbreak"); }
+  if (b.gear) back *= 1 - b.gear.def;
+  if (b.gear && b.gear.dodge && back > 0 && rng() < b.gear.dodge) { back = 0; ev.push("dodge"); }
   taken = Math.max(1, Math.round(back));
   b.you -= taken;
-  return { dealt, taken, healed, crit, over: b.you <= 0 ? "lose" : null, action };
+  const steal = (A && A.id === "gluttony" ? A.steal : 0) + (T && (T.id === "plaguefeast" || T.id === "feast") ? T.steal : 0);
+  if (steal && b.foe < b.foeMax) { const h = Math.min(b.foeMax - b.foe, Math.round(taken * steal)); b.foe += h; regrow += h; if (h) ev.push("feast"); }
+  if (T && (T.id === "burn" || T.id === "hellfire")) {
+    if (b.burn > 0) { burnDmg = Math.max(1, Math.round(b.youMax * T.burnFrac)); b.you -= burnDmg; b.burn--; ev.push("burn"); }
+    b.burn = T.burnTurns;
+  }
+  if (T && T.id === "regrow" && b.foe < b.foeMax) { regrow = Math.min(b.foeMax - b.foe, Math.round(b.foeMax * T.healFrac)); b.foe += regrow; if (regrow) ev.push("regrow"); }
+  if (T && T.id === "undertow" && b.fury > 0) { b.fury = Math.max(0, b.fury - T.furyDrain); ev.push("undertow"); }
+  return { dealt, taken, healed, crit, atkName, over: b.you <= 0 ? "lose" : null, action, ...tx() };
 }
 // Headless sim for tuning: policy(b) -> action. Returns win rate.
-function simBattles(playerLevel, foeLevel, policy, n, out) {
+function simBattles(playerLevel, foeLevel, policy, n, out, hordeId, creatureId) {
   let wins = 0, turns = 0;
   for (let i = 0; i < (n || 500); i++) {
-    const b = newBattle({ id: "sim", level: foeLevel }, playerLevel, 0);
+    const b = newBattle({ id: "sim", level: foeLevel, hordeId: hordeId || "ash_walkers" }, playerLevel, 0, creatureId || "grunt");
     for (let t = 0; t < 200; t++) { const r = battleStep(b, policy(b)); if (r.over) { if (r.over === "win") { wins++; turns += b.turn; } break; } }
   }
   if (out) out.turns = wins ? turns / wins : 0;
@@ -316,6 +669,80 @@ const POLICIES = {
   smart: (b) => b.cd === 0 ? "special" : (b.focus ? "strike" : (b.turn % 2 ? "guard" : "strike"))
 };
 
+function gearBonus(user) {
+  // Read-only: equipped gear stats via LifeCraftEngine.totals, scaled by level curves. Ratio 1 = a full
+  // level-appropriate set (~5.7 x (1 + L/8) main stat; Ward ~ 1 + L/25 from boots/side stats).
+  const G = HORDE_CONFIG.gear, out = { atk: 0, def: 0, main: 0, ward: 0, crit: 0, hp: 0, dodge: 0 };
+  try {
+    const E = typeof LifeCraftEngine !== "undefined" ? LifeCraftEngine : null;
+    if (!E || typeof E.totals !== "function" || !user) return out;
+    const st = (E.totals(user) || {}).stats || {};
+    const cls = (E.CLASSES || {})[user.className];
+    const L = Math.max(1, user.level || 1);
+    out.main = (cls && st[cls.stat]) || 0; out.ward = st.Ward || 0;
+    const ar = out.main / (5.7 * (1 + L / 8)), wr = out.ward / (1 + L / 25);
+    out.atk = Math.min(atkCurve(L) * G.capOver, Math.max(0, atkCurve(L) * ar));
+    out.def = Math.min(defCurve(L) * G.capOver, Math.max(0, defCurve(L) * Math.min(1, wr)));
+  } catch (e) {}
+  try { // random rolls on equipped drops: atk% and Ward add (still under the level caps); crit/dodge/hp capped
+    if (!user) return out;
+    const L = Math.max(1, user.level || 1), R = equippedRolls(user), K = HORDE_CONFIG.loot.caps;
+    out.atk = Math.min(atkCurve(L) * G.capOver, out.atk + R.atk / 100);
+    out.def = Math.min(defCurve(L) * G.capOver, out.def + defCurve(L) * R.ward / (1 + L / 25) / 4);
+    out.crit = Math.min(K.crit, R.crit / 100); out.dodge = Math.min(K.dodge, R.dodge / 100);
+    out.hp = Math.round(Math.min(R.hp, (HORDE_CONFIG.youHpBase + L * HORDE_CONFIG.youHpPerLvl) * K.hpFrac));
+  } catch (e) {}
+  return out;
+}
+// ---- Randomized gear drops (battle/boss loot; engine.js generateLoot is untouched, see GEAR-RANDOM-SPEC.md) ----
+const RARITY_ORDER = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"];
+function rarityClass(r) { const k = String(r || "Common").toLowerCase(); return "lc-rarity lc-rarity-" + (RARITY_ORDER.some((x) => x.toLowerCase() === k) ? k : "common"); }
+function pickW(list, rng) { const t = list.reduce((a, x) => a + x.w, 0); let r = rng() * t; for (const x of list) { if ((r -= x.w) < 0) return x; } return list[list.length - 1]; }
+function rollValue(k, L, mult, rng) {
+  const u = 0.7 + rng() * 0.6;
+  if (k === "atk") return Math.max(1, Math.round(atkCurve(L) * 100 / 6 * u * mult));
+  if (k === "ward") return Math.max(1, Math.round((1 + L / 12) * u * mult));
+  if (k === "crit") return Math.max(1, Math.round((1 + L / 40) * u * mult));
+  if (k === "hp") return Math.max(1, Math.round((4 + L * 0.6) * u * mult));
+  return Math.max(1, Math.round((1 + L / 60) * u * mult)); // dodge
+}
+function rollLine(r) { const S = HORDE_CONFIG.loot.stats[r.k]; return `+${r.v}${S.unit} ${S.label}`; }
+function rollGear(playerLevel, rng, opts) {
+  rng = rng || Math.random; opts = opts || {};
+  const C = HORDE_CONFIG.loot, L0 = Math.max(1, playerLevel | 0);
+  const ilvl = Math.max(1, L0 + C.ilvlBelow + Math.floor(rng() * (C.ilvlAbove - C.ilvlBelow + 1)) + (opts.ilvlBonus || 0));
+  let tier = pickW(C.rarities, rng);
+  if (opts.minRarity) { const mi = RARITY_ORDER.indexOf(opts.minRarity); if (RARITY_ORDER.indexOf(tier.id) < mi) tier = C.rarities[mi]; }
+  if (opts.rarity) tier = C.rarities.find((x) => x.id === opts.rarity) || tier;
+  const pool = Object.entries(C.stats).map(([k, v]) => ({ k, w: v.w })), rolls = [];
+  for (let i = 0; i < tier.rolls && pool.length; i++) { const p = pickW(pool, rng); pool.splice(pool.indexOf(p), 1); rolls.push({ k: p.k, v: rollValue(p.k, ilvl, C.rarityMult[tier.id] || 1, rng) }); }
+  return { ilvl, rarity: tier.id, rolls, lines: rolls.map(rollLine) };
+}
+function isGearDrop(d) { return d && (d.type === "GEAR" || d.type === "JEWEL") && d.kind !== "quest-item" && d.kind !== "quest"; }
+// Decorate an engine chest with random rolls. Jewels keep rolls on the trinket object (saved in state.trinkets);
+// catalog gear is stored by baseItemID, so its rolls go in state.gearRolls[baseItemID] (latest drop wins).
+function randomizeDrop(drop, playerLevel, rng, opts) {
+  if (!isGearDrop(drop)) return drop;
+  const g = rollGear(playerLevel, rng, opts);
+  Object.assign(drop, { ilvl: g.ilvl, itemLevel: g.ilvl, rarity: g.rarity, rolls: g.rolls, lines: g.lines, buff: g.lines.join(" · "), randomized: 1 });
+  if (drop.type === "GEAR" && typeof state !== "undefined" && state) {
+    state.gearRolls = state.gearRolls || {};
+    state.gearRolls[drop.baseItemID] = { ilvl: g.ilvl, rarity: g.rarity, rolls: g.rolls };
+  }
+  return drop;
+}
+function equippedRolls(user) {
+  const out = { atk: 0, ward: 0, crit: 0, hp: 0, dodge: 0 };
+  if (!user) return out;
+  const eq = user.equipped || {}, add = (rs) => (rs || []).forEach((r) => { if (out[r.k] !== undefined) out[r.k] += r.v; });
+  for (const [slot, id] of Object.entries(eq)) {
+    const t = (user.trinkets || []).find((p) => p.slot === slot && (p.id || p.baseItemID) === id);
+    const copy = user.gearEquip && user.gearItems && user.gearItems[user.gearEquip[slot]]; // per-copy gear (app.js)
+    if (t) add(t.rolls); else if (copy && copy.baseItemID === id) add(copy.rolls); else if (user.gearRolls && user.gearRolls[id]) add(user.gearRolls[id].rolls);
+  }
+  for (const id of user.runes || []) { const c = user.gearEquip && user.gearItems && user.gearItems[user.gearEquip["rune:" + id]]; if (c) add(c.rolls); else if (user.gearRolls && user.gearRolls[id]) add(user.gearRolls[id].rolls); }
+  return out;
+}
 // ---- Player HP, potions, rest (persisted on state; a defeat never touches xp/coins/items) ----
 function playerMaxHp() { return battleStats(state.level || 1, (state.skills || []).length, 1).youMax; }
 // Save migration to the 80-HP scale. Idempotent via state.hpVer; keeps HP %, never lowers max.
@@ -385,9 +812,11 @@ function openSatchel() {
   openSatchel.open = true;
   const p = potions(), P = HORDE_CONFIG.potionPrice;
   modal.hidden = false;
-  modal.innerHTML = `<div class="cutscene satchel"><div class="eyebrow">SATCHEL</div><h2>Potions</h2><p class="note">HP ${playerHp()} / ${playerMaxHp()}. Gold ${state.coins || 0}. Rest (stand still) to recover HP.</p><div class="lc-hp"><i style="width:${playerHp() / playerMaxHp() * 100}%"></i></div><p>Healing potion ×${p.heal || 0} · Fury potion ×${p.fury || 0}</p><div class="actions"><button class="ghost" data-buy="heal">Buy healing (${P.heal}g)</button><button class="ghost" data-buy="fury">Buy fury (${P.fury}g)</button><button class="primary" data-satchel-close>Close</button></div></div>`;
+  modal.innerHTML = `<div class="cutscene satchel"><div class="eyebrow">SATCHEL</div><h2>Potions</h2><p class="note">HP ${playerHp()} / ${playerMaxHp()}. Gold ${state.coins || 0}. Rest (stand still) to recover HP.</p><div class="lc-hp"><i style="width:${playerHp() / playerMaxHp() * 100}%"></i></div><p>Healing potion ×${p.heal || 0} · Fury potion ×${p.fury || 0}</p><div class="actions"><button class="ghost" data-buy="heal">Buy healing (${P.heal}g)</button><button class="ghost" data-buy="fury">Buy fury (${P.fury}g)</button><label class="toggle lc-vibe"><input type="checkbox" data-vibrate ${HAPTICS.on ? "checked" : ""}> Vibration (crits, wins, defeats)</label>${activeGate() != null ? `<button class="primary lc-shadow-btn" data-shadow-open>🪞 Face your Shadow (L${activeGate()})</button>` : ""}<button class="ghost" data-stats>Battle record</button><button class="ghost" data-tut>How battles work</button><button class="primary" data-satchel-close>Close</button></div></div>`;
 }
 document.addEventListener("click", (e) => {
+  const vib = e.target.closest && e.target.closest("[data-vibrate]");
+  if (vib) { e.stopPropagation(); HAPTICS.set(vib.checked); if (vib.checked) HAPTICS.buzz("crit"); return; }
   const buy = e.target.closest && e.target.closest("[data-buy]");
   if (buy) { e.stopPropagation(); buyPotion(buy.dataset.buy); return; }
   if (e.target.closest && e.target.closest("[data-satchel-close]")) { openSatchel.open = false; const m = document.getElementById("modal"); m.hidden = true; m.innerHTML = ""; }
@@ -405,33 +834,46 @@ function openBattle(id) {
   battle = newBattle(horde, state.level || 1, (state.skills || []).length);
   guardCombatMusic(); lcSound("music", "combat");
   battle.you = playerHp();
-  battle.log = horde.name + " steps out. The field is " + scale().name + ". Strike, guard, or use your move. Standing idle invites a blow. A loss takes nothing.";
+  battle.gear = gearBonus(state);
+  if (battle.gear.hp) { battle.youMax += battle.gear.hp; battle.you = Math.min(battle.youMax, battle.you + battle.gear.hp); }
+  loadArtManifest();
+  if (battle.boss) { battle.creatureId = "boss"; battle.creature = { ...battle.creature, id: "boss", name: horde.base || "Weekly Boss" }; }
+  const cur = { lordId: battle.lordId, lordArt: battle.lordId ? lordArt(battle.lordId) : null, boss: battle.boss, spawnId: horde.id, hordeId: battle.hordeId, creatureId: battle.creatureId, creatureName: battle.creature.name, band: horde.band || bandFor(battle.level).band, level: battle.level, art: artFor(battle.hordeId, battle.creatureId) };
+  battle.current = cur; LCCurrent.v = cur;
+  try { window.dispatchEvent(new CustomEvent("lifecraft:battlecreature", { detail: cur })); } catch (e) {}
+  battle.log = battle.creature.name + " leads the " + horde.name + ". Strike, guard, or use your move. Standing idle invites a blow. A loss takes nothing.";
   paintBattle();
   armIdle();
   fanfare("gate");
+  if (!tutorialSeen()) openTutorial(0);
 }
 function armIdle() {
   const b = battle;
   if (!b) return;
   clearTimeout(b.idleTimer);
+  if (b.paused) return; // tutorial open: the horde waits; re-armed (full idleMs) when it closes
   b.idleTimer = setTimeout(() => {
     if (battle !== b) return;
     const m = document.getElementById("modal");
     if (m.hidden || !m.querySelector(".lc3d")) { battle = null; lcSound("music", "hub"); return; } // battle screen was closed elsewhere
-    if (!b.busy) battleAct("idle");
+    if (!b.busy && !b.paused) battleAct("idle");
   }, HORDE_CONFIG.idleMs);
 }
 function battleAct(action) {
   const b = battle;
   if (!b || b.busy) return;
+  if (b.paused && action !== "idle") { const el = document.getElementById("lc-tut"); if (el && !el.hidden) closeTutorial(); } // acting ends the tutorial
   clearTimeout(b.idleTimer);
   if (action === "heal" || action === "fury") { const p = potions(); if (!(p[action] > 0)) return; p[action]--; }
   b.busy = true;
+  const youBefore = b.you;
   const r = battleStep(b, action);
+  // Engine hook for tests/debug: HP right after the player's action, before the horde's counter.
+  battleAct.last = { action: r.action, dealt: r.dealt, healed: r.healed || 0, taken: r.taken, youBefore, youAfterAct: youBefore + (r.healed || 0) - (r.thorns || 0), turn: b.turn };
   const atk = attackFor(state.className, state.level);
   const verb = r.action === "special" ? atk.name + " lands for " + r.dealt + "." : r.action === "strike" ? "You land a blow for " + r.dealt + "." : r.action === "guard" ? "You raise a guard." : r.action === "heal" ? "You drink a healing potion (+" + r.healed + " HP)." : r.action === "fury" ? "Fury burns: your next " + HORDE_CONFIG.furyTurns + " attacks hit harder." : "You hesitate.";
   b.crit = !!r.crit; b.healed = r.healed || 0;
-  if (r.dealt) { b.struck = true; b.phase = "strike"; b.lastHit = r.dealt; b.log = (r.crit ? "CRITICAL! " : "") + verb; SFX.play(r.crit ? "crit" : r.action === "special" ? "special" : "attack"); }
+  if (r.dealt) { b.struck = true; b.phase = "strike"; b.lastHit = r.dealt; b.log = (r.crit ? "CRITICAL! " : "") + verb; SFX.play(r.crit ? "crit" : r.action === "special" ? "special" : "attack"); if (r.crit) HAPTICS.buzz("crit"); }
   else if (r.action === "heal" || r.action === "fury") { b.phase = "potion"; b.potion = r.action; b.log = verb; SFX.play("potion"); }
   else { b.phase = r.action === "guard" ? "guard" : "open"; b.log = verb; if (r.action === "idle") SFX.play("miss"); }
   state.hp = Math.max(0, b.you);
@@ -440,7 +882,8 @@ function battleAct(action) {
   setTimeout(() => {
     if (battle !== b) return;
     b.phase = "answer"; b.lastHit = r.taken; state.hp = Math.max(0, b.you);
-    b.log = verb + " They answer for " + r.taken + "." + (b.focus ? " Your guard sets up the next blow." : "");
+    const extra = (r.events || []).map((e) => ({ dodge: "Dodged!", thorns: "Thorns sting for " + r.thorns + ".", burn: "You burn for " + r.burn + ".", regrow: "They regrow " + r.regrow + ".", crescendo: "Crescendo!", swarm: "The swarm bites again.", guardbreak: "Your guard cracks.", undertow: "The undertow drains your potion." }[e])).filter(Boolean);
+    b.log = extra.join(" ") + (extra.length ? " " : "") + verb + " " + (r.atkName ? b.creature.name + ": " + r.atkName + " for " + r.taken + "." : "They answer for " + r.taken + ".") + (b.focus ? " Your guard sets up the next blow." : "");
     b.crit = false;
     SFX.play("hit"); if (r.taken >= Math.max(1, b.youMax * 0.15) || r.over === "lose") setTimeout(() => SFX.play("injured"), 250);
     paintBattle();
@@ -477,6 +920,8 @@ function attackFor(cls, level) {
 // Life-size horde: N cut-out figures on depth rows, each with its own ground shadow, sway phase and
 // parallax depth. Phase classes on .cutscene drive lunge (answer), recoil (strike) and idle breathing.
 function hordeFigures(b) {
+  if (b.stalker) return `<div class="lc-horde lc-stalker-fig"><span class="lc-fig" style="--x:0%;--z:0px;--s:1;--d:0s">${stalkerFigure(b.stalker)}</span></div>`;
+  if (b.shadow) return `<div class="lc-horde lc-shadow-fig"><span class="lc-fig" style="--x:0%;--z:0px;--s:1;--d:0s"><i class="lc-shadow"></i><i class="lc-shadow-aura"></i><img src="${typeof charArt === "function" ? charArt(state.className, state.level, state.gender) : ""}" alt=""></span><i class="lc-embers"></i></div>`;
   const src = String(b.img || "assets/horde-ash.png").replace(/(-cut)?\.png$/, "-cut.png");
   const n = Math.max(1, Math.min(HORDE_CONFIG.battleFigures, Math.ceil((b.count || 3) / 2)));
   // Horde art is a 16:9 group cut-out: one life-size front rank plus darker echo ranks behind for depth.
@@ -499,38 +944,561 @@ function paintBattle() {
   const fx = (battle.crit ? " crit" : "") + (battle.phase === "potion" ? " potion-" + battle.potion : "");
   const burst = battle.phase === "potion" ? `<div class="lc-burst">${Array.from({ length: 14 }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div>` : "";
   const heal = battle.phase === "potion" && battle.healed ? `<b class="dmg heal">+${battle.healed}</b>` : "";
-  modal.innerHTML = `<div class="cutscene hit gate lc3d${fx} phase-${phase} ${battle.struck && battle.phase !== "potion" ? "shake" : ""}" data-cls="${esc(state.className)}" data-gender="${esc(state.gender || "male")}"><img class="backdrop" src="assets/battle-gate.jpg" alt=""><div class="flash"></div><div class="eyebrow">HORDE GATE</div><h2>${esc(battle.name)}</h2><div class="lc-stage"><div class="lc-floor"></div><div class="lc-fog"></div>${burst}${heal}<div class="duel"><div class="duelist you"><img src="${charArt(state.className, state.level, state.gender)}" alt=""><b>You</b><small data-you-hp>${Math.max(0, battle.you)} / ${battle.youMax}</small><i style="width:${youPct}%"></i></div><div class="pack-wrap">${dmg}${sparks}${hordeFigures(battle)}</div><div class="duelist foe"><b>${esc(battle.name)}</b><small>${battle.count} figures · <span data-foe-hp>${Math.max(0, battle.foe)} / ${battle.foeMax}</span></small><i style="width:${foePct}%"></i></div></div></div><p class="note">${esc(battle.log)}</p><div class="actions"><button class="primary" data-act="special" ${battle.cd > 0 ? "disabled" : ""}>${sp}</button><button class="ghost" data-act="strike">Strike</button><button class="ghost" data-act="guard">Guard</button><button class="ghost" data-act="potion" data-id="heal" ${potions().heal > 0 ? "" : "disabled"}>Heal ×${potions().heal || 0}</button><button class="ghost" data-act="potion" data-id="fury" ${potions().fury > 0 ? "" : "disabled"}>Fury ×${potions().fury || 0}</button><button class="ghost" data-act="leave-battle">Leave</button></div><div class="lc-shop"><small>Turn ${battle.turn + 1}${battle.fury ? " · fury " + battle.fury : ""}${battle.focus ? " · focused" : ""} · Gold ${state.coins || 0}</small><button class="ghost" data-buy="heal">Buy heal ${HORDE_CONFIG.potionPrice.heal}g</button><button class="ghost" data-buy="fury">Buy fury ${HORDE_CONFIG.potionPrice.fury}g</button></div></div>`;
+  modal.innerHTML = `<div class="cutscene hit gate lc3d${battle.boss ? " lc-boss" : ""}${fx} phase-${phase} ${battle.struck && battle.phase !== "potion" ? "shake" : ""}" data-cls="${esc(state.className)}" data-gender="${esc(state.gender || "male")}"><img class="backdrop" src="assets/battle-gate.jpg" alt=""><div class="flash"></div>${lordBanner(battle)}<h2>${esc(battle.name)}</h2><div class="lc-stage"><div class="lc-floor"></div><div class="lc-fog"></div>${burst}${heal}<div class="duel"><div class="duelist you"><img src="${charArt(state.className, state.level, state.gender)}" alt=""><b>You</b><small data-you-hp>${Math.max(0, battle.you)} / ${battle.youMax}</small><i style="width:${youPct}%"></i></div><div class="pack-wrap">${battle.boss ? `<div class="lc-boss-aura"></div><div class="lc-sprite lc-boss-overlay" aria-hidden="true"></div>` : ""}${dmg}${sparks}${hordeFigures(battle)}</div><div class="duelist foe"><b>${esc(battle.name)}</b>${battle.trait ? `<span class="lc-trait" data-trait="${battle.trait.id}" title="${esc(battle.trait.tip)}" aria-label="${esc(battle.trait.name + ": " + battle.trait.tip)}"><b class="lc-ticon">${battle.trait.icon}</b>${esc(battle.trait.name)}</span>` : ""}<small>${esc(battle.creature ? battle.creature.name : "")} · ${battle.count} figures · <span data-foe-hp>${Math.max(0, battle.foe)} / ${battle.foeMax}</span></small><i style="width:${foePct}%"></i></div></div></div><p class="note">${esc(battle.log)}</p><div class="actions"><button class="primary" data-act="special" ${battle.cd > 0 ? "disabled" : ""}>${sp}</button><button class="ghost" data-act="strike">Strike</button><button class="ghost" data-act="guard">Guard</button><button class="ghost lc-chip lc-rarity lc-rarity-uncommon" data-act="potion" data-id="heal" ${potions().heal > 0 ? "" : "disabled"}>Heal ×${potions().heal || 0}</button><button class="ghost lc-chip lc-rarity lc-rarity-rare" data-act="potion" data-id="fury" ${potions().fury > 0 ? "" : "disabled"}>Fury ×${potions().fury || 0}</button><button class="ghost" data-act="leave-battle">Leave</button><button class="ghost lc-tut-btn" data-tut aria-label="How battles work">?</button></div><div class="lc-shop"><small>${battle.gear && (battle.gear.atk || battle.gear.def) ? `<span class="lc-gear" title="From equipped gear">Gear +${Math.round(battle.gear.atk * 100)}% atk · -${Math.round(battle.gear.def * 100)}% dmg</span> · ` : ""}Turn ${battle.turn + 1}${battle.fury ? " · fury " + battle.fury : ""}${battle.focus ? " · focused" : ""} · Gold ${state.coins || 0}</small><button class="ghost" data-buy="heal">Buy heal ${HORDE_CONFIG.potionPrice.heal}g</button><button class="ghost" data-buy="fury">Buy fury ${HORDE_CONFIG.potionPrice.fury}g</button></div></div>`;
+  if (battle.boss) paintBossOverlay();
+  if (battle.stalker) dressStalker();
 }
 function winBattle() {
   const b = battle;
   if (!b) return;
+  if (b.shadow) return shadowWin(b);
+  if (b.stalker) return stalkerWin(b);
   const C = HORDE_CONFIG;
   const horde = FIELD.hordes.find((item) => item.id === b.id) || { name: b.name };
-  const quest = { id: "horde-" + b.id, title: "Hold the " + horde.name, pillar: "Body", type: "Personal", xp: Math.round(C.xpBase + b.level * C.xpPerLvl), coins: Math.round(C.goldBase + b.level * C.goldPerLvl), status: "active" };
+  const BM = b.boss ? C.boss : null;
+  const quest = { id: "horde-" + b.id, title: "Hold the " + horde.name, pillar: "Body", type: "Personal", xp: Math.round((C.xpBase + b.level * C.xpPerLvl) * (BM ? BM.xpMult : 1)), coins: Math.round((C.goldBase + b.level * C.goldPerLvl) * (BM ? BM.goldMult : 1)), status: "active" };
   const lvl0 = state.level;
   const result = LifeCraftEngine.completeQuest(state, quest, { seal: "horde" });
   if (result.success) {
     state = { ...state, ...result.updatedUser };
-    keepDrop(result.chest);
+    shadowGateApply(state);
+    if (BM && !isGearDrop(result.chest)) result.chest = bossJewel(); // boss loot is always gear
+    randomizeDrop(result.chest, state.level, null, BM ? { minRarity: BM.minRarity } : null);
+    if (BM && result.chest.kind !== "ring" && result.chest.kind !== "necklace") keepDrop(result.chest);
+    else if (BM) { state.trinkets = state.trinkets || []; state.trinkets.unshift(result.chest); } // keep, don't auto-equip
+    else keepDrop(result.chest);
   }
   state.hp = Math.max(1, b.you);
+  try { recordFight(b, "win", { xp: quest.xp, gold: quest.coins, drop: result.success ? result.chest : null }); } catch (e) {}
   let potion = null;
   if (Math.random() < C.potionDropChance) { potion = Math.random() < 0.6 ? "heal" : "fury"; potions()[potion]++; }
   save();
   battle = null; lcSound("music", "hub");
-  respawnHorde(b.id);
+  if (BM) { const bw = bossWinsState(); bw[b.week] = { t: Date.now(), lordId: b.lordId || null }; state[BM.saveKey] = bw; const bi = FIELD.hordes.findIndex((h) => h.id === b.id); if (bi >= 0) FIELD.hordes.splice(bi, 1); save(); }
+  else respawnHorde(b.id);
   world.gated = "";
   const drop = result.success ? result.chest : null;
-  revealRitual(drop ? drop.name : "You hold the ground", (drop && drop.img) || "assets/cache-open.jpg", `+${quest.xp} XP · +${quest.coins} gold. ${drop ? esc(drop.buff || "") : "The cache held a note."} ${potion ? "Found a " + (potion === "heal" ? "healing" : "fury") + " potion. " : ""}The horde scatters and gathers elsewhere.`, "THE HORDE BREAKS", quest.xp, drop && drop.rarity);
-  SFX.play("victory"); setTimeout(() => SFX.play(state.level > lvl0 ? "levelup" : "loot"), 450);
+  revealRitual(drop ? drop.name : "You hold the ground", (drop && drop.img) || "assets/cache-open.jpg", `+${quest.xp} XP · +${quest.coins} gold. ${drop ? esc(drop.buff || "") : "The cache held a note."} ${potion ? "Found a " + (potion === "heal" ? "healing" : "fury") + " potion. " : ""}The horde scatters and gathers elsewhere.`, BM ? "THE WEEKLY BOSS FALLS" : "THE HORDE BREAKS", quest.xp, drop && drop.rarity);
+  decorateReveal(drop);
+  SFX.play("victory"); HAPTICS.buzz("victory"); setTimeout(() => SFX.play(state.level > lvl0 ? "levelup" : "loot"), 450);
   paintWorld();
 }
-function loseBattle() {
-  // A defeat takes NOTHING: state is never touched here. The player simply steps back.
-  battle = null; lcSound("music", "hub");
-  state.hp = Math.max(1, Math.round(playerMaxHp() * HORDE_CONFIG.retreatHp)); // HP only; rest restores it
-  save();
-  SFX.play("defeat");
-  document.getElementById("modal").innerHTML = `<div class="cutscene"><div class="eyebrow">YOU STEP BACK</div><h2>The horde still waits.</h2><p class="note">No XP, gold, level, or gear was taken. Guard to set up blows and use your class move. You can return later.</p><button class="primary" data-act="close">Leave the ground</button></div>`;
+// Post-process app.js revealRitual (not edited): rarity classes, stat lines, ilvl, mythic shake + sound,
+// optional ArtBot frame/overlay from manifest (art.battle.rarity_<tier>_frame / _overlay), CSS fallback.
+function rarityArt(r) {
+  const k = String(r || "common").toLowerCase();
+  return { frame: uiArt("frame_" + k), badge: uiArt("badge_" + k), loot: RARITY_ORDER.indexOf(r) >= 3 ? uiArt("loot_" + k) : null };
 }
-window.LCBattle = { revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };
+function lineHtml(drop, i, l) {
+  const r = drop.rolls && drop.rolls[i], ic = r && STAT_ICON[r.k];
+  return `<li>${ic ? `<img class="lc-r-icon" src="${uiArt("icon_" + ic)}" alt="" onerror="this.remove()">` : ""}${esc(l)}</li>`;
+}
+function bossJewel() {
+  const stamp = "item-boss-" + Date.now(), kind = Math.random() < 0.5 ? "ring" : "necklace";
+  return { uniqueItemID: stamp, id: stamp, baseItemID: stamp, name: (weeklyBoss().name + (kind === "ring" ? "'s Signet" : "'s Torc")), class: state.className || "Any",
+    slot: kind, kind, stats: {}, type: "JEWEL", level: Math.max(1, state.level || 1), img: kind === "ring" ? "assets/ring-rune.jpg" : "assets/torc-storm.jpg", text: "Taken from the weekly boss.", quantity: 1 };
+}
+function decorateReveal(drop) {
+  try {
+    const el = document.querySelector("#modal .cutscene.ritual");
+    if (!el || !drop) return;
+    const rar = drop.rarity || "Common", k = rar.toLowerCase();
+    el.className += " " + rarityClass(rar) + " lc-reveal";
+    el.dataset.rarity = k;
+    const art = rarityArt(rar);
+    const pop0 = el.querySelector(".loot-pop");
+    if (pop0 && art.frame) { const fr = new Image(); fr.onload = () => { if (pop0.isConnected) { const w = document.createElement("span"); w.className = "lc-r-wrap"; pop0.replaceWith(w); w.appendChild(pop0); w.insertAdjacentHTML("beforeend", `<img class="lc-r-frame" src="${art.frame}" alt="">`); el.classList.add("lc-has-frame"); } }; fr.src = art.frame; }
+    if (art.loot) { el.insertAdjacentHTML("beforeend", `<div class="lc-sprite lc-r-sprite" aria-hidden="true"></div>`); spriteSheet(el.querySelector(".lc-r-sprite"), art.loot); }
+    const h2 = el.querySelector("h2");
+    if (h2) { h2.classList.add("lc-r-name"); h2.insertAdjacentHTML("afterend", `<div class="lc-r-badge"><img src="${art.badge}" alt="" onerror="this.remove()"><span>${esc(rar)}</span>${drop.ilvl ? `<small>Item level ${drop.ilvl}</small>` : ""}</div>${drop.lines ? `<ul class="lc-r-lines">${drop.lines.map((l, i) => lineHtml(drop, i, l)).join("")}</ul>` : ""}`); }
+    const pop = el.querySelector(".loot-pop"); if (pop) pop.classList.add("lc-r-item");
+    if (RARITY_ORDER.indexOf(rar) >= 4) el.insertAdjacentHTML("beforeend", `<div class="lc-r-edge">${Array.from({ length: 10 }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div>`);
+    if (k === "mythic") { el.insertAdjacentHTML("beforeend", `<div class="lc-r-bolt"></div><div class="lc-r-bolt b2"></div>`); document.body.classList.add("lc-mythic-shake"); setTimeout(() => document.body.classList.remove("lc-mythic-shake"), 700); setTimeout(() => SFX.play("mythic"), 200); HAPTICS.buzz("defeat"); }
+    else if (k === "legendary") setTimeout(() => SFX.play("crit"), 200);
+  } catch (e) {}
+}
+function lordBanner(b) {
+  if (b.shadow) return `<div class="lc-lord lc-shadow-tag" style="--lord:#b06bff"><b class="lc-lord-sigil">🪞</b><span>${b.final ? "THE FINAL SHADOW" : "YOUR SHADOW · LEVEL " + b.gate + " GATE"}</span><small class="lc-lord-aura" title="${esc(b.trait.tip)}">Mirror</small></div>`;
+  const L = b.lordId && HORDE_CONFIG.lords[b.lordId];
+  if (!L) return `<div class="eyebrow">HORDE GATE</div>`;
+  const art = lordArt(b.lordId), A = b.boss ? b.trait : b.aura;
+  return `<div class="lc-lord${art.banner ? " lc-lord-bn" : ""}" data-lord="${b.lordId}" style="--lord:${L.color};${art.banner ? `--banner:url('${art.banner}')` : ""}" title="${esc(L.lore)}">${art.sigil ? `<img class="lc-lord-sigil" src="${art.sigil}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'lc-lord-sigil',textContent:'${L.sigil}'}))">` : `<b class="lc-lord-sigil">${L.sigil}</b>`}<span>${b.boss ? "THE LORD HIMSELF" : "LEGION OF " + esc(L.name.toUpperCase())}</span>${A ? `<small class="lc-lord-aura" title="${esc(A.tip)}">${esc(A.name)}</small>` : ""}</div>`;
+}
+function paintBossOverlay() { const el = document.querySelector("#modal .lc-boss-overlay"); if (el && !el.classList.contains("on")) spriteSheet(el, uiArt("boss_overlay"), ["loop"]); }
+// ---- Battle stats/history (state.battleStats, versioned; migrate() fills missing fields, never drops data) ----
+const STATS_VER = 1, STATS_RECENT = 10;
+function battleStatsState() {
+  if (typeof state === "undefined" || !state) return null;
+  const o = state.battleStats && typeof state.battleStats === "object" ? state.battleStats : {};
+  const d = { v: STATS_VER, wins: 0, losses: 0, streak: 0, best: 0, byHorde: {}, bosses: 0, rarest: null, xp: 0, gold: 0, recent: [] };
+  for (const k of Object.keys(d)) if (o[k] === undefined || (typeof d[k] === "number" && typeof o[k] !== "number")) o[k] = d[k];
+  if (!Array.isArray(o.recent)) o.recent = [];
+  if (typeof o.byHorde !== "object" || !o.byHorde) o.byHorde = {};
+  o.v = STATS_VER;
+  state.battleStats = o;
+  return o;
+}
+function recordFight(b, result, extra) {
+  const st = battleStatsState(); if (!st || !b) return null;
+  extra = extra || {};
+  if (result === "win") { st.wins++; st.streak++; st.best = Math.max(st.best, st.streak); st.byHorde[b.hordeId] = (st.byHorde[b.hordeId] || 0) + 1; if (b.boss) st.bosses++; st.xp += extra.xp || 0; st.gold += extra.gold || 0; }
+  else { st.losses++; st.streak = 0; }
+  const drop = extra.drop;
+  if (drop && drop.rarity) {
+    const ri = RARITY_ORDER.indexOf(drop.rarity), cur = st.rarest ? RARITY_ORDER.indexOf(st.rarest.rarity) : -1;
+    if (ri > cur || (ri === cur && (drop.ilvl || 0) > (st.rarest.ilvl || 0))) st.rarest = { name: drop.name, rarity: drop.rarity, ilvl: drop.ilvl || drop.level || null, lines: drop.lines || null, t: Date.now() };
+  }
+  st.recent.unshift({ t: Date.now(), result, hordeId: b.hordeId, name: (HORDE_ROSTER[b.hordeId] || {}).name || b.name, creature: b.creature ? b.creature.name : "", level: b.level, turns: b.turn, boss: !!b.boss,
+    xp: extra.xp || 0, gold: extra.gold || 0, drop: drop ? { name: drop.name, rarity: drop.rarity || "Common" } : null });
+  st.recent.length = Math.min(st.recent.length, STATS_RECENT);
+  return st;
+}
+function openStats() {
+  const st = battleStatsState(), modal = document.getElementById("modal");
+  if (!st || battle) return;
+  openSatchel.open = false;
+  const total = st.wins + st.losses, pct = total ? Math.round(st.wins / total * 100) : 0;
+  const bw = bossWinsState();
+  const hordes = Object.keys(HORDE_CONFIG.lords).map((lid) => { const L = HORDE_CONFIG.lords[lid], n = L.hordes.reduce((a, h) => a + (st.byHorde[h] || 0), 0), bossN = Object.values(bw).filter((v) => v && v.lordId === lid).length;
+    return `<li class="lc-st-lord" style="--lord:${L.color};--banner:url('${lordArt(lid).banner}')"><span><img class="lc-lord-sigil" src="${lordArt(lid).sigil}" alt="${L.sigil}" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'lc-lord-sigil',textContent:'${L.sigil}'}))"> ${esc(L.name)} <small>${esc(L.sin)}</small></span><b>${n}${bossN ? ` <small>· 👑${bossN}</small>` : ""}</b></li>` + L.hordes.map((id) => `<li class="lc-st-sub"><span>${esc(HORDE_ROSTER[id].name)}</span><b>${st.byHorde[id] || 0}</b></li>`).join(""); }).join("");
+  const r = st.rarest;
+  const rare = r ? `<div class="lc-st-rare ${rarityClass(r.rarity)} lc-chip"><span class="lc-r-badge">${esc(r.rarity)}${r.ilvl ? ` <small>Item level ${r.ilvl}</small>` : ""}</span><b class="lc-st-rname">${esc(r.name)}</b>${r.lines ? `<ul class="lc-r-lines">${r.lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}</div>` : `<p class="note">No drops yet. Win a fight!</p>`;
+  const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "now" : m < 60 ? m + "m" : m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; };
+  const recent = st.recent.length ? st.recent.map((f) => `<li class="${f.result}"><i>${f.result === "win" ? "✔" : "✖"}</i><span>${f.boss ? "👑 " : ""}${esc(f.name)}${f.creature ? ` · ${esc(f.creature)}` : ""} <small>Lvl ${f.level} · ${f.turns} turns · ${ago(f.t)}</small></span>${f.drop ? `<em class="${rarityClass(f.drop.rarity)} lc-chip">${esc(f.drop.name)}</em>` : f.result === "win" ? `<em>+${f.xp} XP</em>` : `<em>restored</em>`}</li>`).join("") : `<li class="none">No fights yet.</li>`;
+  modal.hidden = false;
+  modal.innerHTML = `<div class="cutscene lc-stats"><div class="eyebrow">BATTLE RECORD</div><h2>Your fights</h2>
+    <div class="lc-st-grid"><div><b>${st.wins}</b><small>Wins</small></div><div><b>${st.losses}</b><small>Losses</small></div><div><b>${pct}%</b><small>Win rate</small></div>
+    <div><b>${st.streak}</b><small>Streak</small></div><div><b>${st.best}</b><small>Best streak</small></div><div><b>${st.bosses}</b><small>Bosses</small></div>
+    <div><b>${st.xp}</b><small>XP earned</small></div><div><b>${st.gold}</b><small>Gold earned</small></div></div>
+    <h3>Rarest drop</h3>${rare}<h3>Wins per lord</h3><ul class="lc-st-hordes">${hordes}</ul>${stalkerCodexHtml()}<h3>Last fights</h3><ul class="lc-st-recent">${recent}</ul>
+    <div class="actions"><button class="ghost" data-stats-back>Back to Satchel</button><button class="primary" data-satchel-close>Close</button></div></div>`;
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest ? e.target : null; if (!t) return;
+  if (t.closest("[data-stats]")) { e.stopPropagation(); openStats(); return; }
+  if (t.closest("[data-stats-back]")) { e.stopPropagation(); const m = document.getElementById("modal"); m.hidden = true; m.innerHTML = ""; openSatchel(); }
+}, true);
+// ---- Shadow Self: gates, XP bank, mirror battle ----
+function shadowState() {
+  if (typeof state === "undefined" || !state) return null;
+  const o = state.shadowGates && typeof state.shadowGates === "object" ? state.shadowGates : {};
+  if (typeof o.cleared !== "object" || !o.cleared) o.cleared = {};
+  if (typeof o.tries !== "object" || !o.tries) o.tries = {};
+  if (typeof o.bank !== "number" || !(o.bank >= 0)) o.bank = 0;
+  o.final = !!o.final; o.v = 1;
+  state.shadowGates = o; return o;
+}
+function xpCost(L) { const E = typeof LifeCraftEngine !== "undefined" ? LifeCraftEngine : null; return E && E.xpToNext ? E.xpToNext(L) : Math.floor(100 * Math.pow(Math.max(1, L), 1.15)); }
+function activeGate(user) {
+  const S = HORDE_CONFIG.shadow, u = user || state; if (!S.enabled || !u) return null;
+  const sg = shadowState(); const L = u.level || 1;
+  for (const g of S.gates) if (L >= g && !(sg && sg.cleared[g])) return g;
+  return null;
+}
+// Enforce the gate on a user object: anything past the gate level (levels and XP) goes to the bank. Idempotent.
+// Lily: call LCBattle.shadowGateApply(user) in engine completeQuest before level-ups (see SHADOW-SPEC.md).
+function shadowGateApply(user) {
+  const u = user || state, sg = shadowState(); if (!u || !sg) return 0;
+  const g = activeGate(u); if (g == null) return 0;
+  let banked = Math.max(0, u.xp || 0);
+  while ((u.level || 1) > g) { u.level--; banked += xpCost(u.level); u.talents = Math.max(0, (u.talents || 0) - 1); }
+  u.xp = 0; sg.bank += banked;
+  return banked;
+}
+function shadowRelease() {
+  const sg = shadowState(); if (!sg || !sg.bank) return 0;
+  const n = sg.bank; sg.bank = 0; state.xp = (state.xp || 0) + n;
+  while (state.xp >= xpCost(state.level)) { state.xp -= xpCost(state.level); state.level++; state.talents = (state.talents || 0) + 1; if (activeGate()) { shadowGateApply(); break; } }
+  return n;
+}
+function shadowTaunt(gate) {
+  const S = HORDE_CONFIG.shadow, sg = shadowState(); // escalates with the gate and with each retry
+  const lines = S.taunts[Math.max(0, Math.min(S.taunts.length - 1, Math.max(S.gates.indexOf(gate) >> 1, (sg && sg.tries[gate]) || 0)))];
+  return lines[Math.floor(Math.random() * lines.length)];
+}
+function newShadowBattle(gate, user, rng, gearOverride) {
+  const S = HORDE_CONFIG.shadow, u = user || state, pl = u.level || 1, level = pl + S.ahead;
+  const b = newBattle({ id: "shadow-" + gate, level, hordeId: "velvet_masque", name: "Your Shadow", count: 1 }, pl, (u.skills || []).length, "elite", rng);
+  const atk = typeof attackFor === "function" && u.className ? attackFor(u.className, pl) : { name: "Mirror move" };
+  b.shadow = true; b.gate = gate; b.final = gate === S.gates[S.gates.length - 1]; b.lordId = null; b.aura = null;
+  b.trait = { id: "mirror", icon: "🪞", name: "Mirror", tip: "Your Shadow copies you: every " + S.mirrorEvery + " turns it casts your own " + atk.name + " back at you.", every: S.mirrorEvery, mult: S.mirrorMult, move: atk.name };
+  b.creature = { ...b.creature, id: "shadow", name: "Shadow " + (u.name || "Self"), def: 0.05, speed: 1, atk: 1, attacks: [{ id: "mirror", name: "Mirrored strike", mult: 1 }, { id: "sneer", name: "Shadow lunge", mult: 1.15, w: 0.5 }] };
+  b.creatureId = "shadow";
+  const g = gearOverride || gearBonus(u);
+  b.foeMax = b.foe = Math.round(b.foeMax / (b.creature.hp || 1) * S.hpMult * (1 + g.atk * S.gearMirror));
+  b.dmgScale = (b.dmgScale || 1) * S.atkMult * (1 - (S.atkLvlEase || 0) * Math.min(1, level / 100)) * (1 + g.def * S.gearMirror);
+  b.name = b.final ? "Your Shadow, Unbound" : "Your Shadow";
+  return b;
+}
+function openShadow() {
+  const gate = activeGate(); if (gate == null) return false;
+  const m = document.getElementById("modal");
+  if (battle && (m.hidden || !m.querySelector(".lc3d"))) battle = null;
+  if (battle) return false;
+  openSatchel.open = false; m.hidden = true; m.innerHTML = "";
+  battle = newShadowBattle(gate, state);
+  guardCombatMusic(); lcSound("music", "combat");
+  battle.you = playerHp(); battle.gear = gearBonus(state);
+  if (battle.gear.hp) { battle.youMax += battle.gear.hp; battle.you = Math.min(battle.youMax, battle.you + battle.gear.hp); }
+  const cur = { shadow: true, gate, final: battle.final, lordId: null, hordeId: "shadow", creatureId: "shadow", creatureName: battle.creature.name, level: battle.level, art: { dir: "art/shadow/", fallback: "css" } };
+  battle.current = cur; LCCurrent.v = cur;
+  try { window.dispatchEvent(new CustomEvent("lifecraft:battlecreature", { detail: cur })); } catch (e) {}
+  battle.log = "\u201c" + shadowTaunt(gate) + "\u201d Your Shadow blocks the way past level " + gate + ". A loss costs nothing.";
+  paintBattle(); armIdle(); fanfare("gate");
+  return true;
+}
+function shadowWin(b) {
+  const S = HORDE_CONFIG.shadow, sg = shadowState(), C = HORDE_CONFIG;
+  sg.cleared[b.gate] = Date.now();
+  const xp = Math.round((C.xpBase + b.level * C.xpPerLvl) * S.xpMult), gold = Math.round((C.goldBase + b.level * C.goldPerLvl) * S.goldMult);
+  const released = shadowRelease();
+  state.coins = (state.coins || 0) + gold; sg.bank += 0; state.xp = (state.xp || 0) + xp;
+  while (state.xp >= xpCost(state.level)) { state.xp -= xpCost(state.level); state.level++; state.talents = (state.talents || 0) + 1; if (activeGate()) { shadowGateApply(); break; } }
+  const drop = randomizeDrop(bossJewel(), state.level, null, { minRarity: b.final ? S.finalRarity : S.minRarity, rarity: b.final ? S.finalRarity : undefined });
+  drop.name = b.final ? "Crown of the Unbound Self" : "Shard of Your Shadow"; drop.text = b.final ? "You beat the last of yourself." : "A piece of the Shadow, yours now.";
+  state.trinkets = state.trinkets || []; state.trinkets.unshift(drop);
+  if (b.final) { sg.final = Date.now(); state.title = S.finalTitle; }
+  state.hp = Math.max(1, b.you);
+  try { recordFight({ ...b, hordeId: "shadow" }, "win", { xp, gold, drop }); } catch (e) {}
+  save();
+  battle = null; lcSound("music", "hub");
+  const note = b.final
+    ? `The Shadow kneels, and is gone. You are whole. +${xp} XP · +${gold} gold · title “${S.finalTitle}”. ${released ? released + " banked XP released." : ""}`
+    : `Your Shadow breaks apart. The way past level ${b.gate} is open. +${xp} XP · +${gold} gold. ${released ? released + " banked XP released." : ""}`;
+  revealRitual(drop.name, drop.img, esc(note), b.final ? "THE FINAL SHADOW FALLS" : "YOUR SHADOW FALLS", xp, drop.rarity);
+  decorateReveal(drop);
+  SFX.play("victory"); HAPTICS.buzz("victory"); setTimeout(() => SFX.play("levelup"), 450);
+  paintShadowBanner(); paintWorld && paintWorld();
+}
+function paintShadowBanner() {
+  if (typeof document === "undefined" || !document.body || typeof state === "undefined") return;
+  let el = document.getElementById("lc-shadow-banner");
+  const g = activeGate();
+  if (g == null) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement("button"); el.id = "lc-shadow-banner"; el.type = "button"; el.setAttribute("data-shadow-open", ""); document.body.appendChild(el); }
+  const sg = shadowState();
+  el.innerHTML = `<b>🪞 Your Shadow awaits</b><small>Level ${g} gate${sg.bank ? ` · ${sg.bank} XP banked` : ""}${g === HORDE_CONFIG.shadow.gates[HORDE_CONFIG.shadow.gates.length - 1] ? " · FINAL" : ""}</small>`;
+}
+document.addEventListener("click", (e) => { const t = e.target.closest && e.target.closest("[data-shadow-open]"); if (t) { e.stopPropagation(); openShadow(); } }, true);
+document.addEventListener("DOMContentLoaded", () => { setInterval(() => { try { if (!battle && activeGate() != null) shadowGateApply(); paintShadowBanner(); } catch (e) {} }, 3000); setTimeout(paintShadowBanner, 800); });
+// ---- First-fight tutorial: 4 short steps, skippable, shown once (state.battleTutorial + localStorage fallback),
+// replayable from the battle "?" button or the Satchel. The horde's idle auto-attack is paused while it's open.
+const TUTORIAL = [
+  { t: "Health bars", b: "The bar under you is your health. The bar under the horde is theirs. Empty theirs first to win." },
+  { t: "Strike or Guard", b: "Strike hits the horde. Guard blocks most of the next blow and makes your next attack stronger. Standing idle lets the horde hit you for free." },
+  { t: "Your class move", b: "The gold button is your class move. It hits much harder and is ready every 3 turns." },
+  { t: "Potions, and no risk", b: "Heal and Fury potions use a turn. Buy more with gold in the shop row or the Satchel. Losing costs nothing: you're healed and can try again." }
+];
+const TUT_KEY = "lifecraft.battleTutorial";
+function tutorialSeen() { try { if (state && state.battleTutorial) return true; return localStorage.getItem(TUT_KEY) === "1"; } catch (e) { return !!(state && state.battleTutorial); } }
+function markTutorialSeen() { try { state.battleTutorial = 1; save(); } catch (e) {} try { localStorage.setItem(TUT_KEY, "1"); } catch (e) {} }
+function openTutorial(step) {
+  step = step || 0;
+  let el = document.getElementById("lc-tut");
+  if (!el) { el = document.createElement("div"); el.id = "lc-tut"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); document.body.appendChild(el); }
+  if (battle) { battle.paused = true; clearTimeout(battle.idleTimer); }
+  const s = TUTORIAL[step], last = step === TUTORIAL.length - 1;
+  el.dataset.step = step;
+  el.innerHTML = `<div class="lc-tut-card"><div class="lc-tut-dots">${TUTORIAL.map((_, i) => `<i class="${i === step ? "on" : ""}"></i>`).join("")}</div><small>HOW BATTLES WORK · ${step + 1}/${TUTORIAL.length}</small><h3>${esc(s.t)}</h3><p>${esc(s.b)}</p><div class="lc-tut-actions"><button class="ghost" data-tut-skip>Skip</button><button class="primary" data-tut-next>${last ? "Got it" : "Next"}</button></div></div>`;
+  el.hidden = false;
+}
+// Close the tutorial if the battle screen goes away (other modals must never sit under it).
+document.addEventListener("DOMContentLoaded", () => { const m = document.getElementById("modal"); if (m && typeof MutationObserver === "function") new MutationObserver(() => { const el = document.getElementById("lc-tut"); if (el && !el.hidden && (m.hidden || !m.querySelector(".lc3d"))) closeTutorial(); }).observe(m, { childList: true, attributes: true, attributeFilter: ["hidden"] }); });
+function closeTutorial() {
+  const el = document.getElementById("lc-tut"); if (el) { el.hidden = true; el.innerHTML = ""; }
+  markTutorialSeen();
+  if (battle) { battle.paused = false; armIdle(); }
+}
+document.addEventListener("click", (e) => {
+  const c = e.target.closest ? e.target : null; if (!c) return;
+  if (c.closest("[data-tut-next]")) { e.stopPropagation(); const n = +document.getElementById("lc-tut").dataset.step + 1; if (n >= TUTORIAL.length) closeTutorial(); else openTutorial(n); return; }
+  if (c.closest("[data-tut-skip]")) { e.stopPropagation(); closeTutorial(); return; }
+  if (c.closest("[data-tut]")) { e.stopPropagation(); openTutorial(0); }
+}, true);
+function loseBattle() {
+  // Losing is just not winning: no game over. HP is restored (defeatHpRestore) and NOTHING else changes
+  // (xp, gold, items, potions untouched). The horde stays on the field and can be re-fought right away.
+  const b = battle;
+  battle = null; lcSound("music", "hub");
+  state.hp = Math.max(1, Math.round(playerMaxHp() * HORDE_CONFIG.defeatHpRestore));
+  loseBattle.lastId = b ? b.id : null;
+  if (b && b.stalker) stalkerEscape(b);
+  if (b && b.shadow) { const sg = shadowState(); sg.tries[b.gate] = (sg.tries[b.gate] || 0) + 1; }
+  try { recordFight(b, "lose"); } catch (e) {}
+  save();
+  SFX.play("defeat"); HAPTICS.buzz("defeat");
+  const again = loseBattle.lastId && (String(loseBattle.lastId).startsWith("shadow-") || FIELD.hordes.some((h) => h.id === loseBattle.lastId)) ? `<button class="primary" data-battle-refight="${esc(loseBattle.lastId)}">Fight again</button>` : "";
+  document.getElementById("modal").innerHTML = `<div class="cutscene lc-defeat"><div class="eyebrow">NOT THIS TIME</div><h2>The horde holds. You're restored, try again!</h2><p class="note">HP fully restored. No XP, gold, items, or potions were lost. Tip: guard to set up a big blow and use your class move when it's ready.</p><div class="actions">${again}<button class="ghost" data-act="close">Back to the map</button></div></div>`;
+  paintSatchelBtn();
+}
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest && e.target.closest("[data-battle-refight]");
+  if (!btn) return;
+  e.stopPropagation();
+  const m = document.getElementById("modal"); m.hidden = true; m.innerHTML = "";
+  if (String(btn.dataset.battleRefight).startsWith("shadow-")) openShadow(); else openBattle(btn.dataset.battleRefight);
+}, true);
+// 30 original stalkers. place: any|park|alley|water|road|woods|home; hours: [from, to) local (wraps midnight) or null; weather is flavour only.
+const STALKERS = {
+  butcher_hollow: { name: "The Butcher of Hollow Lane", intro: "A wet chop echoes from a doorway that wasn't there a moment ago.", weapon: "cleaver", place: "alley", hours: [19, 5], rarity: "Rare", trait: { id: "burn", name: "Deep Cuts", tip: "His cleaver opens wounds that keep bleeding for 2 turns.", burnFrac: 0.03, burnTurns: 2 } },
+  grinning_gus: { name: "Grinning Gus", intro: "A carnival tune drifts from nowhere. Gus is still smiling. Gus is always smiling.", weapon: "balloon wire", place: "park", hours: null, rarity: "Uncommon", trait: { id: "ambush", name: "Surprise!", tip: "His first blow lands twice as hard.", mult: 2 } },
+  lantern_man: { name: "The Lantern Man", intro: "A swinging light on the path ahead. It doesn't get closer. Then it is right beside you.", weapon: "hooked lantern", place: "any", hours: [18, 21], rarity: "Rare", trait: { id: "veil", name: "False Light", tip: "You strike at the light, not the man: a chance to miss.", dodge: 0.15 } },
+  the_gentleman: { name: "The Gentleman", intro: "A tall figure in a pressed suit tips a hat over a face that isn't there.", weapon: "walking cane", place: "road", hours: [20, 4], rarity: "Epic", trait: { id: "guardbreak", name: "Impeccable Manners", tip: "He waits politely for your guard to drop: guarding blocks less.", guardTaken: 0.55 } },
+  sister_hush: { name: "Sister Hush", intro: "Someone behind you whispers 'shhh'. The birds stop singing.", weapon: "rosary garrote", place: "park", hours: null, rarity: "Uncommon", trait: { id: "hush", name: "Vow of Silence", tip: "Your class move takes an extra turn to recover.", cdAdd: 1 } },
+  the_drowned_bride: { name: "The Drowned Bride", intro: "Wet footprints lead out of the water and stop at your feet.", weapon: "veil of weeds", place: "water", hours: null, rarity: "Rare", trait: { id: "undertow", name: "Cold Embrace", tip: "Her cold weakens potions.", healMult: 0.6, furyDrain: 1 } },
+  mister_tally: { name: "Mister Tally", intro: "Scratch, scratch. Someone is counting your steps on the wall.", weapon: "chalk-blade", place: "alley", hours: null, rarity: "Common", trait: { id: "crescendo", name: "Final Count", tip: "When he's nearly beaten he strikes much harder.", below: 0.35, atkMult: 1.4 } },
+  rain_coat: { name: "The Man in the Yellow Raincoat", intro: "It isn't raining. His coat is dripping anyway.", weapon: "rusted umbrella spike", place: "road", hours: null, rarity: "Common", weather: "rain", trait: { id: "burn", name: "Rust Wound", tip: "Rust lingers in every cut.", burnFrac: 0.025, burnTurns: 2 } },
+  pale_jogger: { name: "The Pale Jogger", intro: "Footsteps match yours exactly. When you stop, they take one more step.", weapon: "bare hands", place: "park", hours: [5, 8], rarity: "Common", trait: { id: "swarm", name: "Relentless Pace", tip: "A chance to strike twice.", chance: 0.3, mult: 0.5 } },
+  the_tollkeeper: { name: "The Tollkeeper", intro: "A barrier arm drops across an empty road. 'Payment is due.'", weapon: "coin-edged hook", place: "road", hours: [22, 5], rarity: "Rare", trait: { id: "feast", name: "Exact Change", tip: "He takes his fee: heals for part of every blow.", steal: 0.2 } },
+  scarecrow_tom: { name: "Old Scarecrow Tom", intro: "The field had a scarecrow. The field is empty now.", weapon: "pitchfork", place: "woods", hours: [17, 23], rarity: "Uncommon", trait: { id: "regrow", name: "Straw Stuffing", tip: "He stuffs himself back together each turn.", healFrac: 0.03 } },
+  the_babysitter: { name: "The Babysitter", intro: "A phone rings in your pocket. No caller ID. 'Have you checked behind you?'", weapon: "kitchen scissors", place: "home", hours: [21, 2], rarity: "Rare", trait: { id: "ambush", name: "Behind You", tip: "Her first strike comes from where you weren't looking.", mult: 1.8 } },
+  fog_walker: { name: "The Fog Walker", intro: "The fog thickens into the shape of a man, then a smile.", weapon: "fog-hook", place: "water", hours: [4, 9], rarity: "Uncommon", weather: "fog", trait: { id: "veil", name: "Hidden in Mist", tip: "Hard to see, harder to hit.", dodge: 0.12 } },
+  dollmaker: { name: "The Dollmaker", intro: "A small porcelain hand rests on your shoulder. It's warm.", weapon: "needle and thread", place: "home", hours: null, rarity: "Epic", trait: { id: "thorns", name: "Stitched Back", tip: "Every cut you make, the thread pulls back into you.", thornsFrac: 0.12 } },
+  night_shift: { name: "Night Shift", intro: "A janitor's cart squeaks down a hall that leads nowhere. He's mopping something red.", weapon: "mop-handle shank", place: "alley", hours: [23, 5], rarity: "Common", trait: { id: "guardbreak", name: "Overtime", tip: "He works through your guard.", guardTaken: 0.5 } },
+  the_hitchhiker: { name: "The Hitchhiker", intro: "Thumb out. Head tilted. He's been standing there since you were born.", weapon: "tire iron", place: "road", hours: [19, 3], rarity: "Uncommon", trait: { id: "crescendo", name: "Long Way Home", tip: "Gets meaner as the ride goes on.", below: 0.5, atkMult: 1.25 } },
+  widow_web: { name: "The Widow of Weller Park", intro: "Black lace catches on the swings. They start to move.", weapon: "hatpin", place: "park", hours: [20, 4], rarity: "Rare", trait: { id: "burn", name: "Venom Pin", tip: "Her pin poisons you for a few turns.", burnFrac: 0.03, burnTurns: 3 } },
+  the_crooner: { name: "The Crooner", intro: "An old love song plays from a car with no driver. The window rolls down.", weapon: "microphone cord", place: "road", hours: [21, 3], rarity: "Common", trait: { id: "hush", name: "Last Dance", tip: "His song slows your class move.", cdAdd: 1 } },
+  stormcaller_sal: { name: "Stormcaller Sal", intro: "Thunder with no clouds. A grin lit by lightning.", weapon: "lightning rod", place: "any", hours: null, rarity: "Epic", weather: "storm", trait: { id: "ambush", name: "First Strike", tip: "His opening bolt hits brutally hard.", mult: 1.9 } },
+  ice_cream_man: { name: "The Ice-Cream Man", intro: "The jingle plays too slow. The truck has no wheels.", weapon: "scoop hook", place: "park", hours: [12, 18], rarity: "Uncommon", trait: { id: "feast", name: "Sweet Tooth", tip: "He savours each bite: heals a little when he hits.", steal: 0.15 } },
+  the_mourner: { name: "The Mourner", intro: "A black umbrella. A bouquet. Your name on the card.", weapon: "funeral spade", place: "woods", hours: null, rarity: "Rare", trait: { id: "regrow", name: "Grief Endures", tip: "Grief doesn't die easily: heals each turn.", healFrac: 0.035 } },
+  chain_lady: { name: "Chain Lady", intro: "A chain drags across concrete, link by link, behind every corner you turn.", weapon: "anchor chain", place: "water", hours: null, rarity: "Common", trait: { id: "swarm", name: "Whipping Links", tip: "Links lash twice.", chance: 0.3, mult: 0.45 } },
+  the_surveyor: { name: "The Surveyor", intro: "A tripod on the hill, aimed at you. Nobody behind it. Then somebody.", weapon: "measuring spike", place: "road", hours: [6, 18], rarity: "Common", trait: { id: "veil", name: "Measured Step", tip: "Always one step out of reach.", dodge: 0.1 } },
+  hollow_hymn: { name: "Hollow Hymn", intro: "A choir of one, humming under the bridge. The echo hums back wrong.", weapon: "bell clapper", place: "water", hours: [18, 24], rarity: "Uncommon", trait: { id: "crescendo", name: "Rising Hymn", tip: "Louder and deadlier as it weakens.", below: 0.4, atkMult: 1.35 } },
+  smiling_neighbor: { name: "The Smiling Neighbour", intro: "He waves from a window in a house that's been empty for years.", weapon: "garden shears", place: "home", hours: [16, 22], rarity: "Common", trait: { id: "thorns", name: "Hedge Thorns", tip: "Reaching for him draws your own blood.", thornsFrac: 0.1 } },
+  the_conductor: { name: "The Conductor", intro: "A whistle. A ticket punched in your hand. 'Last stop.'", weapon: "ticket punch", place: "road", hours: [0, 5], rarity: "Rare", trait: { id: "guardbreak", name: "All Aboard", tip: "No dodging the schedule: guarding blocks less.", guardTaken: 0.55 } },
+  moth_mother: { name: "Moth Mother", intro: "Every streetlight dims. Wings, thousands of them, and in the middle, her.", weapon: "dust-wings", place: "any", hours: [21, 4], rarity: "Epic", trait: { id: "undertow", name: "Dust Choke", tip: "Moth dust weakens potions and dulls fury.", healMult: 0.65, furyDrain: 1 } },
+  the_quiet_kid: { name: "The Quiet Kid", intro: "A child on a swing, facing away. 'Will you play with me forever?'", weapon: "jump rope", place: "park", hours: [17, 21], rarity: "Rare", trait: { id: "hush", name: "Shh, Game Time", tip: "Your class move recovers slower.", cdAdd: 1 } },
+  ferryman_ash: { name: "The Ash Ferryman", intro: "A rowboat glides out of the dark with no oars. He holds out his palm.", weapon: "oar blade", place: "water", hours: [22, 5], rarity: "Legendary", trait: { id: "feast", name: "The Fare", tip: "He collects: heals for a share of every blow.", steal: 0.18 } },
+  the_long_man: { name: "The Long Man", intro: "Too tall for the doorway. Too tall for the street. Bending down to look at you.", weapon: "reaching hands", place: "any", hours: [0, 4], rarity: "Legendary", trait: { id: "ambush", name: "Out of Reach", tip: "He strikes first, from much too far away.", mult: 1.9 } }
+};
+// ---- Stalkers: 30 ORIGINAL ambush enemies (no real people, no film icons). Ambush while moving, scaled by
+// localStorage "lifecraft.scares" (0 off, 1 low, 2 medium, 3 high). Losing costs nothing. See STALKERS-SPEC.md. ----
+const STALKER_CFG = {
+  checkMs: 15000,               // ambush roll cadence while moving
+  moveM: 15,                    // must have moved this far since the last check
+  chance: [0, 0.012, 0.03, 0.06], // per-check roll by scare level
+  gapMin: [Infinity, 30, 25, 20], // minutes between ambushes by scare level (never closer)
+  lurkChance: 0.6,              // share of rolls that first show a lurker (dread phase) instead of an instant ambush
+  lurkMin: 70, lurkMax: 140, lurkTrigger: 22, lurkCreep: 5, lurkMs: 8 * 60 * 1000, uneaseR: 160,
+  hpMult: 1.15, atkMult: 0.95, ahead: 0,
+  xpMult: 2, goldMult: 2, minRarity: "Rare",
+  rarityW: { Common: 10, Uncommon: 6, Rare: 3, Epic: 1.2, Legendary: 0.4 },
+  placeBoost: 3, artRoot: "art/stalkers/"
+};
+const STALKER_CODEX_VER = 1;
+function scareLevel() { try { const v = localStorage.getItem("lifecraft.scares"); const n = v == null ? 2 : +v; return n >= 0 && n <= 3 ? n : 2; } catch (e) { return 2; } }
+function inHours(h, hr) { if (!h) return true; const [a, b] = h; return a <= b ? hr >= a && hr < b : hr >= a || hr < b; }
+// Place kind near the player: LifeCraftMap.placeKind(lat,lng) if the map provides it (spec), else road/park via nearestRoad.
+function stalkerPlace(p) {
+  const M = window.LifeCraftMap; if (!M || !p) return null;
+  try { if (typeof M.placeKind === "function") { const k = M.placeKind(p.lat, p.lng); if (k) return String(k); } } catch (e) {}
+  try { if (typeof M.nearestRoad === "function") { const r = M.nearestRoad(p.lat, p.lng, 30); if (r) return r.kind === "path" ? "park" : "road"; } } catch (e) {}
+  return null;
+}
+function eligibleStalkers(hour, place) {
+  return Object.keys(STALKERS).filter((id) => inHours(STALKERS[id].hours, hour)).map((id) => { const s = STALKERS[id];
+    return { id, w: (STALKER_CFG.rarityW[s.rarity] || 1) * (place && s.place === place ? STALKER_CFG.placeBoost : 1) }; });
+}
+function pickStalker(hour, place, rng) { const l = eligibleStalkers(hour, place); return l.length ? pickW(l, rng || Math.random).id : null; }
+// Stalker art (ArtBot): manifest stalkers.<id> {dir, frames, portrait, height_m} from assets/sprites/manifest.json (shared with lords).
+// Lazy: only the encountered stalker's frames.json + one atlas are fetched; codex portraits load on demand (loading=lazy, found only).
+const STALKER_ART = { frames: {}, pending: {} };
+function stalkerManifest() { loadLordManifest(); return LORD_ART.stalkers || (ART.manifest && (ART.manifest.stalkers || (ART.manifest.battle_ui || {}).stalkers)) || null; }
+function stalkerArt(id) {
+  const m = stalkerManifest(), e = m && m[id];
+  const dir = e && e.dir ? (/^(assets|art)\//.test(e.dir) ? e.dir : "assets/" + e.dir).replace(/\/?$/, "/") : STALKER_CFG.artRoot + id + "/";
+  const f = (x) => x ? (/^(assets|art)\//.test(x) ? x : dir + x) : null;
+  return { dir, portrait: e ? f(e.portrait || "portrait.webp") : null, frames: e && e.frames !== false ? f(e.frames || "frames.json") : null, height_m: (e && +e.height_m) || 1.8, fromManifest: !!e };
+}
+function stalkerPhone() { return typeof matchMedia === "function" && matchMedia("(max-width: 600px)").matches; }
+// Fetch (once) the per-view frames for this stalker: views/34[/phone]/frames.json, atlas path resolved next to it.
+function loadStalkerFrames(id, cb) {
+  const a = stalkerArt(id); if (!a.frames || typeof fetch !== "function") return cb && cb(null);
+  const key = id + (stalkerPhone() ? ":phone" : "");
+  if (STALKER_ART.frames[key] !== undefined) return cb && cb(STALKER_ART.frames[key]);
+  (STALKER_ART.pending[key] = STALKER_ART.pending[key] || []).push(cb);
+  if (STALKER_ART.pending[key].length > 1) return;
+  const vdir = a.dir + "views/34/" + (stalkerPhone() ? "phone/" : "");
+  const done = (v) => { STALKER_ART.frames[key] = v; (STALKER_ART.pending[key] || []).forEach((f) => f && f(v)); delete STALKER_ART.pending[key]; };
+  try {
+    fetch(vdir + "frames.json").then((r) => r.ok ? r.json() : null).then((j) => {
+      if (!j || !j.clips || !j.cell) return done(null);
+      const alb = j.maps && j.maps.albedo ? (/^views\//.test(j.maps.albedo) ? a.dir + j.maps.albedo : vdir + j.maps.albedo) : vdir + "atlas_albedo.webp";
+      const img = new Image(); img.onload = () => done({ ...j, src: alb }); img.onerror = () => done(null); img.src = alb;
+    }).catch(() => done(null));
+  } catch (e) { done(null); }
+}
+// Billboard: CSS sprite on .lc-stalker-sil, clip by battle phase, scaled by height_m; CSS silhouette stays as fallback underneath.
+function mountStalkerBillboard(host, id, clip) {
+  if (!host) return;
+  loadStalkerFrames(id, (F) => {
+    if (!F || !host.isConnected) return;
+    const a = stalkerArt(id), C = F.clips[clip] || F.clips.idle; if (!C) return;
+    let bb = host.querySelector(".lc-s-bb");
+    if (!bb) { bb = document.createElement("i"); bb.className = "lc-s-bb"; host.appendChild(bb); }
+    host.classList.add("lc-s-art"); host.style.setProperty("--hm", (a.height_m / 1.8).toFixed(3));
+    const [cw, ch] = F.cell, [aw, ah] = F.atlas || [cw * F.cols, ch * F.rows];
+    bb.style.cssText = `background-image:url('${F.src}');aspect-ratio:${cw}/${ch};`;
+    const show = (i) => { const n = C.start + i, x = n % F.cols, y = Math.floor(n / F.cols); bb.style.backgroundSize = `${aw / cw * 100}% ${ah / ch * 100}%`; bb.style.backgroundPosition = `${F.cols > 1 ? x / (F.cols - 1) * 100 : 0}% ${F.rows > 1 ? y / (F.rows - 1) * 100 : 0}%`; };
+    clearInterval(host._t); let i = 0; show(0);
+    if (reducedMotion()) { show(clip === "death" ? C.count - 1 : 0); return; }
+    host._t = setInterval(() => { if (!host.isConnected) return clearInterval(host._t); i++; if (i >= C.count) { if (C.loop) i = 0; else { clearInterval(host._t); if (clip !== "death") mountStalkerBillboard(host, id, "idle"); return; } } show(i); }, 1000 / (C.fps || 8));
+  });
+}
+function stalkerStats() {
+  const st = battleStatsState(); if (!st) return null;
+  const o = st.stalkers && typeof st.stalkers === "object" ? st.stalkers : {};
+  if (typeof o.met !== "number") o.met = 0; if (typeof o.survived !== "number") o.survived = 0; if (typeof o.defeated !== "number") o.defeated = 0;
+  if (!o.codex || typeof o.codex !== "object") o.codex = {};
+  o.v = STALKER_CODEX_VER; st.stalkers = o; return o;
+}
+function newStalkerBattle(id, user, rng) {
+  const S = STALKERS[id], C = STALKER_CFG, u = user || state, pl = u.level || 1;
+  const b = newBattle({ id: "stalker-" + id, level: pl + C.ahead, hordeId: "velvet_masque", name: S.name, count: 1 }, pl, (u.skills || []).length, "elite", rng);
+  b.stalker = id; b.lordId = null; b.aura = null; b.noFleeTurns = 1;
+  b.trait = { icon: "🔪", ...S.trait, tip: S.trait.tip };
+  const crHp = (b.creature && b.creature.hp) || 1;
+  b.creature = { ...b.creature, id: "stalker", name: S.weapon.replace(/^./, (c) => c.toUpperCase()), def: 0.05, speed: 1, atk: 1, attacks: [{ id: "slash", name: "Strikes with the " + S.weapon, mult: 1 }, { id: "lunge", name: "Lunges out of the dark", mult: 1.25, w: 0.4 }] };
+  b.creatureId = "stalker";
+  b.foeMax = b.foe = Math.round(b.foeMax / crHp * C.hpMult);
+  b.dmgScale = (b.dmgScale || 1) * C.atkMult;
+  return b;
+}
+const STALK = { last: Date.now(), // no ambush in the first gapMin minutes of a session
+  pos: null, lurker: null, timer: null, uneaseT: null };
+function reducedMotion() { return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches; }
+function stalkerGapOk(now) { const g = STALKER_CFG.gapMin[scareLevel()]; return isFinite(g) && now - Math.max(STALK.last || 0, stalkerLast()) >= g * 60000; }
+function stalkerLast() { const o = stalkerStats(); return (o && o.last) || 0; }
+function stalkerBusy() { const m = typeof document !== "undefined" && document.getElementById("modal"); return !!battle || (m && !m.hidden); }
+// One tick: returns "ambush" | "lurk" | null. Exposed for tests with rng/now overrides.
+function stalkerTick(opts) {
+  opts = opts || {}; const now = opts.now || Date.now(), rng = opts.rng || Math.random, lvl = scareLevel();
+  if (!lvl || typeof stand !== "function" || stalkerBusy()) return null;
+  const p = stand();
+  if (STALK.lurker) return lurkerStep(p, now, true);
+  const moved = STALK.pos ? meters(p, STALK.pos) : 0; STALK.pos = { lat: p.lat, lng: p.lng };
+  if (!opts.force && (moved < STALKER_CFG.moveM || !stalkerGapOk(now) || rng() >= STALKER_CFG.chance[lvl])) return null;
+  const id = opts.id || pickStalker(new Date(now).getHours(), stalkerPlace(p), rng); if (!id) return null;
+  if (!opts.instant && rng() < STALKER_CFG.lurkChance) { spawnLurker(id, p, rng, now); return "lurk"; }
+  stalkerAmbush(id); return "ambush";
+}
+function spawnLurker(id, p, rng, now) {
+  const C = STALKER_CFG; let at = mapRandomWalkable(p, C.lurkMin, C.lurkMax);
+  if (at && meters(p, at) < C.lurkMin * 0.9) at = null; // Lily: the map's walkable picker can return a point inside lurkMin (seen at Lee Ridge); fall back to the ring
+  if (!at) { const a = rng() * Math.PI * 2, d = C.lurkMin + rng() * (C.lurkMax - C.lurkMin); at = { lat: p.lat + Math.cos(a) * d / 111320, lng: p.lng + Math.sin(a) * d / (111320 * Math.cos(p.lat * Math.PI / 180)) }; }
+  STALK.lurker = { id, lat: at.lat, lng: at.lng, t: now || Date.now() };
+  try { const M = window.LifeCraftMap; if (M && typeof M.addMarker === "function") M.addMarker({ id: "stalker-lurk", kind: "stalker", lat: at.lat, lng: at.lng, className: "lc-stalker-marker" }); } catch (e) {}
+  paintUnease();
+}
+function clearLurker() { STALK.lurker = null; try { const M = window.LifeCraftMap; if (M && typeof M.removeMarker === "function") M.removeMarker("stalker-lurk"); } catch (e) {} paintUnease(); }
+function lurkerStep(p, now, creep) {
+  const L = STALK.lurker, C = STALKER_CFG;
+  if (now - L.t > C.lurkMs) { clearLurker(); return null; }
+  const d = meters(p, L);
+  if (d <= C.lurkTrigger) { const id = L.id; clearLurker(); stalkerAmbush(id); return "ambush"; }
+  if (!creep) return null;
+  const f = Math.min(1, C.lurkCreep / d); L.lat += (p.lat - L.lat) * f; L.lng += (p.lng - L.lng) * f; // it creeps closer
+  try { const M = window.LifeCraftMap; if (M && typeof M.moveMarker === "function") M.moveMarker("stalker-lurk", L.lat, L.lng); } catch (e) {}
+  paintUnease(); return null;
+}
+// Unease: full-screen vignette + distortion that grows as the lurker nears; heartbeat/whisper (guarded); rare glimpse.
+function uneaseLevel() { if (!STALK.lurker || typeof stand !== "function") return 0; const d = meters(stand(), STALK.lurker); return Math.max(0, Math.min(1, 1 - (d - STALKER_CFG.lurkTrigger) / (STALKER_CFG.uneaseR - STALKER_CFG.lurkTrigger))); }
+function paintUnease() {
+  if (typeof document === "undefined" || !document.body) return;
+  let el = document.getElementById("lc-unease"); const u = uneaseLevel(), lvl = scareLevel();
+  if (!u || stalkerBusy()) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement("div"); el.id = "lc-unease"; el.setAttribute("aria-hidden", "true"); el.innerHTML = `<i class="lc-u-vig"></i><i class="lc-u-grain"></i><i class="lc-u-glimpse"></i>`; document.body.appendChild(el); }
+  el.style.setProperty("--u", (u * (lvl === 1 ? 0.55 : 1)).toFixed(2));
+  el.className = "lc-scare-" + lvl + (reducedMotion() ? " lc-rm" : "");
+  const now = Date.now();
+  if (now - (STALK.beat || 0) > 6000 - u * 4000) { STALK.beat = now; stalkerSound(u > 0.6 ? "stalker-whisper" : "stalker-heartbeat"); if (u > 0.5) HAPTICS.buzz("hit"); }
+  if (u > 0.55 && !reducedMotion() && Math.random() < 0.15) { el.classList.add("glimpse"); setTimeout(() => el.classList.remove("glimpse"), 420); }
+}
+function stalkerSound(ev) {
+  try { const LS = window.LifeCraftSound; if (LS && typeof LS.play === "function" && (!Array.isArray(LS.events) || LS.events.includes(ev))) { LS.play(ev); return true; } } catch (e) {}
+  return false;
+}
+// Jump scare entrance: flash (fade under reduced motion), screen shake, sting, haptic; then the fight.
+function stalkerAmbush(id) {
+  if (!STALKERS[id] || stalkerBusy()) return false;
+  const S = STALKERS[id], o = stalkerStats(), now = Date.now(), rm = reducedMotion(), lvl = scareLevel();
+  STALK.last = now; if (o) o.last = now;
+  const j = document.createElement("div"); j.id = "lc-jump"; j.className = "lc-scare-" + lvl + (rm ? " lc-rm" : ""); j.setAttribute("role", "alert");
+  const pa = stalkerArt(id).portrait; loadStalkerFrames(id); // warm this one stalker's atlas during the scare
+  j.innerHTML = `<div class="lc-j-fig">${pa ? `<img class="lc-j-portrait" src="${pa}" alt="" onerror="this.remove()">` : ""}${stalkerFigure(id)}</div><div class="lc-j-text"><b>${esc(S.name)}</b><span>${esc(S.intro)}</span></div>`;
+  document.body.appendChild(j);
+  if (!rm) { document.body.classList.add("lc-jump-shake"); setTimeout(() => document.body.classList.remove("lc-jump-shake"), 600); }
+  if (!stalkerSound("stalker-sting")) SFX.play("crit");
+  HAPTICS.buzz("defeat");
+  setTimeout(() => { j.remove(); openStalker(id); }, rm ? 1400 : 1100);
+  return true;
+}
+function stalkerFigure(id) {
+  const a = stalkerArt(id), S = STALKERS[id];
+  return `<span class="lc-stalker-sil" data-stalker="${id}" data-place="${S.place}" style="--hm:${(a.height_m / 1.8).toFixed(3)}"><i class="lc-s-head"></i><i class="lc-s-body"></i><i class="lc-s-eyes"></i></span>`;
+}
+function openStalker(id) {
+  const m = document.getElementById("modal");
+  if (battle && (m.hidden || !m.querySelector(".lc3d"))) battle = null;
+  if (battle || !STALKERS[id]) return false;
+  openSatchel.open = false; m.hidden = true; m.innerHTML = "";
+  loadArtManifest();
+  const o = stalkerStats(), now = Date.now();
+  if (o) { o.met++; const c = o.codex[id] || (o.codex[id] = { first: now, met: 0, defeated: 0 }); c.met++; }
+  try { save(); } catch (e) {}
+  battle = newStalkerBattle(id, state);
+  guardCombatMusic(); lcSound("music", "combat");
+  battle.you = playerHp(); battle.gear = gearBonus(state);
+  if (battle.gear.hp) { battle.youMax += battle.gear.hp; battle.you = Math.min(battle.youMax, battle.you + battle.gear.hp); }
+  const cur = { stalker: id, lordId: null, hordeId: "stalker", creatureId: "stalker", creatureName: STALKERS[id].name, level: battle.level, art: { dir: stalkerArt(id).dir, fallback: "css" } };
+  battle.current = cur; LCCurrent.v = cur;
+  try { window.dispatchEvent(new CustomEvent("lifecraft:battlecreature", { detail: cur })); } catch (e) {}
+  battle.log = STALKERS[id].intro + " There's no running yet. A loss costs nothing.";
+  paintBattle(); armIdle();
+  return true;
+}
+function stalkerWin(b) {
+  const C = HORDE_CONFIG, K = STALKER_CFG, S = STALKERS[b.stalker];
+  const quest = { id: "stalker-" + b.stalker + "-" + Date.now(), title: "Survive " + S.name, pillar: "Body", type: "Personal", xp: Math.round((C.xpBase + b.level * C.xpPerLvl) * K.xpMult), coins: Math.round((C.goldBase + b.level * C.goldPerLvl) * K.goldMult), status: "active" };
+  const lvl0 = state.level; let drop = null;
+  const result = LifeCraftEngine.completeQuest(state, quest, { seal: "horde" });
+  if (result.success) { state = { ...state, ...result.updatedUser }; shadowGateApply(state); drop = result.chest;
+    if (!isGearDrop(drop)) { drop = bossJewel(); drop.name = S.name + "'s " + (drop.kind === "ring" ? "Ring" : "Charm"); drop.text = "Taken from " + S.name + "."; }
+    randomizeDrop(drop, state.level, null, { minRarity: K.minRarity });
+    if (drop.kind === "ring" || drop.kind === "necklace") { state.trinkets = state.trinkets || []; state.trinkets.unshift(drop); } else keepDrop(drop); }
+  const o = stalkerStats();
+  if (o) { o.defeated++; const c = o.codex[b.stalker] || (o.codex[b.stalker] = { first: Date.now(), met: 1, defeated: 0 }); c.defeated++; }
+  state.hp = Math.max(1, b.you);
+  try { recordFight({ ...b, hordeId: "stalker", name: S.name }, "win", { xp: quest.xp, gold: quest.coins, drop }); } catch (e) {}
+  save(); battle = null; lcSound("music", "hub");
+  revealRitual(drop ? drop.name : "You walk away", (drop && drop.img) || "assets/cache-open.jpg", esc(`${S.name} is gone, for now. +${quest.xp} XP · +${quest.coins} gold.`), "YOU SURVIVED", quest.xp, drop && drop.rarity);
+  decorateReveal(drop);
+  SFX.play("victory"); HAPTICS.buzz("victory"); setTimeout(() => SFX.play(state.level > lvl0 ? "levelup" : "loot"), 450);
+  try { paintWorld(); } catch (e) {}
+}
+function stalkerCodexHtml() {
+  const o = stalkerStats(); if (!o) return "";
+  const ids = Object.keys(STALKERS), found = ids.filter((id) => o.codex[id]).length;
+  return `<h3>Stalkers</h3><div class="lc-st-stalk"><div><b>${o.met}</b><small>Ambushes</small></div><div><b>${o.defeated}</b><small>Defeated</small></div><div><b>${o.survived}</b><small>Escaped</small></div><div><b>${found}/${ids.length}</b><small>Codex</small></div></div>
+    <ul class="lc-st-codex">${ids.map((id) => { const c = o.codex[id], S = STALKERS[id]; const pa = c && stalkerArt(id).portrait;
+    return c ? `<li class="found ${rarityClass(S.rarity)}" title="${esc(S.intro)}">${pa ? `<img class="lc-cx-portrait" loading="lazy" src="${pa}" alt="" onerror="this.remove()">` : ""}<b>${esc(S.name)}</b><small>${esc(S.trait.name)} · ${esc(S.weapon)} · ${c.defeated}/${c.met} beaten</small></li>` : `<li class="unknown"><b>? ? ?</b><small>Not yet met</small></li>`; }).join("")}</ul>`;
+}
+function stalkerEscape(b) { const o = stalkerStats(); if (o && b && b.stalker) o.survived++; }
+// Battle-screen dressing: dark arena classes, no Leave on turn 1, low-HP blood vignette, scare intensity.
+function dressStalker() {
+  const b = battle, el = document.querySelector("#modal .lc3d"); if (!b || !el) return;
+  el.classList.add("lc-stalker-fight", "lc-scare-" + (scareLevel() || 1)); if (reducedMotion()) el.classList.add("lc-rm");
+  if (b.you <= b.youMax * 0.3) el.classList.add("lc-lowhp");
+  el.dataset.stalker = b.stalker;
+  try { const hi = el.querySelector(".duelist.you img"), hh = hi && hi.getBoundingClientRect().height; if (hh > 20) el.style.setProperty("--hero", Math.round(hh) + "px"); } catch (e) {}
+  mountStalkerBillboard(el.querySelector(".lc-stalker-sil"), b.stalker, b.phase === "answer" ? "attack" : b.phase === "strike" ? "hit" : "idle");
+  if (b.turn < (b.noFleeTurns || 0)) { const l = el.querySelector('[data-act="leave-battle"]'); if (l) { l.disabled = true; l.title = "It's too close to run."; l.textContent = "Can't run"; } }
+  const eb = el.querySelector(".eyebrow"); if (eb) eb.outerHTML = `<div class="lc-lord lc-stalker-tag" style="--lord:#c01818"><b class="lc-lord-sigil">🔪</b><span>STALKER · ${esc(STALKERS[b.stalker].rarity.toUpperCase())}</span></div>`;
+  el.insertAdjacentHTML("beforeend", `<i class="lc-s-grain" aria-hidden="true"></i><i class="lc-s-flicker" aria-hidden="true"></i><i class="lc-s-blood" aria-hidden="true"></i>`);
+}
+if (typeof window !== "undefined" && typeof document !== "undefined") {
+  setInterval(() => { try { stalkerTick(); } catch (e) {} }, STALKER_CFG.checkMs);
+  setInterval(() => { try { if (STALK.lurker && !stalkerBusy()) { const r = lurkerStep(stand(), Date.now(), false); if (!r) paintUnease(); } } catch (e) {} }, 3000);
+  document.addEventListener("click", (e) => { const t = e.target.closest && e.target.closest('[data-act="leave-battle"]'); if (t && battle && battle.stalker) stalkerEscape(battle); }, true);
+}
+window.LCBattle = { loadStalkerFrames, _stalkerArt: STALKER_ART, _lordArt: LORD_ART, loadLordManifest, STALKERS, STALKER_CFG, stalkerStats, newStalkerBattle, stalkerTick, stalkerAmbush, openStalker, pickStalker, eligibleStalkers, inHours, scareLevel, uneaseLevel, stalkerArt, _stalk: STALK, shadowState, activeGate, shadowGateApply, shadowRelease, newShadowBattle, openShadow, shadowTaunt, lordOf, lordArt, bossWinsState, openStats, recordFight, battleStatsState, openTutorial, closeTutorial, tutorialSeen, TUTORIAL, weeklyBoss, isoWeek, ensureBoss, bossBeaten, uiArt, spriteSheet, rollGear, randomizeDrop, equippedRolls, rarityClass, decorateReveal, RARITY_ORDER, atkCurve, defCurve, typicalGear, battleStats, gearBonus, HAPTICS, get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };

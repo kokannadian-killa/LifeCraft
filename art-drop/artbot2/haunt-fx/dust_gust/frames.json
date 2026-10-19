@@ -1,0 +1,34 @@
+{
+ "cell": [
+  256,
+  256
+ ],
+ "cols": 8,
+ "rows": 2,
+ "atlas": [
+  2048,
+  512
+ ],
+ "pivot_px": [
+  128.0,
+  256
+ ],
+ "m_per_px": 0.01562,
+ "clips": {
+  "gust": {
+   "start": 0,
+   "count": 16,
+   "fps": 10,
+   "loop": true
+  }
+ },
+ "maps": {
+  "albedo": "atlas_albedo.webp",
+  "emissive": "atlas_emissive.webp"
+ },
+ "additive": true,
+ "author": "Artbot2",
+ "version": "v3",
+ "notes": "additive: black = transparent; alpha = max(rgb).",
+ "height_m": 3.999
+}

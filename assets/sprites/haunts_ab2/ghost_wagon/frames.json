@@ -1,0 +1,49 @@
+{
+ "cell": [
+  170,
+  78
+ ],
+ "cols": 4,
+ "rows": 2,
+ "atlas": [
+  680,
+  156
+ ],
+ "pivot_px": [
+  42.0,
+  67.9
+ ],
+ "m_per_px": 0.03866899967193604,
+ "clips": {
+  "ghost_wagon": {
+   "start": 0,
+   "count": 8,
+   "fps": 8,
+   "loop": true
+  }
+ },
+ "maps": {
+  "albedo": "atlas_albedo.webp",
+  "emissive": "atlas_emissive.webp"
+ },
+ "additive": true,
+ "author": "Artbot2",
+ "version": "v3",
+ "notes": "spectral wagon + skeletal horse (Blender model, src/build25d_props.py kind ghost_wagon), flicker + mist trail; additive; mirror x for other direction.",
+ "height_m": 3.016,
+ "size_m": [
+  5.6,
+  2.2,
+  1.4
+ ],
+ "views": {
+  "front": {
+   "dir": "./",
+   "cell": [
+    170,
+    78
+   ],
+   "mirror_of": null
+  }
+ }
+}

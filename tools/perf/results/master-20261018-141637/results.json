@@ -1,0 +1,251 @@
+{
+  "label": "master",
+  "timestamp": "20261018-141637",
+  "root": "/workspace/lifecraft/web",
+  "commit": "d9de1b4 Merge battle-2 (f485944)",
+  "dirty": false,
+  "no_throttle": false,
+  "spots": [
+    {
+      "spot": "lee_ridge",
+      "lat": 53.46739,
+      "lng": -113.44159,
+      "mem_free_gb_at_start": 6.9,
+      "boot_s": 72.0,
+      "time_to_data_s": 5.88,
+      "time_to_first_3d_streets_s": 91.25,
+      "zoom": 19,
+      "third": true,
+      "idle": {
+        "seconds": 21.5,
+        "raf_fps_mean": 0.8,
+        "raf_fps_p5_1s": 0,
+        "frame_ms_p95": 1649.9,
+        "frame_ms_max": 1783.3,
+        "game_renders_per_s": 6.0,
+        "long_tasks": 20,
+        "long_task_ms_total": 11604,
+        "long_task_ms_max": 1649,
+        "heap_mb_start": 14.5,
+        "heap_mb_end": 14.1,
+        "heap_mb_max": 16.4,
+        "renderer_calls_tris": {
+          "houses": 203,
+          "roads": 52,
+          "trees": 62,
+          "draws": 28,
+          "avgH": 6.3,
+          "avgFootprint": 156,
+          "kinds": [
+            "dirt",
+            "cobble",
+            "path",
+            "wall",
+            "lit",
+            "roof",
+            "grass",
+            "trees"
+          ],
+          "skipped": "",
+          "dpr": 1.25,
+          "figures": 7,
+          "wanderers": 7,
+          "calls": 31,
+          "tris": 27279
+        },
+        "gl_live_objects": {
+          "tex": 15,
+          "buf": 141,
+          "prog": 8
+        },
+        "scene": {
+          "houses": 203,
+          "roads": 52,
+          "trees": 62,
+          "draws": 28
+        },
+        "gl_full": true,
+        "gl_failed": false,
+        "window_exposes_renderer": []
+      },
+      "walk": {
+        "seconds": 62.4,
+        "raf_fps_mean": 1.1,
+        "raf_fps_p5_1s": 1,
+        "frame_ms_p95": 1283.2,
+        "frame_ms_max": 1416.6,
+        "game_renders_per_s": 1.4,
+        "long_tasks": 80,
+        "long_task_ms_total": 14109,
+        "long_task_ms_max": 495,
+        "heap_mb_start": 10.2,
+        "heap_mb_end": 30.5,
+        "heap_mb_max": 44.6,
+        "renderer_calls_tris": {
+          "houses": 203,
+          "roads": 52,
+          "trees": 62,
+          "draws": 28,
+          "avgH": 6.3,
+          "avgFootprint": 155,
+          "kinds": [
+            "dirt",
+            "cobble",
+            "path",
+            "wall",
+            "lit",
+            "roof",
+            "grass",
+            "trees"
+          ],
+          "skipped": "53.46757,-113.44134",
+          "dpr": 1.25,
+          "figures": 7,
+          "wanderers": 7,
+          "calls": 28,
+          "tris": 26979
+        },
+        "gl_live_objects": {
+          "tex": 18,
+          "buf": 187,
+          "prog": 6
+        },
+        "scene": {
+          "houses": 203,
+          "roads": 52,
+          "trees": 62,
+          "draws": 28
+        },
+        "gl_full": true,
+        "gl_failed": false,
+        "window_exposes_renderer": []
+      },
+      "cells_served": 9,
+      "cells_missing": 0,
+      "overpass_blocked": 0,
+      "webgl": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "page_errors": []
+    },
+    {
+      "spot": "edm_downtown",
+      "lat": 53.5444,
+      "lng": -113.4909,
+      "mem_free_gb_at_start": 5.5,
+      "boot_s": 76.6,
+      "time_to_data_s": 5.66,
+      "time_to_first_3d_streets_s": 96.33,
+      "zoom": 19,
+      "third": true,
+      "idle": {
+        "seconds": 20.8,
+        "raf_fps_mean": 1.0,
+        "raf_fps_p5_1s": 0,
+        "frame_ms_p95": 1766.5,
+        "frame_ms_max": 2083.3,
+        "game_renders_per_s": 6.7,
+        "long_tasks": 23,
+        "long_task_ms_total": 10761,
+        "long_task_ms_max": 1750,
+        "heap_mb_start": 10.5,
+        "heap_mb_end": 10.0,
+        "heap_mb_max": 12.0,
+        "renderer_calls_tris": {
+          "houses": 39,
+          "roads": 188,
+          "trees": 63,
+          "draws": 26,
+          "avgH": 22.2,
+          "avgFootprint": 1626,
+          "kinds": [
+            "dirt",
+            "cobble",
+            "path",
+            "wall",
+            "roof",
+            "lit",
+            "grass",
+            "trees"
+          ],
+          "skipped": "",
+          "dpr": 1.25,
+          "figures": 7,
+          "wanderers": 7,
+          "calls": 30,
+          "tris": 20137
+        },
+        "gl_live_objects": {
+          "tex": 15,
+          "buf": 134,
+          "prog": 8
+        },
+        "scene": {
+          "houses": 39,
+          "roads": 188,
+          "trees": 63,
+          "draws": 26
+        },
+        "gl_full": true,
+        "gl_failed": false,
+        "window_exposes_renderer": []
+      },
+      "walk": {
+        "seconds": 62.6,
+        "raf_fps_mean": 1.1,
+        "raf_fps_p5_1s": 1,
+        "frame_ms_p95": 1250.0,
+        "frame_ms_max": 1500.0,
+        "game_renders_per_s": 1.4,
+        "long_tasks": 78,
+        "long_task_ms_total": 14030,
+        "long_task_ms_max": 329,
+        "heap_mb_start": 10.0,
+        "heap_mb_end": 26.2,
+        "heap_mb_max": 35.0,
+        "renderer_calls_tris": {
+          "houses": 37,
+          "roads": 197,
+          "trees": 63,
+          "draws": 26,
+          "avgH": 18.5,
+          "avgFootprint": 1596,
+          "kinds": [
+            "dirt",
+            "cobble",
+            "path",
+            "wall",
+            "roof",
+            "grass",
+            "lit",
+            "trees"
+          ],
+          "skipped": "",
+          "dpr": 1.25,
+          "figures": 7,
+          "wanderers": 7,
+          "calls": 23,
+          "tris": 20575
+        },
+        "gl_live_objects": {
+          "tex": 18,
+          "buf": 171,
+          "prog": 6
+        },
+        "scene": {
+          "houses": 37,
+          "roads": 197,
+          "trees": 63,
+          "draws": 26
+        },
+        "gl_full": true,
+        "gl_failed": false,
+        "window_exposes_renderer": []
+      },
+      "cells_served": 10,
+      "cells_missing": 0,
+      "overpass_blocked": 0,
+      "webgl": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "page_errors": []
+    }
+  ],
+  "heap_limit_mb": 512
+}

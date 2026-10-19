@@ -77,7 +77,8 @@ with sync_playwright() as p:
     print('   overlay', bg)
     # GPS mode tap marks a target, does not teleport
     before = pg.evaluate('stand()')
-    pg.touchscreen.tap(195, 260); pg.wait_for_timeout(600); clear_modal(pg)
+    pg.evaluate("LifeCraftSpawns.off(); FIELD.hordes.length=0; paintWorld()")  # tap geometry only: world spawns (tests-spawns.py) would catch taps
+    print("   tap hit", pg.evaluate("(()=>{const e=document.elementFromPoint(195,260);return e?e.tagName+'.'+e.className+'#'+e.id:null})()")); pg.touchscreen.tap(195, 260); pg.wait_for_timeout(600); clear_modal(pg)
     after = pg.evaluate('stand()')
     ok('gps tap: sets a destination target', pg.evaluate('!!geo.target'))
     ok('gps tap: figure not moved by tap', abs(after['lat'] - before['lat']) < 1e-6)
@@ -99,7 +100,7 @@ with sync_playwright() as p:
     ok('zoom>=18: third-person view', st[0] and abs(st[1] - 64) < 1, st)
     hr = pg.evaluate("(()=>{const h=document.querySelector('#world .hero3d'),r=h.getBoundingClientRect(),i=h.querySelector('img');return [r.height,r.width,getComputedStyle(h).opacity,r.bottom,camera().ps.y+document.getElementById('world').getBoundingClientRect().y,i.naturalWidth/i.naturalHeight]})()")
     ok('3D hero: 18-25% of screen height', 0.18*844 <= hr[0] <= 0.25*844, hr)
-    ok('3D hero: unsquashed proportions + visible', abs(hr[1]/hr[0] - 0.67) < 0.05 and float(hr[2]) > 0.9, hr)
+    ok('3D hero: unsquashed proportions + visible', abs(hr[1]/hr[0] - 0.67) < 0.05 and (float(hr[2]) > 0.9 or pg.evaluate("typeof gl3d!=='undefined' && !!gl3d.full")), hr)  # Lily: DOM hero fades out once Map Bot's 3D avatar is up
     ok('3D hero: feet at the ground point', abs((hr[3] - hr[0]*0.04) - hr[4]) < 12, hr)
     sp = pg.evaluate("""(()=>{const H=innerHeight,W=innerWidth;return [...document.querySelectorAll('#world .sprites .sprite')].filter(n=>getComputedStyle(n).display!=='none').map(n=>{const r=n.getBoundingClientRect();const i=n.querySelector('img')||n;const ir=i.getBoundingClientRect();return {cls:n.className,k:parseFloat(n.style.getPropertyValue('--k')),bottom:r.bottom,top:parseFloat(n.style.top),left:parseFloat(n.style.left),z:+n.style.zIndex,ih:ir.height,iw:ir.width,nat:(i.naturalWidth||1)/(i.naturalHeight||1),cx:r.x+r.width/2,cy:ir.y+ir.height/2,rot:getComputedStyle(n).rotate}})})()""")
     print('   dbg', pg.evaluate("[document.querySelectorAll('#world .sprites .sprite').length, document.querySelector('#world .sprites').hidden, document.querySelectorAll('#world .marks .bb').length, [...document.querySelectorAll('#world .sprites .sprite')].slice(0,3).map(n=>n.style.cssText)]"))
@@ -151,6 +152,7 @@ with sync_playwright() as p:
     note = pg.evaluate("document.querySelector('[data-geo-note]').textContent")
     ok('denied: fallback note shown', ('Mill Woods' in note or 'last known' in note), note)
     ok('denied: free mode', pg.evaluate('geoMode()') == 'free')
+    pg.evaluate("LifeCraftSpawns.off(); paintWorld()")  # tap geometry only (spawns covered by tests-spawns.py)
     mpp = pg.evaluate('156543.03392*Math.cos(stand().lat*Math.PI/180)/Math.pow(2,world.zoom)')
     good = 0; pts = [(x, y) for x in (70, 150, 240, 320) for y in (200, 330, 470, 600)]
     for (x, y) in pts:
@@ -333,6 +335,9 @@ with sync_playwright() as p:
         ok(f'3D realm {tag}: DPR capped (<= 1.5)', s3['dpr'] <= 1.5, s3['dpr'])
         ok(f'3D realm {tag}: DOM sprite art hidden under GL standees', pg.evaluate("document.getElementById('world').classList.contains('gl-figs')"))
         if mob:
+            # dataReady now waits for every z15 cell in the 650 m spawn radius (LifeCraftMap.coverage()); cells load lazily
+            try: pg.wait_for_function("LifeCraftMap.dataReady === true", timeout=60000, polling=250)
+            except Exception: print('   coverage', pg.evaluate("JSON.stringify(LifeCraftMap.coverage())"))
             api = pg.evaluate("""(()=>{const c={lat:53.46739,lng:-113.44159};const pts=[];for(let i=0;i<20;i++)pts.push(LifeCraftMap.randomWalkablePoint(c,30,200));
               const okp=pts.filter(Boolean).every(p=>{const d=meters(c,p);return d>=29&&d<=201&&LifeCraftMap.isWalkable(p.lat,p.lng)});
               const r=LifeCraftMap.nearestRoad(53.46739,-113.44159);const sp=LifeCraftMap.believableSpot(53.46739,-113.44159);

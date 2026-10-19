@@ -104,11 +104,15 @@ Rust, Android, Windows, and macOS host the same Sanctum. A feature that is done 
 - [x] XP curve floor(100 * level^1.15). Level 0 uses the level-1 floor.
 - [x] Multi-level grant from one quest.
 - [x] Attunement +15% XP only on a matching pillar.
-- [x] Loot stays at or under the character level.
+- [x] Gear and loot drops range from 10 levels below to 10 levels above the character level (Ko, Oct 18, 2026).
 - [x] Loot matches the worn class or the pillar’s class.
 - [x] Drop can be armor, weapon, rune, ring, torc, quest item, or a quest.
 - [x] Reward ritual: plate, clash frame, XP count, chime.
 - [x] Open a sealed cache from inventory.
+- [x] Random gear (GEAR-RANDOM-SPEC): every gear/jewel drop is its own copy with item level, rarity (Common to Mythic) and rolled stat lines; boss drops are Epic or better; old saves migrate deterministically.
+- [x] Per-copy wear ("Wear this copy") and rarity tiles in the Armory and Caches; battle reads the worn copy's rolls.
+- [x] Shadow Self gates (SHADOW-SPEC) at levels 10/25/40/60/80/100: level-ups stop at an uncleared gate, XP past it is banked, a toast replaces the level-up fanfare, and beating your Shadow releases the bank.
+- [x] Stalker ambushes (STALKERS-SPEC): Rare+ gear at x2 XP and gold, nothing lost on a defeat, gated by Scares 0-3.
 - [ ] Crafting recipes and materials.
 - [ ] Premium gems and a real-money receipt check.
 
@@ -167,7 +171,7 @@ No Unity project exists. Boxes stay open until the proof in docs/UNITY-INTEGRATI
 Before the project:
 
 - [x] JS syntax check and engine.test.js pass in this tree.
-- [x] Loot stays at or under level. A loss writes no claim.
+- [x] Gear and loot drops range from 10 levels below to 10 levels above the character level (Ko, Oct 18, 2026). A loss writes no claim.
 - [x] Android debug APK verifies.
 - [x] Rust hall builds and falls through 4173–4176.
 - [ ] Re-run the fixture on the machine that will author Unity.

@@ -1,0 +1,92 @@
+"""World spawns (app.js): hordes, chests and rare loot caches seeded per ~250 m cell + 3 h window.
+Run: serve this folder, then  LC_URL=http://localhost:8765/ python tests-spawns.py"""
+import os, sys
+from playwright.sync_api import sync_playwright
+URL = os.environ.get('LC_URL', 'http://localhost:8765/'); R = []; errs = []
+def ok(n, c, i=''): R.append(bool(c)); print(('PASS ' if c else 'FAIL ') + n + (('  ' + str(i)) if i != '' else ''))
+SPOTS = {'leeridge': (53.4552, -113.4281), 'tokyo': (35.6595, 139.7005), 'london': (51.5079, -0.1281), 'sydney': (-33.8688, 151.2093), 'reykjavik': (64.1466, -21.9426)}
+NEAR = "((r)=>({h:FIELD.hordes.filter(x=>x.spawn&&meters(stand(),x)<=r).length,c:FIELD.caches.filter(x=>x.spawn&&!x.loot&&meters(stand(),x)<=r).length}))"
+def go(pg, lat, lng): pg.evaluate(f"geo.pos={{lat:{lat},lng:{lng}}}; LifeCraftSpawns.sync(true)")
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    for vp in [{'width': 390, 'height': 844}, {'width': 1366, 'height': 900}]:
+        tag = f"[{vp['width']}]"
+        c = b.new_context(viewport=vp)
+        c.route('**/api/osm*', lambda r: r.fulfill(status=200, content_type='application/json', body='{"f":[]}'))
+        c.route('**/api/interpreter', lambda r: r.fulfill(status=200, content_type='application/json', body='{"elements":[]}'))
+        pg = c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.goto(URL + '?dev=0'); pg.wait_for_timeout(500)
+        pg.fill('form.create input[name=name]', 'Ko'); pg.click('.class-card[data-id=Sorcerer]', force=True)
+        pg.click('form.create button[type=submit]', force=True); pg.wait_for_timeout(400)
+        pg.evaluate("state.toured=true; save(); document.getElementById('modal').hidden=true; HORDE_CONFIG.triggerRange=-1; LifeCraftSpawns.SPAWN.noDataMs=0")
+        ok(tag + ' battle.js own spawner yields to world spawns', pg.evaluate("HORDE_CONFIG.count===0 && FIELD.hordes.every(h=>h.spawn)"))
+        # deterministic per cell + window
+        d = pg.evaluate("(()=>{const S=LifeCraftSpawns,cell=S.cellsAround(stand())[12],w=S.window();const a=JSON.stringify(S.planCell(cell,w)),b2=JSON.stringify(S.planCell(cell,w)),n=JSON.stringify(S.planCell(cell,w+1));return [a===b2,a!==n]})()")
+        ok(tag + ' same cell+window -> same spawns; next window differs', d == [True, True], d)
+        # density worldwide
+        for name, (lat, lng) in SPOTS.items():
+            go(pg, lat, lng); n = pg.evaluate(NEAR + "(300)")
+            ok(tag + f' {name}: a few hordes and chests within 300 m', n['h'] >= 3 and n['c'] >= 3, n)
+        # rarity of loot caches (over many cells)
+        rate = pg.evaluate("(()=>{const S=LifeCraftSpawns,w=S.window(),M=LifeCraftMap,rw=M.randomWalkablePoint;M.randomWalkablePoint=(c,a,b,r)=>({lat:c.lat+(r()-.5)*.002,lng:c.lng+(r()-.5)*.003});try{let n=0,k=0;for(let i=0;i<20;i++)for(let j=0;j<20;j++){const cy=20000+i,cx=300000+j,rowLat=(cy+.5)*250/111320,kx=111320*Math.cos(rowLat*Math.PI/180);const p=S.planCell({cx,cy,center:{lat:rowLat,lng:(cx+.5)*250/kx}},w);k++;if(p.some(s=>s.type==='cache'))n++}return n/k}finally{M.randomWalkablePoint=rw}})()")
+        ok(tag + ' loot caches rare (~1 per 4-5 cells)', 0.12 <= rate <= 0.32, rate)
+        # walking around: spawns stay put
+        go(pg, *SPOTS['leeridge'])
+        before = pg.evaluate("FIELD.hordes.concat(FIELD.caches).filter(x=>x.spawn).map(x=>x.id+'@'+x.lat.toFixed(6)+','+x.lng.toFixed(6))")
+        go(pg, SPOTS['leeridge'][0] + 0.0009, SPOTS['leeridge'][1] + 0.0005)
+        after = pg.evaluate("FIELD.hordes.concat(FIELD.caches).filter(x=>x.spawn).map(x=>x.id+'@'+x.lat.toFixed(6)+','+x.lng.toFixed(6))")
+        common = set(before) & set(after)
+        ok(tag + ' walking 100 m keeps spawns in place', len(common) >= len(before) * 0.6 and all(i.split('@')[0] not in [a.split('@')[0] for a in after] or i in after for i in before), (len(before), len(common)))
+        # walkable only (stub: south half blocked) and null -> not placed, retried later
+        go(pg, *SPOTS['london'])
+        pg.evaluate("window.__w=LifeCraftMap.isWalkable; LifeCraftMap.isWalkable=()=>false; LifeCraftSpawns.state.placed.clear(); LifeCraftSpawns.sync(true)")
+        ok(tag + ' no walkable spot -> nothing placed, no crash', pg.evaluate("FIELD.hordes.filter(h=>h.spawn).length + FIELD.caches.filter(c=>c.spawn).length") == 0 and pg.evaluate("LifeCraftSpawns.state.placed.size") == 0)
+        pg.evaluate("LifeCraftMap.isWalkable=(lat)=>lat>stand().lat; LifeCraftSpawns.sync(true)")
+        ok(tag + ' retried later: spawns appear, only on walkable ground', pg.evaluate("(()=>{const a=FIELD.hordes.concat(FIELD.caches).filter(x=>x.spawn);return a.length>5&&a.every(x=>x.lat>stand().lat)})()"))
+        pg.evaluate("LifeCraftMap.isWalkable=(lat)=>lat<stand().lat; window.dispatchEvent(new Event('lifecraft:mapdata'))")
+        ok(tag + ' mapdata re-plans cells that became unwalkable', pg.evaluate("FIELD.hordes.concat(FIELD.caches).filter(x=>x.spawn).every(x=>x.lat<stand().lat)"))
+        pg.evaluate("LifeCraftMap.isWalkable=__w; LifeCraftSpawns.state.placed.clear(); LifeCraftSpawns.sync(true)")
+        ok(tag + ' no horde pops in within 45 m', pg.evaluate("FIELD.hordes.filter(h=>h.spawn).every(h=>meters(stand(),h)>=45)"), pg.evaluate("FIELD.hordes.filter(h=>h.spawn&&meters(stand(),h)<45).map(h=>[h.id,h.name,Math.round(meters(stand(),h))])"))
+        # hidden loot cache: not drawn until within 40 m, reveal sound gated
+        go(pg, *SPOTS['leeridge'])
+        cache = pg.evaluate("(()=>{for(let i=0;i<60;i++){const c=FIELD.caches.find(x=>x.loot&&meters(stand(),x)>60);if(c)return c;geo.pos=shift(stand().lat,stand().lng,260,0);LifeCraftSpawns.sync(true)}return null})()")
+        ok(tag + ' found a loot cache by walking', cache is not None)
+        if cache:
+            pg.evaluate("paintWorld()")
+            ok(tag + ' loot cache hidden beyond 40 m', pg.query_selector(f".field-cache[data-id='{cache['id']}']") is None)
+            pg.evaluate("window.__plays=[]; const o=LifeCraftSound.play; LifeCraftSound.play=function(e){__plays.push(e);return o.apply(this,arguments)}; state.sound=false")
+            pg.evaluate(f"geo.pos=shift({cache['lat']},{cache['lng']},20,0); LifeCraftSpawns.sync(true); paintWorld()")
+            ok(tag + ' revealed within 40 m (violet loot cache drawn)', pg.query_selector(f".field-cache.loot[data-id='{cache['id']}']") is not None)
+            ok(tag + ' reveal sound off when sound option off', 'cache-reveal' not in pg.evaluate("__plays"))
+            pg.evaluate("state.sound=true; __plays=[]")
+            xp0 = pg.evaluate("state.xp+state.level*1e6")
+            pg.evaluate(f"openFieldCache('{cache['id']}')")
+            ok(tag + ' loot cache pays + loot sound with sound on', pg.evaluate("state.xp+state.level*1e6") > xp0 and 'loot' in pg.evaluate("__plays"))
+            pg.evaluate("document.getElementById('modal').hidden=true")
+        # chest consumed for its window, persisted across reload
+        go(pg, *SPOTS['leeridge'])
+        chest = pg.evaluate("FIELD.caches.find(x=>x.spawn&&!x.loot).id")
+        pg.evaluate(f"openFieldCache('{chest}'); document.getElementById('modal').hidden=true")
+        ok(tag + ' opened chest saved as used', pg.evaluate(f"JSON.parse(localStorage.getItem(KEY)).spawnsUsed['{chest}']") == pg.evaluate("LifeCraftSpawns.window()"))
+        pg.reload(); pg.wait_for_timeout(600)
+        pg.evaluate(f"LifeCraftSpawns.SPAWN.noDataMs=0; geo.pos={{lat:{SPOTS['leeridge'][0]},lng:{SPOTS['leeridge'][1]}}}; LifeCraftSpawns.sync(true)")
+        ok(tag + ' consumed chest stays gone after reload', pg.evaluate(f"!FIELD.caches.some(x=>x.id==='{chest}') && FIELD.caches.some(x=>x.spawn)"))
+        # spawned horde: win -> gone for its window, battle hooks intact
+        pg.evaluate("HORDE_CONFIG.idleMs=1e6; document.getElementById('modal').hidden=true; world.gated='x'")
+        hid = pg.evaluate("FIELD.hordes.find(h=>h.spawn).id")
+        pg.evaluate("window.__bc=null; addEventListener('lifecraft:battlecreature',e=>{__bc=e.detail.spawnId})")
+        pg.evaluate(f"openBattle('{hid}')")
+        ok(tag + ' spawned horde opens the battle', pg.evaluate("!!battle && battle.id") == hid)
+        ok(tag + ' spawned hordes use the 8-band roster', pg.evaluate("FIELD.hordes.filter(h=>h.spawn).every(h=>HORDE_ROSTER[h.hordeId]&&h.band!=null&&h.base===HORDE_ROSTER[h.hordeId].name)"))
+        cur = pg.evaluate("(()=>{const c=LCBattle.current;return c&&{spawnId:c.spawnId,hordeId:c.hordeId,creatureId:c.creatureId}})()")
+        ok(tag + ' LCBattle.current set for the spawned horde', cur and cur['spawnId'] == hid and cur['creatureId'], cur)
+        ok(tag + ' lifecraft:battlecreature fired', pg.evaluate("__bc") == hid)
+        xp0 = pg.evaluate("state.xp+state.level*1e6")
+        pg.evaluate("winBattle()")
+        ok(tag + ' win pays, horde gone and stays used', pg.evaluate("state.xp+state.level*1e6") > xp0 and pg.evaluate(f"!FIELD.hordes.some(h=>h.id==='{hid}') && !!state.spawnsUsed['{hid}']"))
+        pg.evaluate("LifeCraftSpawns.sync(true)")
+        ok(tag + ' won horde not re-spawned on sync', pg.evaluate(f"!FIELD.hordes.some(h=>h.id==='{hid}')"))
+        c.close()
+    b.close()
+ok('no page errors', not errs, errs[:3])
+print(f"{sum(R)}/{len(R)} passed"); sys.exit(0 if all(R) else 1)

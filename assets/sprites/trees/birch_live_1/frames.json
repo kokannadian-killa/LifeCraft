@@ -1,0 +1,57 @@
+{
+ "clips": {
+  "sway": {
+   "start": 0,
+   "count": 6,
+   "fps": 5,
+   "loop": true
+  }
+ },
+ "cell": [
+  192,
+  192
+ ],
+ "cols": 6,
+ "rows": 1,
+ "atlas": [
+  1152,
+  192
+ ],
+ "pivot_px": [
+  96.0,
+  184.9
+ ],
+ "maps": {
+  "albedo": "views/front/views/front/atlas_albedo.webp",
+  "normal": "views/front/views/front/atlas_normal.webp",
+  "emissive": "views/front/views/front/atlas_emissive.webp"
+ },
+ "notes": "Artbot2: pre-rendered decrepit-gothic Blender model, consistent views, painted post (tools/paint25d.py); lit windows in emissive",
+ "view": "front",
+ "m_per_px": 0.052442207554510484,
+ "kind": "tree_live_birch",
+ "seed": 18,
+ "size_m": [
+  4.5,
+  9.36,
+  4.5
+ ],
+ "height_m": 10.069,
+ "pivot_note": "pivot_px = base centre (world origin) in each view",
+ "view_rule": "single view (radially symmetric)",
+ "views": {
+  "front": {
+   "dir": "views/front/",
+   "cell": [
+    192,
+    192
+   ],
+   "mirror_of": null
+  }
+ },
+ "object_height_m": 9.36,
+ "author": "Artbot2",
+ "phone": {
+  "note": "views/<v>/phone/ = 50% atlases"
+ }
+}

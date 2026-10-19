@@ -164,6 +164,7 @@ function load() {
     next.owned = next.owned || defaultState().owned;
     next.runes = next.runes || [];
     next.claims = next.claims || {};
+    next.spawnsUsed = next.spawnsUsed || {};
     next.sensors = next.sensors || { place: null, motion: null, camera: null };
     next.trinkets = next.trinkets || [];
     next.questItems = next.questItems || [];
@@ -175,8 +176,13 @@ function load() {
   } catch { return defaultState(); }
 }
 function save() {
+  shadowHold();
   try { localStorage.setItem(KEY, JSON.stringify(state)); markSaved(); }
   catch (error) { toast("Could not save on this browser."); }
+}
+// SHADOW-SPEC: every XP grant ends in save(); hold levels/XP past an uncleared Shadow gate in the bank before persisting.
+function shadowHold() {
+  try { const B = window.LCBattle; if (!B || typeof B.shadowGateApply !== "function" || !B.activeGate(state)) return 0; const n = B.shadowGateApply(state) || 0; if (n > 0 && !shadowHold.quiet) shadowPrompt(B.activeGate(state)); return n; } catch (e) { return 0; }
 }
 function markSaved() {
   const el = document.getElementById("saved");
@@ -790,6 +796,10 @@ function speakerById(id) {
   if (player && player.name && player.id !== state.playerId) return friendSpeaker(player.name);
   return null;
 }
+// Ko: the Sanctum hall shows the painted ArtBot villagers (assets/sprites/npcs/<id>/thumb.webp, front view),
+// then the villager cut-outs (assets/npc-<id>.png), and only then the old portrait photo.
+const HALL_ART = { warden: "assets/sprites/npcs/warden/thumb.webp", moss: "assets/sprites/npcs/moss/thumb.webp", brann: "assets/sprites/npcs/blacksmith/thumb.webp" };
+function hallArt(npc) { return (npc && HALL_ART[npc.id]) || (npc && npc.villager && VILLAGER_READY.has(npc.id) ? npc.villager : (npc && (npc.figure || npc.img)) || "assets/figure.jpg"); }
 function roster() {
   return NPCS.concat(FOLK, (state.friends || []).map(friendSpeaker));
 }
@@ -910,6 +920,7 @@ function lifeTick() {
 function flyRaven(span) {
   const el = document.getElementById("world");
   if (!el) return;
+  if (gl3d.full) { fanfare("croak"); return; } // 3D view: ravens are ArtBot sprites in the scene; the flat jpg flyover (no alpha) would sit on top as a black box
   const bird = document.createElement("img");
   bird.className = "raven " + span;
   bird.src = "assets/raven.jpg";
@@ -1022,17 +1033,22 @@ function tickXp(n) {
 }
 function openFieldCache(id) {
   const cache = FIELD.caches.find((item) => item.id === id);
-  if (!cache || state.claims["field-" + id]) return;
-  const quest = { id: "field-" + id, title: cache.name, pillar: "Body", type: "Personal", xp: 20 + state.level * 2, coins: 8, status: "active" };
+  if (!cache || state.claims["field-" + id] || spawnUsed(id) || cache.tour) return;
+  const loot = !!cache.loot;
+  const quest = { id: "field-" + id, title: cache.name, pillar: "Body", type: "Personal", xp: loot ? 45 + state.level * 4 : 20 + state.level * 2, coins: loot ? 30 : 8, status: "active" };
   const result = LifeCraftEngine.completeQuest(state, quest, { seal: "cache" });
   if (result.success) {
     state = { ...state, ...result.updatedUser };
     keepDrop(result.chest);
-    state.claims = { ...(state.claims || {}), ["field-" + id]: true };
+    if (cache.spawn) markSpawnUsed(id); // consumed for its spawn window (pruned after)
+    else state.claims = { ...(state.claims || {}), ["field-" + id]: true };
   }
+  if (cache.spawn) { const i = FIELD.caches.indexOf(cache); if (i >= 0) FIELD.caches.splice(i, 1); }
+  if (loot && state.sound !== false && window.LifeCraftSound) try { LifeCraftSound.play("loot"); } catch {}
   save();
   const drop = result.success ? result.chest : null;
-  revealRitual(drop ? drop.name : cache.name, (drop && drop.img) || "assets/cache-burst.jpg", `+${quest.xp} XP · +${quest.coins} gold. ${drop ? esc(drop.name) + " · " + esc(drop.buff || "") : "A note."} The drop stays at or under your level.`, "FIELD CACHE", quest.xp, drop && drop.rarity);
+  revealRitual(drop ? drop.name : cache.name, (drop && drop.img) || "assets/cache-burst.jpg", `+${quest.xp} XP · +${quest.coins} gold. ${drop ? esc(drop.name) + " · " + esc(drop.buff || "") : "A note."} The drop stays at or under your level.`, loot ? "LOOT CACHE" : "FIELD CACHE", quest.xp, drop && drop.rarity);
+  decorateDrop(drop);
   paintWorld();
 }
 const abyssCache = new Map();
@@ -1047,12 +1063,43 @@ function abyssTone(r, g, b, x, y) {
   if (l > 160) return [clamp(14 + n / 2), 10, 8];
   return [clamp(7 + n / 3), 5, 4];
 }
+// Tile staining runs in a Worker (ImageBitmap -> OffscreenCanvas, separable 5x5 box blur = the same clamped 25-tap
+// average, JPEG blob) so map tiles no longer cost ~100 ms of main thread each; the inline path below is the fallback.
+const abyssWork = { w: null, seq: 0, wait: new Map(), off: false };
+function abyssWorker() {
+  if (abyssWork.w || abyssWork.off) return abyssWork.w;
+  if (typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined" || typeof createImageBitmap !== "function") { abyssWork.off = true; return null; }
+  const src = `const tone=${abyssTone.toString()};
+onmessage=async(e)=>{const {id,bm}=e.data;try{const c=new OffscreenCanvas(256,256),x=c.getContext("2d",{willReadFrequently:true});x.drawImage(bm,0,0,256,256);bm.close&&bm.close();
+const f=x.getImageData(0,0,256,256),d=f.data,W=256,h=new Float32Array(W*W*3),v=new Float32Array(W*W*3),cl=(q)=>q<0?0:q>255?255:q;
+for(let y=0;y<W;y++)for(let X=0;X<W;X++){let r=0,g=0,b=0;for(let k=-2;k<=2;k++){const i=(y*W+cl(X+k))*4;r+=d[i];g+=d[i+1];b+=d[i+2];}const o=(y*W+X)*3;h[o]=r;h[o+1]=g;h[o+2]=b;}
+for(let y=0;y<W;y++)for(let X=0;X<W;X++){let r=0,g=0,b=0;for(let k=-2;k<=2;k++){const o=(cl(y+k)*W+X)*3;r+=h[o];g+=h[o+1];b+=h[o+2];}const o=(y*W+X)*4,t=tone((r/25)|0,(g/25)|0,(b/25)|0,X,y);d[o]=t[0];d[o+1]=t[1];d[o+2]=t[2];}
+x.putImageData(f,0,0);const blob=await c.convertToBlob({type:"image/jpeg",quality:0.72});postMessage({id,blob});}catch(err){postMessage({id,err:String(err)});}};`;
+  try {
+    abyssWork.w = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+    abyssWork.w.onmessage = (e) => { const cb = abyssWork.wait.get(e.data.id); abyssWork.wait.delete(e.data.id); if (cb) cb(e.data); };
+    abyssWork.w.onerror = () => { abyssWork.off = true; abyssWork.w = null; abyssWork.wait.forEach((cb) => cb({ err: "worker" })); abyssWork.wait.clear(); };
+  } catch { abyssWork.off = true; abyssWork.w = null; }
+  return abyssWork.w;
+}
+const abyssPending = new Map(); // raw url -> [img, ...] waiting on the worker
 function stainAbyss(img) {
   if (!img || img.dataset.stained === "1") return;
   const raw = img.dataset.raw || img.src;
   if (abyssCache.has(raw)) {
     img.dataset.stained = "1";
     img.src = abyssCache.get(raw);
+    return;
+  }
+  const wk = abyssWorker();
+  if (wk && !img.dataset.inlineStain) {
+    if (abyssPending.has(raw)) { abyssPending.get(raw).push(img); return; }
+    abyssPending.set(raw, [img]); img.dataset.stained = "1"; // claimed: the load listener will not restart it
+    createImageBitmap(img).then((bm) => new Promise((res) => { const id = ++abyssWork.seq; abyssWork.wait.set(id, res); wk.postMessage({ id, bm }, [bm]); })).catch((e) => ({ err: String(e) })).then((r) => {
+      const imgs = abyssPending.get(raw) || []; abyssPending.delete(raw);
+      if (r.blob) { const url = URL.createObjectURL(r.blob); abyssCache.set(raw, url); imgs.forEach((im) => { if ((im.dataset.raw || im.src) === raw) { /* tile element not reused meanwhile */ im.dataset.stained = "1"; im.src = url; } }); }
+      else imgs.forEach((im) => { im.dataset.stained = ""; if (/worker/.test(r.err || "")) { im.dataset.inlineStain = "1"; stainAbyss(im); } else im.classList.add("unstained"); });
+    });
     return;
   }
   const canvas = document.createElement("canvas");
@@ -1240,13 +1287,216 @@ function reseedField(center) {
     const p = shift(center.lat, center.lng, item._e, item._n);
     item.lat = p.lat; item.lng = p.lng;
   };
-  [...FIELD.houses, ...FIELD.caches, ...FIELD.hordes, ...(FIELD.life || []), ...NPCS].forEach(move);
+  [...FIELD.houses, ...FIELD.caches, ...FIELD.hordes, ...(FIELD.life || []), ...NPCS].filter((item) => !item.spawn).forEach(move); // world spawns are absolute
   geo.seeded = true;
 }
 function maybeReseed(fix) {
   const c = geo.fieldCenter || FIELD_BASE;
   if (meters(c, fix) > 1500) { reseedField(fix); geo.fieldCenter = { lat: fix.lat, lng: fix.lng }; }
 }
+// ---------------------------------------------------------------------------
+// World spawns (Lily): hordes, treasure chests and rare loot caches anywhere the player goes.
+// Deterministic per ~250 m grid cell + a 3-hour window, so they stay put while you walk and refresh
+// over time. Placement only on walkable ground via LifeCraftMap (mapwalk.js); a cell whose point
+// can't be found yet (null) is retried on the next sync. The map modules only render FIELD.
+// ---------------------------------------------------------------------------
+const SPAWN = {
+  on: true,
+  cellM: 250,                 // grid cell size (metres)
+  windowMs: 3 * 3600 * 1000,  // spawns refresh every 3 h
+  ring: 2,                    // cells around the player's cell kept live (5x5 ≈ ±625 m)
+  dropM: 900,                 // forget spawns this far away
+  hordes: [1, 0.6],           // per cell: 1 + 60% chance of a second (~6-8 within 300 m)
+  chests: [1, 0.5],           // per cell: 1 + 50% chance of a second
+  cacheChance: 0.22,          // loot cache: about 1 per 4-5 cells
+  revealM: 40,                // loot caches only show within this distance
+  placeR: 125,                // sample radius around the cell centre
+  minGap: 35,                 // metres between spawns in a cell
+  safeAddM: 45,               // never pop a horde in closer than this (no ambush on load)
+  noDataMs: 6000,             // with no real map data after this, place anyway
+  syncMs: 2000
+};
+const spawnState = { placed: new Map(), revealed: new Set(), boot: Date.now(), timer: 0, base: null, cfgCount: null };
+function spawnWindow(t) { return Math.floor((t || Date.now()) / SPAWN.windowMs); }
+function spawnHash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function spawnRng(key) { let a = spawnHash(key); return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function spawnCellOf(p) {
+  const M = SPAWN.cellM, cy = Math.floor(p.lat * 111320 / M), rowLat = (cy + 0.5) * M / 111320;
+  const kx = 111320 * Math.cos(rowLat * Math.PI / 180), cx = Math.floor(p.lng * kx / M);
+  return { cx, cy, kx, center: { lat: rowLat, lng: (cx + 0.5) * M / kx } };
+}
+function spawnCellsAround(p) {
+  const out = [], c = spawnCellOf(p);
+  for (let dy = -SPAWN.ring; dy <= SPAWN.ring; dy++) {
+    const cy = c.cy + dy, rowLat = (cy + 0.5) * SPAWN.cellM / 111320, kx = 111320 * Math.cos(rowLat * Math.PI / 180);
+    const cx0 = Math.floor(p.lng * kx / SPAWN.cellM);
+    for (let dx = -SPAWN.ring; dx <= SPAWN.ring; dx++) { const cx = cx0 + dx; out.push({ cx, cy, center: { lat: rowLat, lng: (cx + 0.5) * SPAWN.cellM / kx } }); }
+  }
+  return out;
+}
+function spawnUsed(id) { return !!(state.spawnsUsed && state.spawnsUsed[id] != null); }
+function markSpawnUsed(id) {
+  const w = spawnWindow();
+  state.spawnsUsed = state.spawnsUsed || {};
+  Object.keys(state.spawnsUsed).forEach((k) => { if (state.spawnsUsed[k] < w - 1) delete state.spawnsUsed[k]; }); // prune old windows
+  state.spawnsUsed[id] = w;
+}
+function spawnMapReady() {
+  const M = window.LifeCraftMap;
+  if (!M || typeof M.randomWalkablePoint !== "function") return false;
+  return !!M.dataReady || Date.now() - spawnState.boot > SPAWN.noDataMs;
+}
+function spawnWalk(p) { const M = window.LifeCraftMap; try { return !M || typeof M.isWalkable !== "function" || M.isWalkable(p.lat, p.lng) !== false; } catch { return true; } }
+// One cell's spawns for a window. Returns null if any point couldn't be placed (retry later).
+function planCell(cell, w) {
+  const M = window.LifeCraftMap, key = cell.cx + "_" + cell.cy + "_" + w, rnd = spawnRng("lc:" + key);
+  const out = [], pts = [];
+  const far = (p) => pts.every((q) => meters(p, q) >= SPAWN.minGap);
+  const point = () => {
+    for (let t = 0; t < 6; t++) {
+      let p = null; try { p = M.randomWalkablePoint(cell.center, 0, SPAWN.placeR, rnd); } catch {}
+      if (p && isFinite(p.lat) && far(p)) { pts.push(p); return { lat: +p.lat, lng: +p.lng }; }
+    }
+    return null;
+  };
+  const C = typeof HORDE_CONFIG !== "undefined" ? HORDE_CONFIG : null;
+  const kinds = (C && C.kinds) || [{ kind: "ash", name: "Ash Walkers", img: "assets/horde-ash.png" }];
+  const nH = SPAWN.hordes[0] + (rnd() < SPAWN.hordes[1] ? 1 : 0);
+  for (let i = 0; i < nH; i++) {
+    const k = kinds[Math.floor(rnd() * kinds.length)], off = C ? C.levelOffsets[Math.floor(rnd() * C.levelOffsets.length)] : 0;
+    const fig = C ? C.figures[0] + Math.floor(rnd() * (C.figures[1] - C.figures[0] + 1)) : 4;
+    const p = point(); if (!p) return null;
+    const mix = rnd(), dir = rnd() < 0.5 ? -1 : 1; // band roll (8-band roster in battle.js), applied at the player's level
+    out.push({ type: "horde", id: "sh-" + key + "-" + i, kind: k.kind, base: k.name, off, count: fig, img: k.img, mix, dir, ...p });
+  }
+  const names = ["Sealed coffer", "Ash chest", "Iron cache", "Rune box", "Night coffer", "Way chest", "Moss trunk", "Bone casket"];
+  const nC = SPAWN.chests[0] + (rnd() < SPAWN.chests[1] ? 1 : 0);
+  for (let i = 0; i < nC; i++) { const name = names[Math.floor(rnd() * names.length)]; const p = point(); if (!p) return null; out.push({ type: "chest", id: "sc-" + key + "-" + i, name, ...p }); }
+  if (rnd() < SPAWN.cacheChance) {
+    // Tucked away: prefer park edges and footpaths, then sidewalks, then any walkable point.
+    let edges = []; try { edges = (M.edgePoints && M.edgePoints(cell.center.lat, cell.center.lng, SPAWN.placeR, 12)) || []; } catch {}
+    const tucked = edges.filter((e) => e.kind === "park" || e.kind === "path"), pool = tucked.length ? tucked : edges;
+    const pick = rnd();
+    let p = pool.length ? pool[Math.floor(pick * pool.length)] : null;
+    if (p && !far(p)) p = pool[Math.floor(((pick + 0.5) % 1) * pool.length)];
+    p = p && far(p) ? { lat: +p.lat, lng: +p.lng } : point();
+    if (!p) return null;
+    out.push({ type: "cache", id: "sl-" + key, name: "Hidden loot cache", tucked: !!tucked.length, ...p });
+  }
+  return out;
+}
+function spawnHordeObj(s) {
+  const level = Math.max(1, (state.level || 1) + (s.off || 0));
+  let kind = s.kind, base = s.base, img = s.img, band;
+  try {
+    const C = HORDE_CONFIG;
+    if (C.bands && typeof bandFor === "function" && typeof HORDE_ROSTER !== "undefined") {
+      const b = bandFor(level), bi = C.bands.indexOf(b);
+      const pick = s.mix < (C.bandMix || 0) ? C.bands[Math.max(0, Math.min(C.bands.length - 1, bi + s.dir))] : b;
+      const R = HORDE_ROSTER[pick.horde];
+      if (R) { kind = pick.horde; base = R.name; img = R.img; band = b.band; }
+    }
+  } catch {}
+  return { id: s.id, spawn: true, kind, hordeId: kind, band, base, name: base + " · Lvl " + level, level, count: s.count, img, lat: s.lat, lng: s.lng };
+}
+function syncSpawns(force) {
+  if (!SPAWN.on || typeof FIELD === "undefined" || !spawnMapReady()) return false;
+  const me = stand(), w = spawnWindow();
+  const want = [];
+  spawnCellsAround(me).forEach((cell) => {
+    const key = cell.cx + "_" + cell.cy + "_" + w;
+    let plan = spawnState.placed.get(key);
+    if (!plan) { plan = planCell(cell, w); if (!plan) return; spawnState.placed.set(key, plan); } // null: retry next sync
+    plan.forEach((s) => { if (!spawnUsed(s.id) && meters(me, s) <= SPAWN.dropM) want.push(s); });
+  });
+  // forget plans of old windows / far cells
+  spawnState.placed.forEach((plan, key) => { if (+key.split("_")[2] !== w || (plan[0] && meters(me, plan[0]) > SPAWN.dropM * 2)) spawnState.placed.delete(key); });
+  let changed = false;
+  const wantIds = new Set(want.map((s) => s.id));
+  const inBattle = typeof battle !== "undefined" && battle ? battle.id : "";
+  for (let i = FIELD.hordes.length - 1; i >= 0; i--) { const h = FIELD.hordes[i]; if (h.spawn && !wantIds.has(h.id) && h.id !== inBattle) { FIELD.hordes.splice(i, 1); changed = true; } }
+  for (let i = FIELD.caches.length - 1; i >= 0; i--) { const c = FIELD.caches[i]; if (c.spawn && !c.tour && !wantIds.has(c.id)) { FIELD.caches.splice(i, 1); changed = true; } }
+  // Tour: "press the glowing coffer" needs one close by; a practice chest ~25 m off until the tour ends.
+  const tourAt = FIELD.caches.findIndex((c) => c.tour);
+  if (!state.toured) {
+    const tc = FIELD.caches[tourAt];
+    if (!tc || meters(me, tc) > 60) {
+      let p = null; try { p = window.LifeCraftMap.randomWalkablePoint(me, 15, 35); } catch {}
+      if (p) { if (tc) FIELD.caches.splice(tourAt, 1); FIELD.caches.unshift({ id: "tour-chest", spawn: true, tour: true, name: "Practice coffer", lat: +p.lat, lng: +p.lng }); changed = true; }
+    }
+  } else if (tourAt >= 0) { FIELD.caches.splice(tourAt, 1); changed = true; }
+  const have = new Map([...FIELD.hordes, ...FIELD.caches].map((x) => [x.id, x]));
+  want.forEach((s) => {
+    const cur = have.get(s.id);
+    if (cur) { if (cur.id !== inBattle && (cur.lat !== s.lat || cur.lng !== s.lng)) {
+        if (s.type === "horde" && meters(me, s) < SPAWN.safeAddM) { const i = FIELD.hordes.indexOf(cur); if (i >= 0) FIELD.hordes.splice(i, 1); } // never jump a horde next to the player
+        else { cur.lat = s.lat; cur.lng = s.lng; }
+        changed = true; } return; } // re-planned cell
+    if (s.type === "horde") { if (meters(me, s) < SPAWN.safeAddM) return; FIELD.hordes.push(spawnHordeObj(s)); }
+    else FIELD.caches.push({ id: s.id, spawn: true, loot: s.type === "cache", hidden: s.type === "cache", tucked: s.tucked, name: s.name, lat: s.lat, lng: s.lng });
+    changed = true;
+  });
+  // Loot caches reveal within ~40 m (sound gated by the sound option in sound.js).
+  FIELD.caches.forEach((c) => {
+    if (!c.loot || spawnState.revealed.has(c.id) || meters(me, c) > SPAWN.revealM) return;
+    spawnState.revealed.add(c.id); changed = true;
+    if (state.sound !== false && window.LifeCraftSound) try { LifeCraftSound.play("cache-reveal"); } catch {}
+    if (typeof toast === "function") toast("A hidden loot cache glints nearby.");
+  });
+  if ((changed || force) && typeof paintWorld === "function" && document.getElementById("world")) try { paintWorld(); } catch {}
+  return changed;
+}
+function spawnVisible(c) { return !c.loot || spawnState.revealed.has(c.id) || meters(stand(), c) <= SPAWN.revealM; }
+// When map data changes, re-plan cells whose placed points turned out unwalkable (not the horde in battle).
+function revalidateSpawns() {
+  if (!SPAWN.on) return 0;
+  let n = 0; const inBattle = typeof battle !== "undefined" && battle ? battle.id : "";
+  spawnState.placed.forEach((plan, key) => { if (plan.some((s) => s.id !== inBattle && !spawnWalk(s))) { spawnState.placed.delete(key); n++; } });
+  syncSpawns(n > 0);
+  return n;
+}
+function startSpawns() {
+  try { if (sessionStorage.getItem("lifecraft.spawnsOff") === "1") SPAWN.on = false; } catch {} // set by off() (engine tests)
+  if (!SPAWN.on || spawnState.timer || typeof FIELD === "undefined") return;
+  if (!spawnState.base) spawnState.base = FIELD.caches.slice();
+  FIELD.caches.length = 0; // the fixed demo caches give way to world spawns
+  if (typeof HORDE_CONFIG !== "undefined") { if (spawnState.cfgCount == null) spawnState.cfgCount = HORDE_CONFIG.count; HORDE_CONFIG.count = 0; FIELD.hordes.splice(0, FIELD.hordes.length, ...FIELD.hordes.filter((h) => h.spawn)); }
+  spawnState.timer = setInterval(() => { if (!document.hidden) syncSpawns(); }, SPAWN.syncMs);
+  syncSpawns();
+}
+function stopSpawns() {
+  SPAWN.on = false; try { sessionStorage.setItem("lifecraft.spawnsOff", "1"); } catch {} clearInterval(spawnState.timer); spawnState.timer = 0;
+  if (typeof FIELD !== "undefined") {
+    FIELD.hordes.splice(0, FIELD.hordes.length, ...FIELD.hordes.filter((h) => !h.spawn));
+    FIELD.caches.splice(0, FIELD.caches.length, ...FIELD.caches.filter((c) => !c.spawn), ...(spawnState.base || []));
+  }
+  if (typeof HORDE_CONFIG !== "undefined" && spawnState.cfgCount != null) HORDE_CONFIG.count = spawnState.cfgCount;
+  if (typeof topUpHordes === "function" && typeof initHordes === "function" && initHordes.done) try { topUpHordes(true); } catch {} // battle.js refills its own field
+}
+window.addEventListener("lifecraft:mapdata", () => revalidateSpawns());
+// battle.js hooks: a won spawned horde stays gone for its window; spawned hordes never wander or get
+// randomly re-placed (their spot is the cell's); everything else falls through to battle.js unchanged.
+if (typeof respawnHorde === "function") {
+  const baseRespawn = respawnHorde;
+  respawnHorde = function (id) {
+    const h = FIELD.hordes.find((x) => x.id === id);
+    if (h && h.spawn) { if (!spawnWalk(h)) { revalidateSpawns(); } return h; }
+    return baseRespawn(id);
+  };
+}
+if (typeof winBattle === "function") {
+  const baseWin = winBattle;
+  winBattle = function () {
+    const id = typeof battle !== "undefined" && battle ? battle.id : "";
+    const h = FIELD.hordes.find((x) => x.id === id);
+    if (h && h.spawn) { markSpawnUsed(id); }
+    const r = baseWin.apply(this, arguments);
+    if (h && h.spawn) { const i = FIELD.hordes.indexOf(h); if (i >= 0) FIELD.hordes.splice(i, 1); save(); if (typeof paintWorld === "function") try { paintWorld(); } catch {} }
+    return r;
+  };
+}
+window.LifeCraftSpawns = { SPAWN, state: spawnState, sync: syncSpawns, start: startSpawns, off: stopSpawns, planCell, cellOf: spawnCellOf, cellsAround: spawnCellsAround, window: spawnWindow, used: spawnUsed, revalidate: revalidateSpawns, visible: spawnVisible };
+document.addEventListener("DOMContentLoaded", () => setTimeout(startSpawns, 0));
 function geoInit() {
   const last = loadLastFix();
   const start = last || { lat: HERE.lat, lng: HERE.lng };
@@ -1257,7 +1507,7 @@ function geoInit() {
   const granted = state.sensors && state.sensors.place === "granted";
   if (granted) startGps();
   else if (navigator.permissions && navigator.permissions.query) {
-    navigator.permissions.query({ name: "geolocation" }).then((p) => { if (p.state === "granted") startGps(); }).catch(() => {});
+    navigator.permissions.query({ name: "geolocation" }).then((p) => { if (p.state === "granted" || (p.state === "prompt" && state.toured && !DEV)) startGps(); }).catch(() => {});
   }
   window.addEventListener("keydown", (e) => {
     if (!DEV || e.target.closest("input, textarea, select")) return;
@@ -1287,9 +1537,13 @@ function onFix(pos) {
   const before = geo.fieldCenter;
   maybeReseed(fix);
   if (pos.coords.heading != null && isFinite(pos.coords.heading) && (pos.coords.speed || 0) > 0.6) geo.heading = pos.coords.heading;
-  if (geoMode() === "gps" || (first && geoMode() === "sim")) {
+  const now = performance.now(), gap = geo.lastFixAt ? now - geo.lastFixAt : 1000; geo.lastFixAt = now;
+  // GPS jitter: a fix that moved less than max(2.5 m, 35% of its accuracy) while no walk is under way is noise.
+  const jitter = !first && !geo.walk && meters(stand(), fix) < Math.max(2.5, (fix.acc || 0) * 0.35);
+  if (!jitter && (geoMode() === "gps" || (first && geoMode() === "sim"))) {
     const far = meters(stand(), fix) > 400;
-    walkTo(fix, { dur: far || first ? 0 : 900, fromGps: true });
+    // Smooth walking: glide to each fix over the time the next one usually takes (no stop-start between fixes).
+    walkTo(fix, { dur: far || first ? 0 : Math.max(350, Math.min(2500, gap * 1.05)), fromGps: true });
     if (first) world.follow = true;
   }
   if (geo.target && meters(stand(), geo.target) < 15) geo.target = null;
@@ -1345,6 +1599,15 @@ function zp() {
 }
 function pitchFor(z) { return Math.min(73, PITCH3D + 3 * (z - Z3D)); }
 function chaseHeading() { return geo.manualBearing != null ? geo.manualBearing : (geo.compass != null ? geo.compass : (geo.heading != null ? geo.heading : (geo.moveHeading || 0))); }
+// Ambient 3D life (hordes idling, ravens, battle stage, chest reveals) keeps drawing while the camera rests, capped at
+// ~30 fps for phones. Separate from geo.raf so "camera settled" (!geo.raf) still means what it did.
+function fxAmbient() {
+  if (geo.amb || geo.raf) return;
+  if (!(gl3d.full && window.__lcFxApi && __lcFxApi.animating && __lcFxApi.animating()) || document.hidden) return;
+  geo.amb = setTimeout(() => requestAnimationFrame(() => { geo.amb = 0; if (geo.raf) return; try { applyCamera(); } catch {} fxAmbient(); }), 30);
+}
+// Haunt scheduler heartbeat: one frame a second while the 3D view rests (cheap), so haunts can start.
+setInterval(() => { try { if (gl3d.full && !geo.raf && !geo.amb && !document.hidden) { applyCamera(); fxAmbient(); } } catch {} }, 1000);
 function geoKick() { if (!geo.raf) { geo.last = performance.now(); geo.raf = requestAnimationFrame(geoFrame); } }
 function geoFrame(t) {
   geo.raf = 0;
@@ -1353,12 +1616,15 @@ function geoFrame(t) {
   if (geo.walk) {
     const k = Math.min(1, (t - geo.walk.t0) / geo.walk.dur);
     const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-    geo.pos = { lat: geo.walk.from.lat + (geo.walk.to.lat - geo.walk.from.lat) * e, lng: geo.walk.from.lng + (geo.walk.to.lng - geo.walk.from.lng) * e };
+    geo.pos = { lat: geo.walk.from.lat + (geo.walk.to.lat - geo.walk.from.lat) * e, lng: geo.walk.from.lng + (geo.walk.to.lng - geo.walk.from.lng) * e }; geo.movedAt = t;
     if (k >= 1) geo.walk = null; else busy = true;
   }
-  if (DEV && stepSim(dt)) busy = true;
+  if (DEV && stepSim(dt)) { busy = true; geo.movedAt = t; }
   // Pitch eases toward the 2D/3D target; bearing eases toward the heading.
-  const wantPitch = geo.third ? pitchFor(world.zoom) : 0;
+  const wa = geo.third && gl3d.full && gl3d.stats && gl3d.stats.wallAhead;
+  const wallBoost = wa && wa.h > 5 && wa.d < 16 ? Math.min(14, (16 - wa.d) / 16 * 18) : 0; // look down over a near wall
+  geo.wallBoost = wallBoost;
+  const wantPitch = geo.third ? Math.max(20, Math.min(78, pitchFor(world.zoom) - wallBoost)) : 0; // tip DOWN (smaller pitch) over a near wall
   if (Math.abs(geo.pitch - wantPitch) > 0.2) { geo.pitch += (wantPitch - geo.pitch) * Math.min(1, dt / 140); busy = true; } else geo.pitch = wantPitch;
   const head = chaseHeading();
   const wantBearing = geo.third ? -head : 0;
@@ -1367,6 +1633,8 @@ function geoFrame(t) {
   applyCamera();
   if (t - geo.lastCheck > 350) { geo.lastCheck = t; checkHorde(); checkStartle(); }
   if (busy) geo.raf = requestAnimationFrame(geoFrame);
+  // Ambient 3D life (hordes idling, ravens, battle stage, chest reveals): keep drawing, capped at ~30 fps for phones.
+  else fxAmbient();
 }
 function setZoom(z) {
   z = Math.min(ZMAX, Math.max(ZMIN, z));
@@ -1483,7 +1751,8 @@ function placeSprites(el, cam, me) {
 // localStorage), throttled to one request at a time, culled to the view.
 // ---------------------------------------------------------------------------
 const REALM_Z = 15, REALM_TTL = 7 * 864e5, REALM_KEY = "lifecraft.realm2.";
-const REALM_ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+// Fallback mirrors for Canadian players: reliable public instances first; maps.mail.ru dropped (RU-hosted).
+const REALM_ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
 const realm = { cells: new Map(), busy: false, last: 0, failUntil: 0, ver: 0, drawKey: "", failed: false, names: true };
 try { realm.names = localStorage.getItem("lifecraft.streetNames") !== "0"; } catch {}
 function realmCellOf(lat, lng) { const P = project(lat, lng, REALM_Z); return [Math.floor(P.x / 256), Math.floor(P.y / 256)]; }
@@ -1493,7 +1762,7 @@ function realmCellBox(cx, cy) {
 }
 function realmQuery(bb) {
   const B = `(${bb.s.toFixed(5)},${bb.w.toFixed(5)},${bb.n.toFixed(5)},${bb.e.toFixed(5)})`;
-  return `[out:json][timeout:60];(way["building"]${B};way["highway"]${B};way["leisure"~"park|garden|playground|pitch|nature_reserve"]${B};way["landuse"~"grass|forest|meadow|recreation_ground|cemetery"]${B};way["natural"~"wood|water|scrub|wetland"]${B};way["waterway"~"river|stream|canal"]${B};way["barrier"~"fence|hedge|wall"]${B};node["natural"="tree"]${B};node["amenity"~"place_of_worship|school|marketplace|cafe|restaurant|library|pub|community_centre"]${B};node["shop"]${B};);out geom qt;`;
+  return `[out:json][timeout:60];(way["building"]${B};way["highway"]${B};way["leisure"~"park|garden|playground|pitch|nature_reserve"]${B};way["landuse"~"grass|forest|meadow|recreation_ground|cemetery|farmland|farmyard|orchard"]${B};way["natural"~"wood|water|scrub|wetland|grassland|heath"]${B};node["man_made"~"silo|petroleum_well|storage_tank|water_tower"]${B};way["man_made"~"silo|petroleum_well|storage_tank"]${B};way["waterway"~"river|stream|canal"]${B};way["barrier"~"fence|hedge|wall"]${B};node["natural"="tree"]${B};node["amenity"~"place_of_worship|school|marketplace|cafe|restaurant|library|pub|community_centre"]${B};node["shop"]${B};);out geom qt;`;
 }
 const R5 = (v) => Math.round(v * 1e5) / 1e5;
 function realmParse(json) {
@@ -1502,6 +1771,10 @@ function realmParse(json) {
     const t = e.tags || {};
     if (e.type === "node") {
       if (t.natural === "tree") { out.push({ t: "t", c: [[R5(e.lat), R5(e.lon)]] }); continue; }
+      if (t.man_made) { // rural Alberta: pumpjacks, grain bins / elevators, tanks
+        const k = t.man_made === "petroleum_well" ? "pumpjack" : t.man_made === "water_tower" ? "elevator" : "bin";
+        out.push({ t: "p", k, n: t.name || "", c: [[R5(e.lat), R5(e.lon)]] }); continue;
+      }
       const k = t.amenity === "place_of_worship" ? "chapel" : (t.shop || /marketplace|cafe|restaurant|pub/.test(t.amenity || "")) ? "stall" : (t.amenity === "school" || t.amenity === "library") ? "hall" : "hall";
       out.push({ t: "p", k, n: t.name || "", c: [[R5(e.lat), R5(e.lon)]] });
       continue;
@@ -1509,8 +1782,10 @@ function realmParse(json) {
     if (!e.geometry || e.geometry.length < 2) continue;
     const c = e.geometry.map((g) => [R5(g.lat), R5(g.lon)]);
     let f = null;
+    if (t.man_made === "petroleum_well") { f = { t: "p", k: "pumpjack" }; f.n = ""; f.c = [c[0]]; out.push(f); continue; }
+    if (t.man_made === "silo" || t.man_made === "storage_tank" || /grain_silo|silo/.test(t.building || "")) { f = { t: "s", k: "silo", h: parseFloat(t.height) || 0 }; f.n = t.name || ""; f.c = c; out.push(f); continue; }
     if (t.building) {
-      f = { t: "b", k: t.amenity === "place_of_worship" || t.building === "church" ? "chapel" : t.building === "school" ? "hall" : "" };
+      f = { t: "b", k: t.amenity === "place_of_worship" || t.building === "church" ? "chapel" : t.building === "school" ? "hall" : /barn|farm_auxiliary|cowshed|stable|shed|greenhouse/.test(t.building) ? "barn" : /^(farm|house|detached|yes)$/.test(t.building) ? "home" : "" };
       // Height in metres: explicit height, else levels x 3 m, else a typical value for the building type.
       const hh = parseFloat(t.height), lv = parseFloat(t["building:levels"]);
       f.h = isFinite(hh) && hh > 1 ? Math.min(80, hh) : isFinite(lv) && lv > 0 ? Math.min(80, lv * 3 + 1) : /garage|shed|carport|roof/.test(t.building) ? 3 : /apartments|commercial|retail|school|church|industrial|office/.test(t.building) ? 9 : 0;
@@ -1521,8 +1796,9 @@ function realmParse(json) {
       const k = /motorway|trunk|primary|secondary|tertiary/.test(h) ? "major" : /residential|unclassified|living_street|service|road/.test(h) ? "minor" : /footway|path|cycleway|steps|pedestrian|track|bridleway/.test(h) ? "path" : "";
       if (!k) continue;
       f = { t: "r", k };
+      if (h === "track" || /gravel|unpaved|dirt|compacted|ground|fine_gravel/.test(t.surface || "") || (h === "unclassified" && !t.surface)) { f.gravel = 1; if (h === "track") f.k = "minor"; }
     } else if (t.natural === "water" || t.waterway || t.natural === "wetland") f = { t: "w", k: t.waterway ? "line" : "area" };
-    else if (t.leisure || t.landuse || t.natural) f = { t: "g", k: (t.natural === "wood" || t.landuse === "forest") ? "wood" : t.landuse === "cemetery" ? "grave" : "park" };
+    else if (t.leisure || t.landuse || t.natural) f = { t: "g", k: (t.natural === "wood" || t.landuse === "forest") ? "wood" : t.landuse === "cemetery" ? "grave" : /farmland|meadow|orchard/.test(t.landuse || "") || t.natural === "grassland" ? "field" : t.landuse === "farmyard" ? "yard" : /scrub|heath/.test(t.natural || "") ? "scrub" : "park" };
     if (!f) continue;
     f.n = t.name || ""; f.c = c; out.push(f);
   }
@@ -1556,21 +1832,34 @@ async function realmFetch(key, cx, cy) {
   if (!(prev && prev.synthetic)) realm.cells.set(key, { status: "loading", feats: [] }); // a placeholder stays visible while retrying
   const bb = realmCellBox(cx, cy);
   const body = "data=" + encodeURIComponent(realmQuery(bb));
-  const timed = async (url, opts, ms) => { const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), ms); try { return await fetch(url, { ...opts, signal: ctl.signal }); } finally { clearTimeout(tm); } };
+  // The abort timer also covers reading the body (res.json()): a stalled body used to hang the cell on "loading" forever.
+  const timed = async (url, opts, ms) => { const ctl = new AbortController(); setTimeout(() => ctl.abort(), ms); return fetch(url, { ...opts, signal: ctl.signal }); };
+  // Watchdog: whatever happens below (parse error, a promise that never settles), the cell resolves as a synthetic
+  // placeholder after 60 s so coverage / dataReady still settle; it is retried later with backoff.
+  const dog = setTimeout(() => {
+    const c = realm.cells.get(key); if (!c || c.status !== "loading") return;
+    const feats = window.LifeCraftMap && LifeCraftMap.syntheticCell ? LifeCraftMap.syntheticCell(cx, cy) : [];
+    realm.cells.set(key, { status: "ok", feats, synthetic: true, tries: 0, retryAt: Date.now() + 30000, stalled: true }); realm.stalled = (realm.stalled || 0) + 1;
+    realm.busy = false; realm.ver++; try { window.dispatchEvent(new CustomEvent("lifecraft:mapdata", { detail: { cell: key, real: false, stalled: true, ver: realm.ver } })); } catch {} geoKick();
+  }, 60000);
   let ok = false;
+  try {
   // 1) Same-origin proxy (Cloudflare Pages _worker.js): cached, mirror failover, no CORS.
-  if (!realm.noProxy) {
+  if (!realm.noProxy || Date.now() > (realm.noProxyUntil || 0)) {
     try {
       const res = await timed(`/api/osm?bbox=${bb.s.toFixed(5)},${bb.w.toFixed(5)},${bb.n.toFixed(5)},${bb.e.toFixed(5)}`, {}, 45000);
       const type = res.headers.get("Content-Type") || "";
       if (res.ok && type.includes("json")) {
         const j = await res.json();
         // Worker passes raw Overpass JSON through ({elements}); {f, degraded} means "upstream down, use fallbacks".
-        if (Array.isArray(j.elements)) { realmStore(key, realmParse(j)); ok = true; realm.source = "proxy"; }
+        if (Array.isArray(j.elements)) { let parsed = null; try { parsed = realmParse(j); } catch (e) { realm.parseErr = String(e); console.warn("realmParse", key, e); } if (parsed) { realmStore(key, parsed); ok = true; realm.source = "proxy"; } }
         else if (Array.isArray(j.f) && !j.degraded) { realmStore(key, j.f); ok = true; realm.source = "proxy"; }
         else { realm.proxyDegraded = true; if (j.warming) realm.warming = true; }
       }
-      else if (res.status === 404 || !type.includes("json")) realm.noProxy = true; // static host without the worker
+      else if (res.status === 404 || !type.includes("json")) { // static host without the worker: back off, retry later
+        realm.noProxy = true; realm.proxyMiss = (realm.proxyMiss || 0) + 1;
+        realm.noProxyUntil = Date.now() + Math.min(10 * 60000, 30000 * 2 ** Math.min(5, realm.proxyMiss - 1));
+      } else if (res.ok) { realm.noProxy = false; realm.proxyMiss = 0; }
     } catch {}
   }
   // 2) Bundled cells for the default area (Lee Ridge / Mill Woods), so the start spot always has the overlay.
@@ -1578,7 +1867,7 @@ async function realmFetch(key, cx, cy) {
     try {
       if (!realm.bundled) realm.bundled = await (await fetch("assets/osm/index.json")).json();
       const id = REALM_Z + "/" + key;
-      if (realm.bundled.includes(id)) { const j = await (await fetch(`assets/osm/${id.replace(/\//g, "_")}.json`)).json(); realm.cells.set(key, { status: "ok", feats: j.f }); ok = true; realm.source = "bundled"; }
+      if (realm.bundled.includes(id)) { const j = await (await timed(`assets/osm/${id.replace(/\//g, "_")}.json`, {}, 15000)).json(); realm.cells.set(key, { status: "ok", feats: j.f }); ok = true; realm.source = "bundled"; }
     } catch {}
   }
   // 3) Public Overpass mirrors directly (skipped while the proxy is warming its cache: browsers mostly get CORS/504 there).
@@ -1586,10 +1875,14 @@ async function realmFetch(key, cx, cy) {
     try {
       const res = await timed(url, { method: "POST", body, headers: { "Content-Type": "application/x-www-form-urlencoded" } }, 15000);
       if (!res.ok) continue;
-      realmStore(key, realmParse(await res.json()));
+      const j = await res.json(); let parsed; try { parsed = realmParse(j); } catch (e) { realm.parseErr = String(e); console.warn("realmParse", key, e); continue; }
+      realmStore(key, parsed);
       ok = true; realm.source = "mirror"; break;
     } catch {}
   }
+  } catch (e) { console.warn("realmFetch", key, e); realm.fetchErr = String(e); }
+  clearTimeout(dog);
+  if (realm.cells.get(key) && realm.cells.get(key).stalled) return; // the watchdog already resolved this cell
   if (!ok) {
     // Never an empty world: a generated placeholder village fills the cell, and the cell is retried with
     // backoff (20 s, 40 s, 80 s, then every 160 s) so a warmed proxy cache replaces it.
@@ -1600,19 +1893,25 @@ async function realmFetch(key, cx, cy) {
   } else { realm.failed = false; realm.warming = false; }
   realm.busy = false; realm.ver++;
   // Other modules (battle spawns) listen for this: fired whenever OSM data loads or changes; LifeCraftMap.dataReady
-  // is true once any real (non-placeholder) cell is loaded.
+  // is true once every cell covering the 650 m spawn radius has resolved (LifeCraftMap.coverage()).
   try { window.dispatchEvent(new CustomEvent("lifecraft:mapdata", { detail: { cell: key, real: !!ok, ver: realm.ver, ready: !!(window.LifeCraftMap && LifeCraftMap.dataReady) } })); } catch {}
   if (typeof paintNote === "function") paintNote();
+  realm.drawKey = ""; try { applyCamera(); } catch {} // paint the streets now, not on the next camera move
   geoKick();
   // Keep filling the neighbouring cells, one request at a time.
-  clearTimeout(realm.next); realm.next = setTimeout(() => { realm.drawKey = ""; geoKick(); }, 1600);
+  const cov = window.LifeCraftMap && LifeCraftMap.coverage ? LifeCraftMap.coverage() : null; // spawn radius not covered yet: fetch faster
+  clearTimeout(realm.next); realm.next = setTimeout(() => { realm.drawKey = ""; geoKick(); }, cov && cov.loading ? 250 : 1600);
 }
-// Ask for the cells around the player (3x3 at most). One request in flight, 1.5 s apart, back off after a failure.
+// Ask for the cells around the player (3x3, plus any the spawn coverage needs). One request in flight, 1.5 s apart, back off after a failure.
 function realmWant() {
   const p = stand();
   const holdForFix = geo.waiting && !geo.gps; const [cx, cy] = realmCellOf(p.lat, p.lng);
   const P = project(p.lat, p.lng, REALM_Z), fx = P.x / 256 - cx, fy = P.y / 256 - cy;
   const order = [[0, 0], [fx < 0.5 ? -1 : 1, 0], [0, fy < 0.5 ? -1 : 1], [fx < 0.5 ? -1 : 1, fy < 0.5 ? -1 : 1], [-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]];
+  // Then every other cell the spawn-radius coverage needs: north of ~55 deg a z15 tile is narrower than the 650 m
+  // radius, so coverage spans 4 columns and the 3x3 ring alone left cells never requested (Whitehorse: 3 of 12 stuck).
+  const cov0 = window.LifeCraftMap && LifeCraftMap.coverage ? LifeCraftMap.coverage(p.lat, p.lng) : null;
+  if (cov0) for (const ck of cov0.cells) { const [x, y] = ck.split("/").map(Number); order.push([x - cx, y - cy]); }
   const keys = [];
   for (const [dx, dy] of order) {
     const k = (cx + dx) + "/" + (cy + dy);
@@ -1621,7 +1920,8 @@ function realmWant() {
     const have = realmLoadCell(k);
     if (have && !(have.synthetic && Date.now() > have.retryAt)) continue;
     if (!holdForFix && !realm.busy && Date.now() > realm.failUntil && Date.now() - realm.last > 1500) realmFetch(k, cx + dx, cy + dy);
-    else if (!realm.busy) { clearTimeout(realm.next); realm.next = setTimeout(() => { realm.drawKey = ""; geoKick(); }, 1600); }
+    else if (!realm.busy) { const cov = window.LifeCraftMap && LifeCraftMap.coverage ? LifeCraftMap.coverage() : null; // spawn radius not covered yet: fetch faster
+  clearTimeout(realm.next); realm.next = setTimeout(() => { realm.drawKey = ""; geoKick(); }, cov && cov.loading ? 250 : 1600); }
   }
   return keys.slice(0, 9);
 }
@@ -1632,24 +1932,36 @@ function glFrame(el, cam) {
   const cv = el.querySelector(".gl3d");
   if (!cv || gl3d.failed || geo.pitch <= 1 || el.dataset.gl === "off") {
     if (gl3d.full || el.classList.contains("gl-on")) { el.classList.remove("gl-on", "gl-full"); if (cv) cv.style.opacity = 0; }
-    gl3d.full = false; return false;
+    if (gl3d.full) { gl3d.full = false; artHydrate(); } return false;
   }
   if (!gl3d.mod) {
-    if (!gl3d.loading) { gl3d.loading = true; import("./realm3d.js").then((m) => { gl3d.mod = m; geo.tileKey = ""; applyCamera(); }).catch(() => { gl3d.failed = true; }); }
+    if (!gl3d.loading) { gl3d.loading = true; import("./realm3d.js").then((m) => { gl3d.mod = m; geo.tileKey = ""; applyCamera(); }).catch(() => { gl3d.failed = true; artSettle(); }); }
     return false;
   }
   try {
     const u = 2 ** zp() / (156543.03392 * Math.cos(HERE.lat * Math.PI / 180));
     if (buildSprites.ver !== realm.ver) { buildSprites(el); placeSprites(el, cam, planePoint(stand().lat, stand().lng)); }
-    gl3d.stats = gl3d.mod.frame({ canvas: cv, W: cam.W, H: cam.H, ps: cam.ps, pitch: geo.pitch, bearing: geo.bearing, persp: PERSP, u, origin: { lat: HERE.lat, lng: HERE.lng }, me: stand(), feats: realmFeatures(), ver: realm.ver + ":" + realm.cells.size, figures: glFigures(), wanderArt: document.body.classList.contains("reduce") ? [] : WANDER_ART });
+    gl3d.stats = gl3d.mod.frame({ canvas: cv, W: cam.W, H: cam.H, ps: cam.ps, pitch: geo.pitch, bearing: geo.bearing, persp: PERSP, u, origin: { lat: HERE.lat, lng: HERE.lng }, me: stand(), feats: realmFeatures(), ver: realm.ver + ":" + realm.cells.size, figures: glFigures(), wanderArt: document.body.classList.contains("reduce") ? [] : WANDER_ART,
+      props: window.LifeCraftMap && LifeCraftMap.mapProps ? LifeCraftMap.mapProps() : null, heading: -geo.bearing, level: state.level || 0,
+      walking: !!(geo.walk || Object.keys(geo.keys).length || (geo.movedAt && performance.now() - geo.movedAt < 700)), moveHeading: geo.moveHeading || 0, speed: geo.speed || 0 });
+    markSprites(el, gl3d.stats);
     // Ambient life (wanderers, late textures) redraws at ~12 fps on its own timer, never through geo.raf.
     if (!gl3d.tick) gl3d.tick = setInterval(() => { const w = document.getElementById("world"); if (gl3d.full && w && !document.hidden && !geo.raf) applyCamera(); }, 85);
-  } catch (e) { gl3d.failed = true; console.warn("3D realm off:", e); el.classList.remove("gl-on", "gl-full"); return false; }
+  } catch (e) { gl3d.failed = true; artSettle(); console.warn("3D realm off:", e); el.classList.remove("gl-on", "gl-full"); return false; }
+  if (!artGate.settled && gl3d.stats && gl3d.stats.roads > 0) setTimeout(artSettle, 1500); // first 3D streets drawn
   const a = Math.min(1, geo.pitch / 30);
   cv.style.opacity = a.toFixed(2);
-  gl3d.full = a >= 1;
+  const wasFull = gl3d.full; gl3d.full = a >= 1; if (wasFull && !gl3d.full) artHydrate(); // back to the 2D map: load its deferred art
   el.classList.add("gl-on"); el.classList.toggle("gl-full", gl3d.full); el.classList.toggle("gl-figs", gl3d.full);
   return gl3d.full;
+}
+// Labels / tap targets follow the GL depth: a sprite hidden behind a house gets .occluded (no label, no tap);
+// things worldfx draws as real 3D objects (chests, caches, hordes) hide their DOM standee (.fx-owned).
+function markSprites(el, st) {
+  if (!st) return;
+  const occ = new Set(st.occluded || []), own = new Set(st.fxOwned || []);
+  el.querySelectorAll(".sprites .sprite").forEach((n, i) => { const k = (n.dataset.act || "") + ":" + (n.dataset.id || i); n.classList.toggle("occluded", occ.has(k)); n.classList.toggle("fx-owned", own.has(k)); });
+  el.classList.toggle("staging", !!(st.fx && st.fx.staged));
 }
 function realmFeatures() {
   const keys = realmWant(); const all = [];
@@ -1733,7 +2045,7 @@ function realmHouseSprites(me) {
     const art = h.k === "chapel" ? "assets/bell-cut.png" : (h.h % 2 ? "assets/realm-house-a.png" : "assets/realm-house-b.png");
     const img = document.createElement("img");
     img.className = "sprite cottage realm-house" + (h.h % 3 === 0 ? " flip" : "");
-    img.src = art; img.alt = "";
+    if (artDeferred()) { img.src = ART_BLANK; img.dataset.art = art; } else img.src = art; img.alt = "";
     img.style.setProperty("--m", m.toFixed(2));
     img._gx = h.x; img._gy = h.y;
     return img;
@@ -1775,7 +2087,7 @@ function applyCamera() {
   el.style.setProperty("--bb", ang < 1e-4 ? "none" : (x / sn).toFixed(4) + " " + (y / sn).toFixed(4) + " " + (zq / sn).toFixed(4) + " " + ang.toFixed(4) + "rad");
   // Player pin and walk range follow the live position.
   const pin = el.querySelector("[data-pin]"), range = el.querySelector("[data-range]");
-  if (pin) { pin.style.left = me.x + "px"; pin.style.top = me.y + "px"; }
+  if (pin) { pin.style.left = me.x + "px"; pin.style.top = me.y + "px"; pin.dataset.face = ((geo.moveHeading || 0) + 360) % 360 > 180 ? "left" : "right"; pin.classList.toggle("moving", !!(geo.walk || Object.keys(geo.keys).length)); }
   // Screen-space hero for the close view (no perspective squash), plus the torch light around the player.
   const hero = el.querySelector(".hero3d"), torch = el.querySelector(".torch");
   const lift = Math.max(0, Math.min(1, geo.pitch / PITCH3D));
@@ -1785,13 +2097,19 @@ function applyCamera() {
     if (!img.onerror) img.onerror = () => { if (/-f\.png$/.test(img.dataset.want || "")) { backArt.missing = true; img.setAttribute("src", backArt(state.className, "")); } };
     if (img.dataset.want !== src) { img.dataset.want = src; img.setAttribute("src", src); }
     hero.dataset.view = "back";
+    const moving = !!(geo.walk || Object.keys(geo.keys).length || (geo.movedAt && performance.now() - geo.movedAt < 700));
+    hero.classList.toggle("moving", moving);
+    // Travel direction relative to the camera: back view when walking away, mirrored when walking left.
+    const rel = (((geo.moveHeading || 0) + geo.bearing) % 360 + 540) % 360 - 180;
+    hero.dataset.face = !moving || Math.abs(rel) < 35 ? "away" : Math.abs(rel) > 145 ? "toward" : rel < 0 ? "left" : "right";
     hero.dataset.cls = state.className || "";
     hero.querySelector("small").textContent = state.name || "";
     hero.style.left = cam.ps.x + "px"; hero.style.top = cam.ps.y + "px";
-    hero.style.opacity = lift < 0.35 ? 0 : ((lift - 0.35) / 0.65).toFixed(2);
+    hero.style.opacity = lift < 0.35 || (gl3d.stats && gl3d.stats.avatar3d && gl3d.full) ? 0 : ((lift - 0.35) / 0.65).toFixed(2); // the 3D ArtBot avatar replaces the DOM hero art
     hero.style.setProperty("--hs", (0.8 + 0.2 * lift).toFixed(3));
   }
   if (pin) pin.style.opacity = lift > 0.35 ? 0 : 1;
+  el.classList.toggle("avatar3d", !!(gl3d.full && gl3d.stats && gl3d.stats.avatar3d)); // 3D torch light replaces the DOM torch glow (it washed out the avatar)
   placeSprites(el, cam, me);
   // World scale for the close view: px per metre, so a 1.8 m figure is ~22% of the screen at zoom 18.
   // Close view: the player is ~24% of the screen at z18 and grows ~6% per zoom step (chase camera).
@@ -1807,7 +2125,9 @@ function applyCamera() {
   const glOn = glFrame(el, cam);
   // At life-size close zoom the raster tiles and the SVG realm would be thousands of px per tile, far too
   // heavy to paint: they are skipped and the WebGL world (or, without WebGL, a themed ground) replaces them.
-  const deep = geo.third && zp() > 20.5;
+  // Only fall back to the flat themed ground when the WebGL realm can't take over (no GL / disabled); while the
+  // close camera is still pitching in, keep the streets drawn so startup never shows an empty dark field.
+  const deep = geo.third && zp() > 20.5 && (gl3d.failed || el.dataset.gl === "off" || !el.querySelector(".gl3d") || zp() > 22.5);
   el.classList.toggle("deep", deep);
   if (glOn || deep) {
     el.querySelectorAll(".sprites .realm-house").forEach((n) => n.remove()); realm.houseKey = "gl";
@@ -1890,6 +2210,16 @@ function paintNote() {
   const f = document.querySelector("#world [data-act=geo-follow]");
   if (f) f.hidden = !!geo.gps || geo.waiting;
 }
+// 2D map deep art (cottage / cache / horde / realm-house cut-outs, ~6 MB) is deferred: at boot it held the load event
+// for tens of seconds on Fast 3G and is never visible while the 3D view owns the screen. Until boot settles (first 3D
+// streets, 3D unavailable, or 25 s after load) and whenever gl3d.full, images get a blank src + data-art; artHydrate() swaps them in.
+var ART_BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+var artGate = { settled: false };
+function artDeferred() { return !artGate.settled || (typeof gl3d !== "undefined" && gl3d.full); }
+function asrc(url) { return artDeferred() ? `src="${ART_BLANK}" data-art="${url}"` : `src="${url}"`; }
+function artHydrate() { if (artDeferred()) return; document.querySelectorAll("img[data-art]").forEach((im) => { im.src = im.dataset.art; im.removeAttribute("data-art"); }); }
+function artSettle() { if (artGate.settled) return; artGate.settled = true; artHydrate(); }
+window.addEventListener("load", () => setTimeout(artSettle, 25000)); // 2D-only / no-WebGL safety net
 function paintWorld() {
   const el = document.getElementById("world");
   if (!el) return;
@@ -1917,26 +2247,37 @@ function paintMarks() {
   const minDist = 70 * sc;
   const icons = [];
   FIELD.houses.forEach((house, i) => { const pt = project(house.lat, house.lng, z); icons.push({ kind: "house", i, x: pt.x, y: pt.y, data: house }); });
-  FIELD.caches.filter((c) => !state.claims["field-" + c.id]).forEach((cache) => { const pt = project(cache.lat, cache.lng, z); icons.push({ kind: "cache", x: pt.x, y: pt.y, data: cache }); });
+  FIELD.caches.filter((c) => !state.claims["field-" + c.id] && !spawnUsed(c.id) && spawnVisible(c)).forEach((cache) => { const pt = project(cache.lat, cache.lng, z); icons.push({ kind: "cache", x: pt.x, y: pt.y, data: cache }); });
   FIELD.hordes.filter((h) => !state.claims["horde-" + h.id]).forEach((horde) => { const pt = project(horde.lat, horde.lng, z); icons.push({ kind: "horde", x: pt.x, y: pt.y, data: horde }); });
   (FIELD.life || []).forEach((mark) => { const pt = project(mark.lat, mark.lng, z); icons.push({ kind: "life", x: pt.x, y: pt.y, data: mark }); });
   NPCS.forEach((npc) => { const pt = project(npc.lat, npc.lng, z); icons.push({ kind: "npc", x: pt.x, y: pt.y, data: npc }); });
   const spaced = spread(icons, minDist);
-  const houses = spaced.filter((i) => i.kind === "house").map((i) => `<img class="cottage deep bb" alt="" src="${i.i % 2 ? "assets/cottage-iron-cut.png" : "assets/cottage-ash-cut.png"}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}">`).join("");
-  const caches = spaced.filter((i) => i.kind === "cache").map((i) => `<button class="field-cache deep bb" data-act="field-cache" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><i class="glow"></i><img src="assets/cache-deep-cut.png" alt=""><small>${esc(i.data.name)}</small></button>`).join("");
-  const hordes = spaced.filter((i) => i.kind === "horde").map((i) => `<button class="horde deep bb" data-act="horde" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><i class="aura"></i><img src="${cut(i.data.img)}" alt=""><small>${esc(i.data.name)} · ${i.data.count}</small></button>`).join("");
-  const life = spaced.filter((i) => i.kind === "life").map((i) => `<button class="life bb ${i.data.kind}" data-act="life" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><img src="${cut(i.data.img)}" alt=""><small>${esc(i.data.name)}</small></button>`).join("");
+  const houses = spaced.filter((i) => i.kind === "house").map((i) => `<img class="cottage deep bb" alt="" ${asrc(i.i % 2 ? "assets/cottage-iron-cut.png" : "assets/cottage-ash-cut.png")} style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}">`).join("");
+  const caches = spaced.filter((i) => i.kind === "cache").map((i) => `<button class="field-cache deep bb${i.data.loot ? " loot" : ""}${i.data.tour ? " tour" : ""}" data-act="field-cache" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><i class="glow"></i><img ${asrc("assets/cache-deep-cut.png")} alt=""><small>${esc(i.data.name)}</small></button>`).join("");
+  const hordes = spaced.filter((i) => i.kind === "horde").map((i) => `<button class="horde deep bb" data-act="horde" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><i class="aura"></i><img ${asrc(cut(i.data.img))} alt=""><small>${esc(i.data.name)} · ${i.data.count}</small></button>`).join("");
+  const life = spaced.filter((i) => i.kind === "life").map((i) => `<button class="life bb ${i.data.kind}" data-act="life" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><img ${asrc(cut(i.data.img))} alt=""><small>${esc(i.data.name)}</small></button>`).join("");
   const npcs = spaced.filter((i) => i.kind === "npc").map((i) => {
     const met = state.talks && state.talks[i.data.id];
     const phrase = standingPhrase(i.data);
-    return `<button class="npc bb ${met ? "met" : ""}" data-act="talk" data-id="${i.data.id}" data-mark="${esc((met && met.last) || "")}" title="${esc(phrase || i.data.role)}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><img src="${figureOf(i.data)}" alt=""><small>${esc(i.data.name)}</small></button>`;
+    return `<button class="npc bb ${met ? "met" : ""}" data-act="talk" data-id="${i.data.id}" data-mark="${esc((met && met.last) || "")}" title="${esc(phrase || i.data.role)}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><img src="${figureOf(i.data)}" alt="" decoding="async"><small>${esc(i.data.name)}</small></button>`;
   }).join("");
   const marks = LENS.map((p) => { const pt = project(p.lat, p.lng, z); return `<button class="node bb" data-act="lens-poi" data-id="${p.id}" style="left:${pt.x + ox}px;top:${pt.y + oy}px"><em></em><small>${esc(p.skin)}</small></button>`; }).join("");
-  const people = others().map((p) => { const pt = project(p.lat, p.lng, z); const who = speakerById(p.id); const fig = figureOf(who) || "assets/npc-friend.png"; return `<button class="npc folk bb" data-act="talk" data-id="${esc(p.id)}" style="left:${pt.x + ox}px;top:${pt.y + oy}px;--s:${sc}"><img src="${fig}" alt=""><small>${esc(p.name)}</small></button>`; }).join("");
+  const people = others().map((p) => { const pt = project(p.lat, p.lng, z); const who = speakerById(p.id); const fig = figureOf(who) || "assets/npc-friend.png"; return `<button class="npc folk bb" data-act="talk" data-id="${esc(p.id)}" style="left:${pt.x + ox}px;top:${pt.y + oy}px;--s:${sc}"><img src="${fig}" alt="" decoding="async"><small>${esc(p.name)}</small></button>`; }).join("");
+  const extra = [...EXTRA_MARKS.values()].map((m) => { const pt = project(m.lat, m.lng, z); return `<span class="extra-mark bb ${esc(m.className || "")}" data-kind="${esc(m.kind || "")}" data-mark-id="${esc(m.id)}" aria-hidden="true" style="left:${pt.x + ox}px;top:${pt.y + oy}px;--s:${sc}"><i></i></span>`; }).join("");
   const me = planePoint(stand().lat, stand().lng);
-  el.querySelector(".marks").innerHTML = `${houses}${caches}${hordes}${life}${npcs}${people}<i class="range" data-range style="left:${me.x}px;top:${me.y}px"></i><span class="player-pin char bb" data-pin data-cls="${esc(state.className || "Pathfinder")}" style="left:${me.x}px;top:${me.y}px"><img class="fig" src="${charArt(state.className, state.level, state.gender)}" alt=""><small>${esc(state.name)}</small></span>${marks}`;
+  el.querySelector(".marks").innerHTML = `${houses}${caches}${hordes}${life}${npcs}${people}${extra}<i class="range" data-range style="left:${me.x}px;top:${me.y}px"></i><span class="player-pin char bb" data-pin data-cls="${esc(state.className || "Pathfinder")}" style="left:${me.x}px;top:${me.y}px"><img class="fig" src="${charArt(state.className, state.level, state.gender)}" alt=""><small>${esc(state.name)}</small></span>${marks}`;
   buildSprites(el);
 }
+// Lily: minimal generic map markers (STALKERS-SPEC hook 2). Used only when Map Bot's LifeCraftMap has no addMarker of its own.
+const EXTRA_MARKS = new Map();
+const lcMarkerApi = {
+  addMarker(m) { if (!m || !m.id || !isFinite(m.lat) || !isFinite(m.lng)) return false; EXTRA_MARKS.set(String(m.id), { ...m, id: String(m.id) }); try { if (document.querySelector("#world .marks")) paintMarks(); } catch {} return true; },
+  moveMarker(id, lat, lng) { const m = EXTRA_MARKS.get(String(id)); if (!m) return false; m.lat = lat; m.lng = lng; try { if (document.querySelector("#world .marks")) paintMarks(); } catch {} return true; },
+  removeMarker(id) { const ok = EXTRA_MARKS.delete(String(id)); try { if (ok && document.querySelector("#world .marks")) paintMarks(); } catch {} return ok; },
+  markers() { return [...EXTRA_MARKS.values()]; }
+};
+function installMarkerApi() { const M = window.LifeCraftMap; if (!M) return false; for (const k of Object.keys(lcMarkerApi)) if (typeof M[k] !== "function") M[k] = lcMarkerApi[k]; return true; }
+document.addEventListener("DOMContentLoaded", () => { if (!installMarkerApi()) { let n = 0; const t = setInterval(() => { if (installMarkerApi() || ++n > 120) clearInterval(t); }, 500); } });
 function bindWorld(el) {
   el.addEventListener("load", (e) => { if (e.target.classList && e.target.classList.contains("tile")) stainAbyss(e.target); }, true);
   const pts = new Map();
@@ -2123,7 +2464,7 @@ function viewArmory() {
       <h2>${attune ? attune + " attuned" : "No single lead"}</h2>
       <div class="bars">${bars}</div>
       <p class="note">Armor, weapons, relics, and runes keep their class. A cache can also drop a ring, a necklace, a quest item, or another quest. Jewel buffs are small and never required. An empty ring or socket costs nothing.</p>
-      <div class="wardrobe">${wardrobe}<div class="class-set"><b>Runes · ${(state.runes || []).length}/3</b><div class="slot-row"><i>rune</i>${runes}</div></div><div class="class-set"><b>Jewels</b>${(state.trinkets || []).slice(0, 4).map((item) => `<button class="ward ${state.equipped[item.slot] === item.baseItemID ? "on" : ""}" data-act="wear-jewel" data-id="${item.baseItemID}"><img src="${item.img}" alt=""><small>${esc(item.name)}</small><em>${esc(item.slot)} · ${esc(item.buff)}</em></button>`).join("") || "<p class=\"note\">Rings and necklaces arrive in a sealed cache.</p>"}</div><div class="class-set"><b>Quest items</b>${(state.questItems || []).map((item) => `<div class="win"><span>${esc(item.name)}</span><b>${esc(item.text)}</b></div>`).join("") || "<p class=\"note\">Quest items stay after a cache is opened. A first word with someone in the hall leaves a keepsake, not a score.</p>"}</div></div>
+      <div class="wardrobe">${wardrobe}<div class="class-set"><b>Runes · ${(state.runes || []).length}/3</b><div class="slot-row"><i>rune</i>${runes}</div></div><div class="class-set"><b>Jewels</b>${(state.trinkets || []).slice(0, 4).map((item) => `<button class="ward ${rarityCls(item.rarity)} lc-chip ${state.equipped[item.slot] === item.baseItemID ? "on" : ""}" data-act="wear-jewel" data-id="${item.baseItemID}"><img src="${item.img}" alt=""><small>${esc(item.name)}</small><em>${esc(item.slot)} · ${esc(item.buff)}</em></button>`).join("") || "<p class=\"note\">Rings and necklaces arrive in a sealed cache.</p>"}</div><div class="class-set gear-copies"><b>Gear copies · ${Object.keys(state.gearItems || {}).length}</b>${Object.values(state.gearItems || {}).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 12).map((c) => itemTile(c, { wear: true, on: (state.gearEquip || {})[c.kind === "rune" ? "rune:" + c.baseItemID : c.slot] === c.uniqueItemID })).join("") || "<p class=\"note\">Each drop is its own copy with its own rolls.</p>"}</div><div class="class-set"><b>Quest items</b>${(state.questItems || []).map((item) => `<div class="win"><span>${esc(item.name)}</span><b>${esc(item.text)}</b></div>`).join("") || "<p class=\"note\">Quest items stay after a cache is opened. A first word with someone in the hall leaves a keepsake, not a score.</p>"}</div></div>
     </aside>
   </section>`;
 }
@@ -2222,9 +2563,70 @@ function keepDrop(drop) {
   if (drop.baseItemID && !state.owned.includes(drop.baseItemID)) state.owned.push(drop.baseItemID);
   const gear = GEAR.find((item) => item.id === drop.baseItemID);
   if (!gear) return;
+  // Per-copy gear (GEAR-RANDOM-SPEC §5.2): every copy keeps its own rolls, keyed by uniqueItemID.
+  state.gearItems = state.gearItems || {}; state.gearEquip = state.gearEquip || {};
+  if (drop.uniqueItemID) state.gearItems[drop.uniqueItemID] = { uniqueItemID: drop.uniqueItemID, baseItemID: drop.baseItemID, name: drop.name, slot: gear.slot, kind: gear.kind, img: drop.img || gear.img, rarity: drop.rarity || gear.rarity || "Common", ilvl: drop.ilvl || gear.level, rolls: drop.rolls || [], lines: drop.lines || [], at: Date.now() };
+  if (state.gearRolls) delete state.gearRolls[drop.baseItemID]; // superseded by the copy
   const result = LifeCraftEngine.claimGear(state, gear.id);
-  if (result.success) state = { ...state, ...result.updatedUser };
+  if (result.success) {
+    state = { ...state, ...result.updatedUser };
+    if (drop.uniqueItemID) wearCopySlot(drop.uniqueItemID);
+  }
 }
+// The equipped copy per slot (runes: "rune:<id>"); the engine still equips by baseItemID.
+function wearCopySlot(uid) {
+  const c = state.gearItems && state.gearItems[uid]; if (!c) return;
+  state.gearEquip = state.gearEquip || {};
+  if (c.kind === "rune") { if ((state.runes || []).includes(c.baseItemID)) state.gearEquip["rune:" + c.baseItemID] = uid; return; }
+  if ((state.equipped || {})[c.slot] === c.baseItemID) state.gearEquip[c.slot] = uid;
+}
+function wearCopy(uid) {
+  const c = state.gearItems && state.gearItems[uid]; if (!c) return;
+  if (c.kind !== "rune" && (state.equipped || {})[c.slot] !== c.baseItemID) {
+    const r = LifeCraftEngine.equip(state, GEAR.find((g) => g.id === c.baseItemID));
+    if (r && !r.success) return toast(r.error);
+    if (r && r.success) state = { ...state, ...r.updatedUser };
+  }
+  wearCopySlot(uid); save(); render();
+}
+function rarityCls(r) { return window.LCBattle && LCBattle.rarityClass ? LCBattle.rarityClass(r) : "lc-rarity lc-rarity-" + String(r || "common").toLowerCase(); }
+function itemTile(item, opts) {
+  const lines = (item.lines || []).length ? `<ul class="lc-r-lines">${item.lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : "";
+  const lvl = item.ilvl || item.itemLevel;
+  return `<div class="win lc-chip ${rarityCls(item.rarity)} inv-item" data-uid="${esc(item.uniqueItemID || item.id || "")}"><span class="lc-r-name">${esc(item.name)}</span><span class="lc-r-badge">${esc(item.rarity || "Common")}${lvl ? ` <small>Item level ${lvl}</small>` : ""}</span>${lines}${opts && opts.wear ? `<button class="ghost" data-act="wear-copy" data-id="${esc(item.uniqueItemID)}">${opts.on ? "Worn" : "Wear this copy"}</button>` : ""}</div>`;
+}
+// Save migration gearVer 1 (GEAR-RANDOM-SPEC §5.5), idempotent: every gear/jewel without rolls gets one deterministic
+// roll seeded from its id at ilvl = its level, keeping its rarity; gearRolls move into gearItems copies.
+function migrateGear(s) {
+  if (!s || s.gearVer >= 1) return s;
+  const B = window.LCBattle; if (!B || !B.rollGear || !B.mulberry32) return s;
+  const hash = (t) => { let h = 2166136261; t = String(t); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const fill = (it, lvl) => {
+    if (!it || (it.rolls && it.rolls.length)) return;
+    const rar = (B.RARITY_ORDER || []).includes(it.rarity) ? it.rarity : "Common";
+    const C = B.HORDE_CONFIG.loot, below = C.ilvlBelow, above = C.ilvlAbove; C.ilvlBelow = 0; C.ilvlAbove = 0;
+    let g; try { g = B.rollGear(lvl || 1, B.mulberry32(hash(it.uniqueItemID || it.id || it.baseItemID || it.name)), { rarity: rar }); } finally { C.ilvlBelow = below; C.ilvlAbove = above; }
+    Object.assign(it, { ilvl: g.ilvl, itemLevel: g.ilvl, rarity: rar, rolls: g.rolls, lines: g.lines, randomized: 1 });
+  };
+  s.gearItems = s.gearItems || {}; s.gearEquip = s.gearEquip || {};
+  (s.trinkets || []).forEach((t) => fill(t, t.level || s.level));
+  (s.inventory || []).forEach((d) => { if (d && (d.type === "GEAR" || d.type === "JEWEL")) fill(d, d.level || s.level); });
+  // one copy per owned catalog gear piece (equipped ones become the worn copy)
+  (s.owned || []).forEach((id) => {
+    const g = GEAR.find((x) => x.id === id); if (!g) return;
+    if (Object.values(s.gearItems).some((c) => c.baseItemID === id)) return;
+    const uid = "mig-" + id, prev = s.gearRolls && s.gearRolls[id];
+    const c = { uniqueItemID: uid, baseItemID: id, name: g.name, slot: g.slot, kind: g.kind, img: g.img, rarity: (prev && prev.rarity) || g.rarity || "Common", ilvl: (prev && prev.ilvl) || g.level || 1, rolls: (prev && prev.rolls) || [], lines: [], at: 0 };
+    if (prev && prev.rolls) c.lines = prev.rolls.map((r) => { const S = B.HORDE_CONFIG.loot.stats[r.k]; return S ? `+${r.v}${S.unit} ${S.label}` : ""; }).filter(Boolean);
+    else fill(c, g.level || 1);
+    s.gearItems[uid] = c;
+    if (g.kind === "rune" ? (s.runes || []).includes(id) : (s.equipped || {})[g.slot] === id) s.gearEquip[g.kind === "rune" ? "rune:" + id : g.slot] = uid;
+  });
+  delete s.gearRolls;
+  s.gearVer = 1;
+  return s;
+}
+function decorateDrop(drop) { try { if (drop && window.LCBattle && LCBattle.decorateReveal) LCBattle.decorateReveal(drop); } catch {} }
 function today() { return new Date().toISOString().slice(0, 10); }
 function finishPlace(id, seal) {
   const p = placeLens().find((item) => item.id === id);
@@ -2245,7 +2647,7 @@ function finishPlace(id, seal) {
     state.inventory = state.inventory || [];
     state.inventory.unshift(drop);
     keepDrop(drop);
-    while (state.xp >= LifeCraftEngine.xpToNext(state.level)) {
+    while (state.xp >= LifeCraftEngine.xpToNext(state.level) && !(window.LCBattle && LCBattle.activeGate && LCBattle.activeGate(state) === state.level)) {
       state.xp -= LifeCraftEngine.xpToNext(state.level);
       state.level += 1;
       state.talents = (state.talents || 0) + 1;
@@ -2364,7 +2766,7 @@ function viewSanctum() {
     <section class="panel voices">
       <div class="board-head"><div><div class="eyebrow">VOICES</div><h2>People in the hall</h2></div></div>
       <p class="note">Tap a name. Each line says what it changes: a quest, a memory, or nothing. Stepping back takes nothing.</p>
-      <div class="voice-row">${roster().map((npc) => `<button class="voice" data-act="talk" data-id="${npc.id}"><img src="${npc.img}" alt=""><span><b>${esc(npc.name)}</b><small>${esc(npc.role)}${standingPhrase(npc) ? " · " + esc(standingPhrase(npc)) : ""}</small></span></button>`).join("")}</div>
+      <div class="voice-row">${roster().map((npc) => `<button class="voice" data-act="talk" data-id="${npc.id}"><img class="hall-npc" src="${hallArt(npc)}" alt="" loading="lazy" decoding="async"><span><b>${esc(npc.name)}</b><small>${esc(npc.role)}${standingPhrase(npc) ? " · " + esc(standingPhrase(npc)) : ""}</small></span></button>`).join("")}</div>
     </section>
     <section class="panel">
       <div class="board-head"><div><div class="eyebrow">ACTIVE BOARD</div><h2>Your quests</h2></div><div class="actions"><button class="ghost" data-act="offer">Another start</button><button class="primary" data-act="forge">+ Forge a quest</button></div></div>
@@ -2444,7 +2846,7 @@ function viewProfile() {
     </div>
     <div class="two">
       <section class="panel"><div class="eyebrow">RECENT WINS</div>${state.history.slice(0, 4).map((h) => `<div class="win"><span>${esc(h.title)}</span><b class="gold">+${h.xp} XP</b></div>`).join("")}</section>
-      <section class="panel"><div class="eyebrow">CACHES</div>${(state.inventory || []).slice(0, 4).map((item) => `<div class="win"><span>${esc(item.name)}</span><b class="gold">${esc(item.rarity)}</b></div>`).join("") || `<p class="note">No cache opened yet. Record a quest to forge one.</p>`}</section>
+      <section class="panel"><div class="eyebrow">CACHES</div>${(state.inventory || []).slice(0, 4).map((item) => itemTile(item)).join("") || `<p class="note">No cache opened yet. Record a quest to forge one.</p>`}</section>
       <section class="panel"><div class="eyebrow">MILESTONES</div>
         <div class="mile"><span>Keep returning<br><small>Log actions at your own pace</small></span><b>${Math.min(100, wins() * 7)}%</b></div>
         <div class="mile"><span>First clear<br><small>Complete your first quest</small></span><b>${state.history.length ? "100%" : "0%"}</b></div>
@@ -2511,7 +2913,14 @@ function record(id, seal) {
   modal.innerHTML = `<div class="cache sealed"><div class="eyebrow">REWARD CACHE</div><h2>The cache is sealed.</h2><img class="loom" src="assets/cache-closed.jpg" alt="Sealed cache"><p class="note">${esc(q.title)} is sealed by ${seal || "record"}. Open it when you want. Waiting costs nothing.</p><button class="primary pulse" data-act="open-cache">Open the cache</button></div>`;
   fanfare("gate"); window.LifeCraftSound && LifeCraftSound.play("quest-complete");
   modal.dataset.grant = JSON.stringify({ xp: result.rewardsGained.xp, bonus: result.rewardsGained.bonus || 0, coins: result.rewardsGained.gold, levels: result.levelsGained, title: q.title, item: result.rewardsGained.item, chestId: result.chest.uniqueItemID, bonusText: bonus });
-  toast("Recorded. The next good action is easier to begin.", true);
+  if (result.shadowBanked) shadowPrompt(result.shadowGate); else toast("Recorded. The next good action is easier to begin.", true);
+}
+// SHADOW-SPEC hook 2: the gate held the level, so no level-up fanfare; say so and offer the fight.
+function shadowPrompt(gate) {
+  const g = gate || (window.LCBattle && LCBattle.activeGate ? LCBattle.activeGate() : null);
+  if (g == null) return;
+  toast(`Your Shadow blocks the way past level ${g}. XP is banked.`, true);
+  try { window.dispatchEvent(new CustomEvent("lifecraft:shadowgate", { detail: { gate: g } })); } catch {}
 }
 function reveal() {
   const grant = JSON.parse(document.getElementById("modal").dataset.grant);
@@ -2528,6 +2937,7 @@ function reveal() {
   window.__lcLevels = grant.levels || 0;
   window.__lcGold = grant.coins || 0;
   revealRitual(title, img, `+${grant.xp} XP${grant.bonus ? " · class tint +" + grant.bonus : ""} · +${grant.coins} gold. ${esc(drop.buff || "")}. ${esc(drop.text || "")}`, (grant.levels ? "LEVEL " + (state.level) + " · " : "") + (drop.rarity || "CACHE") + " REVEAL", grant.xp, drop.rarity);
+  decorateDrop(drop);
   if (gear) {
     const wear = document.querySelector(".cutscene");
     if (wear) wear.insertAdjacentHTML("beforeend", `<button class="ghost" data-act="wear" data-id="${gear.id}">Dress the character</button>`);
@@ -2741,6 +3151,7 @@ function onClick(e) {
     const result = LifeCraftEngine.equip(state, gear);
     if (!result.success) return toast(result.error);
     state = { ...state, ...result.updatedUser };
+    { const latest = Object.values(state.gearItems || {}).filter((c) => c.baseItemID === id).sort((a, b) => (b.at || 0) - (a.at || 0))[0]; if (latest) wearCopySlot(latest.uniqueItemID); } // newest copy of that piece
     save();
     toast(gear.kind === "rune" ? ((state.runes || []).includes(gear.id) ? gear.name + " set. The buff is on the sheet." : gear.name + " lifted. It stays in the armory.") : gear.name + " worn. " + gear.class + " stats are on the sheet.");
     document.getElementById("modal").hidden = true;
@@ -2782,6 +3193,7 @@ function onClick(e) {
   if (act === "watch") return askSensor(sensorPlan(state.quests.find((q) => q.id === id) || {}).kind === "motion" ? "motion" : "motion", (ok) => ok ? watchQuest(id) : toast("Declined. The seal stays open. Leaving costs nothing."));
   if (act === "record") { burst(b, "gold"); record(id); }
   if (act === "open-cache") return reveal();
+  if (act === "wear-copy") return wearCopy(id);
   if (act === "skip") {
     const result = LifeCraftEngine.setAside(state, id);
     if (!result.success) return toast(result.error);
@@ -3101,7 +3513,7 @@ buildShell();
 geoInit();
 render();
 stride();
-loadVillagers();
+(window.lcAfterBoot || ((f) => setTimeout(f, 0)))(loadVillagers); // Lily: villager art after boot; figureOf() falls back to class art until then
 if (!state.begun) openCreate();
 else if (!state.toured && !location.hash) openTour(0);
 if (location.hash === "#forge") openForge();
@@ -3114,3 +3526,33 @@ setInterval(() => { if (state && state.begun) save(); }, 15000);
 document.addEventListener("visibilitychange", () => { if (document.hidden && state) save(); });
 window.addEventListener("beforeunload", () => { if (state) save(); });
 window.addEventListener("storage", () => { if (document.getElementById("world")) paintWorld(); });
+// ---------------------------------------------------------------------------
+// Battle enemy as ArtBot's 2.5D sprite (assets/sprites/hordes/<horde>/<creature>/views/front/, phone/ atlas on
+// small screens), playing its idle clip; the 2D cut-out stays as the fallback until/unless the atlas loads.
+// battle.js still owns the battle; this only decorates the figures after each paint. (Lily)
+// ---------------------------------------------------------------------------
+function enemySpriteDir(hordeId, creatureId) {
+  const root = (typeof HORDE_CONFIG !== "undefined" && HORDE_CONFIG.artRoot) || "assets/sprites/hordes/";
+  const phone = typeof innerWidth === "number" && innerWidth < 600;
+  return root + hordeId + "/" + creatureId + "/views/front/" + (phone ? "phone/" : "");
+}
+function decorateEnemySprites() {
+  const b = typeof battle !== "undefined" ? battle : null;
+  if (!b || !b.hordeId || !b.creatureId || !window.LCBattle || !LCBattle.spriteSheet) return;
+  const dir = enemySpriteDir(b.hordeId, b.creatureId);
+  document.querySelectorAll("#modal .lc-horde .lc-fig").forEach((fig) => {
+    if (fig.querySelector(".lc-enemy-sprite")) return;
+    const el = document.createElement("i"); el.className = "lc-sprite lc-enemy-sprite"; el.dataset.dir = dir;
+    fig.appendChild(el);
+    LCBattle.spriteSheet(el, { dir, frames: dir + "frames.json", atlas: dir + "atlas_albedo.webp" }, ["idle"]);
+    // spriteSheet marks loaded sheets "on"; these atlases are lit art (not additive), and the cut-out hides once on.
+    const t0 = Date.now(), watch = () => { if (!el.isConnected) return; if (el.classList.contains("on")) { el.classList.remove("lc-additive"); fig.classList.add("has-sprite"); } else if (Date.now() - t0 < 8000) setTimeout(watch, 120); };
+    watch();
+  });
+}
+if (typeof paintBattle === "function") {
+  const basePaintBattle = paintBattle;
+  paintBattle = function () { const r = basePaintBattle.apply(this, arguments); try { decorateEnemySprites(); } catch {} return r; };
+}
+
+document.addEventListener("DOMContentLoaded", () => { try { if (typeof state !== "undefined" && state && !(state.gearVer >= 1)) { migrateGear(state); save(); } } catch {} });

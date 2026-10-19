@@ -1,0 +1,81 @@
+{
+ "clips": {
+  "idle": {
+   "start": 0,
+   "count": 1,
+   "fps": 1,
+   "loop": true
+  }
+ },
+ "cell": [
+  256,
+  256
+ ],
+ "cols": 1,
+ "rows": 1,
+ "atlas": [
+  256,
+  256
+ ],
+ "pivot_px": [
+  128.0,
+  163.2
+ ],
+ "maps": {
+  "albedo": "views/front/views/front/atlas_albedo.webp",
+  "normal": "views/front/views/front/atlas_normal.webp",
+  "emissive": "views/front/views/front/atlas_emissive.webp"
+ },
+ "notes": "Artbot2: pre-rendered decrepit-gothic Blender model, consistent views, painted post (tools/paint25d.py); lit windows in emissive",
+ "view": "front",
+ "m_per_px": 0.012043980024755001,
+ "views": {
+  "front": {
+   "dir": "views/front/",
+   "cell": [
+    256,
+    256
+   ],
+   "mirror_of": null
+  },
+  "34": {
+   "dir": "views/34/",
+   "cell": [
+    256,
+    256
+   ],
+   "mirror_of": null
+  },
+  "side": {
+   "dir": "views/side/",
+   "cell": [
+    256,
+    256
+   ],
+   "mirror_of": null
+  },
+  "back": {
+   "dir": "views/back/",
+   "cell": [
+    256,
+    256
+   ],
+   "mirror_of": null
+  }
+ },
+ "kind": "gravestone_b",
+ "seed": 10,
+ "size_m": [
+  1.0,
+  1.35,
+  2.0
+ ],
+ "height_m": 3.083,
+ "pivot_note": "pivot_px = base centre (world origin) in each view",
+ "view_rule": "front |a|<=30, 34 30-70 (mirror x for the other side), side 70-110 (mirror x), back >110",
+ "object_height_m": 1.35,
+ "author": "Artbot2",
+ "phone": {
+  "note": "views/<v>/phone/ = 50% atlases"
+ }
+}

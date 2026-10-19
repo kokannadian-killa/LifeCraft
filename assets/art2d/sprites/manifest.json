@@ -1,0 +1,324 @@
+{
+ "ravens/raven": {
+  "dir": "assets/sprites/ravens/raven/",
+  "height_m": 0.45
+ },
+ "ravens/raven_flock": {
+  "dir": "assets/sprites/ravens/raven_flock/",
+  "height_m": 1.6
+ },
+ "creatures/bone_file_grunt": {
+  "dir": "assets/sprites/hordes/bone_file/grunt/",
+  "height_m": 1.8
+ },
+ "creatures/bone_file_caster": {
+  "dir": "assets/sprites/hordes/bone_file/caster/",
+  "height_m": 1.85
+ },
+ "creatures/bone_file_skirmisher": {
+  "dir": "assets/sprites/hordes/bone_file/skirmisher/",
+  "height_m": 1.2
+ },
+ "creatures/bone_file_elite": {
+  "dir": "assets/sprites/hordes/bone_file/elite/",
+  "height_m": 2.4
+ },
+ "creatures/ash_walkers_grunt": {
+  "dir": "assets/sprites/hordes/ash_walkers/grunt/",
+  "height_m": 1.8
+ },
+ "creatures/ash_walkers_caster": {
+  "dir": "assets/sprites/hordes/ash_walkers/caster/",
+  "height_m": 1.85
+ },
+ "creatures/ash_walkers_skirmisher": {
+  "dir": "assets/sprites/hordes/ash_walkers/skirmisher/",
+  "height_m": 1.2
+ },
+ "creatures/ash_walkers_elite": {
+  "dir": "assets/sprites/hordes/ash_walkers/elite/",
+  "height_m": 2.4
+ },
+ "creatures/iron_shades_grunt": {
+  "dir": "assets/sprites/hordes/iron_shades/grunt/",
+  "height_m": 1.8
+ },
+ "creatures/iron_shades_caster": {
+  "dir": "assets/sprites/hordes/iron_shades/caster/",
+  "height_m": 1.85
+ },
+ "creatures/iron_shades_skirmisher": {
+  "dir": "assets/sprites/hordes/iron_shades/skirmisher/",
+  "height_m": 1.2
+ },
+ "creatures/iron_shades_elite": {
+  "dir": "assets/sprites/hordes/iron_shades/elite/",
+  "height_m": 2.4
+ },
+ "creatures/moss_court_grunt": {
+  "dir": "assets/sprites/hordes/moss_court/grunt/",
+  "height_m": 1.8
+ },
+ "creatures/moss_court_caster": {
+  "dir": "assets/sprites/hordes/moss_court/caster/",
+  "height_m": 1.85
+ },
+ "creatures/moss_court_skirmisher": {
+  "dir": "assets/sprites/hordes/moss_court/skirmisher/",
+  "height_m": 1.2
+ },
+ "creatures/moss_court_elite": {
+  "dir": "assets/sprites/hordes/moss_court/elite/",
+  "height_m": 2.4
+ },
+ "creatures/fallen_choir_grunt": {
+  "dir": "assets/sprites/hordes/fallen_choir/grunt/",
+  "height_m": 1.8
+ },
+ "creatures/fallen_choir_caster": {
+  "dir": "assets/sprites/hordes/fallen_choir/caster/",
+  "height_m": 1.85
+ },
+ "creatures/fallen_choir_skirmisher": {
+  "dir": "assets/sprites/hordes/fallen_choir/skirmisher/",
+  "height_m": 1.2
+ },
+ "creatures/fallen_choir_elite": {
+  "dir": "assets/sprites/hordes/fallen_choir/elite/",
+  "height_m": 2.4
+ },
+ "creatures/fly_court_grunt": {
+  "dir": "assets/sprites/hordes/fly_court/grunt/",
+  "height_m": 1.8
+ },
+ "creatures/fly_court_caster": {
+  "dir": "assets/sprites/hordes/fly_court/caster/",
+  "height_m": 1.85
+ },
+ "creatures/fly_court_skirmisher": {
+  "dir": "assets/sprites/hordes/fly_court/skirmisher/",
+  "height_m": 1.2
+ },
+ "creatures/fly_court_elite": {
+  "dir": "assets/sprites/hordes/fly_court/elite/",
+  "height_m": 2.4
+ },
+ "creatures/drowned_tide_grunt": {
+  "dir": "assets/sprites/hordes/drowned_tide/grunt/",
+  "height_m": 1.8
+ },
+ "creatures/drowned_tide_caster": {
+  "dir": "assets/sprites/hordes/drowned_tide/caster/",
+  "height_m": 1.85
+ },
+ "creatures/drowned_tide_skirmisher": {
+  "dir": "assets/sprites/hordes/drowned_tide/skirmisher/",
+  "height_m": 1.2
+ },
+ "creatures/drowned_tide_elite": {
+  "dir": "assets/sprites/hordes/drowned_tide/elite/",
+  "height_m": 2.4
+ },
+ "creatures/velvet_masque_grunt": {
+  "dir": "assets/sprites/hordes/velvet_masque/grunt/",
+  "height_m": 1.8
+ },
+ "creatures/velvet_masque_caster": {
+  "dir": "assets/sprites/hordes/velvet_masque/caster/",
+  "height_m": 1.85
+ },
+ "creatures/velvet_masque_skirmisher": {
+  "dir": "assets/sprites/hordes/velvet_masque/skirmisher/",
+  "height_m": 1.2
+ },
+ "creatures/velvet_masque_elite": {
+  "dir": "assets/sprites/hordes/velvet_masque/elite/",
+  "height_m": 2.4
+ },
+ "chests/chest_common": {
+  "dir": "assets/sprites/chests/chest_common/",
+  "height_m": 0.6
+ },
+ "chests/chest_rare": {
+  "dir": "assets/sprites/chests/chest_rare/",
+  "height_m": 0.6
+ },
+ "chests/chest_epic": {
+  "dir": "assets/sprites/chests/chest_epic/",
+  "height_m": 0.6
+ },
+ "chests/mimic": {
+  "dir": "assets/sprites/chests/mimic/",
+  "height_m": 0.6
+ },
+ "chests/loot_cache": {
+  "dir": "assets/sprites/chests/loot_cache/",
+  "height_m": 0.5
+ },
+ "fx/loot_sparkle": {
+  "dir": "assets/sprites/fx/loot_sparkle/",
+  "height_m": 1.0
+ },
+ "fx/hit_spark": {
+  "dir": "assets/sprites/fx/hit_spark/",
+  "height_m": 1.0
+ },
+ "fx/blood_splat": {
+  "dir": "assets/sprites/fx/blood_splat/",
+  "height_m": 1.0
+ },
+ "fx/ember": {
+  "dir": "assets/sprites/fx/ember/",
+  "height_m": 1.0
+ },
+ "fx/fog_wisp": {
+  "dir": "assets/sprites/fx/fog_wisp/",
+  "height_m": 1.0
+ },
+ "fx/shrine_glow": {
+  "dir": "assets/sprites/fx/shrine_glow/",
+  "height_m": 1.0
+ },
+ "haunts/window_face": {
+  "dir": "assets/sprites/haunts/window_face/",
+  "height_m": 1.0
+ },
+ "haunts/shadow_runner": {
+  "dir": "assets/sprites/haunts/shadow_runner/",
+  "height_m": 1.8
+ },
+ "haunts/ground_hands": {
+  "dir": "assets/sprites/haunts/ground_hands/",
+  "height_m": 1.0
+ },
+ "haunts/red_eyes": {
+  "dir": "assets/sprites/haunts/red_eyes/",
+  "height_m": 1.0
+ },
+ "haunts/headless_rider": {
+  "dir": "assets/sprites/haunts/headless_rider/",
+  "height_m": 2.4
+ },
+ "haunts/ghost_wagon": {
+  "dir": "assets/sprites/haunts/ghost_wagon/",
+  "height_m": 2.2
+ },
+ "haunts/cursed_lantern": {
+  "dir": "assets/sprites/haunts/cursed_lantern/",
+  "height_m": 0.6
+ },
+ "haunts/wisp_trail": {
+  "dir": "assets/sprites/haunts/wisp_trail/",
+  "height_m": 1.0
+ },
+ "haunts/elevator_scream": {
+  "dir": "assets/sprites/haunts/elevator_scream/",
+  "height_m": 6.0
+ },
+ "haunts/pumpjack_lurch": {
+  "dir": "assets/sprites/haunts/pumpjack_lurch/",
+  "height_m": 2.0
+ },
+ "haunts/whisper_vignette": {
+  "dir": "assets/sprites/haunts/whisper_vignette/"
+ },
+ "player/avatar": {
+  "dir": "assets/sprites/player/avatar/",
+  "height_m": 1.75
+ },
+ "npcs/moss": {
+  "dir": "assets/sprites/npcs/moss/",
+  "height_m": 1.7
+ },
+ "props/grain_elevator": {
+  "dir": "assets/sprites/props/grain_elevator/",
+  "height_m": 11.200000000000001
+ },
+ "props/ruined_barn": {
+  "dir": "assets/sprites/props/ruined_barn/",
+  "height_m": 6.4
+ },
+ "props/grain_bins": {
+  "dir": "assets/sprites/props/grain_bins/",
+  "height_m": 4.0
+ },
+ "props/pumpjack": {
+  "dir": "assets/sprites/props/pumpjack/",
+  "height_m": 4.0
+ },
+ "props/broken_fence": {
+  "dir": "assets/sprites/props/broken_fence/",
+  "height_m": 2.5600000000000005
+ },
+ "props/shelterbelt_tree": {
+  "dir": "assets/sprites/props/shelterbelt_tree/",
+  "height_m": 4.800000000000001
+ },
+ "props/hay_bale": {
+  "dir": "assets/sprites/props/hay_bale/",
+  "height_m": 1.4400000000000002
+ },
+ "props/gravel_road_straight": {
+  "dir": "assets/sprites/props/gravel_road_straight/",
+  "height_m": 4.0
+ },
+ "props/gravel_road_end": {
+  "dir": "assets/sprites/props/gravel_road_end/",
+  "height_m": 4.0
+ },
+ "props/gravel_road_puddle": {
+  "dir": "assets/sprites/props/gravel_road_puddle/",
+  "height_m": 4.0
+ },
+ "npcs/blacksmith": {
+  "dir": "assets/sprites/npcs/blacksmith/",
+  "height_m": 1.8
+ },
+ "haunts/face": {
+  "dir": "assets/sprites/haunts/window_face/",
+  "height_m": 1.0
+ },
+ "haunts/sprint": {
+  "dir": "assets/sprites/haunts/shadow_runner/",
+  "height_m": 1.8
+ },
+ "haunts/hands": {
+  "dir": "assets/sprites/haunts/ground_hands/",
+  "height_m": 1.0
+ },
+ "haunts/eyes": {
+  "dir": "assets/sprites/haunts/red_eyes/",
+  "height_m": 1.0
+ },
+ "haunts/rider": {
+  "dir": "assets/sprites/haunts/headless_rider/",
+  "height_m": 2.4
+ },
+ "haunts/elevator": {
+  "dir": "assets/sprites/haunts/elevator_scream/",
+  "height_m": 6.0
+ },
+ "haunts/whisper": {
+  "dir": "assets/sprites/haunts/whisper_vignette/"
+ },
+ "haunts/lantern": {
+  "dir": "assets/sprites/haunts/cursed_lantern/",
+  "height_m": 0.6
+ },
+ "haunts/pumpjack": {
+  "dir": "assets/sprites/haunts/pumpjack_lurch/",
+  "height_m": 2.0
+ },
+ "haunts/wisp": {
+  "dir": "assets/sprites/haunts/wisp_trail/",
+  "height_m": 1.0
+ },
+ "haunts/mimic": {
+  "dir": "assets/sprites/chests/mimic/",
+  "height_m": 0.6
+ },
+ "haunts/ravens": {
+  "dir": "assets/sprites/ravens/raven_flock/",
+  "height_m": 1.6
+ }
+}

@@ -26,3 +26,130 @@
 - 8 of the 64 cells in the planned 8x8 bundle failed to fetch (Overpass 504s), so the bundle has 56. Re-run `tools/fetch_cells.mjs` and `WEB=web node tools/build_osm_fallback.mjs`.
 - Perf has only been checked in headless Chromium (software GL). It has not been profiled on a real phone with CPU throttling.
 - Heading uses a 6 m / half-accuracy threshold on GPS moves. It has not been tested with real GPS noise.
+
+## Map Bot, 2026-10-18: data readiness (geo harness fixes)
+- `LifeCraftMap.dataReady` is now true only when **every z15 cell overlapping a 650 m box around the player** (`LifeCraftMap.SPAWN_R`) has resolved: real data, or a placeholder whose fetch already failed (retried with backoff). `LifeCraftMap.coverage(lat?, lng?, r?)` returns `{need, real, synthetic, loading, cells, ready}`. `LifeCraftMap.anyData()` keeps the old "any real cell" meaning.
+- `randomWalkablePoint` returns `null` while there's no real data. Callers should retry on `lifecraft:mapdata`. `isWalkable` with no data is unchanged (true), since tests depend on it.
+- A 404 or non-JSON response from `/api/osm` no longer disables the proxy for the whole session: `realm.noProxyUntil` backs off 30 s, 60 s, ... up to 10 min, and any OK response clears it.
+- Cells are fetched every 250 ms while the spawn radius isn't covered yet (1.6 s after that), and the streets are painted as soon as each cell lands.
+- The `deep` themed-ground fallback (no streets) is only used when WebGL can't take over.
+
+## Map Bot, 2026-10-18 (cont.): 3D layer APIs (render + events only)
+Rewards are never granted here. Listen to the window CustomEvents instead:
+- `lifecraft:chestopened` {id, kind, rarity, lat, lng, meters, revealed}. Cancelable: if you call preventDefault, the legacy `openFieldCache` fallback is skipped.
+- `lifecraft:cacheopened` {id, ...}
+- `lifecraft:toofar` {id, kind, meters, need}
+- `lifecraft:ravenfed` {id, lat, lng, questId}, where questId is the active "crumb" raven quest if any
+- `lifecraft:ravenscouted` {id, revealed:[cacheIds]}
+- `lifecraft:hordetapped` {id}
+- `lifecraft:stage` {type: start|hit|lunge|recoil|injured|victory|victory-done|death|end, ...}
+
+Props: `LifeCraftMap.mapProps()` returns `{chests:[{id,lat,lng,rarity}], caches:[{id,lat,lng}], hordes:[{id,kind,lat,lng,count,level}], ravens:[{id,lat,lng}]}`. Replace it to feed your spawn lists. Ravens default to `ravensNear()`, which is seeded per z17 tile (deterministic) and placed on walkable ground.
+
+Calls:
+- `LifeCraftMap.openChest(id)`: range check (chest 25 m, cache 18 m, or 25 m once revealed).
+- `feedRaven(id)` (30 m), `scoutRaven(id)` (60 m; reveals up to 3 caches within 250 m), `revealCaches(ids)`.
+- `stageBattle({horde:{id,kind,lat,lng,count,level}, player})` returns the hooks `{hit({target,amount,crit}), lunge(), recoil(), injured(pct), victory(), death(), active}`. Use `LifeCraftMap.stage` for the same hooks, and `endStage()` to finish.
+- The battle stage camera sits over the hero's shoulder. Its layout is picked so no house blocks the horde or the camera.
+
+Loot caches are smaller, darker, half-sunk and tilted. They only show inside `cacheSpotRange` (30 m) unless a raven reveals them.
+
+Occlusion: tap targets and DOM names hide when a house is between the camera and the item (`occludedAt`). The cutaway is per-house and shader-based. A near wall ahead tips the camera DOWN.
+
+**Enemies are 2.5D billboards.** `sprites25d.js` is a generic SpriteBillboard loader for ArtBot's `frames.json` format: `{cell, cols, rows, atlas, pivot_px, clips{start,count,fps,loop}, maps{albedo,normal,emissive}, additive?, views{front,back,34}?}`, plus an optional `info.json` with `height_m`.
+- Billboards are Lambert-lit, use tangent-space normal maps (OpenGL +Y), and rotate about world up to face the camera.
+- The view is picked from the camera angle. `additive` gives VFX. The `injured` clip is used under 50% HP (blood tint if the atlas has none).
+- Lookup order: `assets/art2d/sprites/manifest.json` entry, then `assets/art2d/sprites/<category>/<name>/`, then `assets/art2d/hordes2d/<horde>/<creature>/` (bone_file grunt/caster/skirmisher/elite from the artbot branch are included).
+- Fallbacks: the 4 horde GLBs, then procedural shades. `LifeCraftMap.spriteDemo(true)` forces the procedural placeholder atlas (`assets/art3d/sprites/_demo/`, same schema).
+- Haunts look up `spriteFor("haunts", <type>)` first. The per-creature GLB loader and its assets were removed.
+
+Rural and remote areas: `randomWalkablePoint` widens its ring x2 and x4, then snaps to the nearest road within 5 km. If every cell fetch fails, coverage still settles on placeholder ground so spawns don't stall.
+
+Mirrors: overpass-api.de, private.coffee, kumi, osm.jp. maps.mail.ru was dropped. No public Canadian Overpass instance is known, so a self-hosted/CA instance should be added when available.
+
+Bundled offline cells (`assets/osm/`) are Lee Ridge / Mill Woods only.
+
+
+## Haunts (`haunts.js`, hooked into realm3d.js)
+These are random, weighted, cooldown-limited spooky events on the 3D map, in both city and rural areas. The map only renders them and fires events; **app.js grants all loot.**
+
+| type | big | needs | lootable | what happens |
+|---|---|---|---|---|
+| face | yes | a house within 45 m | no | A pale face presses to the window of the nearest wall facing you, then withdraws (3D upgrade of the 2D flash) |
+| sprint | yes | | no | A shadow figure sprints across the road ahead and vanishes |
+| ravens | no | | 25% | A flock bursts from the verge or a dead tree and scatters |
+| hands | yes | | no | Five hands claw out of the ground around you and sink back |
+| eyes | yes | | no | The torchlight fades out (one slow fade), red eyes open in the fog, then the light returns |
+| rider | yes | a gravel road within 90 m | 35% | A headless rider / ghost wagon crosses the range road |
+| elevator | yes | a grain elevator nearby | no | The elevator screams; its windows bleed red light (single swell) |
+| whisper | no | | no | Italic text whispers at the screen edge, plus `LifeCraftSound.play("whisper")` |
+| lantern | no | | yes | A cursed lantern drifts away at walking pace. Chase it to within 6 m, or tap within 25 m |
+| mimic | yes | | yes | A chest waits ahead and snaps at 5 m (scare). It can be looted after the snap |
+| pumpjack | no | a pumpjack nearby | 20% | A dead pumpjack lurches and groans |
+| wisp | no | a loot cache within 260 m | yes | A will-o'-wisp trail leads to the cache and reveals it (`detail.cacheId`) |
+
+Events:
+- `lifecraft:haunt` {id, type, big, lootable, pos:{lat,lng}, level, forced, cacheId?}. The mimic fires it again with `phase:"snap"`.
+- `lifecraft:hauntclaimed` {id, type, pos, how:"tap"|"chase", cacheId?}, fired once per haunt.
+- `lifecraft:toofar` {id, kind:"haunt", meters, need}
+
+API:
+- `LifeCraftMap.setScareLevel(0..3)`: 0 is off (accessibility). Default is 2, stored in localStorage `lc.scareLevel`, and it works before the 3D view loads.
+- `scareLevel()`, `debugHaunt(type)` (dev/tests: triggers now; ignores the random roll and cooldowns but still honours level 0 and the battle/modal blocks), `claimHaunt(id)`, `hauntState()`, `hauntTypes()`.
+
+Rules (`HCFG` in haunts.js):
+- About 1 event per 70 s at level 2, scaled ×0.45 / ×1 / ×1.6 by scare level and up to ×2 by player level.
+- At most one BIG scare per 3 min, 25 s between any two events, 2 min per type.
+- Nothing happens while a battle is staged, a modal or sheet is open, or the page is hidden.
+- Scares use a camera shake, a quick zoom, a red vignette that fades once, and one `navigator.vibrate` pulse (30–60 ms, level ≥ 2).
+- No strobe: every light or opacity change is a single slow fade. `body.reduce` hides the vignette.
+- Cheap on phones: procedural meshes are created per event and removed after. The scheduler ticks once a second off a 1 fps heartbeat; events run on the ambient ~30 fps loop.
+
+## Rural Alberta (rural3d.js)
+- **Query/parse** (app.js + _worker.js): adds landuse farmland/farmyard/orchard, natural grassland/heath, and man_made silo/petroleum_well/storage_tank/water_tower.
+  - Fields (`g/field`), farmyards (`g/yard`) and scrub are walkable. Water and wetlands are not, and silos (`t:"s"`) count as buildings.
+  - Highways that are tracks, unpaved, or `unclassified` with no surface tag are tagged `gravel`.
+- **3D, all instanced:**
+  - Dead-wheat blades within 70 m, broken fence posts and rails along field edges (ArtBot fence_segment where loaded), shelterbelts along big fields, and lone dead trees.
+  - Gravel range roads (no lanterns), pumpjack ruins, grain bins (some collapsed), and grain elevators as gothic towers with red windows.
+- **Prairie fill:** where OSM is sparse (fewer than 14 buildings/roads within 450 m), the Alberta Township System grid is synthesised, 3D only (`syn:1`, so walkability, spawns and the 2D map are unaffected).
+  - Gravel range roads every mile and township roads every 2 miles; quarter-section dead fields.
+  - Farmsteads (ruined farmhouse, barn, bins, shelterbelt), pumpjacks, lone trees, and the odd elevator. Deterministic per grid cell.
+- **Spawn parity:** `randomWalkablePoint` widens ×2/×4, then snaps to the nearest road. `tests-rural.py` checks LifeCraftSpawns totals at rural spots are within 30% of Lee Ridge, using `fixtures/mapbot/` (rural-aware query, `tools/mapbot/fetch_rural.mjs`).
+
+## ArtBot sprites on the map (sprites25d.js, mapsprites.js, ambient3d.js)
+- Runtime index: `assets/sprites/manifest.json` (artbot branch; binaries are NOT in mapbot, Lily merges artbot alongside).
+  Local dev: `assets/sprites` is an untracked symlink to `../web-art/assets/sprites` (excluded via info/exclude).
+- Loader: `spriteFor(category, name)` (e.g. `("hordes","bone_file/grunt")`, `("chests","mimic")`, `("player","avatar")`),
+  `peek()` for render loops. Views `front/34/back` from `views/<v>/frames.json` (34 mirrored for the other side);
+  legacy `directions.json` (5 dirs + mirror) still supported. cols/rows always read from frames.json.
+- Phones / low-end (deviceMemory<=4, small screen, coarse pointer + <=6 cores): `views/<v>/phone/` 128 px atlases.
+  Override: `?sprites=phone|hi` or `localStorage lc.sprites`.
+- Memory: textures cached per URL; billboards clone (shared GPU upload). Defs ref-counted; `release()` on offscreen;
+  sweep every 10 s disposes defs unused for 30 s (haunt atlases are kept, they are small and scares are short).
+  Hordes load lazily per horde type when one is within 110 m.
+- Wiring: hordes (8 hordes x 4 roles, kind->horde map in worldfx HORDE_ART), battle stage (avatar hero with
+  attack/hurt/victory, creature hit/death, fx hit_spark/blood_splat/ember/loot_sparkle), chests (closed -> anticipation
+  shake -> opening -> loot_burst -> open + light burst), loot cache (hidden -> found -> found_loop, sealing on open),
+  ravens (perch_idle/peck/take_off/fly/glide/land, bob + preen), haunts (HAUNT_ART in haunts.js; mimic = chests/mimic,
+  ravens = raven_flock, whisper_vignette = CSS overlay), avatar (view facing from the walking direction, walk/run/idle;
+  DOM hero art + DOM torch glow hidden while the 3D avatar draws), NPCs (moss, warden, blacksmith by art src; other
+  wanderers keep painted standees), rural props (elevator/pumpjack/bins replace the nearest instances; barns replace the
+  box; hay, fence, shelterbelt sampled from the scatter), gravel road decals (instanced along gravel roads <80 m).
+  Every sprite has a procedural / 3D fallback while it loads or if missing.
+- Grounding: pivot = feet, soft contact shadow per sprite, heights from manifest `height_m`.
+- Ambient (ambient3d.js): torch flicker, embers/ash/leaves; Oct-Mar (device date; `lc.season` override) first snow +
+  dusting; red ground-fog wisps; firelit puddles under lanterns; crows on lamp tops. Sound hooks use
+  `LifeCraftSound.play` only for names in `LifeCraftSound.events` (footstep/creak start working once added).
+- Rarity glows: common grey, rare blue, epic red-gold, legendary gold. Loot cache invisible beyond 25 m, rune pulse inside.
+- Tests: tests-sprites.py (every manifest entry loads, phone atlases, each map feature uses its art, sweep disposal,
+  city + rural screenshots).
+
+## Perf / data robustness (2026-10-18, 2dad590)
+- realm3d keeps its own metre anchor (`R.anchor`), re-anchored only 3 km out. app.js's origin (HERE) moves with every GPS fix, and keying the scene on it rebuilt everything once a second while walking.
+- Rebuild teardown calls `InstancedMesh.dispose()` (instance buffers leaked about 65 per rebuild). `R.rebuilds` counts the reason for each rebuild.
+- `window.__lcGLStats()` is a read-only debug hook (draw calls, triangles, textures, geometries, programs, sprite cache).
+- 2D deep art (`asrc()` / `artHydrate()` in app.js) is deferred until the first 3D streets and while gl3d.full. Haunt atlases preload 8 s after the first haunt tick. Tile staining runs in a Worker.
+- Coverage: `realmWant` also requests every cell `coverage()` needs. North of about 55°, 650 m spans 4 tile columns (Whitehorse). realmFetch has a 60 s watchdog that turns a stuck cell into a synthetic placeholder, and the abort timer now covers body reads.
+- Survey-grid roads: where OSM is sparse (fewer than 14 real b/r within 450 m), mapwalk's `nearestRoad`/`edgePoints` include the prairie-fill range roads (every mile) and township roads (every 2 miles), on the same 0.5° band grid as rural3d.js. `randomWalkablePoint` snaps 72% of picks to a road (150 m; 900 m on the grid) when that stays inside the ring.
+- The scare level is stored in `lifecraft.scares` (hauntloot's key). `lc.scareLevel` is migrated once and then removed.

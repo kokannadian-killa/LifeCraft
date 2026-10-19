@@ -1,0 +1,4 @@
+{"cell":[256,256],"cols":4,"rows":1,"atlas":[1024,256],"pivot_px":[128,251],
+ "clips":{"idle":{"start":0,"count":4,"fps":5,"loop":true},"walk":{"start":0,"count":4,"fps":9,"loop":true}},
+ "maps":{"albedo":"shade.png","normal":"shade_n.png"},
+ "notes":"procedural placeholder (Map Bot) in ArtBot's frames.json schema; attack/hit/death come from the puppet layer"}
