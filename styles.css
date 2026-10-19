@@ -458,6 +458,7 @@ body.reduce .abyss-ash, body.reduce .abyss-fog, body.reduce .abyss-embers { anim
 .quest p { margin: 0; color: var(--muted); font-size: 13px; }
 .tag { font-size: 11.5px; letter-spacing: 0.12em; color: var(--dim); }
 .actions { display: flex; gap: 6px; }
+#view .actions { flex-wrap: wrap; } /* QA dev3: a long button row (Options > Account tools) widened the whole pane past a 412 px phone */
 .empty { padding: 28px; text-align: center; color: var(--muted); }
 
 .branches { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 4px; }
