@@ -1489,6 +1489,7 @@ function dressStalker() {
   el.classList.add("lc-stalker-fight", "lc-scare-" + (scareLevel() || 1)); if (reducedMotion()) el.classList.add("lc-rm");
   if (b.you <= b.youMax * 0.3) el.classList.add("lc-lowhp");
   el.dataset.stalker = b.stalker;
+  try { const hi = el.querySelector(".duelist.you img"), hh = hi && hi.getBoundingClientRect().height; if (hh > 20) el.style.setProperty("--hero", Math.round(hh) + "px"); } catch (e) {}
   mountStalkerBillboard(el.querySelector(".lc-stalker-sil"), b.stalker, b.phase === "answer" ? "attack" : b.phase === "strike" ? "hit" : "idle");
   if (b.turn < (b.noFleeTurns || 0)) { const l = el.querySelector('[data-act="leave-battle"]'); if (l) { l.disabled = true; l.title = "It's too close to run."; l.textContent = "Can't run"; } }
   const eb = el.querySelector(".eyebrow"); if (eb) eb.outerHTML = `<div class="lc-lord lc-stalker-tag" style="--lord:#c01818"><b class="lc-lord-sigil">🔪</b><span>STALKER · ${esc(STALKERS[b.stalker].rarity.toUpperCase())}</span></div>`;

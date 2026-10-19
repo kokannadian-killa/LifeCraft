@@ -329,13 +329,12 @@ img.lc-lord-sigil { width: 1.6em; height: 1.6em; object-fit: contain; vertical-a
 .lc-st-codex li.found { display: grid; grid-template-columns: 44px 1fr; column-gap: 8px; align-items: center; }
 .lc-st-codex li.found b, .lc-st-codex li.found small { grid-column: 2; }
 .lc-cx-portrait { grid-row: 1 / span 2; width: 44px; height: 44px; object-fit: cover; border-radius: 6px; filter: saturate(.7) contrast(1.1); }
-/* Phone: stalkers loom over the arena (height_m-scaled, clamped so the tallest head stays in frame). */
+/* Phone: stalkers sized in proportion to the hero card art via height_m (--hero measured in dressStalker). */
 @media (max-width: 600px) {
   .lc3d.lc-stalker-fight .pack-wrap { overflow: visible; z-index: 3; }
   .lc3d.lc-stalker-fight .lc-stalker-fig { position: relative; }
-  .lc3d.lc-stalker-fight .lc-horde { height: min(34vh, 290px); }
   .lc3d.lc-stalker-fight .lc-stalker-fig .lc-fig { left: 0; width: 100%; margin-left: 0; height: 100%; bottom: -10px; animation: lc-s-creep-ph 9s ease-in forwards, lc-s-jitter 7s steps(1) infinite; }
   .lc3d.lc-stalker-fight.phase-answer .lc-stalker-fig .lc-fig { animation: lc-s-lunge .28s cubic-bezier(.2,1.6,.4,1) both; }
-  .lc3d.lc-stalker-fight .lc-stalker-sil { position: absolute; left: 50%; bottom: 0; translate: -50% 0; margin: 0; height: min(calc(36vh * var(--hm)), 38vh); }
+  .lc3d.lc-stalker-fight .lc-stalker-sil { position: absolute; left: 50%; bottom: 0; translate: -50% 0; margin: 0; height: calc(var(--hero, 116px) * var(--hm) * 1.04); } /* hero-proportional: 1.8 m ~ hero height (+4%) */
 }
 @keyframes lc-s-creep-ph { from { transform: translateY(-4%) scale(.9); opacity: .75; } to { transform: none; opacity: 1; } }
