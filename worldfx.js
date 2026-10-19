@@ -415,7 +415,7 @@ function stageBuild(st) {
   const MSx = window.__lcMapSprites, cdef = MSx && MSx.avatarDef ? MSx.avatarDef() : null; // the player's class art (mapsprites), else the Wanderer
   const adef = cdef || peek("player", "avatar", () => { if (F.stage === st) st.rebuild = true; });
   if (adef) { // ArtBot avatar, back to the camera, facing the horde; attack / hurt / victory clips
-    const hs = makeBillboard(adef, { height: 1.85 }); hs.face = Math.atan2(st.dir[1], st.dir[0]); hs.node.position.set(st.p[0], st.p[1], 0); st.root.add(hs.node); st.heroSp = hs;
+    const hs = makeBillboard(adef, {}); hs.face = Math.atan2(st.dir[1], st.dir[0]); hs.node.position.set(st.p[0], st.p[1], 0); st.root.add(hs.node); st.heroSp = hs;
     if (hs.has && hs.has("attack")) hs.play("attack", true); // the hero swings as the stage opens (render only); back to idle when done
   }
   const tex = !adef && st.heroSrc ? new THREE.TextureLoader().load(st.heroSrc, (t) => { const a = t.image.width / t.image.height; hero.scale.set(1.9 * a, 1.9, 1); }) : null;

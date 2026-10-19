@@ -95,7 +95,7 @@ export function loadBillboard(dir, opts = {}) {
     const main = views.front || rootSheet || sheet(dir, meta);
     if (!(await settle([main, ...Object.values(views)]))) return null;
     const def = { dir, key, rec, root: meta, meta: main.meta, sheet: main, views, additive: opts.additive != null ? !!opts.additive : !!meta.additive,
-      height: opts.height_m || (info && info.height_m) || meta.height_m || 1.8, entry: opts };
+      height: opts.height_m || (info && info.height_m) || meta.height_m || 1.8, hasHeight: !!(opts.height_m || (info && info.height_m) || meta.height_m), entry: opts };
     rec.def = def; return def;
   })();
   S.defs.set(key, rec);
@@ -106,7 +106,7 @@ async function loadDirectional(dir, opts, rec) {
   const dirs = {};
   await Promise.all(Object.entries(dj.directions).map(async ([d, f]) => { const sub = dir + f.replace(/frames\.json$/, ""); const pm = S.phone ? await getJSON(sub + "phone/frames.json") : null; const m = pm || await getJSON(sub + "frames.json"); if (m && m.cell) dirs[d] = sheet(pm ? sub + "phone/" : sub, m); }));
   const main = dirs.S || Object.values(dirs)[0]; if (!main || !(await settle(Object.values(dirs)))) return null;
-  const def = { dir, key: rec && dir, rec, meta: main.meta, sheet: main, views: {}, dirs, mirror: dj.mirror || { SW: "SE", W: "E", NW: "NE" }, additive: false, height: opts.height_m || 1.8, entry: opts };
+  const def = { dir, key: rec && dir, rec, meta: main.meta, sheet: main, views: {}, dirs, mirror: dj.mirror || { SW: "SE", W: "E", NW: "NE" }, additive: false, height: opts.height_m || 1.8, hasHeight: !!opts.height_m, entry: opts };
   if (rec) rec.def = def; return def;
 }
 export const manifestJSON = () => S.manifest;
@@ -215,7 +215,9 @@ export function makeBillboard(def, opts = {}) {
   let T, mat;
   if (opts.shared && sharedMats.has(def.key)) ({ T, mat } = sharedMats.get(def.key));
   else { T = tex(def.sheet); mat = mkMat(T); if (!add && T.normalMap) mat.normalScale = new THREE.Vector2(1.2, 1.2); if (opts.shared) sharedMats.set(def.key, { T, mat }); }
-  const meta0 = def.meta, [cw, ch] = meta0.cell, h = opts.height || def.height, w = h * cw / ch, piv = meta0.pivot_px || [cw / 2, ch];
+  // Height (Lily r7): the manifest / frames height_m (= the shared cell height) sizes every billboard; a spawn-time
+  // opts.height is only a fallback for art without one, opts.heightScale a deliberate scale (e.g. a haunt dust gust).
+  const meta0 = def.meta, [cw, ch] = meta0.cell, h = (def.hasHeight ? def.height : (opts.height || def.height)) * (opts.heightScale || 1), w = h * cw / ch, piv = meta0.pivot_px || [cw / 2, ch];
   const mesh = new THREE.Mesh(opts.flat ? FLAT : PLANE, mat);
   if (opts.flat) { mesh.scale.set(opts.width || h, h, 1); mesh.position.z = 0.03; mesh.renderOrder = 1; mat.depthWrite = false; mat.polygonOffset = true; mat.polygonOffsetFactor = -2; }
   // Each view is sized by its OWN cell aspect / pivot (and m_per_px when both sheets carry one), never the front's:

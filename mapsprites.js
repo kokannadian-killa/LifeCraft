@@ -50,7 +50,7 @@ export function avatarClass() { return { ...M.cls, art: M.stats.avatarArt || nul
 export function avatar(R, s, dt, me) {
   const def = avatarDef();
   if (!def || s.avatar3d === false) { if (M.avatar) M.avatar.node.visible = false; return false; }
-  if (!M.avatar || M.avatar.def !== def) { if (M.avatar) M.avatar.release(); M.avatar = makeBillboard(def, { height: def.height && def.height > 1.4 && def.height < 2.3 ? def.height : 1.8, shadowScale: 0.8 }); R.world.add(M.avatar.node); }
+  if (!M.avatar || M.avatar.def !== def) { if (M.avatar) M.avatar.release(); M.avatar = makeBillboard(def, { shadowScale: 0.8 }); /* manifest height_m sizes it */ R.world.add(M.avatar.node); }
   const a = M.avatar; a.node.visible = true;
   if (!a.node.parent) R.world.add(a.node);
   // ground speed from the player's own world position (GPS fixes are eased by app.js), smoothed; s.speed wins when given
@@ -92,7 +92,7 @@ export function npc(R, key, src, x, y, face, frameNo, dt) {
   const name = npcArt(key, src); if (!name) return false;
   const def = peek("npcs", name); if (!def) return false;
   let n = M.npcs.get(key);
-  if (!n || n.b.def !== def) { if (n) n.b.release(); n = { b: makeBillboard(def, { height: 1.75, i: M.npcs.size }) }; R.world.add(n.b.node); M.npcs.set(key, n); }
+  if (!n || n.b.def !== def) { if (n) n.b.release(); n = { b: makeBillboard(def, { i: M.npcs.size }) }; R.world.add(n.b.node); M.npcs.set(key, n); }
   if (M.pin && M.pin[name] && R.me) { x = R.me[0] + M.pin[name][0]; y = R.me[1] + M.pin[name][1]; face = -Math.PI / 2; } // debug / screenshots: pin a named NPC next to the player, facing the camera
   if (face != null) n.b.face = face; else if (n.x != null && Math.hypot(x - n.x, y - n.y) > 0.01) n.b.face = Math.atan2(y - n.y, x - n.x);
   n.x = x; n.y = y; n.seen = frameNo; n.b.node.position.set(x, y, 0); n.b.update(dt, camP(R));

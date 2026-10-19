@@ -117,7 +117,7 @@ function billboardOr(type, h, fallback, opts = {}) { // ArtBot sprite when it ex
   spriteFor(cat, name).then((d) => d || (fb ? spriteFor(fb, name) : null)).then((def) => { if (!def || g.userData.dead) return;
     const ab2 = /haunts_ab2\//.test(def.dir || ""), clip = ab2 ? opts.clip || (def.meta.clips && Object.keys(def.meta.clips)[0]) : opts.clip;
     // haunts_ab2 height_m is the full cell height: keep it, scaled by how much bigger/smaller the caller wanted than the old art
-    const b = makeBillboard(def, Object.assign({ height: ab2 ? def.height * (opts.ab2Scale || 1) : h, puppet: { bob: 0 } }, opts)); if (clip) b.play(clip); g.clear(); g.add(b.node); g.userData.sprite = b; b.owner = g; live.add(b); g.userData.onSprite && g.userData.onSprite(b); });
+    const b = makeBillboard(def, Object.assign({ height: h, heightScale: ab2 ? opts.ab2Scale || 1 : 1, puppet: { bob: 0 } }, opts)); if (clip) b.play(clip); g.clear(); g.add(b.node); g.userData.sprite = b; b.owner = g; live.add(b); g.userData.onSprite && g.userData.onSprite(b); });
   return g;
 }
 function tickSprites(dt) { const c = H.R && H.R.camW, cp = c ? { x: c[0], y: c[1] } : null; for (const b of live) { if (b.owner.userData.dead) { b.release(); live.delete(b); continue; } b.update(dt, cp); } }
