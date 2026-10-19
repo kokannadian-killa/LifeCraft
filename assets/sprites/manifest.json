@@ -1172,12 +1172,13 @@
    "dir": "haunts/red_eyes/",
    "frames": "frames.json",
    "clips": [
-    "red_eyes"
+    "blink"
    ],
    "additive": true,
    "height_m": 1.0,
    "kb": 6.0,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "author": "Artbot2"
   },
   "haunts/headless_rider": {
    "category": "haunts",
@@ -4895,6 +4896,28 @@
    "height_m": 18.6,
    "thumb": "thumb.webp",
    "style": "painted 2.5D v31"
+  },
+  "haunts/dust_gust": {
+   "category": "haunts",
+   "name": "dust_gust",
+   "dir": "haunts/dust_gust/",
+   "frames": "frames.json",
+   "clips": [
+    "gust"
+   ],
+   "additive": true,
+   "author": "Artbot2"
+  },
+  "haunts/ghost_wagon_spectral": {
+   "category": "haunts",
+   "name": "ghost_wagon_spectral",
+   "dir": "haunts/ghost_wagon_spectral/",
+   "frames": "frames.json",
+   "clips": [
+    "ghost_wagon"
+   ],
+   "additive": true,
+   "author": "Artbot2"
   }
  },
  "props": {

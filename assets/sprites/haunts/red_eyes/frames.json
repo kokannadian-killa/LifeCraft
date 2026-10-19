@@ -1,12 +1,4 @@
 {
- "clips": {
-  "red_eyes": {
-   "start": 0,
-   "count": 16,
-   "fps": 8,
-   "loop": true
-  }
- },
  "cell": [
   128,
   128
@@ -19,15 +11,22 @@
  ],
  "pivot_px": [
   64.0,
-  64.0
+  128
  ],
+ "m_per_px": 0.0125,
+ "clips": {
+  "blink": {
+   "start": 0,
+   "count": 16,
+   "fps": 6,
+   "loop": true
+  }
+ },
  "maps": {
   "albedo": "atlas_albedo.webp",
-  "normal": "atlas_normal.webp",
   "emissive": "atlas_emissive.webp"
  },
  "additive": true,
- "height_m": 1.0,
- "thumb_clip": "red_eyes",
- "notes": "procedural src/haunts.py"
+ "phone": "phone/ (50%)",
+ "notes": "additive: black = transparent; alpha also provided. Artbot2."
 }

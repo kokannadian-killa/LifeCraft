@@ -108,7 +108,7 @@ function silhouette(h) { const m = new THREE.Mesh(sh().plane, sh().black); m.sca
 // haunt type -> ArtBot sprite (assets/sprites/<category>/<name>, see manifest.json)
 export const HAUNT_ART = { face: "haunts/window_face", sprint: "haunts/shadow_runner", ravens: "ravens/raven_flock", hands: "haunts/ground_hands", eyes: "haunts/red_eyes",
   rider: "haunts/headless_rider", wagon: "haunts/ghost_wagon", elevator: "haunts/elevator_scream", whisper: "haunts/whisper_vignette", lantern: "haunts/cursed_lantern",
-  mimic: "chests/mimic", pumpjack: "haunts/pumpjack_lurch", wisp: "haunts/wisp_trail" };
+  mimic: "chests/mimic", pumpjack: "haunts/pumpjack_lurch", wisp: "haunts/wisp_trail", dust: "haunts/dust_gust" };
 const live = new Set();
 function billboardOr(type, h, fallback, opts = {}) { // ArtBot sprite when it exists, else the procedural fallback (kept in place until it lands)
   const g = new THREE.Group(); if (fallback) g.add(fallback());
@@ -170,6 +170,7 @@ const RUN = {
     if (!seg) return null;
     const S = sh(), root = billboardOr(H.rnd() < 0.35 ? "wagon" : "rider", 2.6, () => { const g = new THREE.Group(); const horse = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.7, 0.9).translate(0, 0, 1.4), S.dark); const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.4, 0.9).translate(0, 0, 2.25), S.dark); const lamp = new THREE.Mesh(S.ball, S.ember); lamp.position.set(0.6, 0.35, 2.2); g.add(horse, body, lamp); for (const lx of [-0.8, 0.8]) g.add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 1.1).translate(lx, 0, 0.55), S.dark)); return g; });
     const [x0, y0, x1, y1] = seg, ang = Math.atan2(y1 - y0, x1 - x0);
+    const dust = billboardOr("dust", 2.2, null, { clip: "gust" }); dust.position.set(-2.8, 0, 0); root.add(dust); // Artbot2 dust gust trails the rider / wagon (additive)
     return { root, x: x0, y: y0, dur: 6, big: true, scareAt: 0.3, loot: H.rnd() < HCFG.lootChance.rider, tick(e, k) { root.position.set(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, Math.abs(Math.sin(e * 7)) * 0.15); root.rotation.z = ang; root.visible = k < 0.96; } };
   },
   elevator() { // the grain elevator screams; its windows bleed red light (single swell, no flicker)
