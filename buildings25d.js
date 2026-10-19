@@ -25,13 +25,17 @@ export function indexReady(onReady) {
 export const has = (kind) => !!(KINDS[kind] && KINDS[kind].base.length);
 const ELEV_RE = /elevator|pool|ugg|cargill|richardson|viterra|parrish|p&h|paterson|louis dreyfus|bunge/i;
 // OSM tags (f.b raw building=, f.am amenity, f.lv levels, f.h metres, f.k realmParse kind, f.t "s" = silo) -> type
-export function typeOf(f, A) {
-  f._A = A;
-  const b = String(f.b || "").toLowerCase(), k = f.k || "", lv = f.lv || 0, h = f.h || 0, am = f.am || "", mm = f.mm || "", u = hid({ id: (f.id || 1) * 13 + 5 });
+// Stable per-building seed: the OSM id, else the first vertex (the bundled assets/osm tiles carry no id / b / am / mm,
+// and "(f.id || 1)" made every bundled building hash to the same constant: one variant, one buildings_v2 verdict).
+export const seedOf = (f) => f.id || (f.c && f.c[0] ? Math.round(f.c[0][0] * 1e5) * 3 + Math.round(f.c[0][1] * 1e5) * 7 : 1);
+export function typeOf(f, A) { const t = typeOf0(f, A); B.tc[t] = (B.tc[t] || 0) + 1; return t; }
+function typeOf0(f, A) {
+  f._A = A; const sd = seedOf(f);
+  const b = String(f.b || "").toLowerCase(), k = f.k || "", lv = f.lv || 0, h = f.h || 0, am = f.am || "", mm = f.mm || "", u = hid({ id: sd * 13 + 5 });
   const pick = (want, fb) => (has(want) ? want : fb);
   if (f.t === "s") return h > 15 || ELEV_RE.test(f.n || "") ? "elevator" : "grain_bins";
   // v42 buildings_v2 (deterministic per OSM id via u2): ruined/abandoned or a sparse flavour share of the matching kind
-  const u2 = hid({ id: (f.id || 1) * 29 + 11 }), ab = !!(f.ab || f.dm);
+  const u2 = hid({ id: sd * 29 + 11 }), ab = !!(f.ab || f.dm);
   if (/^(windmill|watermill|mill)$/.test(mm) || /^(mill|windmill|watermill)$/.test(b)) return pick("rotted_mill", pick("barn", "house"));
   if (/^(pub|bar|restaurant|biergarten)$/.test(am)) return (ab || u2 < 0.3) && has("burned_tavern") ? "burned_tavern" : pick("tavern", "shop");
   if (/^(tower|water_tower)$/.test(b) || /^(tower|water_tower)$/.test(mm)) return (ab || u2 < 0.35) && has("sagging_watchtower") ? "sagging_watchtower" : pick("watchtower", "house");
@@ -56,7 +60,7 @@ export function typeOf(f, A) {
 const hid = (f) => { const v = f.id || (f.c && f.c[0] ? f.c[0][0] * 1e5 + f.c[0][1] * 1e3 : 1); const x = Math.sin(v * 12.9898) * 43758.5453; return x - Math.floor(x); };
 const TREES = { live: ["spruce_live_1", "poplar_live_1", "birch_live_1"], spruce: ["dead_spruce_1", "dead_spruce_2"], poplar: ["dead_poplar_1", "dead_poplar_2"], birch: ["dead_birch_1", "dead_birch_2"], shrub: ["bare_shrub_1", "bare_shrub_2"], stump: ["stump_1", "stump_2"] };
 const VIEWS = ["front", "34", "side", "back"];
-const B = { types: new Map(), tdefs: null, held: new Set(), mats: new Map(), stats: { buildings: 0, trees: 0, meshes: 0 }, plane: null };
+const B = { types: new Map(), tdefs: null, held: new Set(), mats: new Map(), stats: { buildings: 0, trees: 0, meshes: 0 }, plane: null, tc: {}, live: {}, used: new Map(), pruned: 0 };
 window.__lcBuildings = B;
 
 function plane() { if (!B.plane) { B.plane = new THREE.PlaneGeometry(1, 1).rotateX(Math.PI / 2).translate(0, 0, 0.5); B.plane.userData.keep = true; } return B.plane; }
@@ -76,7 +80,7 @@ const namesOf = (type) => KINDS[type] ? KINDS[type].base.concat(KINDS[type].ruin
 export function defsFor(type, onReady) {
   if (!indexReady(onReady) || !has(type)) return null;
   let t = B.types.get(type); if (t && t.defs && !Object.values(t.defs).some((d) => d.disposed)) return t.defs;
-  const defs = gather("buildings", namesOf(type), onReady); if (defs) { Object.values(defs).forEach(hold); B.types.set(type, { defs }); }
+  const defs = gather("buildings", namesOf(type), onReady); if (defs) { Object.values(defs).forEach(hold); B.types.set(type, { defs }); const t = performance.now(); for (const n of Object.keys(defs)) B.used.set(n, t); }
   return defs;
 }
 const allDefs = () => { const o = {}; for (const t of B.types.values()) Object.assign(o, t.defs); return o; };
@@ -98,7 +102,7 @@ function pickVariant(type, w, f) {
   let pool = st === "rubble" && rub.length ? rub : st === "ruin" && ru.length ? ru : st === "ruin" && f.ab && rub.length ? rub : ok(K.base);
   if (!pool.length) pool = ok(K.base);
   const dw = (n) => Math.abs(sizeOf(defs[n])[0] - w), best = Math.min(...pool.map(dw)), near = pool.filter((n) => dw(n) <= best + 1.5); // width class from the footprint
-  return near[Math.floor(hid({ id: (f.id || 1) * 7 + 3 }) * near.length) % near.length];
+  return near[Math.floor(hid({ id: seedOf(f) * 7 + 3 }) * near.length) % near.length];
 }
 function sizeOf(def) { const m = def.root || def.meta || {}; return m.size_m || [8, m.height_m || 8, 10]; }
 const heightOf = (def) => (def.root && def.root.height_m) || sizeOf(def)[1];
@@ -113,7 +117,7 @@ export function buildHouses(R, list, cut) {
     const sx = Math.max(0.6, Math.min(1.8, o.w / sz[0])), sy = o.h ? Math.max(0.7, Math.min(1.7, o.h / heightOf(def))) : sx;
     return { x: o.x, y: o.y, face: o.face, type: o.type, name, def, sx, sy };
   });
-  instFaced(g, items, D, cut, "bb-", R); B.stats.buildings = items.length; B.stats.meshes = g.userData.groups.length;
+  instFaced(g, items, D, cut, "bb-", R); markLive("bb", items.map((i) => i.name)); B.stats.buildings = items.length; B.stats.meshes = g.userData.groups.length;
   return g;
 }
 // shared: one InstancedMesh per (name, view), capacity = items of that name; update() re-buckets by camera angle
@@ -127,7 +131,7 @@ function instFaced(g, items, D, cut, pre, R) { // the 4 view atlases of a varian
     const shs = gn.flatMap((k) => { const f = sheetOf(D[k], "front"); return VIEWS.map((v) => sheetOf(D[k], v) || f); });
     const geo = plane().clone(); geo.setAttribute("aView", new THREE.InstancedBufferAttribute(new Float32Array(n), 1));
     const im = new THREE.InstancedMesh(geo, matV(pre + gn.join("+"), shs, cut), n); im.count = 0; im.name = pre + gn.join("+"); im.frustumCulled = false; im.userData.shs = shs; im.userData.sh = shs[0];
-    const b = { im, names: gn }; groups.push(b); g.add(im); for (const k of gn) by.set(k, b);
+    const b = { im, names: gn, faces: gn.map((k) => (D[k].root && D[k].root.faces) || "left") }; im.material.userData.names = gn; groups.push(b); g.add(im); for (const k of gn) by.set(k, b);
   }
   g.userData.items = items; g.userData.by = by; g.userData.groups = groups; g.userData.kind = "faced"; g.userData.camKey = "";
 }
@@ -155,12 +159,12 @@ function matV(key, shs, cut) {
 // ---- props (Artbot2: lamps, poles, mailboxes, stop signs, fences, hedges, wells, carts, stalls, gravestones, barrels)
 const P = { defs: {} };
 export function propDefs(names, onReady) { // the subset of names already loaded (lazy: each loads on first request)
-  const out = {}; for (const n of new Set(names)) { const d = peek("props", n, onReady); if (d && !d.disposed) { hold(d); out[n] = d; } } return out;
+  const out = {}; for (const n of new Set(names)) { const d = peek("props", n, onReady); if (d && !d.disposed) { hold(d); out[n] = d; if (!B.used.has(n)) B.used.set(n, performance.now()); } } return out;
 }
 // items: [{ x, y, face, name, s? }]; real size from the atlas (m_per_px); items whose art is not loaded yet are skipped
 export function buildProps(R, items, cut) {
   const D = propDefs(items.map((i) => i.name)); const list = items.filter((i) => D[i.name]).map((i) => ({ x: i.x, y: i.y, face: i.face || 0, name: i.name, sx: i.s || 1, sy: i.s || 1 }));
-  if (!list.length) return null; const g = new THREE.Group(); g.name = "props25d"; instFaced(g, list, D, cut, "prop-", R);
+  if (!list.length) return null; const g = new THREE.Group(); g.name = "props25d"; instFaced(g, list, D, cut, "prop-", R); markLive("prop", list.map((i) => i.name));
   B.stats.props = list.length; return g;
 }
 // trees: [{ x, y, r (0..1 hash), kind? ("spruce"|"poplar"|"birch"|"shrub"|"stump"), s (scale) }]
@@ -240,8 +244,24 @@ export function update(R, grp, t) {
     if (grp.userData.kind === "trees") { const b = grp.userData.by.get(it.name); if (!b) continue; const s = it.s || 1, n = b.im.count++, vi = b.names.indexOf(it.name), A = b.im.geometry.attributes.aTP.array; A[n * 2] = vi; A[n * 2 + 1] = it.phase; place(b.im, n, it.x, it.y, a, b.shs[vi], s, s, it.mir); continue; }
     const rel = wrap(it.face - a), ad = Math.abs(rel), v = ad <= 0.52 ? "front" : ad <= 1.22 ? "34" : ad <= 1.92 ? "side" : "back";
     const b = grp.userData.by.get(it.name); if (!b) continue; const vi = b.names.indexOf(it.name) * 4 + VIEWS.indexOf(v), n = b.im.count++;
-    b.im.geometry.attributes.aView.array[n] = vi; place(b.im, n, it.x, it.y, a, b.im.userData.shs[vi], it.sx, it.sy, (v === "34" || v === "side") && rel < 0);
+    const fc = b.im.userData.shs[vi].meta.faces || b.faces[b.names.indexOf(it.name)]; // 34 / side art faces image-left (QA-v44 H1/L11): mirror when it turns screen-right
+    b.im.geometry.attributes.aView.array[n] = vi; place(b.im, n, it.x, it.y, a, b.im.userData.shs[vi], it.sx, it.sy, (v === "34" || v === "side") && (fc === "right" ? rel < 0 : rel > 0));
   }
   for (const b of grp.userData.groups) { b.im.instanceMatrix.needsUpdate = true; const at = b.im.geometry.attributes.aView || b.im.geometry.attributes.aTP; if (at) at.needsUpdate = true; b.im.visible = b.im.count > 0; }
 }
-export function stats() { return { ...B.stats, mats: B.mats.size }; }
+export function stats() { return { ...B.stats, mats: B.mats.size, held: B.held.size, types: B.types.size, pruned: B.pruned, typeCounts: { ...B.tc } }; }
+// ---- texture budget: building / prop atlases are held while a live group uses them; once no group has used a variant
+// for maxAge ms its materials are disposed and its def released (sprites25d's sweep then frees the GPU textures).
+function markLive(kind, names) { B.live[kind] = new Set(names); const t = performance.now(); for (const n of names) B.used.set(n, t); }
+const nameOf = (d) => (d.dir || "").replace(/\/$/, "").split("/").pop();
+export function prune(maxAge = 60000) {
+  const now = performance.now(), live = new Set(Object.values(B.live).flatMap((x) => [...x])), trees = new Set(Object.values(B.tdefs || {}));
+  const stale = (n) => !live.has(n) && now - (B.used.get(n) || 0) > maxAge;
+  for (const [k, m] of B.mats) { const ns = m.userData.names; if (!ns || !ns.every(stale)) continue; m.dispose(); B.mats.delete(k); }
+  for (const d of [...B.held]) { if (trees.has(d)) continue; const n = nameOf(d); if (!stale(n)) continue; if (d.rec) { d.rec.refs--; d.rec.last = now; } B.held.delete(d); B.pruned++; }
+  for (const [t, v] of B.types) if (Object.values(v.defs).some((d) => !B.held.has(d))) { for (const d of Object.values(v.defs)) if (B.held.has(d) && d.rec) { d.rec.refs--; B.held.delete(d); } B.types.delete(t); }
+  for (const n of Object.keys(P.defs)) if (stale(n)) delete P.defs[n];
+}
+// detail switch (phone <-> hi atlases): drop every held building / prop / tree def so the next build reloads them
+export function resetDefs() { for (const d of B.held) if (d.rec) d.rec.refs--; B.held.clear(); B.types.clear(); B.tdefs = null; for (const m of B.mats.values()) m.dispose(); B.mats.clear(); B.used.clear(); }
+setInterval(() => { try { prune(); } catch (e) {} }, 20000);
