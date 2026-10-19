@@ -2048,3 +2048,5 @@ body.reduce #haunt-vignette { display: none; }
 #world.gl-full.avatar3d .torch { display: none; }
 /* Lily: generic map markers (LifeCraftMap.addMarker fallback), e.g. the stalker lurker */
 #world .marks .extra-mark { position: absolute; transform: translate(-50%, -50%); z-index: 30; pointer-events: none; display: block; }
+/* Ko: painted villagers in the Sanctum hall are full-figure cut-outs, not square photos */
+.voice img.hall-npc { object-fit: contain; object-position: center bottom; background: radial-gradient(ellipse at 50% 85%, rgba(201,162,74,.28), transparent 70%); }

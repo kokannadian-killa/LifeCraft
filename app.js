@@ -796,6 +796,10 @@ function speakerById(id) {
   if (player && player.name && player.id !== state.playerId) return friendSpeaker(player.name);
   return null;
 }
+// Ko: the Sanctum hall shows the painted ArtBot villagers (assets/sprites/npcs/<id>/thumb.webp, front view),
+// then the villager cut-outs (assets/npc-<id>.png), and only then the old portrait photo.
+const HALL_ART = { warden: "assets/sprites/npcs/warden/thumb.webp", moss: "assets/sprites/npcs/moss/thumb.webp", brann: "assets/sprites/npcs/blacksmith/thumb.webp" };
+function hallArt(npc) { return (npc && HALL_ART[npc.id]) || (npc && npc.villager && VILLAGER_READY.has(npc.id) ? npc.villager : (npc && (npc.figure || npc.img)) || "assets/figure.jpg"); }
 function roster() {
   return NPCS.concat(FOLK, (state.friends || []).map(friendSpeaker));
 }
@@ -2759,7 +2763,7 @@ function viewSanctum() {
     <section class="panel voices">
       <div class="board-head"><div><div class="eyebrow">VOICES</div><h2>People in the hall</h2></div></div>
       <p class="note">Tap a name. Each line says what it changes: a quest, a memory, or nothing. Stepping back takes nothing.</p>
-      <div class="voice-row">${roster().map((npc) => `<button class="voice" data-act="talk" data-id="${npc.id}"><img src="${npc.img}" alt=""><span><b>${esc(npc.name)}</b><small>${esc(npc.role)}${standingPhrase(npc) ? " · " + esc(standingPhrase(npc)) : ""}</small></span></button>`).join("")}</div>
+      <div class="voice-row">${roster().map((npc) => `<button class="voice" data-act="talk" data-id="${npc.id}"><img class="hall-npc" src="${hallArt(npc)}" alt="" loading="lazy" decoding="async"><span><b>${esc(npc.name)}</b><small>${esc(npc.role)}${standingPhrase(npc) ? " · " + esc(standingPhrase(npc)) : ""}</small></span></button>`).join("")}</div>
     </section>
     <section class="panel">
       <div class="board-head"><div><div class="eyebrow">ACTIVE BOARD</div><h2>Your quests</h2></div><div class="actions"><button class="ghost" data-act="offer">Another start</button><button class="primary" data-act="forge">+ Forge a quest</button></div></div>
