@@ -544,6 +544,7 @@ function checkHorde() {
   const near = FIELD.hordes.find((horde) => meters(stand(), horde) < HORDE_CONFIG.triggerRange);
   if (!near || world.gated === near.id) return;
   world.gated = near.id;
+  if (typeof geo !== "undefined" && geo.walk) geo.walk = null; // stop a tap-to-move glide here; it must not carry on under the gate
   openBattle(near.id);
 }
 
