@@ -1,0 +1,33 @@
+{
+ "clips": {
+  "whisper_vignette": {
+   "start": 0,
+   "count": 12,
+   "fps": 6,
+   "loop": true
+  }
+ },
+ "cell": [
+  256,
+  256
+ ],
+ "cols": 8,
+ "rows": 2,
+ "atlas": [
+  2048,
+  512
+ ],
+ "pivot_px": [
+  128.0,
+  128.0
+ ],
+ "maps": {
+  "albedo": "atlas_albedo.webp",
+  "normal": "atlas_normal.webp",
+  "emissive": "atlas_emissive.webp"
+ },
+ "additive": false,
+ "height_m": 0,
+ "thumb_clip": "whisper_vignette",
+ "notes": "procedural src/haunts.py; screen overlay, stretch to viewport"
+}

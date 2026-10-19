@@ -15,14 +15,16 @@ def raven_on(p,dst,xy,size,flip=False):
     im.alpha_composite(rv,(int(xy[0]-rv.width/2),int(xy[1]-rv.height))); im.convert('RGB').save(dst); return dst
 CH={
  'player/avatar':dict(name='Wanderer',h=1.75,clips=PLAYER,views={'front':f'{C}/turnaround-warden-2.jpg','34':f'{C}/turnaround-warden-3.jpg','back':f'{C}/turnaround-warden-4.jpg'}),   # v20: one consistent turnaround (sword in all 3)
- 'npcs/moss':dict(name='Moss the Raven Keeper',h=1.7,clips=NPC,views={'front':f'{C}/turnaround-healer-1.jpg','34':f'{C}/turnaround-healer-2.jpg','back':f'{C}/turnaround-healer-4.jpg'},raven={'front':('left',.42,-4,True),'34':('left',.42,-4,True),'back':('right',.4,4,False)}),
+ 'npcs/moss_v20':dict(name='Moss the Raven Keeper',h=1.7,clips=NPC,views={'front':f'{C}/turnaround-healer-1.jpg','34':f'{C}/turnaround-healer-2.jpg','back':f'{C}/turnaround-healer-4.jpg'},raven={'front':('left',.42,-4,True),'34':('left',.42,-4,True),'back':('right',.4,4,False)}),
+ 'npcs/warden':dict(name='Warden Ash',h=1.8,clips=NPC,views={'front':'/workspace/lifecraft/web-art/assets/npc-warden.png'}),   # v25: canonical game NPC portrait (lantern + key ring), front only
+ 'npcs/moss':dict(name='Moss the Raven Keeper',h=1.7,clips=NPC,views={'front':'/workspace/lifecraft/web-art/assets/npc-moss.png'}),   # painted raven on the shoulder
  'npcs/blacksmith':dict(name='Brann the Blacksmith',h=1.8,clips=NPC,views={'front':f'{C}/turnaround-blacksmith-1.jpg','34':f'{C}/turnaround-blacksmith-3.jpg','back':f'{C}/turnaround-blacksmith-4.jpg'})}
 want=sys.argv[1:] or list(CH)
 for key in want:
     c=CH[key]; nm=key.split('/')[1]; av={}
     for v,p in c['views'].items():
         dst=f'{SRC}/{nm}_{v}.png'
-        if p!=dst: Image.open(p).convert('RGB').save(dst)
+        if p!=dst: im_=Image.open(p); (im_.convert('RGBA') if im_.mode in('RGBA','LA','P') else im_.convert('RGB')).save(dst)
         if c.get('raven') and v in c['raven']:
             import raven_perch; side,fs,tilt,fl=c['raven'][v]; raven_perch.perch(dst,dst,side,fs,tilt,fl)
         av[v]={'src':os.path.relpath(dst,ROOT)}
