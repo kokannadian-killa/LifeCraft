@@ -24,12 +24,12 @@
   "side"
  ],
  "atlas_bytes": {
-  "front": 267002,
-  "34": 216258,
-  "back": 226666,
-  "side": 191446
+  "front": 269210,
+  "34": 211462,
+  "back": 227308,
+  "side": 185204
  },
- "atlas_total_kb": 880.2,
+ "atlas_total_kb": 872.2,
  "source": {
   "concept": "art/template2d/sources/players/holy_knight_f_front.png",
   "views": {

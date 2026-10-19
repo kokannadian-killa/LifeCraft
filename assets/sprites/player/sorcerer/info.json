@@ -24,12 +24,12 @@
   "side"
  ],
  "atlas_bytes": {
-  "front": 201966,
-  "34": 186012,
-  "back": 190142,
-  "side": 166218
+  "front": 204792,
+  "34": 186364,
+  "back": 184596,
+  "side": 163090
  },
- "atlas_total_kb": 726.9,
+ "atlas_total_kb": 721.5,
  "source": {
   "concept": "art/template2d/sources/players/sorcerer_front.png",
   "views": {

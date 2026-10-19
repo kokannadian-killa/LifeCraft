@@ -1,6 +1,6 @@
 """2.5D player class avatars -> art/sprites/player/<class>[_f]/ (front/34/side/back, PLAYER clips, phone, manifest).
 Uses art-drop/modelsheets/player/<id>/{front,34,back}.png when present; otherwise a STOPGAP recolour (+accent glow) of the Wanderer turnaround.
-side = 34 squashed to 78% width (no side sheets). usage: build_players.py [--force] [id...]"""
+side = turnaround/out/<id>/side.png when accepted in turnaround/accept.json (v41), else 34 squashed to 78% width. usage: build_players.py [--force] [id...]"""
 import json, os, sys, subprocess, colorsys, numpy as np
 from PIL import Image, ImageFilter, ImageDraw
 ROOT='/workspace/lifecraft'; T=f'{ROOT}/art/template2d'; MS=f'{ROOT}/art-drop/modelsheets/player'; C=f'{ROOT}/art-drop/concepts/parts'; SRC=f'{T}/sources/players'; os.makedirs(SRC,exist_ok=True)
@@ -30,6 +30,7 @@ def stopgap(cls,fem,v):
     return o
 force='--force' in sys.argv; ids=[x for x in sys.argv[1:] if x!='--force'] or [f'{c}{s}' for c in CL for s in ('','_f')]
 M=json.load(open(f'{ROOT}/art/sprites/manifest.json'))
+ACC=json.load(open(f'{T}/turnaround/accept.json')) if os.path.exists(f'{T}/turnaround/accept.json') else {}
 for pid in ids:
     cls=pid[:-2] if pid.endswith('_f') else pid; fem=pid.endswith('_f'); key=f'player/{pid}'; out=f'{ROOT}/art/sprites/{key}'
     sheet=all(os.path.exists(f'{MS}/{pid}/{v}.png') for v in ('front','34','back'))
@@ -37,8 +38,12 @@ for pid in ids:
     av={}
     for v in ('front','34','back'):
         dst=f'{SRC}/{pid}_{v}.png'
-        (Image.open(f'{MS}/{pid}/{v}.png').convert('RGB') if sheet else stopgap(cls,fem,v)).save(dst); av[v]={'src':os.path.relpath(dst,ROOT)}
-    s34=Image.open(f'{SRC}/{pid}_34.png'); W,H=s34.size; q=s34.resize((int(W*.78),H),Image.LANCZOS); sd=Image.new('RGB',(W,H),s34.getpixel((4,4))); sd.paste(q,((W-q.width)//2,0)); sd.save(f'{SRC}/{pid}_side.png')
+        tv=f'{T}/turnaround/out/{pid}/{v}.png'; src_=tv if v in ACC.get(pid,[]) and os.path.exists(tv) else f'{MS}/{pid}/{v}.png'
+        (Image.open(src_).convert('RGB') if sheet else stopgap(cls,fem,v)).save(dst); av[v]={'src':os.path.relpath(dst,ROOT)}
+    tv=f'{T}/turnaround/out/{pid}/side.png'
+    if 'side' in ACC.get(pid,[]) and os.path.exists(tv): Image.open(tv).convert('RGB').save(f'{SRC}/{pid}_side.png')   # v41: real side (Grok Imagine turnaround)
+    else:
+        s34=Image.open(f'{SRC}/{pid}_34.png'); W,H=s34.size; q=s34.resize((int(W*.78),H),Image.LANCZOS); sd=Image.new('RGB',(W,H),s34.getpixel((4,4))); sd.paste(q,((W-q.width)//2,0)); sd.save(f'{SRC}/{pid}_side.png')
     av['side']={'src':os.path.relpath(f'{SRC}/{pid}_side.png',ROOT)}
     for v in ('34','side','back'): av[v].update(webp_q=46,alpha_q=38,cell_h=128)
     spec={'horde':'player','creature':pid,'name':CL[cls]['name']+(' (F)' if fem else ''),'height_m':1.75,'out':f'art/sprites/{key}','concept':av['front']['src'],'upscale':1,'max_h':1024,'mist_fade':0,
