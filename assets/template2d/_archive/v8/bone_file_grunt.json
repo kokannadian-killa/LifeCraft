@@ -1,0 +1,85 @@
+{
+ "horde": "bone_file",
+ "concept": "web/assets/horde-bone.jpg",
+ "vfx": {
+  "death": "bone_dust",
+  "eyes": "#ff2a1a"
+ },
+ "creature": "grunt",
+ "name": "Skeleton Footman",
+ "height_m": 1.8,
+ "head_r": 0.075,
+ "waist": 0.55,
+ "out": "art/hordes2d/bone_file/grunt",
+ "close": 10,
+ "max_hole": 5000,
+ "mist_fade": 0,
+ "island_frac": 0.02,
+ "palette_from": {
+  "image": "web/assets/horde-bone.jpg",
+  "bbox": [
+   26,
+   176,
+   520,
+   810
+  ]
+ },
+ "lift": 2.3,
+ "cell_h": 168,
+ "webp_q": 55,
+ "alpha_q": 50,
+ "aux_scale": 0.5,
+ "normal_q": 60,
+ "emissive_q": 45,
+ "upscale": 1,
+ "max_h": 1024,
+ "angle_views": {
+  "front": {
+   "src": "art-drop/modelsheets/bone/grunt_front_alt_kontext.png",
+   "weapon_poly": [
+    [
+     395,
+     290
+    ],
+    [
+     300,
+     290
+    ],
+    [
+     90,
+     400
+    ],
+    [
+     90,
+     690
+    ],
+    [
+     345,
+     690
+    ],
+    [
+     345,
+     560
+    ],
+    [
+     395,
+     540
+    ]
+   ],
+   "weapon_pivot": [
+    372,
+    330
+   ],
+   "body_x": [
+    300,
+    640
+   ]
+  },
+  "back": {
+   "src": "art-drop/modelsheets/bone/grunt_back.png",
+   "webp_q": 45,
+   "alpha_q": 40
+  }
+ },
+ "notes": "v8: full body from New TaskBot i2i sheets (front_alt_kontext + back), re-toned with the concept palette; 3/4 (grunt_side.png) skipped: it holds a sword"
+}

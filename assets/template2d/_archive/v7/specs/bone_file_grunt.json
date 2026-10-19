@@ -1,0 +1,31 @@
+{
+ "horde": "bone_file",
+ "concept": "web/assets/horde-bone.jpg",
+ "vfx": {
+  "death": "bone_dust",
+  "eyes": "#ff2a1a"
+ },
+ "creature": "grunt",
+ "name": "Skeleton Footman",
+ "bbox": [
+  26,
+  176,
+  580,
+  810
+ ],
+ "seams": {
+  "right": 520
+ },
+ "height_m": 1.8,
+ "head_r": 0.12,
+ "waist": 0.6,
+ "out": "art/hordes2d/bone_file/grunt",
+ "views": {
+  "front": "art-drop/modelsheets/bone/grunt_front_2d.png",
+  "34": "art-drop/modelsheets/bone/grunt_34_2d.png",
+  "side": "art-drop/modelsheets/bone/grunt_side_2d.png",
+  "back": "art-drop/modelsheets/bone/grunt_back_2d.png"
+ },
+ "close": 14,
+ "max_hole": 40000
+}

@@ -1,0 +1,63 @@
+{
+ "horde": "stalker",
+ "creature": "pale_jogger",
+ "name": "Pale Jogger",
+ "height_m": 1.85,
+ "out": "art/stalkers/pale_jogger",
+ "concept": "art-drop/modelsheets/stalkers/pale_jogger/front.png",
+ "upscale": 1,
+ "max_h": 1024,
+ "mist_fade": 0,
+ "matting": "isnet-general-use",
+ "fill_holes": true,
+ "island_frac": 0.03,
+ "cell_h": 192,
+ "webp_q": 54,
+ "alpha_q": 46,
+ "aux_scale": 0.5,
+ "normal_q": 60,
+ "emissive_q": 45,
+ "waist": 0.55,
+ "clips": {
+  "idle": [
+   8,
+   true,
+   6
+  ],
+  "attack": [
+   10,
+   false,
+   12
+  ],
+  "hit": [
+   4,
+   false,
+   12
+  ],
+  "death": [
+   12,
+   false,
+   9
+  ]
+ },
+ "attack_lean": 0,
+ "head_follow": false,
+ "head_r": 0.07,
+ "vfx": {},
+ "angle_views": {
+  "front": {
+   "src": "art-drop/modelsheets/stalkers/pale_jogger/front.png"
+  },
+  "34": {
+   "src": "art-drop/modelsheets/stalkers/pale_jogger/34.png"
+  },
+  "side": {
+   "src": "art-drop/modelsheets/stalkers/pale_jogger/side.png",
+   "origin": "taskbot"
+  },
+  "back": {
+   "src": "art-drop/modelsheets/stalkers/pale_jogger/back.png"
+  }
+ },
+ "notes": "slasher-style Stalker ambush enemy (template2d/build_stalkers.py); dread over gore"
+}

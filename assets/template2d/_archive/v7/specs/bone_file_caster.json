@@ -1,0 +1,32 @@
+{
+ "horde": "bone_file",
+ "concept": "web/assets/horde-bone.jpg",
+ "vfx": {
+  "death": "bone_dust",
+  "eyes": "#ff2a1a"
+ },
+ "creature": "caster",
+ "name": "Bone Archer",
+ "bbox": [
+  474,
+  0,
+  983,
+  810
+ ],
+ "seams": {
+  "left": 520,
+  "right": 960
+ },
+ "height_m": 1.9,
+ "head_r": 0.1,
+ "waist": 0.62,
+ "out": "art/hordes2d/bone_file/caster",
+ "views": {
+  "front": "art-drop/modelsheets/bone/caster_front_2d.png",
+  "34": "art-drop/modelsheets/bone/caster_34_2d.png",
+  "side": "art-drop/modelsheets/bone/caster_side_2d.png",
+  "back": "art-drop/modelsheets/bone/caster_back_2d.png"
+ },
+ "close": 14,
+ "max_hole": 40000
+}

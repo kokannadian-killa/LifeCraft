@@ -1,0 +1,79 @@
+{
+ "horde": "stalker",
+ "creature": "the_long_man",
+ "name": "The Long Man",
+ "height_m": 2.7,
+ "out": "art/stalkers/the_long_man",
+ "concept": "art-drop/modelsheets/stalkers/the_long_man/front.png",
+ "upscale": 1,
+ "max_h": 1024,
+ "mist_fade": 0,
+ "matting": "isnet-general-use",
+ "fill_holes": true,
+ "island_frac": 0.03,
+ "cell_h": 192,
+ "webp_q": 54,
+ "alpha_q": 46,
+ "aux_scale": 0.5,
+ "normal_q": 60,
+ "emissive_q": 45,
+ "waist": 0.55,
+ "clips": {
+  "idle": [
+   8,
+   true,
+   6
+  ],
+  "attack": [
+   10,
+   false,
+   12
+  ],
+  "hit": [
+   4,
+   false,
+   12
+  ],
+  "death": [
+   12,
+   false,
+   9
+  ]
+ },
+ "attack_lean": 5,
+ "head_follow": true,
+ "head_r": 0.05,
+ "vfx": {},
+ "angle_views": {
+  "front": {
+   "src": "art-drop/modelsheets/stalkers/the_long_man/front.png",
+   "head_frac": [
+    0.115,
+    0.094
+   ]
+  },
+  "34": {
+   "src": "art-drop/modelsheets/stalkers/the_long_man/34.png",
+   "head_frac": [
+    0.089,
+    0.077
+   ]
+  },
+  "side": {
+   "src": "art-drop/modelsheets/stalkers/the_long_man/side.png",
+   "origin": "taskbot",
+   "head_frac": [
+    0.07,
+    0.13
+   ]
+  },
+  "back": {
+   "src": "art-drop/modelsheets/stalkers/the_long_man/back.png",
+   "head_frac": [
+    0.5,
+    0.05
+   ]
+  }
+ },
+ "notes": "slasher-style Stalker ambush enemy (template2d/build_stalkers.py); dread over gore"
+}

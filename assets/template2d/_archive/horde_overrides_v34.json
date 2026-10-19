@@ -1,0 +1,243 @@
+{
+ "bone_file": {
+  "grunt": {
+   "name": "Skeleton Footman",
+   "views": {
+    "front": {
+     "weapon_poly": [
+      [
+       34,
+       751
+      ],
+      [
+       341,
+       563
+      ],
+      [
+       393,
+       563
+      ],
+      [
+       410,
+       922
+      ],
+      [
+       34,
+       922
+      ]
+     ],
+     "weapon_pivot": [
+      324,
+      614
+     ],
+     "body_x": [
+      250,
+      780
+     ]
+    }
+   },
+   "notes": "painted sheets are canonical (Ko 14:33); ko-refs kit = small part detail only"
+  },
+  "caster": {
+   "name": "Bone Archer",
+   "views": {
+    "front": {
+     "weapon_poly": [
+      [
+       98,
+       828
+      ],
+      [
+       282,
+       828
+      ],
+      [
+       262,
+       1000
+      ],
+      [
+       172,
+       1262
+      ],
+      [
+       88,
+       1242
+      ]
+     ],
+     "weapon_pivot": [
+      240,
+      860
+     ],
+     "weapon_grow": 14
+    }
+   }
+  },
+  "skirmisher": {
+   "name": "Marrow Crawler",
+   "height_m": 1.0
+  },
+  "elite": {
+   "name": "Ossuary Knight"
+  }
+ },
+ "ash_walkers": {
+  "*": {
+   "levels": {
+    "gamma": 1.45,
+    "gain": 1.12
+   }
+  }
+ },
+ "velvet_masque": {
+  "grunt": {
+   "views": {
+    "front": {
+     "weapon_poly": [
+      [
+       80,
+       370
+      ],
+      [
+       225,
+       370
+      ],
+      [
+       262,
+       640
+      ],
+      [
+       325,
+       1300
+      ],
+      [
+       268,
+       1312
+      ],
+      [
+       178,
+       700
+      ],
+      [
+       88,
+       560
+      ]
+     ],
+     "weapon_pivot": [
+      240,
+      800
+     ],
+     "weapon_grow": 14
+    }
+   }
+  }
+ },
+ "drowned_tide": {
+  "caster": {
+   "views": {
+    "front": {
+     "weapon_poly": [
+      [
+       185,
+       235
+      ],
+      [
+       335,
+       235
+      ],
+      [
+       345,
+       560
+      ],
+      [
+       405,
+       635
+      ],
+      [
+       365,
+       705
+      ],
+      [
+       298,
+       625
+      ]
+     ],
+     "weapon_pivot": [
+      380,
+      660
+     ],
+     "weapon_grow": 14
+    }
+   }
+  }
+ },
+ "moss_court": {
+  "caster": {
+   "views": {
+    "front": {
+     "weapon_poly": [
+      [
+       135,
+       250
+      ],
+      [
+       305,
+       250
+      ],
+      [
+       292,
+       780
+      ],
+      [
+       282,
+       1450
+      ],
+      [
+       188,
+       1450
+      ],
+      [
+       176,
+       700
+      ]
+     ],
+     "weapon_pivot": [
+      232,
+      790
+     ],
+     "weapon_grow": 14
+    }
+   }
+  }
+ },
+ "fallen_choir": {
+  "caster": {
+   "views": {
+    "front": {
+     "weapon_poly": [
+      [
+       655,
+       395
+      ],
+      [
+       795,
+       395
+      ],
+      [
+       762,
+       722
+      ],
+      [
+       678,
+       722
+      ]
+     ],
+     "weapon_pivot": [
+      705,
+      700
+     ],
+     "weapon_grow": 14
+    }
+   }
+  }
+ }
+}

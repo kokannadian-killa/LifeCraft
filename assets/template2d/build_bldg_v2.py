@@ -22,7 +22,7 @@ if SET!='buildings_v2':   # sizes from MAPPING.md "h x w x d (m)"
 WID={'n':.86,'m':1.0,'w':1.18};
 if ONLY: WID={k:WID[k] for k in ONLY}
 # v48 (QA-v47 N1): painted sheets differ per building; set by eye. default left
-FACES={(b,'34'):'right' for b in ('collapsed_chapel','collapsed_church','burned_manor','ruined_gatehouse','plague_house','burned_tavern','tithe_barn','gallows_square','bell_tower','sagging_watchtower')}
+FACES={(b,'34'):'right' for b in ('collapsed_chapel','collapsed_church','burned_manor','ruined_gatehouse','plague_house','burned_tavern','tithe_barn','gallows_square')}  # v50: bell_tower 34/side = left (v3 sheets: front window on image-left, stair on right); sagging_watchtower 34 = left
 XS={'front':1.0,'34':.55,'side':0.0}   # how much of the width change shows in each view
 def cut(p):
     im=Image.open(p).convert('RGB'); m=np.asarray(remove(im,session=S,only_mask=True),np.float32)/255
@@ -54,8 +54,13 @@ def maps(a):
     nm=np.dstack([(n*.5+.5)*255,a[...,3]]); return lit,nm,em
 def save(arr,p,q): Image.fromarray(arr.clip(0,255).astype(np.uint8),'RGBA').save(p,quality=q,method=6)
 M=json.load(open(f'{ROOT}/art/sprites/manifest.json')); E=M.setdefault('entries',{})
+def sheet_path(b,v):
+    for tag in ('_v3','_v2',''):
+        pth=f'{SD}/{b}/{v}{tag}.png'
+        if os.path.exists(pth): return pth
+    raise FileNotFoundError(f'{SD}/{b}/{v}*.png')
 for b in (A_ or list(SIZE)):
-    src={v:cut(f'{SD}/{b}/{v}_v2.png' if os.path.exists(f'{SD}/{b}/{v}_v2.png') else f'{SD}/{b}/{v}.png') for v in ('front','34','side')}   # *_v2 fixes win
+    src={v:cut(sheet_path(b,v)) for v in ('front','34','side')}   # *_v3 > *_v2 > base
     W0,H,D=SIZE[b]
     for wk,ws in WID.items():
         nm=f'{b}_{wk}'; o=f'{OUT}/{nm}'; os.makedirs(o,exist_ok=True); views={}; kb=pkb=0; mpp=None
@@ -84,7 +89,7 @@ for b in (A_ or list(SIZE)):
             sm=[artw('front'),Hg,artw('side')]
         fr=json.load(open(f'{o}/views/front/frames.json'))
         top=dict(fr,maps={k:f'views/front/{f}' for k,f in fr['maps'].items()},views=views,kind=b,variant=wk,size_m=sm,height_m=Hg,faces=FACES.get((b,'34'),'left'),
-                 faces_note='per-view: views/<v>/frames.json "faces" = image side the front facade turns to in that painted view (v48: checked by eye per sheet, QA-v47 N1); root = the 34 value',size_note='size_m = opaque art width (front) x height x opaque art width (side), in game metres',
+                 faces_note='per-view: views/<v>/frames.json "faces" = image side the front facade turns to in that painted view (v48/v50: checked by eye per sheet); root = the 34 value',size_note='size_m = opaque art width (front) x height x opaque art width (side), in game metres',
                  real_size_m=real,game_scale=GS,
                  pivot_note='pivot_px = base centre (world origin) in each view',view_rule='front |a|<=30, 34 30-70 (mirror x for the other side), side 70-110 (mirror x), back >110 (mirror of front: no back sheet)',
                  phone={'note':'views/<v>/phone/ = 50% atlases, same frames.json fields'},source=f'art-drop/modelsheets/{SET}/{b}/')

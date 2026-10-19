@@ -253,7 +253,7 @@
    "size_m": [
     11.61,
     11.0,
-    10.36
+    10.46
    ],
    "height_m": 11.0,
    "real_size_m": [
@@ -261,8 +261,8 @@
     22.0,
     6.0
    ],
-   "kb": 90.8,
-   "phone_kb": 40.1,
+   "kb": 91.7,
+   "phone_kb": 40.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (concept sheet, buildings_v3)",
    "kind": "bell_tower"
@@ -7317,6 +7317,70 @@
    "phone_kb": 4.8,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/bell_tower_n": {
+   "category": "buildings",
+   "name": "bell_tower_n",
+   "dir": "buildings/bell_tower_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    10.04,
+    11.0,
+    10.46
+   ],
+   "height_m": 11.0,
+   "real_size_m": [
+    5.16,
+    22.0,
+    6.0
+   ],
+   "kb": 90.5,
+   "phone_kb": 39.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, buildings_v3)",
+   "kind": "bell_tower"
+  },
+  "buildings/bell_tower_w": {
+   "category": "buildings",
+   "name": "bell_tower_w",
+   "dir": "buildings/bell_tower_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    13.69,
+    11.0,
+    10.46
+   ],
+   "height_m": 11.0,
+   "real_size_m": [
+    7.08,
+    22.0,
+    6.0
+   ],
+   "kb": 86.6,
+   "phone_kb": 38.2,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, buildings_v3)",
+   "kind": "bell_tower"
   }
  },
  "lords": {

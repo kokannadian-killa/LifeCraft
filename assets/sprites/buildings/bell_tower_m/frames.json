@@ -29,7 +29,7 @@
  "view": "front",
  "m_per_px": 0.03806228373702422,
  "painted": true,
- "faces": "right",
+ "faces": "left",
  "notes": "painted concept sheet (GenerateImage, New TaskBot buildings_v3), rembg isnet cutout, readability lift; normal from painted luminance (camera space); amber glow in emissive",
  "views": {
   "front": {
@@ -70,10 +70,10 @@
  "size_m": [
   11.61,
   11.0,
-  10.36
+  10.46
  ],
  "height_m": 11.0,
- "faces_note": "per-view: views/<v>/frames.json \"faces\" = image side the front facade turns to in that painted view (v48: checked by eye per sheet, QA-v47 N1); root = the 34 value",
+ "faces_note": "per-view: views/<v>/frames.json \"faces\" = image side the front facade turns to in that painted view (v48/v50: checked by eye per sheet); root = the 34 value",
  "size_note": "size_m = opaque art width (front) x height x opaque art width (side), in game metres",
  "real_size_m": [
   6.0,
