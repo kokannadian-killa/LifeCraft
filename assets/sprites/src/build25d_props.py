@@ -24,8 +24,8 @@ mossm=K.mat('mossm',(.025,.05,.012),rough=1,noise=.9,noise_scale=20,col2=(.14,.1
 grime=K.mat('grime',(.05,.045,.035),rough=1,noise=.9,noise_scale=12,col2=(.1,.08,.05))
 oldwood=pbr('oldwood','wood',tint=(.72,.68,.64),scale=1.3); gstone=pbr('gstone','stone',tint=(.78,.78,.76),scale=1.2)
 cloth=K.mat('cloth',(.32,.08,.06),rough=.95,noise=.8,noise_scale=5,col2=(.12,.09,.07)); bone=K.mat('bonew',(.55,.52,.45),rough=.7)
-leaf=K.mat('leaf',(.025,.07,.02),rough=.9,noise=.9,noise_scale=9,col2=(.04,.09,.03)); bark=T('barkt','tree_bark',(.6,.55,.5),1.2)
-hedgem=T('hedgem','hedge',(.8,.75,.6),1.5); flame=K.mat('flame',(1,.6,.25),emit=(1,.55,.2),es=12)
+leaf=pbr('leaf','leaf',scale=1.); leafdead=pbr('leafdead','leaf',paint=(2.5,0,0),scale=1.); bark=pbr('barkt','furrow',scale=1.); barkdead=pbr('barkdead','furrow',tint=(.75,.72,.7),scale=2.)
+hedgem=pbr('hedgem','leaf',tint=(.85,.9,.8),scale=1.6); flame=K.mat('flame',(1,.6,.25),emit=(1,.55,.2),es=12)
 signred=pbr('signred','iron',paint=(.55,.02,.02),scale=3.); signw=K.mat('signw',(.75,.72,.65),rough=.7,noise=.7,noise_scale=12,col2=(.35,.2,.1))
 size=[0,0,0]; clips=[('idle',1,1,True,1)]; views=['front','34','side','back']; cell=256; J=lambda s:random.uniform(-s,s)
 def post(x,y,h,m,r=.06,lean=4): return B.box((r*2,r*2,h),(x,y,h/2),m,(R_(J(lean)),R_(J(lean)),0))
@@ -37,7 +37,7 @@ if kind=='fence_picket':
         if random.random()<.2: continue
         x=-L/2+.1+i*.16; h=random.uniform(.6,1.15); B.box((.09,.03,h),(x,-.11,h/2+.05),oldwood,(0,R_(J(9)),0))
         for z in (.35,.95):
-            if z<h: B.cyl(.009,.02,(x,-.13,z),rust,6,(R_(90),0,0))   # rusty nail heads
+            if z<h: B.cyl(.022,.03,(x,-.135,z),K.mat('nailrust',(.62,.26,.06),rough=.7,metal=.3),6,(R_(90),0,0)); B.box((.06,.004,.035),(x,-.128,z-.03),K.mat('ruststain',(.25,.08,.02),rough=.9))   # bigger rusty nail heads + drip stain (reads at 128 px)
     size=[L,1.3,.3]
 elif kind=='fence_rail':
     L=3.0
@@ -56,18 +56,20 @@ elif kind=='fence_iron':
     for z in (.5,1.55): B.box((L-.3,.03,.04),(0,0,z),cast)
     size=[L,1.92,.3]
 elif kind=='lamp_post':
+    cast=pbr('lampiron','iron',rust_amt=.25,scale=1.5,matte=1.)
     h=4.2; B.box((.4,.4,.3),(0,0,.15),gstone); B.cyl(.07,h,(0,0,h/2),cast,10,(R_(4),0,0),r2=.05)
     top=(0,-math.sin(R_(4))*h,h); B.box((.7,.05,.05),(0,top[1]-.25,h-.1),cast)
     B.cyl(.18,.45,(0,top[1]-.55,h-.35),cast,6,r2=.12); B.cyl(.12,.3,(0,top[1]-.55,h-.38),flame,6); bpy.ops.mesh.primitive_cone_add(vertices=6,radius1=.24,depth=.22,location=(0,top[1]-.55,h-.05)); K.obj_mat(bpy.context.object,cast)
     for i in range(3): B.box((.02,.02,.4),(J(.1),top[1]-.55+J(.1),h-.75),cast,(R_(J(20)),0,0))
     size=[.8,h+.1,.9]
 elif kind=='well':
+    gstone=pbr('wellstone','stone',tint=(.34,.33,.31),dirt=.9,lichen=.8,scale=1.2)
     r=1.0; bpy.ops.mesh.primitive_cylinder_add(vertices=14,radius=r,depth=.9,location=(0,0,.45)); o=bpy.context.object; md=o.modifiers.new('s','SOLIDIFY'); md.thickness=.25; K.obj_mat(o,gstone)
     B.cyl(r*.75,.05,(0,0,.3),K.mat('wellwater',(.01,.015,.01),rough=.05))
     for i in range(4): B.box((.3,.25,.22),(math.cos(i*1.6)*r,math.sin(i*1.6)*r,.95),gstone,(0,0,i))
     for x in (-r*.9,r*.9): post(x,0,2.3,oldwood,.08,3)
     B.gable(2.6,1.6,.7,(0,0,2.25),shingle); B.cyl(.07,1.8,(0,0,1.75),oldwood,8,(0,R_(90),0))
-    [ (bpy.ops.mesh.primitive_torus_add(major_radius=.035,minor_radius=.008,location=(.2,0,1.72-k*.055),rotation=(0,0,R_(90*(k%2)))), K.obj_mat(bpy.context.object,rust)) for k in range(20) ]; B.cyl(.17,.3,(.2,0,.6),oldwood,10,r2=.14); B.box((.04,.8,.04),(1.05,0,1.75),cast)
+    [ (bpy.ops.mesh.primitive_torus_add(major_radius=.05,minor_radius=.016,location=(.2,0,1.72-k*.075),rotation=(0,0,R_(90*(k%2)))), K.obj_mat(bpy.context.object,K.mat('chainrust',(.42,.17,.05),rough=.6,metal=.5))) for k in range(15) ]; B.cyl(.17,.3,(.2,0,.6),oldwood,10,r2=.14); B.box((.04,.8,.04),(1.05,0,1.75),cast)
     size=[2.6,3.0,2.2]
 elif kind=='market_stall':
     w=3.0; d=1.8
@@ -112,6 +114,7 @@ elif kind=='cart':
     for x in (1.3,): B.box((1.8,.08,.08),(x+.6,-.3,.25),oldwood,(0,R_(15),R_(8))); B.box((1.8,.08,.08),(x+.6,.3,.2),oldwood,(0,R_(17),R_(-6)))
     size=[3.6,1.3,1.5]
 elif kind=='barrel':
+    oldwood=pbr('barrelwood','wood',tint=(.3,.27,.24),dirt=.9,scale=1.6)
     for i,(x,y,tip) in enumerate([(0,0,0),(.7,.15,0),(-.35,-.7,90)]):
         rot=(R_(tip),0,J(1)); z=.45 if tip==0 else .32
         o=B.cyl(.32,.9,(x,y,z),oldwood,16,rot); o.scale=(1,1,1)
@@ -131,15 +134,15 @@ elif kind.startswith('gravestone'):
         bpy.ops.mesh.primitive_cone_add(vertices=3,radius1=.012,radius2=0,depth=random.uniform(.06,.16),location=(x,y,.05),rotation=(R_(J(35)),R_(J(35)),0)); K.obj_mat(bpy.context.object,dg)
     size=[1.0,1.35,2.0]
 elif kind=='hedge_dead' or kind=='hedge_live':
-    L=3.0; m=hedgem if kind=='hedge_live' else bark
+    L=3.0; m=hedgem if kind=='hedge_live' else barkdead; bark=barkdead
     for i in range(22 if kind=='hedge_live' else 0):
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3,radius=random.uniform(.35,.55),location=(J(L/2),J(.25),random.uniform(.4,1.1))); c=bpy.context.object
-        d_=c.modifiers.new('d','DISPLACE'); tx=bpy.data.textures.new('n','CLOUDS'); tx.noise_scale=.2; d_.texture=tx; d_.strength=.25; K.obj_mat(c,leaf if random.random()<.5 else hedgem)
+        d_=c.modifiers.new('d','DISPLACE'); tx=bpy.data.textures.new('n','CLOUDS'); tx.noise_scale=.2; d_.texture=tx; d_.strength=.25; d2=c.modifiers.new('d2','DISPLACE'); t2=bpy.data.textures.new('n2','VORONOI'); t2.noise_scale=.05; d2.texture=t2; d2.strength=.06; [setattr(f,'use_smooth',True) for f in c.data.polygons]; K.obj_mat(c,leaf if random.random()<.45 else (hedgem if random.random()<.8 else leafdead))
     if kind=='hedge_dead':
         for i in range(70):
             x=J(L/2); a=random.uniform(0,6.28); B.cyl(.015,random.uniform(.6,1.4),(x,J(.25),.6),bark,5,(R_(J(45)),R_(J(45)),a))
         for i in range(12):
-            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=random.uniform(.2,.4),location=(J(L/2),J(.2),random.uniform(.2,.8))); c=bpy.context.object; c.scale=(1,1,.7); K.obj_mat(c,K.mat('deadleaf',(.18,.13,.07),rough=1,noise=.9,noise_scale=12,col2=(.08,.06,.04)))
+            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=random.uniform(.12,.25),location=(J(L/2),J(.2),random.uniform(.1,.5))); c=bpy.context.object; c.scale=(1.4,1,.45); K.obj_mat(c,K.mat('deadleaf',(.18,.13,.07),rough=1,noise=.9,noise_scale=12,col2=(.08,.06,.04)))
     size=[L+.6,1.5,.9]
 elif kind=='mailbox':
     post(0,0,1.1,oldwood,.05,7); B.box((.25,.5,.25),(0,0,1.15),rust,(0,0,R_(J(5)))); B.cyl(.125,.5,(0,0,1.27),rust,12,(R_(90),0,0))
@@ -171,10 +174,13 @@ elif kind.startswith('tree_live_'):
     views=['front']; cell=192; t=kind.split('_')[-1]
     piv=bpy.data.objects.new('sway',None); sc.collection.objects.link(piv)
     def blob(loc,r,m=leaf):
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3,radius=r,location=loc); c=bpy.context.object; d_=c.modifiers.new('d','DISPLACE'); tx=bpy.data.textures.new('n','CLOUDS'); tx.noise_scale=.35; d_.texture=tx; d_.strength=r*.5; K.obj_mat(c,m); c.parent=piv
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4,radius=r,location=loc); c=bpy.context.object; d_=c.modifiers.new('d','DISPLACE'); tx=bpy.data.textures.new('n','CLOUDS'); tx.noise_scale=.35; d_.texture=tx; d_.strength=r*.5
+        d2=c.modifiers.new('d2','DISPLACE'); t2=bpy.data.textures.new('n2','VORONOI'); t2.noise_scale=.06; d2.texture=t2; d2.strength=.07   # leafy clustered surface
+        for f in c.data.polygons: f.use_smooth=True
+        K.obj_mat(c,m); c.parent=piv
     if t=='spruce':
-        Ht=9+J(1.5); o=B.cyl(.2,Ht,(0,0,Ht/2),bark,8,r2=.05); o.parent=piv
-        sprm=K.mat('spr',(.025,.055,.03),rough=.95,noise=.8,noise_scale=18,col2=(.05,.07,.03))
+        Ht=9+J(1.5); o=B.cyl(.2,Ht,(0,0,Ht/2),pbr('scaly','scaly'),10,r2=.05); o.parent=piv
+        sprm=pbr('spr','leaf',tint=(.7,.85,.8),scale=1.5); sprdead=pbr('sprdead','leaf',paint=(3,0,0),scale=1.5)
         for i in range(22):   # drooping branch sprays per whorl (flattened, tapered, displaced), not clumps
             z=1.0+i*(Ht-1.3)/22; L=(1-z/Ht)*2.3+.35; n=max(4,int(9*(1-z/Ht))+3)
             for k in range(n):
@@ -183,16 +189,16 @@ elif kind.startswith('tree_live_'):
                 bpy.ops.mesh.primitive_uv_sphere_add(segments=8,ring_count=6,radius=1,location=mid); c=bpy.context.object
                 c.scale=(L*.55,.22+.12*(1-z/Ht),.09); c.rotation_euler=(0,math.atan2(-dirv.z,1)*.8,a_)
                 d_=c.modifiers.new('d','DISPLACE'); tx=bpy.data.textures.new('n','CLOUDS'); tx.noise_scale=.12; d_.texture=tx; d_.strength=.08
-                K.obj_mat(c,sprm); c.parent=piv
+                K.obj_mat(c,sprdead if random.random()<.08 else sprm); c.parent=piv
         size=[4.4,Ht,4.4]
     elif t=='poplar':
         Ht=12+J(1.5); o=B.cyl(.28,Ht*.8,(0,0,Ht*.4),bark,8,r2=.1); o.parent=piv
         for i in range(46): blob((J(1.1),J(1.1),Ht*random.uniform(.32,.95)),random.uniform(.45,.85))
         size=[3.8,Ht,3.8]
     else:
-        Ht=10+J(1); bw=K.mat('birchw',(.72,.7,.66),rough=.8,noise=.8,noise_scale=6,col2=(.08,.07,.06))
+        Ht=10+J(1); bw=pbr('birchw','birch',scale=1.)
         for k in range(2): o=B.cyl(.15,Ht*.85,(k*.4-.2,0,Ht*.42),bw,8,(0,R_((k-.5)*8),0),r2=.06); o.parent=piv
-        for i in range(40): blob((J(1.8),J(1.8),Ht*random.uniform(.4,.95)),random.uniform(.4,.75),K.mat(f'bl{i%3}',(.04+i%3*.02,.09,.025),rough=.9,noise=.8,noise_scale=10,col2=(.1,.11,.03)))
+        for i in range(40): blob((J(1.8),J(1.8),Ht*random.uniform(.4,.95)),random.uniform(.4,.75),leafdead if i%9==0 else leaf)
         size=[4.5,Ht,4.5]
     for f in range(1,7): piv.rotation_euler=(R_(.9*math.sin(f/6*6.283)),R_(.5*math.cos(f/6*6.283)),0); piv.keyframe_insert('rotation_euler',frame=f)
     clips=[('sway',1,6,True,5)]
@@ -225,11 +231,11 @@ if not kind.startswith('tree_live_') and kind!='ghost_wagon':
         mn=o.data.materials[0].name.split('.')[0] if o.data.materials else ''
         dims=sorted(o.dimensions)
         if o.name.startswith('awn') or len(o.data.vertices)>3000: continue
-        if mn in('oldwood','plank','gstone','stone','barkt','castiron','rust2','signw','signred') and dims[2]>.08:
+        if mn in('oldwood','plank','gstone','stone','barkt','castiron','rust2','signw','signred','barrelwood','wellstone','lampiron') and dims[2]>.08:
             if len(o.data.polygons)<=12:
                 sd=o.modifiers.new('sd','SUBSURF'); sd.subdivision_type='SIMPLE'; sd.levels=sd.render_levels=3 if mn=='gstone' else 2
-            dp=o.modifiers.new('dp','DISPLACE'); dp.texture=ctx if mn=='gstone' else wtx; dp.texture_coords='GLOBAL'
-            dp.strength={'gstone':.035,'oldwood':.012,'plank':.012}.get(mn,.004); dp.mid_level=.5
+            dp=o.modifiers.new('dp','DISPLACE'); dp.texture=ctx if mn in('gstone','wellstone') else wtx; dp.texture_coords='GLOBAL'
+            dp.strength={'gstone':.035,'wellstone':.035,'oldwood':.012,'barrelwood':.01,'plank':.012}.get(mn,.004); dp.mid_level=.5
         if len(o.data.polygons)<=40 and dims[0]>.03:
             bv=o.modifiers.new('bv','BEVEL'); bv.width=min(.02,dims[0]*.15); bv.segments=2; bv.limit_method='ANGLE'
             o.modifiers.move(o.modifiers.find('bv'),0)
