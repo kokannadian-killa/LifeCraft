@@ -107,19 +107,23 @@ export function buildHouses(R, list, cut) {
     const sx = Math.max(0.6, Math.min(1.8, o.w / sz[0])), sy = o.h ? Math.max(0.7, Math.min(1.7, o.h / heightOf(def))) : sx;
     return { x: o.x, y: o.y, face: o.face, type: o.type, name, def, sx, sy };
   });
-  instFaced(g, items, D, cut, "bb-"); B.stats.buildings = items.length; B.stats.meshes = g.userData.by.size;
+  instFaced(g, items, D, cut, "bb-", R); B.stats.buildings = items.length; B.stats.meshes = g.userData.groups.length;
   return g;
 }
 // shared: one InstancedMesh per (name, view), capacity = items of that name; update() re-buckets by camera angle
-function instFaced(g, items, D, cut, pre) { // one InstancedMesh per variant; the 4 view atlases are bound together and a per-instance view index picks one in the shader (4x fewer draw calls)
-  const by = new Map();
-  for (const it of items) { if (!by.has(it.name)) by.set(it.name, { n: 0, name: it.name }); by.get(it.name).n++; }
-  for (const [k, b] of by) {
-    const f = sheetOf(D[b.name], "front"); if (!f) { by.delete(k); continue; }
-    const shs = VIEWS.map((v) => sheetOf(D[b.name], v) || f), geo = plane().clone(); geo.setAttribute("aView", new THREE.InstancedBufferAttribute(new Float32Array(b.n), 1));
-    const im = new THREE.InstancedMesh(geo, matV(pre + k, shs, cut), b.n); im.count = 0; im.name = pre + k; im.frustumCulled = false; im.userData.shs = shs; im.userData.sh = f; b.im = im; g.add(im);
+function instFaced(g, items, D, cut, pre, R) { // the 4 view atlases of a variant are bound together and a per-instance index (variant * 4 + view) picks one in the shader; on GPUs with enough sampler units (desktop: 32) several variants share one InstancedMesh
+  const cnt = new Map(); for (const it of items) cnt.set(it.name, (cnt.get(it.name) || 0) + 1);
+  const names = [...cnt.keys()].filter((n) => sheetOf(D[n], "front"));
+  const maxT = (R && R.renderer && R.renderer.capabilities.maxTextures) || 16, per = window.__lcFacedPer || (maxT >= 32 ? 2 : 1); // 4 views x (albedo + emissive)
+  const by = new Map(), groups = [];
+  for (let gi = 0; gi * per < names.length; gi++) {
+    const gn = names.slice(gi * per, gi * per + per), n = gn.reduce((a, k) => a + cnt.get(k), 0);
+    const shs = gn.flatMap((k) => { const f = sheetOf(D[k], "front"); return VIEWS.map((v) => sheetOf(D[k], v) || f); });
+    const geo = plane().clone(); geo.setAttribute("aView", new THREE.InstancedBufferAttribute(new Float32Array(n), 1));
+    const im = new THREE.InstancedMesh(geo, matV(pre + gn.join("+"), shs, cut), n); im.count = 0; im.name = pre + gn.join("+"); im.frustumCulled = false; im.userData.shs = shs; im.userData.sh = shs[0];
+    const b = { im, names: gn }; groups.push(b); for (const k of gn) by.set(k, b);
   }
-  g.userData.items = items; g.userData.by = by; g.userData.kind = "faced"; g.userData.camKey = "";
+  g.userData.items = items; g.userData.by = by; g.userData.groups = groups; g.userData.kind = "faced"; g.userData.camKey = "";
 }
 let BLACK = null;
 function matV(key, shs, cut) {
@@ -128,17 +132,18 @@ function matV(key, shs, cut) {
   if (anyEm && !BLACK) { BLACK = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); BLACK.needsUpdate = true; }
   m = new THREE.MeshLambertMaterial({ map: shs[0].maps.albedo.e.t, emissiveMap: anyEm ? em(shs[0]) || BLACK : null, emissive: anyEm ? 0xffffff : 0x000000, alphaTest: 0.4, side: THREE.DoubleSide });
   m = cut ? cut(m) : m; const prev = m.onBeforeCompile, U = {};
-  for (let i = 1; i < 4; i++) { U["uMap" + i] = { value: shs[i].maps.albedo.e.t }; if (anyEm) U["uEm" + i] = { value: em(shs[i]) || BLACK }; }
+  const NV = shs.length; for (let i = 1; i < NV; i++) { U["uMap" + i] = { value: shs[i].maps.albedo.e.t }; if (anyEm) U["uEm" + i] = { value: em(shs[i]) || BLACK }; }
   m.onBeforeCompile = (sh, r) => {
     if (prev) prev.call(m, sh, r); Object.assign(sh.uniforms, U);
     sh.vertexShader = "attribute float aView;\nvarying float vView;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvView = aView;");
-    const pick = (a, b) => `(vView < 0.5 ? texture2D(${a}, vMapUv) : vView < 1.5 ? texture2D(${b}1, vMapUv) : vView < 2.5 ? texture2D(${b}2, vMapUv) : texture2D(${b}3, vMapUv))`;
-    sh.fragmentShader = "varying float vView;\nuniform sampler2D uMap1, uMap2, uMap3;\n" + (anyEm ? "uniform sampler2D uEm1, uEm2, uEm3;\n" : "") + sh.fragmentShader
+    const pick = (a, b) => { let e = `texture2D(${a}, vMapUv)`; for (let i = NV - 1; i >= 1; i--) e = `(vView < ${i - 0.5} ? ${e} : texture2D(${b}${i}, vMapUv))`; return e; };
+    const decl = (b) => "uniform sampler2D " + Array.from({ length: NV - 1 }, (_, i) => b + (i + 1)).join(", ") + ";\n";
+    sh.fragmentShader = "varying float vView;\n" + decl("uMap") + (anyEm ? decl("uEm") : "") + sh.fragmentShader
       .replace("#include <map_fragment>", "#ifdef USE_MAP\n  diffuseColor *= " + pick("map", "uMap") + ";\n#endif")
       .replace("#include <emissivemap_fragment>", anyEm ? "#ifdef USE_EMISSIVEMAP\n  totalEmissiveRadiance *= " + pick("emissiveMap", "uEm") + ".rgb;\n#endif" : "#include <emissivemap_fragment>");
   };
   const pk = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : () => "";
-  m.customProgramCacheKey = () => pk() + "|views4" + (anyEm ? "e" : "");
+  m.customProgramCacheKey = () => pk() + "|views" + shs.length + (anyEm ? "e" : "");
   m.userData.sheet = shs[0]; B.mats.set(key, m); return m;
 }
 // ---- props (Artbot2: lamps, poles, mailboxes, stop signs, fences, hedges, wells, carts, stalls, gravestones, barrels)
@@ -149,26 +154,66 @@ export function propDefs(names, onReady) { // the subset of names already loaded
 // items: [{ x, y, face, name, s? }]; real size from the atlas (m_per_px); items whose art is not loaded yet are skipped
 export function buildProps(R, items, cut) {
   const D = propDefs(items.map((i) => i.name)); const list = items.filter((i) => D[i.name]).map((i) => ({ x: i.x, y: i.y, face: i.face || 0, name: i.name, sx: i.s || 1, sy: i.s || 1 }));
-  if (!list.length) return null; const g = new THREE.Group(); g.name = "props25d"; instFaced(g, list, D, cut, "prop-");
+  if (!list.length) return null; const g = new THREE.Group(); g.name = "props25d"; instFaced(g, list, D, cut, "prop-", R);
   B.stats.props = list.length; return g;
 }
 // trees: [{ x, y, r (0..1 hash), kind? ("spruce"|"poplar"|"birch"|"shrub"|"stump"), s (scale) }]
 export function buildTrees(R, list, cut) {
   if (!B.tdefs || !list.length) return null;
-  const g = new THREE.Group(); g.name = "trees25d"; const by = new Map();
+  const g = new THREE.Group(); g.name = "trees25d";
   const items = list.map((t) => {
     const kinds = t.kind && TREES[t.kind] ? TREES[t.kind] : t.r < 0.05 ? TREES.stump : t.r < 0.16 ? TREES.shrub : t.r < 0.42 ? TREES.spruce : t.r < 0.6 ? TREES.poplar : t.r < 0.75 ? TREES.birch : TREES.live; // ~25 % live (Artbot2), the rest dead
     const name = kinds[Math.floor(t.r * 997) % kinds.length], phase = Math.floor(t.r * 131) % 2;
-    return { ...t, name, k: name + "|" + phase, mir: t.r * 7 % 1 < 0.5 };
-  });
-  for (const it of items) { if (!by.has(it.k)) by.set(it.k, { n: 0, name: it.name, phase: +it.k.split("|")[1] }); by.get(it.k).n++; }
-  for (const [k, b] of by) {
-    const def = B.tdefs[b.name], sh = sheetOf(def, "front"); if (!sh) { by.delete(k); continue; }
-    const m = mat("tree|" + k, sh, cut); const im = new THREE.InstancedMesh(plane(), m, b.n); im.count = 0; im.name = "tree-" + k; im.frustumCulled = false; im.userData.sh = sh; im.userData.phase = b.phase; b.im = im; g.add(im);
+    return { ...t, name, k: name, phase, mir: t.r * 7 % 1 < 0.5 };
+  }).filter((it) => sheetOf(B.tdefs[it.name], "front"));
+  // Batched: several variants share one InstancedMesh, each with its own atlas bound as a sampler; a per-instance
+  // (variant, phase) attribute picks the atlas and the sway frame is computed in the vertex shader (uTime).
+  // Group size from the GPU's sampler budget (3 maps per variant): 16 units -> 4 variants per draw.
+  const names = [...new Set(items.map((i) => i.name))];
+  const maxT = (R && R.renderer && R.renderer.capabilities.maxTextures) || 16, per = window.__lcTreePer || Math.max(1, Math.min(6, Math.floor((maxT - 3) / 3)));
+  const by = new Map(), groups = [];
+  for (let gi = 0; gi * per < names.length; gi++) groups.push(names.slice(gi * per, gi * per + per));
+  for (const gn of groups) {
+    const shs = gn.map((n) => sheetOf(B.tdefs[n], "front")), n = items.filter((i) => gn.includes(i.name)).length;
+    const geo = plane().clone(); geo.setAttribute("aTP", new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2));
+    const im = new THREE.InstancedMesh(geo, treeMat("trees|" + gn.join(","), shs, cut), n); im.count = 0; im.name = "trees-" + gn.join("+"); im.frustumCulled = false;
+    const b = { im, names: gn, shs }; g.add(im); for (const nm of gn) by.set(nm, b);
   }
-  g.userData.items = items; g.userData.by = by; g.userData.kind = "trees"; g.userData.camKey = "";
-  B.stats.trees = items.length;
+  g.userData.items = items; g.userData.by = by; g.userData.groups = [...new Set(by.values())]; g.userData.kind = "trees"; g.userData.camKey = "";
+  B.stats.trees = items.length; B.stats.treeDraws = g.userData.groups.length;
   return g;
+}
+let FLATN = null;
+function treeMat(key, shs, cut) {
+  let m = B.mats.get(key); if (m) return m;
+  const N = shs.length, anyN = shs.some((h) => h.maps.normal), anyE = shs.some((h) => h.maps.emissive);
+  if ((anyN || anyE) && !FLATN) { FLATN = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1); FLATN.needsUpdate = true; }
+  if (anyE && !BLACK) { BLACK = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); BLACK.needsUpdate = true; }
+  const tx = (h, k, d) => (h.maps[k] ? h.maps[k].e.t : d);
+  m = new THREE.MeshLambertMaterial({ map: tx(shs[0], "albedo"), normalMap: anyN ? tx(shs[0], "normal", FLATN) : null, emissiveMap: anyE ? tx(shs[0], "emissive", BLACK) : null, emissive: anyE ? 0xffffff : 0x000000, alphaTest: 0.4, side: THREE.DoubleSide });
+  if (m.normalMap) m.normalScale = new THREE.Vector2(1.1, 1.1);
+  m = cut ? cut(m) : m; const prev = m.onBeforeCompile;
+  const U = { uTime: { value: 0 }, uClip: { value: shs.map((h) => { const c = (h.meta.clips && (h.meta.clips.sway || h.meta.clips.idle)) || { start: 0, count: 1, fps: 1 }; return new THREE.Vector4(c.start || 0, Math.max(1, c.count || 1), c.fps || 5, 0); }) },
+    uGrid: { value: shs.map((h) => new THREE.Vector2(h.meta.cols || 1, h.meta.rows || 1)) } };
+  for (let i = 1; i < N; i++) { U["uA" + i] = { value: tx(shs[i], "albedo") }; if (anyN) U["uN" + i] = { value: tx(shs[i], "normal", FLATN) }; if (anyE) U["uE" + i] = { value: tx(shs[i], "emissive", BLACK) }; }
+  const pick = (base, pre, uvv) => { let e = `texture2D(${base}, ${uvv})`; for (let i = N - 1; i >= 1; i--) e = `(vTex < ${i - 0.5} ? ${e} : texture2D(${pre}${i}, ${uvv}))`; return e; };
+  const decl = (pre) => (N > 1 ? "uniform sampler2D " + Array.from({ length: N - 1 }, (_, i) => pre + (i + 1)).join(", ") + ";\n" : "");
+  m.onBeforeCompile = (sh, r) => {
+    if (prev) prev.call(m, sh, r); Object.assign(sh.uniforms, U);
+    sh.vertexShader = `attribute vec2 aTP;\nuniform float uTime;\nuniform vec4 uClip[${N}];\nuniform vec2 uGrid[${N}];\nvarying float vTex;\nvarying vec2 vTUv;\n` + sh.vertexShader.replace("#include <uv_vertex>", `#include <uv_vertex>
+  { int ti = int(aTP.x + 0.5); vec4 c = uClip[0]; vec2 gr = uGrid[0];
+    for (int k = 1; k < ${N}; k++) { if (k == ti) { c = uClip[k]; gr = uGrid[k]; } }
+    float f = c.x + mod(floor(uTime * c.z + aTP.y * 3.0), c.y), col = mod(f, gr.x), row = floor(f / gr.x);
+    vTex = aTP.x; vTUv = uv / gr + vec2(col / gr.x, 1.0 - (row + 1.0) / gr.y); }`);
+    let fs = "varying float vTex;\nvarying vec2 vTUv;\n" + decl("uA") + (anyN ? decl("uN") : "") + (anyE ? decl("uE") : "") + sh.fragmentShader;
+    fs = fs.replace("#include <map_fragment>", "#ifdef USE_MAP\n  diffuseColor *= " + pick("map", "uA", "vTUv") + ";\n#endif");
+    if (anyN) fs = fs.replace("#include <normal_fragment_maps>", THREE.ShaderChunk.normal_fragment_maps.split("texture2D( normalMap, vNormalMapUv )").join(pick("normalMap", "uN", "vTUv")).split("vNormalMapUv").join("vTUv"));
+    if (anyE) fs = fs.replace("#include <emissivemap_fragment>", "#ifdef USE_EMISSIVEMAP\n  totalEmissiveRadiance *= " + pick("emissiveMap", "uE", "vTUv") + ".rgb;\n#endif");
+    sh.fragmentShader = fs;
+  };
+  const pk = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : () => "";
+  m.customProgramCacheKey = () => pk() + "|trees" + N + (anyN ? "n" : "") + (anyE ? "e" : "");
+  m.userData.sheet = shs[0]; m.userData.treeU = U; B.mats.set(key, m); return m;
 }
 const M4 = new THREE.Matrix4(), T1 = new THREE.Matrix4(), T2 = new THREE.Matrix4(), RZ = new THREE.Matrix4(), SC = new THREE.Matrix4();
 function place(im, i, x, y, a, sh, sx, sy, mir) { // plane faces the camera direction a; pivot_px at (x, y, 0)
@@ -181,18 +226,16 @@ function place(im, i, x, y, a, sh, sx, sy, mir) { // plane faces the camera dire
 export function update(R, grp, t) {
   if (!grp || !R.camW) return;
   const [cx, cy] = R.camW, key = Math.round(cx * 4) + "," + Math.round(cy * 4);
-  if (grp.userData.kind === "trees") { // sway: one frame index per variant phase (cheap, no per-instance attribute)
-    for (const b of grp.userData.by.values()) { const m = b.im.material, sh = b.im.userData.sh, c = sh.meta.clips && (sh.meta.clips.sway || sh.meta.clips.idle); if (c && c.count > 1 && m.map) { const f = c.start + Math.floor(t * (c.fps || 5) + b.phase * 3) % c.count, col = f % sh.meta.cols, row = Math.floor(f / sh.meta.cols); m.map.offset.set(col / sh.meta.cols, 1 - (row + 1) / sh.meta.rows); if (m.normalMap) m.normalMap.offset.copy(m.map.offset); if (m.emissiveMap) m.emissiveMap.offset.copy(m.map.offset); } }
-  }
+  if (grp.userData.kind === "trees") for (const b of grp.userData.groups) { const U = b.im.material.userData.treeU; if (U) U.uTime.value = t; } // sway frame computed in-shader
   if (grp.userData.camKey === key) return; grp.userData.camKey = key;
-  for (const b of grp.userData.by.values()) b.im.count = 0;
+  for (const b of grp.userData.groups) b.im.count = 0;
   for (const it of grp.userData.items) {
     const a = Math.atan2(cy - it.y, cx - it.x);
-    if (grp.userData.kind === "trees") { const b = grp.userData.by.get(it.k); if (!b) continue; const s = it.s || 1; place(b.im, b.im.count++, it.x, it.y, a, b.im.userData.sh, s, s, it.mir); continue; }
+    if (grp.userData.kind === "trees") { const b = grp.userData.by.get(it.name); if (!b) continue; const s = it.s || 1, n = b.im.count++, vi = b.names.indexOf(it.name), A = b.im.geometry.attributes.aTP.array; A[n * 2] = vi; A[n * 2 + 1] = it.phase; place(b.im, n, it.x, it.y, a, b.shs[vi], s, s, it.mir); continue; }
     const rel = wrap(it.face - a), ad = Math.abs(rel), v = ad <= 0.52 ? "front" : ad <= 1.22 ? "34" : ad <= 1.92 ? "side" : "back";
-    const b = grp.userData.by.get(it.name); if (!b) continue; const vi = VIEWS.indexOf(v), n = b.im.count++;
+    const b = grp.userData.by.get(it.name); if (!b) continue; const vi = b.names.indexOf(it.name) * 4 + VIEWS.indexOf(v), n = b.im.count++;
     b.im.geometry.attributes.aView.array[n] = vi; place(b.im, n, it.x, it.y, a, b.im.userData.shs[vi], it.sx, it.sy, (v === "34" || v === "side") && rel < 0);
   }
-  for (const b of grp.userData.by.values()) { b.im.instanceMatrix.needsUpdate = true; if (b.im.geometry.attributes.aView) b.im.geometry.attributes.aView.needsUpdate = true; b.im.visible = b.im.count > 0; }
+  for (const b of grp.userData.groups) { b.im.instanceMatrix.needsUpdate = true; const at = b.im.geometry.attributes.aView || b.im.geometry.attributes.aTP; if (at) at.needsUpdate = true; b.im.visible = b.im.count > 0; }
 }
 export function stats() { return { ...B.stats, mats: B.mats.size }; }
