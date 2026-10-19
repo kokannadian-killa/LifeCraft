@@ -2658,7 +2658,8 @@ function wearCopy(uid) {
 }
 function rarityCls(r) { return window.LCBattle && LCBattle.rarityClass ? LCBattle.rarityClass(r) : "lc-rarity lc-rarity-" + String(r || "common").toLowerCase(); }
 function itemTile(item, opts) {
-  const lines = (item.lines || []).length ? `<ul class="lc-r-lines">${item.lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : "";
+  const statIc = (l) => (/% Attack\b/.test(l) ? `<img class="lc-r-icon" src="assets/stat-attack.webp" alt="" onerror="this.remove()">` : "");
+  const lines = (item.lines || []).length ? `<ul class="lc-r-lines">${item.lines.map((l) => `<li>${statIc(l)}${esc(l)}</li>`).join("")}</ul>` : "";
   const lvl = item.ilvl || item.itemLevel;
   return `<div class="win lc-chip ${rarityCls(item.rarity)} inv-item" data-uid="${esc(item.uniqueItemID || item.id || "")}"><span class="lc-r-name">${esc(item.name)}</span><span class="lc-r-badge">${esc(item.rarity || "Common")}${lvl ? ` <small>Item level ${lvl}</small>` : ""}</span>${lines}${opts && opts.wear ? `<button class="ghost" data-act="wear-copy" data-id="${esc(item.uniqueItemID)}">${opts.on ? "Worn" : "Wear this copy"}</button>` : ""}</div>`;
 }
