@@ -1,7 +1,7 @@
 {
  "horde": "velvet_masque",
  "creature": "grunt",
- "name": "Velvet Masque Grunt",
+ "name": "Masked Reveler",
  "height_m": 1.8,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 229564,
-  "34": 202552,
-  "back": 199508
+  "front": 229324,
+  "34": 200594,
+  "back": 198028
  },
- "atlas_total_kb": 616.8,
+ "atlas_total_kb": 613.2,
  "source": {
   "concept": "art/template2d/sources/velvet_masque/grunt_front.png",
   "views": {

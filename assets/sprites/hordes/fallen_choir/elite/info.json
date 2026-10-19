@@ -1,7 +1,7 @@
 {
  "horde": "fallen_choir",
  "creature": "elite",
- "name": "Fallen Choir Elite",
+ "name": "Herald of the Fall",
  "height_m": 2.4,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 232650,
-  "34": 187716,
-  "back": 211340
+  "front": 231378,
+  "34": 187004,
+  "back": 210088
  },
- "atlas_total_kb": 616.9,
+ "atlas_total_kb": 613.7,
  "source": {
   "concept": "art/template2d/sources/fallen_choir/elite_front.png",
   "views": {

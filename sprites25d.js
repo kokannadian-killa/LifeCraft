@@ -42,7 +42,8 @@ async function settle(sheets) { // resolve once atlases decode (clones made befo
 }
 function sheet(dir, meta) { // one atlas: meta + base textures (shared, never mutated)
   const m = meta.maps || {};
-  const T = (f, srgb) => { const u = absU(dir, f); if (!u) return null; const e = baseTex(u, srgb); return { url: u, e }; };
+  const T = (f, srgb) => { if (f) f = f.replace(/(views\/[^/]+\/)\1+/g, "$1"); // Artbot2 roots repeat the view dir ("views/front/views/front/...")
+    const u = absU(dir, f); if (!u) return null; const e = baseTex(u, srgb); return { url: u, e }; };
   return { dir, meta, maps: { albedo: T(m.albedo, true), normal: T(m.normal, false), emissive: T(m.emissive, true) } };
 }
 // Load one billboard definition from a directory (cached). Resolves to null if the frames file is missing.
@@ -66,7 +67,7 @@ export function loadBillboard(dir, opts = {}) {
     }
     const main = views.front || sheet(dir, meta);
     if (!(await settle([main, ...Object.values(views)]))) return null;
-    const def = { dir, key, rec, meta: main.meta, sheet: main, views, additive: opts.additive != null ? !!opts.additive : !!meta.additive,
+    const def = { dir, key, rec, root: meta, meta: main.meta, sheet: main, views, additive: opts.additive != null ? !!opts.additive : !!meta.additive,
       height: opts.height_m || (info && info.height_m) || meta.height_m || 1.8, entry: opts };
     rec.def = def; return def;
   })();
@@ -81,6 +82,7 @@ async function loadDirectional(dir, opts, rec) {
   const def = { dir, key: rec && dir, rec, meta: main.meta, sheet: main, views: {}, dirs, mirror: dj.mirror || { SW: "SE", W: "E", NW: "NE" }, additive: false, height: opts.height_m || 1.8, entry: opts };
   if (rec) rec.def = def; return def;
 }
+export const manifestJSON = () => S.manifest;
 export function manifest() { return S.manP || (S.manP = loadManifest()); }
 async function loadManifest() {
   const j = await getJSON(ROOT + "manifest.json");
@@ -187,7 +189,7 @@ export function makeBillboard(def, opts = {}) {
     },
     index() { const c = cr.clip || { start: 0, count: 1, fps: 1 }; let k = Math.floor(cr.t * (c.fps || 8)); if (cr.once || c.loop === false) { if (k >= c.count) { k = c.count - 1; cr.done = true; } } else k %= c.count; return c.start + k; },
     update(dt, camPos) {
-      cr.t += dt;
+      cr.t += dt * (cr.rate || 1);
       if (camPos && !opts.flat) {
         node.updateWorldMatrix(true, false); node.getWorldPosition(V); if (S.world && S.world.matrixWorld) S.world.worldToLocal(V); /* camPos is in world-group metres */ const a = Math.atan2(camPos.y - V.y, camPos.x - V.x), rel = wrap(cr.face - a);
         let mir = !!opts.mirror;
@@ -195,8 +197,9 @@ export function makeBillboard(def, opts = {}) {
           const d8 = DIR8[((Math.round(rel / (Math.PI / 4)) % 8) + 8) % 8], src = def.mirror[d8] || d8, sh = def.dirs[src] || def.dirs.S;
           mir = !!def.mirror[d8]; swap(src, sh); cr.dir = d8;
         } else if (Object.keys(def.views).length > 1) { // front / 34 / back; 34 mirrored when facing screen-left
-          const ad = Math.abs(rel), v = ad <= 1.05 ? "front" : ad >= 2.1 ? "back" : "34", k = def.views[v] ? v : "front";
-          swap(k, def.views[k] || def.sheet); if (k === "34") mir = rel < 0; cr.view = k;
+          const ad = Math.abs(rel), sd = !!def.views.side; // with a side view (v38 class avatars): front / 34 / side / 34 / back bands
+          const v = sd ? (ad <= 0.5 ? "front" : ad < 1.2 ? "34" : ad <= 1.95 ? "side" : ad < 2.6 ? "34" : "back") : ad <= 1.05 ? "front" : ad >= 2.1 ? "back" : "34", k = def.views[v] ? v : "front";
+          swap(k, def.views[k] || def.sheet); if (k === "34" || k === "side") mir = rel < 0; cr.view = k;
           cr.dir = k === "front" ? (ad < 0.4 ? "S" : rel > 0 ? "SE" : "SW") : k === "back" ? (ad > 2.75 ? "N" : rel > 0 ? "NE" : "NW") : rel > 0 ? "E" : "W";
         } else if (opts.faceMirror) mir = rel < 0;
         if (mir !== mirrored) { mirrored = mir; mesh.scale.x = -mesh.scale.x; mesh.position.x = -mesh.position.x; }

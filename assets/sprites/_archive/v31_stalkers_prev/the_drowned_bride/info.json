@@ -1,0 +1,34 @@
+{
+ "horde": "stalker",
+ "creature": "the_drowned_bride",
+ "name": "The Drowned Bride",
+ "height_m": 1.85,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "attack",
+  "hit",
+  "death"
+ ],
+ "vfx": {},
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 137242,
+  "34": 124900,
+  "back": 122102
+ },
+ "atlas_total_kb": 375.2,
+ "source": {
+  "concept": "art-drop/modelsheets/stalkers/the_drowned_bride/front.png",
+  "views": {
+   "front": "art-drop/modelsheets/stalkers/the_drowned_bride/front.png",
+   "34": "art-drop/modelsheets/stalkers/the_drowned_bride/34.png",
+   "back": "art-drop/modelsheets/stalkers/the_drowned_bride/back.png"
+  }
+ }
+}

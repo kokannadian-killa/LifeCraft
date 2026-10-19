@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 179602,
-  "34": 165098,
-  "back": 180886
+  "front": 177552,
+  "34": 164260,
+  "back": 178546
  },
- "atlas_total_kb": 513.3,
+ "atlas_total_kb": 508.2,
  "source": {
   "concept": "art/template2d/sources/bone_file/elite_front.png",
   "views": {

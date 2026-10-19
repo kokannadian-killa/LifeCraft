@@ -3,6 +3,7 @@
 // RENDER ONLY: nothing here grants XP, gold or loot. Every interaction fires a window CustomEvent
 // (lifecraft:chestopened, lifecraft:cacheopened, lifecraft:ravenfed, lifecraft:ravenscouted, lifecraft:stage,
 // lifecraft:toofar, lifecraft:hordetapped); reward/spawn logic listens to those (see MAP-NOTES.md).
+import * as BD from "./backdrop3d.js";
 import * as THREE from "./vendor/three.module.min.js";
 import { art, loadGLB, cloneModel } from "./art3d.js";
 import { manifest as spriteManifest, hordeCreature, makeBillboard, setDemo, sprites, peek, hordeNames } from "./sprites25d.js";
@@ -81,7 +82,7 @@ function buildChest(o, cache) {
   const S = shared(), g = new THREE.Group(); let lid = null, lidPivot = new THREE.Group(), sp = null;
   const m = F.models.chest, sdef = peek("chests", cache ? "loot_cache" : CHEST_ART[o.rarity] || "chest_common", () => { o.rebuild = true; });
   if (sdef) { // ArtBot 2.5D chest / loot cache (closed -> opening -> open + loot_burst; cache hidden -> found -> found_loop -> sealing)
-    sp = makeBillboard(sdef, { i: o.seed * 10, /* real height from the manifest (chest 0.6 m, cache 0.5 m) */ faceMirror: true, puppet: { bob: 0 } }); sp.face = o.seed * 6.28;
+    sp = makeBillboard(sdef, { i: o.seed * 10, /* game-readable, not the manifest's real 0.6 / 0.5 m (a phone at chase cam could not read them) */ height: cache ? 0.85 : (o.rarity === "epic" || o.rarity === "legendary" ? 1.1 : 1.0), faceMirror: true, puppet: { bob: 0 } }); sp.face = o.seed * 6.28;
     sp.play(cache ? "hidden" : "closed"); g.add(sp.node);
   } else if (m) {
     const c = cloneModel(m), inner = c.children[0];
@@ -379,6 +380,7 @@ export function stageBattle(opts) {
   dx = Math.cos(lay.a); dy = Math.sin(lay.a);
   const st = { hordeId: String(h.id || ""), kind: h.kind || "ash", count: Math.min(CFG.maxCreatures, h.count || 3), level: h.level, p: [me[0], me[1]], dir: [dx, dy], hx: me[0] + dx * 6.5, hy: me[1] + dy * 6.5, camDist: lay.dist, camSide: lay.sgn, root: new THREE.Group(), t0: F.t, shake: 0, fx: [], hero: null, fallen: 0, victory: 0, red: 0, heroSrc: opts && opts.heroSrc };
   R.world.add(st.root);
+  st.bd = new THREE.Group(); R.world.add(st.bd); st.backdropOff = BD.attach(st.bd, /* own group: the stage rebuild clears st.root */ (me[0] + st.hx) / 2, (me[1] + st.hy) / 2, (opts && opts.biome) || R.biome || "suburb", !!(window.__lcSprites && window.__lcSprites.phone)); st.biome = (opts && opts.biome) || R.biome || "suburb"; // ArtBot backdrop by biome
   F.stage = st; st.rebuild = true;
   st.cam = new THREE.PerspectiveCamera(55, 1, 0.3, 400);
   if (R.camW) { const dx0 = R.camW[0] - me[0], dy0 = R.camW[1] - me[1], L0 = Math.hypot(dx0, dy0) || 1, k0 = Math.min(1, 14 / L0); st.camFrom = [me[0] + dx0 * k0, me[1] + dy0 * k0, 9]; } // map camera pose, pulled in
@@ -475,7 +477,7 @@ function injure(c) {
 }
 export function endStage(quiet) {
   const st = F.stage; if (!st) return;
-  F.R.world.remove(st.root); (st.crs || []).forEach((c) => c.release && c.release()); if (st.heroSp) st.heroSp.release(); F.stage = null; F.R.scene.fog.color.setHex(F.fogHex || 0x1b1714);
+  F.R.world.remove(st.root); if (st.backdropOff) st.backdropOff(); if (st.bd) F.R.world.remove(st.bd); (st.crs || []).forEach((c) => c.release && c.release()); if (st.heroSp) st.heroSp.release(); F.stage = null; F.R.scene.fog.color.setHex(F.fogHex || 0x1b1714);
   if (!quiet) emit("stage", { type: "end", hordeId: st.hordeId });
 }
 export function staged() { return !!F.stage; }

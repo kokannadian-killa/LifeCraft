@@ -2,7 +2,7 @@
  "horde": "moss_court",
  "creature": "elite",
  "name": "Lichen Regent",
- "height_m": 2.4,
+ "height_m": 2.64,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 298490,
-  "34": 233276,
-  "back": 248898
+  "front": 293248,
+  "34": 233544,
+  "back": 253834
  },
- "atlas_total_kb": 762.4,
+ "atlas_total_kb": 762.3,
  "source": {
   "concept": "art/template2d/sources/moss_court/elite_front.png",
   "views": {

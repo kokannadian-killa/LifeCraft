@@ -1,0 +1,35 @@
+{
+ "clips": {
+  "sway": {
+   "start": 0,
+   "count": 8,
+   "fps": 6,
+   "loop": true
+  }
+ },
+ "cell": [
+  256,
+  256
+ ],
+ "cols": 8,
+ "rows": 1,
+ "atlas": [
+  2048,
+  256
+ ],
+ "pivot_px": [
+  128.0,
+  220.16
+ ],
+ "maps": {
+  "albedo": "atlas_albedo.webp",
+  "normal": "atlas_normal.webp",
+  "emissive": "atlas_emissive.webp"
+ },
+ "notes": "pre-rendered (Blender Cycles), camera elev 35deg yaw 45deg ortho; normal = camera space (+X right,+Y up,+Z to camera); mirror x for the opposite side",
+ "height_m": 4.800000000000001,
+ "thumb_clip": "sway",
+ "views": {
+  "34": "default (mirror x)"
+ }
+}

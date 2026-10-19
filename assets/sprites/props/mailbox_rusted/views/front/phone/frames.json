@@ -1,0 +1,34 @@
+{
+ "clips": {
+  "idle": {
+   "start": 0,
+   "count": 1,
+   "fps": 1,
+   "loop": true
+  }
+ },
+ "cell": [
+  128,
+  128
+ ],
+ "cols": 1,
+ "rows": 1,
+ "atlas": [
+  128,
+  128
+ ],
+ "pivot_px": [
+  64.0,
+  115.1
+ ],
+ "maps": {
+  "albedo": "atlas_albedo.webp",
+  "normal": "atlas_normal.webp",
+  "emissive": "atlas_emissive.webp"
+ },
+ "notes": "pre-rendered (Blender Cycles), camera elev 35deg yaw 45deg ortho; normal = camera space (+X right,+Y up,+Z to camera); mirror x for the opposite side",
+ "view": "front",
+ "m_per_px": 0.012842384706018494,
+ "painted": true,
+ "author": "Artbot2"
+}

@@ -1,0 +1,39 @@
+{
+ "horde": "fly_court",
+ "creature": "elite",
+ "name": "Warden of the Flies",
+ "height_m": 2.4,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "injured",
+  "death"
+ ],
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 239858,
+  "34": 190960,
+  "back": 212530
+ },
+ "atlas_total_kb": 628.3,
+ "source": {
+  "concept": "art/template2d/sources/fly_court/elite_front.png",
+  "views": {
+   "front": "art/template2d/sources/fly_court/elite_front.png",
+   "34": "art/template2d/sources/fly_court/elite_34.png",
+   "back": "art/template2d/sources/fly_court/elite_back.png"
+  }
+ }
+}

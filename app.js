@@ -176,8 +176,13 @@ function load() {
   } catch { return defaultState(); }
 }
 function save() {
+  shadowHold();
   try { localStorage.setItem(KEY, JSON.stringify(state)); markSaved(); }
   catch (error) { toast("Could not save on this browser."); }
+}
+// SHADOW-SPEC: every XP grant ends in save(); hold levels/XP past an uncleared Shadow gate in the bank before persisting.
+function shadowHold() {
+  try { const B = window.LCBattle; if (!B || typeof B.shadowGateApply !== "function" || !B.activeGate(state)) return 0; const n = B.shadowGateApply(state) || 0; if (n > 0 && !shadowHold.quiet) shadowPrompt(B.activeGate(state)); return n; } catch (e) { return 0; }
 }
 function markSaved() {
   const el = document.getElementById("saved");
@@ -791,6 +796,10 @@ function speakerById(id) {
   if (player && player.name && player.id !== state.playerId) return friendSpeaker(player.name);
   return null;
 }
+// Ko: the Sanctum hall shows the painted ArtBot villagers (assets/sprites/npcs/<id>/thumb.webp, front view),
+// then the villager cut-outs (assets/npc-<id>.png), and only then the old portrait photo.
+const HALL_ART = { warden: "assets/sprites/npcs/warden/thumb.webp", moss: "assets/sprites/npcs/moss/thumb.webp", brann: "assets/sprites/npcs/blacksmith/thumb.webp" };
+function hallArt(npc) { return (npc && HALL_ART[npc.id]) || (npc && npc.villager && VILLAGER_READY.has(npc.id) ? npc.villager : (npc && (npc.figure || npc.img)) || "assets/figure.jpg"); }
 function roster() {
   return NPCS.concat(FOLK, (state.friends || []).map(friendSpeaker));
 }
@@ -1419,7 +1428,10 @@ function syncSpawns(force) {
   const have = new Map([...FIELD.hordes, ...FIELD.caches].map((x) => [x.id, x]));
   want.forEach((s) => {
     const cur = have.get(s.id);
-    if (cur) { if (cur.id !== inBattle && (cur.lat !== s.lat || cur.lng !== s.lng)) { cur.lat = s.lat; cur.lng = s.lng; changed = true; } return; } // re-planned cell
+    if (cur) { if (cur.id !== inBattle && (cur.lat !== s.lat || cur.lng !== s.lng)) {
+        if (s.type === "horde" && meters(me, s) < SPAWN.safeAddM) { const i = FIELD.hordes.indexOf(cur); if (i >= 0) FIELD.hordes.splice(i, 1); } // never jump a horde next to the player
+        else { cur.lat = s.lat; cur.lng = s.lng; }
+        changed = true; } return; } // re-planned cell
     if (s.type === "horde") { if (meters(me, s) < SPAWN.safeAddM) return; FIELD.hordes.push(spawnHordeObj(s)); }
     else FIELD.caches.push({ id: s.id, spawn: true, loot: s.type === "cache", hidden: s.type === "cache", tucked: s.tucked, name: s.name, lat: s.lat, lng: s.lng });
     changed = true;
@@ -1750,7 +1762,7 @@ function realmCellBox(cx, cy) {
 }
 function realmQuery(bb) {
   const B = `(${bb.s.toFixed(5)},${bb.w.toFixed(5)},${bb.n.toFixed(5)},${bb.e.toFixed(5)})`;
-  return `[out:json][timeout:60];(way["building"]${B};way["highway"]${B};way["leisure"~"park|garden|playground|pitch|nature_reserve"]${B};way["landuse"~"grass|forest|meadow|recreation_ground|cemetery|farmland|farmyard|orchard"]${B};way["natural"~"wood|water|scrub|wetland|grassland|heath"]${B};node["man_made"~"silo|petroleum_well|storage_tank|water_tower"]${B};way["man_made"~"silo|petroleum_well|storage_tank"]${B};way["waterway"~"river|stream|canal"]${B};way["barrier"~"fence|hedge|wall"]${B};node["natural"="tree"]${B};node["amenity"~"place_of_worship|school|marketplace|cafe|restaurant|library|pub|community_centre"]${B};node["shop"]${B};);out geom qt;`;
+  return `[out:json][timeout:60];(way["building"]${B};way["highway"]${B};way["leisure"~"park|garden|playground|pitch|nature_reserve"]${B};way["landuse"~"grass|forest|meadow|recreation_ground|cemetery|farmland|farmyard|orchard"]${B};way["natural"~"wood|water|scrub|wetland|grassland|heath"]${B};way["amenity"="parking"]${B};node["man_made"~"silo|petroleum_well|storage_tank|water_tower"]${B};way["man_made"~"silo|petroleum_well|storage_tank"]${B};way["waterway"~"river|stream|canal"]${B};way["barrier"~"fence|hedge|wall"]${B};node["natural"="tree"]${B};node["amenity"~"place_of_worship|school|marketplace|cafe|restaurant|library|pub|community_centre"]${B};node["shop"]${B};);out geom qt;`;
 }
 const R5 = (v) => Math.round(v * 1e5) / 1e5;
 function realmParse(json) {
@@ -1771,11 +1783,12 @@ function realmParse(json) {
     const c = e.geometry.map((g) => [R5(g.lat), R5(g.lon)]);
     let f = null;
     if (t.man_made === "petroleum_well") { f = { t: "p", k: "pumpjack" }; f.n = ""; f.c = [c[0]]; out.push(f); continue; }
-    if (t.man_made === "silo" || t.man_made === "storage_tank" || /grain_silo|silo/.test(t.building || "")) { f = { t: "s", k: "silo", h: parseFloat(t.height) || 0 }; f.n = t.name || ""; f.c = c; out.push(f); continue; }
+    if (t.man_made === "silo" || t.man_made === "storage_tank" || /grain_silo|silo/.test(t.building || "")) { f = { t: "s", k: "silo", h: parseFloat(t.height) || 0 }; f.n = t.name || ""; if (e.id) f.id = e.id; f.mm = t.man_made || t.building || ""; f.c = c; out.push(f); continue; }
     if (t.building) {
       f = { t: "b", k: t.amenity === "place_of_worship" || t.building === "church" ? "chapel" : t.building === "school" ? "hall" : /barn|farm_auxiliary|cowshed|stable|shed|greenhouse/.test(t.building) ? "barn" : /^(farm|house|detached|yes)$/.test(t.building) ? "home" : "" };
       // Height in metres: explicit height, else levels x 3 m, else a typical value for the building type.
       const hh = parseFloat(t.height), lv = parseFloat(t["building:levels"]);
+      f.b = t.building; if (t.amenity) f.am = t.amenity; if (t.shop) f.b = f.b === "yes" ? "retail" : f.b; if (isFinite(lv) && lv > 0) f.lv = lv; if (e.id) f.id = e.id; if (t.man_made) f.mm = t.man_made; if (t.abandoned === "yes" || t.disused === "yes" || t.ruins === "yes" || t.building === "ruins" || t["abandoned:building"] || t["disused:building"]) f.ab = 1; if (t["demolished:building"] || t.demolished === "yes") f.dm = 1; // ruin hints; raw OSM type / levels / id for the 2.5D building styles
       f.h = isFinite(hh) && hh > 1 ? Math.min(80, hh) : isFinite(lv) && lv > 0 ? Math.min(80, lv * 3 + 1) : /garage|shed|carport|roof/.test(t.building) ? 3 : /apartments|commercial|retail|school|church|industrial|office/.test(t.building) ? 9 : 0;
     }
     else if (t.barrier) f = { t: "x", k: t.barrier === "hedge" ? "hedge" : t.barrier === "wall" ? "wall" : "fence" };
@@ -1783,10 +1796,12 @@ function realmParse(json) {
       const h = t.highway;
       const k = /motorway|trunk|primary|secondary|tertiary/.test(h) ? "major" : /residential|unclassified|living_street|service|road/.test(h) ? "minor" : /footway|path|cycleway|steps|pedestrian|track|bridleway/.test(h) ? "path" : "";
       if (!k) continue;
-      f = { t: "r", k };
+      f = { t: "r", k }; if (/^(motorway|motorway_link)$/.test(h) || (h === "trunk" && t.motorroad === "yes")) f.mw = 1; /* no walkers on the lanes */ if (k === "path") f.hw = /footway|pedestrian|steps|cycleway/.test(h) ? (t.footway === "sidewalk" ? "sidewalk" : "footway") : "trail"; // terrain: sidewalk vs mud path
       if (h === "track" || /gravel|unpaved|dirt|compacted|ground|fine_gravel/.test(t.surface || "") || (h === "unclassified" && !t.surface)) { f.gravel = 1; if (h === "track") f.k = "minor"; }
     } else if (t.natural === "water" || t.waterway || t.natural === "wetland") f = { t: "w", k: t.waterway ? "line" : "area" };
+    else if (t.amenity === "parking") f = { t: "g", k: "parking" };
     else if (t.leisure || t.landuse || t.natural) f = { t: "g", k: (t.natural === "wood" || t.landuse === "forest") ? "wood" : t.landuse === "cemetery" ? "grave" : /farmland|meadow|orchard/.test(t.landuse || "") || t.natural === "grassland" ? "field" : t.landuse === "farmyard" ? "yard" : /scrub|heath/.test(t.natural || "") ? "scrub" : "park" };
+    if (f && f.t === "g" && t.landuse === "farmland") f.farm = 1; // stubble terrain (meadow / grassland stay dead grass)
     if (!f) continue;
     f.n = t.name || ""; f.c = c; out.push(f);
   }
@@ -1934,7 +1949,16 @@ function glFrame(el, cam) {
       walking: !!(geo.walk || Object.keys(geo.keys).length || (geo.movedAt && performance.now() - geo.movedAt < 700)), moveHeading: geo.moveHeading || 0, speed: geo.speed || 0 });
     markSprites(el, gl3d.stats);
     // Ambient life (wanderers, late textures) redraws at ~12 fps on its own timer, never through geo.raf.
-    if (!gl3d.tick) gl3d.tick = setInterval(() => { const w = document.getElementById("world"); if (gl3d.full && w && !document.hidden && !geo.raf) applyCamera(); }, 85);
+    // Idle frames: ~12 fps while anything moves (player, camera, stage, chest, haunt); after 2 s of stillness the
+    // ambient redraw drops to ~5 fps (idle sprite loops, flicker, snow still breathe), 2 fps with reduced motion.
+    if (!gl3d.tick) gl3d.tick = setInterval(() => {
+      const w = document.getElementById("world"); if (!gl3d.full || !w || document.hidden || geo.raf) return;
+      const now = performance.now(), p = stand(), key = p.lat.toFixed(6) + "," + p.lng.toFixed(6) + "," + geo.bearing.toFixed(1) + "," + geo.pitch.toFixed(1) + "," + world.zoom + "," + (geo.walk ? 1 : 0) + Object.keys(geo.keys).length;
+      if (key !== gl3d.idleKey || (gl3d.mod.busy && gl3d.mod.busy())) { gl3d.idleKey = key; gl3d.lastMove = now; }
+      const still = now - (gl3d.lastMove || 0) > 2000, gap = !still ? 0 : document.body.classList.contains("reduce") ? 500 : 200;
+      gl3d.idle = still; if (gap && now - (gl3d.lastDraw || 0) < gap) return;
+      gl3d.lastDraw = now; applyCamera();
+    }, 85);
   } catch (e) { gl3d.failed = true; artSettle(); console.warn("3D realm off:", e); el.classList.remove("gl-on", "gl-full"); return false; }
   if (!artGate.settled && gl3d.stats && gl3d.stats.roads > 0) setTimeout(artSettle, 1500); // first 3D streets drawn
   const a = Math.min(1, geo.pitch / 30);
@@ -2251,10 +2275,21 @@ function paintMarks() {
   }).join("");
   const marks = LENS.map((p) => { const pt = project(p.lat, p.lng, z); return `<button class="node bb" data-act="lens-poi" data-id="${p.id}" style="left:${pt.x + ox}px;top:${pt.y + oy}px"><em></em><small>${esc(p.skin)}</small></button>`; }).join("");
   const people = others().map((p) => { const pt = project(p.lat, p.lng, z); const who = speakerById(p.id); const fig = figureOf(who) || "assets/npc-friend.png"; return `<button class="npc folk bb" data-act="talk" data-id="${esc(p.id)}" style="left:${pt.x + ox}px;top:${pt.y + oy}px;--s:${sc}"><img src="${fig}" alt="" decoding="async"><small>${esc(p.name)}</small></button>`; }).join("");
+  const extra = [...EXTRA_MARKS.values()].map((m) => { const pt = project(m.lat, m.lng, z); return `<span class="extra-mark bb ${esc(m.className || "")}" data-kind="${esc(m.kind || "")}" data-mark-id="${esc(m.id)}" aria-hidden="true" style="left:${pt.x + ox}px;top:${pt.y + oy}px;--s:${sc}"><i></i></span>`; }).join("");
   const me = planePoint(stand().lat, stand().lng);
-  el.querySelector(".marks").innerHTML = `${houses}${caches}${hordes}${life}${npcs}${people}<i class="range" data-range style="left:${me.x}px;top:${me.y}px"></i><span class="player-pin char bb" data-pin data-cls="${esc(state.className || "Pathfinder")}" style="left:${me.x}px;top:${me.y}px"><img class="fig" src="${charArt(state.className, state.level, state.gender)}" alt=""><small>${esc(state.name)}</small></span>${marks}`;
+  el.querySelector(".marks").innerHTML = `${houses}${caches}${hordes}${life}${npcs}${people}${extra}<i class="range" data-range style="left:${me.x}px;top:${me.y}px"></i><span class="player-pin char bb" data-pin data-cls="${esc(state.className || "Pathfinder")}" style="left:${me.x}px;top:${me.y}px"><img class="fig" src="${charArt(state.className, state.level, state.gender)}" alt=""><small>${esc(state.name)}</small></span>${marks}`;
   buildSprites(el);
 }
+// Lily: minimal generic map markers (STALKERS-SPEC hook 2). Used only when Map Bot's LifeCraftMap has no addMarker of its own.
+const EXTRA_MARKS = new Map();
+const lcMarkerApi = {
+  addMarker(m) { if (!m || !m.id || !isFinite(m.lat) || !isFinite(m.lng)) return false; EXTRA_MARKS.set(String(m.id), { ...m, id: String(m.id) }); try { if (document.querySelector("#world .marks")) paintMarks(); } catch {} return true; },
+  moveMarker(id, lat, lng) { const m = EXTRA_MARKS.get(String(id)); if (!m) return false; m.lat = lat; m.lng = lng; try { if (document.querySelector("#world .marks")) paintMarks(); } catch {} return true; },
+  removeMarker(id) { const ok = EXTRA_MARKS.delete(String(id)); try { if (ok && document.querySelector("#world .marks")) paintMarks(); } catch {} return ok; },
+  markers() { return [...EXTRA_MARKS.values()]; }
+};
+function installMarkerApi() { const M = window.LifeCraftMap; if (!M) return false; for (const k of Object.keys(lcMarkerApi)) if (typeof M[k] !== "function") M[k] = lcMarkerApi[k]; return true; }
+document.addEventListener("DOMContentLoaded", () => { if (!installMarkerApi()) { let n = 0; const t = setInterval(() => { if (installMarkerApi() || ++n > 120) clearInterval(t); }, 500); } });
 function bindWorld(el) {
   el.addEventListener("load", (e) => { if (e.target.classList && e.target.classList.contains("tile")) stainAbyss(e.target); }, true);
   const pts = new Map();
@@ -2624,7 +2659,7 @@ function finishPlace(id, seal) {
     state.inventory = state.inventory || [];
     state.inventory.unshift(drop);
     keepDrop(drop);
-    while (state.xp >= LifeCraftEngine.xpToNext(state.level)) {
+    while (state.xp >= LifeCraftEngine.xpToNext(state.level) && !(window.LCBattle && LCBattle.activeGate && LCBattle.activeGate(state) === state.level)) {
       state.xp -= LifeCraftEngine.xpToNext(state.level);
       state.level += 1;
       state.talents = (state.talents || 0) + 1;
@@ -2743,7 +2778,7 @@ function viewSanctum() {
     <section class="panel voices">
       <div class="board-head"><div><div class="eyebrow">VOICES</div><h2>People in the hall</h2></div></div>
       <p class="note">Tap a name. Each line says what it changes: a quest, a memory, or nothing. Stepping back takes nothing.</p>
-      <div class="voice-row">${roster().map((npc) => `<button class="voice" data-act="talk" data-id="${npc.id}"><img src="${npc.img}" alt=""><span><b>${esc(npc.name)}</b><small>${esc(npc.role)}${standingPhrase(npc) ? " · " + esc(standingPhrase(npc)) : ""}</small></span></button>`).join("")}</div>
+      <div class="voice-row">${roster().map((npc) => `<button class="voice" data-act="talk" data-id="${npc.id}"><img class="hall-npc" src="${hallArt(npc)}" alt="" loading="lazy" decoding="async"><span><b>${esc(npc.name)}</b><small>${esc(npc.role)}${standingPhrase(npc) ? " · " + esc(standingPhrase(npc)) : ""}</small></span></button>`).join("")}</div>
     </section>
     <section class="panel">
       <div class="board-head"><div><div class="eyebrow">ACTIVE BOARD</div><h2>Your quests</h2></div><div class="actions"><button class="ghost" data-act="offer">Another start</button><button class="primary" data-act="forge">+ Forge a quest</button></div></div>
@@ -2890,7 +2925,14 @@ function record(id, seal) {
   modal.innerHTML = `<div class="cache sealed"><div class="eyebrow">REWARD CACHE</div><h2>The cache is sealed.</h2><img class="loom" src="assets/cache-closed.jpg" alt="Sealed cache"><p class="note">${esc(q.title)} is sealed by ${seal || "record"}. Open it when you want. Waiting costs nothing.</p><button class="primary pulse" data-act="open-cache">Open the cache</button></div>`;
   fanfare("gate"); window.LifeCraftSound && LifeCraftSound.play("quest-complete");
   modal.dataset.grant = JSON.stringify({ xp: result.rewardsGained.xp, bonus: result.rewardsGained.bonus || 0, coins: result.rewardsGained.gold, levels: result.levelsGained, title: q.title, item: result.rewardsGained.item, chestId: result.chest.uniqueItemID, bonusText: bonus });
-  toast("Recorded. The next good action is easier to begin.", true);
+  if (result.shadowBanked) shadowPrompt(result.shadowGate); else toast("Recorded. The next good action is easier to begin.", true);
+}
+// SHADOW-SPEC hook 2: the gate held the level, so no level-up fanfare; say so and offer the fight.
+function shadowPrompt(gate) {
+  const g = gate || (window.LCBattle && LCBattle.activeGate ? LCBattle.activeGate() : null);
+  if (g == null) return;
+  toast(`Your Shadow blocks the way past level ${g}. XP is banked.`, true);
+  try { window.dispatchEvent(new CustomEvent("lifecraft:shadowgate", { detail: { gate: g } })); } catch {}
 }
 function reveal() {
   const grant = JSON.parse(document.getElementById("modal").dataset.grant);

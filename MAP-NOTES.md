@@ -153,3 +153,80 @@ Rules (`HCFG` in haunts.js):
 - Coverage: `realmWant` also requests every cell `coverage()` needs. North of about 55°, 650 m spans 4 tile columns (Whitehorse). realmFetch has a 60 s watchdog that turns a stuck cell into a synthetic placeholder, and the abort timer now covers body reads.
 - Survey-grid roads: where OSM is sparse (fewer than 14 real b/r within 450 m), mapwalk's `nearestRoad`/`edgePoints` include the prairie-fill range roads (every mile) and township roads (every 2 miles), on the same 0.5° band grid as rural3d.js. `randomWalkablePoint` snaps 72% of picks to a road (150 m; 900 m on the grid) when that stays inside the ring.
 - The scare level is stored in `lifecraft.scares` (hauntloot's key). `lc.scareLevel` is migrated once and then removed.
+
+## Building / tree billboard spec ("2.5D everything", ArtBot schema is canonical)
+**Files:** `assets/sprites/buildings/<type>_<v>/` and `assets/sprites/trees/<name>/`, listed in `manifest.json`.
+- Root `frames.json`: `size_m [w,h,d]`, `height_m`, `kind`, `view_rule`, `views {front|34|side|back: {dir}}`.
+- Each `views/<v>/frames.json`: `cell [w,h]`, `cols`, `rows`, `pivot_px` (the base centre, i.e. the model centre on the ground), `m_per_px`, `clips`, and `maps {albedo, normal (camera space), emissive (lit windows)}`.
+- `views/<v>/phone/`: 50 % atlases with the same fields. Phones load these (`sprites25d` `S.phone`).
+
+**Views** (angle between the building front and the camera): front ≤30°, 34 30–70°, side 70–110°, back >110°. 34 and side are mirrored in x for the other side. Trees have a single view and are mirrored at random by hash.
+- Front = the long footprint side that faces the nearest road.
+
+**Types** (`buildings25d.js` `typeOf`, from OSM `building=` / `amenity` / `building:levels` / `height` / footprint area):
+
+| OSM tags | Type |
+|---|---|
+| house / detached / residential / bungalow / yes | house (`two_storey` when levels ≥2, height ≥7.5 m or area >170 m²) |
+| untyped, area >600 m² | warehouse |
+| garage / garages / carport | garage |
+| shed / hut | shed |
+| apartments / dormitory | apartment |
+| retail / commercial / shop / supermarket / kiosk | shop |
+| church / chapel / cathedral / amenity=place_of_worship | chapel |
+| school / kindergarten / college / university | school |
+| farm / farm_auxiliary | farmhouse |
+| barn / cowshed / stable | barn |
+| man_made=silo / storage_tank | grain_bins, or elevator when height >15 m or the name matches a grain company / "elevator" |
+| industrial / warehouse | warehouse |
+| anything else | house |
+
+**Variants:** pick the painted widths (`size_m[0]`) within 1.5 m of the closest to the footprint width, then choose one of those by OSM id (deterministic).
+- **Scale:** x = footprint width / `size_m[0]` (0.6–1.8). y = OSM height / `height_m` (0.7–1.7), else the same as x.
+- **Ruin slot:** `RUINS[type] = "ab"` adds `<type>_ruin_<v>`. A building becomes a ruin with chance `RUIN_CHANCE` (0.12), deterministic by id, once that art exists (`setRuins`).
+
+**Rendering**
+- One InstancedMesh per variant × view, with a shared material (base textures, no clones) and the shared plane. Instances are re-bucketed only when the camera moves.
+- The footprint prism stays in the scene depth-only (`colorWrite: false`, renderOrder 2, cutaway shader). `R.occ` and `occludedAt` still do CPU occlusion and picking.
+- A type's art is lazy-loaded the first time it appears in view. That type stays 3D until all of its variants have landed, then one debounced rebuild swaps it in.
+- **Trees:** dead_spruce, dead_poplar, dead_birch, bare_shrub and stump (_1/_2). The `sway` clip is shared per variant with two phase groups. All trees are instanced.
+
+**Asks for ArtBot**
+- Ruin / medieval variants named `<type>_ruin_<v>`.
+- Optional: species-tagged trees (OSM `leaf_type` / `genus`).
+- Atlases: keep 256 px cells for buildings (phone 128 px) and 192 px for trees (phone 96 px). Keep `pivot_px` at the base centre and give `m_per_px` per view.
+
+## Round 4 (2026-10-18): v28 buildings, props, overlays, terrain/backdrops
+
+**Buildings (v28, `buildings25d.js`).** The mapping is built at runtime from `assets/sprites/manifest.json` keys: `buildings/<kind>[_ruin]_<n|m|w>` (legacy `_a` letters still index). Nothing is hard-coded, and a kind with no art falls back to the old type or to 3D.
+- **Width class:** the closest atlas width to the footprint width (±1.5 m), then hashed by OSM id.
+- **OSM → kind:** amenity pub/bar/restaurant/biergarten → tavern; building or man_made tower/water_tower → watchtower; detached/house/yes over 230 m² → manor; plain small houses get cottage_timber (16%) or cottage_stone (12%). The rest follow the v27 table.
+- **Ruins** (`ruinState(f, A)`):
+  - 12% by OSM id, or 65% when `f.ab` (abandoned=yes, disused=yes, ruins=yes, building=ruins, abandoned:/disused:building).
+  - Rubble for `f.dm` (demolished), abandoned under 30 m², or a ruin roll under 22 m².
+  - Kinds without `_ruin` art stay intact unless abandoned (then rubble).
+- **Manifest:** v28 left its building entries stale, so on merge I regenerated them from each `buildings/*/frames.json`. ArtBot: please keep the manifest in sync.
+
+**Instancing.** One InstancedMesh per variant. The four view atlases (albedo + emissive) are bound to one material, and a per-instance `aView` attribute picks the view in the fragment shader. It chains after the cutaway `onBeforeCompile`. Normal maps are dropped on billboards; props are albedo-only except lamps.
+
+**Props (Artbot2, `assets/sprites/props/`).** Lazy per prop (`propDefs`), with the 3D model kept until each prop's art lands. Scatter is deterministic (from OSM ids and positions):
+- **Roadsides:** lamps from the existing lamp spots; power poles every 45 m on the far verge of major and gravel roads; stop signs where at least 2 road ends meet; mailboxes at the front of each house, two-storey or farmhouse.
+- **Lot lines:** picket fences, dead hedges or overgrown hedges on 55% of houses.
+- **Farms:** a well, a cart and a split-rail front fence at each farmhouse or barn.
+- **Churches:** 9 gravestones and an iron cemetery fence behind each chapel.
+- **Town centres:** stalls and barrels from the existing market spots.
+
+**Live trees.** About 25% of trees use the `*_live_1` variants.
+
+**Overlays (`overlay3d.js`, `assets/overlays/` copied from art-drop/artbot2).**
+- **Selection:** `index.json` "highest min_level <= level".
+- **Level source:** a `lifecraft:level` event, else `LifeCraft.level()`, else app `state.level` (read-only). No public getter exists yet; one is needed from the app owner.
+- **Grade:** baked into fog, hemisphere and moon tints (no LUT post pass on any device; the LUT strip is unused for now).
+- **Decals:** each is one tileable alpha layer on the ground plane (1 draw call).
+- **Debug:** `__lcOverlay.force = "leviathan"`.
+
+**Terrain and backdrops.** `terrain3d.js` maps OSM tags to ArtBot tiles, with a snow overlay Oct–Mar and a procedural fallback. `backdrop3d.js` picks the battle-stage backdrop by biome (river_valley, forest, city, suburb, prairie, plus mountain bboxes for Banff/Jasper/Canmore/Kananaskis).
+
+**Bugs fixed this round.**
+- A trailing comment swallowed `R.built = {...}`, so the scene rebuilt every frame from the terrain commit until 1794dea.
+- Artbot2 root frames.json files carry doubled paths (`views/front/views/front/...`). The loader now collapses them.

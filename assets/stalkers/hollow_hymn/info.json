@@ -1,0 +1,34 @@
+{
+ "horde": "stalker",
+ "creature": "hollow_hymn",
+ "name": "Hollow Hymn",
+ "height_m": 1.85,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "attack",
+  "hit",
+  "death"
+ ],
+ "vfx": {},
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 203568,
+  "34": 208136,
+  "back": 188640
+ },
+ "atlas_total_kb": 586.3,
+ "source": {
+  "concept": "art-drop/modelsheets/stalkers/hollow_hymn/front.png",
+  "views": {
+   "front": "art-drop/modelsheets/stalkers/hollow_hymn/front.png",
+   "34": "art-drop/modelsheets/stalkers/hollow_hymn/34.png",
+   "back": "art-drop/modelsheets/stalkers/hollow_hymn/back.png"
+  }
+ }
+}

@@ -15,7 +15,11 @@
     "horde-answer": ["horde-answer-lunge-1", "horde-answer-lunge-2"],
     "male-attack": ["male-medieval-attack-1", "male-medieval-attack-3", "male-medieval-attack-4"],
     "male-injured": ["male-medieval-attack-injured"],
-    "injured": ["female-injured", "female-injured-or-death"]
+    "injured": ["female-injured", "female-injured-or-death"],
+    // Stalkers (STALKERS-SPEC): original synthesized cues; also need Scares > 0 (lifecraft.scares 0-3)
+    "stalker-sting": ["stalker-sting"],
+    "stalker-heartbeat": ["stalker-heartbeat"],
+    "stalker-whisper": ["stalker-whisper"]
   };
   var MUSIC = {
     "hub": ["sanctum-hub", "sanctum-hub-2"],
@@ -46,6 +50,7 @@
   }
   function play(ev) {
     var list = SFX[ev]; if (!list || !ok()) return null;
+    if (ev.indexOf("stalker-") === 0) { var sc = 0; try { sc = Number(localStorage.getItem("lifecraft.scares") || 0); } catch (e) {} if (!(sc > 0)) return null; }
     var base = load(BASE + "sfx/" + pick(list) + ".mp3");
     var a = base.cloneNode(); a.volume = SFX_VOL;
     var p = a.play(); if (p && p.catch) p.catch(function () {});

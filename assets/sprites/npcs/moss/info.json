@@ -16,11 +16,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 23328,
-  "34": 18284,
-  "back": 18024
+  "front": 30114,
+  "34": 22746,
+  "back": 23682
  },
- "atlas_total_kb": 58.2,
+ "atlas_total_kb": 74.7,
  "source": {
   "concept": "art/template2d/sources/chars/moss_front.png",
   "views": {

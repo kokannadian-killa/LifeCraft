@@ -1,0 +1,58 @@
+{
+ "author": "Artbot2",
+ "size": 1024,
+ "phone_size": 512,
+ "textures": {
+  "fence_weathered": {
+   "tile_m": [
+    2.4,
+    2.4
+   ],
+   "albedo": "fence_weathered_albedo.webp",
+   "normal": "fence_weathered_normal.webp",
+   "phone": {
+    "albedo": "phone/fence_weathered_albedo.webp",
+    "normal": "phone/fence_weathered_normal.webp"
+   },
+   "wrap": "repeat",
+   "colorspace": {
+    "albedo": "srgb",
+    "normal": "linear (OpenGL +Y)"
+   }
+  },
+  "hedge_dead": {
+   "tile_m": [
+    2.0,
+    2.0
+   ],
+   "albedo": "hedge_dead_albedo.webp",
+   "normal": "hedge_dead_normal.webp",
+   "phone": {
+    "albedo": "phone/hedge_dead_albedo.webp",
+    "normal": "phone/hedge_dead_normal.webp"
+   },
+   "wrap": "repeat",
+   "colorspace": {
+    "albedo": "srgb",
+    "normal": "linear (OpenGL +Y)"
+   }
+  },
+  "bark_dead": {
+   "tile_m": [
+    1.0,
+    1.0
+   ],
+   "albedo": "bark_dead_albedo.webp",
+   "normal": "bark_dead_normal.webp",
+   "phone": {
+    "albedo": "phone/bark_dead_albedo.webp",
+    "normal": "phone/bark_dead_normal.webp"
+   },
+   "wrap": "repeat",
+   "colorspace": {
+    "albedo": "srgb",
+    "normal": "linear (OpenGL +Y)"
+   }
+  }
+ }
+}

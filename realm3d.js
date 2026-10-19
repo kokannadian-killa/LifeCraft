@@ -2,6 +2,7 @@
 // roads become cobblestone, paths dirt, parks dark ground with dead trees, water a marsh, barriers fences
 // and hedges. The camera reproduces the CSS 3D map camera exactly (same perspective, origin, pitch and
 // bearing), so DOM sprites (NPCs, caches, hordes, the hero) stay glued to the same ground points.
+import * as OVL from "./overlay3d.js";
 import * as THREE from "./vendor/three.module.min.js";
 import * as FX from "./worldfx.js";
 import * as RURAL from "./rural3d.js";
@@ -9,6 +10,9 @@ import * as HAUNT from "./haunts.js";
 import * as MS from "./mapsprites.js";
 import * as AMB from "./ambient3d.js";
 import { peek as peekSprite } from "./sprites25d.js";
+import * as BB25 from "./buildings25d.js";
+import * as TER from "./terrain3d.js";
+import * as BD from "./backdrop3d.js";
 window.__lcRuralMats = RURAL.ruralMats;
 
 const RADIUS = 210;          // metres of world built around the player (fog hides everything past ~150 m)
@@ -293,6 +297,17 @@ export function cutMaterial(m, cutU, instRadius = 1.4) {
   return m;
 }
 // JS mirror of CUT_GLSL for one house (used by occlusion, so a cut house never hides anything).
+// Footprint -> billboard placement: centre, width along the longest edge, depth across, front facing the nearest road.
+function bbFoot(pts, f, A, seed, roadsP) {
+  const ring = cleanRing(pts); let cx = 0, cy = 0; ring.forEach((p) => { cx += p[0]; cy += p[1]; }); cx /= ring.length; cy /= ring.length;
+  let best = 0, ux = 1, uy = 0;
+  for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > best) { best = L; ux = (b[0] - a[0]) / L; uy = (b[1] - a[1]) / L; } }
+  let w0 = 1e9, w1 = -1e9, d0 = 1e9, d1 = -1e9; for (const p of ring) { const u = (p[0] - cx) * ux + (p[1] - cy) * uy, v = -(p[0] - cx) * uy + (p[1] - cy) * ux; w0 = Math.min(w0, u); w1 = Math.max(w1, u); d0 = Math.min(d0, v); d1 = Math.max(d1, v); }
+  let nx = -uy, ny = ux, bd = 1e12; // front = the long side facing the nearest road
+  for (const r of roadsP) for (let i = 0; i < r.length - 1; i++) { const a = r[i], b = r[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1e-9, t = Math.max(0, Math.min(1, ((cx - a[0]) * dx + (cy - a[1]) * dy) / L2)), px = a[0] + t * dx - cx, py = a[1] + t * dy - cy, d = px * px + py * py; if (d < bd) { bd = d; const side = px * -uy + py * ux; nx = side >= 0 ? -uy : uy; ny = side >= 0 ? ux : -ux; } }
+  const garage = /garage|shed|carport/.test(f.k || "") || A < 45;
+  return { x: cx, y: cy, w: w1 - w0, d: d1 - d0, face: Math.atan2(ny, nx), h: f.h || 0, garage, seed };
+}
 function houseCut(o, cam, me) {
   const abx = me[0] - cam[0], aby = me[1] - cam[1], L2 = Math.max(1e-3, abx * abx + aby * aby);
   const t = ((o.cx - cam[0]) * abx + (o.cy - cam[1]) * aby) / L2;
@@ -371,6 +386,13 @@ function init(canvas) {
     dirt: new THREE.MeshLambertMaterial({ map: T.dirt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }),
     cobble: new THREE.MeshLambertMaterial({ map: T.cobble, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }),
     path: new THREE.MeshLambertMaterial({ map: T.dirt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10 }),
+    // ArtBot terrain kinds (procedural stand-ins until assets/terrain loads; terrain3d.js swaps the maps in)
+    stubble: new THREE.MeshLambertMaterial({ map: T.grass, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }),
+    forest: new THREE.MeshLambertMaterial({ map: T.grass, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }),
+    parking: new THREE.MeshLambertMaterial({ map: T.dirt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -3 }),
+    gravel: new THREE.MeshLambertMaterial({ map: T.dirt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -7 }),
+    sidewalk: new THREE.MeshLambertMaterial({ map: T.dirt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10 }),
+    mud: new THREE.MeshLambertMaterial({ map: T.dirt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10 }),
     wall: new THREE.MeshLambertMaterial({ map: T.wall, vertexColors: true, side: THREE.DoubleSide }),
     lit: new THREE.MeshBasicMaterial({ map: T.wallLit, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, fog: true }),
     roof: new THREE.MeshLambertMaterial({ map: T.roof, vertexColors: true, side: THREE.DoubleSide }),
@@ -385,13 +407,13 @@ function init(canvas) {
   const cutU = { uCam: { value: new THREE.Vector2() }, uMe: { value: new THREE.Vector2() }, uCutOn: { value: 1 }, uCutW: { value: 1.6 } };
   for (const k of ["wall", "lit", "roof", "fence", "stone", "hedge", "tree"]) cutMaterial(M[k], cutU);
   const figs = new THREE.Group(); scene.add(figs);
-  scene.add(new THREE.HemisphereLight(0xa8b0c8, 0x3a2a1c, 2.4));
+  const hemi = new THREE.HemisphereLight(0xa8b0c8, 0x3a2a1c, 2.4); scene.add(hemi);
   const moon = new THREE.DirectionalLight(0xc8d0e8, 1.6); moon.position.set(-0.4, -0.6, 1); world.add(moon); world.add(moon.target);
   const torch = new THREE.PointLight(0xffa860, 2.2, 1, 0); world.add(torch);
   const groundGeo = new THREE.PlaneGeometry(1, 1);
   const ground = new THREE.Mesh(groundGeo, M.ground); world.add(ground);
   const shadowTex = canvasTex(64, 64, (g, w, h) => { const gr = g.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, "rgba(0,0,0,0.75)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, false);
-  R = { renderer, scene, camera, world, T, M, ground, torch, moon, cutU, figs, shadowTex, figMeshes: new Map(), figMat: new Map(), cutMats: new Map(), mergedParts: null, art: null, texCache: new Map(), wanderers: [], dpr, dprMax: dpr, slow: 0, fast: 0, built: null, group: null, treeGeo: deadTreeGeometry(), stats: {} };
+  R = { renderer, scene, camera, world, T, M, ground, torch, moon, hemi, cutU, figs, shadowTex, figMeshes: new Map(), figMat: new Map(), cutMats: new Map(), mergedParts: null, art: null, texCache: new Map(), wanderers: [], dpr, dprMax: dpr, slow: 0, fast: 0, built: null, group: null, treeGeo: deadTreeGeometry(), stats: {} };
   // Debug / perf harness: read-only three.js renderer stats (draw calls, triangles, live textures/geometries, programs).
   window.__lcGLStats = () => { const i = renderer.info; return { calls: i.render.calls, triangles: i.render.triangles, points: i.render.points, lines: i.render.lines, frame: i.render.frame, textures: i.memory.textures, geometries: i.memory.geometries, programs: (i.programs || []).length, dpr: R && R.dpr, sprites: window.__lcSprites ? { defs: __lcSprites.defs.size, tex: __lcSprites.tex.size, phone: __lcSprites.phone, disposed: __lcSprites.disposed } : null }; };
   FX.setOccluder(occludedAt); FX.setBlocker && FX.setBlocker(blocked);
@@ -399,41 +421,51 @@ function init(canvas) {
   return R;
 }
 
-function build(s, cx, cy, skip) {
+function build(s, cx, cy, skip, rad) {
   // cx,cy: build centre in metres. Features from every loaded cell, culled to RADIUS.
   if (R.group) { R.world.remove(R.group); R.group.traverse((o) => { if (o.geometry && o.geometry !== R.treeGeo && !o.geometry.userData.keep) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); /* frees instanceMatrix/instanceColor GL buffers (leaked ~65 per rebuild) */ }); }
   // Batches per material and per quadrant around the build centre: still few draw calls, but the
   // quadrants behind the camera are frustum-culled.
-  const KINDS = ["grass", "marsh", "dirt", "cobble", "path", "wall", "lit", "roof", "fence", "stone", "hedge"];
+  const KINDS = ["grass", "stubble", "forest", "parking", "marsh", "dirt", "gravel", "cobble", "path", "sidewalk", "mud", "wall", "lit", "roof", "fence", "stone", "hedge"];
   const Q = [0, 1, 2, 3].map(() => Object.fromEntries(KINDS.map((k) => [k, new Batch()])));
   const quad = (pts) => { let x = 0, y = 0; for (const p of pts) { x += p[0]; y += p[1]; } x /= pts.length; y /= pts.length; return (x > cx ? 1 : 0) + (y > cy ? 2 : 0); };
   let B = Q[0];
   const walkways = []; // sidewalk segments for ambient wanderers
-  const toM = s.toM, R2 = RADIUS * RADIUS;
+  const toM = s.toM, R2 = (rad || RADIUS) * (rad || RADIUS);
   const trees = [], spots = { lamp: [], grave: [], stall: [], barrel: [], cart: [], well: [] };
   let houses = 0, roads = 0, nearHouses = [];
   const near = (pts) => pts.some((p) => (p[0] - cx) ** 2 + (p[1] - cy) ** 2 < R2);
   const gravel = [], seen = new Set(), rsp = { barns: [], hay: [], fence: [], belt: [], gravelLines: [] }, RL = RURAL.lists(), rctx = { cx, cy, near2: PROP_R2, far2: R2, pointIn, area, hashStr };
   const prairie = RURAL.prairie(s.me, s.feats); R.prairie = prairie.length;
+  // ArtBot 2.5D buildings / trees: once every atlas is in, houses become painted billboards (their 3D box stays depth-only)
+  const bbCb = () => { clearTimeout(R.bbT); R.bbT = setTimeout(() => { if (R.built) R.built.ver = "art"; }, 600); }; // one rebuild once a batch has landed
+  const BBD = s.bb25 === false ? {} : BB25.ready(bbCb), bbOn = s.bb25 !== false;
+  const poleLines = [], ends = [], bio = { b: 0, bArea: 0, water: 0, wood: 0, field: 0 }, roadsP = [], bbList = [], DQ = { wall: new Batch(), lit: new Batch(), roof: new Batch() };
   for (const f of prairie.length ? s.feats.concat(prairie) : s.feats) {
     const id = f.t + f.c[0][0] + "," + f.c[0][1] + "," + f.c.length;
     if (seen.has(id)) continue; seen.add(id); // features straddling two cells come twice
     const pts = f.c.map((q) => toM(q[0], q[1]));
     if (!near(pts) && !(f.t === "g" && pts.length > 3 && pointIn(pts, cx, cy))) continue; // big fields: player inside
     B = Q[quad(pts)];
-    if (f.t === "g" && (f.k === "field" || f.k === "yard" || f.k === "scrub")) flatPoly(B.grass, pts, 0.01, 10, f.k === "field" ? [0.95, 0.72, 0.42] : f.k === "yard" ? [0.7, 0.6, 0.5] : [0.75, 0.7, 0.55]);
+    if (pts.length > 2) { const a0 = Math.abs(area(pts)); if (f.t === "b") { bio.b++; bio.bArea += a0; } else if (f.t === "w") bio.water += a0; else if (f.t === "g") { if (f.k === "wood") bio.wood += a0; else if (f.k === "field" || f.farm) bio.field += a0; } } else if (f.t === "w") bio.water += 400; // biome counts (stage backdrop)
+    if (f.t === "g" && (f.k === "field" || f.k === "yard" || f.k === "scrub")) { if (f.farm) flatPoly(B.stubble, pts, 0.01, TER.tile("stubble", 10), [0.95, 0.72, 0.42]); else flatPoly(B.grass, pts, 0.01, TER.tile("grass", 10), f.k === "field" ? [0.95, 0.72, 0.42] : f.k === "yard" ? [0.7, 0.6, 0.5] : [0.75, 0.7, 0.55]); }
+    if (f.t === "g" && f.k === "parking") { flatPoly(B.parking, pts, 0.015, TER.tile("parking", 8)); continue; } // asphalt lot: no trees
+    if (f.t === "s" && bbOn && pts.length >= 3 && near(pts)) { // silos: painted grain bins / elevator once that art is in
+      const A1 = Math.abs(area(pts)), ty = BB25.typeOf(f, A1);
+      if (BB25.defsFor(ty, bbCb)) { const o = house(DQ.wall, DQ.lit, DQ.roof, pts, Math.max(6, f.h || (ty === "elevator" ? 28 : 8)), hashStr(id) * 1000, true); if (o) bbList.push({ ...bbFoot(pts, f, A1, 0, roadsP), type: ty, f }); continue; }
+    }
     if (RURAL.scatter(f, pts, id, RL, rctx)) continue;
-    if (f.t === "b" && f.k === "barn" && rsp.barns.length < 6 && peekSprite("props", "ruined_barn")) { // ArtBot ruined barn billboard replaces the box near the player
+    if (f.t === "b" && f.k === "barn" && rsp.barns.length < 6 && !(bbOn && BB25.defsFor(BB25.typeOf(f, Math.abs(area(pts))), bbCb)) && peekSprite("props", "ruined_barn")) { // v27 painted barn types win // ArtBot ruined barn billboard replaces the box near the player
       const mx = pts.reduce((a, p) => a + p[0], 0) / pts.length, my = pts.reduce((a, p) => a + p[1], 0) / pts.length;
       if ((mx - cx) ** 2 + (my - cy) ** 2 < 140 * 140) { rsp.barns.push([mx, my, Math.max(0.8, Math.min(1.6, Math.sqrt(Math.abs(area(pts))) / 12))]); continue; }
     }
     if (f.t === "b") nearHouses.push([f, pts, Math.min(...pts.map((p) => (p[0] - cx) ** 2 + (p[1] - cy) ** 2))]);
     else if (f.t === "r") {
-      roads++;
-      if (f.k === "path") ribbon(B.path, pts, 2.4, 0.06, 4, [0.9, 0.85, 0.8]);
-      else if (f.gravel) { ribbon(B.dirt, pts, 7, 0.04, 6, [0.85, 0.8, 0.72]); if (rsp.gravelLines.length < 40 && pts.some((p) => (p[0] - cx) ** 2 + (p[1] - cy) ** 2 < 100 * 100)) rsp.gravelLines.push(pts); for (let i = 0; i < pts.length - 1 && gravel.length < 60; i++) if (Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) > 25) gravel.push([pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]]); continue; } // gravel range road: no lanterns, no verge trees
+      roads++; if (f.k !== "path") { roadsP.push(pts); if (f.k === "major" || f.gravel) poleLines.push([pts, f.k === "major" ? 11 : 7]); ends.push([pts[0], pts[1]], [pts[pts.length - 1], pts[pts.length - 2]]); }
+      if (f.k === "path") { const sw = f.hw === "sidewalk" || f.hw === "footway"; ribbon(sw ? B.sidewalk : B.mud, pts, sw ? 2 : 2.4, 0.06, TER.tile(sw ? "sidewalk" : "mud", 4), [0.9, 0.85, 0.8]); }
+      else if (f.gravel) { ribbon(B.gravel, pts, 7, 0.04, TER.tile("gravel", 6), [0.85, 0.8, 0.72]); if (rsp.gravelLines.length < 40 && pts.some((p) => (p[0] - cx) ** 2 + (p[1] - cy) ** 2 < 100 * 100)) rsp.gravelLines.push(pts); for (let i = 0; i < pts.length - 1 && gravel.length < 60; i++) if (Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) > 25) gravel.push([pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]]); continue; } // gravel range road: no lanterns, no verge trees
       else {
-        const w = f.k === "major" ? 11 : 7.5; ribbon(B.dirt, pts, w + 3.6, 0.03, 6, [0.8, 0.75, 0.7]); ribbon(B.cobble, pts, w, 0.05, 3, [1, 1, 1]);
+        const w = f.k === "major" ? 11 : 7.5; ribbon(B.dirt, pts, w + 3.6, 0.03, TER.tile("dirt", 6), [0.8, 0.75, 0.7]); ribbon(B.cobble, pts, w, 0.05, TER.tile("cobble", 3), [1, 1, 1]); // verge = cracked sidewalk, carriageway = cobblestone
         for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 8 && Math.hypot((a[0] + b[0]) / 2 - cx, (a[1] + b[1]) / 2 - cy) < 70) { const o = w / 2 + 0.9; const nx = -(b[1] - a[1]) / L * o, ny = (b[0] - a[0]) / L * o; walkways.push([a[0] + nx, a[1] + ny, b[0] + nx, b[1] + ny], [a[0] - nx, a[1] - ny, b[0] - nx, b[1] - ny]); } }
       }
       if (f.k !== "path") { // lantern posts every ~38 m, alternating sides, near the player only
@@ -462,9 +494,9 @@ function build(s, cx, cy, skip) {
           run += L;
         }
       }
-    } else if (f.t === "w") { if (f.k === "line") ribbon(B.marsh, pts, 4, 0.02, 6, [1, 1, 1]); else flatPoly(B.marsh, pts, 0.02, 12); }
+    } else if (f.t === "w") { if (f.k === "line") ribbon(B.marsh, pts, 4, 0.02, TER.tile("marsh", 6), [1, 1, 1]); else flatPoly(B.marsh, pts, 0.02, TER.tile("marsh", 12)); }
     else if (f.t === "g") {
-      flatPoly(B.grass, pts, 0.01, 10, f.k === "wood" ? [0.7, 0.75, 0.65] : [1, 1, 1]);
+      if (f.k === "wood") flatPoly(B.forest, pts, 0.012, TER.tile("forest", 10), [0.7, 0.75, 0.65]); else if (f.farm) flatPoly(B.stubble, pts, 0.01, TER.tile("stubble", 10)); else flatPoly(B.grass, pts, 0.01, TER.tile("grass", 10), [1, 1, 1]);
       // scatter dead trees inside parks/woods (deterministic per feature)
       const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
       const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
@@ -501,11 +533,19 @@ function build(s, cx, cy, skip) {
     if (d2 < 60 * 60) nearList.push({ id: f.c[0].join(), pts });
     B = Q[quad(pts)];
     const h = f.h || (f.k === "chapel" ? 9 : 5.2 + hash(seed) * 2.3);
-    const o = house(B.wall, B.lit, B.roof, pts, h, seed * 1000, d2 > LOD_NEAR * LOD_NEAR); houses++; sumH += h; sumA += Math.abs(area(pts));
+    const A0 = Math.abs(area(pts)), bbType = bbOn && A0 < 6000 ? BB25.typeOf(f, A0) : null, bbOk = !!(bbType && BB25.defsFor(bbType, bbCb)); // per-type art, loaded on first use (3D until it lands)
+    const o = bbOk ? house(DQ.wall, DQ.lit, DQ.roof, pts, h, seed * 1000, true) : house(B.wall, B.lit, B.roof, pts, h, seed * 1000, d2 > LOD_NEAR * LOD_NEAR); houses++;
+    if (bbOk && o) bbList.push({ ...bbFoot(pts, f, A0, seed, roadsP), type: bbType, f }); sumH += h; sumA += Math.abs(area(pts));
     if (o && d2 < OCC_R * OCC_R) occ.push(o);
   }
   const group = new THREE.Group();
   Q.forEach((B, qi) => { for (const k in B) { const g = B[k].geom(); if (g) { const m = new THREE.Mesh(g, R.M[k]); m.name = k; m.userData.q = qi; group.add(m); } } });
+  if (bbList.length) { // depth-only footprint boxes (+ cutaway shader) after the billboards, then the billboards
+    if (!R.M.depth) R.M.depth = cutMat(new THREE.MeshBasicMaterial({ colorWrite: false }));
+    for (const k in DQ) { const g = DQ[k].geom(); if (g) { const m = new THREE.Mesh(g, R.M.depth); m.name = "depth-" + k; m.renderOrder = 2; group.add(m); } }
+    const bg = BB25.buildHouses(R, bbList, cutMat); if (bg) group.add(bg); R.bbHouses = bg;
+  } else R.bbHouses = null;
+  R.biome = BD.biome(s.me.lat, s.me.lng, bio); R.bio = bio;
   R.nearList = nearList; R.occ = occ; R.walkways = walkways; R.wanderers = [];
   const A = R.art && R.art.ready ? R.art.models : null;
   let propCount = 0;
@@ -520,7 +560,9 @@ function build(s, cx, cy, skip) {
     return list.length;
   };
   const treeParts = A && [A.tree1, A.tree2, A.tree3].map((x) => x && R.mergedParts(x)).filter(Boolean);
-  if (trees.length && treeParts && treeParts.length) {
+  R.bbTrees = null;
+  if (trees.length && BBD.trees) { const tg = BB25.buildTrees(R, trees.map(([x, y, r]) => ({ x, y, r, s: 0.85 + hash(r * 5.3) * 0.5 })), cutMat); if (tg) { group.add(tg); R.bbTrees = tg; } }
+  else if (trees.length && treeParts && treeParts.length) {
     const by = treeParts.map(() => []);
     trees.forEach(([x, y, r]) => by[Math.floor(hash(r * 3.7) * by.length) % by.length].push([x, y, r * 6.28, r]));
     by.forEach((list, i) => instance(treeParts[i], list, (t) => 0.85 + t[3] * 0.55, "trees"));
@@ -530,14 +572,32 @@ function build(s, cx, cy, skip) {
     trees.forEach(([x, y, r], i) => { const h = 6 + r * 6; e.set((r - 0.5) * 0.12, (hash(r * 7) - 0.5) * 0.12, r * 6.28); q.setFromEuler(e); sc.set(h, h, h); p.set(x, y, 0); m.compose(p, q, sc); inst.setMatrixAt(i, m); });
     inst.computeBoundingSphere(); group.add(inst);
   }
+  // ---- Artbot2 2.5D props (instanced billboards, lazy per prop; 3D models stay for any prop whose art is not in yet)
+  const PN = ["lamp_post_gaslamp", "power_pole_wires", "mailbox_rusted", "stop_sign_gothic", "fence_picket_rot", "fence_rail_split", "fence_iron_cemetery", "hedge_dead", "hedge_overgrown", "well_stone", "cart_broken", "market_stall_tattered", "barrels_rotten", "gravestone_rounded", "gravestone_cross", "gravestone_broken"];
+  const PD = bbOn ? BB25.propDefs(PN, bbCb) : {}, PL = [], inR = (x, y) => (x - cx) ** 2 + (y - cy) ** 2 < PROP_R2, cap = {}, put = (name, x, y, face, lim) => { if (!PD[name] || !inR(x, y) || (cap[name] = (cap[name] || 0) + 1) > (lim || 120)) return; PL.push({ name, x, y, face }); };
+  const GRAVES = ["gravestone_rounded", "gravestone_cross", "gravestone_broken"];
+  spots.lamp.forEach((t) => put("lamp_post_gaslamp", t[0], t[1], t[2] + Math.PI, 160));
+  spots.grave.forEach((t, i) => put(GRAVES[Math.floor(hash(t[0] * 3.1 + t[1]) * 3) % 3], t[0], t[1], t[2] - Math.PI / 2, 240));
+  spots.stall.forEach((t) => put("market_stall_tattered", t[0], t[1], t[2], 40)); spots.barrel.forEach((t) => put("barrels_rotten", t[0], t[1], t[2], 60));
+  spots.cart.forEach((t) => put("cart_broken", t[0], t[1], t[2], 30)); spots.well.forEach((t) => put("well_stone", t[0], t[1], t[2], 20));
+  for (const [pts, w] of poleLines) { let run = 0; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 1) continue; for (let d = 45 - run % 45; d < L; d += 45) { const o = w / 2 + 2.4; put("power_pole_wires", a[0] + dx / L * d + dy / L * o, a[1] + dy / L * d - dx / L * o, Math.atan2(dy, dx) - Math.PI / 2, 60); } run += L; } } // opposite verge to the lamps
+  { const seenE = new Map(); for (const [p, q] of ends) { const k = Math.round(p[0]) + "," + Math.round(p[1]); seenE.set(k, (seenE.get(k) || []).concat([[p, q]])); }
+    for (const list of seenE.values()) if (list.length >= 2) { const [p, q] = list[0], dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy) || 1; put("stop_sign_gothic", p[0] + dx / L * 5 + dy / L * 4.6, p[1] + dy / L * 5 - dx / L * 4.6, Math.atan2(-dy, -dx), 30); } } // intersections: shared road ends
+  for (const hb of bbList) { const fx = Math.cos(hb.face), fy = Math.sin(hb.face), sx = -fy, sy = fx, u = hash(hb.x * 0.13 + hb.y * 0.71);
+    if (/^(house|two_storey|farmhouse)$/.test(hb.type)) put("mailbox_rusted", hb.x + fx * (hb.d / 2 + 2.6) + sx * hb.w * 0.3, hb.y + fy * (hb.d / 2 + 2.6) + sy * hb.w * 0.3, hb.face, 80);
+    if (/^(house|two_storey)$/.test(hb.type) && u < 0.55) { const nm = u < 0.15 ? "hedge_dead" : u < 0.22 ? "hedge_overgrown" : "fence_picket_rot", side = u < 0.35 ? 1 : -1; for (const dd of [-1.6, 1.4]) put(nm, hb.x + sx * side * (hb.w / 2 + 1.6) + fx * dd, hb.y + sy * side * (hb.w / 2 + 1.6) + fy * dd, hb.face + Math.PI / 2, 140); } // lot line, runs front to back
+    if (hb.type === "chapel") for (let i = 0; i < 9; i++) { const a = hb.face + Math.PI * (0.55 + i * 0.1), r = Math.max(hb.w, hb.d) / 2 + 4 + (i % 3) * 2.2; put(GRAVES[i % 3], hb.x + Math.cos(a) * r, hb.y + Math.sin(a) * r, hb.face, 240); if (i % 3 === 0) put("fence_iron_cemetery", hb.x + Math.cos(a) * (r + 3), hb.y + Math.sin(a) * (r + 3), a, 60); }
+    if (hb.type === "farmhouse" || hb.type === "barn") { put("well_stone", hb.x + fx * (hb.d / 2 + 7) - sx * 4, hb.y + fy * (hb.d / 2 + 7) - sy * 4, hb.face, 20); if (u < 0.6) put("cart_broken", hb.x + sx * (hb.w / 2 + 5), hb.y + sy * (hb.w / 2 + 5), hb.face + 0.6, 30); for (const k of [-1, 0, 1]) put("fence_rail_split", hb.x + fx * (hb.d / 2 + 11) + sx * k * 3, hb.y + fy * (hb.d / 2 + 11) + sy * k * 3, hb.face, 120); }
+  }
+  R.bbProps = PL.length ? BB25.buildProps(R, PL, cutMat) : null; if (R.bbProps) group.add(R.bbProps); propCount += PL.length;
   if (A) {
-    propCount += instance(A.lamp && R.mergedParts(A.lamp), spots.lamp, () => 1, "lamps");
-    propCount += instance(A.grave && R.mergedParts(A.grave), spots.grave, (t) => 0.9 + Math.abs(t[2]) * 0.4, "graves");
-    propCount += instance(A.stall && R.mergedParts(A.stall), spots.stall, () => 1, "stalls");
-    propCount += instance(A.barrel && R.mergedParts(A.barrel), spots.barrel, () => 1, "barrels");
-    propCount += instance(A.cart && R.mergedParts(A.cart), spots.cart, () => 1, "carts");
-    propCount += instance(A.well && R.mergedParts(A.well), spots.well, () => 1, "wells");
-  } else if (spots.lamp.length) { // procedural fallback: iron post + ember lantern
+    if (!PD.lamp_post_gaslamp) propCount += instance(A.lamp && R.mergedParts(A.lamp), spots.lamp, () => 1, "lamps");
+    if (!PD.gravestone_rounded) propCount += instance(A.grave && R.mergedParts(A.grave), spots.grave, (t) => 0.9 + Math.abs(t[2]) * 0.4, "graves");
+    if (!PD.market_stall_tattered) propCount += instance(A.stall && R.mergedParts(A.stall), spots.stall, () => 1, "stalls");
+    if (!PD.barrels_rotten) propCount += instance(A.barrel && R.mergedParts(A.barrel), spots.barrel, () => 1, "barrels");
+    if (!PD.cart_broken) propCount += instance(A.cart && R.mergedParts(A.cart), spots.cart, () => 1, "carts");
+    if (!PD.well_stone) propCount += instance(A.well && R.mergedParts(A.well), spots.well, () => 1, "wells");
+  } else if (spots.lamp.length && !PD.lamp_post_gaslamp) { // procedural fallback: iron post + ember lantern
     if (!R.lampGeo) { const post = new THREE.BoxGeometry(0.14, 0.14, 3).translate(0, 0, 1.5), lan = new THREE.BoxGeometry(0.32, 0.32, 0.42).translate(0, 0.25, 2.8); R.lampGeo = [post, lan]; R.lampMat = [cutMat(new THREE.MeshLambertMaterial({ color: 0x1c1712 })), new THREE.MeshBasicMaterial({ color: 0xff9a40, fog: true })]; }
     propCount += instance([{ geo: R.lampGeo[0], mat: R.lampMat[0] }, { geo: R.lampGeo[1], mat: R.lampMat[1] }], spots.lamp, () => 1, "lamps");
   }
@@ -575,11 +635,16 @@ export function frame(s) {
   let inside = "";
   for (const h of R.nearList || []) if (pointIn(h.pts, me[0], me[1])) { inside = h.id; break; }
   if (R.built && R.built.skip && !inside && (R.nearSkip || []).some((h) => pointIn(h.pts, me[0], me[1]))) inside = R.built.skip;
-  if (!R.built || R.built.ver !== s.ver || R.built.key !== key || Math.hypot(me[0] - R.built.x, me[1] - R.built.y) > REBUILD_AT || inside !== R.built.skip) {
+  if (!R.built || R.built.partial || R.built.ver !== s.ver || R.built.key !== key || Math.hypot(me[0] - R.built.x, me[1] - R.built.y) > REBUILD_AT || inside !== R.built.skip) {
     const skipPts = inside && (R.nearList || []).find((h) => h.id === inside);
-    const why = !R.built ? "first" : R.built.ver !== s.ver ? "ver" : R.built.key !== key ? "origin" : inside !== R.built.skip ? "skip" : "move";
+    const why = !R.built ? "first" : R.built.partial ? "full" : R.built.ver !== s.ver ? "ver" : R.built.key !== key ? "origin" : inside !== R.built.skip ? "skip" : "move";
     R.rebuilds = R.rebuilds || {}; R.rebuilds[why] = (R.rebuilds[why] || 0) + 1;
-    build(s, me[0], me[1], inside); R.built = { ver: s.ver, key, x: me[0], y: me[1], skip: inside };
+    // Progressive first paint: the very first build covers only the nearest 90 m (streets show at once); the full
+    // 210 m build follows on the next frame, after that one has been drawn.
+    const first = !R.built && !R.firstDone; R.firstDone = true;
+    const bt0 = performance.now(); build(s, me[0], me[1], inside, first ? 90 : 0); (R.buildMs = R.buildMs || []).push(why + ":" + Math.round(performance.now() - bt0)); if (R.buildMs.length > 40) R.buildMs.shift(); // debug: last builds
+    if (!R.terK) { R.terK = 1; TER.init(!!(window.__lcSprites && window.__lcSprites.phone)).then((ok) => { if (ok && TER.apply(R.M) && R.built) R.built.ver = "terrain"; }); } // ArtBot terrain after the first build
+    R.built = { ver: s.ver, key, x: me[0], y: me[1], skip: inside, partial: first };
     R.nearSkip = skipPts ? [skipPts] : (inside ? R.nearSkip : []);
   }
   // CSS camera: perspective `persp` px at origin ps; plane rotateX(pitch) rotateZ(bearing); 1 m = u px.
@@ -595,8 +660,8 @@ export function frame(s) {
   R.scene.fog.near = s.persp + FOG_NEAR * s.u; R.scene.fog.far = s.persp + FOG_FAR * s.u;
   // themed ground follows the player, texture locked to world metres (snap to the 8 m texture period)
   const G = (FOG_FAR + 60) * 2, sx = Math.round(me[0] / 8) * 8, sy = Math.round(me[1] / 8) * 8;
-  R.ground.position.set(sx, sy, 0); R.ground.scale.set(G, G, 1);
-  R.T.ground.repeat.set(G / (R.groundTile || 8), G / (R.groundTile || 8));
+  R.ground.position.set(sx, sy, 0); R.ground.scale.set(G, G, 1); OVL.tick(R, !!(window.__lcSprites && window.__lcSprites.phone));
+  { const gt = TER.tile("ground", R.groundTile || 8); R.M.ground.map.repeat.set(G / gt, G / gt); if (R.M.ground.normalMap && R.M.ground.normalMap !== R.M.ground.map) R.M.ground.normalMap.repeat.copy(R.M.ground.map.repeat); }
   R.torch.position.set(me[0], me[1], 2.6); R.torch.distance = 28 * s.u;
   if (R.camW) { const dx = R.camW[0] - me[0], dy = R.camW[1] - me[1], L = Math.hypot(dx, dy) || 1; R.torch.position.set(me[0] + dx / L * 1.4, me[1] + dy / L * 1.4, 2.4); } // held a step toward the camera so the avatar's back is lit
   // Camera position in world metres (for the cutaway corridor and occlusion rays).
@@ -606,6 +671,7 @@ export function frame(s) {
   const t0 = performance.now();
   const nowMs = performance.now(), dtf = Math.min(0.25, (nowMs - (R.lastFx || nowMs)) / 1000); R.lastFx = nowMs;
   try { FX.update(R, s, dtf); } catch (e) { if (!R.fxErr) { R.fxErr = String(e); console.warn("worldfx", e); } }
+  R.clock = (R.clock || 0) + dtf; try { BB25.update(R, R.bbHouses, R.clock); BB25.update(R, R.bbTrees, R.clock); BB25.update(R, R.bbProps, R.clock); R.stats.bb25 = BB25.stats(); } catch (e) { if (!R.bbErr) { R.bbErr = String(e); console.warn("bb25", e); } }
   try { HAUNT.update(R, s, dtf, FX.camera() || camera); } catch (e) { if (!R.hauntErr) { R.hauntErr = String(e); console.warn("haunts", e); } }
   window.__lcSprites.world = world;
   try { R.stats.avatar3d = !FX.staged() && MS.avatar(R, s, dtf, me); if (FX.staged() && MS.avatar && window.__lcMapSprites.avatar) window.__lcMapSprites.avatar.node.visible = false; MS.updateProps(R, dtf); R.stats.sprites = MS.stats(); R.stats.ambient = AMB.update(R, FX.staged() ? { ...s, u: 1 } : s, dtf, me); /* stage renders with an identity world matrix */ } catch (e) { if (!R.msErr) { R.msErr = String(e); console.warn("mapsprites", e); } }
@@ -618,7 +684,8 @@ export function frame(s) {
     if (s.heading != null) R.stats.wallAhead = wallAhead(me, s.heading, 18);
   }
   if (!FX.staged()) HAUNT.cameraFx(camera, dtf); else if (camera.zoom !== 1) { camera.zoom = 1; camera.updateProjectionMatrix(); }
-  renderer.render(R.scene, FX.camera() || camera);
+  if (!OVL.post(renderer, R.scene, FX.camera() || camera, R.lastFrameMs || 0)) renderer.render(R.scene, FX.camera() || camera);
+  R.lastFrameMs = performance.now() - t0; R.stats.lut = OVL.lutActive(); R.stats.overlayDecals = window.__lcOverlay.decalCount || 0;
   adaptResolution(performance.now() - t0);
   R.stats.dpr = R.dpr; R.stats.figures = R.figMeshes.size; R.stats.wanderers = R.wanderers.length;
   R.stats.calls = renderer.info.render.calls; R.stats.tris = renderer.info.render.triangles;
@@ -685,5 +752,7 @@ function placeFigures(s, me, p, b, quiet) {
   MS.sweepNpcs(R.frameNo);
   for (const [k, f] of R.figMeshes) if (f.seen !== R.frameNo) { R.world.remove(f.mesh); R.world.remove(f.sh); R.figMeshes.delete(k); }
 }
+// Something is animating that must not be frame-starved (battle stage, chest opening, fx bursts, live haunt).
+export function busy() { try { const h = window.__lcHauntApi; return FX.animating() || !!(h && h.state().live.length); } catch { return false; } }
 export function api() { return { THREE, R, FX, occludedAt }; }
 export function stats() { return R ? { ...R.stats, calls: R.renderer.info.render.calls, tris: R.renderer.info.render.triangles } : null; }

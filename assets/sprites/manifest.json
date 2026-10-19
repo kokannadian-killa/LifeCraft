@@ -56,13 +56,14 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 657.5,
+   "kb": 651.3,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/bone_file/caster": {
    "category": "hordes",
@@ -85,13 +86,14 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 661.9,
+   "kb": 658.2,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/bone_file/skirmisher": {
    "category": "hordes",
@@ -114,13 +116,14 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 828.7,
+   "kb": 824.4,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/bone_file/elite": {
    "category": "hordes",
@@ -143,13 +146,14 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 513.3,
+   "kb": 508.2,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/ash_walkers/grunt": {
    "category": "hordes",
@@ -172,13 +176,14 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 249.7,
+   "kb": 501.3,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/ash_walkers/caster": {
    "category": "hordes",
@@ -201,13 +206,14 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 297.4,
+   "kb": 632.8,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/ash_walkers/skirmisher": {
    "category": "hordes",
@@ -230,13 +236,14 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 214.6,
+   "kb": 491.3,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/ash_walkers/elite": {
    "category": "hordes",
@@ -259,13 +266,14 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 256.6,
+   "kb": 560.1,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/iron_shades/grunt": {
    "category": "hordes",
@@ -288,13 +296,14 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 270.9,
+   "kb": 497.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/iron_shades/caster": {
    "category": "hordes",
@@ -317,13 +326,14 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 270.5,
+   "kb": 494.7,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/iron_shades/skirmisher": {
    "category": "hordes",
@@ -346,13 +356,14 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 281.3,
+   "kb": 519.5,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/iron_shades/elite": {
    "category": "hordes",
@@ -375,13 +386,14 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 299.3,
+   "kb": 560.1,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/moss_court/grunt": {
    "category": "hordes",
@@ -404,13 +416,14 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 714.0,
+   "kb": 707.4,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/moss_court/caster": {
    "category": "hordes",
@@ -433,13 +446,14 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 767.7,
+   "kb": 768.2,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/moss_court/skirmisher": {
    "category": "hordes",
@@ -462,13 +476,14 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 694.9,
+   "kb": 661.1,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/moss_court/elite": {
    "category": "hordes",
@@ -491,19 +506,20 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 762.4,
+   "kb": 762.3,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/fallen_choir/grunt": {
    "category": "hordes",
    "horde": "fallen_choir",
    "creature": "grunt",
-   "name": "Fallen Choir Grunt",
+   "name": "Cindercherub",
    "dir": "hordes/fallen_choir/grunt/",
    "frames": "frames.json",
    "clips": [
@@ -520,19 +536,20 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 654.6,
+   "kb": 650.3,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/fallen_choir/caster": {
    "category": "hordes",
    "horde": "fallen_choir",
    "creature": "caster",
-   "name": "Fallen Choir Caster",
+   "name": "Morningstar Cantor",
    "dir": "hordes/fallen_choir/caster/",
    "frames": "frames.json",
    "clips": [
@@ -549,19 +566,20 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 556.8,
+   "kb": 554.6,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/fallen_choir/skirmisher": {
    "category": "hordes",
    "horde": "fallen_choir",
    "creature": "skirmisher",
-   "name": "Fallen Choir Skirmisher",
+   "name": "Lament Shade",
    "dir": "hordes/fallen_choir/skirmisher/",
    "frames": "frames.json",
    "clips": [
@@ -578,19 +596,20 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 593.7,
+   "kb": 590.5,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/fallen_choir/elite": {
    "category": "hordes",
    "horde": "fallen_choir",
    "creature": "elite",
-   "name": "Fallen Choir Elite",
+   "name": "Herald of the Fall",
    "dir": "hordes/fallen_choir/elite/",
    "frames": "frames.json",
    "clips": [
@@ -607,19 +626,20 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 616.9,
+   "kb": 613.7,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/fly_court/grunt": {
    "category": "hordes",
    "horde": "fly_court",
    "creature": "grunt",
-   "name": "Fly Court Grunt",
+   "name": "Glutton Thrall",
    "dir": "hordes/fly_court/grunt/",
    "frames": "frames.json",
    "clips": [
@@ -636,19 +656,20 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 376.2,
+   "kb": 646.7,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/fly_court/caster": {
    "category": "hordes",
    "horde": "fly_court",
    "creature": "caster",
-   "name": "Fly Court Caster",
+   "name": "Pyre Gorger",
    "dir": "hordes/fly_court/caster/",
    "frames": "frames.json",
    "clips": [
@@ -665,19 +686,20 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 272.0,
+   "kb": 491.5,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/fly_court/skirmisher": {
    "category": "hordes",
    "horde": "fly_court",
    "creature": "skirmisher",
-   "name": "Fly Court Skirmisher",
+   "name": "Ravener",
    "dir": "hordes/fly_court/skirmisher/",
    "frames": "frames.json",
    "clips": [
@@ -694,19 +716,20 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 244.6,
+   "kb": 428.0,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/fly_court/elite": {
    "category": "hordes",
    "horde": "fly_court",
    "creature": "elite",
-   "name": "Fly Court Elite",
+   "name": "Warden of the Flies",
    "dir": "hordes/fly_court/elite/",
    "frames": "frames.json",
    "clips": [
@@ -723,19 +746,20 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 338.8,
+   "kb": 619.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/drowned_tide/grunt": {
    "category": "hordes",
    "horde": "drowned_tide",
    "creature": "grunt",
-   "name": "Drowned Tide Grunt",
+   "name": "Brinebound Thrall",
    "dir": "hordes/drowned_tide/grunt/",
    "frames": "frames.json",
    "clips": [
@@ -752,19 +776,20 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 510.3,
+   "kb": 512.5,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/drowned_tide/caster": {
    "category": "hordes",
    "horde": "drowned_tide",
    "creature": "caster",
-   "name": "Drowned Tide Caster",
+   "name": "Brine Augur",
    "dir": "hordes/drowned_tide/caster/",
    "frames": "frames.json",
    "clips": [
@@ -781,19 +806,20 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 582.1,
+   "kb": 580.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/drowned_tide/skirmisher": {
    "category": "hordes",
    "horde": "drowned_tide",
    "creature": "skirmisher",
-   "name": "Drowned Tide Skirmisher",
+   "name": "Leviathan's Eel",
    "dir": "hordes/drowned_tide/skirmisher/",
    "frames": "frames.json",
    "clips": [
@@ -810,19 +836,20 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 488.4,
+   "kb": 492.5,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/drowned_tide/elite": {
    "category": "hordes",
    "horde": "drowned_tide",
    "creature": "elite",
-   "name": "Drowned Tide Elite",
+   "name": "Tidelord of Envy",
    "dir": "hordes/drowned_tide/elite/",
    "frames": "frames.json",
    "clips": [
@@ -839,19 +866,20 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 639.2,
+   "kb": 635.3,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/velvet_masque/grunt": {
    "category": "hordes",
    "horde": "velvet_masque",
    "creature": "grunt",
-   "name": "Velvet Masque Grunt",
+   "name": "Masked Reveler",
    "dir": "hordes/velvet_masque/grunt/",
    "frames": "frames.json",
    "clips": [
@@ -868,19 +896,20 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 614.0,
+   "kb": 613.2,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/velvet_masque/caster": {
    "category": "hordes",
    "horde": "velvet_masque",
    "creature": "caster",
-   "name": "Velvet Masque Caster",
+   "name": "Mirror Succubus",
    "dir": "hordes/velvet_masque/caster/",
    "frames": "frames.json",
    "clips": [
@@ -897,19 +926,20 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 490.8,
+   "kb": 487.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/velvet_masque/skirmisher": {
    "category": "hordes",
    "horde": "velvet_masque",
    "creature": "skirmisher",
-   "name": "Velvet Masque Skirmisher",
+   "name": "Silk Stalker",
    "dir": "hordes/velvet_masque/skirmisher/",
    "frames": "frames.json",
    "clips": [
@@ -926,19 +956,20 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 544.6,
+   "kb": 535.1,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/velvet_masque/elite": {
    "category": "hordes",
    "horde": "velvet_masque",
    "creature": "elite",
-   "name": "Velvet Masque Elite",
+   "name": "Asmoday, the Masque King",
    "dir": "hordes/velvet_masque/elite/",
    "frames": "frames.json",
    "clips": [
@@ -955,13 +986,14 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 629.8,
+   "kb": 618.8,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "chests/chest_common": {
    "category": "chests",
@@ -1314,7 +1346,7 @@
     "back"
    ],
    "height_m": 1.7,
-   "kb": 58.2,
+   "kb": 104.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -1474,6 +1506,4934 @@
    ],
    "height_m": 1.8,
    "kb": 79.1,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "npcs/warden": {
+   "category": "npcs",
+   "name": "warden",
+   "title": "Warden Ash",
+   "dir": "npcs/warden/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "talk"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.8,
+   "kb": 107.2,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "trees/dead_spruce_1": {
+   "category": "trees",
+   "name": "dead_spruce_1",
+   "dir": "trees/dead_spruce_1/",
+   "frames": "frames.json",
+   "clips": [
+    "sway"
+   ],
+   "additive": false,
+   "views": [
+    "front"
+   ],
+   "size_m": [
+    4,
+    6.4,
+    4
+   ],
+   "height_m": 6.4,
+   "kb": 134.6,
+   "phone_kb": 74.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "trees/dead_spruce_2": {
+   "category": "trees",
+   "name": "dead_spruce_2",
+   "dir": "trees/dead_spruce_2/",
+   "frames": "frames.json",
+   "clips": [
+    "sway"
+   ],
+   "additive": false,
+   "views": [
+    "front"
+   ],
+   "size_m": [
+    4,
+    8.87,
+    4
+   ],
+   "height_m": 8.87,
+   "kb": 92.1,
+   "phone_kb": 51.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "trees/dead_poplar_1": {
+   "category": "trees",
+   "name": "dead_poplar_1",
+   "dir": "trees/dead_poplar_1/",
+   "frames": "frames.json",
+   "clips": [
+    "sway"
+   ],
+   "additive": false,
+   "views": [
+    "front"
+   ],
+   "size_m": [
+    3.5,
+    9.4,
+    3.5
+   ],
+   "height_m": 9.4,
+   "kb": 41.9,
+   "phone_kb": 24.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "trees/dead_poplar_2": {
+   "category": "trees",
+   "name": "dead_poplar_2",
+   "dir": "trees/dead_poplar_2/",
+   "frames": "frames.json",
+   "clips": [
+    "sway"
+   ],
+   "additive": false,
+   "views": [
+    "front"
+   ],
+   "size_m": [
+    3.5,
+    11.87,
+    3.5
+   ],
+   "height_m": 11.87,
+   "kb": 44.8,
+   "phone_kb": 25.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "trees/dead_birch_1": {
+   "category": "trees",
+   "name": "dead_birch_1",
+   "dir": "trees/dead_birch_1/",
+   "frames": "frames.json",
+   "clips": [
+    "sway"
+   ],
+   "additive": false,
+   "views": [
+    "front"
+   ],
+   "size_m": [
+    4,
+    7.34,
+    4
+   ],
+   "height_m": 7.34,
+   "kb": 66.9,
+   "phone_kb": 43.8,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "trees/dead_birch_2": {
+   "category": "trees",
+   "name": "dead_birch_2",
+   "dir": "trees/dead_birch_2/",
+   "frames": "frames.json",
+   "clips": [
+    "sway"
+   ],
+   "additive": false,
+   "views": [
+    "front"
+   ],
+   "size_m": [
+    4,
+    9.39,
+    4
+   ],
+   "height_m": 9.39,
+   "kb": 52.9,
+   "phone_kb": 33.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "trees/bare_shrub_1": {
+   "category": "trees",
+   "name": "bare_shrub_1",
+   "dir": "trees/bare_shrub_1/",
+   "frames": "frames.json",
+   "clips": [
+    "sway"
+   ],
+   "additive": false,
+   "views": [
+    "front"
+   ],
+   "size_m": [
+    2,
+    1.6,
+    2
+   ],
+   "height_m": 1.6,
+   "kb": 105.2,
+   "phone_kb": 61.0,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "trees/bare_shrub_2": {
+   "category": "trees",
+   "name": "bare_shrub_2",
+   "dir": "trees/bare_shrub_2/",
+   "frames": "frames.json",
+   "clips": [
+    "sway"
+   ],
+   "additive": false,
+   "views": [
+    "front"
+   ],
+   "size_m": [
+    2,
+    1.6,
+    2
+   ],
+   "height_m": 1.6,
+   "kb": 112.8,
+   "phone_kb": 65.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "trees/stump_1": {
+   "category": "trees",
+   "name": "stump_1",
+   "dir": "trees/stump_1/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front"
+   ],
+   "size_m": [
+    1.2,
+    0.9,
+    1.2
+   ],
+   "height_m": 0.9,
+   "kb": 9.1,
+   "phone_kb": 5.0,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "trees/stump_2": {
+   "category": "trees",
+   "name": "stump_2",
+   "dir": "trees/stump_2/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front"
+   ],
+   "size_m": [
+    1.2,
+    0.9,
+    1.2
+   ],
+   "height_m": 0.9,
+   "kb": 8.7,
+   "phone_kb": 4.8,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/elevator_a": {
+   "category": "buildings",
+   "name": "elevator_a",
+   "dir": "buildings/elevator_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    13,
+    25,
+    5
+   ],
+   "height_m": 25,
+   "kb": 31.9,
+   "phone_kb": 19.6,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/house_n": {
+   "category": "buildings",
+   "name": "house_n",
+   "dir": "buildings/house_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    7.0,
+    7.85,
+    10
+   ],
+   "height_m": 7.85,
+   "kb": 19.0,
+   "phone_kb": 11.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/house_m": {
+   "category": "buildings",
+   "name": "house_m",
+   "dir": "buildings/house_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    9.0,
+    8.95,
+    10
+   ],
+   "height_m": 8.95,
+   "kb": 23.4,
+   "phone_kb": 14.1,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/house_w": {
+   "category": "buildings",
+   "name": "house_w",
+   "dir": "buildings/house_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    12.0,
+    10.6,
+    10
+   ],
+   "height_m": 10.6,
+   "kb": 20.0,
+   "phone_kb": 11.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/two_storey_n": {
+   "category": "buildings",
+   "name": "two_storey_n",
+   "dir": "buildings/two_storey_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    7.0,
+    10.3,
+    9
+   ],
+   "height_m": 10.3,
+   "kb": 24.6,
+   "phone_kb": 14.2,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/two_storey_m": {
+   "category": "buildings",
+   "name": "two_storey_m",
+   "dir": "buildings/two_storey_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    9.0,
+    11.3,
+    9
+   ],
+   "height_m": 11.3,
+   "kb": 27.0,
+   "phone_kb": 15.2,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/two_storey_w": {
+   "category": "buildings",
+   "name": "two_storey_w",
+   "dir": "buildings/two_storey_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    12.0,
+    12.8,
+    9
+   ],
+   "height_m": 12.8,
+   "kb": 27.1,
+   "phone_kb": 15.2,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/shed_n": {
+   "category": "buildings",
+   "name": "shed_n",
+   "dir": "buildings/shed_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    2.5,
+    3.3,
+    3.5
+   ],
+   "height_m": 3.3,
+   "kb": 16.8,
+   "phone_kb": 10.5,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/shed_m": {
+   "category": "buildings",
+   "name": "shed_m",
+   "dir": "buildings/shed_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    3.5,
+    3.3,
+    3.5
+   ],
+   "height_m": 3.3,
+   "kb": 18.2,
+   "phone_kb": 11.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/shed_w": {
+   "category": "buildings",
+   "name": "shed_w",
+   "dir": "buildings/shed_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    5.0,
+    3.3,
+    3.5
+   ],
+   "height_m": 3.3,
+   "kb": 19.5,
+   "phone_kb": 12.0,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/garage_n": {
+   "category": "buildings",
+   "name": "garage_n",
+   "dir": "buildings/garage_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    4.0,
+    4.2,
+    6.5
+   ],
+   "height_m": 4.2,
+   "kb": 15.7,
+   "phone_kb": 9.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/garage_m": {
+   "category": "buildings",
+   "name": "garage_m",
+   "dir": "buildings/garage_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    6.5,
+    4.2,
+    6.5
+   ],
+   "height_m": 4.2,
+   "kb": 18.4,
+   "phone_kb": 11.2,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/garage_w": {
+   "category": "buildings",
+   "name": "garage_w",
+   "dir": "buildings/garage_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    9.0,
+    4.2,
+    6.5
+   ],
+   "height_m": 4.2,
+   "kb": 20.7,
+   "phone_kb": 12.8,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/apartment_n": {
+   "category": "buildings",
+   "name": "apartment_n",
+   "dir": "buildings/apartment_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    12.0,
+    11.5,
+    13.2
+   ],
+   "height_m": 11.5,
+   "kb": 22.2,
+   "phone_kb": 13.2,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/apartment_m": {
+   "category": "buildings",
+   "name": "apartment_m",
+   "dir": "buildings/apartment_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    18.0,
+    11.5,
+    13.2
+   ],
+   "height_m": 11.5,
+   "kb": 36.7,
+   "phone_kb": 20.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/apartment_w": {
+   "category": "buildings",
+   "name": "apartment_w",
+   "dir": "buildings/apartment_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    26.0,
+    11.5,
+    13.2
+   ],
+   "height_m": 11.5,
+   "kb": 36.2,
+   "phone_kb": 19.6,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/shop_n": {
+   "category": "buildings",
+   "name": "shop_n",
+   "dir": "buildings/shop_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    7.0,
+    5.1,
+    11.6
+   ],
+   "height_m": 5.1,
+   "kb": 15.2,
+   "phone_kb": 10.0,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/shop_m": {
+   "category": "buildings",
+   "name": "shop_m",
+   "dir": "buildings/shop_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    14.0,
+    5.1,
+    11.6
+   ],
+   "height_m": 5.1,
+   "kb": 16.4,
+   "phone_kb": 10.1,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/shop_w": {
+   "category": "buildings",
+   "name": "shop_w",
+   "dir": "buildings/shop_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    21.0,
+    5.1,
+    11.6
+   ],
+   "height_m": 5.1,
+   "kb": 27.4,
+   "phone_kb": 15.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/chapel_n": {
+   "category": "buildings",
+   "name": "chapel_n",
+   "dir": "buildings/chapel_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    14.4,
+    22.1,
+    22
+   ],
+   "height_m": 22.1,
+   "kb": 32.3,
+   "phone_kb": 21.1,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/chapel_m": {
+   "category": "buildings",
+   "name": "chapel_m",
+   "dir": "buildings/chapel_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    19.2,
+    22.1,
+    22
+   ],
+   "height_m": 22.1,
+   "kb": 30.5,
+   "phone_kb": 20.1,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/chapel_w": {
+   "category": "buildings",
+   "name": "chapel_w",
+   "dir": "buildings/chapel_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    26.4,
+    22.1,
+    22
+   ],
+   "height_m": 22.1,
+   "kb": 32.6,
+   "phone_kb": 21.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/school_n": {
+   "category": "buildings",
+   "name": "school_n",
+   "dir": "buildings/school_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    18.0,
+    16.7,
+    17
+   ],
+   "height_m": 16.7,
+   "kb": 31.4,
+   "phone_kb": 21.0,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/school_m": {
+   "category": "buildings",
+   "name": "school_m",
+   "dir": "buildings/school_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    24.0,
+    16.7,
+    17
+   ],
+   "height_m": 16.7,
+   "kb": 33.2,
+   "phone_kb": 22.0,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/school_w": {
+   "category": "buildings",
+   "name": "school_w",
+   "dir": "buildings/school_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    32.0,
+    16.7,
+    17
+   ],
+   "height_m": 16.7,
+   "kb": 32.6,
+   "phone_kb": 22.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/farmhouse_n": {
+   "category": "buildings",
+   "name": "farmhouse_n",
+   "dir": "buildings/farmhouse_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    7.6,
+    10.3,
+    10.6
+   ],
+   "height_m": 10.3,
+   "kb": 20.7,
+   "phone_kb": 12.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/farmhouse_m": {
+   "category": "buildings",
+   "name": "farmhouse_m",
+   "dir": "buildings/farmhouse_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    9.6,
+    10.3,
+    10.6
+   ],
+   "height_m": 10.3,
+   "kb": 21.4,
+   "phone_kb": 13.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/farmhouse_w": {
+   "category": "buildings",
+   "name": "farmhouse_w",
+   "dir": "buildings/farmhouse_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    12.6,
+    10.3,
+    10.6
+   ],
+   "height_m": 10.3,
+   "kb": 20.3,
+   "phone_kb": 12.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/barn_n": {
+   "category": "buildings",
+   "name": "barn_n",
+   "dir": "buildings/barn_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    9.5,
+    8.6,
+    9.6
+   ],
+   "height_m": 8.6,
+   "kb": 20.7,
+   "phone_kb": 12.6,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/barn_m": {
+   "category": "buildings",
+   "name": "barn_m",
+   "dir": "buildings/barn_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    12.5,
+    8.6,
+    9.6
+   ],
+   "height_m": 8.6,
+   "kb": 20.5,
+   "phone_kb": 12.0,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/barn_w": {
+   "category": "buildings",
+   "name": "barn_w",
+   "dir": "buildings/barn_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    16.5,
+    8.6,
+    9.6
+   ],
+   "height_m": 8.6,
+   "kb": 39.7,
+   "phone_kb": 21.1,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/grain_bins_n": {
+   "category": "buildings",
+   "name": "grain_bins_n",
+   "dir": "buildings/grain_bins_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    5.2,
+    4.6,
+    2.6
+   ],
+   "height_m": 4.6,
+   "kb": 21.6,
+   "phone_kb": 13.8,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/grain_bins_m": {
+   "category": "buildings",
+   "name": "grain_bins_m",
+   "dir": "buildings/grain_bins_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    7.8,
+    4.6,
+    2.6
+   ],
+   "height_m": 4.6,
+   "kb": 23.8,
+   "phone_kb": 14.8,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/grain_bins_w": {
+   "category": "buildings",
+   "name": "grain_bins_w",
+   "dir": "buildings/grain_bins_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    10.4,
+    4.6,
+    2.6
+   ],
+   "height_m": 4.6,
+   "kb": 21.0,
+   "phone_kb": 13.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/warehouse_n": {
+   "category": "buildings",
+   "name": "warehouse_n",
+   "dir": "buildings/warehouse_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    12.0,
+    10.1,
+    14
+   ],
+   "height_m": 10.1,
+   "kb": 16.1,
+   "phone_kb": 10.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/warehouse_m": {
+   "category": "buildings",
+   "name": "warehouse_m",
+   "dir": "buildings/warehouse_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    20.0,
+    10.1,
+    14
+   ],
+   "height_m": 10.1,
+   "kb": 30.5,
+   "phone_kb": 18.5,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/warehouse_w": {
+   "category": "buildings",
+   "name": "warehouse_w",
+   "dir": "buildings/warehouse_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    30.0,
+    10.1,
+    14
+   ],
+   "height_m": 10.1,
+   "kb": 24.6,
+   "phone_kb": 15.5,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/cottage_timber_n": {
+   "category": "buildings",
+   "name": "cottage_timber_n",
+   "dir": "buildings/cottage_timber_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    5.9,
+    8.15,
+    7.2
+   ],
+   "height_m": 8.15,
+   "kb": 20.4,
+   "phone_kb": 12.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/cottage_timber_m": {
+   "category": "buildings",
+   "name": "cottage_timber_m",
+   "dir": "buildings/cottage_timber_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    7.9,
+    9.65,
+    7.2
+   ],
+   "height_m": 9.65,
+   "kb": 22.6,
+   "phone_kb": 13.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/cottage_timber_w": {
+   "category": "buildings",
+   "name": "cottage_timber_w",
+   "dir": "buildings/cottage_timber_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    9.9,
+    11.15,
+    7.2
+   ],
+   "height_m": 11.15,
+   "kb": 20.6,
+   "phone_kb": 12.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/cottage_stone_n": {
+   "category": "buildings",
+   "name": "cottage_stone_n",
+   "dir": "buildings/cottage_stone_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    5.6,
+    7.0,
+    6.8
+   ],
+   "height_m": 7.0,
+   "kb": 19.1,
+   "phone_kb": 11.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/cottage_stone_m": {
+   "category": "buildings",
+   "name": "cottage_stone_m",
+   "dir": "buildings/cottage_stone_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    7.6,
+    8.2,
+    6.8
+   ],
+   "height_m": 8.2,
+   "kb": 20.8,
+   "phone_kb": 12.6,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/cottage_stone_w": {
+   "category": "buildings",
+   "name": "cottage_stone_w",
+   "dir": "buildings/cottage_stone_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    9.6,
+    9.4,
+    6.8
+   ],
+   "height_m": 9.4,
+   "kb": 20.7,
+   "phone_kb": 12.8,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/tavern_n": {
+   "category": "buildings",
+   "name": "tavern_n",
+   "dir": "buildings/tavern_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    10.6,
+    12.3,
+    11.6
+   ],
+   "height_m": 12.3,
+   "kb": 22.0,
+   "phone_kb": 14.0,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/tavern_m": {
+   "category": "buildings",
+   "name": "tavern_m",
+   "dir": "buildings/tavern_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    13.6,
+    12.3,
+    11.6
+   ],
+   "height_m": 12.3,
+   "kb": 23.3,
+   "phone_kb": 14.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/tavern_w": {
+   "category": "buildings",
+   "name": "tavern_w",
+   "dir": "buildings/tavern_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    17.6,
+    12.3,
+    11.6
+   ],
+   "height_m": 12.3,
+   "kb": 33.0,
+   "phone_kb": 19.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/watchtower_n": {
+   "category": "buildings",
+   "name": "watchtower_n",
+   "dir": "buildings/watchtower_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    5.0,
+    18.6,
+    5.0
+   ],
+   "height_m": 18.6,
+   "kb": 24.2,
+   "phone_kb": 14.6,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/watchtower_m": {
+   "category": "buildings",
+   "name": "watchtower_m",
+   "dir": "buildings/watchtower_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    6.0,
+    18.6,
+    6.0
+   ],
+   "height_m": 18.6,
+   "kb": 25.9,
+   "phone_kb": 15.0,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/watchtower_w": {
+   "category": "buildings",
+   "name": "watchtower_w",
+   "dir": "buildings/watchtower_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    7.5,
+    18.6,
+    7.5
+   ],
+   "height_m": 18.6,
+   "kb": 27.4,
+   "phone_kb": 15.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/manor_n": {
+   "category": "buildings",
+   "name": "manor_n",
+   "dir": "buildings/manor_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    16.6,
+    14.5,
+    10.8
+   ],
+   "height_m": 14.5,
+   "kb": 42.5,
+   "phone_kb": 24.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/manor_m": {
+   "category": "buildings",
+   "name": "manor_m",
+   "dir": "buildings/manor_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    22.6,
+    14.5,
+    10.8
+   ],
+   "height_m": 14.5,
+   "kb": 41.2,
+   "phone_kb": 24.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/manor_w": {
+   "category": "buildings",
+   "name": "manor_w",
+   "dir": "buildings/manor_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    30.6,
+    14.5,
+    10.8
+   ],
+   "height_m": 14.5,
+   "kb": 34.9,
+   "phone_kb": 20.5,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/rubble_n": {
+   "category": "buildings",
+   "name": "rubble_n",
+   "dir": "buildings/rubble_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    7.0,
+    4.6,
+    6.4
+   ],
+   "height_m": 4.6,
+   "kb": 22.9,
+   "phone_kb": 14.5,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/rubble_m": {
+   "category": "buildings",
+   "name": "rubble_m",
+   "dir": "buildings/rubble_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    10.0,
+    4.6,
+    9.1
+   ],
+   "height_m": 4.6,
+   "kb": 25.7,
+   "phone_kb": 16.0,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/rubble_w": {
+   "category": "buildings",
+   "name": "rubble_w",
+   "dir": "buildings/rubble_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    14.0,
+    4.6,
+    12.7
+   ],
+   "height_m": 4.6,
+   "kb": 19.9,
+   "phone_kb": 11.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/house_ruin_n": {
+   "category": "buildings",
+   "name": "house_ruin_n",
+   "dir": "buildings/house_ruin_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    7.0,
+    7.85,
+    10
+   ],
+   "height_m": 7.85,
+   "kb": 21.1,
+   "phone_kb": 12.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/house_ruin_m": {
+   "category": "buildings",
+   "name": "house_ruin_m",
+   "dir": "buildings/house_ruin_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    9.0,
+    8.95,
+    10
+   ],
+   "height_m": 8.95,
+   "kb": 20.2,
+   "phone_kb": 12.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/house_ruin_w": {
+   "category": "buildings",
+   "name": "house_ruin_w",
+   "dir": "buildings/house_ruin_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    12.0,
+    10.6,
+    10
+   ],
+   "height_m": 10.6,
+   "kb": 21.2,
+   "phone_kb": 12.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/two_storey_ruin_n": {
+   "category": "buildings",
+   "name": "two_storey_ruin_n",
+   "dir": "buildings/two_storey_ruin_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    7.0,
+    10.3,
+    9
+   ],
+   "height_m": 10.3,
+   "kb": 27.4,
+   "phone_kb": 16.1,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/two_storey_ruin_m": {
+   "category": "buildings",
+   "name": "two_storey_ruin_m",
+   "dir": "buildings/two_storey_ruin_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    9.0,
+    11.3,
+    9
+   ],
+   "height_m": 11.3,
+   "kb": 25.2,
+   "phone_kb": 14.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/two_storey_ruin_w": {
+   "category": "buildings",
+   "name": "two_storey_ruin_w",
+   "dir": "buildings/two_storey_ruin_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    12.0,
+    12.8,
+    9
+   ],
+   "height_m": 12.8,
+   "kb": 29.3,
+   "phone_kb": 17.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/farmhouse_ruin_n": {
+   "category": "buildings",
+   "name": "farmhouse_ruin_n",
+   "dir": "buildings/farmhouse_ruin_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    7.6,
+    10.3,
+    10.6
+   ],
+   "height_m": 10.3,
+   "kb": 23.3,
+   "phone_kb": 14.0,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/farmhouse_ruin_m": {
+   "category": "buildings",
+   "name": "farmhouse_ruin_m",
+   "dir": "buildings/farmhouse_ruin_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    9.6,
+    10.3,
+    10.6
+   ],
+   "height_m": 10.3,
+   "kb": 25.8,
+   "phone_kb": 15.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/farmhouse_ruin_w": {
+   "category": "buildings",
+   "name": "farmhouse_ruin_w",
+   "dir": "buildings/farmhouse_ruin_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    12.6,
+    10.3,
+    10.6
+   ],
+   "height_m": 10.3,
+   "kb": 20.5,
+   "phone_kb": 13.0,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/barn_ruin_n": {
+   "category": "buildings",
+   "name": "barn_ruin_n",
+   "dir": "buildings/barn_ruin_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    9.5,
+    8.6,
+    9.6
+   ],
+   "height_m": 8.6,
+   "kb": 23.2,
+   "phone_kb": 14.1,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/barn_ruin_m": {
+   "category": "buildings",
+   "name": "barn_ruin_m",
+   "dir": "buildings/barn_ruin_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    12.5,
+    8.6,
+    9.6
+   ],
+   "height_m": 8.6,
+   "kb": 23.5,
+   "phone_kb": 14.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/barn_ruin_w": {
+   "category": "buildings",
+   "name": "barn_ruin_w",
+   "dir": "buildings/barn_ruin_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    16.5,
+    8.6,
+    9.6
+   ],
+   "height_m": 8.6,
+   "kb": 39.2,
+   "phone_kb": 22.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/chapel_ruin_n": {
+   "category": "buildings",
+   "name": "chapel_ruin_n",
+   "dir": "buildings/chapel_ruin_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    14.4,
+    22.1,
+    22
+   ],
+   "height_m": 22.1,
+   "kb": 41.0,
+   "phone_kb": 25.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/chapel_ruin_m": {
+   "category": "buildings",
+   "name": "chapel_ruin_m",
+   "dir": "buildings/chapel_ruin_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    19.2,
+    22.1,
+    22
+   ],
+   "height_m": 22.1,
+   "kb": 44.8,
+   "phone_kb": 28.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/chapel_ruin_w": {
+   "category": "buildings",
+   "name": "chapel_ruin_w",
+   "dir": "buildings/chapel_ruin_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    26.4,
+    22.1,
+    22
+   ],
+   "height_m": 22.1,
+   "kb": 49.7,
+   "phone_kb": 31.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/cottage_timber_ruin_n": {
+   "category": "buildings",
+   "name": "cottage_timber_ruin_n",
+   "dir": "buildings/cottage_timber_ruin_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    5.9,
+    8.15,
+    7.2
+   ],
+   "height_m": 8.15,
+   "kb": 23.5,
+   "phone_kb": 14.8,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/cottage_timber_ruin_m": {
+   "category": "buildings",
+   "name": "cottage_timber_ruin_m",
+   "dir": "buildings/cottage_timber_ruin_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    7.9,
+    9.65,
+    7.2
+   ],
+   "height_m": 9.65,
+   "kb": 29.1,
+   "phone_kb": 18.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/cottage_timber_ruin_w": {
+   "category": "buildings",
+   "name": "cottage_timber_ruin_w",
+   "dir": "buildings/cottage_timber_ruin_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    9.9,
+    11.15,
+    7.2
+   ],
+   "height_m": 11.15,
+   "kb": 24.1,
+   "phone_kb": 15.0,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/cottage_stone_ruin_n": {
+   "category": "buildings",
+   "name": "cottage_stone_ruin_n",
+   "dir": "buildings/cottage_stone_ruin_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    5.6,
+    7.0,
+    6.8
+   ],
+   "height_m": 7.0,
+   "kb": 21.6,
+   "phone_kb": 13.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/cottage_stone_ruin_m": {
+   "category": "buildings",
+   "name": "cottage_stone_ruin_m",
+   "dir": "buildings/cottage_stone_ruin_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    7.6,
+    8.2,
+    6.8
+   ],
+   "height_m": 8.2,
+   "kb": 24.8,
+   "phone_kb": 15.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/cottage_stone_ruin_w": {
+   "category": "buildings",
+   "name": "cottage_stone_ruin_w",
+   "dir": "buildings/cottage_stone_ruin_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    9.6,
+    9.4,
+    6.8
+   ],
+   "height_m": 9.4,
+   "kb": 21.0,
+   "phone_kb": 13.2,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/tavern_ruin_n": {
+   "category": "buildings",
+   "name": "tavern_ruin_n",
+   "dir": "buildings/tavern_ruin_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    10.6,
+    12.3,
+    11.6
+   ],
+   "height_m": 12.3,
+   "kb": 26.3,
+   "phone_kb": 16.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/tavern_ruin_m": {
+   "category": "buildings",
+   "name": "tavern_ruin_m",
+   "dir": "buildings/tavern_ruin_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    13.6,
+    12.3,
+    11.6
+   ],
+   "height_m": 12.3,
+   "kb": 26.3,
+   "phone_kb": 16.1,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/tavern_ruin_w": {
+   "category": "buildings",
+   "name": "tavern_ruin_w",
+   "dir": "buildings/tavern_ruin_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    17.6,
+    12.3,
+    11.6
+   ],
+   "height_m": 12.3,
+   "kb": 41.6,
+   "phone_kb": 24.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/watchtower_ruin_n": {
+   "category": "buildings",
+   "name": "watchtower_ruin_n",
+   "dir": "buildings/watchtower_ruin_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    5.0,
+    18.6,
+    5.0
+   ],
+   "height_m": 18.6,
+   "kb": 27.2,
+   "phone_kb": 17.5,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/watchtower_ruin_m": {
+   "category": "buildings",
+   "name": "watchtower_ruin_m",
+   "dir": "buildings/watchtower_ruin_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    6.0,
+    18.6,
+    6.0
+   ],
+   "height_m": 18.6,
+   "kb": 31.8,
+   "phone_kb": 18.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/watchtower_ruin_w": {
+   "category": "buildings",
+   "name": "watchtower_ruin_w",
+   "dir": "buildings/watchtower_ruin_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    7.5,
+    18.6,
+    7.5
+   ],
+   "height_m": 18.6,
+   "kb": 29.1,
+   "phone_kb": 17.8,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/manor_ruin_n": {
+   "category": "buildings",
+   "name": "manor_ruin_n",
+   "dir": "buildings/manor_ruin_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    16.6,
+    14.5,
+    10.8
+   ],
+   "height_m": 14.5,
+   "kb": 41.5,
+   "phone_kb": 25.2,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/manor_ruin_m": {
+   "category": "buildings",
+   "name": "manor_ruin_m",
+   "dir": "buildings/manor_ruin_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    22.6,
+    14.5,
+    10.8
+   ],
+   "height_m": 14.5,
+   "kb": 41.9,
+   "phone_kb": 24.5,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/manor_ruin_w": {
+   "category": "buildings",
+   "name": "manor_ruin_w",
+   "dir": "buildings/manor_ruin_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    30.6,
+    14.5,
+    10.8
+   ],
+   "height_m": 14.5,
+   "kb": 40.1,
+   "phone_kb": 23.2,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "props/lamp_post_gaslamp": {
+   "category": "props",
+   "name": "lamp_post_gaslamp",
+   "dir": "props/lamp_post_gaslamp/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    0.8,
+    4.3,
+    0.9
+   ],
+   "height_m": 4.757,
+   "object_height_m": 4.3,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 10.9,
+   "phone_kb": 8.2,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/fence_rail_split": {
+   "category": "props",
+   "name": "fence_rail_split",
+   "dir": "props/fence_rail_split/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    3.0,
+    1.25,
+    0.5
+   ],
+   "height_m": 3.567,
+   "object_height_m": 1.25,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 19.6,
+   "phone_kb": 14.6,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/fence_picket_rot": {
+   "category": "props",
+   "name": "fence_picket_rot",
+   "dir": "props/fence_picket_rot/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    2.4,
+    1.3,
+    0.3
+   ],
+   "height_m": 2.931,
+   "object_height_m": 1.3,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 28.1,
+   "phone_kb": 19.1,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/fence_iron_cemetery": {
+   "category": "props",
+   "name": "fence_iron_cemetery",
+   "dir": "props/fence_iron_cemetery/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    2.4,
+    1.92,
+    0.3
+   ],
+   "height_m": 2.949,
+   "object_height_m": 1.92,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 38.7,
+   "phone_kb": 24.7,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/market_stall_tattered": {
+   "category": "props",
+   "name": "market_stall_tattered",
+   "dir": "props/market_stall_tattered/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    3.6,
+    2.6,
+    2.4
+   ],
+   "height_m": 4.608,
+   "object_height_m": 2.6,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 33.8,
+   "phone_kb": 21.9,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/well_stone": {
+   "category": "props",
+   "name": "well_stone",
+   "dir": "props/well_stone/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    2.6,
+    3.0,
+    2.2
+   ],
+   "height_m": 3.945,
+   "object_height_m": 3.0,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 25.7,
+   "phone_kb": 16.3,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/cart_broken": {
+   "category": "props",
+   "name": "cart_broken",
+   "dir": "props/cart_broken/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    3.6,
+    1.3,
+    1.5
+   ],
+   "height_m": 5.87,
+   "object_height_m": 1.3,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 14.7,
+   "phone_kb": 9.1,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/barrels_rotten": {
+   "category": "props",
+   "name": "barrels_rotten",
+   "dir": "props/barrels_rotten/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    1.6,
+    0.9,
+    1.6
+   ],
+   "height_m": 2.742,
+   "object_height_m": 0.9,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 15.9,
+   "phone_kb": 10.5,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/gravestone_rounded": {
+   "category": "props",
+   "name": "gravestone_rounded",
+   "dir": "props/gravestone_rounded/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    1.0,
+    1.35,
+    2.0
+   ],
+   "height_m": 2.758,
+   "object_height_m": 1.35,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 10.8,
+   "phone_kb": 7.2,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/gravestone_cross": {
+   "category": "props",
+   "name": "gravestone_cross",
+   "dir": "props/gravestone_cross/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    1.0,
+    1.35,
+    2.0
+   ],
+   "height_m": 2.758,
+   "object_height_m": 1.35,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 10.6,
+   "phone_kb": 7.8,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/gravestone_broken": {
+   "category": "props",
+   "name": "gravestone_broken",
+   "dir": "props/gravestone_broken/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    1.0,
+    1.35,
+    2.0
+   ],
+   "height_m": 2.758,
+   "object_height_m": 1.35,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 10.1,
+   "phone_kb": 6.6,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/hedge_dead": {
+   "category": "props",
+   "name": "hedge_dead",
+   "dir": "props/hedge_dead/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    3.6,
+    1.5,
+    0.9
+   ],
+   "height_m": 3.69,
+   "object_height_m": 1.5,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 33.1,
+   "phone_kb": 18.2,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/hedge_overgrown": {
+   "category": "props",
+   "name": "hedge_overgrown",
+   "dir": "props/hedge_overgrown/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    3.6,
+    1.5,
+    0.9
+   ],
+   "height_m": 4.109,
+   "object_height_m": 1.5,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 19.2,
+   "phone_kb": 11.3,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/mailbox_rusted": {
+   "category": "props",
+   "name": "mailbox_rusted",
+   "dir": "props/mailbox_rusted/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    0.5,
+    1.4,
+    0.7
+   ],
+   "height_m": 1.644,
+   "object_height_m": 1.4,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 13.8,
+   "phone_kb": 10.3,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "trees/poplar_live_1": {
+   "category": "trees",
+   "name": "poplar_live_1",
+   "dir": "trees/poplar_live_1/",
+   "frames": "frames.json",
+   "clips": [
+    "sway"
+   ],
+   "additive": false,
+   "views": [
+    "front"
+   ],
+   "size_m": [
+    3.8,
+    12.07,
+    3.8
+   ],
+   "height_m": 12.516,
+   "object_height_m": 12.07,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 19.1,
+   "phone_kb": 12.0,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "trees/birch_live_1": {
+   "category": "trees",
+   "name": "birch_live_1",
+   "dir": "trees/birch_live_1/",
+   "frames": "frames.json",
+   "clips": [
+    "sway"
+   ],
+   "additive": false,
+   "views": [
+    "front"
+   ],
+   "size_m": [
+    4.5,
+    9.36,
+    4.5
+   ],
+   "height_m": 10.055,
+   "object_height_m": 9.36,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 26.0,
+   "phone_kb": 16.4,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/power_pole_wires": {
+   "category": "props",
+   "name": "power_pole_wires",
+   "dir": "props/power_pole_wires/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    3,
+    9.0,
+    4
+   ],
+   "height_m": 9.364,
+   "object_height_m": 9.0,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 16.4,
+   "phone_kb": 11.3,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "trees/spruce_live_1": {
+   "category": "trees",
+   "name": "spruce_live_1",
+   "dir": "trees/spruce_live_1/",
+   "frames": "frames.json",
+   "clips": [
+    "sway"
+   ],
+   "additive": false,
+   "views": [
+    "front"
+   ],
+   "size_m": [
+    4.4,
+    8.58,
+    4.4
+   ],
+   "height_m": 9.372,
+   "object_height_m": 8.58,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 33.4,
+   "phone_kb": 17.4,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/stop_sign_gothic": {
+   "category": "props",
+   "name": "stop_sign_gothic",
+   "dir": "props/stop_sign_gothic/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    0.9,
+    2.7,
+    0.4
+   ],
+   "height_m": 2.924,
+   "object_height_m": 2.7,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 11.5,
+   "phone_kb": 8.4,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "haunts_ab2/red_eyes": {
+   "category": "haunts_ab2",
+   "name": "red_eyes",
+   "dir": "haunts_ab2/red_eyes/",
+   "frames": "frames.json",
+   "clips": [
+    "blink"
+   ],
+   "additive": true,
+   "height_m": 1.6,
+   "kb": 161.4,
+   "phone_kb": 49.1,
+   "author": "Artbot2",
+   "note": "phone atlases in phone/ (50%)"
+  },
+  "haunts_ab2/dust_gust": {
+   "category": "haunts_ab2",
+   "name": "dust_gust",
+   "dir": "haunts_ab2/dust_gust/",
+   "frames": "frames.json",
+   "clips": [
+    "gust"
+   ],
+   "additive": true,
+   "height_m": 3.999,
+   "kb": 721.2,
+   "phone_kb": 249.8,
+   "author": "Artbot2",
+   "note": "phone atlases in phone/ (50%)"
+  },
+  "haunts_ab2/ghost_wagon": {
+   "category": "haunts_ab2",
+   "name": "ghost_wagon",
+   "dir": "haunts_ab2/ghost_wagon/",
+   "frames": "frames.json",
+   "clips": [
+    "ghost_wagon"
+   ],
+   "additive": true,
+   "height_m": 3.016,
+   "kb": 75.2,
+   "phone_kb": 31.8,
+   "author": "Artbot2",
+   "note": "phone atlases in phone/ (50%)"
+  },
+  "buildings/house_a": {
+   "category": "buildings",
+   "name": "house_a",
+   "dir": "buildings/house_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    8.0,
+    8.4,
+    10
+   ],
+   "height_m": 8.4,
+   "kb": 16.1,
+   "phone_kb": 10.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/house_b": {
+   "category": "buildings",
+   "name": "house_b",
+   "dir": "buildings/house_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    10.0,
+    9.5,
+    10
+   ],
+   "height_m": 9.5,
+   "kb": 16.2,
+   "phone_kb": 10.1,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/house_c": {
+   "category": "buildings",
+   "name": "house_c",
+   "dir": "buildings/house_c/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    12.0,
+    10.6,
+    10
+   ],
+   "height_m": 10.6,
+   "kb": 16.8,
+   "phone_kb": 10.8,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/garage_a": {
+   "category": "buildings",
+   "name": "garage_a",
+   "dir": "buildings/garage_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    4.0,
+    4.2,
+    6.5
+   ],
+   "height_m": 4.2,
+   "kb": 14.5,
+   "phone_kb": 8.6,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/garage_b": {
+   "category": "buildings",
+   "name": "garage_b",
+   "dir": "buildings/garage_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    6.5,
+    4.2,
+    6.5
+   ],
+   "height_m": 4.2,
+   "kb": 12.9,
+   "phone_kb": 8.1,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/two_storey_a": {
+   "category": "buildings",
+   "name": "two_storey_a",
+   "dir": "buildings/two_storey_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    8.0,
+    10.8,
+    9
+   ],
+   "height_m": 10.8,
+   "kb": 18.2,
+   "phone_kb": 11.0,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/two_storey_b": {
+   "category": "buildings",
+   "name": "two_storey_b",
+   "dir": "buildings/two_storey_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    11.0,
+    12.3,
+    9
+   ],
+   "height_m": 12.3,
+   "kb": 18.0,
+   "phone_kb": 10.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/shed_a": {
+   "category": "buildings",
+   "name": "shed_a",
+   "dir": "buildings/shed_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    2.5,
+    3.3,
+    3.5
+   ],
+   "height_m": 3.3,
+   "kb": 17.1,
+   "phone_kb": 9.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/shed_b": {
+   "category": "buildings",
+   "name": "shed_b",
+   "dir": "buildings/shed_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    3.5,
+    3.3,
+    3.5
+   ],
+   "height_m": 3.3,
+   "kb": 14.6,
+   "phone_kb": 8.8,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/apartment_a": {
+   "category": "buildings",
+   "name": "apartment_a",
+   "dir": "buildings/apartment_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    15.0,
+    11.5,
+    13.2
+   ],
+   "height_m": 11.5,
+   "kb": 29.2,
+   "phone_kb": 15.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/apartment_b": {
+   "category": "buildings",
+   "name": "apartment_b",
+   "dir": "buildings/apartment_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    22.0,
+    11.5,
+    13.2
+   ],
+   "height_m": 11.5,
+   "kb": 27.8,
+   "phone_kb": 15.1,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/shop_a": {
+   "category": "buildings",
+   "name": "shop_a",
+   "dir": "buildings/shop_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    7.0,
+    5.1,
+    11.6
+   ],
+   "height_m": 5.1,
+   "kb": 11.1,
+   "phone_kb": 7.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/shop_b": {
+   "category": "buildings",
+   "name": "shop_b",
+   "dir": "buildings/shop_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    14.0,
+    5.1,
+    11.6
+   ],
+   "height_m": 5.1,
+   "kb": 10.3,
+   "phone_kb": 6.8,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/shop_c": {
+   "category": "buildings",
+   "name": "shop_c",
+   "dir": "buildings/shop_c/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    21.0,
+    5.1,
+    11.6
+   ],
+   "height_m": 5.1,
+   "kb": 17.8,
+   "phone_kb": 10.1,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/chapel_a": {
+   "category": "buildings",
+   "name": "chapel_a",
+   "dir": "buildings/chapel_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    16.8,
+    17.1,
+    22
+   ],
+   "height_m": 17.1,
+   "kb": 18.3,
+   "phone_kb": 11.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/school_a": {
+   "category": "buildings",
+   "name": "school_a",
+   "dir": "buildings/school_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    22.0,
+    9.7,
+    16
+   ],
+   "height_m": 9.7,
+   "kb": 16.6,
+   "phone_kb": 10.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/school_b": {
+   "category": "buildings",
+   "name": "school_b",
+   "dir": "buildings/school_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    32.0,
+    9.7,
+    16
+   ],
+   "height_m": 9.7,
+   "kb": 14.8,
+   "phone_kb": 10.2,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/farmhouse_a": {
+   "category": "buildings",
+   "name": "farmhouse_a",
+   "dir": "buildings/farmhouse_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    8.6,
+    10.3,
+    10.6
+   ],
+   "height_m": 10.3,
+   "kb": 14.3,
+   "phone_kb": 9.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/farmhouse_b": {
+   "category": "buildings",
+   "name": "farmhouse_b",
+   "dir": "buildings/farmhouse_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    10.6,
+    10.3,
+    10.6
+   ],
+   "height_m": 10.3,
+   "kb": 13.8,
+   "phone_kb": 9.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/barn_a": {
+   "category": "buildings",
+   "name": "barn_a",
+   "dir": "buildings/barn_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    10.5,
+    8.6,
+    9.6
+   ],
+   "height_m": 8.6,
+   "kb": 16.8,
+   "phone_kb": 9.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/barn_b": {
+   "category": "buildings",
+   "name": "barn_b",
+   "dir": "buildings/barn_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    14.5,
+    8.6,
+    9.6
+   ],
+   "height_m": 8.6,
+   "kb": 26.1,
+   "phone_kb": 14.6,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/grain_bins_a": {
+   "category": "buildings",
+   "name": "grain_bins_a",
+   "dir": "buildings/grain_bins_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    5.2,
+    4.6,
+    2.6
+   ],
+   "height_m": 4.6,
+   "kb": 20.5,
+   "phone_kb": 13.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/grain_bins_b": {
+   "category": "buildings",
+   "name": "grain_bins_b",
+   "dir": "buildings/grain_bins_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    7.8,
+    4.6,
+    2.6
+   ],
+   "height_m": 4.6,
+   "kb": 22.0,
+   "phone_kb": 13.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/grain_bins_c": {
+   "category": "buildings",
+   "name": "grain_bins_c",
+   "dir": "buildings/grain_bins_c/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    10.4,
+    4.6,
+    2.6
+   ],
+   "height_m": 4.6,
+   "kb": 19.1,
+   "phone_kb": 12.5,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/warehouse_a": {
+   "category": "buildings",
+   "name": "warehouse_a",
+   "dir": "buildings/warehouse_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    14.0,
+    10.1,
+    14
+   ],
+   "height_m": 10.1,
+   "kb": 11.6,
+   "phone_kb": 7.8,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/warehouse_b": {
+   "category": "buildings",
+   "name": "warehouse_b",
+   "dir": "buildings/warehouse_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    24.0,
+    10.1,
+    14
+   ],
+   "height_m": 10.1,
+   "kb": 16.4,
+   "phone_kb": 10.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "player/necromancer": {
+   "category": "player",
+   "name": "necromancer",
+   "title": "Necromancer",
+   "class": "necromancer",
+   "gender": "m",
+   "dir": "player/necromancer/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 497.8,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/necromancer_f": {
+   "category": "player",
+   "name": "necromancer_f",
+   "title": "Necromancer (F)",
+   "class": "necromancer",
+   "gender": "f",
+   "dir": "player/necromancer_f/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 490.7,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/sorcerer": {
+   "category": "player",
+   "name": "sorcerer",
+   "title": "Sorcerer",
+   "class": "sorcerer",
+   "gender": "m",
+   "dir": "player/sorcerer/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 379.7,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/sorcerer_f": {
+   "category": "player",
+   "name": "sorcerer_f",
+   "title": "Sorcerer (F)",
+   "class": "sorcerer",
+   "gender": "f",
+   "dir": "player/sorcerer_f/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 418.9,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/assassin": {
+   "category": "player",
+   "name": "assassin",
+   "title": "Assassin",
+   "class": "assassin",
+   "gender": "m",
+   "dir": "player/assassin/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 445.1,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/assassin_f": {
+   "category": "player",
+   "name": "assassin_f",
+   "title": "Assassin (F)",
+   "class": "assassin",
+   "gender": "f",
+   "dir": "player/assassin_f/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 431.4,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/barbarian": {
+   "category": "player",
+   "name": "barbarian",
+   "title": "Barbarian",
+   "class": "barbarian",
+   "gender": "m",
+   "dir": "player/barbarian/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 578.7,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/barbarian_f": {
+   "category": "player",
+   "name": "barbarian_f",
+   "title": "Barbarian (F)",
+   "class": "barbarian",
+   "gender": "f",
+   "dir": "player/barbarian_f/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 565.4,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/holy_knight": {
+   "category": "player",
+   "name": "holy_knight",
+   "title": "Holy Knight",
+   "class": "holy_knight",
+   "gender": "m",
+   "dir": "player/holy_knight/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 411.9,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/holy_knight_f": {
+   "category": "player",
+   "name": "holy_knight_f",
+   "title": "Holy Knight (F)",
+   "class": "holy_knight",
+   "gender": "f",
+   "dir": "player/holy_knight_f/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 405.1,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  }
+ },
+ "props": {
+  "note": "Artbot2 2.5D prop/tree billboards (pending ArtBot agreement on this key); each value is a key into entries",
+  "items": [
+   "props/barrels_rotten",
+   "props/cart_broken",
+   "props/fence_iron_cemetery",
+   "props/fence_picket_rot",
+   "props/fence_rail_split",
+   "props/gravestone_broken",
+   "props/gravestone_cross",
+   "props/gravestone_rounded",
+   "props/hedge_dead",
+   "props/hedge_overgrown",
+   "props/lamp_post_gaslamp",
+   "props/mailbox_rusted",
+   "props/market_stall_tattered",
+   "props/power_pole_wires",
+   "props/stop_sign_gothic",
+   "props/well_stone",
+   "trees/birch_live_1",
+   "trees/poplar_live_1",
+   "trees/spruce_live_1"
+  ]
+ },
+ "lords": {
+  "lucifer": {
+   "title": "Lucifer, the Archangel Ruined",
+   "rules": [
+    "velvet_masque",
+    "fallen_choir"
+   ],
+   "replaces": "per-horde bosses of velvet_masque, fallen_choir",
+   "dir": "lords/lucifer/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 3.4,
+   "sigil": "sigil.png",
+   "banner": "banner.webp",
+   "phone": true,
+   "kb": 1004.5,
+   "thumb": "thumb.webp",
+   "lore": "Paradise Lost; Binsfeld (pride)",
+   "portrait": "portrait.webp"
+  },
+  "beelzebub": {
+   "title": "Beelzebub, Lord of the Flies",
+   "rules": [
+    "fly_court",
+    "bone_file"
+   ],
+   "replaces": "per-horde bosses of fly_court, bone_file",
+   "dir": "lords/beelzebub/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 3.2,
+   "sigil": "sigil.png",
+   "banner": "banner.webp",
+   "phone": true,
+   "kb": 999.6,
+   "thumb": "thumb.webp",
+   "lore": "Dictionnaire Infernal; Binsfeld (gluttony)",
+   "portrait": "portrait.webp"
+  },
+  "belial": {
+   "title": "Belial, the Lawless King",
+   "rules": [
+    "iron_shades",
+    "ash_walkers"
+   ],
+   "replaces": "per-horde bosses of iron_shades, ash_walkers",
+   "dir": "lords/belial/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 3.3,
+   "sigil": "sigil.png",
+   "banner": "banner.webp",
+   "phone": true,
+   "kb": 824.9,
+   "thumb": "thumb.webp",
+   "lore": "Ars Goetia, 68th spirit",
+   "portrait": "portrait.webp"
+  },
+  "leviathan": {
+   "title": "Leviathan, Serpent of the Deep",
+   "rules": [
+    "drowned_tide",
+    "moss_court"
+   ],
+   "replaces": "per-horde bosses of drowned_tide, moss_court",
+   "dir": "lords/leviathan/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 3.6,
+   "sigil": "sigil.png",
+   "banner": "banner.webp",
+   "phone": true,
+   "kb": 943.3,
+   "thumb": "thumb.webp",
+   "lore": "Job 41; Binsfeld (envy)",
+   "portrait": "portrait.webp"
+  }
+ },
+ "stalkers": {
+  "butcher_hollow": {
+   "n": 1,
+   "name": "Butcher Hollow",
+   "desc": "a heavyset hulking butcher, face hidden in shadow under a low cloth hood, only two dim glowing eyes, a long stained grimy apron (dirt and grease, no blood), rolled sleeves, thick arms",
+   "prop": "a heavy rusted cleaver held low",
+   "dir": "stalkers/butcher_hollow/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 2.0,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 373.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "dollmaker": {
+   "n": 14,
+   "name": "Dollmaker",
+   "desc": "a hunched old crafter in a stained leather apron, face hidden behind a cracked porcelain doll mask, hands replaced by jointed porcelain doll hands",
+   "prop": "a long sewing needle trailing red thread",
+   "dir": "stalkers/dollmaker/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 398.8,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "fog_walker": {
+   "n": 13,
+   "name": "Fog Walker",
+   "desc": "a tall man-shape made entirely of drifting grey fog and mist, with only a faint dim pale smile and two dim eyes visible, the WHOLE body is translucent swirling grey mist with soft dissolving edges, not solid flesh",
+   "prop": "a rusted iron meat hook",
+   "dir": "stalkers/fog_walker/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 422.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "grinning_gus": {
+   "n": 2,
+   "name": "Grinning Gus",
+   "desc": "an original gaunt vaudeville jester performer: bald ash-grey head, a cracked porcelain half-mask carved into an unnaturally too-wide grin, sunken dark eyes with tiny glowing pinpoints, a faded dusty mustard and slate-blue harlequin diamond suit, pointed felt shoes",
+   "prop": "a long coil of thin bent rusty wire",
+   "dir": "stalkers/grinning_gus/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 473.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "lantern_man": {
+   "n": 3,
+   "name": "Lantern Man",
+   "desc": "a gaunt cloaked figure with a long tattered hooded cloak, face lost in darkness, two glowing amber eyes, unnaturally long thin arms",
+   "prop": "a hooked iron pole with a swinging candle lantern giving warm light",
+   "dir": "stalkers/lantern_man/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 424.2,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "mister_tally": {
+   "n": 7,
+   "name": "Mister Tally",
+   "desc": "a very thin stooped man in a threadbare dusty schoolmaster coat, wide-brimmed hat shadowing the face, faint glowing eyes, long chalk-white hands with tally marks drawn on the coat",
+   "prop": "a long sharpened shard of white chalk held like a blade",
+   "dir": "stalkers/mister_tally/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 417.5,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "night_shift": {
+   "n": 15,
+   "name": "Night Shift",
+   "desc": "a night janitor in a faded grey coverall and cap pulled low, face in shadow with glowing eyes, keys on a belt, beside a rolling cleaning cart",
+   "prop": "a sharpened wooden mop handle",
+   "dir": "stalkers/night_shift/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 505.5,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "pale_jogger": {
+   "n": 9,
+   "name": "Pale Jogger",
+   "desc": "a gaunt runner in a colourless washed-out grey tracksuit, ashen pale skin, a blank empty stare with glowing white irises, standing unnaturally still mid-stride",
+   "prop": "a cracked old stopwatch on a cord",
+   "dir": "stalkers/pale_jogger/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 337.1,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "rain_coat": {
+   "n": 8,
+   "name": "Rain Coat",
+   "desc": "a figure in a long dripping faded-yellow raincoat with the hood up and pulled tight so the face is a dark hollow, two glowing eyes inside, rubber boots",
+   "prop": "a closed rusted umbrella with a sharp iron spike tip",
+   "dir": "stalkers/rain_coat/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 385.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "scarecrow_tom": {
+   "n": 11,
+   "name": "Scarecrow Tom",
+   "desc": "a scarecrow of stitched burlap with a sack head, crude stitched eyes glowing faintly, straw bursting from the cuffs, tattered flannel and patched trousers",
+   "prop": "a rusted old pitchfork",
+   "dir": "stalkers/scarecrow_tom/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 2.1,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 484.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "sister_hush": {
+   "n": 5,
+   "name": "Sister Hush",
+   "desc": "a veiled nun in a tattered ash-grey habit (no white coif, no white face), a long heavy black lace veil hanging over the entire face so no face is visible, faint glowing eyes through the lace, one gloved finger raised to where the lips would be",
+   "prop": "a long beaded wooden rosary hanging like a garrote between both hands",
+   "dir": "stalkers/sister_hush/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 296.5,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "stormcaller_sal": {
+   "n": 19,
+   "name": "Stormcaller Sal",
+   "desc": "a lanky stooped figure in a long tattered oilskin coat and wide hat, face shadowed with glowing blue-white eyes, faint static sparks",
+   "prop": "a tall iron lightning rod staff",
+   "dir": "stalkers/stormcaller_sal/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 411.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "the_babysitter": {
+   "n": 12,
+   "name": "The Babysitter",
+   "desc": "a young woman in a long baggy grey cardigan, long hair hanging forward hiding her face, only the cold glow of a phone lighting the chin",
+   "prop": "long kitchen scissors in one hand and a glowing phone in the other",
+   "dir": "stalkers/the_babysitter/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.7,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 324.0,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "the_conductor": {
+   "n": 26,
+   "name": "The Conductor",
+   "desc": "an old train conductor in a faded navy uniform and cap pulled low over the face, glowing eyes under the brim, a pocket watch chain",
+   "prop": "a brass ticket punch",
+   "dir": "stalkers/the_conductor/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 326.8,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "the_crooner": {
+   "n": 18,
+   "name": "The Crooner",
+   "desc": "an original 1950s lounge singer in a shabby dusty tuxedo, slick black hair, face turned into shadow with a faint glowing grin, standing frozen",
+   "prop": "an old chrome microphone with a long coiled cord",
+   "dir": "stalkers/the_crooner/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 411.0,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "the_drowned_bride": {
+   "n": 6,
+   "name": "The Drowned Bride",
+   "desc": "a soaked dripping old wedding dress grey-green with pond water, a veil tangled with pond weed hiding the face, long dark wet hair, faint glowing pale eyes, high-necked lace bodice up to the throat, the face fully hidden behind the wet veil",
+   "prop": "a wilted waterlogged bouquet of dead lilies",
+   "dir": "stalkers/the_drowned_bride/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 380.0,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "the_gentleman": {
+   "n": 4,
+   "name": "The Gentleman",
+   "desc": "a very tall Victorian gentleman in a pressed brown-grey tweed frock coat, waistcoat and cravat (no necktie, not black), a brown bowler hat, his face completely wrapped in grey linen bandages with no features, white gloves",
+   "prop": "a black walking cane with a silver knob",
+   "dir": "stalkers/the_gentleman/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 327.2,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "the_hitchhiker": {
+   "n": 16,
+   "name": "The Hitchhiker",
+   "desc": "a gaunt drifter in a worn denim jacket and hood, head tilted too far to one side, face shadowed, glowing eyes, one thumb out",
+   "prop": "a rusted L-shaped lug wrench",
+   "dir": "stalkers/the_hitchhiker/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 383.0,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "the_long_man": {
+   "n": 30,
+   "name": "The Long Man",
+   "desc": "an impossibly tall, unnaturally stretched emaciated figure, HUNCHED and BENT FORWARD at the waist with its spine curved like a hook, its long neck craning down so the small pale head hangs low in front of its chest, an extremely elongated narrow torso, absurdly long thin legs, very long thin arms dangling down to the ground with long spindly fingers, a long tattered grey greatcoat hanging in strips, one sunken glowing eye",
+   "prop": "his own long reaching hands, no held object",
+   "dir": "stalkers/the_long_man/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 2.7,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 415.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "the_mourner": {
+   "n": 21,
+   "name": "The Mourner",
+   "desc": "a figure in a long black funeral coat under a black umbrella, face hidden by the umbrella's shadow, glowing eyes",
+   "prop": "a funeral spade in one hand and a wilted bouquet in the other",
+   "dir": "stalkers/the_mourner/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 387.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "chain_lady": {
+   "n": 22,
+   "name": "Chain Lady",
+   "desc": "a broad tall dockworker woman in a heavy oilcloth coat and knit cap, scarf over the face, glowing eyes, salt-stained boots",
+   "prop": "a heavy rusted anchor chain dragged behind her",
+   "dir": "stalkers/chain_lady/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 415.2,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "ferryman_ash": {
+   "n": 29,
+   "name": "Ferryman Ash",
+   "desc": "a tall ash-grey robed rower, face lost in a deep hood with two glowing ember eyes, robes crumbling into ash at the hem, legendary aura",
+   "prop": "a long wooden oar with a broad iron blade",
+   "dir": "stalkers/ferryman_ash/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 408.0,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "hollow_hymn": {
+   "n": 24,
+   "name": "Hollow Hymn",
+   "desc": "a robed chorister in tattered red-and-white choir robes gone grey, a hollow dark open mouth and glowing eyes in an otherwise obscured face, singing silently",
+   "prop": "a heavy iron bell clapper",
+   "dir": "stalkers/hollow_hymn/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 383.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "moth_mother": {
+   "n": 27,
+   "name": "Moth Mother",
+   "desc": "a tall woman completely wrapped in clinging grey-brown moths, face hidden under the moths, glowing eyes, huge dusty moth wings folded behind",
+   "prop": "a dusty old oil lamp drawing the moths",
+   "dir": "stalkers/moth_mother/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 2.2,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 490.2,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "smiling_neighbor": {
+   "n": 25,
+   "name": "Smiling Neighbor",
+   "desc": "a suburban man in a beige knitted cardigan and pressed khakis, wearing a cracked glossy porcelain doll-face mask with painted rosy cheeks and a fixed smile (not a white rubber mask), glowing eyes in the eye holes, tidy combed hair",
+   "prop": "long rusted garden shears",
+   "dir": "stalkers/smiling_neighbor/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 394.5,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "the_quiet_kid": {
+   "n": 28,
+   "name": "The Quiet Kid",
+   "desc": "a small child seen FROM BEHIND, standing completely still with their back to the viewer, face not visible, faded grey hoodie with hood down, shorts, long unkempt dark hair, eerie but not violent, not holding any weapon",
+   "prop": "a faded jump rope hanging from one hand",
+   "dir": "stalkers/the_quiet_kid/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.3,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 322.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "the_surveyor": {
+   "n": 23,
+   "name": "The Surveyor",
+   "desc": "a road surveyor in a faded dirty hi-vis vest and hard hat with the face hidden behind a dark visor, glowing eyes, unnaturally long legs",
+   "prop": "a surveying tripod and a long sharp measuring spike",
+   "dir": "stalkers/the_surveyor/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 452.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "the_tollkeeper": {
+   "n": 10,
+   "name": "The Tollkeeper",
+   "desc": "a hunched old toll booth attendant in a faded grey uniform and peaked cap pulled low over the face, glowing eyes under the brim, a coin satchel",
+   "prop": "a hook whose edge is lined with old tarnished coins",
+   "dir": "stalkers/the_tollkeeper/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 446.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "widow_web": {
+   "n": 17,
+   "name": "Widow Web",
+   "desc": "a woman in long black mourning lace like cobwebs, a heavy black veil hiding the face, faint glowing eyes, very long thin fingers",
+   "prop": "a very long black hatpin",
+   "dir": "stalkers/widow_web/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 2.1,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 361.1,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (template2d)"
+  },
+  "ice_cream_man": {
+   "n": 20,
+   "name": "Ice Cream Man",
+   "desc": "an ice cream man in a stained white uniform and paper cap, face hidden in shadow except glowing eyes, unnaturally long arms",
+   "prop": "a long metal ice cream scoop with a hooked edge",
+   "dir": "stalkers/ice_cream_man/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 1.85,
+   "portrait": "portrait.webp",
+   "phone": true,
+   "kb": 444.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   }

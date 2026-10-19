@@ -1,7 +1,7 @@
 {
  "horde": "fly_court",
  "creature": "skirmisher",
- "name": "Fly Court Skirmisher",
+ "name": "Ravener",
  "height_m": 1.2,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 100464,
-  "34": 75816,
-  "back": 74222
+  "front": 163636,
+  "34": 138464,
+  "back": 136180
  },
- "atlas_total_kb": 244.6,
+ "atlas_total_kb": 428.0,
  "source": {
   "concept": "art/template2d/sources/fly_court/skirmisher_front.png",
   "views": {

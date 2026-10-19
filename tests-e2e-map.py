@@ -77,8 +77,8 @@ with sync_playwright() as p:
     print('   overlay', bg)
     # GPS mode tap marks a target, does not teleport
     before = pg.evaluate('stand()')
-    pg.evaluate("LifeCraftSpawns.off(); paintWorld()")  # tap geometry only: world spawns (tests-spawns.py) would catch taps
-    pg.touchscreen.tap(195, 260); pg.wait_for_timeout(600); clear_modal(pg)
+    pg.evaluate("LifeCraftSpawns.off(); FIELD.hordes.length=0; paintWorld()")  # tap geometry only: world spawns (tests-spawns.py) would catch taps
+    print("   tap hit", pg.evaluate("(()=>{const e=document.elementFromPoint(195,260);return e?e.tagName+'.'+e.className+'#'+e.id:null})()")); pg.touchscreen.tap(195, 260); pg.wait_for_timeout(600); clear_modal(pg)
     after = pg.evaluate('stand()')
     ok('gps tap: sets a destination target', pg.evaluate('!!geo.target'))
     ok('gps tap: figure not moved by tap', abs(after['lat'] - before['lat']) < 1e-6)

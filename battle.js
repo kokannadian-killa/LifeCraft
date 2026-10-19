@@ -55,7 +55,7 @@ const HORDE_CONFIG = {
   // Hordes compensate for *typical* gear (typical x curve) so geared fights stay ~5 turns; no-gear players
   // still win at their level, just less often.
   gear: { atkLow: 0.15, atkHigh: 1.15, atkPow: 1.3, defLow: 0.08, defHigh: 0.30, capOver: 1.05,
-    typical: 0.8, hpComp: 0.45, dmgComp: 1.8, eliteEase: 0.22, overPress: 1.2 },
+    typical: 0.8, hpComp: 0.45, dmgComp: 1.8, eliteEase: 0.27, overPress: 1.2 },
   // Per-horde creature multipliers (on top of CREATURE_BASE), used to even out trait/elite combos.
   creatureTune: {
     moss_court: { elite: { hp: 0.95, atk: 1.0 } },   // Regrow stretches long elite fights
@@ -104,11 +104,46 @@ const HORDE_CONFIG = {
       crit: { w: 16, unit: "%", label: "Crit" }, hp: { w: 20, unit: "", label: "Max HP" }, dodge: { w: 12, unit: "%", label: "Dodge" } },
     caps: { crit: 0.15, dodge: 0.10, hpFrac: 0.5 } // battle caps on summed rolls
   },
+  // The four demon lords. Each rules two hordes and lends them a subtle aura (keeps fights ~5 turns).
+  // As the weekly boss the lords rotate by ISO week number mod 4 (order below), each with a signature trait + attacks.
+  lords: {
+    lucifer: { name: "Lucifer", title: "the Fallen Light", sin: "Pride", sigil: "✶", color: "#f3d27a", hordes: ["velvet_masque", "fallen_choir"],
+      lore: "Once the brightest of all, he fell rather than kneel. His legions dance and sing to his pride.",
+      aura: { id: "pride", name: "Pride", tip: "Lucifer's pride: while above half health, his hordes take 3% less damage.", above: 0.5, dmgTaken: 0.97 },
+      boss: { name: "Lucifer, the Morning Star", trait: { id: "morningstar", icon: "✶", name: "Morning Star", tip: "Every third blow is the Fall of Light: a radiant strike for heavy damage.", every: 3, mult: 1.6 },
+        attacks: [{ id: "scorn", name: "Scornful gaze", mult: 1 }, { id: "wing", name: "Wing of embers", mult: 1.1, w: 0.6 }], fall: "Fall of Light" } },
+    beelzebub: { name: "Beelzebub", title: "Lord of Flies", sin: "Gluttony", sigil: "🜏", color: "#9bc24a", hordes: ["fly_court", "bone_file"],
+      lore: "The Lord of Flies feasts on rot. Where his court passes, nothing is left but bones and buzzing.",
+      aura: { id: "gluttony", name: "Gluttony", tip: "Beelzebub's hunger: his hordes heal for a twentieth of the damage they deal.", steal: 0.05 },
+      boss: { name: "Beelzebub, Lord of Flies", trait: { id: "plaguefeast", icon: "🪰", name: "Plague Feast", tip: "He devours: heals for a quarter of every blow he lands.", steal: 0.25 },
+        attacks: [{ id: "swarm", name: "Devouring swarm", mult: 1 }, { id: "maw", name: "The thousand mouths", mult: 1.25, w: 0.4 }] } },
+    belial: { name: "Belial", title: "the Lawless", sin: "Deceit", sigil: "⛧", color: "#ff6a2a", hordes: ["iron_shades", "ash_walkers"],
+      lore: "Prince of lies and war, bound by no law. Iron and fire march under his broken banner.",
+      aura: { id: "war", name: "War", tip: "Belial's war-drums: his hordes strike 3% harder.", atk: 1.03 },
+      boss: { name: "Belial, the Lawless", trait: { id: "hellfire", icon: "🔥", name: "Hellfire Pact", tip: "His fire clings: every blow burns you for a while after.", burnFrac: 0.035, burnTurns: 3 },
+        attacks: [{ id: "oath", name: "Broken oath", mult: 1 }, { id: "warbrand", name: "War brand", mult: 1.2, w: 0.5 }] } },
+    leviathan: { name: "Leviathan", title: "Serpent of the Abyss", sin: "Envy", sigil: "🜄", color: "#3fb6d8", hordes: ["drowned_tide", "moss_court"],
+      lore: "The coiled serpent of the deep envies all that lives in light, and drags it down.",
+      aura: { id: "envy", name: "Envy", tip: "Leviathan's envy: after you land a critical hit, his horde's next blow hits 15% harder.", afterCrit: 1.15 },
+      boss: { name: "Leviathan, Serpent of the Abyss", trait: { id: "coils", icon: "🌊", name: "Abyssal Coils", tip: "The coils crush: Guard blocks less and potions heal 30% less.", guardTaken: 0.45, healMult: 0.7 },
+        attacks: [{ id: "coil", name: "Crushing coil", mult: 1 }, { id: "maelstrom", name: "Maelstrom", mult: 1.25, w: 0.4 }] } }
+  },
+  lordOrder: ["lucifer", "beelzebub", "belial", "leviathan"],
+  // Shadow Self: a recurring rival mirroring your class, gear and level (slightly ahead). Reaching a gate level stops
+  // XP past the gate (banked, not lost) until the Shadow is beaten; then the bank is released. L100 is the final boss.
+  shadow: { enabled: true, gates: [10, 25, 40, 60, 80, 100], ahead: 1, hpMult: 1.8, atkMult: 0.51, atkLvlEase: 0.09, mirrorEvery: 3, mirrorMult: 1.7,
+    gearMirror: 0.5, xpMult: 4, goldMult: 4, minRarity: "Epic", finalRarity: "Mythic", finalTitle: "Shadowbane",
+    taunts: [
+      ["You look tired. I don't get tired.", "Every step you take, I take first.", "Go on. Strike. I know how you'll do it."],
+      ["Back again? I was getting bored waiting.", "You still swing the same way. I learned.", "Your gear fits me better."],
+      ["How many times will you crawl back?", "I am what you hide. I am winning.", "Kneel and I'll make it quick."],
+      ["You can't beat yourself. You never could.", "Every loss you've had, I kept.", "This is the last time you stand."]
+    ] },
+  lordArtRoot: "assets/lords/", lordManifest: "assets/sprites/manifest.json", // ArtBot lords.<id> {dir, frames, sigil, banner, height_m}
   // Weekly boss: one per ISO week, horde picked deterministically from the week key (seeded), beatable once per week.
   boss: { enabled: true, hpMult: 1.15, hpPerLvl: 0.004, atkMult: 0.5, levelAdd: 0, xpMult: 3, goldMult: 3, minRarity: "Epic",
     spawnMin: 120, saveKey: "bossWins",
-    names: { ash_walkers: "The Cinder King", bone_file: "Ossuary Warden", iron_shades: "The Iron Regent", moss_court: "Queen of Rot",
-      fallen_choir: "The Last Cantor", fly_court: "Lord of Flies", drowned_tide: "Leviathan's Herald", velvet_masque: "The Crimson Host" } },
+    names: {} }, // boss names now come from HORDE_CONFIG.lords[*].boss
   // ArtBot battle UI art (artbot branch). Looked up in manifest.battle_ui[key] first, then these default paths.
   // Missing files fall back to CSS. Keys: frame_<tier>, badge_<tier>, icon_<stat>, loot_<tier> (atlas dir), boss_overlay.
   battleUi: { root: "assets/battle/", bossOverlay: "assets/battle/boss_overlay/", altRoots: ["art/battle/", "art/hordes/_boss_overlay/"] },
@@ -130,32 +165,32 @@ const HORDE_ROSTER = {
     grunt: { name: "Cinder Husk", attacks: [{ id: "claw", name: "Ash claw", mult: 1 }] },
     caster: { name: "Ember Speaker", attacks: [{ id: "spit", name: "Coal spit", mult: 1 }, { id: "smoke", name: "Choking smoke", mult: 0.8, w: 0.5 }] },
     skirmisher: { name: "Soot Runner", attacks: [{ id: "slash", name: "Running slash", mult: 1 }] },
-    elite: { name: "Pyre Warden", attacks: [{ id: "brand", name: "Brand", mult: 1 }, { id: "flare", name: "Pyre flare", mult: 1.3, w: 0.35 }] } } },
+    elite: { name: "Pyre Warden of Belial", attacks: [{ id: "brand", name: "Brand", mult: 1 }, { id: "flare", name: "Pyre flare", mult: 1.3, w: 0.35 }] } } },
   bone_file: { name: "Bone File", img: "assets/horde-bone.png", creatures: {
     grunt: { name: "Rattle Guard", attacks: [{ id: "jab", name: "Femur jab", mult: 1 }] },
     caster: { name: "Marrow Cantor", attacks: [{ id: "hex", name: "Brittle hex", mult: 1 }] },
     skirmisher: { name: "Knuckle Pike", attacks: [{ id: "pike", name: "Pike thrust", mult: 1 }, { id: "trip", name: "Trip", mult: 0.7, w: 0.5 }] },
-    elite: { name: "Ossuary Captain", attacks: [{ id: "cleave", name: "Rib cleave", mult: 1 }, { id: "volley", name: "Bone volley", mult: 1.3, w: 0.35 }] } } },
+    elite: { name: "Rot-Feast Captain", attacks: [{ id: "cleave", name: "Rib cleave", mult: 1 }, { id: "volley", name: "Bone volley", mult: 1.3, w: 0.35 }] } } },
   iron_shades: { name: "Iron Shades", img: "assets/horde-iron.png", creatures: {
     grunt: { name: "Rust Shade", attacks: [{ id: "bash", name: "Gauntlet bash", mult: 1 }] },
-    caster: { name: "Forge Whisper", attacks: [{ id: "slag", name: "Slag lash", mult: 1 }] },
+    caster: { name: "Lie-Smith", attacks: [{ id: "slag", name: "Slag lash", mult: 1 }] },
     skirmisher: { name: "Chain Wraith", attacks: [{ id: "chain", name: "Chain whip", mult: 1 }] },
-    elite: { name: "Anvil Knight", attacks: [{ id: "hammer", name: "Hammerfall", mult: 1 }, { id: "quake", name: "Anvil quake", mult: 1.3, w: 0.35 }] } } },
+    elite: { name: "Warlord of Belial", attacks: [{ id: "hammer", name: "Hammerfall", mult: 1 }, { id: "quake", name: "Anvil quake", mult: 1.3, w: 0.35 }] } } },
   moss_court: { name: "Moss Court", img: "assets/horde-moss.png", creatures: {
-    grunt: { name: "Bog Courtier", attacks: [{ id: "grasp", name: "Root grasp", mult: 1 }] },
+    grunt: { name: "Kelp Courtier", attacks: [{ id: "grasp", name: "Root grasp", mult: 1 }] },
     caster: { name: "Spore Herald", attacks: [{ id: "spores", name: "Spore cloud", mult: 1 }, { id: "rot", name: "Rot curse", mult: 0.85, w: 0.5 }] },
     skirmisher: { name: "Thorn Page", attacks: [{ id: "thorn", name: "Thorn dart", mult: 1 }] },
-    elite: { name: "Lichen Regent", attacks: [{ id: "crown", name: "Crown of thorns", mult: 1 }, { id: "bloom", name: "Grave bloom", mult: 1.3, w: 0.35 }] } } },
+    elite: { name: "Coveting Regent", attacks: [{ id: "crown", name: "Crown of thorns", mult: 1 }, { id: "bloom", name: "Grave bloom", mult: 1.3, w: 0.35 }] } } },
   fallen_choir: { name: "Fallen Choir", img: "assets/horde-bone.png", creatures: {
     grunt: { name: "Hollow Chorister", attacks: [{ id: "wail", name: "Wail", mult: 1 }] },
     caster: { name: "Dirge Cantor", attacks: [{ id: "dirge", name: "Dirge", mult: 1 }, { id: "hush", name: "Deadly hush", mult: 0.85, w: 0.5 }] },
     skirmisher: { name: "Bell Shade", attacks: [{ id: "toll", name: "Toll strike", mult: 1 }] },
-    elite: { name: "Choirmaster Unsung", attacks: [{ id: "requiem", name: "Requiem", mult: 1 }, { id: "crescendo", name: "Crescendo", mult: 1.3, w: 0.35 }] } } },
+    elite: { name: "Choirmaster of the Fall", attacks: [{ id: "requiem", name: "Requiem", mult: 1 }, { id: "crescendo", name: "Crescendo", mult: 1.3, w: 0.35 }] } } },
   fly_court: { name: "Fly Court", img: "assets/horde-moss.png", creatures: {
-    grunt: { name: "Carrion Footman", attacks: [{ id: "bite", name: "Bite", mult: 1 }] },
+    grunt: { name: "Glutton Footman", attacks: [{ id: "bite", name: "Bite", mult: 1 }] },
     caster: { name: "Swarm Caller", attacks: [{ id: "swarm", name: "Swarm", mult: 1 }] },
     skirmisher: { name: "Gnat Lancer", attacks: [{ id: "lance", name: "Darting lance", mult: 1 }, { id: "buzz", name: "Buzzing feint", mult: 0.7, w: 0.5 }] },
-    elite: { name: "Lord of Flies", attacks: [{ id: "plague", name: "Plague breath", mult: 1 }, { id: "court", name: "Court descends", mult: 1.3, w: 0.35 }] } } },
+    elite: { name: "Seneschal of Flies", attacks: [{ id: "plague", name: "Plague breath", mult: 1 }, { id: "court", name: "Court descends", mult: 1.3, w: 0.35 }] } } },
   drowned_tide: { name: "Drowned Tide", img: "assets/horde-iron.png", creatures: {
     grunt: { name: "Brine Thrall", attacks: [{ id: "drag", name: "Drag under", mult: 1 }] },
     caster: { name: "Undertow Seer", attacks: [{ id: "surge", name: "Surge", mult: 1 }] },
@@ -165,7 +200,7 @@ const HORDE_ROSTER = {
     grunt: { name: "Masked Reveller", attacks: [{ id: "stab", name: "Fan blade", mult: 1 }] },
     caster: { name: "Velvet Mesmer", attacks: [{ id: "glamour", name: "Glamour", mult: 1 }, { id: "waltz", name: "Death waltz", mult: 0.85, w: 0.5 }] },
     skirmisher: { name: "Harlequin Knife", attacks: [{ id: "knife", name: "Flicker knife", mult: 1 }] },
-    elite: { name: "The Host Unmasked", attacks: [{ id: "unmask", name: "Unmasking", mult: 1 }, { id: "finale", name: "Grand finale", mult: 1.3, w: 0.35 }] } } }
+    elite: { name: "Herald of the Morning Star", attacks: [{ id: "unmask", name: "Unmasking", mult: 1 }, { id: "finale", name: "Grand finale", mult: 1.3, w: 0.35 }] } } }
 };
 const CREATURE_IDS = ["grunt", "caster", "skirmisher", "elite"];
 function bandFor(level) { const B = HORDE_CONFIG.bands; return B.find((b) => level >= b.min && level <= b.max) || B[B.length - 1]; }
@@ -176,7 +211,7 @@ function creatureStats(hordeId, creatureId, band) {
   const H = HORDE_ROSTER[hordeId] || HORDE_ROSTER.ash_walkers, c = H.creatures[creatureId] || H.creatures.grunt, a = CREATURE_BASE[creatureId] || CREATURE_BASE.grunt;
   const k = 1 + HORDE_CONFIG.bandScale * Math.max(0, (band || 1) - 1);
   const t = ((HORDE_CONFIG.creatureTune || {})[hordeId] || {})[creatureId] || {};
-  return { hordeId, creatureId, name: c.name, attacks: c.attacks, hp: a.hp * k * (t.hp || 1), atk: a.atk * k * (t.atk || 1), def: a.def, speed: a.speed };
+  return { hordeId, creatureId, name: typeof BESTIARY_LORE !== "undefined" ? finalCreatureName(hordeId, creatureId, c.name) : c.name, attacks: c.attacks, hp: a.hp * k * (t.hp || 1), atk: a.atk * k * (t.atk || 1), def: a.def, speed: a.speed };
 }
 // Optional 3D art manifest (Ko's art/manifest.json), read once at runtime, fully guarded.
 const ART = { manifest: null, tried: false, frames: {} };
@@ -236,13 +271,37 @@ function isoWeek(d) {
   const y0 = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
   return d.getUTCFullYear() + "-W" + String(Math.ceil(((d - y0) / 86400000 + 1) / 7)).padStart(2, "0");
 }
-function weeklyBoss(date) {
-  const week = isoWeek(date || new Date());
-  let h = 2166136261; for (const ch of week) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
-  const ids = Object.keys(HORDE_ROSTER), hordeId = ids[Math.floor(mulberry32(h >>> 0)() * ids.length)];
-  return { week, hordeId, name: HORDE_CONFIG.boss.names[hordeId] || "Weekly Boss" };
+function lordOf(hordeId) { const L = HORDE_CONFIG.lords; for (const id of Object.keys(L)) if (L[id].hordes.includes(hordeId)) return id; return null; }
+// Lord art: ArtBot sprites manifest (assets/sprites/manifest.json) lords.<id>, paths relative to assets/ (dir) and dir (files).
+// Guarded: before/without the manifest we still try assets/lords/<id>/sigil.png + banner.webp; <img> onerror falls back to the emoji sigil.
+const LORD_ART = { m: null, tried: false };
+function loadLordManifest() {
+  if (LORD_ART.tried || typeof fetch !== "function" || !HORDE_CONFIG.lordManifest) return; LORD_ART.tried = true;
+  try { fetch(HORDE_CONFIG.lordManifest, { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).then((j) => { if (j && j.lords) LORD_ART.m = j.lords; if (j && j.stalkers) LORD_ART.stalkers = j.stalkers; if (j && j.entries) LORD_ART.entries = j.entries; }).catch(() => {}); } catch (e) {}
 }
-function bossBeaten(week) { const w = (state && state[HORDE_CONFIG.boss.saveKey]) || {}; return !!w[week || weeklyBoss().week]; }
+function lordArt(lordId) {
+  loadLordManifest();
+  const m = LORD_ART.m || (ART.manifest && (ART.manifest.lords || (ART.manifest.battle_ui || {}).lords)), e = m && m[lordId];
+  const root = (x) => /^(assets|art)\//.test(x) ? x : "assets/" + x;
+  const dir = e && e.dir ? root(e.dir).replace(/\/?$/, "/") : HORDE_CONFIG.lordArtRoot + lordId + "/";
+  const f = (x, d) => { x = x || d; return x ? (/^(assets|art)\//.test(x) ? x : dir + x) : null; };
+  const sprite = e && e.frames ? { dir, frames: f(e.frames), atlas: e.atlas ? f(e.atlas) : null, clips: e.clips || null, views: e.views || null, height_m: e.height_m || null } : null;
+  return { dir, title: e && e.title || null, sigil: f(e && e.sigil, "sigil.png"), banner: f(e && e.banner, "banner.webp"), sprite, overlay: sprite || uiArt("boss_overlay"), fromManifest: !!e };
+}
+// Lords rotate weekly: ISO week number mod 4 over HORDE_CONFIG.lordOrder.
+function weeklyBoss(date) {
+  const week = isoWeek(date || new Date()), n = parseInt(week.split("-W")[1], 10) || 0;
+  const O = HORDE_CONFIG.lordOrder, lordId = O[n % O.length], lord = HORDE_CONFIG.lords[lordId];
+  return { week, lordId, hordeId: lord.hordes[0], name: lord.boss.name };
+}
+// bossWins save: { "<ISO week>": timestamp | true (legacy) | {t, lordId} }. Migration keeps old weeks as beaten.
+function bossWinsState() {
+  if (typeof state === "undefined" || !state) return {};
+  const k = HORDE_CONFIG.boss.saveKey, w = state[k] && typeof state[k] === "object" ? state[k] : {};
+  for (const wk of Object.keys(w)) { const v = w[wk]; if (v === true || typeof v === "number") w[wk] = { t: typeof v === "number" ? v : 0, lordId: null }; else if (!v || typeof v !== "object") delete w[wk]; }
+  state[k] = w; return w;
+}
+function bossBeaten(week) { return !!bossWinsState()[week || weeklyBoss().week]; }
 function ensureBoss() {
   const B = HORDE_CONFIG.boss;
   if (!B.enabled || typeof FIELD === "undefined") return null;
@@ -253,8 +312,8 @@ function ensureBoss() {
   const spot = hordeSpot();
   if (!spot) return null;
   const R = HORDE_ROSTER[wb.hordeId], level = Math.max(1, (state.level || 1) + B.levelAdd);
-  const h = { id: "boss-" + wb.week, boss: true, week: wb.week, kind: wb.hordeId, hordeId: wb.hordeId, band: bandFor(level).band, base: wb.name,
-    name: "👑 " + wb.name + " · Weekly Boss · Lvl " + level, level, count: 9, img: R.img, ...spot };
+  const h = { id: "boss-" + wb.week, boss: true, week: wb.week, lordId: wb.lordId, kind: wb.hordeId, hordeId: wb.hordeId, band: bandFor(level).band, base: wb.name,
+    name: HORDE_CONFIG.lords[wb.lordId].sigil + " " + wb.name + " · Weekly Boss · Lvl " + level, level, count: 9, img: R.img, ...spot };
   FIELD.hordes.push(h);
   return h;
 }
@@ -515,8 +574,12 @@ function newBattle(horde, playerLevel, skills, creatureId, rng) {
   const BB = HORDE_CONFIG.boss;
   const foeMax = Math.round(s.foeMax * cr.hp * (horde.boss ? BB.hpMult * (1 + (BB.hpPerLvl || 0) * level) : ease));
   const dmgScale = s.dmgScale * (horde.boss ? BB.atkMult : 1);
-  const trait = HORDE_CONFIG.traits[hordeId] || null;
-  return { dmgScale, trait, burn: 0, id: horde.id, name: horde.name, count: horde.count, img: horde.img, level, hordeId, creatureId: cid, creature: cr,
+  const lordId = horde.lordId || lordOf(hordeId), lord = lordId ? HORDE_CONFIG.lords[lordId] : null;
+  const trait = horde.boss && lord ? lord.boss.trait : (HORDE_CONFIG.traits[hordeId] || null);
+  const aura = !horde.boss && lord ? lord.aura : null;
+  let creature = cr;
+  if (horde.boss && lord) creature = { ...cr, id: "boss", name: lord.boss.name, attacks: lord.boss.attacks };
+  return { dmgScale, trait, aura, lordId, burn: 0, foeTurns: 0, id: horde.id, name: horde.name, count: horde.count, img: horde.img, level, hordeId, creatureId: horde.boss && lord ? "boss" : cid, creature,
     boss: !!horde.boss, week: horde.week || null, pl: playerLevel, skills, foe: foeMax, foeMax, you: s.youMax, youMax: s.youMax, turn: 0, focus: false, cd: 0, fury: 0 };
 }
 // action: "strike" | "special" | "guard" | "idle". Returns { dealt, taken, over: "win"|"lose"|null }
@@ -529,19 +592,22 @@ function battleStep(b, action, rng) {
   let dealt = 0, taken = 0;
   if (action === "strike" || action === "special") {
     let hit = (C.strikeBase + b.pl * C.strikePerLvl + Math.floor(rng() * C.strikeRand)) * (1 + b.skills * C.strikePerSkill);
-    if (action === "special") { hit *= C.specialMult; b.cd = C.specialEvery; }
+    if (action === "special") { hit *= C.specialMult; b.cd = C.specialEvery + (T && T.id === "hush" ? T.cdAdd : 0); }
     if (b.focus) { hit *= C.guardFocus; b.focus = false; }
     if (b.fury > 0) { hit *= C.furyMult; b.fury--; }
     if (rng() < C.critChance + ((b.gear && b.gear.crit) || 0)) { hit *= 1.5; crit = true; }
     if (b.creature) hit *= 1 - b.creature.def;
     if (b.gear) hit *= 1 + b.gear.atk;
+    const A0 = b.aura;
+    if (A0 && A0.id === "pride" && b.foe > b.foeMax * A0.above) hit *= A0.dmgTaken;
     dealt = Math.round(hit);
+    if (crit) b.critRiled = true;
     if (T && T.id === "veil" && !crit && rng() < T.dodge) { dealt = 0; ev.push("dodge"); }
     b.foe -= dealt;
     if (T && T.id === "thorns" && dealt > 0) { thorns = Math.max(1, Math.round(dealt * T.thornsFrac)); b.you -= thorns; ev.push("thorns"); }
   }
   let healed = 0;
-  if (action === "heal") { healed = Math.min(b.youMax - b.you, Math.round(b.youMax * C.potionHeal * (T && T.id === "undertow" ? T.healMult : 1))); b.you += healed; if (T && T.id === "undertow") ev.push("undertow"); }
+  if (action === "heal") { healed = Math.min(b.youMax - b.you, Math.round(b.youMax * C.potionHeal * (T && (T.id === "undertow" || T.id === "coils") ? T.healMult : 1))); b.you += healed; if (T && T.id === "undertow") ev.push("undertow"); }
   if (action === "fury") b.fury = C.furyTurns;
   if (action !== "special" && b.cd > 0) b.cd--;
   b.turn++;
@@ -563,14 +629,23 @@ function battleStep(b, action, rng) {
     back *= b.creature.atk * atk.mult; atkName = atk.name;
     if (rng() < Math.max(0, (b.creature.speed - 1) * 0.5)) back *= 1.5; // quick follow-up hit at half damage
   }
+  const A = b.aura; b.foeTurns = (b.foeTurns || 0) + 1;
+  if (A && A.id === "war") back *= A.atk;
+  if (A && A.id === "envy" && b.critRiled) { back *= A.afterCrit; ev.push("envy"); }
+  b.critRiled = false;
+  if (T && T.id === "mirror" && b.foeTurns % T.every === 0) { back *= T.mult; ev.push("mirror"); atkName = T.move; }
+  if (T && T.id === "morningstar" && b.foeTurns % T.every === 0) { back *= T.mult; ev.push("morningstar"); const L = HORDE_CONFIG.lords[b.lordId]; if (L && L.boss.fall) atkName = L.boss.fall; }
+  if (T && T.id === "ambush" && b.foeTurns === 1) { back *= T.mult; ev.push("ambush"); }
   if (T && T.id === "crescendo" && b.foe < b.foeMax * T.below) { back *= T.atkMult; ev.push("crescendo"); }
   if (T && T.id === "swarm" && rng() < T.chance) { back *= 1 + T.mult; ev.push("swarm"); }
-  if (action === "guard") { back *= (T && T.id === "guardbreak") ? T.guardTaken : C.guardTaken; b.focus = true; if (T && T.id === "guardbreak") ev.push("guardbreak"); }
+  if (action === "guard") { back *= (T && (T.id === "guardbreak" || T.id === "coils")) ? T.guardTaken : C.guardTaken; b.focus = true; if (T && T.id === "guardbreak") ev.push("guardbreak"); }
   if (b.gear) back *= 1 - b.gear.def;
   if (b.gear && b.gear.dodge && back > 0 && rng() < b.gear.dodge) { back = 0; ev.push("dodge"); }
   taken = Math.max(1, Math.round(back));
   b.you -= taken;
-  if (T && T.id === "burn") {
+  const steal = (A && A.id === "gluttony" ? A.steal : 0) + (T && (T.id === "plaguefeast" || T.id === "feast") ? T.steal : 0);
+  if (steal && b.foe < b.foeMax) { const h = Math.min(b.foeMax - b.foe, Math.round(taken * steal)); b.foe += h; regrow += h; if (h) ev.push("feast"); }
+  if (T && (T.id === "burn" || T.id === "hellfire")) {
     if (b.burn > 0) { burnDmg = Math.max(1, Math.round(b.youMax * T.burnFrac)); b.you -= burnDmg; b.burn--; ev.push("burn"); }
     b.burn = T.burnTurns;
   }
@@ -737,7 +812,7 @@ function openSatchel() {
   openSatchel.open = true;
   const p = potions(), P = HORDE_CONFIG.potionPrice;
   modal.hidden = false;
-  modal.innerHTML = `<div class="cutscene satchel"><div class="eyebrow">SATCHEL</div><h2>Potions</h2><p class="note">HP ${playerHp()} / ${playerMaxHp()}. Gold ${state.coins || 0}. Rest (stand still) to recover HP.</p><div class="lc-hp"><i style="width:${playerHp() / playerMaxHp() * 100}%"></i></div><p>Healing potion ×${p.heal || 0} · Fury potion ×${p.fury || 0}</p><div class="actions"><button class="ghost" data-buy="heal">Buy healing (${P.heal}g)</button><button class="ghost" data-buy="fury">Buy fury (${P.fury}g)</button><label class="toggle lc-vibe"><input type="checkbox" data-vibrate ${HAPTICS.on ? "checked" : ""}> Vibration (crits, wins, defeats)</label><button class="ghost" data-stats>Battle record</button><button class="ghost" data-tut>How battles work</button><button class="primary" data-satchel-close>Close</button></div></div>`;
+  modal.innerHTML = `<div class="cutscene satchel"><div class="eyebrow">SATCHEL</div><h2>Potions</h2><p class="note">HP ${playerHp()} / ${playerMaxHp()}. Gold ${state.coins || 0}. Rest (stand still) to recover HP.</p><div class="lc-hp"><i style="width:${playerHp() / playerMaxHp() * 100}%"></i></div><p>Healing potion ×${p.heal || 0} · Fury potion ×${p.fury || 0}</p><div class="actions"><button class="ghost" data-buy="heal">Buy healing (${P.heal}g)</button><button class="ghost" data-buy="fury">Buy fury (${P.fury}g)</button><label class="toggle lc-vibe"><input type="checkbox" data-vibrate ${HAPTICS.on ? "checked" : ""}> Vibration (crits, wins, defeats)</label>${activeGate() != null ? `<button class="primary lc-shadow-btn" data-shadow-open>🪞 Face your Shadow (L${activeGate()})</button>` : ""}<button class="ghost" data-stats>Battle record</button><button class="ghost" data-bestiary>Bestiary</button><button class="ghost" data-tut>How battles work</button><button class="primary" data-satchel-close>Close</button></div></div>`;
 }
 document.addEventListener("click", (e) => {
   const vib = e.target.closest && e.target.closest("[data-vibrate]");
@@ -763,7 +838,8 @@ function openBattle(id) {
   if (battle.gear.hp) { battle.youMax += battle.gear.hp; battle.you = Math.min(battle.youMax, battle.you + battle.gear.hp); }
   loadArtManifest();
   if (battle.boss) { battle.creatureId = "boss"; battle.creature = { ...battle.creature, id: "boss", name: horde.base || "Weekly Boss" }; }
-  const cur = { boss: battle.boss, spawnId: horde.id, hordeId: battle.hordeId, creatureId: battle.creatureId, creatureName: battle.creature.name, band: horde.band || bandFor(battle.level).band, level: battle.level, art: artFor(battle.hordeId, battle.creatureId) };
+  const cur = { lordId: battle.lordId, lordArt: battle.lordId ? lordArt(battle.lordId) : null, boss: battle.boss, spawnId: horde.id, hordeId: battle.hordeId, creatureId: battle.creatureId, creatureName: battle.creature.name, band: horde.band || bandFor(battle.level).band, level: battle.level, art: artFor(battle.hordeId, battle.creatureId) };
+  try { markSeen(battle); save(); } catch (e) {}
   battle.current = cur; LCCurrent.v = cur;
   try { window.dispatchEvent(new CustomEvent("lifecraft:battlecreature", { detail: cur })); } catch (e) {}
   battle.log = battle.creature.name + " leads the " + horde.name + ". Strike, guard, or use your move. Standing idle invites a blow. A loss takes nothing.";
@@ -845,6 +921,8 @@ function attackFor(cls, level) {
 // Life-size horde: N cut-out figures on depth rows, each with its own ground shadow, sway phase and
 // parallax depth. Phase classes on .cutscene drive lunge (answer), recoil (strike) and idle breathing.
 function hordeFigures(b) {
+  if (b.stalker) return `<div class="lc-horde lc-stalker-fig"><span class="lc-fig" style="--x:0%;--z:0px;--s:1;--d:0s">${stalkerFigure(b.stalker)}</span></div>`;
+  if (b.shadow) return `<div class="lc-horde lc-shadow-fig"><span class="lc-fig" style="--x:0%;--z:0px;--s:1;--d:0s"><i class="lc-shadow"></i><i class="lc-shadow-aura"></i><img src="${typeof charArt === "function" ? charArt(state.className, state.level, state.gender) : ""}" alt=""></span><i class="lc-embers"></i></div>`;
   const src = String(b.img || "assets/horde-ash.png").replace(/(-cut)?\.png$/, "-cut.png");
   const n = Math.max(1, Math.min(HORDE_CONFIG.battleFigures, Math.ceil((b.count || 3) / 2)));
   // Horde art is a 16:9 group cut-out: one life-size front rank plus darker echo ranks behind for depth.
@@ -867,12 +945,15 @@ function paintBattle() {
   const fx = (battle.crit ? " crit" : "") + (battle.phase === "potion" ? " potion-" + battle.potion : "");
   const burst = battle.phase === "potion" ? `<div class="lc-burst">${Array.from({ length: 14 }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div>` : "";
   const heal = battle.phase === "potion" && battle.healed ? `<b class="dmg heal">+${battle.healed}</b>` : "";
-  modal.innerHTML = `<div class="cutscene hit gate lc3d${battle.boss ? " lc-boss" : ""}${fx} phase-${phase} ${battle.struck && battle.phase !== "potion" ? "shake" : ""}" data-cls="${esc(state.className)}" data-gender="${esc(state.gender || "male")}"><img class="backdrop" src="assets/battle-gate.jpg" alt=""><div class="flash"></div><div class="eyebrow">HORDE GATE</div><h2>${esc(battle.name)}</h2><div class="lc-stage"><div class="lc-floor"></div><div class="lc-fog"></div>${burst}${heal}<div class="duel"><div class="duelist you"><img src="${charArt(state.className, state.level, state.gender)}" alt=""><b>You</b><small data-you-hp>${Math.max(0, battle.you)} / ${battle.youMax}</small><i style="width:${youPct}%"></i></div><div class="pack-wrap">${battle.boss ? `<div class="lc-boss-aura"></div><div class="lc-sprite lc-boss-overlay" aria-hidden="true"></div>` : ""}${dmg}${sparks}${hordeFigures(battle)}</div><div class="duelist foe"><b>${esc(battle.name)}</b>${battle.trait ? `<span class="lc-trait" data-trait="${battle.trait.id}" title="${esc(battle.trait.tip)}" aria-label="${esc(battle.trait.name + ": " + battle.trait.tip)}"><b class="lc-ticon">${battle.trait.icon}</b>${esc(battle.trait.name)}</span>` : ""}<small>${esc(battle.creature ? battle.creature.name : "")} · ${battle.count} figures · <span data-foe-hp>${Math.max(0, battle.foe)} / ${battle.foeMax}</span></small><i style="width:${foePct}%"></i></div></div></div><p class="note">${esc(battle.log)}</p><div class="actions"><button class="primary" data-act="special" ${battle.cd > 0 ? "disabled" : ""}>${sp}</button><button class="ghost" data-act="strike">Strike</button><button class="ghost" data-act="guard">Guard</button><button class="ghost lc-chip lc-rarity lc-rarity-uncommon" data-act="potion" data-id="heal" ${potions().heal > 0 ? "" : "disabled"}>Heal ×${potions().heal || 0}</button><button class="ghost lc-chip lc-rarity lc-rarity-rare" data-act="potion" data-id="fury" ${potions().fury > 0 ? "" : "disabled"}>Fury ×${potions().fury || 0}</button><button class="ghost" data-act="leave-battle">Leave</button><button class="ghost lc-tut-btn" data-tut aria-label="How battles work">?</button></div><div class="lc-shop"><small>${battle.gear && (battle.gear.atk || battle.gear.def) ? `<span class="lc-gear" title="From equipped gear">Gear +${Math.round(battle.gear.atk * 100)}% atk · -${Math.round(battle.gear.def * 100)}% dmg</span> · ` : ""}Turn ${battle.turn + 1}${battle.fury ? " · fury " + battle.fury : ""}${battle.focus ? " · focused" : ""} · Gold ${state.coins || 0}</small><button class="ghost" data-buy="heal">Buy heal ${HORDE_CONFIG.potionPrice.heal}g</button><button class="ghost" data-buy="fury">Buy fury ${HORDE_CONFIG.potionPrice.fury}g</button></div></div>`;
+  modal.innerHTML = `<div class="cutscene hit gate lc3d${battle.boss ? " lc-boss" : ""}${fx} phase-${phase} ${battle.struck && battle.phase !== "potion" ? "shake" : ""}" data-cls="${esc(state.className)}" data-gender="${esc(state.gender || "male")}"><img class="backdrop" src="assets/battle-gate.jpg" alt=""><div class="flash"></div>${lordBanner(battle)}<h2>${esc(battle.name)}</h2><div class="lc-stage"><div class="lc-floor"></div><div class="lc-fog"></div>${burst}${heal}<div class="duel"><div class="duelist you"><img src="${charArt(state.className, state.level, state.gender)}" alt=""><b>You</b><small data-you-hp>${Math.max(0, battle.you)} / ${battle.youMax}</small><i style="width:${youPct}%"></i></div><div class="pack-wrap">${battle.boss ? `<div class="lc-boss-aura"></div><div class="lc-sprite lc-boss-overlay" aria-hidden="true"></div>` : ""}${dmg}${sparks}${hordeFigures(battle)}</div><div class="duelist foe"><b>${esc(battle.name)}</b>${battle.trait ? `<span class="lc-trait" data-trait="${battle.trait.id}" title="${esc(battle.trait.tip)}" aria-label="${esc(battle.trait.name + ": " + battle.trait.tip)}"><b class="lc-ticon">${battle.trait.icon}</b>${esc(battle.trait.name)}</span>` : ""}<small>${esc(battle.creature ? battle.creature.name : "")} · ${battle.count} figures · <span data-foe-hp>${Math.max(0, battle.foe)} / ${battle.foeMax}</span></small><i style="width:${foePct}%"></i></div></div></div><p class="note">${esc(battle.log)}</p><div class="actions"><button class="primary" data-act="special" ${battle.cd > 0 ? "disabled" : ""}>${sp}</button><button class="ghost" data-act="strike">Strike</button><button class="ghost" data-act="guard">Guard</button><button class="ghost lc-chip lc-rarity lc-rarity-uncommon" data-act="potion" data-id="heal" ${potions().heal > 0 ? "" : "disabled"}>Heal ×${potions().heal || 0}</button><button class="ghost lc-chip lc-rarity lc-rarity-rare" data-act="potion" data-id="fury" ${potions().fury > 0 ? "" : "disabled"}>Fury ×${potions().fury || 0}</button><button class="ghost" data-act="leave-battle">Leave</button><button class="ghost lc-tut-btn" data-tut aria-label="How battles work">?</button></div><div class="lc-shop"><small>${battle.gear && (battle.gear.atk || battle.gear.def) ? `<span class="lc-gear" title="From equipped gear">Gear +${Math.round(battle.gear.atk * 100)}% atk · -${Math.round(battle.gear.def * 100)}% dmg</span> · ` : ""}Turn ${battle.turn + 1}${battle.fury ? " · fury " + battle.fury : ""}${battle.focus ? " · focused" : ""} · Gold ${state.coins || 0}</small><button class="ghost" data-buy="heal">Buy heal ${HORDE_CONFIG.potionPrice.heal}g</button><button class="ghost" data-buy="fury">Buy fury ${HORDE_CONFIG.potionPrice.fury}g</button></div></div>`;
   if (battle.boss) paintBossOverlay();
+  if (battle.stalker) dressStalker();
 }
 function winBattle() {
   const b = battle;
   if (!b) return;
+  if (b.shadow) return shadowWin(b);
+  if (b.stalker) return stalkerWin(b);
   const C = HORDE_CONFIG;
   const horde = FIELD.hordes.find((item) => item.id === b.id) || { name: b.name };
   const BM = b.boss ? C.boss : null;
@@ -881,6 +962,7 @@ function winBattle() {
   const result = LifeCraftEngine.completeQuest(state, quest, { seal: "horde" });
   if (result.success) {
     state = { ...state, ...result.updatedUser };
+    shadowGateApply(state);
     if (BM && !isGearDrop(result.chest)) result.chest = bossJewel(); // boss loot is always gear
     randomizeDrop(result.chest, state.level, null, BM ? { minRarity: BM.minRarity } : null);
     if (BM && result.chest.kind !== "ring" && result.chest.kind !== "necklace") keepDrop(result.chest);
@@ -893,7 +975,7 @@ function winBattle() {
   if (Math.random() < C.potionDropChance) { potion = Math.random() < 0.6 ? "heal" : "fury"; potions()[potion]++; }
   save();
   battle = null; lcSound("music", "hub");
-  if (BM) { state[BM.saveKey] = { ...(state[BM.saveKey] || {}), [b.week]: Date.now() }; const bi = FIELD.hordes.findIndex((h) => h.id === b.id); if (bi >= 0) FIELD.hordes.splice(bi, 1); save(); }
+  if (BM) { const bw = bossWinsState(); bw[b.week] = { t: Date.now(), lordId: b.lordId || null }; state[BM.saveKey] = bw; const bi = FIELD.hordes.findIndex((h) => h.id === b.id); if (bi >= 0) FIELD.hordes.splice(bi, 1); save(); }
   else respawnHorde(b.id);
   world.gated = "";
   const drop = result.success ? result.chest : null;
@@ -936,6 +1018,13 @@ function decorateReveal(drop) {
     else if (k === "legendary") setTimeout(() => SFX.play("crit"), 200);
   } catch (e) {}
 }
+function lordBanner(b) {
+  if (b.shadow) return `<div class="lc-lord lc-shadow-tag" style="--lord:#b06bff"><b class="lc-lord-sigil">🪞</b><span>${b.final ? "THE FINAL SHADOW" : "YOUR SHADOW · LEVEL " + b.gate + " GATE"}</span><small class="lc-lord-aura" title="${esc(b.trait.tip)}">Mirror</small></div>`;
+  const L = b.lordId && HORDE_CONFIG.lords[b.lordId];
+  if (!L) return `<div class="eyebrow">HORDE GATE</div>`;
+  const art = lordArt(b.lordId), A = b.boss ? b.trait : b.aura;
+  return `<div class="lc-lord${art.banner ? " lc-lord-bn" : ""}" data-lord="${b.lordId}" style="--lord:${L.color};${art.banner ? `--banner:url('${art.banner}')` : ""}" title="${esc(L.lore)}">${art.sigil ? `<img class="lc-lord-sigil" src="${art.sigil}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'lc-lord-sigil',textContent:'${L.sigil}'}))">` : `<b class="lc-lord-sigil">${L.sigil}</b>`}<span>${b.boss ? "THE LORD HIMSELF" : "LEGION OF " + esc(L.name.toUpperCase())}</span>${A ? `<small class="lc-lord-aura" title="${esc(A.tip)}">${esc(A.name)}</small>` : ""}</div>`;
+}
 function paintBossOverlay() { const el = document.querySelector("#modal .lc-boss-overlay"); if (el && !el.classList.contains("on")) spriteSheet(el, uiArt("boss_overlay"), ["loop"]); }
 // ---- Battle stats/history (state.battleStats, versioned; migrate() fills missing fields, never drops data) ----
 const STATS_VER = 1, STATS_RECENT = 10;
@@ -970,7 +1059,9 @@ function openStats() {
   if (!st || battle) return;
   openSatchel.open = false;
   const total = st.wins + st.losses, pct = total ? Math.round(st.wins / total * 100) : 0;
-  const hordes = Object.keys(HORDE_ROSTER).map((id) => `<li><span>${esc(HORDE_ROSTER[id].name)}</span><b>${st.byHorde[id] || 0}</b></li>`).join("");
+  const bw = bossWinsState();
+  const hordes = Object.keys(HORDE_CONFIG.lords).map((lid) => { const L = HORDE_CONFIG.lords[lid], n = L.hordes.reduce((a, h) => a + (st.byHorde[h] || 0), 0), bossN = Object.values(bw).filter((v) => v && v.lordId === lid).length;
+    return `<li class="lc-st-lord" style="--lord:${L.color};--banner:url('${lordArt(lid).banner}')"><span><img class="lc-lord-sigil" src="${lordArt(lid).sigil}" alt="${L.sigil}" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'lc-lord-sigil',textContent:'${L.sigil}'}))"> ${esc(L.name)} <small>${esc(L.sin)}</small></span><b>${n}${bossN ? ` <small>· 👑${bossN}</small>` : ""}</b></li>` + L.hordes.map((id) => `<li class="lc-st-sub"><span>${esc(HORDE_ROSTER[id].name)}</span><b>${st.byHorde[id] || 0}</b></li>`).join(""); }).join("");
   const r = st.rarest;
   const rare = r ? `<div class="lc-st-rare ${rarityClass(r.rarity)} lc-chip"><span class="lc-r-badge">${esc(r.rarity)}${r.ilvl ? ` <small>Item level ${r.ilvl}</small>` : ""}</span><b class="lc-st-rname">${esc(r.name)}</b>${r.lines ? `<ul class="lc-r-lines">${r.lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}</div>` : `<p class="note">No drops yet. Win a fight!</p>`;
   const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "now" : m < 60 ? m + "m" : m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; };
@@ -980,14 +1071,117 @@ function openStats() {
     <div class="lc-st-grid"><div><b>${st.wins}</b><small>Wins</small></div><div><b>${st.losses}</b><small>Losses</small></div><div><b>${pct}%</b><small>Win rate</small></div>
     <div><b>${st.streak}</b><small>Streak</small></div><div><b>${st.best}</b><small>Best streak</small></div><div><b>${st.bosses}</b><small>Bosses</small></div>
     <div><b>${st.xp}</b><small>XP earned</small></div><div><b>${st.gold}</b><small>Gold earned</small></div></div>
-    <h3>Rarest drop</h3>${rare}<h3>Hordes defeated</h3><ul class="lc-st-hordes">${hordes}</ul><h3>Last fights</h3><ul class="lc-st-recent">${recent}</ul>
-    <div class="actions"><button class="ghost" data-stats-back>Back to Satchel</button><button class="primary" data-satchel-close>Close</button></div></div>`;
+    <h3>Rarest drop</h3>${rare}<h3>Wins per lord</h3><ul class="lc-st-hordes">${hordes}</ul>${stalkerCodexHtml()}<h3>Last fights</h3><ul class="lc-st-recent">${recent}</ul>
+    <div class="actions"><button class="ghost" data-bestiary>Bestiary</button><button class="ghost" data-stats-back>Back to Satchel</button><button class="primary" data-satchel-close>Close</button></div></div>`;
 }
 document.addEventListener("click", (e) => {
   const t = e.target.closest ? e.target : null; if (!t) return;
   if (t.closest("[data-stats]")) { e.stopPropagation(); openStats(); return; }
   if (t.closest("[data-stats-back]")) { e.stopPropagation(); const m = document.getElementById("modal"); m.hidden = true; m.innerHTML = ""; openSatchel(); }
 }, true);
+// ---- Shadow Self: gates, XP bank, mirror battle ----
+function shadowState() {
+  if (typeof state === "undefined" || !state) return null;
+  const o = state.shadowGates && typeof state.shadowGates === "object" ? state.shadowGates : {};
+  if (typeof o.cleared !== "object" || !o.cleared) o.cleared = {};
+  if (typeof o.tries !== "object" || !o.tries) o.tries = {};
+  if (typeof o.bank !== "number" || !(o.bank >= 0)) o.bank = 0;
+  o.final = !!o.final; o.v = 1;
+  state.shadowGates = o; return o;
+}
+function xpCost(L) { const E = typeof LifeCraftEngine !== "undefined" ? LifeCraftEngine : null; return E && E.xpToNext ? E.xpToNext(L) : Math.floor(100 * Math.pow(Math.max(1, L), 1.15)); }
+function activeGate(user) {
+  const S = HORDE_CONFIG.shadow, u = user || state; if (!S.enabled || !u) return null;
+  const sg = shadowState(); const L = u.level || 1;
+  for (const g of S.gates) if (L >= g && !(sg && sg.cleared[g])) return g;
+  return null;
+}
+// Enforce the gate on a user object: anything past the gate level (levels and XP) goes to the bank. Idempotent.
+// Lily: call LCBattle.shadowGateApply(user) in engine completeQuest before level-ups (see SHADOW-SPEC.md).
+function shadowGateApply(user) {
+  const u = user || state, sg = shadowState(); if (!u || !sg) return 0;
+  const g = activeGate(u); if (g == null) return 0;
+  let banked = Math.max(0, u.xp || 0);
+  while ((u.level || 1) > g) { u.level--; banked += xpCost(u.level); u.talents = Math.max(0, (u.talents || 0) - 1); }
+  u.xp = 0; sg.bank += banked;
+  return banked;
+}
+function shadowRelease() {
+  const sg = shadowState(); if (!sg || !sg.bank) return 0;
+  const n = sg.bank; sg.bank = 0; state.xp = (state.xp || 0) + n;
+  while (state.xp >= xpCost(state.level)) { state.xp -= xpCost(state.level); state.level++; state.talents = (state.talents || 0) + 1; if (activeGate()) { shadowGateApply(); break; } }
+  return n;
+}
+function shadowTaunt(gate) {
+  const S = HORDE_CONFIG.shadow, sg = shadowState(); // escalates with the gate and with each retry
+  const lines = S.taunts[Math.max(0, Math.min(S.taunts.length - 1, Math.max(S.gates.indexOf(gate) >> 1, (sg && sg.tries[gate]) || 0)))];
+  return lines[Math.floor(Math.random() * lines.length)];
+}
+function newShadowBattle(gate, user, rng, gearOverride) {
+  const S = HORDE_CONFIG.shadow, u = user || state, pl = u.level || 1, level = pl + S.ahead;
+  const b = newBattle({ id: "shadow-" + gate, level, hordeId: "velvet_masque", name: "Your Shadow", count: 1 }, pl, (u.skills || []).length, "elite", rng);
+  const atk = typeof attackFor === "function" && u.className ? attackFor(u.className, pl) : { name: "Mirror move" };
+  b.shadow = true; b.gate = gate; b.final = gate === S.gates[S.gates.length - 1]; b.lordId = null; b.aura = null;
+  b.trait = { id: "mirror", icon: "🪞", name: "Mirror", tip: "Your Shadow copies you: every " + S.mirrorEvery + " turns it casts your own " + atk.name + " back at you.", every: S.mirrorEvery, mult: S.mirrorMult, move: atk.name };
+  b.creature = { ...b.creature, id: "shadow", name: "Shadow " + (u.name || "Self"), def: 0.05, speed: 1, atk: 1, attacks: [{ id: "mirror", name: "Mirrored strike", mult: 1 }, { id: "sneer", name: "Shadow lunge", mult: 1.15, w: 0.5 }] };
+  b.creatureId = "shadow";
+  const g = gearOverride || gearBonus(u);
+  b.foeMax = b.foe = Math.round(b.foeMax / (b.creature.hp || 1) * S.hpMult * (1 + g.atk * S.gearMirror));
+  b.dmgScale = (b.dmgScale || 1) * S.atkMult * (1 - (S.atkLvlEase || 0) * Math.min(1, level / 100)) * (1 + g.def * S.gearMirror);
+  b.name = b.final ? "Your Shadow, Unbound" : "Your Shadow";
+  return b;
+}
+function openShadow() {
+  const gate = activeGate(); if (gate == null) return false;
+  const m = document.getElementById("modal");
+  if (battle && (m.hidden || !m.querySelector(".lc3d"))) battle = null;
+  if (battle) return false;
+  openSatchel.open = false; m.hidden = true; m.innerHTML = "";
+  battle = newShadowBattle(gate, state);
+  guardCombatMusic(); lcSound("music", "combat");
+  battle.you = playerHp(); battle.gear = gearBonus(state);
+  if (battle.gear.hp) { battle.youMax += battle.gear.hp; battle.you = Math.min(battle.youMax, battle.you + battle.gear.hp); }
+  const cur = { shadow: true, gate, final: battle.final, lordId: null, hordeId: "shadow", creatureId: "shadow", creatureName: battle.creature.name, level: battle.level, art: { dir: "art/shadow/", fallback: "css" } };
+  battle.current = cur; LCCurrent.v = cur;
+  try { window.dispatchEvent(new CustomEvent("lifecraft:battlecreature", { detail: cur })); } catch (e) {}
+  battle.log = "\u201c" + shadowTaunt(gate) + "\u201d Your Shadow blocks the way past level " + gate + ". A loss costs nothing.";
+  paintBattle(); armIdle(); fanfare("gate");
+  return true;
+}
+function shadowWin(b) {
+  const S = HORDE_CONFIG.shadow, sg = shadowState(), C = HORDE_CONFIG;
+  sg.cleared[b.gate] = Date.now();
+  const xp = Math.round((C.xpBase + b.level * C.xpPerLvl) * S.xpMult), gold = Math.round((C.goldBase + b.level * C.goldPerLvl) * S.goldMult);
+  const released = shadowRelease();
+  state.coins = (state.coins || 0) + gold; sg.bank += 0; state.xp = (state.xp || 0) + xp;
+  while (state.xp >= xpCost(state.level)) { state.xp -= xpCost(state.level); state.level++; state.talents = (state.talents || 0) + 1; if (activeGate()) { shadowGateApply(); break; } }
+  const drop = randomizeDrop(bossJewel(), state.level, null, { minRarity: b.final ? S.finalRarity : S.minRarity, rarity: b.final ? S.finalRarity : undefined });
+  drop.name = b.final ? "Crown of the Unbound Self" : "Shard of Your Shadow"; drop.text = b.final ? "You beat the last of yourself." : "A piece of the Shadow, yours now.";
+  state.trinkets = state.trinkets || []; state.trinkets.unshift(drop);
+  if (b.final) { sg.final = Date.now(); state.title = S.finalTitle; }
+  state.hp = Math.max(1, b.you);
+  try { recordFight({ ...b, hordeId: "shadow" }, "win", { xp, gold, drop }); } catch (e) {}
+  save();
+  battle = null; lcSound("music", "hub");
+  const note = b.final
+    ? `The Shadow kneels, and is gone. You are whole. +${xp} XP · +${gold} gold · title “${S.finalTitle}”. ${released ? released + " banked XP released." : ""}`
+    : `Your Shadow breaks apart. The way past level ${b.gate} is open. +${xp} XP · +${gold} gold. ${released ? released + " banked XP released." : ""}`;
+  revealRitual(drop.name, drop.img, esc(note), b.final ? "THE FINAL SHADOW FALLS" : "YOUR SHADOW FALLS", xp, drop.rarity);
+  decorateReveal(drop);
+  SFX.play("victory"); HAPTICS.buzz("victory"); setTimeout(() => SFX.play("levelup"), 450);
+  paintShadowBanner(); paintWorld && paintWorld();
+}
+function paintShadowBanner() {
+  if (typeof document === "undefined" || !document.body || typeof state === "undefined") return;
+  let el = document.getElementById("lc-shadow-banner");
+  const g = activeGate();
+  if (g == null) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement("button"); el.id = "lc-shadow-banner"; el.type = "button"; el.setAttribute("data-shadow-open", ""); document.body.appendChild(el); }
+  const sg = shadowState();
+  el.innerHTML = `<b>🪞 Your Shadow awaits</b><small>Level ${g} gate${sg.bank ? ` · ${sg.bank} XP banked` : ""}${g === HORDE_CONFIG.shadow.gates[HORDE_CONFIG.shadow.gates.length - 1] ? " · FINAL" : ""}</small>`;
+}
+document.addEventListener("click", (e) => { const t = e.target.closest && e.target.closest("[data-shadow-open]"); if (t) { e.stopPropagation(); openShadow(); } }, true);
+document.addEventListener("DOMContentLoaded", () => { setInterval(() => { try { if (!battle && activeGate() != null) shadowGateApply(); paintShadowBanner(); } catch (e) {} }, 3000); setTimeout(paintShadowBanner, 800); });
 // ---- First-fight tutorial: 4 short steps, skippable, shown once (state.battleTutorial + localStorage fallback),
 // replayable from the battle "?" button or the Satchel. The horde's idle auto-attack is paused while it's open.
 const TUTORIAL = [
@@ -1029,10 +1223,12 @@ function loseBattle() {
   battle = null; lcSound("music", "hub");
   state.hp = Math.max(1, Math.round(playerMaxHp() * HORDE_CONFIG.defeatHpRestore));
   loseBattle.lastId = b ? b.id : null;
+  if (b && b.stalker) stalkerEscape(b);
+  if (b && b.shadow) { const sg = shadowState(); sg.tries[b.gate] = (sg.tries[b.gate] || 0) + 1; }
   try { recordFight(b, "lose"); } catch (e) {}
   save();
   SFX.play("defeat"); HAPTICS.buzz("defeat");
-  const again = loseBattle.lastId && FIELD.hordes.some((h) => h.id === loseBattle.lastId) ? `<button class="primary" data-battle-refight="${esc(loseBattle.lastId)}">Fight again</button>` : "";
+  const again = loseBattle.lastId && (String(loseBattle.lastId).startsWith("shadow-") || FIELD.hordes.some((h) => h.id === loseBattle.lastId)) ? `<button class="primary" data-battle-refight="${esc(loseBattle.lastId)}">Fight again</button>` : "";
   document.getElementById("modal").innerHTML = `<div class="cutscene lc-defeat"><div class="eyebrow">NOT THIS TIME</div><h2>The horde holds. You're restored, try again!</h2><p class="note">HP fully restored. No XP, gold, items, or potions were lost. Tip: guard to set up a big blow and use your class move when it's ready.</p><div class="actions">${again}<button class="ghost" data-act="close">Back to the map</button></div></div>`;
   paintSatchelBtn();
 }
@@ -1041,6 +1237,342 @@ document.addEventListener("click", (e) => {
   if (!btn) return;
   e.stopPropagation();
   const m = document.getElementById("modal"); m.hidden = true; m.innerHTML = "";
-  openBattle(btn.dataset.battleRefight);
+  if (String(btn.dataset.battleRefight).startsWith("shadow-")) openShadow(); else openBattle(btn.dataset.battleRefight);
 }, true);
-window.LCBattle = { openStats, recordFight, battleStatsState, openTutorial, closeTutorial, tutorialSeen, TUTORIAL, weeklyBoss, isoWeek, ensureBoss, bossBeaten, uiArt, spriteSheet, rollGear, randomizeDrop, equippedRolls, rarityClass, decorateReveal, RARITY_ORDER, atkCurve, defCurve, typicalGear, battleStats, gearBonus, HAPTICS, get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };
+// 30 original stalkers. place: any|park|alley|water|road|woods|home; hours: [from, to) local (wraps midnight) or null; weather is flavour only.
+const STALKERS = {
+  butcher_hollow: { name: "The Butcher of Hollow Lane", intro: "A wet chop echoes from a doorway that wasn't there a moment ago.", weapon: "cleaver", place: "alley", hours: [19, 5], rarity: "Rare", trait: { id: "burn", name: "Deep Cuts", tip: "His cleaver opens wounds that keep bleeding for 2 turns.", burnFrac: 0.03, burnTurns: 2 } },
+  grinning_gus: { name: "Grinning Gus", intro: "A carnival tune drifts from nowhere. Gus is still smiling. Gus is always smiling.", weapon: "balloon wire", place: "park", hours: null, rarity: "Uncommon", trait: { id: "ambush", name: "Surprise!", tip: "His first blow lands twice as hard.", mult: 2 } },
+  lantern_man: { name: "The Lantern Man", intro: "A swinging light on the path ahead. It doesn't get closer. Then it is right beside you.", weapon: "hooked lantern", place: "any", hours: [18, 21], rarity: "Rare", trait: { id: "veil", name: "False Light", tip: "You strike at the light, not the man: a chance to miss.", dodge: 0.15 } },
+  the_gentleman: { name: "The Gentleman", intro: "A tall figure in a pressed suit tips a hat over a face that isn't there.", weapon: "walking cane", place: "road", hours: [20, 4], rarity: "Epic", trait: { id: "guardbreak", name: "Impeccable Manners", tip: "He waits politely for your guard to drop: guarding blocks less.", guardTaken: 0.55 } },
+  sister_hush: { name: "Sister Hush", intro: "Someone behind you whispers 'shhh'. The birds stop singing.", weapon: "rosary garrote", place: "park", hours: null, rarity: "Uncommon", trait: { id: "hush", name: "Vow of Silence", tip: "Your class move takes an extra turn to recover.", cdAdd: 1 } },
+  the_drowned_bride: { name: "The Drowned Bride", intro: "Wet footprints lead out of the water and stop at your feet.", weapon: "veil of weeds", place: "water", hours: null, rarity: "Rare", trait: { id: "undertow", name: "Cold Embrace", tip: "Her cold weakens potions.", healMult: 0.6, furyDrain: 1 } },
+  mister_tally: { name: "Mister Tally", intro: "Scratch, scratch. Someone is counting your steps on the wall.", weapon: "chalk-blade", place: "alley", hours: null, rarity: "Common", trait: { id: "crescendo", name: "Final Count", tip: "When he's nearly beaten he strikes much harder.", below: 0.35, atkMult: 1.4 } },
+  rain_coat: { name: "The Man in the Yellow Raincoat", intro: "It isn't raining. His coat is dripping anyway.", weapon: "rusted umbrella spike", place: "road", hours: null, rarity: "Common", weather: "rain", trait: { id: "burn", name: "Rust Wound", tip: "Rust lingers in every cut.", burnFrac: 0.025, burnTurns: 2 } },
+  pale_jogger: { name: "The Pale Jogger", intro: "Footsteps match yours exactly. When you stop, they take one more step.", weapon: "bare hands", place: "park", hours: [5, 8], rarity: "Common", trait: { id: "swarm", name: "Relentless Pace", tip: "A chance to strike twice.", chance: 0.3, mult: 0.5 } },
+  the_tollkeeper: { name: "The Tollkeeper", intro: "A barrier arm drops across an empty road. 'Payment is due.'", weapon: "coin-edged hook", place: "road", hours: [22, 5], rarity: "Rare", trait: { id: "feast", name: "Exact Change", tip: "He takes his fee: heals for part of every blow.", steal: 0.2 } },
+  scarecrow_tom: { name: "Old Scarecrow Tom", intro: "The field had a scarecrow. The field is empty now.", weapon: "pitchfork", place: "woods", hours: [17, 23], rarity: "Uncommon", trait: { id: "regrow", name: "Straw Stuffing", tip: "He stuffs himself back together each turn.", healFrac: 0.03 } },
+  the_babysitter: { name: "The Babysitter", intro: "A phone rings in your pocket. No caller ID. 'Have you checked behind you?'", weapon: "kitchen scissors", place: "home", hours: [21, 2], rarity: "Rare", trait: { id: "ambush", name: "Behind You", tip: "Her first strike comes from where you weren't looking.", mult: 1.8 } },
+  fog_walker: { name: "The Fog Walker", intro: "The fog thickens into the shape of a man, then a smile.", weapon: "fog-hook", place: "water", hours: [4, 9], rarity: "Uncommon", weather: "fog", trait: { id: "veil", name: "Hidden in Mist", tip: "Hard to see, harder to hit.", dodge: 0.12 } },
+  dollmaker: { name: "The Dollmaker", intro: "A small porcelain hand rests on your shoulder. It's warm.", weapon: "needle and thread", place: "home", hours: null, rarity: "Epic", trait: { id: "thorns", name: "Stitched Back", tip: "Every cut you make, the thread pulls back into you.", thornsFrac: 0.12 } },
+  night_shift: { name: "Night Shift", intro: "A janitor's cart squeaks down a hall that leads nowhere. He's mopping something red.", weapon: "mop-handle shank", place: "alley", hours: [23, 5], rarity: "Common", trait: { id: "guardbreak", name: "Overtime", tip: "He works through your guard.", guardTaken: 0.5 } },
+  the_hitchhiker: { name: "The Hitchhiker", intro: "Thumb out. Head tilted. He's been standing there since you were born.", weapon: "tire iron", place: "road", hours: [19, 3], rarity: "Uncommon", trait: { id: "crescendo", name: "Long Way Home", tip: "Gets meaner as the ride goes on.", below: 0.5, atkMult: 1.25 } },
+  widow_web: { name: "The Widow of Weller Park", intro: "Black lace catches on the swings. They start to move.", weapon: "hatpin", place: "park", hours: [20, 4], rarity: "Rare", trait: { id: "burn", name: "Venom Pin", tip: "Her pin poisons you for a few turns.", burnFrac: 0.03, burnTurns: 3 } },
+  the_crooner: { name: "The Crooner", intro: "An old love song plays from a car with no driver. The window rolls down.", weapon: "microphone cord", place: "road", hours: [21, 3], rarity: "Common", trait: { id: "hush", name: "Last Dance", tip: "His song slows your class move.", cdAdd: 1 } },
+  stormcaller_sal: { name: "Stormcaller Sal", intro: "Thunder with no clouds. A grin lit by lightning.", weapon: "lightning rod", place: "any", hours: null, rarity: "Epic", weather: "storm", trait: { id: "ambush", name: "First Strike", tip: "His opening bolt hits brutally hard.", mult: 1.9 } },
+  ice_cream_man: { name: "The Ice-Cream Man", intro: "The jingle plays too slow. The truck has no wheels.", weapon: "scoop hook", place: "park", hours: [12, 18], rarity: "Uncommon", trait: { id: "feast", name: "Sweet Tooth", tip: "He savours each bite: heals a little when he hits.", steal: 0.15 } },
+  the_mourner: { name: "The Mourner", intro: "A black umbrella. A bouquet. Your name on the card.", weapon: "funeral spade", place: "woods", hours: null, rarity: "Rare", trait: { id: "regrow", name: "Grief Endures", tip: "Grief doesn't die easily: heals each turn.", healFrac: 0.035 } },
+  chain_lady: { name: "Chain Lady", intro: "A chain drags across concrete, link by link, behind every corner you turn.", weapon: "anchor chain", place: "water", hours: null, rarity: "Common", trait: { id: "swarm", name: "Whipping Links", tip: "Links lash twice.", chance: 0.3, mult: 0.45 } },
+  the_surveyor: { name: "The Surveyor", intro: "A tripod on the hill, aimed at you. Nobody behind it. Then somebody.", weapon: "measuring spike", place: "road", hours: [6, 18], rarity: "Common", trait: { id: "veil", name: "Measured Step", tip: "Always one step out of reach.", dodge: 0.1 } },
+  hollow_hymn: { name: "Hollow Hymn", intro: "A choir of one, humming under the bridge. The echo hums back wrong.", weapon: "bell clapper", place: "water", hours: [18, 24], rarity: "Uncommon", trait: { id: "crescendo", name: "Rising Hymn", tip: "Louder and deadlier as it weakens.", below: 0.4, atkMult: 1.35 } },
+  smiling_neighbor: { name: "The Smiling Neighbour", intro: "He waves from a window in a house that's been empty for years.", weapon: "garden shears", place: "home", hours: [16, 22], rarity: "Common", trait: { id: "thorns", name: "Hedge Thorns", tip: "Reaching for him draws your own blood.", thornsFrac: 0.1 } },
+  the_conductor: { name: "The Conductor", intro: "A whistle. A ticket punched in your hand. 'Last stop.'", weapon: "ticket punch", place: "road", hours: [0, 5], rarity: "Rare", trait: { id: "guardbreak", name: "All Aboard", tip: "No dodging the schedule: guarding blocks less.", guardTaken: 0.55 } },
+  moth_mother: { name: "Moth Mother", intro: "Every streetlight dims. Wings, thousands of them, and in the middle, her.", weapon: "dust-wings", place: "any", hours: [21, 4], rarity: "Epic", trait: { id: "undertow", name: "Dust Choke", tip: "Moth dust weakens potions and dulls fury.", healMult: 0.65, furyDrain: 1 } },
+  the_quiet_kid: { name: "The Quiet Kid", intro: "A child on a swing, facing away. 'Will you play with me forever?'", weapon: "jump rope", place: "park", hours: [17, 21], rarity: "Rare", trait: { id: "hush", name: "Shh, Game Time", tip: "Your class move recovers slower.", cdAdd: 1 } },
+  ferryman_ash: { name: "The Ash Ferryman", intro: "A rowboat glides out of the dark with no oars. He holds out his palm.", weapon: "oar blade", place: "water", hours: [22, 5], rarity: "Legendary", trait: { id: "feast", name: "The Fare", tip: "He collects: heals for a share of every blow.", steal: 0.18 } },
+  the_long_man: { name: "The Long Man", intro: "Too tall for the doorway. Too tall for the street. Bending down to look at you.", weapon: "reaching hands", place: "any", hours: [0, 4], rarity: "Legendary", trait: { id: "ambush", name: "Out of Reach", tip: "He strikes first, from much too far away.", mult: 1.9 } }
+};
+// ---- Stalkers: 30 ORIGINAL ambush enemies (no real people, no film icons). Ambush while moving, scaled by
+// localStorage "lifecraft.scares" (0 off, 1 low, 2 medium, 3 high). Losing costs nothing. See STALKERS-SPEC.md. ----
+const STALKER_CFG = {
+  checkMs: 15000,               // ambush roll cadence while moving
+  moveM: 15,                    // must have moved this far since the last check
+  chance: [0, 0.012, 0.03, 0.06], // per-check roll by scare level
+  gapMin: [Infinity, 30, 25, 20], // minutes between ambushes by scare level (never closer)
+  lurkChance: 0.6,              // share of rolls that first show a lurker (dread phase) instead of an instant ambush
+  lurkMin: 70, lurkMax: 140, lurkTrigger: 22, lurkCreep: 5, lurkMs: 8 * 60 * 1000, uneaseR: 160,
+  hpMult: 1.15, atkMult: 0.95, ahead: 0,
+  xpMult: 2, goldMult: 2, minRarity: "Rare",
+  rarityW: { Common: 10, Uncommon: 6, Rare: 3, Epic: 1.2, Legendary: 0.4 },
+  placeBoost: 3, artRoot: "art/stalkers/"
+};
+const STALKER_CODEX_VER = 1;
+function scareLevel() { try { const v = localStorage.getItem("lifecraft.scares"); const n = v == null ? 2 : +v; return n >= 0 && n <= 3 ? n : 2; } catch (e) { return 2; } }
+function inHours(h, hr) { if (!h) return true; const [a, b] = h; return a <= b ? hr >= a && hr < b : hr >= a || hr < b; }
+// Place kind near the player: LifeCraftMap.placeKind(lat,lng) if the map provides it (spec), else road/park via nearestRoad.
+function stalkerPlace(p) {
+  const M = window.LifeCraftMap; if (!M || !p) return null;
+  try { if (typeof M.placeKind === "function") { const k = M.placeKind(p.lat, p.lng); if (k) return String(k); } } catch (e) {}
+  try { if (typeof M.nearestRoad === "function") { const r = M.nearestRoad(p.lat, p.lng, 30); if (r) return r.kind === "path" ? "park" : "road"; } } catch (e) {}
+  return null;
+}
+function eligibleStalkers(hour, place) {
+  return Object.keys(STALKERS).filter((id) => inHours(STALKERS[id].hours, hour)).map((id) => { const s = STALKERS[id];
+    return { id, w: (STALKER_CFG.rarityW[s.rarity] || 1) * (place && s.place === place ? STALKER_CFG.placeBoost : 1) }; });
+}
+function pickStalker(hour, place, rng) { const l = eligibleStalkers(hour, place); return l.length ? pickW(l, rng || Math.random).id : null; }
+// Stalker art (ArtBot): manifest stalkers.<id> {dir, frames, portrait, height_m} from assets/sprites/manifest.json (shared with lords).
+// Lazy: only the encountered stalker's frames.json + one atlas are fetched; codex portraits load on demand (loading=lazy, found only).
+const STALKER_ART = { frames: {}, pending: {} };
+function stalkerManifest() { loadLordManifest(); return LORD_ART.stalkers || (ART.manifest && (ART.manifest.stalkers || (ART.manifest.battle_ui || {}).stalkers)) || null; }
+function stalkerArt(id) {
+  const m = stalkerManifest(), e = m && m[id];
+  const dir = e && e.dir ? (/^(assets|art)\//.test(e.dir) ? e.dir : "assets/" + e.dir).replace(/\/?$/, "/") : STALKER_CFG.artRoot + id + "/";
+  const f = (x) => x ? (/^(assets|art)\//.test(x) ? x : dir + x) : null;
+  return { dir, portrait: e ? f(e.portrait || "portrait.webp") : null, frames: e && e.frames !== false ? f(e.frames || "frames.json") : null, height_m: (e && +e.height_m) || 1.8, fromManifest: !!e };
+}
+function stalkerPhone() { return typeof matchMedia === "function" && matchMedia("(max-width: 600px)").matches; }
+// Fetch (once) the per-view frames for this stalker: views/34[/phone]/frames.json, atlas path resolved next to it.
+function loadStalkerFrames(id, cb) {
+  const a = stalkerArt(id); if (!a.frames || typeof fetch !== "function") return cb && cb(null);
+  const key = id + (stalkerPhone() ? ":phone" : "");
+  if (STALKER_ART.frames[key] !== undefined) return cb && cb(STALKER_ART.frames[key]);
+  (STALKER_ART.pending[key] = STALKER_ART.pending[key] || []).push(cb);
+  if (STALKER_ART.pending[key].length > 1) return;
+  const vdir = a.dir + "views/34/" + (stalkerPhone() ? "phone/" : "");
+  const done = (v) => { STALKER_ART.frames[key] = v; (STALKER_ART.pending[key] || []).forEach((f) => f && f(v)); delete STALKER_ART.pending[key]; };
+  try {
+    fetch(vdir + "frames.json").then((r) => r.ok ? r.json() : null).then((j) => {
+      if (!j || !j.clips || !j.cell) return done(null);
+      const alb = j.maps && j.maps.albedo ? (/^views\//.test(j.maps.albedo) ? a.dir + j.maps.albedo : vdir + j.maps.albedo) : vdir + "atlas_albedo.webp";
+      const img = new Image(); img.onload = () => done({ ...j, src: alb }); img.onerror = () => done(null); img.src = alb;
+    }).catch(() => done(null));
+  } catch (e) { done(null); }
+}
+// Billboard: CSS sprite on .lc-stalker-sil, clip by battle phase, scaled by height_m; CSS silhouette stays as fallback underneath.
+function mountStalkerBillboard(host, id, clip) {
+  if (!host) return;
+  loadStalkerFrames(id, (F) => {
+    if (!F || !host.isConnected) return;
+    const a = stalkerArt(id), C = F.clips[clip] || F.clips.idle; if (!C) return;
+    let bb = host.querySelector(".lc-s-bb");
+    if (!bb) { bb = document.createElement("i"); bb.className = "lc-s-bb"; host.appendChild(bb); }
+    host.classList.add("lc-s-art"); host.style.setProperty("--hm", (a.height_m / 1.8).toFixed(3));
+    const [cw, ch] = F.cell, [aw, ah] = F.atlas || [cw * F.cols, ch * F.rows];
+    bb.style.cssText = `background-image:url('${F.src}');aspect-ratio:${cw}/${ch};`;
+    const show = (i) => { const n = C.start + i, x = n % F.cols, y = Math.floor(n / F.cols); bb.style.backgroundSize = `${aw / cw * 100}% ${ah / ch * 100}%`; bb.style.backgroundPosition = `${F.cols > 1 ? x / (F.cols - 1) * 100 : 0}% ${F.rows > 1 ? y / (F.rows - 1) * 100 : 0}%`; };
+    clearInterval(host._t); let i = 0; show(0);
+    if (reducedMotion()) { show(clip === "death" ? C.count - 1 : 0); return; }
+    host._t = setInterval(() => { if (!host.isConnected) return clearInterval(host._t); i++; if (i >= C.count) { if (C.loop) i = 0; else { clearInterval(host._t); if (clip !== "death") mountStalkerBillboard(host, id, "idle"); return; } } show(i); }, 1000 / (C.fps || 8));
+  });
+}
+function stalkerStats() {
+  const st = battleStatsState(); if (!st) return null;
+  const o = st.stalkers && typeof st.stalkers === "object" ? st.stalkers : {};
+  if (typeof o.met !== "number") o.met = 0; if (typeof o.survived !== "number") o.survived = 0; if (typeof o.defeated !== "number") o.defeated = 0;
+  if (!o.codex || typeof o.codex !== "object") o.codex = {};
+  o.v = STALKER_CODEX_VER; st.stalkers = o; return o;
+}
+function newStalkerBattle(id, user, rng) {
+  const S = STALKERS[id], C = STALKER_CFG, u = user || state, pl = u.level || 1;
+  const b = newBattle({ id: "stalker-" + id, level: pl + C.ahead, hordeId: "velvet_masque", name: S.name, count: 1 }, pl, (u.skills || []).length, "elite", rng);
+  b.stalker = id; b.lordId = null; b.aura = null; b.noFleeTurns = 1;
+  b.trait = { icon: "🔪", ...S.trait, tip: S.trait.tip };
+  const crHp = (b.creature && b.creature.hp) || 1;
+  b.creature = { ...b.creature, id: "stalker", name: S.weapon.replace(/^./, (c) => c.toUpperCase()), def: 0.05, speed: 1, atk: 1, attacks: [{ id: "slash", name: "Strikes with the " + S.weapon, mult: 1 }, { id: "lunge", name: "Lunges out of the dark", mult: 1.25, w: 0.4 }] };
+  b.creatureId = "stalker";
+  b.foeMax = b.foe = Math.round(b.foeMax / crHp * C.hpMult);
+  b.dmgScale = (b.dmgScale || 1) * C.atkMult;
+  return b;
+}
+const STALK = { last: Date.now(), // no ambush in the first gapMin minutes of a session
+  pos: null, lurker: null, timer: null, uneaseT: null };
+function reducedMotion() { return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches; }
+function stalkerGapOk(now) { const g = STALKER_CFG.gapMin[scareLevel()]; return isFinite(g) && now - Math.max(STALK.last || 0, stalkerLast()) >= g * 60000; }
+function stalkerLast() { const o = stalkerStats(); return (o && o.last) || 0; }
+function stalkerBusy() { const m = typeof document !== "undefined" && document.getElementById("modal"); return !!battle || (m && !m.hidden); }
+// One tick: returns "ambush" | "lurk" | null. Exposed for tests with rng/now overrides.
+function stalkerTick(opts) {
+  opts = opts || {}; const now = opts.now || Date.now(), rng = opts.rng || Math.random, lvl = scareLevel();
+  if (!lvl || typeof stand !== "function" || stalkerBusy()) return null;
+  const p = stand();
+  if (STALK.lurker) return lurkerStep(p, now, true);
+  const moved = STALK.pos ? meters(p, STALK.pos) : 0; STALK.pos = { lat: p.lat, lng: p.lng };
+  if (!opts.force && (moved < STALKER_CFG.moveM || !stalkerGapOk(now) || rng() >= STALKER_CFG.chance[lvl])) return null;
+  const id = opts.id || pickStalker(new Date(now).getHours(), stalkerPlace(p), rng); if (!id) return null;
+  if (!opts.instant && rng() < STALKER_CFG.lurkChance) { spawnLurker(id, p, rng, now); return "lurk"; }
+  stalkerAmbush(id); return "ambush";
+}
+function spawnLurker(id, p, rng, now) {
+  const C = STALKER_CFG; let at = mapRandomWalkable(p, C.lurkMin, C.lurkMax);
+  if (at && meters(p, at) < C.lurkMin * 0.9) at = null; // Lily: the map's walkable picker can return a point inside lurkMin (seen at Lee Ridge); fall back to the ring
+  if (!at) { const a = rng() * Math.PI * 2, d = C.lurkMin + rng() * (C.lurkMax - C.lurkMin); at = { lat: p.lat + Math.cos(a) * d / 111320, lng: p.lng + Math.sin(a) * d / (111320 * Math.cos(p.lat * Math.PI / 180)) }; }
+  STALK.lurker = { id, lat: at.lat, lng: at.lng, t: now || Date.now() };
+  try { const M = window.LifeCraftMap; if (M && typeof M.addMarker === "function") M.addMarker({ id: "stalker-lurk", kind: "stalker", lat: at.lat, lng: at.lng, className: "lc-stalker-marker" }); } catch (e) {}
+  paintUnease();
+}
+function clearLurker() { STALK.lurker = null; try { const M = window.LifeCraftMap; if (M && typeof M.removeMarker === "function") M.removeMarker("stalker-lurk"); } catch (e) {} paintUnease(); }
+function lurkerStep(p, now, creep) {
+  const L = STALK.lurker, C = STALKER_CFG;
+  if (now - L.t > C.lurkMs) { clearLurker(); return null; }
+  const d = meters(p, L);
+  if (d <= C.lurkTrigger) { const id = L.id; clearLurker(); stalkerAmbush(id); return "ambush"; }
+  if (!creep) return null;
+  const f = Math.min(1, C.lurkCreep / d); L.lat += (p.lat - L.lat) * f; L.lng += (p.lng - L.lng) * f; // it creeps closer
+  try { const M = window.LifeCraftMap; if (M && typeof M.moveMarker === "function") M.moveMarker("stalker-lurk", L.lat, L.lng); } catch (e) {}
+  paintUnease(); return null;
+}
+// Unease: full-screen vignette + distortion that grows as the lurker nears; heartbeat/whisper (guarded); rare glimpse.
+function uneaseLevel() { if (!STALK.lurker || typeof stand !== "function") return 0; const d = meters(stand(), STALK.lurker); return Math.max(0, Math.min(1, 1 - (d - STALKER_CFG.lurkTrigger) / (STALKER_CFG.uneaseR - STALKER_CFG.lurkTrigger))); }
+function paintUnease() {
+  if (typeof document === "undefined" || !document.body) return;
+  let el = document.getElementById("lc-unease"); const u = uneaseLevel(), lvl = scareLevel();
+  if (!u || stalkerBusy()) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement("div"); el.id = "lc-unease"; el.setAttribute("aria-hidden", "true"); el.innerHTML = `<i class="lc-u-vig"></i><i class="lc-u-grain"></i><i class="lc-u-glimpse"></i>`; document.body.appendChild(el); }
+  el.style.setProperty("--u", (u * (lvl === 1 ? 0.55 : 1)).toFixed(2));
+  el.className = "lc-scare-" + lvl + (reducedMotion() ? " lc-rm" : "");
+  const now = Date.now();
+  if (now - (STALK.beat || 0) > 6000 - u * 4000) { STALK.beat = now; stalkerSound(u > 0.6 ? "stalker-whisper" : "stalker-heartbeat"); if (u > 0.5) HAPTICS.buzz("hit"); }
+  if (u > 0.55 && !reducedMotion() && Math.random() < 0.15) { el.classList.add("glimpse"); setTimeout(() => el.classList.remove("glimpse"), 420); }
+}
+function stalkerSound(ev) {
+  try { const LS = window.LifeCraftSound; if (LS && typeof LS.play === "function" && (!Array.isArray(LS.events) || LS.events.includes(ev))) { LS.play(ev); return true; } } catch (e) {}
+  return false;
+}
+// Jump scare entrance: flash (fade under reduced motion), screen shake, sting, haptic; then the fight.
+function stalkerAmbush(id) {
+  if (!STALKERS[id] || stalkerBusy()) return false;
+  const S = STALKERS[id], o = stalkerStats(), now = Date.now(), rm = reducedMotion(), lvl = scareLevel();
+  STALK.last = now; if (o) o.last = now;
+  const j = document.createElement("div"); j.id = "lc-jump"; j.className = "lc-scare-" + lvl + (rm ? " lc-rm" : ""); j.setAttribute("role", "alert");
+  const pa = stalkerArt(id).portrait; loadStalkerFrames(id); // warm this one stalker's atlas during the scare
+  j.innerHTML = `<div class="lc-j-fig">${pa ? `<img class="lc-j-portrait" src="${pa}" alt="" onerror="this.remove()">` : ""}${stalkerFigure(id)}</div><div class="lc-j-text"><b>${esc(S.name)}</b><span>${esc(S.intro)}</span></div>`;
+  document.body.appendChild(j);
+  if (!rm) { document.body.classList.add("lc-jump-shake"); setTimeout(() => document.body.classList.remove("lc-jump-shake"), 600); }
+  if (!stalkerSound("stalker-sting")) SFX.play("crit");
+  HAPTICS.buzz("defeat");
+  setTimeout(() => { j.remove(); openStalker(id); }, rm ? 1400 : 1100);
+  return true;
+}
+function stalkerFigure(id) {
+  const a = stalkerArt(id), S = STALKERS[id];
+  return `<span class="lc-stalker-sil" data-stalker="${id}" data-place="${S.place}" style="--hm:${(a.height_m / 1.8).toFixed(3)}"><i class="lc-s-head"></i><i class="lc-s-body"></i><i class="lc-s-eyes"></i></span>`;
+}
+function openStalker(id) {
+  const m = document.getElementById("modal");
+  if (battle && (m.hidden || !m.querySelector(".lc3d"))) battle = null;
+  if (battle || !STALKERS[id]) return false;
+  openSatchel.open = false; m.hidden = true; m.innerHTML = "";
+  loadArtManifest();
+  const o = stalkerStats(), now = Date.now();
+  if (o) { o.met++; const c = o.codex[id] || (o.codex[id] = { first: now, met: 0, defeated: 0 }); c.met++; }
+  try { save(); } catch (e) {}
+  battle = newStalkerBattle(id, state);
+  guardCombatMusic(); lcSound("music", "combat");
+  battle.you = playerHp(); battle.gear = gearBonus(state);
+  if (battle.gear.hp) { battle.youMax += battle.gear.hp; battle.you = Math.min(battle.youMax, battle.you + battle.gear.hp); }
+  const cur = { stalker: id, lordId: null, hordeId: "stalker", creatureId: "stalker", creatureName: STALKERS[id].name, level: battle.level, art: { dir: stalkerArt(id).dir, fallback: "css" } };
+  battle.current = cur; LCCurrent.v = cur;
+  try { window.dispatchEvent(new CustomEvent("lifecraft:battlecreature", { detail: cur })); } catch (e) {}
+  battle.log = STALKERS[id].intro + " There's no running yet. A loss costs nothing.";
+  paintBattle(); armIdle();
+  return true;
+}
+function stalkerWin(b) {
+  const C = HORDE_CONFIG, K = STALKER_CFG, S = STALKERS[b.stalker];
+  const quest = { id: "stalker-" + b.stalker + "-" + Date.now(), title: "Survive " + S.name, pillar: "Body", type: "Personal", xp: Math.round((C.xpBase + b.level * C.xpPerLvl) * K.xpMult), coins: Math.round((C.goldBase + b.level * C.goldPerLvl) * K.goldMult), status: "active" };
+  const lvl0 = state.level; let drop = null;
+  const result = LifeCraftEngine.completeQuest(state, quest, { seal: "horde" });
+  if (result.success) { state = { ...state, ...result.updatedUser }; shadowGateApply(state); drop = result.chest;
+    if (!isGearDrop(drop)) { drop = bossJewel(); drop.name = S.name + "'s " + (drop.kind === "ring" ? "Ring" : "Charm"); drop.text = "Taken from " + S.name + "."; }
+    randomizeDrop(drop, state.level, null, { minRarity: K.minRarity });
+    if (drop.kind === "ring" || drop.kind === "necklace") { state.trinkets = state.trinkets || []; state.trinkets.unshift(drop); } else keepDrop(drop); }
+  const o = stalkerStats();
+  if (o) { o.defeated++; const c = o.codex[b.stalker] || (o.codex[b.stalker] = { first: Date.now(), met: 1, defeated: 0 }); c.defeated++; }
+  state.hp = Math.max(1, b.you);
+  try { recordFight({ ...b, hordeId: "stalker", name: S.name }, "win", { xp: quest.xp, gold: quest.coins, drop }); } catch (e) {}
+  save(); battle = null; lcSound("music", "hub");
+  revealRitual(drop ? drop.name : "You walk away", (drop && drop.img) || "assets/cache-open.jpg", esc(`${S.name} is gone, for now. +${quest.xp} XP · +${quest.coins} gold.`), "YOU SURVIVED", quest.xp, drop && drop.rarity);
+  decorateReveal(drop);
+  SFX.play("victory"); HAPTICS.buzz("victory"); setTimeout(() => SFX.play(state.level > lvl0 ? "levelup" : "loot"), 450);
+  try { paintWorld(); } catch (e) {}
+}
+function stalkerCodexHtml() {
+  const o = stalkerStats(); if (!o) return "";
+  const ids = Object.keys(STALKERS), found = ids.filter((id) => o.codex[id]).length;
+  return `<h3>Stalkers</h3><div class="lc-st-stalk"><div><b>${o.met}</b><small>Ambushes</small></div><div><b>${o.defeated}</b><small>Defeated</small></div><div><b>${o.survived}</b><small>Escaped</small></div><div><b>${found}/${ids.length}</b><small>Codex</small></div></div>
+    <ul class="lc-st-codex">${ids.map((id) => { const c = o.codex[id], S = STALKERS[id]; const pa = c && stalkerArt(id).portrait;
+    return c ? `<li class="found ${rarityClass(S.rarity)}" title="${esc(S.intro)}">${pa ? `<img class="lc-cx-portrait" loading="lazy" src="${pa}" alt="" onerror="this.remove()">` : ""}<b>${esc(S.name)}</b><small>${esc(S.trait.name)} · ${esc(S.weapon)} · ${c.defeated}/${c.met} beaten</small></li>` : `<li class="unknown"><b>? ? ?</b><small>Not yet met</small></li>`; }).join("")}</ul>`;
+}
+function stalkerEscape(b) { const o = stalkerStats(); if (o && b && b.stalker) o.survived++; }
+// Battle-screen dressing: dark arena classes, no Leave on turn 1, low-HP blood vignette, scare intensity.
+function dressStalker() {
+  const b = battle, el = document.querySelector("#modal .lc3d"); if (!b || !el) return;
+  el.classList.add("lc-stalker-fight", "lc-scare-" + (scareLevel() || 1)); if (reducedMotion()) el.classList.add("lc-rm");
+  if (b.you <= b.youMax * 0.3) el.classList.add("lc-lowhp");
+  el.dataset.stalker = b.stalker;
+  try { const hi = el.querySelector(".duelist.you img"), hh = hi && hi.getBoundingClientRect().height; if (hh > 20) el.style.setProperty("--hero", Math.round(hh) + "px"); } catch (e) {}
+  mountStalkerBillboard(el.querySelector(".lc-stalker-sil"), b.stalker, b.phase === "answer" ? "attack" : b.phase === "strike" ? "hit" : "idle");
+  if (b.turn < (b.noFleeTurns || 0)) { const l = el.querySelector('[data-act="leave-battle"]'); if (l) { l.disabled = true; l.title = "It's too close to run."; l.textContent = "Can't run"; } }
+  const eb = el.querySelector(".eyebrow"); if (eb) eb.outerHTML = `<div class="lc-lord lc-stalker-tag" style="--lord:#c01818"><b class="lc-lord-sigil">🔪</b><span>STALKER · ${esc(STALKERS[b.stalker].rarity.toUpperCase())}</span></div>`;
+  el.insertAdjacentHTML("beforeend", `<i class="lc-s-grain" aria-hidden="true"></i><i class="lc-s-flicker" aria-hidden="true"></i><i class="lc-s-blood" aria-hidden="true"></i>`);
+}
+if (typeof window !== "undefined" && typeof document !== "undefined") {
+  setInterval(() => { try { stalkerTick(); } catch (e) {} }, STALKER_CFG.checkMs);
+  setInterval(() => { try { if (STALK.lurker && !stalkerBusy()) { const r = lurkerStep(stand(), Date.now(), false); if (!r) paintUnease(); } } catch (e) {} }, 3000);
+  document.addEventListener("click", (e) => { const t = e.target.closest && e.target.closest('[data-act="leave-battle"]'); if (t && battle && battle.stalker) stalkerEscape(battle); }, true);
+}
+// Bestiary lore cards (from ArtBot art-drop/LORE.md v37; horde names = NAMES.md / horde_overrides.json). Data only.
+const BESTIARY_LORE = {"lords":{"lucifer":{"name":"Lucifer","title":"The Morning Star, Archangel Ruined","lines":["Once the brightest light in heaven, he fell for wanting a throne of his own (Paradise Lost). Now he wears a cracked halo and calls it a crown.","His choir sings of pride: Cindercherubs, Morningstar Cantors, the Herald of the Fall. Asmoday's masque dances at his court.","Weakness: pride. He never guards against someone he thinks is beneath him. Keep showing up, one small win at a time, and his halo cracks further."],"sub":"Lord of the Fallen Choir and the Velvet Masque"},"beelzebub":{"name":"Beelzebub","title":"Lord of the Flies","lines":["The Dictionnaire Infernal paints him as a vast fly with skull-marked wings; Binsfeld named him the prince of gluttony.","His Glutton Thralls and Ravener packs eat until they burst, and the Bone File marches on what's left.","Weakness: he can never stop consuming. Starve him with discipline, like the meal you planned or the habit you kept, and his court grows weak and slow."],"sub":"Lord of the Fly Court and the Bone File"},"belial":{"name":"Belial","title":"The Lawless King","lines":["The Ars Goetia's sixty-eighth spirit is beautiful to look at and false at the core. He came in a chariot of fire and kept no law but his own.","His Iron Shades forge broken oaths into armour, and his Ash Walkers drag the chains of promises nobody kept.","Weakness: he can't stand a kept promise. Every streak you hold is a law he can't break, and his iron rusts with each one."],"sub":"Lord of the Iron Shades and the Ash Walkers"},"leviathan":{"name":"Leviathan","title":"Serpent of the Deep","lines":["Job says no one is bold enough to rouse him. Binsfeld made him the prince of envy, coiled beneath the waters of comparison.","The Brinebound, the Brine Augurs and the Tidelord of Envy drag down anyone who measures themselves against others. The Moss Court grows over the drowned.","Weakness: envy blinds him to his own scales. Measure yourself only against who you were yesterday and his tide can't reach you."],"sub":"Lord of the Drowned Tide and the Moss Court"}},"stalkers":{"butcher_hollow":{"name":"The Hollow Butcher","title":"Stalker #1","lines":["A heavyset shape in a grease-dark apron, hood low, cleaver hanging lazy at his side.","He waits behind the last door of the night, sure you'll come back for seconds.","Weakness: he swings heavy and late. Step aside once and the cleaver bites the floor."]},"grinning_gus":{"name":"The Jester Who Won't Stop Smiling","title":"Stalker #2","lines":["A gaunt vaudeville jester in faded harlequin, porcelain grin carved too wide.","He coils rusted wire around anyone who stops to watch the show.","Weakness: the grin is only a mask. Refuse to laugh, keep moving, and the act collapses."]},"lantern_man":{"name":"The Lantern on the Hook","title":"Stalker #3","lines":["A gaunt cloaked walker with a candle swinging from a hooked pole.","The warm light draws the lost off the path; the hook does the rest.","Weakness: the flame is his heart. Snuff it and he's only a shadow in a cloak."]},"the_gentleman":{"name":"The Gentleman Without a Face","title":"Stalker #4","lines":["A tall tweed-coated caller, bowler tipped, face bound in grey linen.","He knocks politely and waits, cane tapping, for you to let him in.","Weakness: he can't enter uninvited. Say no, close the door, and he walks on."]},"sister_hush":{"name":"Sister Hush","title":"Stalker #5","lines":["A veiled nun in ash-grey, finger raised to where her lips should be.","Her rosary tightens around anyone who speaks a goal out loud and then never chases it.","Weakness: silence is her only weapon. Say your aim and do it, and the beads snap."]},"the_drowned_bride":{"name":"The Drowned Bride","title":"Stalker #6","lines":["Pond water drips from her wedding dress, and weed tangles her veil.","She still waits at the edge of the water for a promise that never came.","Weakness: she's bound to the shore. Lead the fight onto dry ground and she falters."]},"mister_tally":{"name":"Mister Tally","title":"Stalker #7","lines":["A thin schoolmaster with chalk-white hands and marks scratched all over his coat.","He counts every day you skipped, and his chalk blade grows longer with each one.","Weakness: a new streak wipes his slate. Win today and the blade crumbles to dust."]},"rain_coat":{"name":"The Yellow Raincoat","title":"Stalker #8","lines":["A dripping yellow coat with the hood pulled tight around a dark hollow.","He comes with the storm and the excuse to stay inside.","Weakness: rain can't stop you. Go out anyway and his umbrella spike rusts through."]},"pale_jogger":{"name":"The Pale Jogger","title":"Stalker #9","lines":["A colourless runner frozen mid-stride, eyes blank and white.","He's the run you meant to take, still waiting on the road.","Weakness: he only lasts while you stand still. Lace up and outpace him."]},"the_tollkeeper":{"name":"The Tollkeeper","title":"Stalker #10","lines":["A hunched attendant in a peaked cap, coins lining the edge of his hook.","He charges a toll of hours from everyone who wastes their time.","Weakness: he can't take time you've already spent well. Pay him in progress, not excuses."]},"scarecrow_tom":{"name":"Scarecrow Tom","title":"Stalker #11","lines":["Stitched burlap and straw with faintly glowing stitched eyes, pitchfork in hand.","He guards fields nobody tends, and he's scared of the people who still do.","Weakness: straw burns. A lantern or any warm light sends him reeling."]},"the_babysitter":{"name":"The Babysitter","title":"Stalker #12","lines":["Hair over her face, grey cardigan, a phone glowing at her chin, scissors in her other hand.","She keeps you scrolling until the night is gone.","Weakness: put the phone down. Without its glow she can't see you."]},"fog_walker":{"name":"The Fog Walker","title":"Stalker #13","lines":["A man-shape of drifting mist with only a dim smile in the grey.","He fills the mornings you can't see past and wears away the will to start.","Weakness: mist fades in the light. Take the first step at sunrise and he thins to nothing."]},"dollmaker":{"name":"The Dollmaker","title":"Stalker #14","lines":["Hunched behind a cracked porcelain mask, porcelain doll-hands working a red-threaded needle.","He stitches people into perfect, still dolls that never try anything new.","Weakness: porcelain is brittle. One bold move and his hands crack."]},"night_shift":{"name":"The Night Shift","title":"Stalker #15","lines":["A janitor in a grey coverall, cap low, pushing a squeaking cart through empty halls.","He mops away the hours you meant for sleep and keeps the mop handle sharpened.","Weakness: he clocks out at bedtime. Sleep on time and his shift is over."]},"the_hitchhiker":{"name":"The Hitchhiker","title":"Stalker #16","lines":["Thumb out, head tilted too far, a rusted lug wrench behind his back.","He offers you a shortcut, and his kind of shortcut never arrives anywhere.","Weakness: he only rides with people who take the easy way. Walk the long road and he's left on the shoulder."]},"widow_web":{"name":"Widow Web","title":"Stalker #17","lines":["Mourning lace like cobwebs, a heavy veil, a long black hatpin.","She grieves every chance you let slip and pins you to the regret.","Weakness: her web tears when you move forward. Don't look back."]},"the_crooner":{"name":"The Crooner","title":"Stalker #18","lines":["A 1950s lounge singer in a dusty tux, face turned into shadow, a faint grin glowing.","His slow song asks you to rest a little longer, just one more verse.","Weakness: he can't sing over a beat. Change the tempo of your day and his mic cord snaps."]},"stormcaller_sal":{"name":"Stormcaller Sal","title":"Stalker #19","lines":["A lanky figure in an oilskin coat, eyes crackling blue-white, lightning rod in hand.","Sal drags the storm toward whatever you were about to start.","Weakness: lightning strikes the tallest thing. Stay low, keep going, and Sal's rod draws the bolt onto himself."]},"ice_cream_man":{"name":"The Ice Cream Man","title":"Stalker #20","lines":["A stained white uniform and paper cap, with arms far too long and a hooked scoop.","He rings his bell at the exact moment your willpower runs out.","Weakness: he only trades in treats. Bring your own good fuel and his bell falls silent."]},"the_mourner":{"name":"The Mourner","title":"Stalker #21","lines":["A black umbrella shades a face nobody has seen. A funeral spade, a wilted bouquet.","He digs graves for the plans you gave up on.","Weakness: he can only bury what you abandon. Pick one plan back up and his spade breaks."]},"chain_lady":{"name":"The Chain Lady","title":"Stalker #22","lines":["A dockworker with a scarf over her face, dragging a rusted anchor chain.","She hooks people to the past, link by heavy link.","Weakness: the chain is only as strong as its weakest link. Break one old habit and it all falls loose."]},"the_surveyor":{"name":"The Surveyor","title":"Stalker #23","lines":["A dirty hi-vis vest, a dark visor, a tripod, a long measuring spike.","He measures how far behind you are and drives a spike at every gap.","Weakness: he can't measure tomorrow. Set the next small goal and his numbers stop adding up."]},"hollow_hymn":{"name":"The Hollow Hymn","title":"Stalker #24","lines":["A chorister in greyed robes, mouth a dark silent hole, bell clapper in hand.","Its hymn is the voice that tells you not to bother.","Weakness: it can't out-sing a real voice. Say your goal out loud and the hymn falls hollow."]},"smiling_neighbor":{"name":"The Smiling Neighbour","title":"Stalker #25","lines":["A tidy cardigan, pressed khakis, a glossy porcelain smile, garden shears.","He trims anyone who grows faster than the hedge.","Weakness: he needs your approval. Stop needing his and the shears go dull."]},"the_conductor":{"name":"The Conductor","title":"Stalker #26","lines":["An old train conductor, cap low, glowing eyes, brass ticket punch clicking.","He punches your ticket for a train that already left: it's too late, you missed it.","Weakness: there's always another train. Board the next one and his punch jams."]},"moth_mother":{"name":"The Moth Mother","title":"Stalker #27","lines":["A woman wrapped in clinging grey moths, dusty wings folded, an old oil lamp in her hands.","She draws you toward easy, bright distractions and lets you circle until you're spent.","Weakness: her moths flee real light. Turn toward your true goal and the swarm scatters."]},"the_quiet_kid":{"name":"The Quiet Kid","title":"Stalker #28","lines":["A small figure standing still with its back to you, a faded jump rope hanging from one hand.","It's waiting for someone to come and play, the part of you that stopped trying new things.","Weakness: it isn't here to fight. Try something new today, just for fun, and it skips away."]},"ferryman_ash":{"name":"Ferryman Ash, Legendary","title":"Stalker #29","lines":["An ash-grey rower in a deep hood with ember eyes and robes crumbling at the hem.","He rows the burnt-out across the river of giving up and keeps their oars as fares.","Weakness: he only carries people who've stopped. Keep rowing your own boat and he has no fare to take. Beating him is a legendary feat."]},"the_long_man":{"name":"The Long Man, Legendary","title":"Stalker #30","lines":["Impossibly tall, bent double, hands long enough to reach into any room.","He reaches for anyone who thinks the goal is too far away.","Weakness: he's slow to straighten. Break the big goal into small steps and slip under his reach. Beating him is a legendary feat."]}},"hordes":{"bone_file/grunt":{"name":"Skeleton Footman","title":"Bone File, Grunt","lines":["A rust-and-bone soldier with red pinprick eyes, its scythe held low like a farm tool it forgot how to use.","It marches wherever it's told, because it has nothing left of its own.","Weakness: it only goes through the motions. Do the same thing on purpose, like a set rep or a planned walk, and you outlast it."],"sub":"Under Beelzebub"},"bone_file/caster":{"name":"Bone Archer","title":"Bone File, Caster","lines":["The tallest of the file, layered in spiked ribs, with a curved blade it pretends is a bow.","It strikes from far off, aiming at the things you keep putting off.","Weakness: it can't fight up close. Close the distance and start the task today, and its aim is worthless."],"sub":"Under Beelzebub"},"bone_file/skirmisher":{"name":"Marrow Crawler","title":"Bone File, Skirmisher","lines":["A low, bone-plated crawler with one ember eye, skittering on hooked claws.","It gnaws at sleep, slipping in during the late-night scroll.","Weakness: it hates the light. Put the phone down and go to bed on time, and it starves."],"sub":"Under Beelzebub"},"bone_file/elite":{"name":"Ossuary Knight","title":"Bone File, Elite","lines":["A hooded skeletal lord with a jagged crown and a reaping scythe, made from every excuse you ever buried.","The file reforms around him and won't break until he falls.","Weakness: his crown is borrowed. Admit one excuse out loud and fix it, and his armour falls apart."],"sub":"Under Beelzebub"},"ash_walkers/grunt":{"name":"Cinder Husk","title":"Ash Walkers, Grunt","lines":["A chain-draped skull wraith smouldering inside its hood, dragging promises nobody kept.","It shuffles after anyone who said \"tomorrow\".","Weakness: it burns out fast. Keep one promise today and the husk crumbles to cold ash."],"sub":"Under Belial"},"ash_walkers/caster":{"name":"Ember Speaker","title":"Ash Walkers, Caster","lines":["The tallest hood with the brightest eyes, whispering reasons to quit in a voice like a dying fire.","Its sparks catch on doubt.","Weakness: it needs your agreement. Talk back with one thing you finished and its embers gutter."],"sub":"Under Belial"},"ash_walkers/skirmisher":{"name":"Soot Runner","title":"Ash Walkers, Skirmisher","lines":["A narrow, fast wraith trailing soot and rattling chain.","It darts in when you're tired and steals the streak you almost had.","Weakness: it can't follow a routine. Do the same small habit at the same time every day and it loses your trail."],"sub":"Under Belial"},"ash_walkers/elite":{"name":"Pyre Warden","title":"Ash Walkers, Elite","lines":["The largest hood of the procession, eyes like coals, chains heavy with broken vows.","It guards the pyre where abandoned goals are burned.","Weakness: the pyre needs fuel. Pick one abandoned goal back up and the warden's fire dies."],"sub":"Under Belial"},"iron_shades/grunt":{"name":"Rust Shade","title":"Iron Shades, Grunt","lines":["A pointed Y-slit helm over cracked black plate, magenta fire leaking from the seams.","Forged from an oath someone broke.","Weakness: rust spreads where nothing moves. Keep moving every day and its joints seize."],"sub":"Under Belial"},"iron_shades/caster":{"name":"Forge Whisper","title":"Iron Shades, Caster","lines":["A slim armoured shade cupping violet forge-fire, murmuring \"you've always been this way\".","Its heat turns habits into iron.","Weakness: iron can be reforged. Change one small habit on purpose and its spell cools."],"sub":"Under Belial"},"iron_shades/skirmisher":{"name":"Chain Wraith","title":"Iron Shades, Skirmisher","lines":["A lean plated shade with a burning chain whip.","It lashes at the ankles of anyone trying to start something new.","Weakness: the chain only has so much reach. Take the first step and you're already past it."],"sub":"Under Belial"},"iron_shades/elite":{"name":"Anvil Knight","title":"Iron Shades, Elite","lines":["The biggest helm in the iron line, with a forge hammer and plate fused shut by its own fire.","It hammers every mistake into a reason to give up.","Weakness: it can't bend. Forgive one mistake and try again, and its blows miss."],"sub":"Under Belial"},"moss_court/grunt":{"name":"Bog Courtier","title":"Moss Court, Grunt","lines":["An antlered root-and-moss courtier with dim green eyes, rooted in the swamp of comfort.","It wraps around anyone who sits still too long.","Weakness: roots tear when you stand up. Get up and go outside, and it lets go."],"sub":"Under Leviathan"},"moss_court/caster":{"name":"Spore Herald","title":"Moss Court, Caster","lines":["A mossy herald with an antler staff, puffing glowing spores of \"just five more minutes\".","Breathing them in makes the couch feel like home.","Weakness: fresh air scatters spores. Open a window, take a walk, and the haze clears."],"sub":"Under Leviathan"},"moss_court/skirmisher":{"name":"Thorn Page","title":"Moss Court, Skirmisher","lines":["A small, quick antlered page bristling with thorns.","It pricks at every unfinished chore until they pile up.","Weakness: it's tiny alone. Clear one chore right now and it has nothing to hide behind."],"sub":"Under Leviathan"},"moss_court/elite":{"name":"Lichen Regent","title":"Moss Court, Elite","lines":["A huge antlered monarch grown over with lichen, slow as a season and just as patient.","It grows over anything you stop tending.","Weakness: lichen can't grow on anything that moves. Tend your goals daily and its court withers."],"sub":"Under Leviathan"},"fallen_choir/grunt":{"name":"Cindercherub","title":"Fallen Choir, Grunt","lines":["A squat ash-skinned cherub whose wings burnt off in the Fall.","It charges blindly, screaming the one note it remembers.","Weakness: it never looks before it leaps. Sidestep it (plan before you act) and it stumbles."],"sub":"Under Lucifer"},"fallen_choir/caster":{"name":"Morningstar Cantor","title":"Fallen Choir, Caster","lines":["A gaunt burnt seraph raising a hellfire star while it sings Lucifer's hymn of pride.","The song says you're too good to need help.","Weakness: interrupt the song. Ask someone for help and the star gutters out."],"sub":"Under Lucifer"},"fallen_choir/skirmisher":{"name":"Lament Shade","title":"Fallen Choir, Skirmisher","lines":["A smoke-robed hymn wraith that leaps on a scream.","It feeds on self-pity and old regrets.","Weakness: it's fast but frail. One clean, honest effort today breaks it."],"sub":"Under Lucifer"},"fallen_choir/elite":{"name":"Herald of the Fall","title":"Fallen Choir, Elite","lines":["Lucifer's tarnished-gold herald with a flaming spear, announcing that you've already lost.","Proud, slow to turn, never looks down.","Weakness: hit it from the flank. Small, humble steps it doesn't notice will bring it down."],"sub":"Under Lucifer"},"fly_court/grunt":{"name":"Glutton Thrall","title":"Fly Court, Grunt","lines":["A chained, bloated crimson brute with a cleaver and an endless appetite.","It drags you towards one more snack, one more episode.","Weakness: it's slow and always hungry. Walk away from the second helping and you outpace it."],"sub":"Under Beelzebub"},"fly_court/caster":{"name":"Pyre Gorger","title":"Fly Court, Caster","lines":["A robed hellfire glutton that vomits flame, swollen on everything it ever wanted.","Craving is its fuel.","Weakness: the flame needs a breath to swell. Pause ten seconds before you give in and strike in the gap."],"sub":"Under Beelzebub"},"fly_court/skirmisher":{"name":"Ravener","title":"Fly Court, Skirmisher","lines":["A rib-thin crimson demon with hooked sickles, starving and reckless.","It lunges at every impulse buy and every quick fix.","Weakness: it overcommits every lunge. Wait a day before buying and it trips over itself."],"sub":"Under Beelzebub"},"fly_court/elite":{"name":"Warden of the Flies","title":"Fly Court, Elite","lines":["Beelzebub's horned knight with a flaming greatsword and burning chains, wrapped in a cloud of flies.","It guards the feast hall of excess.","Weakness: his chains burn him too. Keep one discipline for a week and his own fire wears him down."],"sub":"Under Beelzebub"},"drowned_tide/grunt":{"name":"Brinebound Thrall","title":"Drowned Tide, Grunt","lines":["A drowned sailor-demon dragging a rusted anchor chain, staring at other ships.","It pulls you under with comparison.","Weakness: it's waterlogged and slow on land. Stop scrolling other people's lives and it can't follow you."],"sub":"Under Leviathan"},"drowned_tide/caster":{"name":"Brine Augur","title":"Drowned Tide, Caster","lines":["A kelp-robed sea warlock spinning a green hellfire whirlpool of \"they have it better\".","Its tide rises with envy.","Weakness: it can't see past its own hood. Write down three things you're grateful for and the whirlpool stops."],"sub":"Under Leviathan"},"drowned_tide/skirmisher":{"name":"Leviathan's Eel","title":"Drowned Tide, Skirmisher","lines":["A slick serpentine demon with a barbed trident, lunging from the shallows.","It strikes when someone else succeeds.","Weakness: land it and it flails. Congratulate them and mean it, and it's beached."],"sub":"Under Leviathan"},"drowned_tide/elite":{"name":"Tidelord of Envy","title":"Drowned Tide, Elite","lines":["Leviathan's barnacled champion with a giant anchor, crusted in everything it coveted.","It chases the brightest hero.","Weakness: it leaves its back open. Race only your past self and you strike from behind."],"sub":"Under Leviathan"},"velvet_masque/grunt":{"name":"Masked Reveler","title":"Velvet Masque, Grunt","lines":["A stout horned reveler behind a porcelain grin, swinging a spiked cudgel.","It dances you away from the things that matter.","Weakness: break the mask. Say no to one party you don't want and it flees the dance."],"sub":"Under Lucifer (Asmoday's court)"},"velvet_masque/caster":{"name":"Mirror Succubus","title":"Velvet Masque, Caster","lines":["A pale demoness weaving orbiting mirror shards that only show what you lack.","Every reflection is a lie about your worth.","Weakness: shatter one shard. Name one thing you like about yourself and her spell cracks."],"sub":"Under Lucifer (Asmoday's court)"},"velvet_masque/skirmisher":{"name":"Silk Stalker","title":"Velvet Masque, Skirmisher","lines":["A veiled incubus with twin stilettos and a serpent tail, striking from silk shadows.","It whispers temptations at 2 a.m.","Weakness: it's paper-thin when caught. Tell a friend what you're avoiding and it can't hide."],"sub":"Under Lucifer (Asmoday's court)"},"velvet_masque/elite":{"name":"Asmoday, the Masque King","title":"Velvet Masque, Elite","lines":["The three-headed master of the masque (bull, crowned man, ram), robed in red velvet.","Each head rules a different temptation: wrath, vanity, lust.","Weakness: each head must be humbled in turn. Beat one temptation at a time, not all at once."],"sub":"Under Lucifer"}}};
+// ---- Bestiary / codex: 4 lords, 32 horde enemies, 30 stalkers. Met = portrait (lazy) + final name + lore; unmet = silhouette + "? ? ?". ----
+// Seen-state: state.bestiary {v:1, hordes:{"<horde>/<role>":t}, lords:{id:t}}; stalkers reuse battleStats.stalkers.codex.
+const BESTIARY_VER = 1, BEST_ROLES = ["grunt", "caster", "skirmisher", "elite"];
+function bestiaryState() {
+  if (typeof state === "undefined" || !state) return null;
+  const o = state.bestiary && typeof state.bestiary === "object" ? state.bestiary : {};
+  if (!o.hordes || typeof o.hordes !== "object") o.hordes = {};
+  if (!o.lords || typeof o.lords !== "object") o.lords = {};
+  if (!o.v) { // first run: lords whose legions you've already beaten count as met
+    const st = state.battleStats && state.battleStats.byHorde || {};
+    Object.keys(HORDE_CONFIG.lords).forEach((lid) => { if (HORDE_CONFIG.lords[lid].hordes.some((h) => st[h] > 0)) o.lords[lid] = o.lords[lid] || Date.now(); });
+    Object.values(bossWinsStateSafe()).forEach((v) => { if (v && v.lordId) o.lords[v.lordId] = o.lords[v.lordId] || Date.now(); });
+  }
+  o.v = BESTIARY_VER; state.bestiary = o; return o;
+}
+function bossWinsStateSafe() { try { return bossWinsState() || {}; } catch (e) { return {}; } }
+function markSeen(b) {
+  const o = bestiaryState(); if (!o || !b) return;
+  if (b.hordeId && HORDE_ROSTER[b.hordeId] && BEST_ROLES.includes(b.creatureId)) o.hordes[b.hordeId + "/" + b.creatureId] = o.hordes[b.hordeId + "/" + b.creatureId] || Date.now();
+  if (b.lordId) o.lords[b.lordId] = o.lords[b.lordId] || Date.now();
+}
+// Final horde names: embedded NAMES.md/lore (final, Ko) > manifest entries["hordes/<h>/<role>"].name > roster.
+// Older manifests carry placeholders like "Velvet Masque Elite", so the manifest only fills gaps.
+function finalCreatureName(h, c, fallback) {
+  const L = BESTIARY_LORE.hordes[h + "/" + c]; if (L && L.name) return L.name;
+  try { const E = LORD_ART.entries, e = E && E["hordes/" + h + "/" + c]; if (e && e.name) return e.name; } catch (e) {}
+  return fallback;
+}
+function hordePortrait(h, c) {
+  const e = LORD_ART.entries && LORD_ART.entries["hordes/" + h + "/" + c];
+  const dir = e && e.dir ? (/^(assets|art)\//.test(e.dir) ? e.dir : "assets/sprites/" + e.dir).replace(/\/?$/, "/") : HORDE_CONFIG.artRoot + h + "/" + c + "/";
+  return dir + ((e && e.portrait) || "portrait.webp");
+}
+function lordPortrait(lid) { const m = LORD_ART.m && LORD_ART.m[lid], a = lordArt(lid); return a.dir + ((m && m.portrait) || "portrait.webp"); }
+function stalkerPortrait(id) { const a = stalkerArt(id); return a.portrait || a.dir + "portrait.webp"; }
+function bestiaryEntries() {
+  const o = bestiaryState() || { hordes: {}, lords: {} }, sk = (stalkerStats() || { codex: {} }).codex, BL = BESTIARY_LORE;
+  const lords = HORDE_CONFIG.lordOrder.map((id) => ({ group: "lords", id, met: !!o.lords[id], name: (BL.lords[id] || {}).name || HORDE_CONFIG.lords[id].name, lore: BL.lords[id] || null, img: lordPortrait(id), sigil: HORDE_CONFIG.lords[id].sigil }));
+  const hordes = [];
+  HORDE_CONFIG.lordOrder.forEach((lid) => HORDE_CONFIG.lords[lid].hordes.forEach((h) => BEST_ROLES.forEach((c) => { const k = h + "/" + c;
+    hordes.push({ group: "hordes", id: k, horde: h, lordId: lid, met: !!o.hordes[k], name: finalCreatureName(h, c, HORDE_ROSTER[h].creatures[c].name), lore: BL.hordes[k] || null, img: hordePortrait(h, c) }); })));
+  const stalkers = Object.keys(STALKERS).map((id) => ({ group: "stalkers", id, met: !!sk[id], name: (BL.stalkers[id] || {}).name || STALKERS[id].name, lore: BL.stalkers[id] || null, img: stalkerPortrait(id), rarity: STALKERS[id].rarity }));
+  return { lords, hordes, stalkers };
+}
+function bestiaryCard(e) {
+  if (!e.met) return `<li class="lc-bx-card unmet" data-bx="${esc(e.id)}"><span class="lc-bx-pic"><i class="lc-bx-sil"></i></span><b>? ? ?</b><small>Not yet met</small></li>`;
+  const L = e.lore, fb = esc(e.sigil || (e.group === "stalkers" ? "🔪" : "👹"));
+  return `<li class="lc-bx-card met${e.rarity ? " " + rarityClass(e.rarity) : ""}" data-bx="${esc(e.id)}" tabindex="0"><span class="lc-bx-pic"><i class="lc-bx-sil"></i><img loading="lazy" src="${esc(e.img)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'lc-bx-fb',textContent:'${fb}'}))"></span>
+    <b class="lc-bx-name">${esc(e.name)}</b>${L ? `<small class="lc-bx-title">${esc(L.title)}${L.sub ? " · " + esc(L.sub) : ""}</small><ul class="lc-bx-lore">${L.lines.map((l) => `<li${/^Weakness:/.test(l) ? ' class="lc-bx-weak"' : ""}>${esc(l)}</li>`).join("")}</ul>` : ""}</li>`;
+}
+function openBestiary(tab) {
+  const modal = document.getElementById("modal"); if (!modal || battle) return false;
+  loadLordManifest(); openSatchel.open = false;
+  tab = ["lords", "hordes", "stalkers"].includes(tab) ? tab : "lords";
+  const E = bestiaryEntries(), cnt = (g) => `${E[g].filter((e) => e.met).length}/${E[g].length}`;
+  const body = tab === "hordes"
+    ? HORDE_CONFIG.lordOrder.map((lid) => HORDE_CONFIG.lords[lid].hordes.map((h) => `<h3 class="lc-bx-h" style="--lord:${HORDE_CONFIG.lords[lid].color}">${esc(HORDE_ROSTER[h].name)} <small>· ${esc(HORDE_CONFIG.lords[lid].name)}</small></h3><ul class="lc-bx-grid">${E.hordes.filter((e) => e.horde === h).map(bestiaryCard).join("")}</ul>`).join("")).join("")
+    : `<ul class="lc-bx-grid">${E[tab].map(bestiaryCard).join("")}</ul>`;
+  modal.hidden = false;
+  modal.innerHTML = `<div class="cutscene lc-bestiary" data-tab="${tab}"><div class="eyebrow">BESTIARY</div><h2>Know your enemy</h2>
+    <div class="lc-bx-tabs" role="tablist">${["lords", "hordes", "stalkers"].map((g) => `<button class="ghost${g === tab ? " on" : ""}" role="tab" aria-selected="${g === tab}" data-bx-tab="${g}">${g === "lords" ? "Demon Lords" : g === "hordes" ? "Hordes" : "Stalkers"} <small>${cnt(g)}</small></button>`).join("")}</div>
+    <div class="lc-bx-body">${body}</div>
+    <div class="actions"><button class="ghost" data-stats>Battle record</button><button class="primary" data-satchel-close>Close</button></div></div>`;
+  return true;
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest ? e.target : null; if (!t) return;
+  const tb = t.closest("[data-bx-tab]"); if (tb) { e.stopPropagation(); openBestiary(tb.dataset.bxTab); return; }
+  if (t.closest("[data-bestiary]")) { e.stopPropagation(); const m = document.getElementById("modal"); m.hidden = true; m.innerHTML = ""; openBestiary(); return; }
+  const c = t.closest(".lc-bx-card.met"); if (c) c.classList.toggle("open");
+}, true);
+window.LCBattle = { BESTIARY_LORE, bestiaryState, bestiaryEntries, openBestiary, finalCreatureName, markSeen, loadStalkerFrames, _stalkerArt: STALKER_ART, _lordArt: LORD_ART, loadLordManifest, STALKERS, STALKER_CFG, stalkerStats, newStalkerBattle, stalkerTick, stalkerAmbush, openStalker, pickStalker, eligibleStalkers, inHours, scareLevel, uneaseLevel, stalkerArt, _stalk: STALK, shadowState, activeGate, shadowGateApply, shadowRelease, newShadowBattle, openShadow, shadowTaunt, lordOf, lordArt, bossWinsState, openStats, recordFight, battleStatsState, openTutorial, closeTutorial, tutorialSeen, TUTORIAL, weeklyBoss, isoWeek, ensureBoss, bossBeaten, uiArt, spriteSheet, rollGear, randomizeDrop, equippedRolls, rarityClass, decorateReveal, RARITY_ORDER, atkCurve, defCurve, typicalGear, battleStats, gearBonus, HAPTICS, get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };

@@ -1,0 +1,34 @@
+{
+ "horde": "lord",
+ "creature": "lucifer",
+ "name": "Lucifer, the Archangel Ruined",
+ "height_m": 3.4,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "attack",
+  "hit",
+  "death"
+ ],
+ "vfx": {},
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 477818,
+  "34": 510066,
+  "back": 451080
+ },
+ "atlas_total_kb": 1405.2,
+ "source": {
+  "concept": "art/template2d/sources/lords/lucifer_front.png",
+  "views": {
+   "front": "art/template2d/sources/lords/lucifer_front.png",
+   "34": "art/template2d/sources/lords/lucifer_34.png",
+   "back": "art/template2d/sources/lords/lucifer_back.png"
+  }
+ }
+}

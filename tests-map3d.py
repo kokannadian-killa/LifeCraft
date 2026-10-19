@@ -125,10 +125,11 @@ with serve(WEB) as port:
         moving = []
         for f in interpolate(pts, 1.4, 1.0)[:12]:
             g.set_position(f['lat'], f['lng']); pg.wait_for_timeout(450)
-            moving.append(pg.evaluate("(()=>{const h=document.querySelector('#world .hero3d');return h?[h.classList.contains('moving'),h.dataset.face]:null})()"))
+            moving.append(pg.evaluate("(()=>{const h=document.querySelector('#world .hero3d');return h?[h.classList.contains('moving'),h.dataset.face,geo.moveHeading]:null})()"))
         ok('avatar: idle when standing still', idle is False, idle)
         ok('avatar: walk animation while GPS moves', sum(1 for m in moving if m and m[0]) >= 3, moving)
-        mh = pg.evaluate("geo.moveHeading")
+        # heading sampled while walking (it resets once the fixes stop, which made a post-walk read flaky)
+        hs = [m[2] for m in moving if m and m[0] and m[2] is not None]; mh = hs[-1] if hs else pg.evaluate("geo.moveHeading")
         ok('avatar: faces travel direction (east: heading ~90, chase cam shows back / right)', mh is not None and abs(((mh - 90 + 540) % 360) - 180) < 30 and all(m[1] in ('away', 'right') for m in moving if m and m[0]), [mh, moving])
         pg.wait_for_timeout(4000)
         ok('avatar: stops animating after GPS stops', pg.evaluate("!document.querySelector('#world .hero3d').classList.contains('moving')"))

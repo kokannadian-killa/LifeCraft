@@ -1,0 +1,34 @@
+{
+ "horde": "stalker",
+ "creature": "smiling_neighbor",
+ "name": "Smiling Neighbor",
+ "height_m": 1.85,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "attack",
+  "hit",
+  "death"
+ ],
+ "vfx": {},
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 209280,
+  "34": 197978,
+  "back": 203578
+ },
+ "atlas_total_kb": 596.5,
+ "source": {
+  "concept": "art-drop/modelsheets/stalkers/smiling_neighbor/front.png",
+  "views": {
+   "front": "art-drop/modelsheets/stalkers/smiling_neighbor/front.png",
+   "34": "art-drop/modelsheets/stalkers/smiling_neighbor/34.png",
+   "back": "art-drop/modelsheets/stalkers/smiling_neighbor/back.png"
+  }
+ }
+}

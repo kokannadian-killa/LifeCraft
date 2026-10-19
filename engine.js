@@ -146,16 +146,23 @@ const LifeCraftEngine = (() => {
       }
       if (next.chosen === quest.id) next.chosen = null;
       let levelsGained = 0;
-      while (next.xp >= xpToNext(next.level)) {
+      // SHADOW-SPEC: level-ups stop at an uncleared Shadow Self gate; XP past it goes to the bank (battle.js).
+      const SG = typeof LCBattle !== "undefined" && LCBattle && typeof LCBattle.activeGate === "function" ? LCBattle : null;
+      const atGate = () => { try { return !!SG && SG.activeGate(next) === next.level; } catch (e) { return false; } };
+      while (next.xp >= xpToNext(next.level) && !atGate()) {
         levelsGained += 1;
         triggerLevelUp(next);
       }
+      let shadowBanked = 0, shadowGate = null;
+      if (SG && typeof SG.shadowGateApply === "function") { try { shadowGate = SG.activeGate(next); shadowBanked = SG.shadowGateApply(next) || 0; } catch (e) {} }
       for (const fn of hooks) { try { fn(quest, next, { xp: baseXp + bonus, seal: (opts && opts.seal) || "record" }); } catch (hookError) { if (typeof console !== "undefined") console.warn("quest hook", hookError); } }
       return {
         success: true,
         updatedUser: next,
         rewardsGained: { xp: baseXp, bonus, gold: quest.coins || 0, item: chest.name },
         levelsGained,
+        shadowBanked,
+        shadowGate: shadowBanked ? shadowGate : null,
         chest,
         attune
       };

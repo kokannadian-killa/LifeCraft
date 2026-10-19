@@ -1,0 +1,42 @@
+{
+ "horde": "player",
+ "creature": "sorcerer_f",
+ "name": "Sorcerer (F)",
+ "height_m": 1.75,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "run",
+  "attack",
+  "hurt",
+  "victory",
+  "death"
+ ],
+ "vfx": {
+  "victory": "loot_glint"
+ },
+ "views": [
+  "front",
+  "34",
+  "back",
+  "side"
+ ],
+ "atlas_bytes": {
+  "front": 108444,
+  "34": 88966,
+  "back": 94846,
+  "side": 81236
+ },
+ "atlas_total_kb": 364.7,
+ "source": {
+  "concept": "art/template2d/sources/players/sorcerer_f_front.png",
+  "views": {
+   "front": "art/template2d/sources/players/sorcerer_f_front.png",
+   "34": "art/template2d/sources/players/sorcerer_f_34.png",
+   "back": "art/template2d/sources/players/sorcerer_f_back.png",
+   "side": "art/template2d/sources/players/sorcerer_f_side.png"
+  }
+ }
+}

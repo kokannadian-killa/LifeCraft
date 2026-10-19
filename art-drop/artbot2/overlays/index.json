@@ -1,0 +1,21 @@
+{
+ "select": "highest min_level <= player level",
+ "overlays": {
+  "lucifer": {
+   "min_level": 1,
+   "dir": "lucifer/"
+  },
+  "beelzebub": {
+   "min_level": 25,
+   "dir": "beelzebub/"
+  },
+  "leviathan": {
+   "min_level": 50,
+   "dir": "leviathan/"
+  },
+  "asmodeus": {
+   "min_level": 75,
+   "dir": "asmodeus/"
+  }
+ }
+}

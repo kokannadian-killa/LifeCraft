@@ -1,0 +1,124 @@
+{
+  "backdrops": [
+    {
+      "biome": "city",
+      "files": {
+        "backdrop": "city/backdrop.webp",
+        "phone": "city/phone/backdrop.webp"
+      },
+      "size": [
+        2048,
+        1024
+      ],
+      "phone_size": [
+        1024,
+        512
+      ],
+      "projection": "cylindrical, horizontal wrap (L/R cross-faded 12%)",
+      "source": "flux text-to-image + kontext repaint",
+      "seam_ratio_x": 0.914,
+      "seam_pass": true,
+      "seam_ratio_x_phone": 0.802
+    },
+    {
+      "biome": "suburb",
+      "files": {
+        "backdrop": "suburb/backdrop.webp",
+        "phone": "suburb/phone/backdrop.webp"
+      },
+      "size": [
+        2048,
+        1024
+      ],
+      "phone_size": [
+        1024,
+        512
+      ],
+      "projection": "cylindrical, horizontal wrap (L/R cross-faded 12%)",
+      "source": "concepts/arena-village-wide.jpg + kontext repaint",
+      "seam_ratio_x": 1.355,
+      "seam_pass": true,
+      "seam_ratio_x_phone": 0.941
+    },
+    {
+      "biome": "prairie",
+      "files": {
+        "backdrop": "prairie/backdrop.webp",
+        "phone": "prairie/phone/backdrop.webp"
+      },
+      "size": [
+        2048,
+        1024
+      ],
+      "phone_size": [
+        1024,
+        512
+      ],
+      "projection": "cylindrical, horizontal wrap (L/R cross-faded 12%)",
+      "source": "flux text-to-image + kontext repaint",
+      "seam_ratio_x": 0.776,
+      "seam_pass": true,
+      "seam_ratio_x_phone": 0.674
+    },
+    {
+      "biome": "forest",
+      "files": {
+        "backdrop": "forest/backdrop.webp",
+        "phone": "forest/phone/backdrop.webp"
+      },
+      "size": [
+        2048,
+        1024
+      ],
+      "phone_size": [
+        1024,
+        512
+      ],
+      "projection": "cylindrical, horizontal wrap (L/R cross-faded 12%)",
+      "source": "concepts/arena-deadwoods-wide.jpg + kontext repaint",
+      "seam_ratio_x": 1.256,
+      "seam_pass": true,
+      "seam_ratio_x_phone": 1.059
+    },
+    {
+      "biome": "river_valley",
+      "files": {
+        "backdrop": "river_valley/backdrop.webp",
+        "phone": "river_valley/phone/backdrop.webp"
+      },
+      "size": [
+        2048,
+        1024
+      ],
+      "phone_size": [
+        1024,
+        512
+      ],
+      "projection": "cylindrical, horizontal wrap (L/R cross-faded 20%)",
+      "source": "flux text-to-image + kontext repaint",
+      "seam_ratio_x": 0.968,
+      "seam_pass": true,
+      "seam_ratio_x_phone": 0.839
+    },
+    {
+      "biome": "mountains",
+      "files": {
+        "backdrop": "mountains/backdrop.webp",
+        "phone": "mountains/phone/backdrop.webp"
+      },
+      "size": [
+        2048,
+        1024
+      ],
+      "phone_size": [
+        1024,
+        512
+      ],
+      "projection": "cylindrical, horizontal wrap (L/R cross-faded 12%)",
+      "source": "flux text-to-image + kontext repaint (Banff/Jasper)",
+      "seam_ratio_x": 1.376,
+      "seam_pass": true,
+      "seam_ratio_x_phone": 1.204
+    }
+  ]
+}

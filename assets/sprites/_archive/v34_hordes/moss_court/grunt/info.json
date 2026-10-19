@@ -1,0 +1,39 @@
+{
+ "horde": "moss_court",
+ "creature": "grunt",
+ "name": "Bog Courtier",
+ "height_m": 1.8,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "injured",
+  "death"
+ ],
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 279220,
+  "34": 216862,
+  "back": 235100
+ },
+ "atlas_total_kb": 714.0,
+ "source": {
+  "concept": "art/template2d/sources/moss_court/grunt_front.png",
+  "views": {
+   "front": "art/template2d/sources/moss_court/grunt_front.png",
+   "34": "art/template2d/sources/moss_court/grunt_34.png",
+   "back": "art/template2d/sources/moss_court/grunt_back.png"
+  }
+ }
+}

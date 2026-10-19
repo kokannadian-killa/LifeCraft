@@ -106,14 +106,18 @@ function sh() {
 }
 function silhouette(h) { const m = new THREE.Mesh(sh().plane, sh().black); m.scale.set(h * 0.5, 1, h); m.position.z = h / 2; const g = new THREE.Group(); g.add(m); g.userData.bb = true; return g; }
 // haunt type -> ArtBot sprite (assets/sprites/<category>/<name>, see manifest.json)
-export const HAUNT_ART = { face: "haunts/window_face", sprint: "haunts/shadow_runner", ravens: "ravens/raven_flock", hands: "haunts/ground_hands", eyes: "haunts/red_eyes",
+export const HAUNT_ART = { face: "haunts/window_face", sprint: "haunts/shadow_runner", ravens: "ravens/raven_flock", hands: "haunts/ground_hands", eyes: "haunts_ab2/red_eyes",
   rider: "haunts/headless_rider", wagon: "haunts/ghost_wagon", elevator: "haunts/elevator_scream", whisper: "haunts/whisper_vignette", lantern: "haunts/cursed_lantern",
-  mimic: "chests/mimic", pumpjack: "haunts/pumpjack_lurch", wisp: "haunts/wisp_trail" };
+  mimic: "chests/mimic", pumpjack: "haunts/pumpjack_lurch", wisp: "haunts/wisp_trail", dust: "haunts_ab2/dust_gust" }; // Artbot2 FX (haunts_ab2, height_m = full frame height); ArtBot haunts/ghost_wagon stays the wagon
 const live = new Set();
 function billboardOr(type, h, fallback, opts = {}) { // ArtBot sprite when it exists, else the procedural fallback (kept in place until it lands)
   const g = new THREE.Group(); if (fallback) g.add(fallback());
   const [cat, name] = (HAUNT_ART[type] || "haunts/" + type).split("/");
-  spriteFor(cat, name).then((def) => { if (!def || g.userData.dead) return; const b = makeBillboard(def, Object.assign({ height: h, puppet: { bob: 0 } }, opts)); if (opts.clip) b.play(opts.clip); g.clear(); g.add(b.node); g.userData.sprite = b; b.owner = g; live.add(b); g.userData.onSprite && g.userData.onSprite(b); });
+  const fb = cat === "haunts_ab2" && name === "red_eyes" ? "haunts" : null; // older red_eyes until haunts_ab2 resolves
+  spriteFor(cat, name).then((d) => d || (fb ? spriteFor(fb, name) : null)).then((def) => { if (!def || g.userData.dead) return;
+    const ab2 = /haunts_ab2\//.test(def.dir || ""), clip = ab2 ? opts.clip || (def.meta.clips && Object.keys(def.meta.clips)[0]) : opts.clip;
+    // haunts_ab2 height_m is the full cell height: keep it, scaled by how much bigger/smaller the caller wanted than the old art
+    const b = makeBillboard(def, Object.assign({ height: ab2 ? def.height * (opts.ab2Scale || 1) : h, puppet: { bob: 0 } }, opts)); if (clip) b.play(clip); g.clear(); g.add(b.node); g.userData.sprite = b; b.owner = g; live.add(b); g.userData.onSprite && g.userData.onSprite(b); });
   return g;
 }
 function tickSprites(dt) { const c = H.R && H.R.camW, cp = c ? { x: c[0], y: c[1] } : null; for (const b of live) { if (b.owner.userData.dead) { b.release(); live.delete(b); continue; } b.update(dt, cp); } }
@@ -158,7 +162,7 @@ const RUN = {
   },
   eyes() { // the lights fade out (one slow fade) and red eyes open in the fog, then the lights return
     const c = ctx(), S = sh(), root = new THREE.Group(), pairs = [];
-    for (let i = 0; i < 6; i++) { const [x, y] = c.ahead(18 + i * 3, (i - 2.5) * 5); const g = new THREE.Group(); const a = new THREE.Mesh(S.eye, S.red), b = a.clone(); a.position.x = -0.12; b.position.x = 0.12; g.add(a, b); g.position.set(x, y, 1.6 + (i % 3) * 0.3); g.scale.setScalar(0.001); root.add(g); pairs.push(g); if (i % 2 === 0) { const sb = billboardOr("eyes", 0.8, null); sb.position.set(0, 0, -0.4); g.add(sb); sb.userData.onSprite = () => { a.visible = b.visible = false; }; } }
+    for (let i = 0; i < 6; i++) { const [x, y] = c.ahead(18 + i * 3, (i - 2.5) * 5); const g = new THREE.Group(); const a = new THREE.Mesh(S.eye, S.red), b = a.clone(); a.position.x = -0.12; b.position.x = 0.12; g.add(a, b); g.position.set(x, y, 1.6 + (i % 3) * 0.3); g.scale.setScalar(0.001); root.add(g); pairs.push(g); if (i % 2 === 0) { const sb = billboardOr("eyes", 0.8, null, { ab2Scale: 0.5 }); sb.position.set(0, 0, -0.4); g.add(sb); sb.userData.onSprite = () => { a.visible = b.visible = false; }; } }
     const R = H.R, t0 = R.torch ? R.torch.intensity : 0;
     return { root, x: c.me[0], y: c.me[1], dur: 5, big: true, scareAt: 0.35,
       tick(e, k) { const dim = k < 0.25 ? k / 0.25 : k > 0.8 ? (1 - k) / 0.2 : 1; if (R.torch) R.torch.intensity = t0 * (1 - 0.85 * dim); pairs.forEach((g, i) => { faceCam(g); g.scale.setScalar(Math.max(0.001, dim * (k > 0.3 + i * 0.03 ? 1 : 0))); }); },
@@ -170,6 +174,7 @@ const RUN = {
     if (!seg) return null;
     const S = sh(), root = billboardOr(H.rnd() < 0.35 ? "wagon" : "rider", 2.6, () => { const g = new THREE.Group(); const horse = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.7, 0.9).translate(0, 0, 1.4), S.dark); const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.4, 0.9).translate(0, 0, 2.25), S.dark); const lamp = new THREE.Mesh(S.ball, S.ember); lamp.position.set(0.6, 0.35, 2.2); g.add(horse, body, lamp); for (const lx of [-0.8, 0.8]) g.add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 1.1).translate(lx, 0, 0.55), S.dark)); return g; });
     const [x0, y0, x1, y1] = seg, ang = Math.atan2(y1 - y0, x1 - x0);
+    const dust = billboardOr("dust", 2.2, null, { clip: "gust", ab2Scale: 0.6 }); dust.position.set(-2.8, 0, 0); root.add(dust); // Artbot2 dust gust trails the rider / wagon (additive)
     return { root, x: x0, y: y0, dur: 6, big: true, scareAt: 0.3, loot: H.rnd() < HCFG.lootChance.rider, tick(e, k) { root.position.set(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, Math.abs(Math.sin(e * 7)) * 0.15); root.rotation.z = ang; root.visible = k < 0.96; } };
   },
   elevator() { // the grain elevator screams; its windows bleed red light (single swell, no flicker)
