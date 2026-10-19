@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 172496,
-  "34": 161172,
-  "back": 167322
+  "front": 172094,
+  "34": 160360,
+  "back": 167072
  },
- "atlas_total_kb": 489.2,
+ "atlas_total_kb": 487.8,
  "source": {
   "concept": "art/template2d/sources/stalkers/the_long_man_front.png",
   "views": {

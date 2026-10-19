@@ -13,8 +13,10 @@ for i in ids:
     if os.path.exists(f'{ROOT}/{out}/frames.json') and not force: continue
     nm=i.replace('the_','The ').replace('_',' ').title().replace('The ','The '); info=INFO.get(i,{})
     SS=f'{T}/sources/stalkers'; av={v:{'src':os.path.relpath(f'{SS}/{i}_{v}.png' if os.path.exists(f'{SS}/{i}_{v}.png') else f'{d}/{v}.png',ROOT)} for v in ('front','34','back')}
+    if i=='the_long_man':   # hand-made head cut (fractions of the cut-out figure) + head rides the torso through the bend
+        for v,hf in {'front':(.46,.06),'34':(.61,.06),'back':(.57,.055)}.items(): av[v]['head_frac']=list(hf)
     spec={'horde':'stalker','creature':i,'name':nm,'height_m':H.get(i,1.85),'out':out,'concept':av['front']['src'],'upscale':1,'max_h':1024,'mist_fade':0,'matting':'isnet-general-use','fill_holes':True,
-      'island_frac':.03,'cell_h':192,'webp_q':54,'alpha_q':46,'aux_scale':.5,'normal_q':60,'emissive_q':45,'head_r':.07,'waist':.55,'clips':CL,'attack_lean':12 if i=='the_long_man' else 0,'vfx':{},'angle_views':av,
+      'island_frac':.03,'cell_h':192,'webp_q':54,'alpha_q':46,'aux_scale':.5,'normal_q':60,'emissive_q':45,'waist':.55,'clips':CL,'attack_lean':14 if i=='the_long_man' else 0,'head_follow':i=='the_long_man','head_r':.045 if i=='the_long_man' else .07,'vfx':{},'angle_views':av,
       'notes':'slasher-style Stalker ambush enemy (template2d/build_stalkers.py); dread over gore'}
     sp=f'{T}/specs/stalker_{i}.json'; json.dump(spec,open(sp,'w'),indent=1)
     r=subprocess.run([f'{ROOT}/.artvenv/bin/python',f'{T}/make_enemy.py',sp],capture_output=True,text=True); print(i,r.stdout.strip().split('\n')[-1] if r.returncode==0 else r.stderr[-800:],flush=True)

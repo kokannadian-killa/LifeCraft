@@ -86,6 +86,7 @@ def puppet(img, glow, spec):
     lab,n=nd.label(nd.binary_dilation(glow,iterations=4))
     if n: sz=nd.sum(glow,lab,range(1,n+1)); k=1+int(np.argmax(sz)); ey,ex=[c.mean() for c in np.nonzero(lab==k)]
     else: ey,ex=h*.2,w*.5
+    if spec.get('head_frac'): ex,ey=spec['head_frac'][0]*w,spec['head_frac'][1]*h   # hand-placed head cut
     hr=spec.get('head_r',.11)*h; cy,cx=ey-hr*.15,ex
     Y,X=np.mgrid[:h,:w]; d=np.sqrt((Y-cy)**2+((X-cx)*.9)**2)
     head_m=np.clip((hr*1.25-d)/(hr*.2),0,1)
@@ -139,7 +140,7 @@ def pose(L, t, clip, k, nf, W):
         for n in L: o[n].update(dx=e*W*.06, sx=1+.06*max(e,0), sy=1+.06*max(e,0))
         o['upper'].update(angle=-9*e); o['head'].update(angle=-6*e, dy=4*max(e,0)); o['lower'].update(angle=-2*e)
         if ATTACK_LEAN:   # spec attack_lean: deep bend-down at the waist on the lunge (e.g. the Long Man)
-            le=max(e,0); o['upper']['angle']-=ATTACK_LEAN*le; o['head']['angle']-=ATTACK_LEAN*le
+            le=max(e,0); o['upper']['angle']-=ATTACK_LEAN*le
         if 'weapon' in o:   # real swing about the shoulder: raise back (-), then arc down and across (+), recover
             sw=(-45*math.sin(u/.35*math.pi/2) if u<.35 else (-45+130*math.sin((u-.35)/.2*math.pi/2) if u<.55 else 85*(1-(u-.55)/.45)))
             o['weapon'].update(angle=sw+o['upper']['angle'], dx=o['upper']['dx'], sx=o['upper']['sx'], sy=o['upper']['sy'])
@@ -209,6 +210,11 @@ def render(spec, base, D, N, Em, layers, out, cell_h):
                 for n in order:
                     im=LS[n][ci]; pv=LS[n][3]; t=o[n]
                     layer=Image.new('RGBA',(cw,ch),(0,0,0,0)); layer.paste(im,(int(ox),int(oy)))
+                    if spec.get('head_follow') and n=='head' and 'upper' in o:   # head rides rigidly on the upper body (rotates with it about the waist)
+                        tu=o['upper']; pu=LS['upper'][3]; au=math.radians(tu['angle']); cu,su_=math.cos(au),math.sin(au)
+                        Mi=np.array([[cu/tu['sx'],su_/tu['sx']],[-su_/tu['sy'],cu/tu['sy']]]); Mf=np.linalg.inv(Mi)
+                        hp=np.array([pv[0]-pu[0],pv[1]-pu[1]]); hp2=Mf@hp+np.array(pu)+np.array([tu['dx'],tu['dy']])
+                        t=dict(t,dx=t['dx']+hp2[0]-pv[0],dy=t['dy']+hp2[1]-pv[1],angle=t['angle']+tu['angle'])
                     layer=warp(layer,t['angle'],(pv[0]+ox,pv[1]+oy),t['dx'],t['dy'],t['sx'],t['sy'])
                     canvas=Image.alpha_composite(canvas,layer)
                 cols.append(canvas)
