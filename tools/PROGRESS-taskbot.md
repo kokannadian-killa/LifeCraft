@@ -14,3 +14,4 @@
 - 19:11 STOP diag (fixed on mapbot). bench.py: __lcGLStats + long-task total primary; gate.py added. archives web-tb-base(2dad590) web-tb-cur(8cdd626). bench base running
 - baseline.json = mapbot-2dad590-base-20261018-191113; slave_lake+hamilton fetched (fetch8). bench cur 8cdd626 running
 - 19:24 gate PASS (results/mapbot-8cdd626-20261018-191754/gate.txt). Canada smoke on web-tb-cur in batches -> tools/geo-harness/smoke2-batch*.json (log /tmp/tb-sm.log)
+- 20:01 run2 done: 105/105 PASS; results-canada2.{md,json}; committing
