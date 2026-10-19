@@ -1,7 +1,8 @@
 // LifeCraft haunts: random, weighted, cooldown-limited spooky events on the 3D map (city + rural), some lootable.
 // RENDER + EVENTS ONLY. Fires window CustomEvents:
 //   lifecraft:haunt        {id, type, big, lootable, pos:{lat,lng}, level}
-//   lifecraft:hauntclaimed {id, type, pos:{lat,lng}, how:"tap"|"chase"|"reach"}   -> app.js grants any reward
+//   lifecraft:hauntclaimed {id, type, pos:{lat,lng}, how:"tap"|"chase"|"reach"}   -> app.js / hauntloot.js grants any reward
+//   lifecraft:haunttap     {id, type, lootable, pos}  on every tap of a haunt mark (before claim / toofar)
 // Player respect: LifeCraftMap.setScareLevel(0..3) (0 = off; stored in localStorage "lifecraft.scares", shared with hauntloot.js; the old "lc.scareLevel" is migrated once), nothing while a
 // battle is staged / a modal is open / the page is hidden, one BIG scare per ~3 min, no strobe (every light change is a
 // single slow fade), haptics are one short pulse. Dev: LifeCraftMap.debugHaunt(type) triggers deterministically.
@@ -257,7 +258,7 @@ export function claim(id, how) {
 function tapFor(ev) {
   const layer = document.querySelector("#world .fx-taps") || document.getElementById("world"); if (!layer) return;
   const b = document.createElement("button"); b.className = "fx-tap haunt-tap"; b.type = "button"; b.textContent = { lantern: "Cursed lantern", wisp: "Wisp trail", mimic: "Mimic", ravens: "Dropped trinket", rider: "Rider's toll", pumpjack: "Oil-black relic" }[ev.type] || "Haunt";
-  b.dataset.haunt = ev.id; b.addEventListener("click", (e) => { e.stopPropagation(); const d = Math.hypot(ev.x - H.R.me[0], ev.y - H.R.me[1]); if (d <= (ev.tap || 25)) claim(ev.id, "tap"); else emit("toofar", { id: ev.id, kind: "haunt", meters: Math.round(d), need: ev.tap || 25 }); });
+  b.dataset.haunt = ev.id; b.addEventListener("click", (e) => { e.stopPropagation(); emit("haunttap", { id: ev.id, type: ev.type, lootable: !!ev.lootable, pos: posOf(ev.x, ev.y) }); const d = Math.hypot(ev.x - H.R.me[0], ev.y - H.R.me[1]); if (d <= (ev.tap || 25)) claim(ev.id, "tap"); else emit("toofar", { id: ev.id, kind: "haunt", meters: Math.round(d), need: ev.tap || 25 }); });
   b.style.visibility = "hidden"; layer.appendChild(b); ev.btn = b;
 }
 const V = new THREE.Vector3();
