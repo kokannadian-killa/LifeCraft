@@ -132,3 +132,4 @@ Result now: 0 errors, 0 warnings.
 
 ### Contact sheets
 props_v6.png, props_v6_detail.png, tiling_v6.png (decals and terrain tiled 2x2), haunt_fx_v6.png (same FX art as v3).
+- Found while testing the resolver: origin/mapbot carries OLDER Artbot2 manifest entries (e.g. gravestone height_m 4.03). merge_manifest.py now always keeps artbot2's Artbot2 entries. After resolving, the artbot, mapbot and master merges all validate 0 errors (HEAD 41cbfba).
