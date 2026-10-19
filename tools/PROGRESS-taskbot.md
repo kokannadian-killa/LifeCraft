@@ -43,3 +43,8 @@
 - 22:25 gate: downtown walk long-task +21% under contention (2 other benches). control downtown on 8cdd626
 - 22:28 control downtown 8cdd626 under contention = 17425 ms (spawnfix 16509) -> gate fail is contention. visual run
 - 22:31 visual 5/5 PASS on spawnfix. ALL DONE
+- 23:40 NEW: idle gate rerun spawnfix + control
+- 00:07 waited ~27 min; other benches (master-96a5461e 1h52, qa-48ab-r2) present but idle (0% CPU, load 0.15), node pid 382603 ~1.4 cores, avail 9 GB. running spawnfix then control
+- 00:14 spawnfix done; control running
+- 00:20 gate: spawnfix FAIL (downtown walk LT 16011, +18%), control PASS (14105). microbench randomWalkablePoint cost
+- 00:21 rwp cost +0.1-0.2 ms/call (negligible). DONE

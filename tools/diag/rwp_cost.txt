@@ -1,0 +1,6 @@
+== web-tb-cur
+lee_ridge {'ms_per_call': {'50-600': 0.319, '0-120': 0.275, '15-35': 0.225}, 'nearestRoad_ms': 0.271}
+edm_downtown {'ms_per_call': {'50-600': 0.371, '0-120': 0.324, '15-35': 0.343}, 'nearestRoad_ms': 0.464}
+== web-tb-spawnfix
+lee_ridge {'ms_per_call': {'50-600': 0.425, '0-120': 0.225, '15-35': 0.264}, 'nearestRoad_ms': 0.238}
+edm_downtown {'ms_per_call': {'50-600': 0.563, '0-120': 0.359, '15-35': 0.332}, 'nearestRoad_ms': 0.466}

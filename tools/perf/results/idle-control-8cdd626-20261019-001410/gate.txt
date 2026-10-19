@@ -1,0 +1,10 @@
+run idle-control-8cdd626 @   vs  baseline mapbot-2dad590-base @ 2dad590 (git archive of mapbot)
+PASS lee_ridge      walk long-task ms total  26576 -> 19086 (-28%, limit +15%)
+PASS lee_ridge      walk GL buffers          200 -> 204 (+2%, limit +20%)
+PASS lee_ridge      walk heap max MB         23.0 -> 20.7 (-10%, limit +20%)
+PASS lee_ridge      first 3D streets s       62.99 -> 61.18 (-3%, limit +15%)
+PASS edm_downtown   walk long-task ms total  13593 -> 14105 (+4%, limit +15%)
+PASS edm_downtown   walk GL buffers          202 -> 214 (+6%, limit +20%)
+PASS edm_downtown   walk heap max MB         20.7 -> 18.2 (-12%, limit +20%)
+PASS edm_downtown   first 3D streets s       67.52 -> 65.83 (-3%, limit +15%)
+GATE PASS

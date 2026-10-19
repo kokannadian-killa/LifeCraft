@@ -1,0 +1,10 @@
+run idle-spawnfix-5cb03c2f @ 5cb03c2f Map: spawn rejection sampling never keeps a point on motorway lanes (nearestRoad {lanes:true})  vs  baseline mapbot-2dad590-base @ 2dad590 (git archive of mapbot)
+PASS lee_ridge      walk long-task ms total  26576 -> 17426 (-34%, limit +15%)
+PASS lee_ridge      walk GL buffers          200 -> 204 (+2%, limit +20%)
+PASS lee_ridge      walk heap max MB         23.0 -> 18.5 (-20%, limit +20%)
+PASS lee_ridge      first 3D streets s       62.99 -> 63.08 (+0%, limit +15%)
+FAIL edm_downtown   walk long-task ms total  13593 -> 16011 (+18%, limit +15%)
+PASS edm_downtown   walk GL buffers          202 -> 210 (+4%, limit +20%)
+PASS edm_downtown   walk heap max MB         20.7 -> 16.1 (-22%, limit +20%)
+PASS edm_downtown   first 3D streets s       67.52 -> 65.85 (-2%, limit +15%)
+GATE FAIL
