@@ -172,7 +172,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 249.7,
+   "kb": 484.3,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -201,7 +201,7 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 297.4,
+   "kb": 599.5,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -230,7 +230,7 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 214.6,
+   "kb": 450.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -259,7 +259,7 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 256.6,
+   "kb": 531.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -1309,10 +1309,12 @@
    ],
    "additive": false,
    "views": [
-    "front"
+    "front",
+    "34",
+    "back"
    ],
    "height_m": 1.7,
-   "kb": 29.4,
+   "kb": 104.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -1487,10 +1489,12 @@
    ],
    "additive": false,
    "views": [
-    "front"
+    "front",
+    "34",
+    "back"
    ],
    "height_m": 1.8,
-   "kb": 30.5,
+   "kb": 107.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -4636,7 +4640,7 @@
    "sigil": "sigil.png",
    "banner": "banner.webp",
    "phone": true,
-   "kb": 992.8,
+   "kb": 1002.1,
    "thumb": "thumb.webp",
    "lore": "Paradise Lost; Binsfeld (pride)"
   },

@@ -1,0 +1,39 @@
+{
+ "horde": "ash_walkers",
+ "creature": "skirmisher",
+ "name": "Soot Runner",
+ "height_m": 1.2,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "injured",
+  "death"
+ ],
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 86724,
+  "34": 65322,
+  "back": 67754
+ },
+ "atlas_total_kb": 214.6,
+ "source": {
+  "concept": "art/template2d/sources/ash_walkers/skirmisher_front.png",
+  "views": {
+   "front": "art/template2d/sources/ash_walkers/skirmisher_front.png",
+   "34": "art/template2d/sources/ash_walkers/skirmisher_34.png",
+   "back": "art/template2d/sources/ash_walkers/skirmisher_back.png"
+  }
+ }
+}

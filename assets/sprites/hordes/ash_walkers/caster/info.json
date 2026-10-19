@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 118370,
-  "34": 84180,
-  "back": 102010
+  "front": 220238,
+  "34": 190360,
+  "back": 203240
  },
- "atlas_total_kb": 297.4,
+ "atlas_total_kb": 599.5,
  "source": {
   "concept": "art/template2d/sources/ash_walkers/caster_front.png",
   "views": {

@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 350190,
-  "34": 328044,
-  "back": 338372
+  "front": 469586,
+  "34": 429624,
+  "back": 443386
  },
- "atlas_total_kb": 992.8,
+ "atlas_total_kb": 1311.1,
  "source": {
   "concept": "art/template2d/sources/lords/lucifer_front.png",
   "views": {
