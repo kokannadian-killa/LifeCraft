@@ -28,7 +28,7 @@ with serve(WEB) as port:
         ok('ruin chance ~10-15%%, abandoned higher, rubble for demolished/tiny (manifest kinds %d)' % rs['kinds'], 0.09 <= rs['r'] <= 0.16 and rs['ab'] > 0.4 and rs['rub'] == ['rubble', 'rubble'] and rs['kinds'] >= 15, rs)
         st = pg.evaluate("""(()=>{const R=gl3d.mod.api().R,h=R.bbHouses,t=R.bbTrees;const cnt=(g)=>g?g.children.reduce((a,m)=>a+m.count,0):0;
           const dep=[];R.group.traverse(o=>{if(/^depth-/.test(o.name))dep.push(o.material.colorWrite)});
-          const views=new Set();if(h)h.children.forEach(m=>{if(m.count)views.add(m.name.split('|')[1])});
+          const views=new Set();if(h)h.children.forEach(m=>{const a=m.geometry.attributes.aView;if(a)for(let i=0;i<m.count;i++)views.add(['front','34','side','back'][a.array[i]])});
           return {bb:R.stats.bb25,hc:cnt(h),tc:cnt(t),dep,views:[...views],occ:R.occ.length,mats:h?new Set(h.children.map(m=>m.material.uuid)).size:0,inst:h?h.children.every(m=>m.isInstancedMesh):false}})()""")
         ok('houses swapped to billboards (Lee Ridge >= 50)', st['bb']['buildings'] >= 50, st)
         ok('trees swapped to billboards (>= 20)', st['bb']['trees'] >= 20, st)

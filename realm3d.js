@@ -642,7 +642,7 @@ export function frame(s) {
     // Progressive first paint: the very first build covers only the nearest 90 m (streets show at once); the full
     // 210 m build follows on the next frame, after that one has been drawn.
     const first = !R.built && !R.firstDone; R.firstDone = true;
-    build(s, me[0], me[1], inside, first ? 90 : 0);
+    const bt0 = performance.now(); build(s, me[0], me[1], inside, first ? 90 : 0); (R.buildMs = R.buildMs || []).push(why + ":" + Math.round(performance.now() - bt0)); if (R.buildMs.length > 40) R.buildMs.shift(); // debug: last builds
     if (!R.terK) { R.terK = 1; TER.init(!!(window.__lcSprites && window.__lcSprites.phone)).then((ok) => { if (ok && TER.apply(R.M) && R.built) R.built.ver = "terrain"; }); } // ArtBot terrain after the first build
     R.built = { ver: s.ver, key, x: me[0], y: me[1], skip: inside, partial: first };
     R.nearSkip = skipPts ? [skipPts] : (inside ? R.nearSkip : []);

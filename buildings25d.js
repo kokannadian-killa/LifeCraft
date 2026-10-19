@@ -111,14 +111,35 @@ export function buildHouses(R, list, cut) {
   return g;
 }
 // shared: one InstancedMesh per (name, view), capacity = items of that name; update() re-buckets by camera angle
-function instFaced(g, items, D, cut, pre) {
+function instFaced(g, items, D, cut, pre) { // one InstancedMesh per variant; the 4 view atlases are bound together and a per-instance view index picks one in the shader (4x fewer draw calls)
   const by = new Map();
-  for (const it of items) for (const v of VIEWS) { const k = it.name + "|" + v; if (!by.has(k)) by.set(k, { n: 0, v, name: it.name }); by.get(k).n++; }
+  for (const it of items) { if (!by.has(it.name)) by.set(it.name, { n: 0, name: it.name }); by.get(it.name).n++; }
   for (const [k, b] of by) {
-    const sh = sheetOf(D[b.name], b.v); if (!sh) { by.delete(k); continue; }
-    const im = new THREE.InstancedMesh(plane(), mat(pre === "prop-" ? pre + k : k, sh, cut), b.n); im.count = 0; im.name = pre + k; im.frustumCulled = false; im.userData.sh = sh; b.im = im; g.add(im);
+    const f = sheetOf(D[b.name], "front"); if (!f) { by.delete(k); continue; }
+    const shs = VIEWS.map((v) => sheetOf(D[b.name], v) || f), geo = plane().clone(); geo.setAttribute("aView", new THREE.InstancedBufferAttribute(new Float32Array(b.n), 1));
+    const im = new THREE.InstancedMesh(geo, matV(pre + k, shs, cut), b.n); im.count = 0; im.name = pre + k; im.frustumCulled = false; im.userData.shs = shs; im.userData.sh = f; b.im = im; g.add(im);
   }
   g.userData.items = items; g.userData.by = by; g.userData.kind = "faced"; g.userData.camKey = "";
+}
+let BLACK = null;
+function matV(key, shs, cut) {
+  let m = B.mats.get(key); if (m) return m;
+  const prop = /^prop-/.test(key), em = (sh) => (sh.maps.emissive && !(prop && !/lamp/.test(key)) ? sh.maps.emissive.e.t : null), anyEm = shs.some(em);
+  if (anyEm && !BLACK) { BLACK = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); BLACK.needsUpdate = true; }
+  m = new THREE.MeshLambertMaterial({ map: shs[0].maps.albedo.e.t, emissiveMap: anyEm ? em(shs[0]) || BLACK : null, emissive: anyEm ? 0xffffff : 0x000000, alphaTest: 0.4, side: THREE.DoubleSide });
+  m = cut ? cut(m) : m; const prev = m.onBeforeCompile, U = {};
+  for (let i = 1; i < 4; i++) { U["uMap" + i] = { value: shs[i].maps.albedo.e.t }; if (anyEm) U["uEm" + i] = { value: em(shs[i]) || BLACK }; }
+  m.onBeforeCompile = (sh, r) => {
+    if (prev) prev.call(m, sh, r); Object.assign(sh.uniforms, U);
+    sh.vertexShader = "attribute float aView;\nvarying float vView;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvView = aView;");
+    const pick = (a, b) => `(vView < 0.5 ? texture2D(${a}, vMapUv) : vView < 1.5 ? texture2D(${b}1, vMapUv) : vView < 2.5 ? texture2D(${b}2, vMapUv) : texture2D(${b}3, vMapUv))`;
+    sh.fragmentShader = "varying float vView;\nuniform sampler2D uMap1, uMap2, uMap3;\n" + (anyEm ? "uniform sampler2D uEm1, uEm2, uEm3;\n" : "") + sh.fragmentShader
+      .replace("#include <map_fragment>", "#ifdef USE_MAP\n  diffuseColor *= " + pick("map", "uMap") + ";\n#endif")
+      .replace("#include <emissivemap_fragment>", anyEm ? "#ifdef USE_EMISSIVEMAP\n  totalEmissiveRadiance *= " + pick("emissiveMap", "uEm") + ".rgb;\n#endif" : "#include <emissivemap_fragment>");
+  };
+  const pk = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : () => "";
+  m.customProgramCacheKey = () => pk() + "|views4" + (anyEm ? "e" : "");
+  m.userData.sheet = shs[0]; B.mats.set(key, m); return m;
 }
 // ---- props (Artbot2: lamps, poles, mailboxes, stop signs, fences, hedges, wells, carts, stalls, gravestones, barrels)
 const P = { defs: {} };
@@ -169,9 +190,9 @@ export function update(R, grp, t) {
     const a = Math.atan2(cy - it.y, cx - it.x);
     if (grp.userData.kind === "trees") { const b = grp.userData.by.get(it.k); if (!b) continue; const s = it.s || 1; place(b.im, b.im.count++, it.x, it.y, a, b.im.userData.sh, s, s, it.mir); continue; }
     const rel = wrap(it.face - a), ad = Math.abs(rel), v = ad <= 0.52 ? "front" : ad <= 1.22 ? "34" : ad <= 1.92 ? "side" : "back";
-    let b = grp.userData.by.get(it.name + "|" + v); if (!b) b = grp.userData.by.get(it.name + "|front"); if (!b) continue;
-    place(b.im, b.im.count++, it.x, it.y, a, b.im.userData.sh, it.sx, it.sy, (v === "34" || v === "side") && rel < 0);
+    const b = grp.userData.by.get(it.name); if (!b) continue; const vi = VIEWS.indexOf(v), n = b.im.count++;
+    b.im.geometry.attributes.aView.array[n] = vi; place(b.im, n, it.x, it.y, a, b.im.userData.shs[vi], it.sx, it.sy, (v === "34" || v === "side") && rel < 0);
   }
-  for (const b of grp.userData.by.values()) { b.im.instanceMatrix.needsUpdate = true; b.im.visible = b.im.count > 0; }
+  for (const b of grp.userData.by.values()) { b.im.instanceMatrix.needsUpdate = true; if (b.im.geometry.attributes.aView) b.im.geometry.attributes.aView.needsUpdate = true; b.im.visible = b.im.count > 0; }
 }
 export function stats() { return { ...B.stats, mats: B.mats.size }; }
