@@ -69,6 +69,10 @@ function sheet(dir, meta) { // one atlas: meta + base textures (shared, never mu
     const u = absU(dir, f); if (!u) return null; const e = baseTex(u, srgb); return { url: u, e }; };
   return { dir, meta, maps: { albedo: T(m.albedo, true), normal: T(m.normal, false), emissive: T(m.emissive, true) } };
 }
+// Phone (50 %) atlases are declared by the manifest entry ("phone" / "phone_kb") or the root frames.json ("phone").
+// ArtBot's template2d characters (player/*, npcs/*) always ship views/<v>/phone/ but some entries don't declare it yet.
+const PHONE_CATS = new Set(["player", "npcs"]);
+function hasPhone(e, meta) { return !!((e && (e.phone || e.phone_kb || PHONE_CATS.has(e.category))) || (meta && meta.phone)); }
 // Load one billboard definition from a directory (cached). Resolves to null if the frames file is missing.
 export function loadBillboard(dir, opts = {}) {
   if (!dir.endsWith("/")) dir += "/";
@@ -78,20 +82,21 @@ export function loadBillboard(dir, opts = {}) {
   rec.p = (async () => {
     if ((opts.frames || "").endsWith("directions.json")) return loadDirectional(dir, opts, rec);
     const meta = await getJSON(dir + (opts.frames || "frames.json")); if (!meta || !meta.cell) return null;
-    const info = meta.height_m ? null : await getJSON(dir + "info.json");
+    const info = meta.height_m != null ? null : await getJSON(dir + "info.json"); // 0 is a real value (screen overlays), not "missing"
+    const ph = S.phone && hasPhone(opts, meta); // QA-MAPBOT-r7: request phone/ only where it is declared (no 404 probing)
     const views = {};
     for (const [k, v] of Object.entries(meta.views && typeof meta.views === "object" ? meta.views : {})) {
       if (!v) continue;
       if (v.cell && v.maps) { views[k] = sheet(dir, v); continue; } // inline view (legacy)
       if (!v.dir || v.mirror_of) continue;
-      const vd = dir + v.dir; let vm = S.phone ? await getJSON(vd + "phone/frames.json") : null, base = vm ? vd + "phone/" : vd;
+      const vd = dir + v.dir; let vm = ph ? await getJSON(vd + "phone/frames.json") : null, base = vm ? vd + "phone/" : vd;
       if (!vm) vm = await getJSON(vd + "frames.json");
       if (vm && vm.cell) views[k] = sheet(base, vm);
     }
     // single-view roots (trees, some props): no views block, maps point into views/<v>/; phones / desktop-normal-zoom
     // take that view's phone/ (50 %) atlas instead of the full sheet (8 dead trees x 3 maps were 1920x320 on phones)
     let rootSheet = null;
-    if (!views.front && S.phone) { const m = /^(views\/[^/]+\/)/.exec((meta.maps && meta.maps.albedo) || ""), pd = dir + (m ? m[1] : "") + "phone/", pm = await getJSON(pd + "frames.json"); if (pm && pm.cell) rootSheet = sheet(pd, pm); }
+    if (!views.front && ph) { const m = /^(views\/[^/]+\/)/.exec((meta.maps && meta.maps.albedo) || ""), pd = dir + (m ? m[1] : "") + "phone/", pm = await getJSON(pd + "frames.json"); if (pm && pm.cell) rootSheet = sheet(pd, pm); }
     const main = views.front || rootSheet || sheet(dir, meta);
     if (!(await settle([main, ...Object.values(views)]))) return null;
     const h0 = opts.height_m || (info && info.height_m) || meta.height_m || 1.8;
@@ -106,7 +111,8 @@ export function loadBillboard(dir, opts = {}) {
 async function loadDirectional(dir, opts, rec) {
   const dj = await getJSON(dir + "directions.json"); if (!dj || !dj.directions) return null;
   const dirs = {};
-  await Promise.all(Object.entries(dj.directions).map(async ([d, f]) => { const sub = dir + f.replace(/frames\.json$/, ""); const pm = S.phone ? await getJSON(sub + "phone/frames.json") : null; const m = pm || await getJSON(sub + "frames.json"); if (m && m.cell) dirs[d] = sheet(pm ? sub + "phone/" : sub, m); }));
+  const ph = S.phone && hasPhone(opts, dj);
+  await Promise.all(Object.entries(dj.directions).map(async ([d, f]) => { const sub = dir + f.replace(/frames\.json$/, ""); const pm = ph ? await getJSON(sub + "phone/frames.json") : null; const m = pm || await getJSON(sub + "frames.json"); if (m && m.cell) dirs[d] = sheet(pm ? sub + "phone/" : sub, m); }));
   const main = dirs.S || Object.values(dirs)[0]; if (!main || !(await settle(Object.values(dirs)))) return null;
   const h0 = opts.height_m || 1.8, figH = opts.figure_height_m || h0;
   const def = { dir, key: rec && dir, rec, meta: main.meta, sheet: main, views: {}, dirs, mirror: dj.mirror || { SW: "SE", W: "E", NW: "NE" }, additive: false, height: h0, figureHeight: figH, hasHeight: !!opts.height_m, entry: opts };

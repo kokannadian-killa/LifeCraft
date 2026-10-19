@@ -504,6 +504,7 @@ function init(canvas) {
 function build(s, cx, cy, skip, rad) {
   // cx,cy: build centre in metres. Features from every loaded cell, culled to RADIUS.
   if (R.group) dropGroup();
+  try { BB25.resetCounts && BB25.resetCounts(); } catch (e) {} // B.tc = this build's type counts
   // Batches per material and per quadrant around the build centre: still few draw calls, but the
   // quadrants behind the camera are frustum-culled.
   const KINDS = ["grass", "stubble", "forest", "parking", "marsh", "dirt", "gravel", "cobble", "path", "sidewalk", "mud", "wall", "lit", "roof", "fence", "stone", "hedge"];

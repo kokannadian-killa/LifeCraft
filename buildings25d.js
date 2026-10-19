@@ -29,6 +29,8 @@ const ELEV_RE = /elevator|pool|ugg|cargill|richardson|viterra|parrish|p&h|paters
 // and "(f.id || 1)" made every bundled building hash to the same constant: one variant, one buildings_v2 verdict).
 export const seedOf = (f) => f.id || (f.c && f.c[0] ? Math.round(f.c[0][0] * 1e5) * 3 + Math.round(f.c[0][1] * 1e5) * 7 : 1);
 export function typeOf(f, A) { const t = typeOf0(f, A); B.tc[t] = (B.tc[t] || 0) + 1; return t; }
+// QA-MAPBOT-r7: type counts are per build (realm3d calls this at the start of each rebuild), not cumulative.
+export function resetCounts() { B.tc = {}; }
 function typeOf0(f, A) {
   // Debug: window.__lcForceLandmark = "bell_tower" (etc.) places that landmark on ~1 in 8 large footprints.
   const force = typeof window !== "undefined" && window.__lcForceLandmark;
