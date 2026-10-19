@@ -20,19 +20,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 222268,
-  "34": 197978,
-  "back": 174606
+  "front": 221274,
+  "34": 197444,
+  "side": 88288,
+  "back": 173884
  },
- "atlas_total_kb": 580.9,
+ "atlas_total_kb": 664.9,
  "source": {
   "concept": "art/template2d/sources/drowned_tide/caster_front.png",
   "views": {
    "front": "art/template2d/sources/drowned_tide/caster_front.png",
    "34": "art/template2d/sources/drowned_tide/caster_34.png",
+   "side": "art/template2d/sources/drowned_tide/caster_side.png",
    "back": "art/template2d/sources/drowned_tide/caster_back.png"
   }
  }

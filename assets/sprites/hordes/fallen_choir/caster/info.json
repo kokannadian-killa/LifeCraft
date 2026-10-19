@@ -20,19 +20,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 212990,
-  "34": 185942,
-  "back": 168944
+  "front": 212290,
+  "34": 184840,
+  "side": 154440,
+  "back": 168238
  },
- "atlas_total_kb": 554.6,
+ "atlas_total_kb": 702.9,
  "source": {
   "concept": "art/template2d/sources/fallen_choir/caster_front.png",
   "views": {
    "front": "art/template2d/sources/fallen_choir/caster_front.png",
    "34": "art/template2d/sources/fallen_choir/caster_34.png",
+   "side": "art/template2d/sources/fallen_choir/caster_side.png",
    "back": "art/template2d/sources/fallen_choir/caster_back.png"
   }
  }

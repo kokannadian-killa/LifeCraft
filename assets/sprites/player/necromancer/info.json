@@ -25,11 +25,11 @@
  ],
  "atlas_bytes": {
   "front": 266090,
-  "34": 236822,
+  "34": 238072,
   "back": 238806,
-  "side": 221800
+  "side": 235470
  },
- "atlas_total_kb": 940.9,
+ "atlas_total_kb": 955.5,
  "source": {
   "concept": "art/template2d/sources/players/necromancer_front.png",
   "views": {

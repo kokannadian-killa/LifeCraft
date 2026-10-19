@@ -19,3 +19,11 @@ Deepens shallow 3/4 views and adds real 90° side views for character sheets, ke
 - Reject if: face/costume/weapon identity drifts, a prop is missing, the turn is not clearly deeper than the sheet 34, or it faces right.
 - Known trade-off: the gens are ~2x upscaled from ~680 px figures (soft at sheet res, fine at the 128-144 px sprite cells) and lose some of the sheets' warm gold rim light.
 - v41 decisions: 34 replaced for necromancer, sorcerer, assassin(+_f), barbarian(+_f), holy_knight(+_f); kept the sheet 34 for necromancer_f and sorcerer_f (already a decent turn, new one not clearly better). Real sides for all 10.
+
+## v42 additions
+- `normalise.py --like`: match a non-player sheet (lords 832x1248, horde 1024x1536) by the front's figure height, feet line and bg; wide figures (wings, quadrupeds) widen the canvas instead of shrinking.
+- `rim_light.py <view.png>...`: free warm-gold rim from image-left/top (keeps `<view>_norim.png`), applied to the v41 player gens to match the painted sheets.
+- `ta.py` + `accept.json`: one acceptance table for all builders (build_players / build_horde / build_lords / build_stalkers). `_dirs` = ArtBot gens in out/, `_files` = New TaskBot sheets (34_v2.png / side.png). `_rejected` records what was tried and why.
+- build_horde adds a real side view automatically when `<role>_side.png` exists.
+- Retrieval: GenerateImage files land in THIS bot's store `grok-bot/agents/<agent>/attachments/<hash>.jpg` (take the newest by mtime). Do not use art-drop/templates/grab_gen.sh from ArtBot: it searches New TaskBot's store first and can grab their image.
+- Prompt notes: quadrupeds ignore "halfway" and return a second side; lords with heavy bulk (Leviathan) slim down in profile (rejected twice), and a single-front-ref 3/4 prompt came back near-frontal.

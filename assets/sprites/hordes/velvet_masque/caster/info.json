@@ -20,19 +20,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
   "front": 178998,
-  "34": 157284,
+  "34": 154834,
+  "side": 75942,
   "back": 163328
  },
- "atlas_total_kb": 487.9,
+ "atlas_total_kb": 559.7,
  "source": {
   "concept": "art/template2d/sources/velvet_masque/caster_front.png",
   "views": {
    "front": "art/template2d/sources/velvet_masque/caster_front.png",
-   "34": "art/template2d/sources/velvet_masque/caster_34.png",
+   "34": "art-drop/modelsheets/velvet_masque/caster_34_v2.png",
+   "side": "art/template2d/sources/velvet_masque/caster_side.png",
    "back": "art/template2d/sources/velvet_masque/caster_back.png"
   }
  }

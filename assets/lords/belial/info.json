@@ -15,19 +15,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 377898,
-  "34": 388106,
-  "back": 365502
+  "front": 388040,
+  "34": 402390,
+  "side": 244968,
+  "back": 374000
  },
- "atlas_total_kb": 1105.0,
+ "atlas_total_kb": 1376.4,
  "source": {
   "concept": "art-drop/modelsheets/lords/belial/front.png",
   "views": {
    "front": "art-drop/modelsheets/lords/belial/front.png",
-   "34": "art-drop/modelsheets/lords/belial/34.png",
+   "34": "art-drop/modelsheets/lords/belial/34_v2.png",
+   "side": "art-drop/modelsheets/lords/belial/side.png",
    "back": "art-drop/modelsheets/lords/belial/back.png"
   }
  }
