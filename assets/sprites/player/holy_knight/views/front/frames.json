@@ -1,16 +1,16 @@
 {
  "cell": [
-  124,
+  112,
   176
  ],
  "cols": 8,
  "rows": 7,
  "atlas": [
-  992,
+  896,
   1232
  ],
  "pivot_px": [
-  62,
+  56,
   165
  ],
  "clips": {
@@ -63,6 +63,6 @@
   "emissive": "atlas_emissive.webp"
  },
  "notes": "normal is tangent-space +Y up (OpenGL); alpha is in albedo; pivot = feet (bottom-centre of cell); normal/emissive may be lower-res than albedo (same UV layout)",
- "pivot_rule": "v52 repack: shared cell; pivot = stance.py (2-D band CCs, prefer clean foot mid, torso only on cape/tail/blade merge, blend if disagree; locomotion only; injured re-centred); >=8 px margin",
+ "pivot_rule": "v53 repack: shared cell; loco=stance.py feet (guard body-jump\u22640.15m) or torso for chain_lady; collapsed clips re-centred on torso; \u22658 px margin",
  "faces": "left"
 }

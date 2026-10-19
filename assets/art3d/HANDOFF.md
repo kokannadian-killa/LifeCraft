@@ -160,3 +160,17 @@ Before → after (v51 c1867058 → v52):
 - Beelzebub atlas IoU max 0.10 kept.
 
 Preview: assets/previews/v52_pivots.jpg.
+- v53 (2026-10-19 ~09:50 MDT): QA-v52-delta M6 / N-d. Keep v52 foot-mid for idle/walk/run. Collapsed clips (injured/hurt/hit) and chain_lady use the v51-style torso centre; collapsed frames are re-centred onto the loco pivot by torso. Cross-view body-jump guard: if feet pivots would make pairwise body_off jump >0.15 m (0.10 m for Leviathan and bone_file skirmisher), that view falls back to torso. All 80 characters re-unified + phone from full. Belial 34↔side left alone (lean in the art).
+
+Rendered-style body jump (4 cm grid IoU, v52 → v53):
+- ash elite injured: 0.44 → 0.08; 34 injured body offset ≈0 (was +0.26)
+- fly elite injured: 0.44 → 0.08
+- bone skirm injured: 0.96 → 0.16; idle: 0.48 → 0.24
+- bone elite injured: 0.32 → 0.12
+- ash caster / fly caster injured: 0.16 → 0.08 / 0.04
+- chain_lady idle: 0.24 → 0.12
+- Leviathan worst: 0.20 → 0.12
+- velvet elite / fly elite back injured stance on torso ≈0
+- Belial 34↔side still 0.24 (art lean)
+
+Preview: assets/previews/v53_pivots.jpg.

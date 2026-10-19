@@ -1,16 +1,16 @@
 {
  "cell": [
-  228,
+  220,
   220
  ],
  "cols": 8,
  "rows": 5,
  "atlas": [
-  1824,
+  1760,
   1100
  ],
  "pivot_px": [
-  114,
+  110,
   211
  ],
  "clips": {
@@ -49,7 +49,7 @@
   "front": {
    "dir": "views/front/",
    "cell": [
-    228,
+    220,
     220
    ],
    "mirror_of": null
@@ -57,7 +57,7 @@
   "34": {
    "dir": "views/34/",
    "cell": [
-    228,
+    220,
     220
    ],
    "mirror_of": null
@@ -65,7 +65,7 @@
   "side": {
    "dir": "views/side/",
    "cell": [
-    228,
+    220,
     220
    ],
    "mirror_of": null
@@ -73,19 +73,19 @@
   "back": {
    "dir": "views/back/",
    "cell": [
-    228,
+    220,
     220
    ],
    "mirror_of": null
   }
  },
  "view_rule": "angle = camera direction relative to the enemy facing (+Z): |a|<=60 front, 60-120 34 (mirror x for the other side), >120 back; missing views fall back to the nearest",
- "pivot_rule": "v52 repack: shared cell; pivot = stance.py (2-D band CCs, prefer clean foot mid, torso only on cape/tail/blade merge, blend if disagree; locomotion only; injured re-centred); >=8 px margin",
+ "pivot_rule": "v53 repack: shared cell; loco=stance.py feet (guard body-jump\u22640.15m) or torso for chain_lady; collapsed clips re-centred on torso; \u22658 px margin",
  "faces": "left",
  "faces_note": "34/side art faces image-LEFT: show un-mirrored when the camera sees the character moving screen-left (mir = faces===\"left\" ? rel>0 : rel<0)",
  "figure_height_m": 2.7,
  "height_m": 3.176,
  "phone": {
-  "note": "views/<v>/phone/ has the same frames.json/maps with cells <=128 px"
+  "note": "views/<v>/phone/"
  }
 }

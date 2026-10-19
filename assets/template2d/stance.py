@@ -1,16 +1,19 @@
-"""v52 (QA-v51 N-f): shared stance-centre for repack pivot x.
+"""v53 (QA-v52 M6 / N-d): shared stance-centre for repack pivot x.
 
-Foot blobs are labelled in 2-D (connected components on the bottom-band alpha),
-not a column projection. Thin tips and very-wide horizontal strips (cape hem /
-tail / blade) are rejected. When ≥2 clean leg-like blobs remain (bipeds and
-quadrupeds), stance prefers the foot mid (outermost of up to four lowest-
-reaching). Torso fallback is reserved for occluded / cape-tail-blade merges.
-When clean feet and torso disagree by more than ~0.12 of figure width (~0.15 m),
-blend them, weighted toward the feet.
+Locomotion (idle/walk/run): keep v52 foot-mid — 2-D band CCs, prefer clean
+leg blobs, torso only on cape/tail/blade merge, blend on disagree.
 
-Per-clip = median over that clip's frames. Per-view pivot (stance_cx_view) =
-median of locomotion clips only (idle/walk/run) — injured is measured with its
-own per-clip median and re-centred onto the view pivot during unify.
+Collapsed clips (injured/hurt/hit) and force-torso entities (chain_lady): use
+the v51-style torso/body centre (25–70% of figure height). A collapsed pose
+has no clean upright stance; the body is what the eye tracks.
+
+Cross-view guard (applied in repack.unify): after choosing feet vs body per
+view, the body-offset jump between any two locomotion views must stay
+≤ BODY_JUMP_M (0.15 m). If the feet choice violates that, that view falls
+back to the torso.
+
+Per-clip = median over frames. Per-view pivot = median of locomotion clips;
+collapsed clips are re-centred onto that pivot during unify using body stance.
 """
 import numpy as np
 from scipy import ndimage as nd
@@ -18,11 +21,12 @@ from scipy import ndimage as nd
 BAND_FRAC = 0.15
 ALPHA = 102  # runtime alphaTest 0.4
 LOCOMOTION = ('idle', 'walk', 'run')
-# disagree threshold as fraction of figure opaque width (~0.15 m on typical chars)
+COLLAPSED = ('injured', 'hurt', 'hit')
+# entities whose locomotion pivot should be torso (dangling chains / no clean feet)
+TORSO_ENTITIES = ('chain_lady',)
+BODY_JUMP_M = 0.15  # max |body_off_a - body_off_b| across loco views
 DISAGREE_FW = 0.08
-# blend weights when feet and body disagree (prefer feet)
 W_FEET, W_BODY = 0.75, 0.25
-# body-heavy blend when cape/tail/blade contamination was detected
 W_FEET_CONT, W_BODY_CONT = 0.30, 0.70
 
 
@@ -32,8 +36,18 @@ def _body_cx(on, top, bot, h):
     return float(xs[sel].mean()) + 0.5 if sel.any() else float(xs.mean()) + 0.5
 
 
-def stance_cx_frame(tile, frac=BAND_FRAC):
-    """tile: HxW bool or alpha. Returns stance x in tile coords, or None."""
+def force_torso_entity(ent_path):
+    name = ent_path.rstrip('/').replace('\\', '/').split('/')[-1].lower()
+    return name in TORSO_ENTITIES
+
+
+def is_collapsed_clip(clip_name):
+    cn = (clip_name or '').lower()
+    return cn in COLLAPSED or any(k in cn for k in COLLAPSED)
+
+
+def stance_cx_frame(tile, frac=BAND_FRAC, mode='auto'):
+    """tile: HxW bool or alpha. mode: 'auto'|'feet' (v52) or 'body' (v51 torso)."""
     on = tile if tile.dtype == bool else tile >= ALPHA
     ys = np.nonzero(on.any(1))[0]
     if not len(ys):
@@ -41,6 +55,9 @@ def stance_cx_frame(tile, frac=BAND_FRAC):
     top, bot = int(ys.min()), int(ys.max())
     H, W = on.shape
     h = bot - top + 1
+    if mode == 'body':
+        return _body_cx(on, top, bot, h)
+
     xs_all = np.nonzero(on.any(0))[0]
     Fw = int(xs_all.max() - xs_all.min() + 1) if len(xs_all) else W
     nb = max(4, int(frac * h))
@@ -71,11 +88,9 @@ def stance_cx_frame(tile, frac=BAND_FRAC):
         return b['area'] < max(20, int(0.015 * Fw * nb)) or b['span'] <= 2
 
     def is_wide(b):
-        # cape hem / tail / blade: flat and spanning a large fraction of the figure
         return b['asp'] >= 3.0 and b['span'] >= int(0.35 * Fw)
 
     def is_contam(b):
-        # mass above the foot contact pulls the blob centre (cape draped over a boot)
         return (abs(b['cx_all'] - b['cx']) > 0.06 * Fw
                 and b['span'] >= int(0.45 * Fw))
 
@@ -85,14 +100,11 @@ def stance_cx_frame(tile, frac=BAND_FRAC):
 
     legs = [b for b in blobs if not is_thin(b) and not is_wide(b)]
     if not legs:
-        # only wide / empty → torso (feet occluded or merged)
         return _body_cx(on, top, bot, h)
 
-    # lowest-reaching first; keep up to 4 for quadrupeds
     legs.sort(key=lambda b: (-b['lowest'], -b['area']))
     body = _body_cx(on, top, bot, h)
 
-    # drop tiny leftovers after a mega was removed (weapon tip alone)
     if had_wide and max(c['area'] for c in legs) < max(20, int(0.06 * Fw * nb)):
         return body
 
@@ -102,35 +114,22 @@ def stance_cx_frame(tile, frac=BAND_FRAC):
         n_feet = 1
     else:
         a, b = keep[0], keep[1]
-        # second much higher and much smaller → single planted foot
         if (a['lowest'] - b['lowest']) > max(6, int(0.08 * h)) and b['area'] < 0.35 * a['area']:
             mid = a['cx']
             n_feet = 1
         else:
-            # outermost of the kept lowest-reaching blobs
             L = min(keep, key=lambda c: c['cx'])
             R = max(keep, key=lambda c: c['cx'])
-            span_lr = max(c['hi'] for c in keep) - min(c['lo'] for c in keep)
             mid = (L['cx'] + R['cx']) / 2
             n_feet = len(keep)
-            # extreme span with a merge flag: still keep mid but mark merged for body-heavy blend
-            if span_lr >= 0.70 * Fw and merged:
-                pass  # mid kept; merged already True → body-heavy blend below
 
     delta = abs(mid - body)
     thr = DISAGREE_FW * Fw
 
-    # No clean pair and a wide strip was seen → torso (feet occluded)
     if n_feet < 2 and had_wide:
         return body
-
-    # Clean feet (or a solid single plant) close to torso → feet
     if delta <= thr:
         return mid
-
-    # Disagree: blend. Wide cape/tail/blade merges lean on the torso so
-    # cross-view body IoU stays tight (Leviathan / Belial / Beelzebub).
-    # Mild contamination and clean feet lean on the feet.
     if had_wide:
         return W_FEET_CONT * mid + W_BODY_CONT * body
     if had_contam:
@@ -138,8 +137,10 @@ def stance_cx_frame(tile, frac=BAND_FRAC):
     return W_FEET * mid + W_BODY * body
 
 
-def stance_cx_clip(alpha, fv, clip_name, frac=BAND_FRAC):
+def stance_cx_clip(alpha, fv, clip_name, frac=BAND_FRAC, mode='auto'):
     """Median stance x over the frames of one clip."""
+    if mode == 'auto' and is_collapsed_clip(clip_name):
+        mode = 'body'
     cw, ch = fv['cell']
     cols = fv['cols']
     cl = fv['clips'].get(clip_name)
@@ -151,26 +152,83 @@ def stance_cx_clip(alpha, fv, clip_name, frac=BAND_FRAC):
         t = a[(i // cols) * ch:(i // cols + 1) * ch, (i % cols) * cw:(i % cols + 1) * cw]
         if not t.any():
             continue
-        x = stance_cx_frame(t, frac)
+        x = stance_cx_frame(t, frac, mode=mode)
         if x is not None:
             xs.append(x)
     return float(np.median(xs)) if xs else None
 
 
-def stance_cx_view(alpha, fv, frac=BAND_FRAC, skip=None):
-    """One pivot x for the view: median of locomotion-clip medians (idle/walk/run).
-    Injured/attack/hit are excluded so a collapsed pose does not pull the pivot;
-    unify re-centres those frames onto this pivot separately."""
+def stance_cx_view(alpha, fv, frac=BAND_FRAC, skip=None, mode='auto'):
+    """One pivot x for the view: median of locomotion-clip medians."""
     if skip is None:
         skip = tuple(cn for cn in fv.get('clips', {}) if cn not in LOCOMOTION)
     mids = []
     for cn in fv.get('clips', {}):
         if cn in skip:
             continue
-        x = stance_cx_clip(alpha, fv, cn, frac)
+        x = stance_cx_clip(alpha, fv, cn, frac, mode=mode)
         if x is not None:
             mids.append(x)
     if not mids:
-        x = stance_cx_clip(alpha, fv, 'idle', frac) if 'idle' in fv.get('clips', {}) else None
+        x = stance_cx_clip(alpha, fv, 'idle', frac, mode=mode) if 'idle' in fv.get('clips', {}) else None
         return x if x is not None else fv['cell'][0] / 2
     return float(np.median(mids))
+
+
+def body_cx_clip(alpha, fv, clip_name='idle'):
+    """Median torso centre over a clip (for the cross-view guard)."""
+    return stance_cx_clip(alpha, fv, clip_name, mode='body')
+
+
+def choose_view_pivots(view_data, mpp, force_body=False, jump_max=BODY_JUMP_M):
+    """Pick per-view pivot x with the body-jump guard.
+
+    view_data: dict view_key -> (feet_x, body_x) in the view's current tile coords.
+    Returns dict view_key -> chosen pivot x.
+
+    Prefer feet; if max pairwise |body_off| across views exceeds jump_max metres,
+    switch the largest-|off| views to torso until the jump is within budget.
+    """
+    keys = list(view_data.keys())
+    if not keys:
+        return {}
+    if force_body:
+        return {k: view_data[k][1] for k in keys}
+
+    choice = {k: 'feet' for k in keys}
+
+    def offs():
+        o = {}
+        for k in keys:
+            feet_x, body_x = view_data[k]
+            piv = body_x if choice[k] == 'body' else feet_x
+            o[k] = (body_x - piv) * mpp
+        return o
+
+    def max_jump(o):
+        vs = list(o)
+        if len(vs) < 2:
+            return 0.0
+        return max(abs(o[a] - o[b]) for a in vs for b in vs)
+
+    o = offs()
+    # Prefer dropping median-outlier feet views (asymmetric poses), then shrink
+    # the remaining |off| range so clustered good-feet views (bone skirm back)
+    # survive.
+    OUTLIER_M = 0.08
+    for _ in range(len(keys)):
+        if max_jump(o) <= jump_max:
+            break
+        feet_keys = [k for k in keys if choice[k] == 'feet']
+        if not feet_keys:
+            break
+        med = float(np.median([o[k] for k in feet_keys]))
+        outliers = [k for k in feet_keys if abs(o[k] - med) > OUTLIER_M]
+        if outliers:
+            worst = max(outliers, key=lambda k: abs(o[k] - med))
+        else:
+            worst = max(feet_keys, key=lambda k: abs(o[k]))
+        choice[worst] = 'body'
+        o = offs()
+
+    return {k: (view_data[k][1] if choice[k] == 'body' else view_data[k][0]) for k in keys}
