@@ -5,7 +5,7 @@ sys.path.insert(0,'/workspace/lifecraft/art/sprites/tools'); import spritekit as
 from mathutils import Vector
 from bpy_extras.object_utils import world_to_camera_view
 a=sys.argv[sys.argv.index('--')+1:]; out,kind,seed=a[0],a[1],int(a[2]); W=float(a[3]) if len(a)>3 else 0; random.seed(seed); R_=math.radians
-K.reset(); K.lights(key_e=3.0,fill_e=1.4,rim_e=3.4); cam=K.camera(target=(0,0,0),ortho=10,elev=16,dist=60)
+os.environ.setdefault('SK_SAMPLES','48'); K.reset(); K.lights(key_e=2.6,fill_e=1.2,rim_e=3.8); cam=K.camera(target=(0,0,0),ortho=10,elev=16,dist=60)
 sc=bpy.context.scene; sc.cycles.use_denoising=True
 def sun(n,pos,e,c):   # camera-relative key so every view's facade reads (billboards: light follows the camera)
     d=bpy.data.lights.new(n,'SUN'); d.energy=e; d.color=c; o=bpy.data.objects.new(n,d); sc.collection.objects.link(o)
@@ -16,15 +16,17 @@ plank=T('plank','plank_wall',(.55,.5,.45),.5); siding=T('siding','plank_wall',(.
 plaster=T('plaster','cracked_plaster',(.6,.58,.54),.4); stone=T('stone','mossy_stone_wall',(.8,.8,.8),.5); door=T('door','wood_door',(.7,.7,.7),1.0)
 dk=K.mat('dk',(.04,.04,.05),rough=.8); trim=K.mat('trim',(.16,.14,.13),rough=.7); rust=K.mat('rust',(.3,.14,.07),rough=.8,metal=.4)
 warm=K.mat('warmwin',(1,.7,.32),emit=(1,.6,.26),es=6); glass=K.mat('glass',(.05,.06,.08),rough=.15,metal=.3)
-cast=K.mat('castiron',(.05,.05,.05),rough=.6,metal=.75,noise=1.0,noise_scale=9,col2=(.33,.13,.04))
-rust=K.mat('rust2',(.32,.13,.05),rough=.85,metal=.35,noise=1.0,noise_scale=14,col2=(.12,.06,.03))
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from pbr_ab2 import pbr
+w_=bpy.context.scene.world or bpy.data.worlds.new('w'); bpy.context.scene.world=w_; w_.use_nodes=True; w_.node_tree.nodes['Background'].inputs['Color'].default_value=(.045,.05,.06,1); w_.node_tree.nodes['Background'].inputs['Strength'].default_value=1.0   # soft sky fill -> AO
+cast=pbr('castiron','iron',scale=1.5)
+rust=pbr('rust2','iron',scale=2.)
 mossm=K.mat('mossm',(.025,.05,.012),rough=1,noise=.9,noise_scale=20,col2=(.14,.13,.04))
 grime=K.mat('grime',(.05,.045,.035),rough=1,noise=.9,noise_scale=12,col2=(.1,.08,.05))
-oldwood=T('oldwood','plank_wall',(.62,.58,.52),1.6); gstone=T('gstone','mossy_stone_wall',(.75,.75,.72),1.4)
+oldwood=pbr('oldwood','wood',tint=(.72,.68,.64),scale=1.3); gstone=pbr('gstone','stone',tint=(.78,.78,.76),scale=1.2)
 cloth=K.mat('cloth',(.32,.08,.06),rough=.95,noise=.8,noise_scale=5,col2=(.12,.09,.07)); bone=K.mat('bonew',(.55,.52,.45),rough=.7)
 leaf=K.mat('leaf',(.025,.07,.02),rough=.9,noise=.9,noise_scale=9,col2=(.04,.09,.03)); bark=T('barkt','tree_bark',(.6,.55,.5),1.2)
 hedgem=T('hedgem','hedge',(.8,.75,.6),1.5); flame=K.mat('flame',(1,.6,.25),emit=(1,.55,.2),es=12)
-signred=K.mat('signred',(.6,.02,.02),rough=.6,noise=.6,noise_scale=7,col2=(.3,.06,.03)); signw=K.mat('signw',(.75,.72,.65),rough=.7,noise=.7,noise_scale=12,col2=(.35,.2,.1))
+signred=pbr('signred','iron',paint=(.55,.02,.02),scale=3.); signw=K.mat('signw',(.75,.72,.65),rough=.7,noise=.7,noise_scale=12,col2=(.35,.2,.1))
 size=[0,0,0]; clips=[('idle',1,1,True,1)]; views=['front','34','side','back']; cell=256; J=lambda s:random.uniform(-s,s)
 def post(x,y,h,m,r=.06,lean=4): return B.box((r*2,r*2,h),(x,y,h/2),m,(R_(J(lean)),R_(J(lean)),0))
 if kind=='fence_picket':
@@ -34,6 +36,8 @@ if kind=='fence_picket':
     for i in range(14):
         if random.random()<.2: continue
         x=-L/2+.1+i*.16; h=random.uniform(.6,1.15); B.box((.09,.03,h),(x,-.11,h/2+.05),oldwood,(0,R_(J(9)),0))
+        for z in (.35,.95):
+            if z<h: B.cyl(.009,.02,(x,-.13,z),rust,6,(R_(90),0,0))   # rusty nail heads
     size=[L,1.3,.3]
 elif kind=='fence_rail':
     L=3.0
@@ -63,7 +67,7 @@ elif kind=='well':
     for i in range(4): B.box((.3,.25,.22),(math.cos(i*1.6)*r,math.sin(i*1.6)*r,.95),gstone,(0,0,i))
     for x in (-r*.9,r*.9): post(x,0,2.3,oldwood,.08,3)
     B.gable(2.6,1.6,.7,(0,0,2.25),shingle); B.cyl(.07,1.8,(0,0,1.75),oldwood,8,(0,R_(90),0))
-    B.cyl(.012,1.2,(.2,0,1.15),K.mat('rope',(.3,.24,.15),rough=1)); B.cyl(.17,.3,(.2,0,.6),oldwood,10,r2=.14); B.box((.04,.8,.04),(1.05,0,1.75),cast)
+    [ (bpy.ops.mesh.primitive_torus_add(major_radius=.035,minor_radius=.008,location=(.2,0,1.72-k*.055),rotation=(0,0,R_(90*(k%2)))), K.obj_mat(bpy.context.object,rust)) for k in range(20) ]; B.cyl(.17,.3,(.2,0,.6),oldwood,10,r2=.14); B.box((.04,.8,.04),(1.05,0,1.75),cast)
     size=[2.6,3.0,2.2]
 elif kind=='market_stall':
     w=3.0; d=1.8
@@ -120,7 +124,11 @@ elif kind.startswith('gravestone'):
     elif v=='b': B.box((.14,.14,1.3),(0,0,.65),gstone,(R_(J(6)),R_(J(12)),0)); B.box((.6,.14,.14),(0,0,1.0),gstone,(0,R_(J(6)),0))
     else:
         B.box((.7,.2,.55),(0,0,.27),gstone,(R_(12),R_(J(6)),0)); B.box((.6,.2,.4),(.25,-.35,.06),gstone,(R_(80),0,R_(30)))   # snapped, top fallen
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=8,radius=1,location=(0,-.7,-.02)); c=bpy.context.object; c.scale=(.32,.6,.07); d_=c.modifiers.new('d','DISPLACE'); tx=bpy.data.textures.new('n','CLOUDS'); tx.noise_scale=.15; d_.texture=tx; d_.strength=.04; K.obj_mat(c,K.mat('dirt',(.05,.045,.035),rough=1,noise=.8,noise_scale=6,col2=(.03,.04,.02)))   # sunken grave mound
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=8,radius=1,location=(0,-.7,-.02)); c=bpy.context.object; c.scale=(.32,.6,.07); d_=c.modifiers.new('d','DISPLACE'); tx=bpy.data.textures.new('n','CLOUDS'); tx.noise_scale=.15; d_.texture=tx; d_.strength=.04; K.obj_mat(c,K.mat('dampearth',(.022,.017,.012),rough=.55,noise=.7,noise_scale=9,col2=(.04,.03,.02)))   # sunken grave mound: dark damp earth
+    dg=K.mat('deadgrass',(.2,.16,.08),rough=.95,noise=.6,noise_scale=20,col2=(.1,.08,.04))
+    for i in range(70):   # sparse dead grass tufts on and around the mound
+        a_=random.uniform(0,6.28); rr=random.uniform(.0,1.0)**.6; x=math.cos(a_)*.45*rr; y=-.7+math.sin(a_)*.75*rr
+        bpy.ops.mesh.primitive_cone_add(vertices=3,radius1=.012,radius2=0,depth=random.uniform(.06,.16),location=(x,y,.05),rotation=(R_(J(35)),R_(J(35)),0)); K.obj_mat(bpy.context.object,dg)
     size=[1.0,1.35,2.0]
 elif kind=='hedge_dead' or kind=='hedge_live':
     L=3.0; m=hedgem if kind=='hedge_live' else bark

@@ -133,3 +133,34 @@ Result now: 0 errors, 0 warnings.
 ### Contact sheets
 props_v6.png, props_v6_detail.png, tiling_v6.png (decals and terrain tiled 2x2), haunt_fx_v6.png (same FX art as v3).
 - Found while testing the resolver: origin/mapbot carries OLDER Artbot2 manifest entries (e.g. gravestone height_m 4.03). merge_manifest.py now always keeps artbot2's Artbot2 entries. After resolving, the artbot, mapbot and master merges all validate 0 errors (HEAD 41cbfba).
+
+## v7: realism pass (2026-10-19 ~4:00 AM MDT)
+### Materials
+New src/pbr_ab2.py: procedural Cycles materials replace the old flat noise materials.
+- **wood:** grain (distorted wave bands), splits along the grain, silvered weathered tones.
+- **stone:** mottled, with thin broken voronoi cracks.
+- **iron:** dark metal with rust blooms, vertical rust streaks, rust-driven roughness and metalness, and optional peeling paint (used on the stop sign).
+- **All of them:** bump, AO crevice darkening, pointiness edge wear, damp dirt gradient toward the base (glossier near the ground), and patchy lichen on up-facing faces.
+
+### Lighting
+48 samples (was 16), a soft dark sky fill for AO, and a softer key with a stronger rim.
+
+### Geometry
+Rusty nail heads on the picket fence; a chain on the well (replaces the rope).
+
+### Grave mound
+Dark damp earth (roughness 0.55) with about 70 sparse dead-grass blades. This applies to all three gravestones.
+
+### Checks
+- validate.py: 0 errors, 0 warnings.
+- scene.html: 4 overlays props + 2 overlays FX, each in hi + phone (_contact/scene_v7_*.png). All 22 sprites load, with no console errors or 404s.
+- Sizes: 392 KB hi and 253 KB phone for all 19 props/trees. That's about the same as v6.
+
+### Contact sheets
+props_v7.png, props_v7_detail.png, props_v6_vs_v7.png (v6 and v7 side by side, 3/4 view; front view for trees).
+
+### Still weak
+- Barrel tops and the well stone still read a little pale under the camera-key light.
+- The lamp post shaft is heavily rusted.
+- The live trees and hedges did not get the new materials (they use foliage materials).
+- These are still sprite-scale models: fine detail like nails and the chain barely reads at 128 px phone size.
