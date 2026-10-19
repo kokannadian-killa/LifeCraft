@@ -1,0 +1,79 @@
+{
+ "horde": "bone_file",
+ "creature": "grunt",
+ "name": "Skeleton Footman",
+ "height_m": 1.8,
+ "out": "art/sprites/hordes/bone_file/grunt",
+ "concept": "art/template2d/sources/bone_file/grunt_front.png",
+ "upscale": 1,
+ "max_h": 1024,
+ "mist_fade": 0,
+ "matting": "isnet-general-use",
+ "island_frac": 0.03,
+ "cell_h": 144,
+ "webp_q": 52,
+ "alpha_q": 45,
+ "aux_scale": 0.5,
+ "normal_q": 60,
+ "emissive_q": 45,
+ "head_r": 0.075,
+ "waist": 0.55,
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "angle_views": {
+  "front": {
+   "src": "art/template2d/sources/bone_file/grunt_front.png",
+   "weapon_poly": [
+    [
+     34,
+     751
+    ],
+    [
+     341,
+     563
+    ],
+    [
+     393,
+     563
+    ],
+    [
+     410,
+     922
+    ],
+    [
+     34,
+     922
+    ]
+   ],
+   "weapon_pivot": [
+    324,
+    614
+   ],
+   "body_x": [
+    250,
+    780
+   ]
+  },
+  "34": {
+   "src": "art/template2d/sources/bone_file/grunt_34.png",
+   "webp_q": 44,
+   "alpha_q": 36,
+   "cell_h": 128
+  },
+  "side": {
+   "src": "art/template2d/sources/bone_file/grunt_side.png",
+   "webp_q": 44,
+   "alpha_q": 36,
+   "cell_h": 128
+  },
+  "back": {
+   "src": "art/template2d/sources/bone_file/grunt_back.png",
+   "webp_q": 44,
+   "alpha_q": 36,
+   "cell_h": 128
+  }
+ },
+ "notes": "painted sheets are canonical (Ko 14:33); ko-refs kit = small part detail only"
+}

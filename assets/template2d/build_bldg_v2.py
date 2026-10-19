@@ -22,7 +22,7 @@ if SET!='buildings_v2':   # sizes from MAPPING.md "h x w x d (m)"
 WID={'n':.86,'m':1.0,'w':1.18};
 if ONLY: WID={k:WID[k] for k in ONLY}
 # v48 (QA-v47 N1): painted sheets differ per building; set by eye. default left
-FACES={(b,'34'):'right' for b in ('collapsed_chapel','collapsed_church','burned_manor','ruined_gatehouse','plague_house','burned_tavern','tithe_barn','gallows_square','bell_tower','sagging_watchtower')}
+FACES={(b,'34'):'right' for b in ('collapsed_chapel','collapsed_church','burned_manor','ruined_gatehouse','plague_house','burned_tavern','tithe_barn','gallows_square','bell_tower')}  # v49: sagging_watchtower 34 is left (QA-v48 in-game)
 XS={'front':1.0,'34':.55,'side':0.0}   # how much of the width change shows in each view
 def cut(p):
     im=Image.open(p).convert('RGB'); m=np.asarray(remove(im,session=S,only_mask=True),np.float32)/255

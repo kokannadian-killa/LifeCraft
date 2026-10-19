@@ -1,0 +1,62 @@
+{
+ "horde": "lord",
+ "creature": "beelzebub",
+ "name": "Beelzebub, Lord of the Flies",
+ "height_m": 3.2,
+ "out": "art/lords/beelzebub",
+ "concept": "art-drop/modelsheets/lords/beelzebub/front.png",
+ "upscale": 1,
+ "max_h": 1024,
+ "mist_fade": 0,
+ "matting": "isnet-general-use",
+ "fill_holes": true,
+ "island_frac": 0.02,
+ "cell_h": 256,
+ "webp_q": 58,
+ "alpha_q": 50,
+ "aux_scale": 0.5,
+ "normal_q": 60,
+ "emissive_q": 45,
+ "head_r": 0.07,
+ "waist": 0.55,
+ "clips": {
+  "idle": [
+   8,
+   true,
+   7
+  ],
+  "attack": [
+   10,
+   false,
+   12
+  ],
+  "hit": [
+   4,
+   false,
+   12
+  ],
+  "death": [
+   14,
+   false,
+   9
+  ]
+ },
+ "vfx": {},
+ "angle_views": {
+  "front": {
+   "src": "art-drop/modelsheets/lords/beelzebub/front.png"
+  },
+  "34": {
+   "src": "art/template2d/turnaround/out/beelzebub/34.png",
+   "origin": "turnaround"
+  },
+  "side": {
+   "src": "art/template2d/turnaround/out/beelzebub/side.png",
+   "origin": "turnaround"
+  },
+  "back": {
+   "src": "art/template2d/sources/lords/beelzebub_back.png"
+  }
+ },
+ "notes": "demon lord boss billboard (template2d/build_lords.py); Dictionnaire Infernal; Binsfeld (gluttony)"
+}

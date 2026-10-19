@@ -1,0 +1,72 @@
+{
+ "horde": "drowned_tide",
+ "creature": "caster",
+ "name": "Brine Augur",
+ "height_m": 1.85,
+ "out": "art/sprites/hordes/drowned_tide/caster",
+ "concept": "art/template2d/sources/drowned_tide/caster_front.png",
+ "upscale": 1,
+ "max_h": 1024,
+ "mist_fade": 0,
+ "matting": "isnet-general-use",
+ "island_frac": 0.03,
+ "cell_h": 144,
+ "webp_q": 52,
+ "alpha_q": 45,
+ "aux_scale": 0.5,
+ "normal_q": 60,
+ "emissive_q": 45,
+ "head_r": 0.075,
+ "waist": 0.55,
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "angle_views": {
+  "front": {
+   "src": "art/template2d/sources/drowned_tide/caster_front.png",
+   "weapon_poly": [
+    [
+     185,
+     235
+    ],
+    [
+     335,
+     235
+    ],
+    [
+     345,
+     560
+    ],
+    [
+     405,
+     635
+    ],
+    [
+     365,
+     705
+    ],
+    [
+     298,
+     625
+    ]
+   ],
+   "weapon_pivot": [
+    380,
+    660
+   ],
+   "weapon_grow": 14
+  },
+  "34": {
+   "src": "art-drop/modelsheets/drowned_tide/caster_34_v2.png",
+   "webp_q": 44,
+   "alpha_q": 36,
+   "origin": "taskbot"
+  },
+  "back": {
+   "src": "art/template2d/sources/drowned_tide/caster_back.png",
+   "webp_q": 44,
+   "alpha_q": 36
+  }
+ }
+}
