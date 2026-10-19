@@ -20,19 +20,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 261530,
-  "34": 200536,
-  "back": 214922
+  "front": 242828,
+  "34": 190684,
+  "side": 68006,
+  "back": 212904
  },
- "atlas_total_kb": 661.1,
+ "atlas_total_kb": 697.7,
  "source": {
   "concept": "art/template2d/sources/moss_court/skirmisher_front.png",
   "views": {
    "front": "art/template2d/sources/moss_court/skirmisher_front.png",
    "34": "art/template2d/sources/moss_court/skirmisher_34.png",
+   "side": "art/template2d/sources/moss_court/skirmisher_side.png",
    "back": "art/template2d/sources/moss_court/skirmisher_back.png"
   }
  }

@@ -20,19 +20,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
   "front": 233980,
   "34": 204064,
+  "side": 178148,
   "back": 206916
  },
- "atlas_total_kb": 629.8,
+ "atlas_total_kb": 803.8,
  "source": {
   "concept": "art/template2d/sources/ash_walkers/caster_front.png",
   "views": {
    "front": "art/template2d/sources/ash_walkers/caster_front.png",
    "34": "art/template2d/sources/ash_walkers/caster_34.png",
+   "side": "art/template2d/sources/ash_walkers/caster_side.png",
    "back": "art/template2d/sources/ash_walkers/caster_back.png"
   }
  }

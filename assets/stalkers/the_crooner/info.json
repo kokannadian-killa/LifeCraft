@@ -15,19 +15,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 216384,
-  "34": 215164,
-  "back": 202328
+  "front": 216240,
+  "34": 214422,
+  "side": 128350,
+  "back": 201502
  },
- "atlas_total_kb": 619.0,
+ "atlas_total_kb": 742.7,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/the_crooner/front.png",
   "views": {
    "front": "art-drop/modelsheets/stalkers/the_crooner/front.png",
    "34": "art-drop/modelsheets/stalkers/the_crooner/34.png",
+   "side": "art-drop/modelsheets/stalkers/the_crooner/side.png",
    "back": "art-drop/modelsheets/stalkers/the_crooner/back.png"
   }
  }

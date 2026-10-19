@@ -25,11 +25,11 @@
  ],
  "atlas_bytes": {
   "front": 182568,
-  "34": 154108,
-  "side": 64696,
+  "34": 151634,
+  "side": 127458,
   "back": 162730
  },
- "atlas_total_kb": 550.9,
+ "atlas_total_kb": 609.8,
  "source": {
   "concept": "art/template2d/sources/ash_walkers/skirmisher_front.png",
   "views": {

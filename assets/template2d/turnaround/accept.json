@@ -134,6 +134,72 @@
   },
   "lords/lucifer": {
    "side": "art-drop/modelsheets/lords/lucifer/side.png"
+  },
+  "stalkers/mister_tally": {
+   "side": "art-drop/modelsheets/stalkers/mister_tally/side.png"
+  },
+  "stalkers/lantern_man": {
+   "side": "art-drop/modelsheets/stalkers/lantern_man/side.png"
+  },
+  "stalkers/the_long_man": {
+   "side": "art-drop/modelsheets/stalkers/the_long_man/side.png"
+  },
+  "stalkers/night_shift": {
+   "side": "art-drop/modelsheets/stalkers/night_shift/side.png"
+  },
+  "stalkers/the_crooner": {
+   "side": "art-drop/modelsheets/stalkers/the_crooner/side.png"
+  },
+  "stalkers/dollmaker": {
+   "side": "art-drop/modelsheets/stalkers/dollmaker/side.png"
+  },
+  "stalkers/fog_walker": {
+   "side": "art-drop/modelsheets/stalkers/fog_walker/side.png"
+  },
+  "stalkers/widow_web": {
+   "side": "art-drop/modelsheets/stalkers/widow_web/side.png"
+  },
+  "stalkers/the_hitchhiker": {
+   "side": "art-drop/modelsheets/stalkers/the_hitchhiker/side.png"
+  },
+  "stalkers/the_babysitter": {
+   "side": "art-drop/modelsheets/stalkers/the_babysitter/side.png"
+  },
+  "stalkers/ferryman_ash": {
+   "side": "art-drop/modelsheets/stalkers/ferryman_ash/side.png"
+  },
+  "stalkers/moth_mother": {
+   "side": "art-drop/modelsheets/stalkers/moth_mother/side.png"
+  },
+  "stalkers/the_quiet_kid": {
+   "side": "art-drop/modelsheets/stalkers/the_quiet_kid/side.png"
+  },
+  "stalkers/the_surveyor": {
+   "side": "art-drop/modelsheets/stalkers/the_surveyor/side.png"
+  },
+  "stalkers/stormcaller_sal": {
+   "side": "art-drop/modelsheets/stalkers/stormcaller_sal/side.png"
+  },
+  "stalkers/pale_jogger": {
+   "side": "art-drop/modelsheets/stalkers/pale_jogger/side.png"
+  },
+  "stalkers/scarecrow_tom": {
+   "side": "art-drop/modelsheets/stalkers/scarecrow_tom/side.png"
+  },
+  "stalkers/smiling_neighbor": {
+   "side": "art-drop/modelsheets/stalkers/smiling_neighbor/side.png"
+  },
+  "stalkers/the_tollkeeper": {
+   "side": "art-drop/modelsheets/stalkers/the_tollkeeper/side.png"
+  },
+  "stalkers/ice_cream_man": {
+   "side": "art-drop/modelsheets/stalkers/ice_cream_man/side.png"
+  },
+  "lords/leviathan": {
+   "side": "art-drop/modelsheets/lords/leviathan/side.png"
+  },
+  "hordes/velvet_masque/skirmisher": {
+   "34": "art-drop/modelsheets/velvet_masque/skirmisher_34_v3.png"
   }
  },
  "hordes/fallen_choir/grunt": [
@@ -150,15 +216,15 @@
   "side"
  ],
  "_rejected": {
-  "lords/leviathan": "2 side gens lost his bulk (ArtBot v42)",
   "hordes/velvet_masque/skirmisher 34_v2": "rejected by New TaskBot",
   "bone_skirmisher 34": "gen came back as a second side",
   "vm_elite side, fc_caster side (ArtBot gens)": "style drift (photo look)",
   "hordes/velvet_masque/grunt 34_v2": "floating halberd x2 (TaskBot)",
   "stalkers/grinning_gus 34_v2": "TaskBot: 25 then ~85deg",
   "stalkers/butcher_hollow 34_v2": "TaskBot: 25 then ~90deg",
-  "lords/leviathan side (TaskBot, 1.4x widened)": "uniform 1.4x stretch widens his head, horns and blade too, so it no longer matches the concept; needs a torso-only widen or a bulkier regen",
-  "stalkers/the_conductor 34": "ACCEPTED instead: raw/conductor_34a_candidate_mirror.jpg mirrored to face left (~35-40deg, matches the capped front; the sheet 34 is a hooded figure)"
+  "stalkers/the_conductor 34": "ACCEPTED instead: raw/conductor_34a_candidate_mirror.jpg mirrored to face left (~35-40deg, matches the capped front; the sheet 34 is a hooded figure)",
+  "lords/leviathan side v1 (TaskBot, 1.4x uniform widen)": "uniform 1.4x stretch widens his head, horns and blade too, so it no longer matches the concept; needs a torso-only widen or a bulkier regen",
+  "lords/leviathan (ArtBot gens)": "2 side gens lost his bulk (ArtBot v42)"
  },
  "hordes/ash_walkers/skirmisher": [
   "34",
@@ -224,5 +290,72 @@
  ],
  "lords/lucifer": [
   "side"
- ]
+ ],
+ "stalkers/mister_tally": [
+  "side"
+ ],
+ "stalkers/lantern_man": [
+  "side"
+ ],
+ "stalkers/the_long_man": [
+  "side"
+ ],
+ "stalkers/night_shift": [
+  "side"
+ ],
+ "stalkers/the_crooner": [
+  "side"
+ ],
+ "stalkers/dollmaker": [
+  "side"
+ ],
+ "stalkers/fog_walker": [
+  "side"
+ ],
+ "stalkers/widow_web": [
+  "side"
+ ],
+ "stalkers/the_hitchhiker": [
+  "side"
+ ],
+ "stalkers/the_babysitter": [
+  "side"
+ ],
+ "stalkers/ferryman_ash": [
+  "side"
+ ],
+ "stalkers/moth_mother": [
+  "side"
+ ],
+ "stalkers/the_quiet_kid": [
+  "side"
+ ],
+ "stalkers/the_surveyor": [
+  "side"
+ ],
+ "stalkers/stormcaller_sal": [
+  "side"
+ ],
+ "stalkers/pale_jogger": [
+  "side"
+ ],
+ "stalkers/scarecrow_tom": [
+  "side"
+ ],
+ "stalkers/smiling_neighbor": [
+  "side"
+ ],
+ "stalkers/the_tollkeeper": [
+  "side"
+ ],
+ "stalkers/ice_cream_man": [
+  "side"
+ ],
+ "lords/leviathan": [
+  "side"
+ ],
+ "hordes/velvet_masque/skirmisher": [
+  "34"
+ ],
+ "_final_old34": "velvet_masque elite+grunt, fallen_choir caster, lucifer, grinning_gus, butcher_hollow, rain_coat, the_drowned_bride, hollow_hymn, the_mourner, leviathan: FINAL on old 34 (ROTATION_AUDIT s10)"
 }

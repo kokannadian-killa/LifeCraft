@@ -15,19 +15,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 235952,
-  "34": 212780,
-  "back": 208770
+  "front": 235434,
+  "34": 212134,
+  "side": 149960,
+  "back": 208090
  },
- "atlas_total_kb": 642.1,
+ "atlas_total_kb": 786.7,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/lantern_man/front.png",
   "views": {
    "front": "art-drop/modelsheets/stalkers/lantern_man/front.png",
    "34": "art-drop/modelsheets/stalkers/lantern_man/34.png",
+   "side": "art-drop/modelsheets/stalkers/lantern_man/side.png",
    "back": "art-drop/modelsheets/stalkers/lantern_man/back.png"
   }
  }

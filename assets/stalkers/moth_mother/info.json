@@ -15,19 +15,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 259878,
-  "34": 237860,
-  "back": 255128
+  "front": 259548,
+  "34": 237522,
+  "side": 169330,
+  "back": 254748
  },
- "atlas_total_kb": 735.2,
+ "atlas_total_kb": 899.6,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/moth_mother/front.png",
   "views": {
    "front": "art-drop/modelsheets/stalkers/moth_mother/front.png",
    "34": "art-drop/modelsheets/stalkers/moth_mother/34.png",
+   "side": "art-drop/modelsheets/stalkers/moth_mother/side.png",
    "back": "art-drop/modelsheets/stalkers/moth_mother/back.png"
   }
  }

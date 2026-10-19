@@ -15,19 +15,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 191904,
-  "34": 192412,
-  "back": 178052
+  "front": 191690,
+  "34": 192024,
+  "side": 125934,
+  "back": 177358
  },
- "atlas_total_kb": 549.2,
+ "atlas_total_kb": 670.9,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/widow_web/front.png",
   "views": {
    "front": "art-drop/modelsheets/stalkers/widow_web/front.png",
    "34": "art-drop/modelsheets/stalkers/widow_web/34.png",
+   "side": "art-drop/modelsheets/stalkers/widow_web/side.png",
    "back": "art-drop/modelsheets/stalkers/widow_web/back.png"
   }
  }

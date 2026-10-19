@@ -15,19 +15,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 220884,
-  "34": 221884,
-  "back": 201198
+  "front": 220252,
+  "34": 221206,
+  "side": 120046,
+  "back": 200786
  },
- "atlas_total_kb": 628.9,
+ "atlas_total_kb": 744.4,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/mister_tally/front.png",
   "views": {
    "front": "art-drop/modelsheets/stalkers/mister_tally/front.png",
    "34": "art-drop/modelsheets/stalkers/mister_tally/34.png",
+   "side": "art-drop/modelsheets/stalkers/mister_tally/side.png",
    "back": "art-drop/modelsheets/stalkers/mister_tally/back.png"
   }
  }

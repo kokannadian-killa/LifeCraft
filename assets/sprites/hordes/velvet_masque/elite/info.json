@@ -26,10 +26,10 @@
  "atlas_bytes": {
   "front": 240546,
   "34": 209074,
-  "side": 111580,
+  "side": 214302,
   "back": 184082
  },
- "atlas_total_kb": 727.8,
+ "atlas_total_kb": 828.1,
  "source": {
   "concept": "art/template2d/sources/velvet_masque/elite_front.png",
   "views": {

@@ -20,19 +20,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
   "front": 213546,
   "34": 190904,
+  "side": 145952,
   "back": 166484
  },
- "atlas_total_kb": 557.6,
+ "atlas_total_kb": 700.1,
  "source": {
   "concept": "art/template2d/sources/ash_walkers/elite_front.png",
   "views": {
    "front": "art/template2d/sources/ash_walkers/elite_front.png",
    "34": "art/template2d/sources/ash_walkers/elite_34.png",
+   "side": "art/template2d/sources/ash_walkers/elite_side.png",
    "back": "art/template2d/sources/ash_walkers/elite_back.png"
   }
  }

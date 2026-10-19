@@ -15,19 +15,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 467670,
-  "34": 407514,
-  "back": 416310
+  "front": 480300,
+  "34": 416868,
+  "side": 258776,
+  "back": 424144
  },
- "atlas_total_kb": 1261.2,
+ "atlas_total_kb": 1543.1,
  "source": {
   "concept": "art-drop/modelsheets/lords/leviathan/front.png",
   "views": {
    "front": "art-drop/modelsheets/lords/leviathan/front.png",
    "34": "art-drop/modelsheets/lords/leviathan/34.png",
+   "side": "art-drop/modelsheets/lords/leviathan/side.png",
    "back": "art-drop/modelsheets/lords/leviathan/back.png"
   }
  }
