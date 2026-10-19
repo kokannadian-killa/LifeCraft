@@ -420,8 +420,11 @@ with sync_playwright() as p:
     other=[u for u in hits if '/stalkers/' in u and 'grinning_gus' not in u]
     ok(tag+' stalker billboard animates the encountered stalker only (lazy, phone atlas on small screens), horror overlays kept', 'grinning_gus/views/34/' in bb['bg'] and (('/phone/' in bb['bg'])==(vp['width']<=600)) and bb['grain'] and not other, (bb, other[:3]))
     if vp['width']<=600:
-      lm=pg.evaluate("""(()=>{const g=document.querySelector('#modal .lc-stalker-sil').getBoundingClientRect();document.getElementById('modal').hidden=true;battle=null;LCBattle.openStalker('the_long_man');const s=document.querySelector('#modal .lc-stalker-sil'),r=s.getBoundingClientRect(),h=document.querySelector('#modal h2').getBoundingClientRect(),c=document.querySelector('#modal .cutscene').getBoundingClientRect();return {gus:g.height/innerHeight,lm:r.height/innerHeight,top:r.top,h2:h.bottom,ctop:c.top}})()""")
-      ok(tag+' phone: stalkers loom (>=30% of screen), height_m-scaled, tallest head stays in frame', lm['gus']>=0.3 and lm['lm']>lm['gus'] and lm['top']>=lm['ctop'] and lm['top']>=lm['h2']-20, lm)
+      lm=pg.evaluate("""(()=>{const M=LCBattle._lordArt.stalkers;M.the_quiet_kid.height_m=1.3;M.the_long_man.height_m=2.7;M.grinning_gus.height_m=1.85;const out={};
+        for(const id of ['grinning_gus','the_quiet_kid','the_long_man']){document.getElementById('modal').hidden=true;battle=null;LCBattle.openStalker(id);const el=document.querySelector('#modal .lc-stalker-fight');
+          const s=el.querySelector('.lc-stalker-sil'),h=el.querySelector('.duelist.you img').getBoundingClientRect().height;out[id]=s.offsetHeight;out.hero=Math.round(h);out[id+'_top']=s.getBoundingClientRect().top;out.ctop=el.getBoundingClientRect().top}return out})()""")
+      r=lambda k: lm[k]/lm['hero']
+      ok(tag+' phone: stalkers sized in proportion to the hero via height_m (1.8 m ~ hero, kid smaller, Long Man tall not dominant)', 0.95<=r('grinning_gus')<=1.15 and abs(r('the_quiet_kid')-1.3/1.8*1.04)<0.06 and abs(r('the_long_man')-2.7/1.8*1.04)<0.08 and r('the_long_man')<1.7 and lm['the_long_man_top']>=lm['ctop'], lm)
     pg.evaluate("document.getElementById('modal').hidden=true;battle=null;LCBattle.openStats()")
     cp=pg.evaluate("[...document.querySelectorAll('#modal .lc-cx-portrait')].map(i=>i.getAttribute('src')+'|'+i.loading)")
     ok(tag+' codex portraits only for discovered stalkers, lazy-loaded', cp and all('|lazy' in x for x in cp) and len(cp)<=4, cp)
