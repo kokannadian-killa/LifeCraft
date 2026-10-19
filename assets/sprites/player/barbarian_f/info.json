@@ -2,7 +2,7 @@
  "horde": "player",
  "creature": "barbarian_f",
  "name": "Barbarian (F)",
- "height_m": 1.75,
+ "height_m": 2.07,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -38,5 +38,6 @@
    "back": "art/template2d/sources/players/barbarian_f_back.png",
    "side": "art/template2d/sources/players/barbarian_f_side.png"
   }
- }
+ },
+ "figure_height_m": 1.75
 }

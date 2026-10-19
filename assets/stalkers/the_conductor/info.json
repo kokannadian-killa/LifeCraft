@@ -2,7 +2,7 @@
  "horde": "stalker",
  "creature": "the_conductor",
  "name": "The Conductor",
- "height_m": 1.85,
+ "height_m": 2.027,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -33,5 +33,6 @@
    "side": "art-drop/modelsheets/stalkers/the_conductor/side.png",
    "back": "art-drop/modelsheets/stalkers/the_conductor/back.png"
   }
- }
+ },
+ "figure_height_m": 1.85
 }

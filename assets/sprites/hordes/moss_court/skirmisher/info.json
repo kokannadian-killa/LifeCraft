@@ -2,7 +2,7 @@
  "horde": "moss_court",
  "creature": "skirmisher",
  "name": "Thorn Page",
- "height_m": 1.2,
+ "height_m": 1.485,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -35,5 +35,6 @@
    "34": "art/template2d/sources/moss_court/skirmisher_34.png",
    "back": "art/template2d/sources/moss_court/skirmisher_back.png"
   }
- }
+ },
+ "figure_height_m": 1.2
 }

@@ -21,6 +21,8 @@ if SET!='buildings_v2':   # sizes from MAPPING.md "h x w x d (m)"
         if len(c)>5 and re.match(r'^[a-z_]+$',c[1]) and re.match(r'^[0-9.]+ x [0-9.]+ x [0-9.]+$',c[4]): h,w,d=[float(x) for x in c[4].split(' x ')]; SIZE[c[1]]=(w,h,d)
 WID={'n':.86,'m':1.0,'w':1.18};
 if ONLY: WID={k:WID[k] for k in ONLY}
+# v48 (QA-v47 N1): painted sheets differ per building; set by eye. default left
+FACES={(b,'34'):'right' for b in ('collapsed_chapel','collapsed_church','burned_manor','ruined_gatehouse','plague_house','burned_tavern','tithe_barn','gallows_square','bell_tower','sagging_watchtower')}
 XS={'front':1.0,'34':.55,'side':0.0}   # how much of the width change shows in each view
 def cut(p):
     im=Image.open(p).convert('RGB'); m=np.asarray(remove(im,session=S,only_mask=True),np.float32)/255
@@ -66,7 +68,7 @@ for b in (A_ or list(SIZE)):
             Image.fromarray(lit.clip(0,255).astype(np.uint8),'RGBA').resize((96,96),Image.LANCZOS).save(f'{d}/thumb.webp',quality=70)
             vf={'clips':{'idle':{'start':0,'count':1,'fps':1,'loop':True}},'cell':[CELL,CELL],'cols':1,'rows':1,'atlas':[CELL,CELL],'pivot_px':[CELL/2,float(base)],
                 'maps':{'albedo':'atlas_albedo.webp','normal':'atlas_normal.webp','emissive':'atlas_emissive.webp'},'view':v,'m_per_px':px,'painted':True,
-                'faces':'left','notes':f'painted concept sheet (GenerateImage, New TaskBot {SET}), rembg isnet cutout, readability lift; normal from painted luminance (camera space); amber glow in emissive'}
+                'faces':FACES.get((b,v),'left'),'notes':f'painted concept sheet (GenerateImage, New TaskBot {SET}), rembg isnet cutout, readability lift; normal from painted luminance (camera space); amber glow in emissive'}
             json.dump(vf,open(f'{d}/frames.json','w'),indent=1)
             ph=dict(vf,cell=[CELL//2,CELL//2],atlas=[CELL//2,CELL//2],pivot_px=[CELL/4,base/2],m_per_px=px*2); json.dump(ph,open(f'{d}/phone/frames.json','w'),indent=1)
             views[v]={'dir':f'views/{v}/','cell':[CELL,CELL],'mirror_of':None}
@@ -81,8 +83,8 @@ for b in (A_ or list(SIZE)):
                     fv=json.load(open(pth)); fv['m_per_px']*=GS; json.dump(fv,open(pth,'w'),indent=1)
             sm=[artw('front'),Hg,artw('side')]
         fr=json.load(open(f'{o}/views/front/frames.json'))
-        top=dict(fr,maps={k:f'views/front/{f}' for k,f in fr['maps'].items()},views=views,kind=b,variant=wk,size_m=sm,height_m=Hg,faces='left',
-                 faces_note='34/side art (painted sheets) shows the front facade turning to image-LEFT',size_note='size_m = opaque art width (front) x height x opaque art width (side), in game metres',
+        top=dict(fr,maps={k:f'views/front/{f}' for k,f in fr['maps'].items()},views=views,kind=b,variant=wk,size_m=sm,height_m=Hg,faces=FACES.get((b,'34'),'left'),
+                 faces_note='per-view: views/<v>/frames.json "faces" = image side the front facade turns to in that painted view (v48: checked by eye per sheet, QA-v47 N1); root = the 34 value',size_note='size_m = opaque art width (front) x height x opaque art width (side), in game metres',
                  real_size_m=real,game_scale=GS,
                  pivot_note='pivot_px = base centre (world origin) in each view',view_rule='front |a|<=30, 34 30-70 (mirror x for the other side), side 70-110 (mirror x), back >110 (mirror of front: no back sheet)',
                  phone={'note':'views/<v>/phone/ = 50% atlases, same frames.json fields'},source=f'art-drop/modelsheets/{SET}/{b}/')

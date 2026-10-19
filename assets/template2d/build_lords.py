@@ -55,3 +55,6 @@ for l in (sys.argv[1:] or list(L)):
 for _k,_e in list(M.get('entries',{}).items())+[('../lords/'+k,e) for k,e in M.get('lords',{}).items()]:   # keep bestiary portraits across rebuilds
     if os.path.exists(f"{ROOT}/art/sprites/{_k}/portrait.webp"): _e['portrait']='portrait.webp'
 json.dump(M,open(f'{ROOT}/art/sprites/manifest.json','w'),indent=1)
+
+# v48 (QA-v47 I1): manifest height_m = billboard (cell) height so the visible figure == figure_height_m (spec)
+import fit_heights; fit_heights.main(verbose=False)

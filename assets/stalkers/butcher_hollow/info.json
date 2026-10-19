@@ -2,7 +2,7 @@
  "horde": "stalker",
  "creature": "butcher_hollow",
  "name": "Butcher Hollow",
- "height_m": 2.0,
+ "height_m": 2.191,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -33,5 +33,6 @@
    "side": "art-drop/modelsheets/stalkers/butcher_hollow/side.png",
    "back": "art-drop/modelsheets/stalkers/butcher_hollow/back.png"
   }
- }
+ },
+ "figure_height_m": 2.0
 }

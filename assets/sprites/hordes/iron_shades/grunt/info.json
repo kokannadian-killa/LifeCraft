@@ -2,7 +2,7 @@
  "horde": "iron_shades",
  "creature": "grunt",
  "name": "Rust Shade",
- "height_m": 1.8,
+ "height_m": 2.221,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -38,5 +38,6 @@
    "side": "art/template2d/sources/iron_shades/grunt_side.png",
    "back": "art/template2d/sources/iron_shades/grunt_back.png"
   }
- }
+ },
+ "figure_height_m": 1.8
 }

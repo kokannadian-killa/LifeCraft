@@ -2,7 +2,7 @@
  "horde": "stalker",
  "creature": "fog_walker",
  "name": "Fog Walker",
- "height_m": 1.85,
+ "height_m": 2.027,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -33,5 +33,6 @@
    "side": "art-drop/modelsheets/stalkers/fog_walker/side.png",
    "back": "art/template2d/sources/stalkers/fog_walker_back.png"
   }
- }
+ },
+ "figure_height_m": 1.85
 }

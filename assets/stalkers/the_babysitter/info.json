@@ -2,7 +2,7 @@
  "horde": "stalker",
  "creature": "the_babysitter",
  "name": "The Babysitter",
- "height_m": 1.7,
+ "height_m": 1.881,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -33,5 +33,6 @@
    "side": "art-drop/modelsheets/stalkers/the_babysitter/side.png",
    "back": "art-drop/modelsheets/stalkers/the_babysitter/back.png"
   }
- }
+ },
+ "figure_height_m": 1.7
 }

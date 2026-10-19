@@ -2,7 +2,7 @@
  "horde": "lord",
  "creature": "leviathan",
  "name": "Leviathan, Serpent of the Deep",
- "height_m": 3.6,
+ "height_m": 3.946,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -33,5 +33,6 @@
    "side": "art-drop/modelsheets/lords/leviathan/side.png",
    "back": "art-drop/modelsheets/lords/leviathan/back.png"
   }
- }
+ },
+ "figure_height_m": 3.6
 }

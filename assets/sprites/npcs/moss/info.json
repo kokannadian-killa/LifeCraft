@@ -2,7 +2,7 @@
  "horde": "npc",
  "creature": "moss",
  "name": "Moss the Raven Keeper",
- "height_m": 1.7,
+ "height_m": 1.865,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -28,5 +28,6 @@
    "34": "art/template2d/sources/chars/moss_34.png",
    "back": "art/template2d/sources/chars/moss_back.png"
   }
- }
+ },
+ "figure_height_m": 1.7
 }

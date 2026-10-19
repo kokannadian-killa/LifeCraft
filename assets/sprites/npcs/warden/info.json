@@ -2,7 +2,7 @@
  "horde": "npc",
  "creature": "warden",
  "name": "Warden Ash",
- "height_m": 1.8,
+ "height_m": 1.975,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -28,5 +28,6 @@
    "34": "art/template2d/sources/chars/warden_34.png",
    "back": "art/template2d/sources/chars/warden_back.png"
   }
- }
+ },
+ "figure_height_m": 1.8
 }

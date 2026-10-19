@@ -2,7 +2,7 @@
  "horde": "player",
  "creature": "assassin",
  "name": "Assassin",
- "height_m": 1.75,
+ "height_m": 2.07,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -38,5 +38,6 @@
    "back": "art/template2d/sources/players/assassin_back.png",
    "side": "art/template2d/sources/players/assassin_side.png"
   }
- }
+ },
+ "figure_height_m": 1.75
 }

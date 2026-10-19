@@ -2,7 +2,7 @@
  "horde": "ash_walkers",
  "creature": "elite",
  "name": "Pyre Warden",
- "height_m": 2.4,
+ "height_m": 2.92,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -38,5 +38,6 @@
    "side": "art/template2d/sources/ash_walkers/elite_side.png",
    "back": "art/template2d/sources/ash_walkers/elite_back.png"
   }
- }
+ },
+ "figure_height_m": 2.4
 }

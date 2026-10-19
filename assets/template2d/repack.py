@@ -29,8 +29,16 @@ def _measure(A,fv):
     i0=fv['clips'].get('idle',{'start':0})['start']; t=a[(i0//cols)*ch:(i0//cols+1)*ch,(i0%cols)*cw:(i0%cols+1)*cw]>128
     rows=t.sum(1); thr=max(3,rows.max()*.02); ys=np.where(rows>=thr)[0]
     if not len(ys): return None
-    yb=ys.max()+1; yt=ys.min(); low=t[int(yb-(yb-yt)*.30):yb]; xs=np.nonzero(low)[1]; px=float(np.median(xs)) if len(xs) else cw/2   # feet/legs median (robust to staffs, tripods, props on the ground)
-    if len(xs) and np.percentile(xs,90)-np.percentile(xs,10)>.6*(yb-yt): px=float((np.percentile(xs,10)+np.percentile(xs,90))/2)   # quadrupeds / long low bodies: mid of the leg spread
+    yb=ys.max()+1; yt=ys.min()
+    # v48 (QA-v47 pops): pivot x = stance centre = midpoint of the solid (alpha>=0.4, the runtime alphaTest) extent in the bottom 6% of the idle
+    # figure (between the feet / hem / paws) -> a mirrored view swaps symmetrically about it, the same rule in every view
+    ic=fv['clips'].get('idle',{'start':0,'count':1}); mids=[]
+    for i in range(ic['start'],ic['start']+ic.get('count',1)):   # median over the idle frames (= tasbot qa_scan foot_cx definition)
+        st=a[(i//cols)*ch:(i//cols+1)*ch,(i%cols)*cw:(i%cols+1)*cw]>=102; ys2=np.nonzero(st.any(1))[0]
+        if not len(ys2): continue
+        yb2,yt2=ys2.max(),ys2.min(); fx=np.nonzero(st[max(yt2,yb2-max(2,int(.06*(yb2-yt2+1)))):yb2+1].any(0))[0]
+        if len(fx): mids.append((fx.min()+fx.max())/2+.5)
+    px=float(np.median(mids)) if mids else cw/2
     ext=[0,0,0,0]   # left,right,top,bottom around pivot
     skip=set()
     for cn,c in fv['clips'].items():
@@ -41,8 +49,8 @@ def _measure(A,fv):
         f=a[(i//cols)*ch:(i//cols+1)*ch,(i%cols)*cw:(i%cols+1)*cw]>24
         if not f.any(): continue
         lab,k=nd.label(f)
-        if k>1:   # drop hit sparks / specks: keep blobs >= 2% of the biggest
-            sz=nd.sum(f,lab,range(1,k+1)); f=np.isin(lab,1+np.where(sz>=sz.max()*.02)[0])
+        if k>1:   # v48 (QA-v47 N3): hit-flash sparks now count (padded); only drop 1-5 px specks
+            sz=nd.sum(f,lab,range(1,k+1)); f=np.isin(lab,1+np.where(sz>=6)[0])
         yy,xx=np.nonzero(f); ext=[max(ext[0],px-xx.min()),max(ext[1],xx.max()+1-px),max(ext[2],yb-yy.min()),max(ext[3],yy.max()+1-yb)]
     return px,float(yb),ext
 def unify_single(ent,quality=None,margin=MARGIN,verbose=True): return unify(ent,quality,margin,verbose,single=True)
@@ -78,7 +86,7 @@ def unify(ent,quality=None,margin=MARGIN,verbose=True,single=False):
             if s!=1: o=o.resize((max(1,round(o.width*s)),max(1,round(o.height*s))),Image.LANCZOS)
             o.save(f'{dd}/{fv["maps"][k]}',quality=q.get(k,72 if k=='normal' else 60),method=6)
         fv.update(cell=[W,H],rows=rows,atlas=[W*cols,H*rows],pivot_px=[half,top],
-                  pivot_rule='v46 repack: shared cell for all views; pivot = feet line (lowest solid idle row) x lower-body median; >=8 px margin round every frame')
+                  pivot_rule='v48 repack: shared cell for all views; pivot = feet line (lowest solid idle row) x stance centre (mid of the solid bottom-6% band of the idle figure); >=8 px margin round every non-death frame incl. hit sparks')
         if any(v in ('34','side') for v in own[d]): fv['faces']='left'
         json.dump(fv,open(f'{dd}/frames.json','w'),indent=1)
         if os.path.isdir(f'{dd}/phone'): shutil.rmtree(f'{dd}/phone')   # stale: re-run phone_atlas.py

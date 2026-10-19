@@ -2,7 +2,7 @@
  "horde": "bone_file",
  "creature": "skirmisher",
  "name": "Marrow Crawler",
- "height_m": 1.0,
+ "height_m": 1.401,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -38,5 +38,6 @@
    "side": "art/template2d/turnaround/out/bone_skirmisher/side.png",
    "back": "art/template2d/sources/bone_file/skirmisher_back.png"
   }
- }
+ },
+ "figure_height_m": 1.2
 }

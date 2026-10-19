@@ -2,7 +2,7 @@
  "horde": "fallen_choir",
  "creature": "caster",
  "name": "Morningstar Cantor",
- "height_m": 1.85,
+ "height_m": 2.099,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -38,5 +38,6 @@
    "side": "art/template2d/sources/fallen_choir/caster_side.png",
    "back": "art/template2d/sources/fallen_choir/caster_back.png"
   }
- }
+ },
+ "figure_height_m": 1.85
 }

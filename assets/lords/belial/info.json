@@ -2,7 +2,7 @@
  "horde": "lord",
  "creature": "belial",
  "name": "Belial, the Lawless King",
- "height_m": 3.3,
+ "height_m": 3.59,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -33,5 +33,6 @@
    "side": "art-drop/modelsheets/lords/belial/side.png",
    "back": "art-drop/modelsheets/lords/belial/back.png"
   }
- }
+ },
+ "figure_height_m": 3.3
 }

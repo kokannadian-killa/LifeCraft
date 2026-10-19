@@ -2,7 +2,7 @@
  "horde": "npc",
  "creature": "blacksmith",
  "name": "Brann the Blacksmith",
- "height_m": 1.8,
+ "height_m": 1.977,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -28,5 +28,6 @@
    "34": "art/template2d/sources/chars/blacksmith_34.png",
    "back": "art/template2d/sources/chars/blacksmith_back.png"
   }
- }
+ },
+ "figure_height_m": 1.8
 }

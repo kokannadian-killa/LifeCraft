@@ -2,7 +2,7 @@
  "horde": "drowned_tide",
  "creature": "elite",
  "name": "Tidelord of Envy",
- "height_m": 2.4,
+ "height_m": 3.017,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -35,5 +35,6 @@
    "34": "art-drop/modelsheets/drowned_tide/elite_34_v2.png",
    "back": "art/template2d/sources/drowned_tide/elite_back.png"
   }
- }
+ },
+ "figure_height_m": 2.4
 }

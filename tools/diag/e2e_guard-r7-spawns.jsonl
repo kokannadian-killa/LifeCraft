@@ -1,0 +1,7 @@
+{"ev": "preflight", "waited_s": 0, "avail_gb": 7.0, "load": 3.79, "ok": true, "t": "07:15:58"}
+{"ev": "mem", "attempt": 0, "total_mb": 2, "avail_gb": 7.0, "load": 3.79, "other": {"anon": 2, "shmem": 0, "n": 1}, "t": "07:15:59"}
+{"ev": "mem", "attempt": 0, "total_mb": 491, "avail_gb": 6.6, "load": 3.79, "other": {"anon": 112, "shmem": 0, "n": 2}, "chrome": {"anon": 63, "shmem": 0, "n": 5}, "renderer": {"anon": 152, "shmem": 95, "n": 1}, "gpu": {"anon": 22, "shmem": 47, "n": 1}, "t": "07:16:01"}
+{"ev": "mem", "attempt": 0, "total_mb": 384, "avail_gb": 6.7, "load": 3.65, "other": {"anon": 127, "shmem": 0, "n": 2}, "chrome": {"anon": 61, "shmem": 0, "n": 5}, "renderer": {"anon": 56, "shmem": 64, "n": 1}, "gpu": {"anon": 43, "shmem": 33, "n": 1}, "t": "07:16:03"}
+{"ev": "mem", "attempt": 0, "total_mb": 880, "avail_gb": 6.3, "load": 3.65, "other": {"anon": 142, "shmem": 0, "n": 2}, "chrome": {"anon": 77, "shmem": 0, "n": 5}, "renderer": {"anon": 262, "shmem": 246, "n": 1}, "gpu": {"anon": 61, "shmem": 92, "n": 1}, "t": "07:16:05"}
+{"ev": "result", "attempt": 0, "verdict": "PASS", "rc": 0, "passed": 53, "failed": 0, "oom_killed_pids": [], "min_avail_gb": 6.3, "peak_mb": {"total": 880, "other": [142, 0], "chrome": [77, 0], "renderer": [262, 246], "gpu": [61, 92]}, "log": "/tmp/e2e_guard-r7-spawns-0.log", "last": ["53/53 passed"], "t": "07:16:07"}
+{"ev": "final", "verdict": "PASS", "t": "07:16:07"}

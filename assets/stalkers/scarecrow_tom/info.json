@@ -2,7 +2,7 @@
  "horde": "stalker",
  "creature": "scarecrow_tom",
  "name": "Scarecrow Tom",
- "height_m": 2.1,
+ "height_m": 2.457,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -33,5 +33,6 @@
    "side": "art-drop/modelsheets/stalkers/scarecrow_tom/side.png",
    "back": "art-drop/modelsheets/stalkers/scarecrow_tom/back.png"
   }
- }
+ },
+ "figure_height_m": 2.1
 }

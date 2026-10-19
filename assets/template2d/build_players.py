@@ -57,3 +57,6 @@ for pid in ids:
     M['entries'][key]={'category':'player','name':pid,'title':spec['name'],'class':cls,'gender':'f' if fem else 'm','dir':key+'/','frames':'frames.json','clips':list(PLAYER),'additive':False,
       'views':['front','34','side','back'],'height_m':1.75,'kb':round(kb,1),'thumb':'thumb.webp','phone':True,'stopgap':not sheet,'style':'painted 2.5D (template2d)'}
     json.dump(M,open(f'{ROOT}/art/sprites/manifest.json','w'),indent=1)
+
+# v48 (QA-v47 I1): manifest height_m = billboard (cell) height so the visible figure == figure_height_m (spec)
+import fit_heights; fit_heights.main(verbose=False)

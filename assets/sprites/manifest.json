@@ -3802,7 +3802,8 @@
    "additive": false,
    "height_m": 0.6,
    "kb": 24.2,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "portrait": "portrait.webp"
   },
   "haunts/elevator_scream": {
    "category": "haunts",
@@ -3815,7 +3816,8 @@
    "additive": true,
    "height_m": 6.0,
    "kb": 156.8,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "portrait": "portrait.webp"
   },
   "haunts/ghost_wagon": {
    "category": "haunts",
@@ -3828,7 +3830,8 @@
    "additive": true,
    "height_m": 2.2,
    "kb": 56.9,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "portrait": "portrait.webp"
   },
   "haunts/ground_hands": {
    "category": "haunts",
@@ -3841,7 +3844,8 @@
    "additive": false,
    "height_m": 1.0,
    "kb": 48.5,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "portrait": "portrait.webp"
   },
   "haunts/headless_rider": {
    "category": "haunts",
@@ -3854,7 +3858,8 @@
    "additive": true,
    "height_m": 2.4,
    "kb": 116.6,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "portrait": "portrait.webp"
   },
   "haunts/pumpjack_lurch": {
    "category": "haunts",
@@ -3867,7 +3872,8 @@
    "additive": true,
    "height_m": 2.0,
    "kb": 24.7,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "portrait": "portrait.webp"
   },
   "haunts/red_eyes": {
    "category": "haunts",
@@ -3880,7 +3886,8 @@
    "additive": true,
    "height_m": 1.0,
    "kb": 6.0,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "portrait": "portrait.webp"
   },
   "haunts/shadow_runner": {
    "category": "haunts",
@@ -3893,7 +3900,8 @@
    "additive": false,
    "height_m": 1.8,
    "kb": 47.5,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "portrait": "portrait.webp"
   },
   "haunts/whisper_vignette": {
    "category": "haunts",
@@ -3906,7 +3914,8 @@
    "additive": false,
    "height_m": 0,
    "kb": 117.5,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "portrait": "portrait.webp"
   },
   "haunts/window_face": {
    "category": "haunts",
@@ -3919,7 +3928,8 @@
    "additive": true,
    "height_m": 1.0,
    "kb": 97.8,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "portrait": "portrait.webp"
   },
   "haunts/wisp_trail": {
    "category": "haunts",
@@ -3932,7 +3942,8 @@
    "additive": true,
    "height_m": 1.0,
    "kb": 21.4,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "portrait": "portrait.webp"
   },
   "haunts_ab2/dust_gust": {
    "category": "haunts_ab2",
@@ -4000,7 +4011,7 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.096,
    "kb": 803.8,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4008,7 +4019,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/ash_walkers/elite": {
    "category": "hordes",
@@ -4031,7 +4044,7 @@
     "side",
     "back"
    ],
-   "height_m": 2.4,
+   "height_m": 2.92,
    "kb": 421.6,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4039,7 +4052,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 2.4,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/ash_walkers/grunt": {
    "category": "hordes",
@@ -4062,7 +4077,7 @@
     "side",
     "back"
    ],
-   "height_m": 1.8,
+   "height_m": 2.206,
    "kb": 375.5,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4070,7 +4085,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.8,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/ash_walkers/skirmisher": {
    "category": "hordes",
@@ -4093,7 +4110,7 @@
     "side",
     "back"
    ],
-   "height_m": 1.2,
+   "height_m": 1.47,
    "kb": 365.1,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4101,7 +4118,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.2,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/bone_file/caster": {
    "category": "hordes",
@@ -4124,7 +4143,7 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.267,
    "kb": 474.7,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4132,7 +4151,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/bone_file/elite": {
    "category": "hordes",
@@ -4155,7 +4176,7 @@
     "side",
     "back"
    ],
-   "height_m": 2.4,
+   "height_m": 2.757,
    "kb": 655.7,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4163,7 +4184,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 2.4,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/bone_file/grunt": {
    "category": "hordes",
@@ -4186,7 +4209,7 @@
     "side",
     "back"
    ],
-   "height_m": 1.8,
+   "height_m": 2.028,
    "kb": 795.1,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4194,7 +4217,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.8,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/bone_file/skirmisher": {
    "category": "hordes",
@@ -4217,7 +4242,7 @@
     "side",
     "back"
    ],
-   "height_m": 1.2,
+   "height_m": 1.401,
    "kb": 1127.3,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4225,7 +4250,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.2,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/drowned_tide/caster": {
    "category": "hordes",
@@ -4247,7 +4274,7 @@
     "34",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.283,
    "kb": 333.9,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4255,7 +4282,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/drowned_tide/elite": {
    "category": "hordes",
@@ -4277,7 +4306,7 @@
     "34",
     "back"
    ],
-   "height_m": 2.4,
+   "height_m": 3.017,
    "kb": 373.9,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4285,7 +4314,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 2.4,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/drowned_tide/grunt": {
    "category": "hordes",
@@ -4308,7 +4339,7 @@
     "side",
     "back"
    ],
-   "height_m": 1.8,
+   "height_m": 2.028,
    "kb": 625.9,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4316,7 +4347,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.8,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/drowned_tide/skirmisher": {
    "category": "hordes",
@@ -4339,7 +4372,7 @@
     "side",
     "back"
    ],
-   "height_m": 1.2,
+   "height_m": 1.362,
    "kb": 598.6,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4347,7 +4380,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.2,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/fallen_choir/caster": {
    "category": "hordes",
@@ -4370,7 +4405,7 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.099,
    "kb": 702.9,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4378,7 +4413,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/fallen_choir/elite": {
    "category": "hordes",
@@ -4401,7 +4438,7 @@
     "side",
     "back"
    ],
-   "height_m": 2.4,
+   "height_m": 2.743,
    "kb": 781.9,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4409,7 +4446,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 2.4,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/fallen_choir/grunt": {
    "category": "hordes",
@@ -4432,7 +4471,7 @@
     "side",
     "back"
    ],
-   "height_m": 1.8,
+   "height_m": 2.094,
    "kb": 777.5,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4440,7 +4479,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.8,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/fallen_choir/skirmisher": {
    "category": "hordes",
@@ -4463,7 +4504,7 @@
     "side",
     "back"
    ],
-   "height_m": 1.2,
+   "height_m": 1.362,
    "kb": 725.7,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4471,7 +4512,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.2,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/fly_court/caster": {
    "category": "hordes",
@@ -4494,7 +4537,7 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.099,
    "kb": 615.7,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4502,7 +4545,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/fly_court/elite": {
    "category": "hordes",
@@ -4525,7 +4570,7 @@
     "side",
     "back"
    ],
-   "height_m": 2.4,
+   "height_m": 2.928,
    "kb": 487.7,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4533,7 +4578,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 2.4,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/fly_court/grunt": {
    "category": "hordes",
@@ -4556,7 +4603,7 @@
     "side",
     "back"
    ],
-   "height_m": 1.8,
+   "height_m": 2.028,
    "kb": 798.6,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4564,7 +4611,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.8,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/fly_court/skirmisher": {
    "category": "hordes",
@@ -4587,7 +4636,7 @@
     "side",
     "back"
    ],
-   "height_m": 1.2,
+   "height_m": 1.464,
    "kb": 321.4,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4595,7 +4644,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.2,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/iron_shades/caster": {
    "category": "hordes",
@@ -4618,7 +4669,7 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.241,
    "kb": 337.7,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4626,7 +4677,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/iron_shades/elite": {
    "category": "hordes",
@@ -4649,7 +4702,7 @@
     "side",
     "back"
    ],
-   "height_m": 2.4,
+   "height_m": 2.723,
    "kb": 653.8,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4657,7 +4710,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 2.4,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/iron_shades/grunt": {
    "category": "hordes",
@@ -4680,7 +4735,7 @@
     "side",
     "back"
    ],
-   "height_m": 1.8,
+   "height_m": 2.221,
    "kb": 352.8,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4688,7 +4743,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.8,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/iron_shades/skirmisher": {
    "category": "hordes",
@@ -4711,7 +4768,7 @@
     "side",
     "back"
    ],
-   "height_m": 1.2,
+   "height_m": 1.481,
    "kb": 372.1,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4719,7 +4776,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.2,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/moss_court/caster": {
    "category": "hordes",
@@ -4742,7 +4801,7 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.273,
    "kb": 594.4,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4750,7 +4809,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/moss_court/elite": {
    "category": "hordes",
@@ -4773,7 +4834,7 @@
     "side",
     "back"
    ],
-   "height_m": 2.4,
+   "height_m": 2.826,
    "kb": 860.2,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4781,7 +4842,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 2.4,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/moss_court/grunt": {
    "category": "hordes",
@@ -4804,7 +4867,7 @@
     "side",
     "back"
    ],
-   "height_m": 1.8,
+   "height_m": 2.068,
    "kb": 779.3,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4812,7 +4875,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.8,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/moss_court/skirmisher": {
    "category": "hordes",
@@ -4834,7 +4899,7 @@
     "34",
     "back"
    ],
-   "height_m": 1.2,
+   "height_m": 1.485,
    "kb": 356.4,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4842,7 +4907,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.2,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/velvet_masque/caster": {
    "category": "hordes",
@@ -4865,7 +4932,7 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.114,
    "kb": 632.3,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4873,7 +4940,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/velvet_masque/elite": {
    "category": "hordes",
@@ -4896,7 +4965,7 @@
     "side",
     "back"
    ],
-   "height_m": 2.4,
+   "height_m": 2.797,
    "kb": 828.1,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4904,7 +4973,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 2.4,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/velvet_masque/grunt": {
    "category": "hordes",
@@ -4927,7 +4998,7 @@
     "side",
     "back"
    ],
-   "height_m": 1.8,
+   "height_m": 2.221,
    "kb": 498.4,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4935,7 +5006,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.8,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hordes/velvet_masque/skirmisher": {
    "category": "hordes",
@@ -4958,7 +5031,7 @@
     "side",
     "back"
    ],
-   "height_m": 1.2,
+   "height_m": 1.454,
    "kb": 397.6,
    "thumb": "thumb.webp",
    "additive": false,
@@ -4966,7 +5039,9 @@
     "death": "reward_burst",
     "hit": "warm_flash"
    },
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.2,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "npcs/blacksmith": {
    "category": "npcs",
@@ -4984,11 +5059,13 @@
     "34",
     "back"
    ],
-   "height_m": 1.8,
+   "height_m": 1.977,
    "kb": 79.1,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.8,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "npcs/moss": {
    "category": "npcs",
@@ -5006,11 +5083,13 @@
     "34",
     "back"
    ],
-   "height_m": 1.7,
+   "height_m": 1.865,
    "kb": 104.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.7,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "npcs/warden": {
    "category": "npcs",
@@ -5028,11 +5107,13 @@
     "34",
     "back"
    ],
-   "height_m": 1.8,
+   "height_m": 1.975,
    "kb": 107.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.8,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "player/assassin": {
    "category": "player",
@@ -5058,13 +5139,15 @@
     "side",
     "back"
    ],
-   "height_m": 1.75,
+   "height_m": 2.07,
    "kb": 455.3,
    "thumb": "thumb.webp",
    "phone": true,
    "stopgap": false,
    "style": "painted 2.5D (template2d)",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.75,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "player/assassin_f": {
    "category": "player",
@@ -5090,13 +5173,15 @@
     "side",
     "back"
    ],
-   "height_m": 1.75,
+   "height_m": 2.07,
    "kb": 441.4,
    "thumb": "thumb.webp",
    "phone": true,
    "stopgap": false,
    "style": "painted 2.5D (template2d)",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.75,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "player/avatar": {
    "category": "player",
@@ -5120,11 +5205,13 @@
     "34",
     "back"
    ],
-   "height_m": 1.75,
+   "height_m": 2.046,
    "kb": 322.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.75,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "player/barbarian": {
    "category": "player",
@@ -5150,13 +5237,15 @@
     "side",
     "back"
    ],
-   "height_m": 1.75,
+   "height_m": 2.07,
    "kb": 595.9,
    "thumb": "thumb.webp",
    "phone": true,
    "stopgap": false,
    "style": "painted 2.5D (template2d)",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.75,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "player/barbarian_f": {
    "category": "player",
@@ -5182,13 +5271,15 @@
     "side",
     "back"
    ],
-   "height_m": 1.75,
+   "height_m": 2.07,
    "kb": 582.1,
    "thumb": "thumb.webp",
    "phone": true,
    "stopgap": false,
    "style": "painted 2.5D (template2d)",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.75,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "player/holy_knight": {
    "category": "player",
@@ -5214,13 +5305,15 @@
     "side",
     "back"
    ],
-   "height_m": 1.75,
+   "height_m": 2.169,
    "kb": 472.1,
    "thumb": "thumb.webp",
    "phone": true,
    "stopgap": false,
    "style": "painted 2.5D (template2d)",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.75,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "player/holy_knight_f": {
    "category": "player",
@@ -5246,13 +5339,15 @@
     "side",
     "back"
    ],
-   "height_m": 1.75,
+   "height_m": 2.12,
    "kb": 412.3,
    "thumb": "thumb.webp",
    "phone": true,
    "stopgap": false,
    "style": "painted 2.5D (template2d)",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.75,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "player/necromancer": {
    "category": "player",
@@ -5278,13 +5373,15 @@
     "side",
     "back"
    ],
-   "height_m": 1.75,
+   "height_m": 2.07,
    "kb": 517.7,
    "thumb": "thumb.webp",
    "phone": true,
    "stopgap": false,
    "style": "painted 2.5D (template2d)",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.75,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "player/necromancer_f": {
    "category": "player",
@@ -5310,13 +5407,15 @@
     "side",
     "back"
    ],
-   "height_m": 1.75,
+   "height_m": 2.11,
    "kb": 499.6,
    "thumb": "thumb.webp",
    "phone": true,
    "stopgap": false,
    "style": "painted 2.5D (template2d)",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.75,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "player/sorcerer": {
    "category": "player",
@@ -5342,13 +5441,15 @@
     "side",
     "back"
    ],
-   "height_m": 1.75,
+   "height_m": 2.07,
    "kb": 390.1,
    "thumb": "thumb.webp",
    "phone": true,
    "stopgap": false,
    "style": "painted 2.5D (template2d)",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.75,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "player/sorcerer_f": {
    "category": "player",
@@ -5374,13 +5475,15 @@
     "side",
     "back"
    ],
-   "height_m": 1.75,
+   "height_m": 2.07,
    "kb": 423.7,
    "thumb": "thumb.webp",
    "phone": true,
    "stopgap": false,
    "style": "painted 2.5D (template2d)",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 1.75,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "props/barrels_rotten": {
    "key": "props/barrels_rotten",
@@ -7238,14 +7341,16 @@
     "side",
     "back"
    ],
-   "height_m": 3.4,
+   "height_m": 3.699,
    "sigil": "sigil.png",
    "banner": "banner.webp",
    "phone": true,
    "kb": 1273.1,
    "thumb": "thumb.webp",
    "lore": "Paradise Lost; Binsfeld (pride)",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 3.4,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "beelzebub": {
    "title": "Beelzebub, Lord of the Flies",
@@ -7268,14 +7373,16 @@
     "side",
     "back"
    ],
-   "height_m": 3.2,
+   "height_m": 3.686,
    "sigil": "sigil.png",
    "banner": "banner.webp",
    "phone": true,
    "kb": 1318.5,
    "thumb": "thumb.webp",
    "lore": "Dictionnaire Infernal; Binsfeld (gluttony)",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 3.2,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "belial": {
    "title": "Belial, the Lawless King",
@@ -7298,14 +7405,16 @@
     "side",
     "back"
    ],
-   "height_m": 3.3,
+   "height_m": 3.59,
    "sigil": "sigil.png",
    "banner": "banner.webp",
    "phone": true,
    "kb": 1080.5,
    "thumb": "thumb.webp",
    "lore": "Ars Goetia, 68th spirit",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 3.3,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "leviathan": {
    "title": "Leviathan, Serpent of the Deep",
@@ -7328,14 +7437,16 @@
     "side",
     "back"
    ],
-   "height_m": 3.6,
+   "height_m": 3.946,
    "sigil": "sigil.png",
    "banner": "banner.webp",
    "phone": true,
    "kb": 1234.3,
    "thumb": "thumb.webp",
    "lore": "Job 41; Binsfeld (envy)",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "figure_height_m": 3.6,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   }
  },
  "props": {
@@ -7398,12 +7509,14 @@
     "side",
     "back"
    ],
-   "height_m": 2.0,
+   "height_m": 2.191,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 472.8,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 2.0,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "dollmaker": {
    "n": 14,
@@ -7424,12 +7537,14 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.047,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 506.4,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "fog_walker": {
    "n": 13,
@@ -7450,12 +7565,14 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.027,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 549.5,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "grinning_gus": {
    "n": 2,
@@ -7476,12 +7593,14 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.047,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 576.8,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "lantern_man": {
    "n": 3,
@@ -7502,12 +7621,14 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.027,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 570.7,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "mister_tally": {
    "n": 7,
@@ -7528,12 +7649,14 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.165,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 523.1,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "night_shift": {
    "n": 15,
@@ -7554,12 +7677,14 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.047,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 627.9,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "pale_jogger": {
    "n": 9,
@@ -7580,12 +7705,14 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.027,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 460.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "rain_coat": {
    "n": 8,
@@ -7606,12 +7733,14 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.047,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 493.9,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "scarecrow_tom": {
    "n": 11,
@@ -7632,12 +7761,14 @@
     "side",
     "back"
    ],
-   "height_m": 2.1,
+   "height_m": 2.457,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 602.2,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 2.1,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "sister_hush": {
    "n": 5,
@@ -7657,12 +7788,14 @@
     "34",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.145,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 281.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "stormcaller_sal": {
    "n": 19,
@@ -7683,12 +7816,14 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.078,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 540.4,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "the_babysitter": {
    "n": 12,
@@ -7709,12 +7844,14 @@
     "side",
     "back"
    ],
-   "height_m": 1.7,
+   "height_m": 1.881,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 418.9,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 1.7,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "the_conductor": {
    "n": 26,
@@ -7735,12 +7872,14 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.027,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 412.0,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "the_crooner": {
    "n": 18,
@@ -7761,12 +7900,14 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.047,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 536.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "the_drowned_bride": {
    "n": 6,
@@ -7787,12 +7928,14 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.027,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 510.4,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "the_gentleman": {
    "n": 4,
@@ -7813,12 +7956,14 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.027,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 410.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "the_hitchhiker": {
    "n": 16,
@@ -7839,12 +7984,14 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.027,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 465.8,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "the_long_man": {
    "n": 30,
@@ -7865,12 +8012,14 @@
     "side",
     "back"
    ],
-   "height_m": 2.7,
+   "height_m": 3.176,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 647.5,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 2.7,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "the_mourner": {
    "n": 21,
@@ -7891,12 +8040,14 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.027,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 500.8,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "chain_lady": {
    "n": 22,
@@ -7917,12 +8068,14 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.047,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 521.2,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "ferryman_ash": {
    "n": 29,
@@ -7943,12 +8096,14 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.007,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 539.4,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "hollow_hymn": {
    "n": 24,
@@ -7969,12 +8124,14 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.007,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 510.0,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "moth_mother": {
    "n": 27,
@@ -7995,12 +8152,14 @@
     "side",
     "back"
    ],
-   "height_m": 2.2,
+   "height_m": 2.541,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 655.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 2.2,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "smiling_neighbor": {
    "n": 25,
@@ -8021,12 +8180,14 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.027,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 489.2,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "the_quiet_kid": {
    "n": 28,
@@ -8047,12 +8208,14 @@
     "side",
     "back"
    ],
-   "height_m": 1.3,
+   "height_m": 1.507,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 398.4,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 1.3,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "the_surveyor": {
    "n": 23,
@@ -8073,12 +8236,14 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.047,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 590.2,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "the_tollkeeper": {
    "n": 10,
@@ -8099,12 +8264,14 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.027,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 577.9,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "widow_web": {
    "n": 17,
@@ -8125,12 +8292,14 @@
     "side",
     "back"
    ],
-   "height_m": 2.1,
+   "height_m": 2.301,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 484.0,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 2.1,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   },
   "ice_cream_man": {
    "n": 20,
@@ -8151,12 +8320,14 @@
     "side",
     "back"
    ],
-   "height_m": 1.85,
+   "height_m": 2.185,
    "portrait": "portrait.webp",
    "phone": true,
    "kb": 551.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (template2d)"
+   "style": "painted 2.5D (template2d)",
+   "figure_height_m": 1.85,
+   "height_note": "height_m = billboard (cell) height the runtime draws; figure_height_m = visible feet-to-head (spec)"
   }
  }
 }

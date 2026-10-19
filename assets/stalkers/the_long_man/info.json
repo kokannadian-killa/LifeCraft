@@ -2,7 +2,7 @@
  "horde": "stalker",
  "creature": "the_long_man",
  "name": "The Long Man",
- "height_m": 2.7,
+ "height_m": 3.176,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -33,5 +33,6 @@
    "side": "art-drop/modelsheets/stalkers/the_long_man/side.png",
    "back": "art-drop/modelsheets/stalkers/the_long_man/back.png"
   }
- }
+ },
+ "figure_height_m": 2.7
 }
