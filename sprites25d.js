@@ -174,7 +174,12 @@ export function makeBillboard(def, opts = {}) {
   const meta0 = def.meta, [cw, ch] = meta0.cell, h = opts.height || def.height, w = h * cw / ch, piv = meta0.pivot_px || [cw / 2, ch];
   const mesh = new THREE.Mesh(opts.flat ? FLAT : PLANE, mat);
   if (opts.flat) { mesh.scale.set(opts.width || h, h, 1); mesh.position.z = 0.03; mesh.renderOrder = 1; mat.depthWrite = false; mat.polygonOffset = true; mat.polygonOffsetFactor = -2; }
-  else { mesh.scale.set(w, 1, h); mesh.position.set((0.5 - piv[0] / cw) * w, 0, h / 2 - (ch - piv[1]) / ch * h); }
+  // Each view is sized by its OWN cell aspect / pivot (and m_per_px when both sheets carry one), never the front's:
+  // ArtBot packs 34 / side / back cells at different widths, and stretching them to the front aspect distorted 57
+  // entities by >15 % (QA-v44 H2). Height stays h (cells are cropped to the figure, so heights already match).
+  const fit = (sh) => { if (opts.flat) return; const [vw, vh] = sh.meta.cell, vp = sh.meta.pivot_px || [vw / 2, vh], mv = sh.meta.m_per_px, m0 = meta0.m_per_px;
+    const hv = mv && m0 ? h * (vh * mv) / (ch * m0) : h, wv = hv * vw / vh, sg = mirrored ? -1 : 1;
+    mesh.scale.set(wv * sg, 1, hv); mesh.position.set((0.5 - vp[0] / vw) * wv * sg, 0, hv / 2 - (vh - vp[1]) / vh * hv); };
   mesh.renderOrder = add ? 3 : mesh.renderOrder;
   const tilt = new THREE.Group(); tilt.add(mesh);
   const node = new THREE.Group(); node.add(tilt); node.userData.billboard = true;
@@ -186,12 +191,18 @@ export function makeBillboard(def, opts = {}) {
   }
   const seed = (opts.i || 0) * 1.7, pup = Object.assign({ bob: def.dirs || opts.flat || opts.shared ? 0 : 0.03, lean: 0.12 }, opts.puppet || {});
   let cur = def.sheet, curKey = def.dirs ? "S" : "front", mirrored = false;
+  fit(cur);
+  // Facing convention (QA-v44 H1): ArtBot paints 34 / side views facing image-LEFT (turnaround README), so they are
+  // mirrored when the sprite moves screen-RIGHT (rel > 0). frames.json "faces": "left" | "right" (root or per view);
+  // missing = "left" (all current art). A "right" sheet keeps the old rule (mirror when moving screen-left).
+  const rootFaces = (def.root && def.root.faces) || (def.entry && def.entry.faces) || "left";
+  const facesOf = (sh) => (sh && sh.meta && sh.meta.faces) || rootFaces;
   const sheetT = new Map([[curKey, { T, mat }]]);
   const clipOf = (n) => (cur.meta.clips || {})[n] || null;
   const swap = (k, sh) => { // switch atlas (view / direction); materials per sheet are built once and kept
     if (k === curKey) return; let s = sheetT.get(k);
     if (!s) { const T2 = tex(sh), m2 = mkMat(T2); if (!add && T2.normalMap) m2.normalScale = new THREE.Vector2(1.2, 1.2); s = { T: T2, mat: m2 }; sheetT.set(k, s); }
-    curKey = k; cur = sh; T = s.T; mesh.material = s.mat; cr.mat = s.mat; cr.clip = clipOf(cr.curAnim) || clipOf("idle") || cr.clip;
+    curKey = k; cur = sh; T = s.T; mesh.material = s.mat; cr.mat = s.mat; cr.clip = clipOf(cr.curAnim) || clipOf("idle") || cr.clip; fit(sh);
   };
   const cr = { node, shadow, sprite: true, mixer: null, mat, mesh, tilt, def, injured: false, curAnim: "idle", clip: null, t: seed, once: false, done: false, face: 0, view: curKey, released: false,
     has: (n) => !!clipOf(n),
@@ -214,10 +225,10 @@ export function makeBillboard(def, opts = {}) {
         } else if (Object.keys(def.views).length > 1) { // front / 34 / back; 34 mirrored when facing screen-left
           const ad = Math.abs(rel), sd = !!def.views.side; // with a side view (v38 class avatars): front / 34 / side / 34 / back bands
           const v = sd ? (ad <= 0.5 ? "front" : ad < 1.2 ? "34" : ad <= 1.95 ? "side" : ad < 2.6 ? "34" : "back") : ad <= 1.05 ? "front" : ad >= 2.1 ? "back" : "34", k = def.views[v] ? v : "front";
-          swap(k, def.views[k] || def.sheet); if (k === "34" || k === "side") mir = rel < 0; cr.view = k;
+          swap(k, def.views[k] || def.sheet); if (k === "34" || k === "side") mir = facesOf(cur) === "right" ? rel < 0 : rel > 0; cr.view = k;
           cr.dir = k === "front" ? (ad < 0.4 ? "S" : rel > 0 ? "SE" : "SW") : k === "back" ? (ad > 2.75 ? "N" : rel > 0 ? "NE" : "NW") : rel > 0 ? "E" : "W";
         } else if (opts.faceMirror) mir = rel < 0;
-        if (mir !== mirrored) { mirrored = mir; mesh.scale.x = -mesh.scale.x; mesh.position.x = -mesh.position.x; }
+        if (mir !== mirrored) { mirrored = mir; fit(cur); }
         node.rotation.z = a + Math.PI / 2 - (node.parent ? node.parent.rotation.z : 0);
       }
       if (opts.shared && cur.meta.clips && Object.values(cur.meta.clips).every((c) => c.count <= 1) && cr._static) return;
