@@ -24,12 +24,12 @@
   "side"
  ],
  "atlas_bytes": {
-  "front": 277046,
-  "34": 241138,
-  "back": 232426,
-  "side": 212040
+  "front": 327116,
+  "34": 276888,
+  "back": 270586,
+  "side": 254440
  },
- "atlas_total_kb": 940.1,
+ "atlas_total_kb": 1102.6,
  "source": {
   "concept": "art/template2d/sources/players/barbarian_front.png",
   "views": {
