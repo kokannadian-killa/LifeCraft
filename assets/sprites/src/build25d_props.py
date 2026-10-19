@@ -70,8 +70,25 @@ elif kind=='market_stall':
     for x in (-w/2,w/2):
         for y in (-d/2,d/2): post(x,y,2.4 if y<0 else 2.0,oldwood,.07,3)
     B.box((w,d*.6,.08),(0,-d*.2,.9),oldwood,(R_(3),0,0)); B.box((w,.06,.85),(0,-d/2,.45),oldwood)
-    B.box((w+.3,d+.5,.03),(0,-.1,2.25),cloth,(R_(-12),0,0))
-    for i in range(6): B.box((.05,.6,.03+J(.01)),(-w/2+i*.6,-d/2-.2,2.0),cloth,(R_(70+J(15)),0,0))   # torn flaps
+    # draped, sagging, torn awning: subdivided grid, catenary sag between the 4 posts, ragged front hem, holes
+    import bmesh as _bm
+    me=bpy.data.meshes.new('awn'); bm=_bm.new(); nx,ny=28,18; aw,ad=w+.3,d+.5; V={}
+    for i in range(nx+1):
+        for j in range(ny+1):
+            u,v=i/nx,j/ny; x=-aw/2+u*aw; y=-ad/2-.1+v*ad
+            z=2.0+ .4*v - .32*math.sin(math.pi*u)*(.4+.6*math.sin(math.pi*v)) - (.25*(1-v)**3) + J(.015)
+            if j==0: z-=random.uniform(.05,.35)   # ragged hem hangs lower
+            V[i,j]=bm.verts.new((x,y,z))
+    for i in range(nx):
+        for j in range(ny):
+            if (j<3 and random.random()<.28) or random.random()<.035: continue   # tears + moth holes
+            bm.faces.new((V[i,j],V[i+1,j],V[i+1,j+1],V[i,j+1]))
+    for v in [v for v in bm.verts if not v.link_faces]: bm.verts.remove(v)
+    bm.to_mesh(me); bm.free(); o=bpy.data.objects.new('awn',me); sc.collection.objects.link(o); md=o.modifiers.new('s','SOLIDIFY'); md.thickness=.012
+    for f in o.data.polygons: f.use_smooth=True
+    K.obj_mat(o,K.mat('cloth2',(.3,.07,.05),rough=.95,noise=1.0,noise_scale=7,col2=(.09,.07,.05)))
+    for i in range(7):   # hanging torn strips
+        x=-w/2+random.uniform(0,w); L=random.uniform(.3,.7); B.box((.08+J(.03),.01,L),(x,-ad/2-.1,2.0-L/2-.15),cloth,(R_(J(6)),R_(J(10)),0))
     for i in range(14):   # rotting produce heaps
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=random.uniform(.06,.11),location=(-1.3+i*.2+J(.05),-d*.3+J(.15),1.0)); K.obj_mat(bpy.context.object,K.mat(f'rot{i%4}',[(.35,.08,.04),(.3,.25,.06),(.12,.16,.05),(.25,.12,.18)][i%4],rough=.9,noise=.8,noise_scale=12,col2=(.08,.06,.03)))
     for x in (-1.0,.2): B.box((.45,.32,.25),(x,-d*.25,1.08),oldwood,(0,0,J(.2)))   # crates
@@ -187,6 +204,21 @@ elif kind=='ghost_wagon':
     B.box((.04,.04,.7),(hx-.85,0,1.0),G,(0,R_(-30),0))   # tail
     size=[5.6,2.2,1.4]
 else: raise SystemExit('unknown kind '+kind)
+# --- Artbot2 v4 shape pass: bevels everywhere, warped wood, chipped stone
+if not kind.startswith('tree_live_') and kind!='ghost_wagon':
+    wtx=bpy.data.textures.new('warp','CLOUDS'); wtx.noise_scale=.6; ctx=bpy.data.textures.new('chip','VORONOI'); ctx.noise_scale=.12
+    for o in [o for o in sc.objects if o.type=='MESH']:
+        mn=o.data.materials[0].name.split('.')[0] if o.data.materials else ''
+        dims=sorted(o.dimensions)
+        if o.name.startswith('awn') or len(o.data.vertices)>3000: continue
+        if mn in('oldwood','plank','gstone','stone','barkt','castiron','rust2','signw','signred') and dims[2]>.08:
+            if len(o.data.polygons)<=12:
+                sd=o.modifiers.new('sd','SUBSURF'); sd.subdivision_type='SIMPLE'; sd.levels=sd.render_levels=3 if mn=='gstone' else 2
+            dp=o.modifiers.new('dp','DISPLACE'); dp.texture=ctx if mn=='gstone' else wtx; dp.texture_coords='GLOBAL'
+            dp.strength={'gstone':.035,'oldwood':.012,'plank':.012}.get(mn,.004); dp.mid_level=.5
+        if len(o.data.polygons)<=40 and dims[0]>.03:
+            bv=o.modifiers.new('bv','BEVEL'); bv.width=min(.02,dims[0]*.15); bv.segments=2; bv.limit_method='ANGLE'
+            o.modifiers.move(o.modifiers.find('bv'),0)
 # --- Artbot2 v3 weathering pass: moss clumps on tops, grime skirts at the base
 if kind not in('ghost_wagon',) and not kind.startswith('tree_live_'):
     obs=[o for o in sc.objects if o.type=='MESH' and o.data.materials and o.data.materials[0].name.split('.')[0] in('gstone','oldwood','plank','barkt','hedgem')]

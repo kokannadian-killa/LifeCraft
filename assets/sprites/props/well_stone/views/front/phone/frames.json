@@ -19,7 +19,7 @@
  ],
  "pivot_px": [
   64.0,
-  111.85
+  111.5
  ],
  "maps": {
   "albedo": "atlas_albedo.webp",
@@ -28,7 +28,7 @@
  },
  "notes": "pre-rendered (Blender Cycles), camera elev 35deg yaw 45deg ortho; normal = camera space (+X right,+Y up,+Z to camera); mirror x for the opposite side",
  "view": "front",
- "m_per_px": 0.03078235772904009,
+ "m_per_px": 0.030820770002901555,
  "painted": true,
  "author": "Artbot2"
 }

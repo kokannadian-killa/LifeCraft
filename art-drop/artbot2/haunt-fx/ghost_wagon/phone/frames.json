@@ -30,7 +30,7 @@
  "author": "Artbot2",
  "version": "v3",
  "notes": "spectral wagon + skeletal horse (Blender model, src/build25d_props.py kind ghost_wagon), flicker + mist trail; additive; mirror x for other direction.",
- "height_m": 2.2,
+ "height_m": 3.016,
  "size_m": [
   5.6,
   2.2,

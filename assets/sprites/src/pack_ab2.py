@@ -24,6 +24,8 @@ for v in views:
     json.dump(m2,open(f'{vd}/phone/frames.json','w'),indent=1)
     if v==views[0]:
         cw,ch=m['cell']; ims['albedo'].crop((0,0,cw,ch)).save(f'{dst}/thumb.webp',quality=80)
-root['maps']={k:f'views/{views[0]}/'+f for k,f in root['maps'].items()}; root.update(author='Artbot2',phone={'note':'views/<v>/phone/ = 50% atlases'})
+root['maps']={k:f'views/{views[0]}/'+f for k,f in root['maps'].items()}
+root['views']={v:{'dir':f'views/{v}/','cell':json.load(open(f'{dst}/views/{v}/frames.json'))['cell'],'mirror_of':None} for v in views}
+m0=json.load(open(f'{dst}/views/{views[0]}/frames.json')); cell_h_m=round(m0['cell'][1]*m0['m_per_px'],3); root['object_height_m']=root.get('height_m'); root['height_m']=cell_h_m; root.update(author='Artbot2',phone={'note':'views/<v>/phone/ = 50% atlases'})
 json.dump(root,open(f'{dst}/frames.json','w'),indent=1)
-print(json.dumps({'key':f'{cat}/{name}','category':cat,'name':name,'dir':f'{cat}/{name}/','frames':'frames.json','clips':list(root['clips']),'additive':False,'views':views,'size_m':root.get('size_m'),'height_m':root.get('height_m'),'kb':round(kb,1),'phone_kb':round(pk,1),'thumb':'thumb.webp','style':'2.5D pre-rendered, realistic-decrepit (Artbot2)','author':'Artbot2'}))
+print(json.dumps({'key':f'{cat}/{name}','category':cat,'name':name,'dir':f'{cat}/{name}/','frames':'frames.json','clips':list(root['clips']),'additive':False,'views':views,'size_m':root.get('size_m'),'height_m':root.get('height_m'),'object_height_m':root.get('object_height_m'),'height_note':'height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)','kb':round(kb,1),'phone_kb':round(pk,1),'thumb':'thumb.webp','style':'2.5D pre-rendered, realistic-decrepit (Artbot2)','author':'Artbot2'}))

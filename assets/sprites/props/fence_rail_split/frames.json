@@ -19,7 +19,7 @@
  ],
  "pivot_px": [
   128.0,
-  169.0
+  169.1
  ],
  "maps": {
   "albedo": "views/front/atlas_albedo.webp",
@@ -70,9 +70,10 @@
   1.25,
   0.5
  ],
- "height_m": 1.25,
+ "height_m": 3.567,
  "pivot_note": "pivot_px = base centre (world origin) in each view",
  "view_rule": "front |a|<=30, 34 30-70 (mirror x for the other side), side 70-110 (mirror x), back >110",
+ "object_height_m": 1.25,
  "author": "Artbot2",
  "phone": {
   "note": "views/<v>/phone/ = 50% atlases"
