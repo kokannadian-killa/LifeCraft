@@ -582,7 +582,7 @@ function battleStep(b, action, rng) {
   let dealt = 0, taken = 0;
   if (action === "strike" || action === "special") {
     let hit = (C.strikeBase + b.pl * C.strikePerLvl + Math.floor(rng() * C.strikeRand)) * (1 + b.skills * C.strikePerSkill);
-    if (action === "special") { hit *= C.specialMult; b.cd = C.specialEvery; }
+    if (action === "special") { hit *= C.specialMult; b.cd = C.specialEvery + (T && T.id === "hush" ? T.cdAdd : 0); }
     if (b.focus) { hit *= C.guardFocus; b.focus = false; }
     if (b.fury > 0) { hit *= C.furyMult; b.fury--; }
     if (rng() < C.critChance + ((b.gear && b.gear.crit) || 0)) { hit *= 1.5; crit = true; }
@@ -625,6 +625,7 @@ function battleStep(b, action, rng) {
   b.critRiled = false;
   if (T && T.id === "mirror" && b.foeTurns % T.every === 0) { back *= T.mult; ev.push("mirror"); atkName = T.move; }
   if (T && T.id === "morningstar" && b.foeTurns % T.every === 0) { back *= T.mult; ev.push("morningstar"); const L = HORDE_CONFIG.lords[b.lordId]; if (L && L.boss.fall) atkName = L.boss.fall; }
+  if (T && T.id === "ambush" && b.foeTurns === 1) { back *= T.mult; ev.push("ambush"); }
   if (T && T.id === "crescendo" && b.foe < b.foeMax * T.below) { back *= T.atkMult; ev.push("crescendo"); }
   if (T && T.id === "swarm" && rng() < T.chance) { back *= 1 + T.mult; ev.push("swarm"); }
   if (action === "guard") { back *= (T && (T.id === "guardbreak" || T.id === "coils")) ? T.guardTaken : C.guardTaken; b.focus = true; if (T && T.id === "guardbreak") ev.push("guardbreak"); }
@@ -632,7 +633,7 @@ function battleStep(b, action, rng) {
   if (b.gear && b.gear.dodge && back > 0 && rng() < b.gear.dodge) { back = 0; ev.push("dodge"); }
   taken = Math.max(1, Math.round(back));
   b.you -= taken;
-  const steal = (A && A.id === "gluttony" ? A.steal : 0) + (T && T.id === "plaguefeast" ? T.steal : 0);
+  const steal = (A && A.id === "gluttony" ? A.steal : 0) + (T && (T.id === "plaguefeast" || T.id === "feast") ? T.steal : 0);
   if (steal && b.foe < b.foeMax) { const h = Math.min(b.foeMax - b.foe, Math.round(taken * steal)); b.foe += h; regrow += h; if (h) ev.push("feast"); }
   if (T && (T.id === "burn" || T.id === "hellfire")) {
     if (b.burn > 0) { burnDmg = Math.max(1, Math.round(b.youMax * T.burnFrac)); b.you -= burnDmg; b.burn--; ev.push("burn"); }
@@ -909,6 +910,7 @@ function attackFor(cls, level) {
 // Life-size horde: N cut-out figures on depth rows, each with its own ground shadow, sway phase and
 // parallax depth. Phase classes on .cutscene drive lunge (answer), recoil (strike) and idle breathing.
 function hordeFigures(b) {
+  if (b.stalker) return `<div class="lc-horde lc-stalker-fig"><span class="lc-fig" style="--x:0%;--z:0px;--s:1;--d:0s">${stalkerFigure(b.stalker)}</span></div>`;
   if (b.shadow) return `<div class="lc-horde lc-shadow-fig"><span class="lc-fig" style="--x:0%;--z:0px;--s:1;--d:0s"><i class="lc-shadow"></i><i class="lc-shadow-aura"></i><img src="${typeof charArt === "function" ? charArt(state.className, state.level, state.gender) : ""}" alt=""></span><i class="lc-embers"></i></div>`;
   const src = String(b.img || "assets/horde-ash.png").replace(/(-cut)?\.png$/, "-cut.png");
   const n = Math.max(1, Math.min(HORDE_CONFIG.battleFigures, Math.ceil((b.count || 3) / 2)));
@@ -934,11 +936,13 @@ function paintBattle() {
   const heal = battle.phase === "potion" && battle.healed ? `<b class="dmg heal">+${battle.healed}</b>` : "";
   modal.innerHTML = `<div class="cutscene hit gate lc3d${battle.boss ? " lc-boss" : ""}${fx} phase-${phase} ${battle.struck && battle.phase !== "potion" ? "shake" : ""}" data-cls="${esc(state.className)}" data-gender="${esc(state.gender || "male")}"><img class="backdrop" src="assets/battle-gate.jpg" alt=""><div class="flash"></div>${lordBanner(battle)}<h2>${esc(battle.name)}</h2><div class="lc-stage"><div class="lc-floor"></div><div class="lc-fog"></div>${burst}${heal}<div class="duel"><div class="duelist you"><img src="${charArt(state.className, state.level, state.gender)}" alt=""><b>You</b><small data-you-hp>${Math.max(0, battle.you)} / ${battle.youMax}</small><i style="width:${youPct}%"></i></div><div class="pack-wrap">${battle.boss ? `<div class="lc-boss-aura"></div><div class="lc-sprite lc-boss-overlay" aria-hidden="true"></div>` : ""}${dmg}${sparks}${hordeFigures(battle)}</div><div class="duelist foe"><b>${esc(battle.name)}</b>${battle.trait ? `<span class="lc-trait" data-trait="${battle.trait.id}" title="${esc(battle.trait.tip)}" aria-label="${esc(battle.trait.name + ": " + battle.trait.tip)}"><b class="lc-ticon">${battle.trait.icon}</b>${esc(battle.trait.name)}</span>` : ""}<small>${esc(battle.creature ? battle.creature.name : "")} · ${battle.count} figures · <span data-foe-hp>${Math.max(0, battle.foe)} / ${battle.foeMax}</span></small><i style="width:${foePct}%"></i></div></div></div><p class="note">${esc(battle.log)}</p><div class="actions"><button class="primary" data-act="special" ${battle.cd > 0 ? "disabled" : ""}>${sp}</button><button class="ghost" data-act="strike">Strike</button><button class="ghost" data-act="guard">Guard</button><button class="ghost lc-chip lc-rarity lc-rarity-uncommon" data-act="potion" data-id="heal" ${potions().heal > 0 ? "" : "disabled"}>Heal ×${potions().heal || 0}</button><button class="ghost lc-chip lc-rarity lc-rarity-rare" data-act="potion" data-id="fury" ${potions().fury > 0 ? "" : "disabled"}>Fury ×${potions().fury || 0}</button><button class="ghost" data-act="leave-battle">Leave</button><button class="ghost lc-tut-btn" data-tut aria-label="How battles work">?</button></div><div class="lc-shop"><small>${battle.gear && (battle.gear.atk || battle.gear.def) ? `<span class="lc-gear" title="From equipped gear">Gear +${Math.round(battle.gear.atk * 100)}% atk · -${Math.round(battle.gear.def * 100)}% dmg</span> · ` : ""}Turn ${battle.turn + 1}${battle.fury ? " · fury " + battle.fury : ""}${battle.focus ? " · focused" : ""} · Gold ${state.coins || 0}</small><button class="ghost" data-buy="heal">Buy heal ${HORDE_CONFIG.potionPrice.heal}g</button><button class="ghost" data-buy="fury">Buy fury ${HORDE_CONFIG.potionPrice.fury}g</button></div></div>`;
   if (battle.boss) paintBossOverlay();
+  if (battle.stalker) dressStalker();
 }
 function winBattle() {
   const b = battle;
   if (!b) return;
   if (b.shadow) return shadowWin(b);
+  if (b.stalker) return stalkerWin(b);
   const C = HORDE_CONFIG;
   const horde = FIELD.hordes.find((item) => item.id === b.id) || { name: b.name };
   const BM = b.boss ? C.boss : null;
@@ -1056,7 +1060,7 @@ function openStats() {
     <div class="lc-st-grid"><div><b>${st.wins}</b><small>Wins</small></div><div><b>${st.losses}</b><small>Losses</small></div><div><b>${pct}%</b><small>Win rate</small></div>
     <div><b>${st.streak}</b><small>Streak</small></div><div><b>${st.best}</b><small>Best streak</small></div><div><b>${st.bosses}</b><small>Bosses</small></div>
     <div><b>${st.xp}</b><small>XP earned</small></div><div><b>${st.gold}</b><small>Gold earned</small></div></div>
-    <h3>Rarest drop</h3>${rare}<h3>Wins per lord</h3><ul class="lc-st-hordes">${hordes}</ul><h3>Last fights</h3><ul class="lc-st-recent">${recent}</ul>
+    <h3>Rarest drop</h3>${rare}<h3>Wins per lord</h3><ul class="lc-st-hordes">${hordes}</ul>${stalkerCodexHtml()}<h3>Last fights</h3><ul class="lc-st-recent">${recent}</ul>
     <div class="actions"><button class="ghost" data-stats-back>Back to Satchel</button><button class="primary" data-satchel-close>Close</button></div></div>`;
 }
 document.addEventListener("click", (e) => {
@@ -1208,6 +1212,7 @@ function loseBattle() {
   battle = null; lcSound("music", "hub");
   state.hp = Math.max(1, Math.round(playerMaxHp() * HORDE_CONFIG.defeatHpRestore));
   loseBattle.lastId = b ? b.id : null;
+  if (b && b.stalker) stalkerEscape(b);
   if (b && b.shadow) { const sg = shadowState(); sg.tries[b.gate] = (sg.tries[b.gate] || 0) + 1; }
   try { recordFight(b, "lose"); } catch (e) {}
   save();
@@ -1223,4 +1228,222 @@ document.addEventListener("click", (e) => {
   const m = document.getElementById("modal"); m.hidden = true; m.innerHTML = "";
   if (String(btn.dataset.battleRefight).startsWith("shadow-")) openShadow(); else openBattle(btn.dataset.battleRefight);
 }, true);
-window.LCBattle = { shadowState, activeGate, shadowGateApply, shadowRelease, newShadowBattle, openShadow, shadowTaunt, lordOf, lordArt, bossWinsState, openStats, recordFight, battleStatsState, openTutorial, closeTutorial, tutorialSeen, TUTORIAL, weeklyBoss, isoWeek, ensureBoss, bossBeaten, uiArt, spriteSheet, rollGear, randomizeDrop, equippedRolls, rarityClass, decorateReveal, RARITY_ORDER, atkCurve, defCurve, typicalGear, battleStats, gearBonus, HAPTICS, get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };
+// 30 original stalkers. place: any|park|alley|water|road|woods|home; hours: [from, to) local (wraps midnight) or null; weather is flavour only.
+const STALKERS = {
+  butcher_hollow: { name: "The Butcher of Hollow Lane", intro: "A wet chop echoes from a doorway that wasn't there a moment ago.", weapon: "cleaver", place: "alley", hours: [19, 5], rarity: "Rare", trait: { id: "burn", name: "Deep Cuts", tip: "His cleaver opens wounds that keep bleeding for 2 turns.", burnFrac: 0.03, burnTurns: 2 } },
+  grinning_gus: { name: "Grinning Gus", intro: "A carnival tune drifts from nowhere. Gus is still smiling. Gus is always smiling.", weapon: "balloon wire", place: "park", hours: null, rarity: "Uncommon", trait: { id: "ambush", name: "Surprise!", tip: "His first blow lands twice as hard.", mult: 2 } },
+  lantern_man: { name: "The Lantern Man", intro: "A swinging light on the path ahead. It doesn't get closer. Then it is right beside you.", weapon: "hooked lantern", place: "any", hours: [18, 21], rarity: "Rare", trait: { id: "veil", name: "False Light", tip: "You strike at the light, not the man: a chance to miss.", dodge: 0.15 } },
+  the_gentleman: { name: "The Gentleman", intro: "A tall figure in a pressed suit tips a hat over a face that isn't there.", weapon: "walking cane", place: "road", hours: [20, 4], rarity: "Epic", trait: { id: "guardbreak", name: "Impeccable Manners", tip: "He waits politely for your guard to drop: guarding blocks less.", guardTaken: 0.55 } },
+  sister_hush: { name: "Sister Hush", intro: "Someone behind you whispers 'shhh'. The birds stop singing.", weapon: "rosary garrote", place: "park", hours: null, rarity: "Uncommon", trait: { id: "hush", name: "Vow of Silence", tip: "Your class move takes an extra turn to recover.", cdAdd: 1 } },
+  the_drowned_bride: { name: "The Drowned Bride", intro: "Wet footprints lead out of the water and stop at your feet.", weapon: "veil of weeds", place: "water", hours: null, rarity: "Rare", trait: { id: "undertow", name: "Cold Embrace", tip: "Her cold weakens potions.", healMult: 0.6, furyDrain: 1 } },
+  mister_tally: { name: "Mister Tally", intro: "Scratch, scratch. Someone is counting your steps on the wall.", weapon: "chalk-blade", place: "alley", hours: null, rarity: "Common", trait: { id: "crescendo", name: "Final Count", tip: "When he's nearly beaten he strikes much harder.", below: 0.35, atkMult: 1.4 } },
+  rain_coat: { name: "The Man in the Yellow Raincoat", intro: "It isn't raining. His coat is dripping anyway.", weapon: "rusted umbrella spike", place: "road", hours: null, rarity: "Common", weather: "rain", trait: { id: "burn", name: "Rust Wound", tip: "Rust lingers in every cut.", burnFrac: 0.025, burnTurns: 2 } },
+  pale_jogger: { name: "The Pale Jogger", intro: "Footsteps match yours exactly. When you stop, they take one more step.", weapon: "bare hands", place: "park", hours: [5, 8], rarity: "Common", trait: { id: "swarm", name: "Relentless Pace", tip: "A chance to strike twice.", chance: 0.3, mult: 0.5 } },
+  the_tollkeeper: { name: "The Tollkeeper", intro: "A barrier arm drops across an empty road. 'Payment is due.'", weapon: "coin-edged hook", place: "road", hours: [22, 5], rarity: "Rare", trait: { id: "feast", name: "Exact Change", tip: "He takes his fee: heals for part of every blow.", steal: 0.2 } },
+  scarecrow_tom: { name: "Old Scarecrow Tom", intro: "The field had a scarecrow. The field is empty now.", weapon: "pitchfork", place: "woods", hours: [17, 23], rarity: "Uncommon", trait: { id: "regrow", name: "Straw Stuffing", tip: "He stuffs himself back together each turn.", healFrac: 0.03 } },
+  the_babysitter: { name: "The Babysitter", intro: "A phone rings in your pocket. No caller ID. 'Have you checked behind you?'", weapon: "kitchen scissors", place: "home", hours: [21, 2], rarity: "Rare", trait: { id: "ambush", name: "Behind You", tip: "Her first strike comes from where you weren't looking.", mult: 1.8 } },
+  fog_walker: { name: "The Fog Walker", intro: "The fog thickens into the shape of a man, then a smile.", weapon: "fog-hook", place: "water", hours: [4, 9], rarity: "Uncommon", weather: "fog", trait: { id: "veil", name: "Hidden in Mist", tip: "Hard to see, harder to hit.", dodge: 0.12 } },
+  dollmaker: { name: "The Dollmaker", intro: "A small porcelain hand rests on your shoulder. It's warm.", weapon: "needle and thread", place: "home", hours: null, rarity: "Epic", trait: { id: "thorns", name: "Stitched Back", tip: "Every cut you make, the thread pulls back into you.", thornsFrac: 0.12 } },
+  night_shift: { name: "Night Shift", intro: "A janitor's cart squeaks down a hall that leads nowhere. He's mopping something red.", weapon: "mop-handle shank", place: "alley", hours: [23, 5], rarity: "Common", trait: { id: "guardbreak", name: "Overtime", tip: "He works through your guard.", guardTaken: 0.5 } },
+  the_hitchhiker: { name: "The Hitchhiker", intro: "Thumb out. Head tilted. He's been standing there since you were born.", weapon: "tire iron", place: "road", hours: [19, 3], rarity: "Uncommon", trait: { id: "crescendo", name: "Long Way Home", tip: "Gets meaner as the ride goes on.", below: 0.5, atkMult: 1.25 } },
+  widow_web: { name: "The Widow of Weller Park", intro: "Black lace catches on the swings. They start to move.", weapon: "hatpin", place: "park", hours: [20, 4], rarity: "Rare", trait: { id: "burn", name: "Venom Pin", tip: "Her pin poisons you for a few turns.", burnFrac: 0.03, burnTurns: 3 } },
+  the_crooner: { name: "The Crooner", intro: "An old love song plays from a car with no driver. The window rolls down.", weapon: "microphone cord", place: "road", hours: [21, 3], rarity: "Common", trait: { id: "hush", name: "Last Dance", tip: "His song slows your class move.", cdAdd: 1 } },
+  stormcaller_sal: { name: "Stormcaller Sal", intro: "Thunder with no clouds. A grin lit by lightning.", weapon: "lightning rod", place: "any", hours: null, rarity: "Epic", weather: "storm", trait: { id: "ambush", name: "First Strike", tip: "His opening bolt hits brutally hard.", mult: 1.9 } },
+  ice_cream_man: { name: "The Ice-Cream Man", intro: "The jingle plays too slow. The truck has no wheels.", weapon: "scoop hook", place: "park", hours: [12, 18], rarity: "Uncommon", trait: { id: "feast", name: "Sweet Tooth", tip: "He savours each bite: heals a little when he hits.", steal: 0.15 } },
+  the_mourner: { name: "The Mourner", intro: "A black umbrella. A bouquet. Your name on the card.", weapon: "funeral spade", place: "woods", hours: null, rarity: "Rare", trait: { id: "regrow", name: "Grief Endures", tip: "Grief doesn't die easily: heals each turn.", healFrac: 0.035 } },
+  chain_lady: { name: "Chain Lady", intro: "A chain drags across concrete, link by link, behind every corner you turn.", weapon: "anchor chain", place: "water", hours: null, rarity: "Common", trait: { id: "swarm", name: "Whipping Links", tip: "Links lash twice.", chance: 0.3, mult: 0.45 } },
+  the_surveyor: { name: "The Surveyor", intro: "A tripod on the hill, aimed at you. Nobody behind it. Then somebody.", weapon: "measuring spike", place: "road", hours: [6, 18], rarity: "Common", trait: { id: "veil", name: "Measured Step", tip: "Always one step out of reach.", dodge: 0.1 } },
+  hollow_hymn: { name: "Hollow Hymn", intro: "A choir of one, humming under the bridge. The echo hums back wrong.", weapon: "bell clapper", place: "water", hours: [18, 24], rarity: "Uncommon", trait: { id: "crescendo", name: "Rising Hymn", tip: "Louder and deadlier as it weakens.", below: 0.4, atkMult: 1.35 } },
+  smiling_neighbor: { name: "The Smiling Neighbour", intro: "He waves from a window in a house that's been empty for years.", weapon: "garden shears", place: "home", hours: [16, 22], rarity: "Common", trait: { id: "thorns", name: "Hedge Thorns", tip: "Reaching for him draws your own blood.", thornsFrac: 0.1 } },
+  the_conductor: { name: "The Conductor", intro: "A whistle. A ticket punched in your hand. 'Last stop.'", weapon: "ticket punch", place: "road", hours: [0, 5], rarity: "Rare", trait: { id: "guardbreak", name: "All Aboard", tip: "No dodging the schedule: guarding blocks less.", guardTaken: 0.55 } },
+  moth_mother: { name: "Moth Mother", intro: "Every streetlight dims. Wings, thousands of them, and in the middle, her.", weapon: "dust-wings", place: "any", hours: [21, 4], rarity: "Epic", trait: { id: "undertow", name: "Dust Choke", tip: "Moth dust weakens potions and dulls fury.", healMult: 0.65, furyDrain: 1 } },
+  the_quiet_kid: { name: "The Quiet Kid", intro: "A child on a swing, facing away. 'Will you play with me forever?'", weapon: "jump rope", place: "park", hours: [17, 21], rarity: "Rare", trait: { id: "hush", name: "Shh, Game Time", tip: "Your class move recovers slower.", cdAdd: 1 } },
+  ferryman_ash: { name: "The Ash Ferryman", intro: "A rowboat glides out of the dark with no oars. He holds out his palm.", weapon: "oar blade", place: "water", hours: [22, 5], rarity: "Legendary", trait: { id: "feast", name: "The Fare", tip: "He collects: heals for a share of every blow.", steal: 0.18 } },
+  the_long_man: { name: "The Long Man", intro: "Too tall for the doorway. Too tall for the street. Bending down to look at you.", weapon: "reaching hands", place: "any", hours: [0, 4], rarity: "Legendary", trait: { id: "ambush", name: "Out of Reach", tip: "He strikes first, from much too far away.", mult: 1.9 } }
+};
+// ---- Stalkers: 30 ORIGINAL ambush enemies (no real people, no film icons). Ambush while moving, scaled by
+// localStorage "lifecraft.scares" (0 off, 1 low, 2 medium, 3 high). Losing costs nothing. See STALKERS-SPEC.md. ----
+const STALKER_CFG = {
+  checkMs: 15000,               // ambush roll cadence while moving
+  moveM: 15,                    // must have moved this far since the last check
+  chance: [0, 0.012, 0.03, 0.06], // per-check roll by scare level
+  gapMin: [Infinity, 30, 25, 20], // minutes between ambushes by scare level (never closer)
+  lurkChance: 0.6,              // share of rolls that first show a lurker (dread phase) instead of an instant ambush
+  lurkMin: 70, lurkMax: 140, lurkTrigger: 22, lurkCreep: 5, lurkMs: 8 * 60 * 1000, uneaseR: 160,
+  hpMult: 1.15, atkMult: 0.95, ahead: 0,
+  xpMult: 2, goldMult: 2, minRarity: "Rare",
+  rarityW: { Common: 10, Uncommon: 6, Rare: 3, Epic: 1.2, Legendary: 0.4 },
+  placeBoost: 3, artRoot: "art/stalkers/"
+};
+const STALKER_CODEX_VER = 1;
+function scareLevel() { try { const v = localStorage.getItem("lifecraft.scares"); const n = v == null ? 2 : +v; return n >= 0 && n <= 3 ? n : 2; } catch (e) { return 2; } }
+function inHours(h, hr) { if (!h) return true; const [a, b] = h; return a <= b ? hr >= a && hr < b : hr >= a || hr < b; }
+// Place kind near the player: LifeCraftMap.placeKind(lat,lng) if the map provides it (spec), else road/park via nearestRoad.
+function stalkerPlace(p) {
+  const M = window.LifeCraftMap; if (!M || !p) return null;
+  try { if (typeof M.placeKind === "function") { const k = M.placeKind(p.lat, p.lng); if (k) return String(k); } } catch (e) {}
+  try { if (typeof M.nearestRoad === "function") { const r = M.nearestRoad(p.lat, p.lng, 30); if (r) return r.kind === "path" ? "park" : "road"; } } catch (e) {}
+  return null;
+}
+function eligibleStalkers(hour, place) {
+  return Object.keys(STALKERS).filter((id) => inHours(STALKERS[id].hours, hour)).map((id) => { const s = STALKERS[id];
+    return { id, w: (STALKER_CFG.rarityW[s.rarity] || 1) * (place && s.place === place ? STALKER_CFG.placeBoost : 1) }; });
+}
+function pickStalker(hour, place, rng) { const l = eligibleStalkers(hour, place); return l.length ? pickW(l, rng || Math.random).id : null; }
+function stalkerArt(id) {
+  const m = ART.manifest && (ART.manifest.stalkers || (ART.manifest.battle_ui || {}).stalkers), e = m && m[id], dir = STALKER_CFG.artRoot + id + "/";
+  const f = (x) => x ? (/^(assets|art)\//.test(x) ? x : "art/" + x) : null;
+  return { dir, portrait: e ? f(e.portrait || e.image || (typeof e === "string" ? e : null)) : null };
+}
+function stalkerStats() {
+  const st = battleStatsState(); if (!st) return null;
+  const o = st.stalkers && typeof st.stalkers === "object" ? st.stalkers : {};
+  if (typeof o.met !== "number") o.met = 0; if (typeof o.survived !== "number") o.survived = 0; if (typeof o.defeated !== "number") o.defeated = 0;
+  if (!o.codex || typeof o.codex !== "object") o.codex = {};
+  o.v = STALKER_CODEX_VER; st.stalkers = o; return o;
+}
+function newStalkerBattle(id, user, rng) {
+  const S = STALKERS[id], C = STALKER_CFG, u = user || state, pl = u.level || 1;
+  const b = newBattle({ id: "stalker-" + id, level: pl + C.ahead, hordeId: "velvet_masque", name: S.name, count: 1 }, pl, (u.skills || []).length, "elite", rng);
+  b.stalker = id; b.lordId = null; b.aura = null; b.noFleeTurns = 1;
+  b.trait = { icon: "🔪", ...S.trait, tip: S.trait.tip };
+  const crHp = (b.creature && b.creature.hp) || 1;
+  b.creature = { ...b.creature, id: "stalker", name: S.weapon.replace(/^./, (c) => c.toUpperCase()), def: 0.05, speed: 1, atk: 1, attacks: [{ id: "slash", name: "Strikes with the " + S.weapon, mult: 1 }, { id: "lunge", name: "Lunges out of the dark", mult: 1.25, w: 0.4 }] };
+  b.creatureId = "stalker";
+  b.foeMax = b.foe = Math.round(b.foeMax / crHp * C.hpMult);
+  b.dmgScale = (b.dmgScale || 1) * C.atkMult;
+  return b;
+}
+const STALK = { last: Date.now(), // no ambush in the first gapMin minutes of a session
+  pos: null, lurker: null, timer: null, uneaseT: null };
+function reducedMotion() { return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches; }
+function stalkerGapOk(now) { const g = STALKER_CFG.gapMin[scareLevel()]; return isFinite(g) && now - Math.max(STALK.last || 0, stalkerLast()) >= g * 60000; }
+function stalkerLast() { const o = stalkerStats(); return (o && o.last) || 0; }
+function stalkerBusy() { const m = typeof document !== "undefined" && document.getElementById("modal"); return !!battle || (m && !m.hidden); }
+// One tick: returns "ambush" | "lurk" | null. Exposed for tests with rng/now overrides.
+function stalkerTick(opts) {
+  opts = opts || {}; const now = opts.now || Date.now(), rng = opts.rng || Math.random, lvl = scareLevel();
+  if (!lvl || typeof stand !== "function" || stalkerBusy()) return null;
+  const p = stand();
+  if (STALK.lurker) return lurkerStep(p, now, true);
+  const moved = STALK.pos ? meters(p, STALK.pos) : 0; STALK.pos = { lat: p.lat, lng: p.lng };
+  if (!opts.force && (moved < STALKER_CFG.moveM || !stalkerGapOk(now) || rng() >= STALKER_CFG.chance[lvl])) return null;
+  const id = opts.id || pickStalker(new Date(now).getHours(), stalkerPlace(p), rng); if (!id) return null;
+  if (!opts.instant && rng() < STALKER_CFG.lurkChance) { spawnLurker(id, p, rng, now); return "lurk"; }
+  stalkerAmbush(id); return "ambush";
+}
+function spawnLurker(id, p, rng, now) {
+  const C = STALKER_CFG; let at = mapRandomWalkable(p, C.lurkMin, C.lurkMax);
+  if (!at) { const a = rng() * Math.PI * 2, d = C.lurkMin + rng() * (C.lurkMax - C.lurkMin); at = { lat: p.lat + Math.cos(a) * d / 111320, lng: p.lng + Math.sin(a) * d / (111320 * Math.cos(p.lat * Math.PI / 180)) }; }
+  STALK.lurker = { id, lat: at.lat, lng: at.lng, t: now || Date.now() };
+  try { const M = window.LifeCraftMap; if (M && typeof M.addMarker === "function") M.addMarker({ id: "stalker-lurk", kind: "stalker", lat: at.lat, lng: at.lng, className: "lc-stalker-marker" }); } catch (e) {}
+  paintUnease();
+}
+function clearLurker() { STALK.lurker = null; try { const M = window.LifeCraftMap; if (M && typeof M.removeMarker === "function") M.removeMarker("stalker-lurk"); } catch (e) {} paintUnease(); }
+function lurkerStep(p, now, creep) {
+  const L = STALK.lurker, C = STALKER_CFG;
+  if (now - L.t > C.lurkMs) { clearLurker(); return null; }
+  const d = meters(p, L);
+  if (d <= C.lurkTrigger) { const id = L.id; clearLurker(); stalkerAmbush(id); return "ambush"; }
+  if (!creep) return null;
+  const f = Math.min(1, C.lurkCreep / d); L.lat += (p.lat - L.lat) * f; L.lng += (p.lng - L.lng) * f; // it creeps closer
+  try { const M = window.LifeCraftMap; if (M && typeof M.moveMarker === "function") M.moveMarker("stalker-lurk", L.lat, L.lng); } catch (e) {}
+  paintUnease(); return null;
+}
+// Unease: full-screen vignette + distortion that grows as the lurker nears; heartbeat/whisper (guarded); rare glimpse.
+function uneaseLevel() { if (!STALK.lurker || typeof stand !== "function") return 0; const d = meters(stand(), STALK.lurker); return Math.max(0, Math.min(1, 1 - (d - STALKER_CFG.lurkTrigger) / (STALKER_CFG.uneaseR - STALKER_CFG.lurkTrigger))); }
+function paintUnease() {
+  if (typeof document === "undefined" || !document.body) return;
+  let el = document.getElementById("lc-unease"); const u = uneaseLevel(), lvl = scareLevel();
+  if (!u || stalkerBusy()) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement("div"); el.id = "lc-unease"; el.setAttribute("aria-hidden", "true"); el.innerHTML = `<i class="lc-u-vig"></i><i class="lc-u-grain"></i><i class="lc-u-glimpse"></i>`; document.body.appendChild(el); }
+  el.style.setProperty("--u", (u * (lvl === 1 ? 0.55 : 1)).toFixed(2));
+  el.className = "lc-scare-" + lvl + (reducedMotion() ? " lc-rm" : "");
+  const now = Date.now();
+  if (now - (STALK.beat || 0) > 6000 - u * 4000) { STALK.beat = now; stalkerSound(u > 0.6 ? "stalker-whisper" : "stalker-heartbeat"); if (u > 0.5) HAPTICS.buzz("hit"); }
+  if (u > 0.55 && !reducedMotion() && Math.random() < 0.15) { el.classList.add("glimpse"); setTimeout(() => el.classList.remove("glimpse"), 420); }
+}
+function stalkerSound(ev) {
+  try { const LS = window.LifeCraftSound; if (LS && typeof LS.play === "function" && (!Array.isArray(LS.events) || LS.events.includes(ev))) { LS.play(ev); return true; } } catch (e) {}
+  return false;
+}
+// Jump scare entrance: flash (fade under reduced motion), screen shake, sting, haptic; then the fight.
+function stalkerAmbush(id) {
+  if (!STALKERS[id] || stalkerBusy()) return false;
+  const S = STALKERS[id], o = stalkerStats(), now = Date.now(), rm = reducedMotion(), lvl = scareLevel();
+  STALK.last = now; if (o) o.last = now;
+  const j = document.createElement("div"); j.id = "lc-jump"; j.className = "lc-scare-" + lvl + (rm ? " lc-rm" : ""); j.setAttribute("role", "alert");
+  j.innerHTML = `<div class="lc-j-fig">${stalkerFigure(id)}</div><div class="lc-j-text"><b>${esc(S.name)}</b><span>${esc(S.intro)}</span></div>`;
+  document.body.appendChild(j);
+  if (!rm) { document.body.classList.add("lc-jump-shake"); setTimeout(() => document.body.classList.remove("lc-jump-shake"), 600); }
+  if (!stalkerSound("stalker-sting")) SFX.play("crit");
+  HAPTICS.buzz("defeat");
+  setTimeout(() => { j.remove(); openStalker(id); }, rm ? 1400 : 1100);
+  return true;
+}
+function stalkerFigure(id) {
+  const a = stalkerArt(id), S = STALKERS[id];
+  return `<span class="lc-stalker-sil" data-stalker="${id}" data-place="${S.place}">${a.portrait ? `<img src="${a.portrait}" alt="" onerror="this.remove()">` : ""}<i class="lc-s-head"></i><i class="lc-s-body"></i><i class="lc-s-eyes"></i></span>`;
+}
+function openStalker(id) {
+  const m = document.getElementById("modal");
+  if (battle && (m.hidden || !m.querySelector(".lc3d"))) battle = null;
+  if (battle || !STALKERS[id]) return false;
+  openSatchel.open = false; m.hidden = true; m.innerHTML = "";
+  loadArtManifest();
+  const o = stalkerStats(), now = Date.now();
+  if (o) { o.met++; const c = o.codex[id] || (o.codex[id] = { first: now, met: 0, defeated: 0 }); c.met++; }
+  try { save(); } catch (e) {}
+  battle = newStalkerBattle(id, state);
+  guardCombatMusic(); lcSound("music", "combat");
+  battle.you = playerHp(); battle.gear = gearBonus(state);
+  if (battle.gear.hp) { battle.youMax += battle.gear.hp; battle.you = Math.min(battle.youMax, battle.you + battle.gear.hp); }
+  const cur = { stalker: id, lordId: null, hordeId: "stalker", creatureId: "stalker", creatureName: STALKERS[id].name, level: battle.level, art: { dir: stalkerArt(id).dir, fallback: "css" } };
+  battle.current = cur; LCCurrent.v = cur;
+  try { window.dispatchEvent(new CustomEvent("lifecraft:battlecreature", { detail: cur })); } catch (e) {}
+  battle.log = STALKERS[id].intro + " There's no running yet. A loss costs nothing.";
+  paintBattle(); armIdle();
+  return true;
+}
+function stalkerWin(b) {
+  const C = HORDE_CONFIG, K = STALKER_CFG, S = STALKERS[b.stalker];
+  const quest = { id: "stalker-" + b.stalker + "-" + Date.now(), title: "Survive " + S.name, pillar: "Body", type: "Personal", xp: Math.round((C.xpBase + b.level * C.xpPerLvl) * K.xpMult), coins: Math.round((C.goldBase + b.level * C.goldPerLvl) * K.goldMult), status: "active" };
+  const lvl0 = state.level; let drop = null;
+  const result = LifeCraftEngine.completeQuest(state, quest, { seal: "horde" });
+  if (result.success) { state = { ...state, ...result.updatedUser }; shadowGateApply(state); drop = result.chest;
+    if (!isGearDrop(drop)) { drop = bossJewel(); drop.name = S.name + "'s " + (drop.kind === "ring" ? "Ring" : "Charm"); drop.text = "Taken from " + S.name + "."; }
+    randomizeDrop(drop, state.level, null, { minRarity: K.minRarity });
+    if (drop.kind === "ring" || drop.kind === "necklace") { state.trinkets = state.trinkets || []; state.trinkets.unshift(drop); } else keepDrop(drop); }
+  const o = stalkerStats();
+  if (o) { o.defeated++; const c = o.codex[b.stalker] || (o.codex[b.stalker] = { first: Date.now(), met: 1, defeated: 0 }); c.defeated++; }
+  state.hp = Math.max(1, b.you);
+  try { recordFight({ ...b, hordeId: "stalker", name: S.name }, "win", { xp: quest.xp, gold: quest.coins, drop }); } catch (e) {}
+  save(); battle = null; lcSound("music", "hub");
+  revealRitual(drop ? drop.name : "You walk away", (drop && drop.img) || "assets/cache-open.jpg", esc(`${S.name} is gone, for now. +${quest.xp} XP · +${quest.coins} gold.`), "YOU SURVIVED", quest.xp, drop && drop.rarity);
+  decorateReveal(drop);
+  SFX.play("victory"); HAPTICS.buzz("victory"); setTimeout(() => SFX.play(state.level > lvl0 ? "levelup" : "loot"), 450);
+  try { paintWorld(); } catch (e) {}
+}
+function stalkerCodexHtml() {
+  const o = stalkerStats(); if (!o) return "";
+  const ids = Object.keys(STALKERS), found = ids.filter((id) => o.codex[id]).length;
+  return `<h3>Stalkers</h3><div class="lc-st-stalk"><div><b>${o.met}</b><small>Ambushes</small></div><div><b>${o.defeated}</b><small>Defeated</small></div><div><b>${o.survived}</b><small>Escaped</small></div><div><b>${found}/${ids.length}</b><small>Codex</small></div></div>
+    <ul class="lc-st-codex">${ids.map((id) => { const c = o.codex[id], S = STALKERS[id]; return c ? `<li class="found ${rarityClass(S.rarity)}" title="${esc(S.intro)}"><b>${esc(S.name)}</b><small>${esc(S.trait.name)} · ${esc(S.weapon)} · ${c.defeated}/${c.met} beaten</small></li>` : `<li class="unknown"><b>? ? ?</b><small>Not yet met</small></li>`; }).join("")}</ul>`;
+}
+function stalkerEscape(b) { const o = stalkerStats(); if (o && b && b.stalker) o.survived++; }
+// Battle-screen dressing: dark arena classes, no Leave on turn 1, low-HP blood vignette, scare intensity.
+function dressStalker() {
+  const b = battle, el = document.querySelector("#modal .lc3d"); if (!b || !el) return;
+  el.classList.add("lc-stalker-fight", "lc-scare-" + (scareLevel() || 1)); if (reducedMotion()) el.classList.add("lc-rm");
+  if (b.you <= b.youMax * 0.3) el.classList.add("lc-lowhp");
+  el.dataset.stalker = b.stalker;
+  if (b.turn < (b.noFleeTurns || 0)) { const l = el.querySelector('[data-act="leave-battle"]'); if (l) { l.disabled = true; l.title = "It's too close to run."; l.textContent = "Can't run"; } }
+  const eb = el.querySelector(".eyebrow"); if (eb) eb.outerHTML = `<div class="lc-lord lc-stalker-tag" style="--lord:#c01818"><b class="lc-lord-sigil">🔪</b><span>STALKER · ${esc(STALKERS[b.stalker].rarity.toUpperCase())}</span></div>`;
+  el.insertAdjacentHTML("beforeend", `<i class="lc-s-grain" aria-hidden="true"></i><i class="lc-s-flicker" aria-hidden="true"></i><i class="lc-s-blood" aria-hidden="true"></i>`);
+}
+if (typeof window !== "undefined" && typeof document !== "undefined") {
+  setInterval(() => { try { stalkerTick(); } catch (e) {} }, STALKER_CFG.checkMs);
+  setInterval(() => { try { if (STALK.lurker && !stalkerBusy()) { const r = lurkerStep(stand(), Date.now(), false); if (!r) paintUnease(); } } catch (e) {} }, 3000);
+  document.addEventListener("click", (e) => { const t = e.target.closest && e.target.closest('[data-act="leave-battle"]'); if (t && battle && battle.stalker) stalkerEscape(battle); }, true);
+}
+window.LCBattle = { STALKERS, STALKER_CFG, stalkerStats, newStalkerBattle, stalkerTick, stalkerAmbush, openStalker, pickStalker, eligibleStalkers, inHours, scareLevel, uneaseLevel, stalkerArt, _stalk: STALK, shadowState, activeGate, shadowGateApply, shadowRelease, newShadowBattle, openShadow, shadowTaunt, lordOf, lordArt, bossWinsState, openStats, recordFight, battleStatsState, openTutorial, closeTutorial, tutorialSeen, TUTORIAL, weeklyBoss, isoWeek, ensureBoss, bossBeaten, uiArt, spriteSheet, rollGear, randomizeDrop, equippedRolls, rarityClass, decorateReveal, RARITY_ORDER, atkCurve, defCurve, typicalGear, battleStats, gearBonus, HAPTICS, get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };

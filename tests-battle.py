@@ -353,6 +353,49 @@ with sync_playwright() as p:
       return new Promise(r=>setTimeout(()=>{const el=document.querySelector('#modal .cutscene.ritual');r({g,fin,title:state.title,final:!!sg.final,rar:el&&el.dataset.rarity,eb:el&&el.querySelector('.eyebrow').textContent})},1500))})()""")
     ok(tag+' L100 final shadow: true final boss, Mythic reward + Shadowbane title', fn['g']==100 and fn['fin'] and fn['title']=='Shadowbane' and fn['final'] and fn['rar']=='mythic' and 'FINAL' in fn['eb'], fn)
     pg.evaluate("document.getElementById('modal').hidden=true")
+    # --- Stalkers ---
+    pg.evaluate("document.getElementById('modal').hidden=true;document.getElementById('modal').innerHTML='';battle=null;LCBattle.HORDE_CONFIG.idleMs=1e9")
+    ro=pg.evaluate("""(()=>{const S=LCBattle.STALKERS,ids=Object.keys(S),bad=ids.filter(id=>{const s=S[id];return !(s.name&&s.intro&&s.weapon&&s.trait&&s.trait.id&&s.trait.name&&s.trait.tip&&s.place&&s.rarity&&(s.hours===null||s.hours.length===2))});
+      const banned=/jason|freddy|krueger|myers|pennywise|ghostface|leatherface|chucky|candyman|hannibal|bundy|dahmer|gacy|zodiac|ripper|manson|ramirez|bateman|jigsaw|samara/i;
+      return {n:ids.length,bad,names:new Set(ids.map(i=>S[i].name)).size,banned:ids.filter(i=>banned.test(S[i].name+' '+S[i].intro+' '+i)),places:[...new Set(ids.map(i=>S[i].place))].length,rar:[...new Set(ids.map(i=>S[i].rarity))].length,
+        req:['butcher_hollow','grinning_gus','lantern_man','the_gentleman','sister_hush'].every(i=>S[i])}})()""")
+    ok(tag+' stalkers: 30 original entries with name/intro/weapon/trait/conditions/rarity, no banned names', ro['n']==30 and not ro['bad'] and ro['names']==30 and not ro['banned'] and ro['places']>=6 and ro['rar']>=5 and ro['req'], ro)
+    tw=pg.evaluate("""(()=>{const L=LCBattle;const dusk=L.eligibleStalkers(19,null).some(e=>e.id==='lantern_man'),noon=L.eligibleStalkers(12,null).some(e=>e.id==='lantern_man');
+      const wrap=L.inHours([22,5],2)&&!L.inHours([22,5],12);const pk=L.eligibleStalkers(12,'park').find(e=>e.id==='sister_hush').w>L.eligibleStalkers(12,null).find(e=>e.id==='sister_hush').w;return {dusk,noon,wrap,pk}})()""")
+    ok(tag+' stalker conditions: Lantern Man dusk only, midnight wrap, place preference boosts weight', tw['dusk'] and not tw['noon'] and tw['wrap'] and tw['pk'], tw)
+    sc=pg.evaluate("""(()=>{const L=LCBattle,K=L.STALKER_CFG,S=L._stalk,o=[];S.lurker=null;
+      const r=(lvl,force)=>{localStorage.setItem('lifecraft.scares',String(lvl));S.pos={lat:stand().lat+0.001,lng:stand().lng};return L.stalkerTick({rng:()=>0.001,now:Date.now()+1e12})};
+      S.last=0;localStorage.setItem('lifecraft.scares','0');S.pos={lat:stand().lat+0.001,lng:stand().lng};const off=L.stalkerTick({rng:()=>0.001,force:true});
+      localStorage.setItem('lifecraft.scares','3');S.last=Date.now();const st=LCBattle.stalkerStats();st.last=Date.now();S.pos={lat:stand().lat+0.001,lng:stand().lng};const cool=L.stalkerTick({rng:()=>0.001,now:Date.now()+5*60000});
+      S.pos={lat:stand().lat,lng:stand().lng};const still=L.stalkerTick({rng:()=>0.001,now:Date.now()+1e9});
+      battle={};S.pos={lat:stand().lat+0.001,lng:stand().lng};const inb=L.stalkerTick({rng:()=>0.001,now:Date.now()+1e9});battle=null;
+      return {off,cool,still,inb,ch:K.chance,gap:K.gapMin.slice(1),lvl:L.scareLevel()}})()""")
+    ok(tag+' ambush gating: scares 0 never, cooldown 20-30 min, must be moving, never during battle; chance rises with scares', sc['off'] is None and sc['cool'] is None and sc['still'] is None and sc['inb'] is None and sc['ch'][1]<sc['ch'][2]<sc['ch'][3] and all(20<=g<=30 for g in sc['gap']), sc)
+    lk=pg.evaluate("""(()=>{const L=LCBattle,S=L._stalk;S.lurker=null;localStorage.setItem('lifecraft.scares','2');const p=stand();S.pos={lat:p.lat+0.001,lng:p.lng};
+      const r=L.stalkerTick({force:true,id:'sister_hush',rng:()=>0.01});const d0=LCBattle.uneaseLevel();S.lurker.lat=p.lat+0.0004;S.lurker.lng=p.lng;const d1=LCBattle.uneaseLevel();
+      const vig=!!document.getElementById('lc-unease');return {r,d0,d1,vig,id:S.lurker.id}})()""")
+    ok(tag+' lurker: dread phase spawns, unease vignette intensifies as it nears', lk['r']=='lurk' and lk['id']=='sister_hush' and lk['d1']>lk['d0'] and lk['vig'], lk)
+    pg.evaluate("(()=>{const S=LCBattle._stalk,p=stand();S.lurker.lat=p.lat;S.lurker.lng=p.lng;S.lurker.t=Date.now();LCBattle.stalkerTick({rng:()=>0.9})})()")
+    pg.wait_for_timeout(250)
+    js=pg.evaluate("({jump:!!document.getElementById('lc-jump'),txt:(document.getElementById('lc-jump')||{}).textContent||'',met:LCBattle.stalkerStats().met,cx:!!LCBattle.stalkerStats().codex.sister_hush,unease:!!document.getElementById('lc-unease')})")
+    ok(tag+' walking into the lurker: jump-scare entrance with name + intro, unease cleared', js['jump'] and 'Sister Hush' in js['txt'] and not js['unease'], js)
+    pg.wait_for_function("!!document.querySelector('#modal .lc-stalker-fight')", timeout=5000)
+    sb=pg.evaluate("""(()=>{const el=document.querySelector('#modal .lc-stalker-fight'),lv=el.querySelector('[data-act="leave-battle"]');return {cur:LCBattle.current.stalker,eyes:!!el.querySelector('.lc-s-eyes'),grain:!!el.querySelector('.lc-s-grain'),
+      leave:lv&&lv.disabled,tag:(el.querySelector('.lc-stalker-tag')||{}).textContent,trait:battle.trait.id,lvl:battle.level,pl:state.level,cx:!!LCBattle.stalkerStats().codex.sister_hush}})()""")
+    ok(tag+' stalker fight: dark arena, red eyes, grain, cannot flee on turn 1, level-scaled, codex discovered', sb['cur']=='sister_hush' and sb['eyes'] and sb['grain'] and sb['leave'] and 'STALKER' in sb['tag'] and sb['trait']=='hush' and sb['lvl']==sb['pl'] and sb['cx'], sb)
+    t2=pg.evaluate("""(()=>{battle.busy=false;battle.you=battle.youMax;document.querySelector('[data-act=guard]').click();return new Promise(r=>setTimeout(()=>{const lv=document.querySelector('#modal [data-act="leave-battle"]');battle.you=Math.round(battle.youMax*0.2);battle.busy=false;paintBattle();r({leave:lv&&!lv.disabled,low:!!document.querySelector('#modal .lc-stalker-fight.lc-lowhp')})},900))})()""")
+    ok(tag+' after turn 1 Leave unlocks; low HP adds blood vignette', t2['leave'] and t2['low'], t2)
+    sw=pg.evaluate("""(()=>{const d=LCBattle.stalkerStats().defeated;battle.foe=1;battle.busy=false;battle.cd=0;document.querySelector('[data-act=special]').click();
+      return new Promise(r=>setTimeout(()=>{const el=document.querySelector('#modal .cutscene.ritual');r({def:LCBattle.stalkerStats().defeated-d,cx:LCBattle.stalkerStats().codex.sister_hush.defeated,rar:el&&el.dataset.rarity,eb:(el&&el.querySelector('.eyebrow')||{}).textContent})},1200))})()""")
+    ok(tag+' stalker win: Rare+ loot (better than hordes), defeated + codex counted', sw['def']==1 and sw['cx']==1 and sw['rar'] in ('rare','epic','legendary','mythic') and 'SURVIVED' in (sw['eb'] or ''), sw)
+    sl=pg.evaluate("""(()=>{document.getElementById('modal').hidden=true;battle=null;const xp=state.xp,c=state.coins,s=LCBattle.stalkerStats().survived;LCBattle.openStalker('the_long_man');battle.you=1;battle.busy=false;battle.foe=battle.foeMax;document.querySelector('[data-act=strike]').click();
+      return new Promise(r=>setTimeout(()=>r({xp:state.xp===xp,c:state.coins===c,surv:LCBattle.stalkerStats().survived-s,hp:state.hp,max:LCBattle.playerMaxHp(),again:!!document.querySelector('[data-battle-refight]')}),1500))})()""")
+    ok(tag+' stalker loss costs nothing (no refight; counted as escaped)', sl['xp'] and sl['c'] and sl['surv']==1 and sl['hp']==sl['max'] and not sl['again'], sl)
+    cx=pg.evaluate("(()=>{document.getElementById('modal').hidden=true;battle=null;LCBattle.openStats();const el=document.querySelector('#modal .lc-st-codex');return {n:el?el.children.length:0,found:el?el.querySelectorAll('.found').length:0,hordes:document.querySelectorAll('#modal .lc-st-hordes li').length}})()")
+    ok(tag+' battle record: stalker codex of 30 (discovered vs unknown)', cx['n']==30 and cx['found']>=2 and cx['hordes']==12, cx)
+    rm=pg.evaluate("""(()=>{document.getElementById('modal').hidden=true;battle=null;const css=[...document.styleSheets].map(s=>{try{return [...s.cssRules].map(r=>r.cssText).join('\\n')}catch(e){return ''}}).join('\\n');return /prefers-reduced-motion[^{]*\\{[^]*lc-s-flicker/.test(css)&&/lc-scare-1/.test(css)})()""")
+    ok(tag+' reduced-motion + Scares Low CSS present for stalker effects', rm)
+    pg.evaluate("localStorage.setItem('lifecraft.scares','2')")
     c.close()
   ok('no console/page errors', not errs, errs[:5])
   b.close()
