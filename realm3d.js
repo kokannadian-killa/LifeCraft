@@ -437,7 +437,11 @@ function build(s, cx, cy, skip, rad) {
   const toM = s.toM, R2 = (rad || RADIUS) * (rad || RADIUS);
   const trees = [], spots = { lamp: [], grave: [], stall: [], barrel: [], cart: [], well: [] };
   let houses = 0, roads = 0, nearHouses = [];
-  const near = (pts) => pts.some((p) => (p[0] - cx) ** 2 + (p[1] - cy) ** 2 < R2);
+  const near = (pts) => { // any vertex, or any segment (long 2-point roads: survey grid, placeholder village, motorways) within the radius
+    for (const p of pts) if ((p[0] - cx) ** 2 + (p[1] - cy) ** 2 < R2) return true;
+    for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1e-9, t = Math.max(0, Math.min(1, ((cx - a[0]) * dx + (cy - a[1]) * dy) / L2)); if ((a[0] + t * dx - cx) ** 2 + (a[1] + t * dy - cy) ** 2 < R2) return true; }
+    return false;
+  };
   const gravel = [], seen = new Set(), rsp = { barns: [], hay: [], fence: [], belt: [], gravelLines: [] }, RL = RURAL.lists(), rctx = { cx, cy, near2: PROP_R2, far2: R2, pointIn, area, hashStr };
   const prairie = RURAL.prairie(s.me, s.feats); R.prairie = prairie.length;
   // ArtBot 2.5D buildings / trees: once every atlas is in, houses become painted billboards (their 3D box stays depth-only)
