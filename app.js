@@ -168,9 +168,11 @@ function load() {
     next.sensors = next.sensors || { place: null, motion: null, camera: null };
     next.trinkets = next.trinkets || [];
     next.questItems = next.questItems || [];
-    (next.inventory || []).forEach((it) => { if (it && it.kind === "quest-item" && it.name === "Way token" && /scroll\.jpg$/.test(it.img || "")) it.img = "assets/way-token.svg"; });
+    (next.inventory || []).forEach((it) => { if (it && it.kind === "quest-item" && it.name === "Way token" && /scroll\.jpg$/.test(it.img || "")) it.img = "assets/way-token.webp"; });
     // Necklace art: torc-storm.jpg is painted as a ring, so torcs/charms saved with it showed ring art.
-    [next.trinkets, next.inventory || []].forEach((list) => list.forEach((it) => { if (it && (it.kind === "necklace" || it.slot === "necklace") && it.img === "assets/torc-storm.jpg") it.img = /Charm$/.test(it.name || "") ? "assets/charm-ward.svg" : "assets/torc-bone.jpg"; }));
+    [next.trinkets, next.inventory || []].forEach((list) => list.forEach((it) => { if (it && (it.kind === "necklace" || it.slot === "necklace") && it.img === "assets/torc-storm.jpg") it.img = /Charm$/.test(it.name || "") ? "assets/charm-ward.webp" : "assets/torc-bone.jpg"; }));
+    // Painted icons (ArtBot v44) replace the svgs; saves that stored the svg move to the webp (svg stays as the load-error fallback).
+    [next.trinkets, next.inventory || [], next.questItems || []].forEach((list) => list.forEach((it) => { if (it && typeof it.img === "string") { const m = /^assets\/(charm-ward|way-token)\.svg$/.exec(it.img); if (m) it.img = "assets/" + m[1] + ".webp"; } }));
     next.talks = next.talks || {};
     next.friends = next.friends || [];
     next.guildId = next.guildId || "";
@@ -998,6 +1000,8 @@ function fanfare(kind) {
   [262, 330, 392, 523, 659].forEach((f, i) => toneVoice(ctx, "triangle", f, now + 0.06 + i * 0.07, 0.32, 0.045));
   [784, 988, 1175].forEach((f, i) => toneVoice(ctx, "sine", f, now + 0.38 + i * 0.05, 0.22, 0.025));
 }
+// Painted icons fall back to the original svg if the webp can't load (any <img>, any screen).
+document.addEventListener("error", (e) => { const t = e.target; if (!t || t.tagName !== "IMG") return; const m = /assets\/(charm-ward|way-token)\.webp(\?.*)?$/.exec(t.getAttribute("src") || ""); if (m) t.src = "assets/" + m[1] + ".svg"; }, true);
 function revealRitual(title, img, note, eyebrow, xp, rarity, words) {
   // Scroll drops carry their own words (the item's flavour), not a second copy of the reward line printed below.
   const scrollWords = words ? esc(words) : String(note || "").replace(/^\s*\+\d+ XP · \+\d+ gold\.\s*/, "");

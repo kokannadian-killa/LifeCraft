@@ -229,7 +229,7 @@ const LifeCraftEngine = (() => {
     if (kind === "quest-item") {
       const items = [
         { name: "Tallow wick", text: "A short light for the next page." },
-        { name: "Way token", text: "Proof the crossing was chosen.", img: "assets/way-token.svg" },
+        { name: "Way token", text: "Proof the crossing was chosen.", img: "assets/way-token.webp" },
         { name: "Sealed note", text: "A thanks that does not need a reply." },
         { name: "Iron nail", text: "A small proof the work was finished." }
       ];

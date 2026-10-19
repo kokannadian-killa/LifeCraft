@@ -996,6 +996,8 @@ function rarityArt(r) {
 }
 function lineHtml(drop, i, l) {
   const r = drop.rolls && drop.rolls[i], ic = r && STAT_ICON[r.k];
+  // Attack uses ArtBot's painted stat-attack icon; on error it falls back to the battle_ui icon, then to text only.
+  if (r && r.k === "atk") { const fb = esc(uiArt("icon_attack") || ""); return `<li><img class="lc-r-icon" src="assets/stat-attack.webp" alt="" data-fb="${fb}" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=''}else this.remove()">${esc(l)}</li>`; }
   return `<li>${ic ? `<img class="lc-r-icon" src="${uiArt("icon_" + ic)}" alt="" onerror="this.remove()">` : ""}${esc(l)}</li>`;
 }
 function bossJewel() {
@@ -1471,7 +1473,7 @@ function stalkerWin(b) {
   const lvl0 = state.level; let drop = null;
   const result = LifeCraftEngine.completeQuest(state, quest, { seal: "horde" });
   if (result.success) { state = { ...state, ...result.updatedUser }; shadowGateApply(state); drop = result.chest;
-    if (!isGearDrop(drop)) { drop = bossJewel(); drop.name = S.name + "'s " + (drop.kind === "ring" ? "Ring" : "Charm"); if (drop.kind !== "ring") drop.img = "assets/charm-ward.svg"; drop.text = "Taken from " + S.name + "."; }
+    if (!isGearDrop(drop)) { drop = bossJewel(); drop.name = S.name + "'s " + (drop.kind === "ring" ? "Ring" : "Charm"); if (drop.kind !== "ring") drop.img = "assets/charm-ward.webp"; drop.text = "Taken from " + S.name + "."; }
     randomizeDrop(drop, state.level, null, { minRarity: K.minRarity });
     if (drop.kind === "ring" || drop.kind === "necklace") { state.trinkets = state.trinkets || []; state.trinkets.unshift(drop); } else keepDrop(drop); }
   const o = stalkerStats();
