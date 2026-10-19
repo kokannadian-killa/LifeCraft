@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 290704,
-  "34": 296244,
-  "back": 280362
+  "front": 377898,
+  "34": 388106,
+  "back": 365502
  },
- "atlas_total_kb": 847.0,
+ "atlas_total_kb": 1105.0,
  "source": {
   "concept": "art-drop/modelsheets/lords/belial/front.png",
   "views": {

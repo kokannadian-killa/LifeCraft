@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 145352,
-  "34": 139008,
-  "back": 136608
+  "front": 219288,
+  "34": 211078,
+  "back": 206746
  },
- "atlas_total_kb": 411.1,
+ "atlas_total_kb": 622.2,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/ferryman_ash/front.png",
   "views": {

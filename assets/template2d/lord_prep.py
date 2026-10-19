@@ -13,6 +13,7 @@ def lucifer(v):
     # halo: cracked warm ring behind/above the horned crown (drawn under the figure via figure mask)
     d=fig_bbox(a); cx=W//2; ys=np.where(d[:,cx-60:cx+60].any(1))[0]; ty=ys[0]
     hy=ty+150; r=150
+    HALO=v!='34'   # v37: the rerolled 34 sheet already paints a halo
     L=Image.new('RGBA',(W,H)); g=ImageDraw.Draw(L)
     for k,(w,al) in enumerate(((34,40),(20,90),(9,230))):
         g.arc((cx-r,hy-r,cx+r,hy+r),start=-70 if k==2 else 0,end=250 if k==2 else 360,fill=(255,190,90,al),width=w)
@@ -20,11 +21,11 @@ def lucifer(v):
     L=L.filter(ImageFilter.GaussianBlur(2)); glow=L.filter(ImageFilter.GaussianBlur(18))
     m=Image.fromarray((~d).astype(np.uint8)*255)   # only over background (behind figure)
     base=im.copy(); bgl=Image.alpha_composite(glow,L); bgl.putalpha(Image.fromarray(np.minimum(np.asarray(bgl)[...,3],np.asarray(m))))
-    base=Image.alpha_composite(base,bgl)
+    if HALO: base=Image.alpha_composite(base,bgl)
     # sword (v30): erase the staff below the hand, then a flaming blade whose grip sits in the fist
     fl=(a[...,0]>200)&(a[...,1]>90)&(a[...,1]<200)&(a[...,2]<120); fl[:,:W//2]=False
     ys,xs=np.where(fl); fx=int(np.median(xs)); hy=620
-    (x0,y0),(x1,y1)={'front':((630,620),(606,1188)),'34':((618,630),(584,1192)),'back':((636,630),(612,1172))}[v]   # staff line measured on the sheets (hand -> ground)
+    (x0,y0),(x1,y1)={'front':((630,620),(606,1188)),'34':((676,664),(633,1216)),'back':((636,630),(612,1172))}[v]   # staff line measured on the sheets (hand -> ground)
     k=(x1-x0)/(y1-y0); b=x0-k*y0; hy=y0
     B_=np.asarray(base.convert('RGB')).astype(np.float32).copy()
     for y in range(hy+30,y1+14):

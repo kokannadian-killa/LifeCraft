@@ -62,7 +62,8 @@
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/bone_file/caster": {
    "category": "hordes",
@@ -91,7 +92,8 @@
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/bone_file/skirmisher": {
    "category": "hordes",
@@ -120,7 +122,8 @@
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/bone_file/elite": {
    "category": "hordes",
@@ -149,7 +152,8 @@
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/ash_walkers/grunt": {
    "category": "hordes",
@@ -178,7 +182,8 @@
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/ash_walkers/caster": {
    "category": "hordes",
@@ -207,7 +212,8 @@
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/ash_walkers/skirmisher": {
    "category": "hordes",
@@ -236,7 +242,8 @@
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/ash_walkers/elite": {
    "category": "hordes",
@@ -265,7 +272,8 @@
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/iron_shades/grunt": {
    "category": "hordes",
@@ -294,7 +302,8 @@
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/iron_shades/caster": {
    "category": "hordes",
@@ -323,7 +332,8 @@
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/iron_shades/skirmisher": {
    "category": "hordes",
@@ -352,7 +362,8 @@
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/iron_shades/elite": {
    "category": "hordes",
@@ -381,7 +392,8 @@
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/moss_court/grunt": {
    "category": "hordes",
@@ -410,7 +422,8 @@
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/moss_court/caster": {
    "category": "hordes",
@@ -439,7 +452,8 @@
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/moss_court/skirmisher": {
    "category": "hordes",
@@ -468,7 +482,8 @@
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/moss_court/elite": {
    "category": "hordes",
@@ -497,7 +512,8 @@
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/fallen_choir/grunt": {
    "category": "hordes",
@@ -526,7 +542,8 @@
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/fallen_choir/caster": {
    "category": "hordes",
@@ -555,7 +572,8 @@
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/fallen_choir/skirmisher": {
    "category": "hordes",
@@ -584,7 +602,8 @@
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/fallen_choir/elite": {
    "category": "hordes",
@@ -613,7 +632,8 @@
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/fly_court/grunt": {
    "category": "hordes",
@@ -636,19 +656,20 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 673.6,
+   "kb": 646.7,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/fly_court/caster": {
    "category": "hordes",
    "horde": "fly_court",
    "creature": "caster",
-   "name": "Fly Court Caster",
+   "name": "Pyre Gorger",
    "dir": "hordes/fly_court/caster/",
    "frames": "frames.json",
    "clips": [
@@ -665,19 +686,20 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 272.0,
+   "kb": 491.5,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/fly_court/skirmisher": {
    "category": "hordes",
    "horde": "fly_court",
    "creature": "skirmisher",
-   "name": "Fly Court Skirmisher",
+   "name": "Ravener",
    "dir": "hordes/fly_court/skirmisher/",
    "frames": "frames.json",
    "clips": [
@@ -694,13 +716,14 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 244.6,
+   "kb": 428.0,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/fly_court/elite": {
    "category": "hordes",
@@ -723,13 +746,14 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 628.3,
+   "kb": 619.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/drowned_tide/grunt": {
    "category": "hordes",
@@ -758,7 +782,8 @@
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/drowned_tide/caster": {
    "category": "hordes",
@@ -787,7 +812,8 @@
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/drowned_tide/skirmisher": {
    "category": "hordes",
@@ -816,7 +842,8 @@
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/drowned_tide/elite": {
    "category": "hordes",
@@ -845,7 +872,8 @@
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/velvet_masque/grunt": {
    "category": "hordes",
@@ -868,13 +896,14 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 615.9,
+   "kb": 613.2,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/velvet_masque/caster": {
    "category": "hordes",
@@ -903,7 +932,8 @@
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/velvet_masque/skirmisher": {
    "category": "hordes",
@@ -926,13 +956,14 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 541.9,
+   "kb": 535.1,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "hordes/velvet_masque/elite": {
    "category": "hordes",
@@ -955,13 +986,14 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 623.0,
+   "kb": 618.8,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
     "death": "reward_burst",
     "hit": "warm_flash"
-   }
+   },
+   "portrait": "portrait.webp"
   },
   "chests/chest_common": {
    "category": "chests",
@@ -2373,7 +2405,7 @@
     5
    ],
    "height_m": 25,
-   "kb": 31.7,
+   "kb": 31.9,
    "phone_kb": 19.6,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
@@ -4297,8 +4329,8 @@
     7.2
    ],
    "height_m": 11.15,
-   "kb": 20.0,
-   "phone_kb": 12.7,
+   "kb": 24.1,
+   "phone_kb": 15.0,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -4323,8 +4355,8 @@
     6.8
    ],
    "height_m": 7.0,
-   "kb": 21.9,
-   "phone_kb": 13.6,
+   "kb": 21.6,
+   "phone_kb": 13.3,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -4349,8 +4381,8 @@
     6.8
    ],
    "height_m": 8.2,
-   "kb": 25.1,
-   "phone_kb": 15.6,
+   "kb": 24.8,
+   "phone_kb": 15.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -4375,8 +4407,8 @@
     6.8
    ],
    "height_m": 9.4,
-   "kb": 21.1,
-   "phone_kb": 13.4,
+   "kb": 21.0,
+   "phone_kb": 13.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -4401,8 +4433,8 @@
     11.6
    ],
    "height_m": 12.3,
-   "kb": 26.7,
-   "phone_kb": 16.8,
+   "kb": 26.3,
+   "phone_kb": 16.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -4427,8 +4459,8 @@
     11.6
    ],
    "height_m": 12.3,
-   "kb": 21.7,
-   "phone_kb": 13.8,
+   "kb": 26.3,
+   "phone_kb": 16.1,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -4453,8 +4485,8 @@
     11.6
    ],
    "height_m": 12.3,
-   "kb": 34.8,
-   "phone_kb": 20.7,
+   "kb": 41.6,
+   "phone_kb": 24.7,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -4479,8 +4511,8 @@
     5.0
    ],
    "height_m": 18.6,
-   "kb": 27.7,
-   "phone_kb": 17.9,
+   "kb": 27.2,
+   "phone_kb": 17.5,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -4505,8 +4537,8 @@
     6.0
    ],
    "height_m": 18.6,
-   "kb": 32.3,
-   "phone_kb": 19.3,
+   "kb": 31.8,
+   "phone_kb": 18.9,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -4531,8 +4563,8 @@
     7.5
    ],
    "height_m": 18.6,
-   "kb": 29.7,
-   "phone_kb": 18.4,
+   "kb": 29.1,
+   "phone_kb": 17.8,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -4557,8 +4589,8 @@
     10.8
    ],
    "height_m": 14.5,
-   "kb": 34.3,
-   "phone_kb": 21.0,
+   "kb": 41.5,
+   "phone_kb": 25.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -4583,8 +4615,8 @@
     10.8
    ],
    "height_m": 14.5,
-   "kb": 37.8,
-   "phone_kb": 22.5,
+   "kb": 41.9,
+   "phone_kb": 24.5,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -4609,8 +4641,8 @@
     10.8
    ],
    "height_m": 14.5,
-   "kb": 27.9,
-   "phone_kb": 16.2,
+   "kb": 40.1,
+   "phone_kb": 23.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -5200,6 +5232,316 @@
    "phone_kb": 31.8,
    "author": "Artbot2",
    "note": "phone atlases in phone/ (50%)"
+  },
+  "player/necromancer": {
+   "category": "player",
+   "name": "necromancer",
+   "title": "Necromancer",
+   "class": "necromancer",
+   "gender": "m",
+   "dir": "player/necromancer/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 508.2,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/necromancer_f": {
+   "category": "player",
+   "name": "necromancer_f",
+   "title": "Necromancer (F)",
+   "class": "necromancer",
+   "gender": "f",
+   "dir": "player/necromancer_f/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 490.2,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/sorcerer": {
+   "category": "player",
+   "name": "sorcerer",
+   "title": "Sorcerer",
+   "class": "sorcerer",
+   "gender": "m",
+   "dir": "player/sorcerer/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 396.2,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/sorcerer_f": {
+   "category": "player",
+   "name": "sorcerer_f",
+   "title": "Sorcerer (F)",
+   "class": "sorcerer",
+   "gender": "f",
+   "dir": "player/sorcerer_f/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 421.9,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/assassin": {
+   "category": "player",
+   "name": "assassin",
+   "title": "Assassin",
+   "class": "assassin",
+   "gender": "m",
+   "dir": "player/assassin/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 543.8,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/assassin_f": {
+   "category": "player",
+   "name": "assassin_f",
+   "title": "Assassin (F)",
+   "class": "assassin",
+   "gender": "f",
+   "dir": "player/assassin_f/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 522.1,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/barbarian": {
+   "category": "player",
+   "name": "barbarian",
+   "title": "Barbarian",
+   "class": "barbarian",
+   "gender": "m",
+   "dir": "player/barbarian/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 597.7,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/barbarian_f": {
+   "category": "player",
+   "name": "barbarian_f",
+   "title": "Barbarian (F)",
+   "class": "barbarian",
+   "gender": "f",
+   "dir": "player/barbarian_f/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 572.9,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/holy_knight": {
+   "category": "player",
+   "name": "holy_knight",
+   "title": "Holy Knight",
+   "class": "holy_knight",
+   "gender": "m",
+   "dir": "player/holy_knight/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 465.2,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
+  },
+  "player/holy_knight_f": {
+   "category": "player",
+   "name": "holy_knight_f",
+   "title": "Holy Knight (F)",
+   "class": "holy_knight",
+   "gender": "f",
+   "dir": "player/holy_knight_f/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "walk",
+    "run",
+    "attack",
+    "hurt",
+    "victory",
+    "death"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "height_m": 1.75,
+   "kb": 461.7,
+   "thumb": "thumb.webp",
+   "phone": true,
+   "stopgap": false,
+   "style": "painted 2.5D (template2d)"
   }
  },
  "props": {
@@ -5251,9 +5593,10 @@
    "sigil": "sigil.png",
    "banner": "banner.webp",
    "phone": true,
-   "kb": 1002.1,
+   "kb": 1004.5,
    "thumb": "thumb.webp",
-   "lore": "Paradise Lost; Binsfeld (pride)"
+   "lore": "Paradise Lost; Binsfeld (pride)",
+   "portrait": "portrait.webp"
   },
   "beelzebub": {
    "title": "Beelzebub, Lord of the Flies",
@@ -5279,9 +5622,10 @@
    "sigil": "sigil.png",
    "banner": "banner.webp",
    "phone": true,
-   "kb": 1041.0,
+   "kb": 999.6,
    "thumb": "thumb.webp",
-   "lore": "Dictionnaire Infernal; Binsfeld (gluttony)"
+   "lore": "Dictionnaire Infernal; Binsfeld (gluttony)",
+   "portrait": "portrait.webp"
   },
   "belial": {
    "title": "Belial, the Lawless King",
@@ -5307,9 +5651,10 @@
    "sigil": "sigil.png",
    "banner": "banner.webp",
    "phone": true,
-   "kb": 847.0,
+   "kb": 824.9,
    "thumb": "thumb.webp",
-   "lore": "Ars Goetia, 68th spirit"
+   "lore": "Ars Goetia, 68th spirit",
+   "portrait": "portrait.webp"
   },
   "leviathan": {
    "title": "Leviathan, Serpent of the Deep",
@@ -5335,9 +5680,10 @@
    "sigil": "sigil.png",
    "banner": "banner.webp",
    "phone": true,
-   "kb": 969.2,
+   "kb": 943.3,
    "thumb": "thumb.webp",
-   "lore": "Job 41; Binsfeld (envy)"
+   "lore": "Job 41; Binsfeld (envy)",
+   "portrait": "portrait.webp"
   }
  },
  "stalkers": {
@@ -5362,7 +5708,7 @@
    "height_m": 2.0,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 368.2,
+   "kb": 373.3,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5387,7 +5733,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 401.8,
+   "kb": 398.8,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5437,7 +5783,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 475.8,
+   "kb": 473.3,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5462,7 +5808,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 427.2,
+   "kb": 424.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5487,7 +5833,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 419.4,
+   "kb": 417.5,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5512,7 +5858,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 505.9,
+   "kb": 505.5,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5537,7 +5883,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 340.0,
+   "kb": 337.1,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5562,7 +5908,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 389.1,
+   "kb": 385.9,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5587,7 +5933,7 @@
    "height_m": 2.1,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 486.0,
+   "kb": 484.3,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5612,7 +5958,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 298.7,
+   "kb": 296.5,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5637,7 +5983,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 414.0,
+   "kb": 411.7,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5662,7 +6008,7 @@
    "height_m": 1.7,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 326.1,
+   "kb": 324.0,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5687,7 +6033,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 329.8,
+   "kb": 326.8,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5712,7 +6058,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 412.6,
+   "kb": 411.0,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5737,7 +6083,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 382.5,
+   "kb": 380.0,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5762,7 +6108,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 329.4,
+   "kb": 327.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5787,7 +6133,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 386.1,
+   "kb": 383.0,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5812,7 +6158,7 @@
    "height_m": 2.7,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 418.1,
+   "kb": 415.7,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5837,7 +6183,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 390.3,
+   "kb": 387.7,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5862,7 +6208,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 417.0,
+   "kb": 415.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5887,7 +6233,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 411.1,
+   "kb": 408.0,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5912,7 +6258,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 387.5,
+   "kb": 383.9,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5937,7 +6283,7 @@
    "height_m": 2.2,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 491.1,
+   "kb": 490.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5962,7 +6308,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 397.5,
+   "kb": 394.5,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5987,7 +6333,7 @@
    "height_m": 1.3,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 326.4,
+   "kb": 322.9,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6012,7 +6358,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 455.5,
+   "kb": 452.7,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6037,7 +6383,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 448.9,
+   "kb": 446.9,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6062,7 +6408,7 @@
    "height_m": 2.1,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 364.2,
+   "kb": 361.1,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6087,7 +6433,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 446.4,
+   "kb": 444.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   }

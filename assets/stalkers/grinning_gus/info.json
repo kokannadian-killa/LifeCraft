@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 161988,
-  "34": 153898,
-  "back": 171286
+  "front": 243910,
+  "34": 231726,
+  "back": 254500
  },
- "atlas_total_kb": 475.8,
+ "atlas_total_kb": 713.0,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/grinning_gus/front.png",
   "views": {

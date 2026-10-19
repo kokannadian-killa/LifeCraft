@@ -1,0 +1,66 @@
+{
+ "cell": [
+  76,
+  143
+ ],
+ "cols": 8,
+ "rows": 7,
+ "atlas": [
+  608,
+  1001
+ ],
+ "pivot_px": [
+  38.0,
+  143
+ ],
+ "clips": {
+  "idle": {
+   "start": 0,
+   "count": 6,
+   "fps": 7,
+   "loop": true
+  },
+  "walk": {
+   "start": 6,
+   "count": 8,
+   "fps": 10,
+   "loop": true
+  },
+  "run": {
+   "start": 14,
+   "count": 6,
+   "fps": 14,
+   "loop": true
+  },
+  "attack": {
+   "start": 20,
+   "count": 8,
+   "fps": 14,
+   "loop": false
+  },
+  "hurt": {
+   "start": 28,
+   "count": 4,
+   "fps": 12,
+   "loop": false
+  },
+  "victory": {
+   "start": 32,
+   "count": 8,
+   "fps": 10,
+   "loop": false
+  },
+  "death": {
+   "start": 40,
+   "count": 12,
+   "fps": 10,
+   "loop": false
+  }
+ },
+ "maps": {
+  "albedo": "atlas_albedo.webp",
+  "normal": "atlas_normal.webp",
+  "emissive": "atlas_emissive.webp"
+ },
+ "notes": "normal is tangent-space +Y up (OpenGL); alpha is in albedo; pivot = feet (bottom-centre of cell); normal/emissive may be lower-res than albedo (same UV layout)"
+}

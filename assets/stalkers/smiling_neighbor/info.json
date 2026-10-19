@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 139412,
-  "34": 131606,
-  "back": 136064
+  "front": 209280,
+  "34": 197978,
+  "back": 203578
  },
- "atlas_total_kb": 397.5,
+ "atlas_total_kb": 596.5,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/smiling_neighbor/front.png",
   "views": {

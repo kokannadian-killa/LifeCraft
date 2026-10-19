@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 174046,
-  "34": 158620,
-  "back": 170250
+  "front": 259878,
+  "34": 237860,
+  "back": 255128
  },
- "atlas_total_kb": 491.1,
+ "atlas_total_kb": 735.2,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/moth_mother/front.png",
   "views": {

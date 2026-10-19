@@ -1,0 +1,55 @@
+{
+ "size": [
+  549,
+  1024
+ ],
+ "layers": [
+  {
+   "name": "lower",
+   "file": "layers/lower.png",
+   "offset": [
+    86,
+    472
+   ],
+   "pivot": [
+    274.5,
+    563.2
+   ]
+  },
+  {
+   "name": "upper",
+   "file": "layers/upper.png",
+   "offset": [
+    7,
+    7
+   ],
+   "pivot": [
+    274.5,
+    563.2
+   ]
+  },
+  {
+   "name": "head",
+   "file": "layers/head.png",
+   "offset": [
+    386,
+    312
+   ],
+   "pivot": [
+    492.5,
+    455.7044827586207
+   ]
+  }
+ ],
+ "draw_order": [
+  "lower",
+  "upper",
+  "head"
+ ],
+ "head": {
+  "cx": 492.5,
+  "cy": 394.2644827586207,
+  "r": 76.8
+ },
+ "waist_y": 563.2
+}

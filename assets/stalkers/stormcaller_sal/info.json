@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 143808,
-  "34": 141456,
-  "back": 138668
+  "front": 213986,
+  "34": 213470,
+  "back": 207496
  },
- "atlas_total_kb": 414.0,
+ "atlas_total_kb": 620.1,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/stormcaller_sal/front.png",
   "views": {

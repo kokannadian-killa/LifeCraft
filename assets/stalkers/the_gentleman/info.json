@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 177016,
-  "34": 178058,
-  "back": 157366
+  "front": 175992,
+  "34": 178380,
+  "back": 156714
  },
- "atlas_total_kb": 500.4,
+ "atlas_total_kb": 499.1,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/the_gentleman/front.png",
   "views": {

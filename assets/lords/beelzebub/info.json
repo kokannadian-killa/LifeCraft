@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 351706,
-  "34": 350350,
-  "back": 363896
+  "front": 457926,
+  "34": 457606,
+  "back": 476492
  },
- "atlas_total_kb": 1041.0,
+ "atlas_total_kb": 1359.4,
  "source": {
   "concept": "art-drop/modelsheets/lords/beelzebub/front.png",
   "views": {

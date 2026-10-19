@@ -1,0 +1,39 @@
+{
+ "horde": "velvet_masque",
+ "creature": "elite",
+ "name": "Asmoday, the Masque King",
+ "height_m": 2.4,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "injured",
+  "death"
+ ],
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 247666,
+  "34": 214552,
+  "back": 175752
+ },
+ "atlas_total_kb": 623.0,
+ "source": {
+  "concept": "art/template2d/sources/velvet_masque/elite_front.png",
+  "views": {
+   "front": "art/template2d/sources/velvet_masque/elite_front.png",
+   "34": "art/template2d/sources/velvet_masque/elite_34.png",
+   "back": "art/template2d/sources/velvet_masque/elite_back.png"
+  }
+ }
+}

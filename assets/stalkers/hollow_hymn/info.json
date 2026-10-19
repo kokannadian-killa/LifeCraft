@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 135306,
-  "34": 137300,
-  "back": 124226
+  "front": 203568,
+  "34": 208136,
+  "back": 188640
  },
- "atlas_total_kb": 387.5,
+ "atlas_total_kb": 586.3,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/hollow_hymn/front.png",
   "views": {

@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 145260,
-  "34": 142840,
-  "back": 134434
+  "front": 216384,
+  "34": 215164,
+  "back": 202328
  },
- "atlas_total_kb": 412.6,
+ "atlas_total_kb": 619.0,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/the_crooner/front.png",
   "views": {

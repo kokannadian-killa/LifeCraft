@@ -1,0 +1,39 @@
+{
+ "horde": "velvet_masque",
+ "creature": "grunt",
+ "name": "Masked Reveler",
+ "height_m": 1.8,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "injured",
+  "death"
+ ],
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 230336,
+  "34": 201542,
+  "back": 198784
+ },
+ "atlas_total_kb": 615.9,
+ "source": {
+  "concept": "art/template2d/sources/velvet_masque/grunt_front.png",
+  "views": {
+   "front": "art/template2d/sources/velvet_masque/grunt_front.png",
+   "34": "art/template2d/sources/velvet_masque/grunt_34.png",
+   "back": "art/template2d/sources/velvet_masque/grunt_back.png"
+  }
+ }
+}

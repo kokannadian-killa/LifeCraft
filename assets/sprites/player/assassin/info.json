@@ -1,0 +1,42 @@
+{
+ "horde": "player",
+ "creature": "assassin",
+ "name": "Assassin",
+ "height_m": 1.75,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "run",
+  "attack",
+  "hurt",
+  "victory",
+  "death"
+ ],
+ "vfx": {
+  "victory": "loot_glint"
+ },
+ "views": [
+  "front",
+  "34",
+  "back",
+  "side"
+ ],
+ "atlas_bytes": {
+  "front": 257216,
+  "34": 206594,
+  "back": 225190,
+  "side": 186808
+ },
+ "atlas_total_kb": 855.3,
+ "source": {
+  "concept": "art/template2d/sources/players/assassin_front.png",
+  "views": {
+   "front": "art/template2d/sources/players/assassin_front.png",
+   "34": "art/template2d/sources/players/assassin_34.png",
+   "back": "art/template2d/sources/players/assassin_back.png",
+   "side": "art/template2d/sources/players/assassin_side.png"
+  }
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "horde": "player",
+ "creature": "necromancer",
+ "name": "Necromancer",
+ "height_m": 1.75,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "run",
+  "attack",
+  "hurt",
+  "victory",
+  "death"
+ ],
+ "vfx": {
+  "victory": "loot_glint"
+ },
+ "views": [
+  "front",
+  "34",
+  "back",
+  "side"
+ ],
+ "atlas_bytes": {
+  "front": 236714,
+  "34": 212206,
+  "back": 215312,
+  "side": 189798
+ },
+ "atlas_total_kb": 834.0,
+ "source": {
+  "concept": "art/template2d/sources/players/necromancer_front.png",
+  "views": {
+   "front": "art/template2d/sources/players/necromancer_front.png",
+   "34": "art/template2d/sources/players/necromancer_34.png",
+   "back": "art/template2d/sources/players/necromancer_back.png",
+   "side": "art/template2d/sources/players/necromancer_side.png"
+  }
+ }
+}

@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 237000,
-  "34": 222516,
-  "back": 226980
+  "front": 236676,
+  "34": 224528,
+  "back": 225872
  },
- "atlas_total_kb": 670.4,
+ "atlas_total_kb": 671.0,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/ice_cream_man/front.png",
   "views": {

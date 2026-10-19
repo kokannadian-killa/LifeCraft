@@ -1,0 +1,39 @@
+{
+ "horde": "fly_court",
+ "creature": "skirmisher",
+ "name": "Ravener",
+ "height_m": 1.2,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "injured",
+  "death"
+ ],
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 168110,
+  "34": 142800,
+  "back": 141598
+ },
+ "atlas_total_kb": 441.9,
+ "source": {
+  "concept": "art/template2d/sources/fly_court/skirmisher_front.png",
+  "views": {
+   "front": "art/template2d/sources/fly_court/skirmisher_front.png",
+   "34": "art/template2d/sources/fly_court/skirmisher_34.png",
+   "back": "art/template2d/sources/fly_court/skirmisher_back.png"
+  }
+ }
+}

@@ -41,5 +41,7 @@ for role,h in ROLES.items():
     man=f'{ROOT}/art/sprites/manifest.json'; M=json.load(open(man)) if os.path.exists(man) else {'entries':{}}
     M['entries'][f'hordes/{horde}/{role}']={'category':'hordes','horde':horde,'creature':role,'name':names[role],'dir':f'hordes/{horde}/{role}/','frames':'frames.json',
         'clips':info['clips'],'views':info['views'],'height_m':h,'kb':info['atlas_total_kb'],'thumb':'thumb.webp','additive':False,'vfx':spec['vfx']}
+    for _k,_e in M.get('entries',{}).items():   # keep bestiary portraits across rebuilds
+        if os.path.exists(f'{ROOT}/art/sprites/{_k}/portrait.webp'): _e['portrait']='portrait.webp'
     json.dump(M,open(man,'w'),indent=1)
 subprocess.run([f'{ROOT}/.artvenv/bin/python',f'{T}/horde_sheet.py',horde])

@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 198278,
-  "34": 154232,
-  "back": 159648
+  "front": 194866,
+  "34": 151374,
+  "back": 157100
  },
- "atlas_total_kb": 500.2,
+ "atlas_total_kb": 491.5,
  "source": {
   "concept": "art/template2d/sources/fly_court/caster_front.png",
   "views": {
