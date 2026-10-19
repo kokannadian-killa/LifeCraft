@@ -88,3 +88,48 @@ Not checked in a three.js scene yet. Market goods and the trees are still simple
   - ArtBot's sprites/haunts/ghost_wagon is untouched.
 - Market stall awning is now deep red. The paint pass mutes it to a dark maroon.
 - Screenshots: _contact/scene_v5_haunts_ab2.png and _contact/scene_v5_haunts_ab2_phone.png
+
+## v6: audit + fixes (2026-10-18 ~11:59 PM MDT)
+### Validator
+tools/artbot2/validate.py runs from the worktree root and exits 1 on any error. It checks:
+- JSON validity and duplicate keys
+- that every referenced file exists
+- atlas = cell x grid, and clip frames fit the grid
+- phone versions exactly 50% (cell, atlas, pivot, m_per_px x2)
+- pivot base-centre sanity
+- height_m = cell height
+- key and path collisions vs origin/master, artbot and origin/mapbot
+- overlays: LUT 1024x32, fog JSON, index levels, decal seams
+- terrain-extra: seams, plus normal length and +Z
+
+Result now: 0 errors, 0 warnings.
+
+### Bugs found and fixed
+- ghost_wagon phone pivot was not 50% (it kept the pre-crop pivot).
+- Terrain normals were broken: far too steep (length 0.37-0.79 after encoding, some negative Z).
+  - Now proper gradients, wrap-aware.
+  - Phone normals are renormalised after downscaling.
+  - Normals are stored as lossless webp in the repo.
+- fence_weathered albedo had a seam at the tile edge. The plank gap now sits mid-tile.
+- Decal and terrain paint, blur and phone downscale were not wrap-aware, which made seams in the phone brimstone decal. Everything is wrap-padded now.
+- Validator false positives fixed:
+  - seam check uses premultiplied alpha and the mean neighbour difference
+  - pivot rule: the pivot is the projected world origin, so deep props legitimately extend below it
+
+### Merges
+- The branch was based on stale master f6a68f6. Merging current origin/master (b983371) was clean.
+- artbot2 vs artbot and vs origin/mapbot: the only conflict is assets/sprites/manifest.json. It is one JSON file both sides append to; master vs artbot conflicts there too.
+- tools/artbot2/merge_manifest.py resolves it by key. Tested on throwaway merges with both branches: valid JSON, no remaining conflicts.
+
+### In-scene test
+- 12 Playwright screenshots: 4 overlays props + 2 overlays FX, hi + phone (_contact/scene_v6_*.png).
+- All 19 props/trees and all 3 haunt FX load, with zero console errors or 404s.
+
+### Art
+- spruce_live_1: drooping branch sprays per whorl instead of clumps.
+- Gravestones: the large slab is now a small sunken dark grave mound.
+- Market stall awning: saturated deep red.
+
+### Contact sheets
+props_v6.png, props_v6_detail.png, tiling_v6.png (decals and terrain tiled 2x2), haunt_fx_v6.png (same FX art as v3).
+- Found while testing the resolver: origin/mapbot carries OLDER Artbot2 manifest entries (e.g. gravestone height_m 4.03). merge_manifest.py now always keeps artbot2's Artbot2 entries. After resolving, the artbot, mapbot and master merges all validate 0 errors (HEAD 41cbfba).

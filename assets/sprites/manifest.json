@@ -1530,136 +1530,6 @@
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
-  "buildings/house_a": {
-   "category": "buildings",
-   "name": "house_a",
-   "dir": "buildings/house_a/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    8.0,
-    8.4,
-    10
-   ],
-   "height_m": 8.4,
-   "kb": 16.1,
-   "phone_kb": 10.4,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
-  "buildings/house_b": {
-   "category": "buildings",
-   "name": "house_b",
-   "dir": "buildings/house_b/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    10.0,
-    9.5,
-    10
-   ],
-   "height_m": 9.5,
-   "kb": 16.2,
-   "phone_kb": 10.1,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
-  "buildings/house_c": {
-   "category": "buildings",
-   "name": "house_c",
-   "dir": "buildings/house_c/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    12.0,
-    10.6,
-    10
-   ],
-   "height_m": 10.6,
-   "kb": 16.8,
-   "phone_kb": 10.8,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
-  "buildings/garage_a": {
-   "category": "buildings",
-   "name": "garage_a",
-   "dir": "buildings/garage_a/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    4.0,
-    4.2,
-    6.5
-   ],
-   "height_m": 4.2,
-   "kb": 14.5,
-   "phone_kb": 8.6,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
-  "buildings/garage_b": {
-   "category": "buildings",
-   "name": "garage_b",
-   "dir": "buildings/garage_b/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    6.5,
-    4.2,
-    6.5
-   ],
-   "height_m": 4.2,
-   "kb": 12.9,
-   "phone_kb": 8.1,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
   "trees/dead_spruce_1": {
    "category": "trees",
    "name": "dead_spruce_1",
@@ -1890,500 +1760,6 @@
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
-  "buildings/two_storey_a": {
-   "category": "buildings",
-   "name": "two_storey_a",
-   "dir": "buildings/two_storey_a/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    8.0,
-    10.8,
-    9
-   ],
-   "height_m": 10.8,
-   "kb": 18.2,
-   "phone_kb": 11.0,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
-  "buildings/two_storey_b": {
-   "category": "buildings",
-   "name": "two_storey_b",
-   "dir": "buildings/two_storey_b/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    11.0,
-    12.3,
-    9
-   ],
-   "height_m": 12.3,
-   "kb": 18.0,
-   "phone_kb": 10.9,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
-  "buildings/shed_a": {
-   "category": "buildings",
-   "name": "shed_a",
-   "dir": "buildings/shed_a/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    2.5,
-    3.3,
-    3.5
-   ],
-   "height_m": 3.3,
-   "kb": 17.1,
-   "phone_kb": 9.7,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
-  "buildings/shed_b": {
-   "category": "buildings",
-   "name": "shed_b",
-   "dir": "buildings/shed_b/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    3.5,
-    3.3,
-    3.5
-   ],
-   "height_m": 3.3,
-   "kb": 14.6,
-   "phone_kb": 8.8,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
-  "buildings/apartment_a": {
-   "category": "buildings",
-   "name": "apartment_a",
-   "dir": "buildings/apartment_a/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    15.0,
-    11.5,
-    13.2
-   ],
-   "height_m": 11.5,
-   "kb": 29.2,
-   "phone_kb": 15.4,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
-  "buildings/apartment_b": {
-   "category": "buildings",
-   "name": "apartment_b",
-   "dir": "buildings/apartment_b/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    22.0,
-    11.5,
-    13.2
-   ],
-   "height_m": 11.5,
-   "kb": 27.8,
-   "phone_kb": 15.1,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
-  "buildings/shop_a": {
-   "category": "buildings",
-   "name": "shop_a",
-   "dir": "buildings/shop_a/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    7.0,
-    5.1,
-    11.6
-   ],
-   "height_m": 5.1,
-   "kb": 11.1,
-   "phone_kb": 7.4,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
-  "buildings/shop_b": {
-   "category": "buildings",
-   "name": "shop_b",
-   "dir": "buildings/shop_b/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    14.0,
-    5.1,
-    11.6
-   ],
-   "height_m": 5.1,
-   "kb": 10.3,
-   "phone_kb": 6.8,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
-  "buildings/shop_c": {
-   "category": "buildings",
-   "name": "shop_c",
-   "dir": "buildings/shop_c/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    21.0,
-    5.1,
-    11.6
-   ],
-   "height_m": 5.1,
-   "kb": 17.8,
-   "phone_kb": 10.1,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
-  "buildings/chapel_a": {
-   "category": "buildings",
-   "name": "chapel_a",
-   "dir": "buildings/chapel_a/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    16.8,
-    17.1,
-    22
-   ],
-   "height_m": 17.1,
-   "kb": 18.3,
-   "phone_kb": 11.9,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
-  "buildings/school_a": {
-   "category": "buildings",
-   "name": "school_a",
-   "dir": "buildings/school_a/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    22.0,
-    9.7,
-    16
-   ],
-   "height_m": 9.7,
-   "kb": 16.6,
-   "phone_kb": 10.9,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
-  "buildings/school_b": {
-   "category": "buildings",
-   "name": "school_b",
-   "dir": "buildings/school_b/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    32.0,
-    9.7,
-    16
-   ],
-   "height_m": 9.7,
-   "kb": 14.8,
-   "phone_kb": 10.2,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
-  "buildings/farmhouse_a": {
-   "category": "buildings",
-   "name": "farmhouse_a",
-   "dir": "buildings/farmhouse_a/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    8.6,
-    10.3,
-    10.6
-   ],
-   "height_m": 10.3,
-   "kb": 14.3,
-   "phone_kb": 9.4,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
-  "buildings/farmhouse_b": {
-   "category": "buildings",
-   "name": "farmhouse_b",
-   "dir": "buildings/farmhouse_b/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    10.6,
-    10.3,
-    10.6
-   ],
-   "height_m": 10.3,
-   "kb": 13.8,
-   "phone_kb": 9.3,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
-  "buildings/barn_a": {
-   "category": "buildings",
-   "name": "barn_a",
-   "dir": "buildings/barn_a/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    10.5,
-    8.6,
-    9.6
-   ],
-   "height_m": 8.6,
-   "kb": 16.8,
-   "phone_kb": 9.9,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
-  "buildings/barn_b": {
-   "category": "buildings",
-   "name": "barn_b",
-   "dir": "buildings/barn_b/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    14.5,
-    8.6,
-    9.6
-   ],
-   "height_m": 8.6,
-   "kb": 26.1,
-   "phone_kb": 14.6,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
-  "buildings/grain_bins_a": {
-   "category": "buildings",
-   "name": "grain_bins_a",
-   "dir": "buildings/grain_bins_a/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    5.2,
-    4.6,
-    2.6
-   ],
-   "height_m": 4.6,
-   "kb": 20.5,
-   "phone_kb": 13.3,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
-  "buildings/grain_bins_b": {
-   "category": "buildings",
-   "name": "grain_bins_b",
-   "dir": "buildings/grain_bins_b/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    7.8,
-    4.6,
-    2.6
-   ],
-   "height_m": 4.6,
-   "kb": 22.0,
-   "phone_kb": 13.9,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
-  "buildings/grain_bins_c": {
-   "category": "buildings",
-   "name": "grain_bins_c",
-   "dir": "buildings/grain_bins_c/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    10.4,
-    4.6,
-    2.6
-   ],
-   "height_m": 4.6,
-   "kb": 19.1,
-   "phone_kb": 12.5,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
   "buildings/elevator_a": {
    "category": "buildings",
    "name": "elevator_a",
@@ -2407,58 +1783,6 @@
    "height_m": 25,
    "kb": 31.9,
    "phone_kb": 19.6,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
-  "buildings/warehouse_a": {
-   "category": "buildings",
-   "name": "warehouse_a",
-   "dir": "buildings/warehouse_a/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    14.0,
-    10.1,
-    14
-   ],
-   "height_m": 10.1,
-   "kb": 11.6,
-   "phone_kb": 7.8,
-   "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
-  },
-  "buildings/warehouse_b": {
-   "category": "buildings",
-   "name": "warehouse_b",
-   "dir": "buildings/warehouse_b/",
-   "frames": "frames.json",
-   "clips": [
-    "idle"
-   ],
-   "additive": false,
-   "views": [
-    "front",
-    "34",
-    "side",
-    "back"
-   ],
-   "size_m": [
-    24.0,
-    10.1,
-    14
-   ],
-   "height_m": 10.1,
-   "kb": 16.4,
-   "phone_kb": 10.9,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -4785,8 +4109,8 @@
    "height_m": 4.608,
    "object_height_m": 2.6,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 33.5,
-   "phone_kb": 21.7,
+   "kb": 33.8,
+   "phone_kb": 21.9,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -4898,11 +4222,11 @@
     1.35,
     2.0
    ],
-   "height_m": 4.03,
+   "height_m": 2.758,
    "object_height_m": 1.35,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 8.3,
-   "phone_kb": 5.9,
+   "kb": 10.8,
+   "phone_kb": 7.2,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -4927,11 +4251,11 @@
     1.35,
     2.0
    ],
-   "height_m": 4.029,
+   "height_m": 2.758,
    "object_height_m": 1.35,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 8.7,
-   "phone_kb": 6.1,
+   "kb": 10.6,
+   "phone_kb": 7.8,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -4956,11 +4280,11 @@
     1.35,
     2.0
    ],
-   "height_m": 4.028,
+   "height_m": 2.758,
    "object_height_m": 1.35,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 7.7,
-   "phone_kb": 5.2,
+   "kb": 10.1,
+   "phone_kb": 6.6,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -5150,11 +4474,11 @@
     8.58,
     4.4
    ],
-   "height_m": 9.128,
+   "height_m": 9.372,
    "object_height_m": 8.58,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 23.6,
-   "phone_kb": 13.7,
+   "kb": 33.4,
+   "phone_kb": 17.4,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -5232,6 +4556,682 @@
    "phone_kb": 31.8,
    "author": "Artbot2",
    "note": "phone atlases in phone/ (50%)"
+  },
+  "buildings/house_a": {
+   "category": "buildings",
+   "name": "house_a",
+   "dir": "buildings/house_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    8.0,
+    8.4,
+    10
+   ],
+   "height_m": 8.4,
+   "kb": 16.1,
+   "phone_kb": 10.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/house_b": {
+   "category": "buildings",
+   "name": "house_b",
+   "dir": "buildings/house_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    10.0,
+    9.5,
+    10
+   ],
+   "height_m": 9.5,
+   "kb": 16.2,
+   "phone_kb": 10.1,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/house_c": {
+   "category": "buildings",
+   "name": "house_c",
+   "dir": "buildings/house_c/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    12.0,
+    10.6,
+    10
+   ],
+   "height_m": 10.6,
+   "kb": 16.8,
+   "phone_kb": 10.8,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/garage_a": {
+   "category": "buildings",
+   "name": "garage_a",
+   "dir": "buildings/garage_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    4.0,
+    4.2,
+    6.5
+   ],
+   "height_m": 4.2,
+   "kb": 14.5,
+   "phone_kb": 8.6,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/garage_b": {
+   "category": "buildings",
+   "name": "garage_b",
+   "dir": "buildings/garage_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    6.5,
+    4.2,
+    6.5
+   ],
+   "height_m": 4.2,
+   "kb": 12.9,
+   "phone_kb": 8.1,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/two_storey_a": {
+   "category": "buildings",
+   "name": "two_storey_a",
+   "dir": "buildings/two_storey_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    8.0,
+    10.8,
+    9
+   ],
+   "height_m": 10.8,
+   "kb": 18.2,
+   "phone_kb": 11.0,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/two_storey_b": {
+   "category": "buildings",
+   "name": "two_storey_b",
+   "dir": "buildings/two_storey_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    11.0,
+    12.3,
+    9
+   ],
+   "height_m": 12.3,
+   "kb": 18.0,
+   "phone_kb": 10.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/shed_a": {
+   "category": "buildings",
+   "name": "shed_a",
+   "dir": "buildings/shed_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    2.5,
+    3.3,
+    3.5
+   ],
+   "height_m": 3.3,
+   "kb": 17.1,
+   "phone_kb": 9.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/shed_b": {
+   "category": "buildings",
+   "name": "shed_b",
+   "dir": "buildings/shed_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    3.5,
+    3.3,
+    3.5
+   ],
+   "height_m": 3.3,
+   "kb": 14.6,
+   "phone_kb": 8.8,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/apartment_a": {
+   "category": "buildings",
+   "name": "apartment_a",
+   "dir": "buildings/apartment_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    15.0,
+    11.5,
+    13.2
+   ],
+   "height_m": 11.5,
+   "kb": 29.2,
+   "phone_kb": 15.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/apartment_b": {
+   "category": "buildings",
+   "name": "apartment_b",
+   "dir": "buildings/apartment_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    22.0,
+    11.5,
+    13.2
+   ],
+   "height_m": 11.5,
+   "kb": 27.8,
+   "phone_kb": 15.1,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/shop_a": {
+   "category": "buildings",
+   "name": "shop_a",
+   "dir": "buildings/shop_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    7.0,
+    5.1,
+    11.6
+   ],
+   "height_m": 5.1,
+   "kb": 11.1,
+   "phone_kb": 7.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/shop_b": {
+   "category": "buildings",
+   "name": "shop_b",
+   "dir": "buildings/shop_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    14.0,
+    5.1,
+    11.6
+   ],
+   "height_m": 5.1,
+   "kb": 10.3,
+   "phone_kb": 6.8,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/shop_c": {
+   "category": "buildings",
+   "name": "shop_c",
+   "dir": "buildings/shop_c/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    21.0,
+    5.1,
+    11.6
+   ],
+   "height_m": 5.1,
+   "kb": 17.8,
+   "phone_kb": 10.1,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/chapel_a": {
+   "category": "buildings",
+   "name": "chapel_a",
+   "dir": "buildings/chapel_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    16.8,
+    17.1,
+    22
+   ],
+   "height_m": 17.1,
+   "kb": 18.3,
+   "phone_kb": 11.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/school_a": {
+   "category": "buildings",
+   "name": "school_a",
+   "dir": "buildings/school_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    22.0,
+    9.7,
+    16
+   ],
+   "height_m": 9.7,
+   "kb": 16.6,
+   "phone_kb": 10.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/school_b": {
+   "category": "buildings",
+   "name": "school_b",
+   "dir": "buildings/school_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    32.0,
+    9.7,
+    16
+   ],
+   "height_m": 9.7,
+   "kb": 14.8,
+   "phone_kb": 10.2,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/farmhouse_a": {
+   "category": "buildings",
+   "name": "farmhouse_a",
+   "dir": "buildings/farmhouse_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    8.6,
+    10.3,
+    10.6
+   ],
+   "height_m": 10.3,
+   "kb": 14.3,
+   "phone_kb": 9.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/farmhouse_b": {
+   "category": "buildings",
+   "name": "farmhouse_b",
+   "dir": "buildings/farmhouse_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    10.6,
+    10.3,
+    10.6
+   ],
+   "height_m": 10.3,
+   "kb": 13.8,
+   "phone_kb": 9.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/barn_a": {
+   "category": "buildings",
+   "name": "barn_a",
+   "dir": "buildings/barn_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    10.5,
+    8.6,
+    9.6
+   ],
+   "height_m": 8.6,
+   "kb": 16.8,
+   "phone_kb": 9.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/barn_b": {
+   "category": "buildings",
+   "name": "barn_b",
+   "dir": "buildings/barn_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    14.5,
+    8.6,
+    9.6
+   ],
+   "height_m": 8.6,
+   "kb": 26.1,
+   "phone_kb": 14.6,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/grain_bins_a": {
+   "category": "buildings",
+   "name": "grain_bins_a",
+   "dir": "buildings/grain_bins_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    5.2,
+    4.6,
+    2.6
+   ],
+   "height_m": 4.6,
+   "kb": 20.5,
+   "phone_kb": 13.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/grain_bins_b": {
+   "category": "buildings",
+   "name": "grain_bins_b",
+   "dir": "buildings/grain_bins_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    7.8,
+    4.6,
+    2.6
+   ],
+   "height_m": 4.6,
+   "kb": 22.0,
+   "phone_kb": 13.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/grain_bins_c": {
+   "category": "buildings",
+   "name": "grain_bins_c",
+   "dir": "buildings/grain_bins_c/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    10.4,
+    4.6,
+    2.6
+   ],
+   "height_m": 4.6,
+   "kb": 19.1,
+   "phone_kb": 12.5,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/warehouse_a": {
+   "category": "buildings",
+   "name": "warehouse_a",
+   "dir": "buildings/warehouse_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    14.0,
+    10.1,
+    14
+   ],
+   "height_m": 10.1,
+   "kb": 11.6,
+   "phone_kb": 7.8,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/warehouse_b": {
+   "category": "buildings",
+   "name": "warehouse_b",
+   "dir": "buildings/warehouse_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    24.0,
+    10.1,
+    14
+   ],
+   "height_m": 10.1,
+   "kb": 16.4,
+   "phone_kb": 10.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
   },
   "player/necromancer": {
    "category": "player",
