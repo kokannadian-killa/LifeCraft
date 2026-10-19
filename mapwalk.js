@@ -92,7 +92,7 @@
       for (let i = 0; i < 60; i++) {
         const a = r() * Math.PI * 2, d = Math.sqrt(lo * lo + r() * (hi * hi - lo * lo));
         const p = { lat: lat0 + Math.sin(a) * d / M_LAT, lng: lng0 + Math.cos(a) * d / mLng(lat0) };
-        if (!api.isWalkable(p.lat, p.lng)) continue;
+        if (!api.isWalkable(p.lat, p.lng) || nearestRoad(p.lat, p.lng, 8, { lanes: true })) continue; // also never on motorway lanes
         if (r() < 0.72) { // on-road bias (players walk roads): snap to the nearest walkable road (as far as the ring allows, 900 m cap; never motorway lanes)
           const rd = nearestRoad(p.lat, p.lng, sparseAt(p.lat, p.lng) ? 900 : Math.min(900, hi), { foot: true });
           if (rd) { const dd = Math.hypot((rd.lat - lat0) * M_LAT, (rd.lng - lng0) * mLng(lat0)); if (dd >= lo && dd <= hi && api.isWalkable(rd.lat, rd.lng)) { const q = { lat: rd.lat, lng: rd.lng, onRoad: true }; if (k > 1) q.widened = k; return q; } }
@@ -109,12 +109,12 @@
   // Closest point on any road or path from the loaded OSM data: {lat, lng, meters, name, kind} or null.
   function nearestRoad(lat, lng, maxM, opt) {
     if (typeof realm === "undefined") return null;
-    const foot = !!(opt && opt.foot); // walkers: skip motorway lanes (f.mw)
+    const foot = !!(opt && opt.foot), lanes = !!(opt && opt.lanes); // foot: skip motorway lanes (f.mw); lanes: only motorway lanes
     const kx = mLng(lat), lim = maxM || 1500; let best = null;
     realm.cells.forEach((cell) => {
       if (!cell || cell.status !== "ok" || cell.synthetic) return;
       for (const f of cell.feats) {
-        if (f.t !== "r" || !f.c || (foot && f.mw)) continue;
+        if (f.t !== "r" || !f.c || (foot && f.mw) || (lanes && !f.mw)) continue;
         for (let i = 0; i < f.c.length - 1; i++) {
           const ax = (f.c[i][1] - lng) * kx, ay = (f.c[i][0] - lat) * M_LAT, bx = (f.c[i + 1][1] - lng) * kx, by = (f.c[i + 1][0] - lat) * M_LAT;
           if (Math.min(ax, bx) > lim || Math.max(ax, bx) < -lim || Math.min(ay, by) > lim || Math.max(ay, by) < -lim) continue;
@@ -124,7 +124,7 @@
         }
       }
     });
-    if (sparseAt(lat, lng)) { const g = gridRoad(lat, lng); if (g.meters <= lim && (!best || g.meters < best.meters)) best = g; }
+    if (!lanes && sparseAt(lat, lng)) { const g = gridRoad(lat, lng); if (g.meters <= lim && (!best || g.meters < best.meters)) best = g; }
     return best;
   }
   // Deterministic placeholder village for a z15 cell when no real data could be loaded (3D view only):
