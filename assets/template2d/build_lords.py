@@ -35,10 +35,13 @@ def banner(l,c,sg,front):
     f2=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf',17)
     t=L[l]; g.text((252,70),t['title'].upper(),font=F,fill=(*c,255)); g.text((254,124),'Rules the '+' & '.join(r.replace('_',' ').title() for r in t['rules'])+f'  ·  sin of {t["sin"]}',font=f2,fill=(220,205,180,255))
     return im
+sys.path.insert(0,f'{T}/turnaround'); import ta
+def turnaround(key,views,q): return ta.apply(key,views,q)
 os.makedirs(f'{ROOT}/art/lords',exist_ok=True); M=json.load(open(f'{ROOT}/art/sprites/manifest.json')); M.setdefault('lords',{})
 for l in (sys.argv[1:] or list(L)):
     t=L[l]; out=f'art/lords/{l}'; av={}
     for v in ('front','34','back'): av[v]={'src':os.path.relpath(src(l,v),ROOT)}
+    turnaround(f'lords/{l}',av,{})
     spec={'horde':'lord','creature':l,'name':t['title'],'height_m':t['h'],'out':out,'concept':av['front']['src'],'upscale':1,'max_h':1024,'mist_fade':0,'matting':'isnet-general-use','fill_holes':True,
       'island_frac':.02,'cell_h':256,'webp_q':58,'alpha_q':50,'aux_scale':.5,'normal_q':60,'emissive_q':45,'head_r':.07,'waist':.55,'clips':CL,'vfx':{},'angle_views':av,
       'notes':f'demon lord boss billboard (template2d/build_lords.py); {t["lore"]}'}
@@ -47,7 +50,7 @@ for l in (sys.argv[1:] or list(L)):
     if r.returncode: continue
     sg=sigil(l,t['tint']); sg.save(f'{ROOT}/{out}/sigil.png'); subprocess.run([f'{ROOT}/.artvenv/bin/python',f'{T}/lord_death_fx.py',f'{ROOT}/{out}',','.join(map(str,t['tint']))]); bn=banner(l,t['tint'],sg,src(l,'front')); bn.convert('RGB').save(f'{ROOT}/{out}/banner.webp',quality=80); bn.convert('RGB').save(f'{ROOT}/{out}/banner.png')
     kb=sum(os.path.getsize(os.path.join(a,f)) for a,_,fs in os.walk(f'{ROOT}/{out}') for f in fs if f.startswith('atlas_') and f.endswith('.webp') and '/phone' not in a)/1024
-    M['lords'][l]={'title':t['title'],'rules':t['rules'],'replaces':'per-horde bosses of '+', '.join(t['rules']),'dir':f'lords/{l}/','frames':'frames.json','clips':list(CL),'views':['front','34','back'],
+    M['lords'][l]={'title':t['title'],'rules':t['rules'],'replaces':'per-horde bosses of '+', '.join(t['rules']),'dir':f'lords/{l}/','frames':'frames.json','clips':list(CL),'views':list(av),
       'height_m':t['h'],'sigil':'sigil.png','banner':'banner.webp','phone':True,'kb':round(kb,1),'thumb':'thumb.webp','lore':t['lore']}
 for _k,_e in list(M.get('entries',{}).items())+[('../lords/'+k,e) for k,e in M.get('lords',{}).items()]:   # keep bestiary portraits across rebuilds
     if os.path.exists(f"{ROOT}/art/sprites/{_k}/portrait.webp"): _e['portrait']='portrait.webp'

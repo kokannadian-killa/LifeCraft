@@ -20,19 +20,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
   "front": 237198,
-  "34": 188290,
+  "34": 237140,
+  "side": 192798,
   "back": 209278
  },
- "atlas_total_kb": 619.9,
+ "atlas_total_kb": 855.9,
  "source": {
   "concept": "art/template2d/sources/fly_court/elite_front.png",
   "views": {
    "front": "art/template2d/sources/fly_court/elite_front.png",
-   "34": "art/template2d/sources/fly_court/elite_34.png",
+   "34": "art-drop/modelsheets/fly_court/elite_34_v2.png",
+   "side": "art/template2d/sources/fly_court/elite_side.png",
    "back": "art/template2d/sources/fly_court/elite_back.png"
   }
  }

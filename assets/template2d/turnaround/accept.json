@@ -1,4 +1,167 @@
-{"_note":"views from turnaround/out/<id>/ that replace the sheet view (only clear wins; v41 QA 2026-10-19)",
- "necromancer":["34","side"],"necromancer_f":["side"],"sorcerer":["34","side"],"sorcerer_f":["side"],
- "assassin":["34","side"],"assassin_f":["34","side"],"barbarian":["34","side"],"barbarian_f":["34","side"],
- "holy_knight":["34","side"],"holy_knight_f":["34","side"]}
+{
+ "_note": "views from turnaround/out/<id>/ that replace the sheet view (only clear wins; v41 QA 2026-10-19); enemies keyed hordes/<horde>/<role> or lords/<id>, raw/out dirs use <id> names listed in \"_dirs\"",
+ "necromancer": [
+  "34",
+  "side"
+ ],
+ "necromancer_f": [
+  "side"
+ ],
+ "sorcerer": [
+  "34",
+  "side"
+ ],
+ "sorcerer_f": [
+  "side"
+ ],
+ "assassin": [
+  "34",
+  "side"
+ ],
+ "assassin_f": [
+  "34",
+  "side"
+ ],
+ "barbarian": [
+  "34",
+  "side"
+ ],
+ "barbarian_f": [
+  "34",
+  "side"
+ ],
+ "holy_knight": [
+  "34",
+  "side"
+ ],
+ "holy_knight_f": [
+  "34",
+  "side"
+ ],
+ "_dirs": {
+  "hordes/bone_file/skirmisher": "bone_skirmisher",
+  "lords/beelzebub": "beelzebub"
+ },
+ "hordes/bone_file/skirmisher": [
+  "side"
+ ],
+ "lords/beelzebub": [
+  "34",
+  "side"
+ ],
+ "lords/belial": [
+  "34",
+  "side"
+ ],
+ "_files": {
+  "lords/belial": {
+   "34": "art-drop/modelsheets/lords/belial/34_v2.png",
+   "side": "art-drop/modelsheets/lords/belial/side.png"
+  },
+  "hordes/fallen_choir/grunt": {
+   "34": "art-drop/modelsheets/fallen_choir/grunt_34_v2.png"
+  },
+  "hordes/fly_court/elite": {
+   "34": "art-drop/modelsheets/fly_court/elite_34_v2.png"
+  },
+  "hordes/velvet_masque/caster": {
+   "34": "art-drop/modelsheets/velvet_masque/caster_34_v2.png"
+  },
+  "stalkers/sister_hush": {
+   "34": "art-drop/modelsheets/stalkers/sister_hush/34_v2.png",
+   "side": "art-drop/modelsheets/stalkers/sister_hush/side.png"
+  },
+  "hordes/ash_walkers/skirmisher": {
+   "34": "art-drop/modelsheets/ash/skirmisher_34_v2.png",
+   "side": "art-drop/modelsheets/ash/skirmisher_side.png"
+  },
+  "hordes/fly_court/grunt": {
+   "34": "art-drop/modelsheets/fly_court/grunt_34_v2.png"
+  },
+  "hordes/drowned_tide/skirmisher": {
+   "34": "art-drop/modelsheets/drowned_tide/skirmisher_34_v2.png"
+  },
+  "hordes/drowned_tide/elite": {
+   "34": "art-drop/modelsheets/drowned_tide/elite_34_v2.png"
+  },
+  "hordes/fallen_choir/skirmisher": {
+   "34": "art-drop/modelsheets/fallen_choir/skirmisher_34_v2.png"
+  },
+  "hordes/fly_court/skirmisher": {
+   "34": "art-drop/modelsheets/fly_court/skirmisher_34_v2.png"
+  },
+  "hordes/iron_shades/caster": {
+   "34": "art-drop/modelsheets/iron/caster_34_v2.png",
+   "side": "art-drop/modelsheets/iron/caster_side.png"
+  },
+  "stalkers/the_gentleman": {
+   "34": "art-drop/modelsheets/stalkers/the_gentleman/34_v2.png",
+   "side": "art-drop/modelsheets/stalkers/the_gentleman/side.png"
+  },
+  "stalkers/grinning_gus": {
+   "side": "art-drop/modelsheets/stalkers/grinning_gus/side.png"
+  },
+  "stalkers/butcher_hollow": {
+   "side": "art-drop/modelsheets/stalkers/butcher_hollow/side.png"
+  }
+ },
+ "hordes/fallen_choir/grunt": [
+  "34"
+ ],
+ "hordes/fly_court/elite": [
+  "34"
+ ],
+ "hordes/velvet_masque/caster": [
+  "34"
+ ],
+ "stalkers/sister_hush": [
+  "34",
+  "side"
+ ],
+ "_rejected": {
+  "lords/leviathan": "2 side gens lost his bulk (ArtBot v42)",
+  "lords/lucifer side": "TaskBot side carries the sheet torch, lord_prep sword layer not measured for side yet",
+  "hordes/velvet_masque/skirmisher 34_v2": "rejected by New TaskBot",
+  "bone_skirmisher 34": "gen came back as a second side",
+  "vm_elite side, fc_caster side (ArtBot gens)": "style drift (photo look)",
+  "hordes/velvet_masque/grunt 34_v2": "floating halberd x2 (TaskBot)",
+  "stalkers/grinning_gus 34_v2": "TaskBot: 25 then ~85deg",
+  "stalkers/butcher_hollow 34_v2": "TaskBot: 25 then ~90deg"
+ },
+ "hordes/ash_walkers/skirmisher": [
+  "34",
+  "side"
+ ],
+ "hordes/fly_court/grunt": [
+  "34"
+ ],
+ "hordes/drowned_tide/skirmisher": [
+  "34"
+ ],
+ "hordes/drowned_tide/elite": [
+  "34"
+ ],
+ "hordes/fallen_choir/skirmisher": [
+  "34"
+ ],
+ "hordes/fly_court/skirmisher": [
+  "34"
+ ],
+ "hordes/iron_shades/caster": [
+  "34",
+  "side"
+ ],
+ "stalkers/the_gentleman": [
+  "34",
+  "side"
+ ],
+ "stalkers/grinning_gus": [
+  "side"
+ ],
+ "stalkers/butcher_hollow": [
+  "side"
+ ],
+ "_noside": [
+  "hordes/fly_court/grunt"
+ ]
+}

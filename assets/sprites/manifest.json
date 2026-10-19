@@ -56,7 +56,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 651.3,
+   "kb": 646.6,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -86,7 +86,7 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 658.2,
+   "kb": 652.7,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -113,10 +113,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.2,
-   "kb": 824.4,
+   "kb": 1064.7,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -146,7 +147,7 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 508.2,
+   "kb": 505.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -176,7 +177,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 501.3,
+   "kb": 498.4,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -206,7 +207,7 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 632.8,
+   "kb": 629.8,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -233,10 +234,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.2,
-   "kb": 491.3,
+   "kb": 550.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -266,7 +268,7 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 560.1,
+   "kb": 557.6,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -296,7 +298,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 497.9,
+   "kb": 493.3,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -323,10 +325,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
-   "kb": 494.7,
+   "kb": 529.5,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -356,7 +359,7 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 519.5,
+   "kb": 516.1,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -386,7 +389,7 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 560.1,
+   "kb": 554.2,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -533,10 +536,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.8,
-   "kb": 650.3,
+   "kb": 777.5,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -563,10 +567,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
-   "kb": 554.6,
+   "kb": 702.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -593,10 +598,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.2,
-   "kb": 590.5,
+   "kb": 725.7,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -623,10 +629,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 2.4,
-   "kb": 613.7,
+   "kb": 781.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -656,7 +663,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 646.7,
+   "kb": 640.5,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -683,10 +690,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
-   "kb": 491.5,
+   "kb": 615.7,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -713,10 +721,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.2,
-   "kb": 428.0,
+   "kb": 547.5,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -743,10 +752,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 2.4,
-   "kb": 619.9,
+   "kb": 855.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -773,10 +783,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.8,
-   "kb": 512.5,
+   "kb": 574.2,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -803,10 +814,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
-   "kb": 580.9,
+   "kb": 664.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -833,10 +845,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.2,
-   "kb": 492.5,
+   "kb": 546.5,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -863,10 +876,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 2.4,
-   "kb": 635.3,
+   "kb": 718.7,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -893,10 +907,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.8,
-   "kb": 613.2,
+   "kb": 710.5,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -923,10 +938,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
-   "kb": 487.9,
+   "kb": 559.7,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -953,10 +969,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.2,
-   "kb": 535.1,
+   "kb": 610.2,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -983,10 +1000,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 2.4,
-   "kb": 618.8,
+   "kb": 727.8,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -5258,7 +5276,7 @@
     "back"
    ],
    "height_m": 1.75,
-   "kb": 497.8,
+   "kb": 517.7,
    "thumb": "thumb.webp",
    "phone": true,
    "stopgap": false,
@@ -5289,7 +5307,7 @@
     "back"
    ],
    "height_m": 1.75,
-   "kb": 490.7,
+   "kb": 499.6,
    "thumb": "thumb.webp",
    "phone": true,
    "stopgap": false,
@@ -5320,7 +5338,7 @@
     "back"
    ],
    "height_m": 1.75,
-   "kb": 379.7,
+   "kb": 390.1,
    "thumb": "thumb.webp",
    "phone": true,
    "stopgap": false,
@@ -5351,7 +5369,7 @@
     "back"
    ],
    "height_m": 1.75,
-   "kb": 418.9,
+   "kb": 423.7,
    "thumb": "thumb.webp",
    "phone": true,
    "stopgap": false,
@@ -5382,7 +5400,7 @@
     "back"
    ],
    "height_m": 1.75,
-   "kb": 445.1,
+   "kb": 455.3,
    "thumb": "thumb.webp",
    "phone": true,
    "stopgap": false,
@@ -5413,7 +5431,7 @@
     "back"
    ],
    "height_m": 1.75,
-   "kb": 431.4,
+   "kb": 441.4,
    "thumb": "thumb.webp",
    "phone": true,
    "stopgap": false,
@@ -5444,7 +5462,7 @@
     "back"
    ],
    "height_m": 1.75,
-   "kb": 578.7,
+   "kb": 595.9,
    "thumb": "thumb.webp",
    "phone": true,
    "stopgap": false,
@@ -5475,7 +5493,7 @@
     "back"
    ],
    "height_m": 1.75,
-   "kb": 565.4,
+   "kb": 582.1,
    "thumb": "thumb.webp",
    "phone": true,
    "stopgap": false,
@@ -5506,7 +5524,7 @@
     "back"
    ],
    "height_m": 1.75,
-   "kb": 411.9,
+   "kb": 417.7,
    "thumb": "thumb.webp",
    "phone": true,
    "stopgap": false,
@@ -5537,11 +5555,416 @@
     "back"
    ],
    "height_m": 1.75,
-   "kb": 405.1,
+   "kb": 412.3,
    "thumb": "thumb.webp",
    "phone": true,
    "stopgap": false,
    "style": "painted 2.5D (template2d)"
+  },
+  "buildings/collapsed_chapel_n": {
+   "category": "buildings",
+   "name": "collapsed_chapel_n",
+   "dir": "buildings/collapsed_chapel_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    7.74,
+    13,
+    18
+   ],
+   "height_m": 13,
+   "kb": 96.9,
+   "phone_kb": 39.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, buildings_v2)",
+   "kind": "collapsed_chapel"
+  },
+  "buildings/collapsed_chapel_m": {
+   "category": "buildings",
+   "name": "collapsed_chapel_m",
+   "dir": "buildings/collapsed_chapel_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    9.0,
+    13,
+    18
+   ],
+   "height_m": 13,
+   "kb": 90.8,
+   "phone_kb": 37.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, buildings_v2)",
+   "kind": "collapsed_chapel"
+  },
+  "buildings/collapsed_chapel_w": {
+   "category": "buildings",
+   "name": "collapsed_chapel_w",
+   "dir": "buildings/collapsed_chapel_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    10.62,
+    13,
+    18
+   ],
+   "height_m": 13,
+   "kb": 83.7,
+   "phone_kb": 34.6,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, buildings_v2)",
+   "kind": "collapsed_chapel"
+  },
+  "buildings/burned_tavern_n": {
+   "category": "buildings",
+   "name": "burned_tavern_n",
+   "dir": "buildings/burned_tavern_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    11.18,
+    10,
+    8
+   ],
+   "height_m": 10,
+   "kb": 113.4,
+   "phone_kb": 45.8,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, buildings_v2)",
+   "kind": "burned_tavern"
+  },
+  "buildings/burned_tavern_m": {
+   "category": "buildings",
+   "name": "burned_tavern_m",
+   "dir": "buildings/burned_tavern_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    13.0,
+    10,
+    8
+   ],
+   "height_m": 10,
+   "kb": 105.6,
+   "phone_kb": 42.8,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, buildings_v2)",
+   "kind": "burned_tavern"
+  },
+  "buildings/burned_tavern_w": {
+   "category": "buildings",
+   "name": "burned_tavern_w",
+   "dir": "buildings/burned_tavern_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    15.34,
+    10,
+    8
+   ],
+   "height_m": 10,
+   "kb": 98.8,
+   "phone_kb": 40.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, buildings_v2)",
+   "kind": "burned_tavern"
+  },
+  "buildings/sagging_watchtower_n": {
+   "category": "buildings",
+   "name": "sagging_watchtower_n",
+   "dir": "buildings/sagging_watchtower_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    4.3,
+    17,
+    5
+   ],
+   "height_m": 17,
+   "kb": 70.2,
+   "phone_kb": 30.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, buildings_v2)",
+   "kind": "sagging_watchtower"
+  },
+  "buildings/sagging_watchtower_m": {
+   "category": "buildings",
+   "name": "sagging_watchtower_m",
+   "dir": "buildings/sagging_watchtower_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    5.0,
+    17,
+    5
+   ],
+   "height_m": 17,
+   "kb": 74.0,
+   "phone_kb": 32.0,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, buildings_v2)",
+   "kind": "sagging_watchtower"
+  },
+  "buildings/sagging_watchtower_w": {
+   "category": "buildings",
+   "name": "sagging_watchtower_w",
+   "dir": "buildings/sagging_watchtower_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    5.9,
+    17,
+    5
+   ],
+   "height_m": 17,
+   "kb": 78.2,
+   "phone_kb": 33.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, buildings_v2)",
+   "kind": "sagging_watchtower"
+  },
+  "buildings/rotted_mill_n": {
+   "category": "buildings",
+   "name": "rotted_mill_n",
+   "dir": "buildings/rotted_mill_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    10.32,
+    10,
+    9
+   ],
+   "height_m": 10,
+   "kb": 185.9,
+   "phone_kb": 68.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, buildings_v2)",
+   "kind": "rotted_mill"
+  },
+  "buildings/rotted_mill_m": {
+   "category": "buildings",
+   "name": "rotted_mill_m",
+   "dir": "buildings/rotted_mill_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    12.0,
+    10,
+    9
+   ],
+   "height_m": 10,
+   "kb": 170.2,
+   "phone_kb": 63.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, buildings_v2)",
+   "kind": "rotted_mill"
+  },
+  "buildings/rotted_mill_w": {
+   "category": "buildings",
+   "name": "rotted_mill_w",
+   "dir": "buildings/rotted_mill_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    14.16,
+    10,
+    9
+   ],
+   "height_m": 10,
+   "kb": 155.8,
+   "phone_kb": 58.1,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, buildings_v2)",
+   "kind": "rotted_mill"
+  },
+  "buildings/plague_house_n": {
+   "category": "buildings",
+   "name": "plague_house_n",
+   "dir": "buildings/plague_house_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    6.02,
+    10,
+    7
+   ],
+   "height_m": 10,
+   "kb": 100.1,
+   "phone_kb": 41.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, buildings_v2)",
+   "kind": "plague_house"
+  },
+  "buildings/plague_house_m": {
+   "category": "buildings",
+   "name": "plague_house_m",
+   "dir": "buildings/plague_house_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    7.0,
+    10,
+    7
+   ],
+   "height_m": 10,
+   "kb": 103.0,
+   "phone_kb": 42.6,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, buildings_v2)",
+   "kind": "plague_house"
+  },
+  "buildings/plague_house_w": {
+   "category": "buildings",
+   "name": "plague_house_w",
+   "dir": "buildings/plague_house_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    8.26,
+    10,
+    7
+   ],
+   "height_m": 10,
+   "kb": 97.7,
+   "phone_kb": 40.2,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, buildings_v2)",
+   "kind": "plague_house"
   }
  },
  "props": {
@@ -5616,13 +6039,14 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 3.2,
    "sigil": "sigil.png",
    "banner": "banner.webp",
    "phone": true,
-   "kb": 999.6,
+   "kb": 1318.5,
    "thumb": "thumb.webp",
    "lore": "Dictionnaire Infernal; Binsfeld (gluttony)",
    "portrait": "portrait.webp"
@@ -5645,13 +6069,14 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 3.3,
    "sigil": "sigil.png",
    "banner": "banner.webp",
    "phone": true,
-   "kb": 824.9,
+   "kb": 1080.5,
    "thumb": "thumb.webp",
    "lore": "Ars Goetia, 68th spirit",
    "portrait": "portrait.webp"
@@ -5703,12 +6128,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 2.0,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 373.3,
+   "kb": 472.8,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5778,12 +6204,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 473.3,
+   "kb": 576.8,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5953,12 +6380,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 296.5,
+   "kb": 371.8,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6103,12 +6531,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 327.2,
+   "kb": 410.6,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },

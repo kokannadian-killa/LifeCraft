@@ -20,19 +20,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
   "front": 194866,
   "34": 151374,
+  "side": 127114,
   "back": 157100
  },
- "atlas_total_kb": 491.5,
+ "atlas_total_kb": 615.7,
  "source": {
   "concept": "art/template2d/sources/fly_court/caster_front.png",
   "views": {
    "front": "art/template2d/sources/fly_court/caster_front.png",
    "34": "art/template2d/sources/fly_court/caster_34.png",
+   "side": "art/template2d/sources/fly_court/caster_side.png",
    "back": "art/template2d/sources/fly_court/caster_back.png"
   }
  }

@@ -15,19 +15,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
   "front": 197892,
-  "34": 188534,
+  "34": 193954,
+  "side": 101852,
   "back": 185724
  },
- "atlas_total_kb": 558.7,
+ "atlas_total_kb": 663.5,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/butcher_hollow/front.png",
   "views": {
    "front": "art-drop/modelsheets/stalkers/butcher_hollow/front.png",
    "34": "art-drop/modelsheets/stalkers/butcher_hollow/34.png",
+   "side": "art-drop/modelsheets/stalkers/butcher_hollow/side.png",
    "back": "art-drop/modelsheets/stalkers/butcher_hollow/back.png"
   }
  }

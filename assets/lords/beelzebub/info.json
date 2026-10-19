@@ -15,19 +15,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 457926,
-  "34": 457606,
-  "back": 476492
+  "front": 467954,
+  "34": 463470,
+  "side": 305990,
+  "back": 485696
  },
- "atlas_total_kb": 1359.4,
+ "atlas_total_kb": 1682.7,
  "source": {
   "concept": "art-drop/modelsheets/lords/beelzebub/front.png",
   "views": {
    "front": "art-drop/modelsheets/lords/beelzebub/front.png",
-   "34": "art-drop/modelsheets/lords/beelzebub/34.png",
+   "34": "art/template2d/turnaround/out/beelzebub/34.png",
+   "side": "art/template2d/turnaround/out/beelzebub/side.png",
    "back": "art/template2d/sources/lords/beelzebub_back.png"
   }
  }

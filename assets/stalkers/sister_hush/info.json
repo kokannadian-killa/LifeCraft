@@ -15,19 +15,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 152620,
-  "34": 155314,
-  "back": 157914
+  "front": 152288,
+  "34": 144490,
+  "side": 87288,
+  "back": 157596
  },
- "atlas_total_kb": 454.9,
+ "atlas_total_kb": 529.0,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/sister_hush/front.png",
   "views": {
    "front": "art-drop/modelsheets/stalkers/sister_hush/front.png",
-   "34": "art-drop/modelsheets/stalkers/sister_hush/34.png",
+   "34": "art-drop/modelsheets/stalkers/sister_hush/34_v2.png",
+   "side": "art-drop/modelsheets/stalkers/sister_hush/side.png",
    "back": "art-drop/modelsheets/stalkers/sister_hush/back.png"
   }
  }

@@ -1,0 +1,33 @@
+{
+ "clips": {
+  "idle": {
+   "start": 0,
+   "count": 1,
+   "fps": 1,
+   "loop": true
+  }
+ },
+ "cell": [
+  160,
+  160
+ ],
+ "cols": 1,
+ "rows": 1,
+ "atlas": [
+  160,
+  160
+ ],
+ "pivot_px": [
+  80.0,
+  157.0
+ ],
+ "maps": {
+  "albedo": "atlas_albedo.webp",
+  "normal": "atlas_normal.webp",
+  "emissive": "atlas_emissive.webp"
+ },
+ "view": "34",
+ "m_per_px": 0.09090909090909091,
+ "painted": true,
+ "notes": "painted concept sheet (GenerateImage, New TaskBot buildings_v2), rembg isnet cutout, readability lift; normal from painted luminance (camera space); amber glow in emissive"
+}

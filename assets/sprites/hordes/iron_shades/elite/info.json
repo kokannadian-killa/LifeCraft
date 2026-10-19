@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 208900,
-  "34": 166026,
-  "back": 198600
+  "front": 207000,
+  "34": 164472,
+  "back": 196022
  },
- "atlas_total_kb": 560.1,
+ "atlas_total_kb": 554.2,
  "source": {
   "concept": "art/template2d/sources/iron_shades/elite_front.png",
   "views": {

@@ -20,19 +20,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 177164,
-  "34": 163414,
-  "back": 163692
+  "front": 176878,
+  "34": 151206,
+  "side": 68612,
+  "back": 162878
  },
- "atlas_total_kb": 492.5,
+ "atlas_total_kb": 546.5,
  "source": {
   "concept": "art/template2d/sources/drowned_tide/skirmisher_front.png",
   "views": {
    "front": "art/template2d/sources/drowned_tide/skirmisher_front.png",
-   "34": "art/template2d/sources/drowned_tide/skirmisher_34.png",
+   "34": "art-drop/modelsheets/drowned_tide/skirmisher_34_v2.png",
+   "side": "art/template2d/sources/drowned_tide/skirmisher_side.png",
    "back": "art/template2d/sources/drowned_tide/skirmisher_back.png"
   }
  }

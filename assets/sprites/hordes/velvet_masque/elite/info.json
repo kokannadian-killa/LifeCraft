@@ -20,19 +20,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
   "front": 240546,
   "34": 209074,
+  "side": 111580,
   "back": 184082
  },
- "atlas_total_kb": 618.8,
+ "atlas_total_kb": 727.8,
  "source": {
   "concept": "art/template2d/sources/velvet_masque/elite_front.png",
   "views": {
    "front": "art/template2d/sources/velvet_masque/elite_front.png",
    "34": "art/template2d/sources/velvet_masque/elite_34.png",
+   "side": "art/template2d/sources/velvet_masque/elite_side.png",
    "back": "art/template2d/sources/velvet_masque/elite_back.png"
   }
  }

@@ -57,7 +57,15 @@
   "34": {
    "dir": "views/34/",
    "cell": [
-    212,
+    220,
+    286
+   ],
+   "mirror_of": null
+  },
+  "side": {
+   "dir": "views/side/",
+   "cell": [
+    184,
     286
    ],
    "mirror_of": null
