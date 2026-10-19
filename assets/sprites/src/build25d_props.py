@@ -5,12 +5,12 @@ sys.path.insert(0,'/workspace/lifecraft/art/sprites/tools'); import spritekit as
 from mathutils import Vector
 from bpy_extras.object_utils import world_to_camera_view
 a=sys.argv[sys.argv.index('--')+1:]; out,kind,seed=a[0],a[1],int(a[2]); W=float(a[3]) if len(a)>3 else 0; random.seed(seed); R_=math.radians
-os.environ.setdefault('SK_SAMPLES','48'); K.reset(); K.lights(key_e=2.6,fill_e=1.2,rim_e=3.8); cam=K.camera(target=(0,0,0),ortho=10,elev=16,dist=60)
+os.environ.setdefault('SK_SAMPLES','48'); K.reset(); K.lights(key_e=2.6,fill_e=1.2,rim_e=3.8,cool=(.8,.8,.85)); cam=K.camera(target=(0,0,0),ortho=10,elev=16,dist=60)
 sc=bpy.context.scene; sc.cycles.use_denoising=True
 def sun(n,pos,e,c):   # camera-relative key so every view's facade reads (billboards: light follows the camera)
     d=bpy.data.lights.new(n,'SUN'); d.energy=e; d.color=c; o=bpy.data.objects.new(n,d); sc.collection.objects.link(o)
     o.rotation_euler=(Vector((0,0,0))-Vector(pos)).to_track_quat('-Z','Y').to_euler()
-sun('camkey',(-2,-20,14),2.6,(1,.82,.62)); sun('camfill',(20,-6,6),.8,(.62,.72,1))
+sun('camkey',(-2,-20,14),2.6,(1,.82,.62)); sun('camfill',(20,-6,6),.7,(.8,.8,.84))   # v10: less blue fill (cut faces read bluish-white)
 T=B.tex
 plank=T('plank','plank_wall',(.55,.5,.45),.5); siding=T('siding','plank_wall',(.5,.52,.5),.6); shingle=T('shingle','shingle_roof',(.62,.6,.62),.5)
 plaster=T('plaster','cracked_plaster',(.6,.58,.54),.4); stone=T('stone','mossy_stone_wall',(.8,.8,.8),.5); door=T('door','wood_door',(.7,.7,.7),1.0)
@@ -232,6 +232,7 @@ elif kind=='ghost_wagon':
             a1=R_(25*math.sin(ph+ofs)); B.box((.07,.07,.6),(sx+.15*math.sin(a1),y,.95),G,(0,a1,0)); B.box((.05,.05,.6),(sx+.25*math.sin(a1),y,.35),G,(0,-a1*.6,0))
     B.box((.04,.04,.7),(hx-.85,0,1.0),G,(0,R_(-30),0))   # tail
     size=[5.6,2.2,1.4]
+elif kind.startswith('v10_'): exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'props_v10.py')).read())
 elif kind.startswith('v9_'): exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'props_v9.py')).read())
 else: raise SystemExit('unknown kind '+kind)
 # --- Artbot2 v9 HEAVY DECAY pass: snapped uprights + fallen pieces, chunks bitten out of stone/wood, ground debris
@@ -266,12 +267,12 @@ if not kind.startswith('tree_live_') and kind!='ghost_wagon':
     for o in [o for o in sc.objects if o.type=='MESH']:
         mn=o.data.materials[0].name.split('.')[0] if o.data.materials else ''
         dims=sorted(o.dimensions)
-        if o.name.startswith(('awn','cut')) or len(o.data.vertices)>3000: continue
-        if mn in('oldwood','plank','gstone','stone','barkt','castiron','rust2','signw','signred','barrelwood','wellstone','lampiron','charwood') and dims[2]>.08:
+        if o.name.startswith(('awn','cut','blk')) or len(o.data.vertices)>3000: continue
+        if mn in('oldwood','plank','gstone','stone','barkt','castiron','rust2','signw','signred','barrelwood','wellstone','lampiron','charwood','bstone','btimber') and dims[2]>.08:
             if len(o.data.polygons)<=12:
                 sd=o.modifiers.new('sd','SUBSURF'); sd.subdivision_type='SIMPLE'; sd.levels=sd.render_levels=3 if mn=='gstone' else 2
-            dp=o.modifiers.new('dp','DISPLACE'); dp.texture=ctx if mn in('gstone','wellstone') else wtx; dp.texture_coords='GLOBAL'
-            dp.strength={'gstone':.035,'wellstone':.035,'oldwood':.012,'barrelwood':.01,'plank':.012}.get(mn,.004); dp.mid_level=.5
+            dp=o.modifiers.new('dp','DISPLACE'); dp.texture=ctx if mn in('gstone','wellstone','bstone') else wtx; dp.texture_coords='GLOBAL'
+            dp.strength={'bstone':.05,'btimber':.012,'gstone':.035,'wellstone':.035,'oldwood':.012,'barrelwood':.01,'plank':.012}.get(mn,.004); dp.mid_level=.5
         if len(o.data.polygons)<=40 and dims[0]>.03:
             bv=o.modifiers.new('bv','BEVEL'); bv.width=min(.02,dims[0]*.15); bv.segments=2; bv.limit_method='ANGLE'
             o.modifiers.move(o.modifiers.find('bv'),0)

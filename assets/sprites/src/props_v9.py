@@ -1,5 +1,5 @@
 # Artbot2 v9: 16 new heavily-decrepit medieval props. exec'd inside build25d_props.py (shares its namespace: B,K,bpy,math,random,J,R_,pbr, mats, size...)
-charwood=pbr('charwood','wood',tint=(.13,.11,.1),dirt=1.,lichen=0.,scale=1.6)
+charwood=pbr('charwood','wood',tint=(.06,.052,.047),dirt=1.,lichen=0.,scale=1.4)   # v10: properly charred
 ember=K.mat('ember',(.3,.08,.02),rough=.9,emit=(1,.35,.08),es=2.5)
 ash=K.mat('ash',(.16,.15,.14),rough=1,noise=.8,noise_scale=14,col2=(.06,.055,.05))
 hay=K.mat('hayrot',(.3,.24,.11),rough=1,noise=.9,noise_scale=16,col2=(.09,.08,.04))
@@ -62,6 +62,7 @@ elif v=='stocks':
     B.box((.18,.04,.25),(.4,-.08,.3),cloth,(R_(10),0,0))
     size=[1.8,1.2,.9]
 elif v.startswith('wall_'):
+    mortar=K.mat('mortar',(.3,.28,.24),rough=1,noise=.8,noise_scale=30,col2=(.16,.15,.13)); irr=bpy.data.textures.new('irr','CLOUDS'); irr.noise_scale=.18
     t=v[-1]; L=3.6 if t!='c' else 2.8; H={'a':1.1,'b':2.3,'c':2.0}[t]; th=.55; bh=.27
     def course(L,H,prof,gap,ox=0,oy=0,rz=0):
         nc=int(H/bh)+1
@@ -70,7 +71,10 @@ elif v.startswith('wall_'):
             while x<L/2-.1:
                 w=random.uniform(.38,.55); cx=x+w/2; u=(cx+L/2)/L; top=H*prof(u)
                 if c*bh<top and not (gap and gap[0]<u<gap[1] and c*bh>.25):
-                    lx,ly=(cx,0) if not rz else (0,cx); B.box((w-.02,th+J(.04),bh-.02),(ox+lx+J(.01),oy+ly+J(.02),c*bh+bh/2),gstone,(R_(J(1.5)),R_(J(1.5)),rz+J(.04)))
+                    lx,ly=(cx,0) if not rz else (0,cx); z=c*bh+bh/2
+                    B.box((w,th*.86,bh),(ox+lx,oy+ly,z),mortar,(0,0,rz))   # v10: recessed mortar bed shows in the joints
+                    bpy.ops.mesh.primitive_cube_add(size=1,location=(ox+lx+J(.02),oy+ly+J(.02),z)); o=bpy.context.object; o.scale=(w-random.uniform(.04,.09),th+J(.05),bh-random.uniform(.04,.08)); o.rotation_euler=(R_(J(3)),R_(J(3)),rz+R_(J(4)))
+                    o.name='blk'; bv=o.modifiers.new('bv','BEVEL'); bv.width=.03; bv.segments=2; ss=o.modifiers.new('ss','SUBSURF'); ss.subdivision_type='SIMPLE'; ss.levels=ss.render_levels=3; dd=o.modifiers.new('irr','DISPLACE'); dd.texture=irr; dd.strength=.05; dd.texture_coords='GLOBAL'; K.obj_mat(o,gstone)   # irregular, rounded-edge block
                 x+=w
     if t=='a': course(L,H,lambda u:.35+.65*abs(math.sin(u*3.1+.4))*random.uniform(.6,1),None)
     elif t=='b': course(L,H,lambda u:max(.25,1-1.6*abs(u-.25))+ (.5 if u>.8 else 0),(.48,.72))
@@ -140,9 +144,11 @@ elif v=='plague_cart':
     for y in (-.62,.62): wheel((.1,y,.5),.5,oldwood,(R_(90),0,0),8,1 if y>0 else 0)
     for y in (-.4,.4): B.box((1.6,.07,.07),(1.5,y,.45),oldwood,(0,R_(20),0))
     B.box((.07,.07,.5),(2.1,0,.22),oldwood,(0,R_(-10),0))
-    for i in range(3):
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=10,radius=1,location=(-.55+i*.52,J(.1),1.0+.05*(i%2))); o=bpy.context.object; o.scale=(.24,.8,.27); o.rotation_euler=(R_(J(10)),0,R_(80+J(15)))
-        d_=o.modifiers.new('d','DISPLACE'); tx=bpy.data.textures.new('s','CLOUDS'); tx.noise_scale=.3; d_.texture=tx; d_.strength=.08; K.obj_mat(o,shroud)
+    for i,yy in enumerate((-.34,0,.34)):   # v10: three separate wrapped bodies lying lengthwise, rope-bound, dark gaps between
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=10,radius=1,location=(J(.08),yy,.92+.04*(i==1))); o=bpy.context.object; o.scale=(.78,.15,.15+.02*(i==1)); o.rotation_euler=(0,R_(J(4)),R_(J(4)))
+        d_=o.modifiers.new('d','DISPLACE'); tx=bpy.data.textures.new('s','CLOUDS'); tx.noise_scale=.25; d_.texture=tx; d_.strength=.03; K.obj_mat(o,shroud)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=8,radius=.13,location=(-.72,yy,.95)); K.obj_mat(bpy.context.object,shroud)   # head end
+        for xb in (-.45,-.05,.35): bpy.ops.mesh.primitive_torus_add(major_radius=.16,minor_radius=.018,location=(xb,yy,.93),rotation=(0,R_(90),0)); K.obj_mat(bpy.context.object,K.mat('rope',(.16,.12,.07),rough=1))
     B.box((.06,.12,.05),(.6,-.62,.85),bone,(R_(-60),0,0))   # a hand out of the shroud
     post(-.95,.45,2.0,oldwood,.04,6); B.box((.4,.04,.04),(-.8,.45,1.95),oldwood)
     bpy.ops.mesh.primitive_cone_add(vertices=10,radius1=.1,radius2=.04,depth=.18,location=(-.62,.45,1.82)); K.obj_mat(bpy.context.object,cast)

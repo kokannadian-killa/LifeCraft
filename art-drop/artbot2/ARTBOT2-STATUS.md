@@ -187,3 +187,11 @@ props_v7.png, props_v7_detail.png, props_v6_vs_v7.png (v6 and v7 side by side, 3
 - Validator 0 errors 0 warnings (38 entries); scene check hi+phone 0 errors. Sheet: _contact/props_v9_part2.png; scene_v9p2_*.png.
 - Weak: plague-cart shrouded bodies merge into one lumpy slab; shrine candle flame and coin glints are tiny at phone size; cool fill makes some cut/inner faces read bluish-white (crates, bridge end, well side); burned stall reads more "collapsed" than charred; walls' blocks are clean boxes (no mortar).
 - Part 3 note: ArtBot buildings _n/_m/_w = narrow/medium/wide footprint of the same building (e.g. cottage_stone 5.6/7.6/9.6 m wide, seeds 1/2/3).
+
+## v10 part 3 — 2026-10-19 (8 destroyed medieval cottages/farmhouses x _n/_m/_w = 24 buildings; part-2 fixes)
+- New buildings/ (src/props_v10.py, kinds v10_*, width arg 6/8/10 m = _n/_m/_w, seeds 1/2/3, matching ArtBot's narrow/medium/wide convention): cottage_burned_out, cottage_thatch_sunken, cottage_stone_gutted, croft_collapsed, longhouse_ruined, farmhouse_burned, farmhouse_stone_ruined, farmhouse_sagging. New names only; ArtBot's buildings untouched.
+- Half-collapsed roofs (caved front slopes + slumped roof slabs, bare charred rafters, broken ridges), burned beams + embers, sagging/racked timber frames (farmhouse_sagging upper storey racked over, prop beam), boolean-holed walls, rubble/ash mounds, fallen doors, hanging shutters, soot/damp streaks, one amber surviving window each (emissive).
+- Canonical frames.json per building (4 views, size_m, height_m=cell, object_height_m, base-centre pivot, m_per_px, emissive, phone/ 50%); manifest entries only (category buildings, author Artbot2), like ArtBot's.
+- Part-2 fixes: plague cart = 3 separate rope-bound shrouded bodies; burned stall properly charred; wall blocks irregular (bevel+displace) on a recessed mortar bed; fill light neutral (was blue) -> all 35 props re-rendered.
+- scene.html gained ?set=buildings. Validator 0/0 (62 entries); scene check hi+phone 0 errors. Sheets: _contact/buildings_v10_part3.png, props_v10_part2_fixes.png, scene_v10_*.png.
+- Weak: building walls are single slabs (stone texture reads as streaky grime, no coursed stone at 256 px); back views are plain; n/m/w differ mostly by width (same layout); interiors are just a dark ash floor; booleans skip roof shells (holes come from gable hole/slabs only).
