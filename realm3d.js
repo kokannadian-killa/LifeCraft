@@ -2,6 +2,7 @@
 // roads become cobblestone, paths dirt, parks dark ground with dead trees, water a marsh, barriers fences
 // and hedges. The camera reproduces the CSS 3D map camera exactly (same perspective, origin, pitch and
 // bearing), so DOM sprites (NPCs, caches, hordes, the hero) stay glued to the same ground points.
+import * as OVL from "./overlay3d.js";
 import * as THREE from "./vendor/three.module.min.js";
 import * as FX from "./worldfx.js";
 import * as RURAL from "./rural3d.js";
@@ -406,13 +407,13 @@ function init(canvas) {
   const cutU = { uCam: { value: new THREE.Vector2() }, uMe: { value: new THREE.Vector2() }, uCutOn: { value: 1 }, uCutW: { value: 1.6 } };
   for (const k of ["wall", "lit", "roof", "fence", "stone", "hedge", "tree"]) cutMaterial(M[k], cutU);
   const figs = new THREE.Group(); scene.add(figs);
-  scene.add(new THREE.HemisphereLight(0xa8b0c8, 0x3a2a1c, 2.4));
+  const hemi = new THREE.HemisphereLight(0xa8b0c8, 0x3a2a1c, 2.4); scene.add(hemi);
   const moon = new THREE.DirectionalLight(0xc8d0e8, 1.6); moon.position.set(-0.4, -0.6, 1); world.add(moon); world.add(moon.target);
   const torch = new THREE.PointLight(0xffa860, 2.2, 1, 0); world.add(torch);
   const groundGeo = new THREE.PlaneGeometry(1, 1);
   const ground = new THREE.Mesh(groundGeo, M.ground); world.add(ground);
   const shadowTex = canvasTex(64, 64, (g, w, h) => { const gr = g.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, "rgba(0,0,0,0.75)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, false);
-  R = { renderer, scene, camera, world, T, M, ground, torch, moon, cutU, figs, shadowTex, figMeshes: new Map(), figMat: new Map(), cutMats: new Map(), mergedParts: null, art: null, texCache: new Map(), wanderers: [], dpr, dprMax: dpr, slow: 0, fast: 0, built: null, group: null, treeGeo: deadTreeGeometry(), stats: {} };
+  R = { renderer, scene, camera, world, T, M, ground, torch, moon, hemi, cutU, figs, shadowTex, figMeshes: new Map(), figMat: new Map(), cutMats: new Map(), mergedParts: null, art: null, texCache: new Map(), wanderers: [], dpr, dprMax: dpr, slow: 0, fast: 0, built: null, group: null, treeGeo: deadTreeGeometry(), stats: {} };
   // Debug / perf harness: read-only three.js renderer stats (draw calls, triangles, live textures/geometries, programs).
   window.__lcGLStats = () => { const i = renderer.info; return { calls: i.render.calls, triangles: i.render.triangles, points: i.render.points, lines: i.render.lines, frame: i.render.frame, textures: i.memory.textures, geometries: i.memory.geometries, programs: (i.programs || []).length, dpr: R && R.dpr, sprites: window.__lcSprites ? { defs: __lcSprites.defs.size, tex: __lcSprites.tex.size, phone: __lcSprites.phone, disposed: __lcSprites.disposed } : null }; };
   FX.setOccluder(occludedAt); FX.setBlocker && FX.setBlocker(blocked);
@@ -659,7 +660,7 @@ export function frame(s) {
   R.scene.fog.near = s.persp + FOG_NEAR * s.u; R.scene.fog.far = s.persp + FOG_FAR * s.u;
   // themed ground follows the player, texture locked to world metres (snap to the 8 m texture period)
   const G = (FOG_FAR + 60) * 2, sx = Math.round(me[0] / 8) * 8, sy = Math.round(me[1] / 8) * 8;
-  R.ground.position.set(sx, sy, 0); R.ground.scale.set(G, G, 1);
+  R.ground.position.set(sx, sy, 0); R.ground.scale.set(G, G, 1); OVL.tick(R, !!(window.__lcSprites && window.__lcSprites.phone));
   { const gt = TER.tile("ground", R.groundTile || 8); R.M.ground.map.repeat.set(G / gt, G / gt); if (R.M.ground.normalMap && R.M.ground.normalMap !== R.M.ground.map) R.M.ground.normalMap.repeat.copy(R.M.ground.map.repeat); }
   R.torch.position.set(me[0], me[1], 2.6); R.torch.distance = 28 * s.u;
   if (R.camW) { const dx = R.camW[0] - me[0], dy = R.camW[1] - me[1], L = Math.hypot(dx, dy) || 1; R.torch.position.set(me[0] + dx / L * 1.4, me[1] + dy / L * 1.4, 2.4); } // held a step toward the camera so the avatar's back is lit

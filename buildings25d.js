@@ -77,7 +77,7 @@ const allDefs = () => { const o = {}; for (const t of B.types.values()) Object.a
 const sheetOf = (def, v) => (def.views && def.views[v]) || (v === "front" ? def.sheet : null);
 function mat(key, sh, cut) { // shared per (variant, view): base textures, no clones
   let m = B.mats.get(key); if (m) return m;
-  const T = sh.maps;
+  const T = { ...sh.maps }; if (/^prop-/.test(key)) { T.normal = null; if (!/lamp/.test(key)) T.emissive = null; } // props: albedo only (lamps keep their glow) - 1/3 the textures on phones
   m = new THREE.MeshLambertMaterial({ map: T.albedo.e.t, normalMap: T.normal ? T.normal.e.t : null, emissiveMap: T.emissive ? T.emissive.e.t : null, emissive: T.emissive ? 0xffffff : 0x000000, alphaTest: 0.4, side: THREE.DoubleSide });
   if (m.normalMap) m.normalScale = new THREE.Vector2(1.1, 1.1);
   if (sh.meta.cols > 1) { m.map = m.map.clone(); m.map.repeat.set(1 / sh.meta.cols, 1 / sh.meta.rows); m.map.needsUpdate = true; if (m.normalMap) { m.normalMap = m.normalMap.clone(); m.normalMap.repeat.copy(m.map.repeat); m.normalMap.needsUpdate = true; } if (m.emissiveMap) { m.emissiveMap = m.emissiveMap.clone(); m.emissiveMap.repeat.copy(m.map.repeat); m.emissiveMap.needsUpdate = true; } m.userData.anim = true; }
@@ -116,7 +116,7 @@ function instFaced(g, items, D, cut, pre) {
   for (const it of items) for (const v of VIEWS) { const k = it.name + "|" + v; if (!by.has(k)) by.set(k, { n: 0, v, name: it.name }); by.get(k).n++; }
   for (const [k, b] of by) {
     const sh = sheetOf(D[b.name], b.v); if (!sh) { by.delete(k); continue; }
-    const im = new THREE.InstancedMesh(plane(), mat(k, sh, cut), b.n); im.count = 0; im.name = pre + k; im.frustumCulled = false; im.userData.sh = sh; b.im = im; g.add(im);
+    const im = new THREE.InstancedMesh(plane(), mat(pre === "prop-" ? pre + k : k, sh, cut), b.n); im.count = 0; im.name = pre + k; im.frustumCulled = false; im.userData.sh = sh; b.im = im; g.add(im);
   }
   g.userData.items = items; g.userData.by = by; g.userData.kind = "faced"; g.userData.camKey = "";
 }
