@@ -430,6 +430,33 @@ with sync_playwright() as p:
     ok(tag+' codex portraits only for discovered stalkers, lazy-loaded', cp and all('|lazy' in x for x in cp) and len(cp)<=4, cp)
     pg.evaluate("document.getElementById('modal').hidden=true;LCBattle._lordArt.stalkers=null")
     pg.unroute('**/assets/stalkers/**')
+    # --- Bestiary ---
+    pg.evaluate("document.getElementById('modal').hidden=true;battle=null")
+    bl=pg.evaluate("""(()=>{const L=LCBattle.BESTIARY_LORE,S=Object.keys(LCBattle.STALKERS),H=[];Object.keys(LCBattle.HORDE_ROSTER).forEach(h=>['grunt','caster','skirmisher','elite'].forEach(c=>H.push(h+'/'+c)));
+      const all=[...Object.values(L.lords),...Object.values(L.stalkers),...Object.values(L.hordes)];
+      return {l:Object.keys(L.lords).length,s:Object.keys(L.stalkers).length,h:Object.keys(L.hordes).length,sOk:S.every(i=>L.stalkers[i]),hOk:H.every(k=>L.hordes[k]),weak:all.every(c=>c.lines.some(x=>/^Weakness:/.test(x)))}})()""")
+    ok(tag+' bestiary lore embedded: 4 lords, 30 stalkers, 32 horde enemies, every card has a weakness', bl=={'l':4,'s':30,'h':32,'sOk':True,'hOk':True,'weak':True}, bl)
+    fnm=pg.evaluate("""(()=>{const a=LCBattle.finalCreatureName('bone_file','grunt','x'),E0=LCBattle._lordArt.entries;LCBattle._lordArt.entries={'hordes/bone_file/grunt':{name:'Velvet Placeholder'},'hordes/new_h/grunt':{name:'Manifest Name'}};const b=LCBattle.finalCreatureName('new_h','grunt','x')+'|'+LCBattle.finalCreatureName('bone_file','grunt','x');LCBattle._lordArt.entries=E0;
+      return {a,b,elite:LCBattle.finalCreatureName('velvet_masque','elite','x')}})()""")
+    ok(tag+' final horde names (NAMES.md) win; manifest names fill gaps only', fnm=={'a':'Skeleton Footman','b':'Manifest Name|Skeleton Footman','elite':'Asmoday, the Masque King'}, fnm)
+    sn=pg.evaluate("""(()=>{state.bestiary={v:1,hordes:{},lords:{}};const h=FIELD.hordes.find(x=>!x.boss);world.gated='x';openBattle(h.id);const k=battle.hordeId+'/'+battle.creatureId,nm=battle.creature.name,txt=document.querySelector('#modal').innerText;
+      const r={k,seen:!!state.bestiary.hordes[k],lord:!!state.bestiary.lords[battle.lordId],final:nm===LCBattle.BESTIARY_LORE.hordes[k].name,inText:txt.includes(nm)};battle=null;document.getElementById('modal').hidden=true;return r})()""")
+    ok(tag+' fighting marks the enemy + its lord as met; battle text uses the final name', sn['seen'] and sn['lord'] and sn['final'] and sn['inText'], sn)
+    bx=pg.evaluate("""(()=>{LCBattle.openBestiary('hordes');const m=document.querySelector('#modal .lc-bestiary');const met=m.querySelectorAll('.lc-bx-card.met'),un=m.querySelectorAll('.lc-bx-card.unmet');const c=met[0];
+      const img=c&&c.querySelector('img');return {n:met.length+un.length,met:met.length,unText:un[0]&&un[0].querySelector('b').textContent,sil:!!(un[0]&&un[0].querySelector('.lc-bx-sil')),lazy:img&&img.loading,src:img&&img.getAttribute('src'),lore:c&&c.querySelectorAll('.lc-bx-lore li').length,unImg:[...un].some(u=>u.querySelector('img'))}})()""")
+    ok(tag+' bestiary hordes tab: 32 cards, met = lazy portrait + lore, unmet = silhouette + ? ? ? (no image fetched)', bx['n']==32 and bx['met']>=1 and bx['unText']=='? ? ?' and bx['sil'] and bx['lazy']=='lazy' and bx['src'].endswith('/portrait.webp') and bx['lore']>=2 and not bx['unImg'], bx)
+    pg.wait_for_timeout(600)
+    fb=pg.evaluate("(()=>{const c=document.querySelector('#modal .lc-bx-card.met');return {img:!!c.querySelector('img'),fb:!!c.querySelector('.lc-bx-fb'),name:c.querySelector('.lc-bx-name').textContent}})()")
+    ok(tag+' missing portrait falls back gracefully (emoji, name + lore kept)', (fb['img'] or fb['fb']) and fb['name'], fb)
+    tb=pg.evaluate("""(()=>{document.querySelector('[data-bx-tab=stalkers]').click();const a=document.querySelectorAll('#modal .lc-bx-card').length,ms=document.querySelectorAll('#modal .lc-bx-card.met').length;document.querySelector('[data-bx-tab=lords]').click();
+      const l=document.querySelectorAll('#modal .lc-bx-card').length;const tabs=[...document.querySelectorAll('[data-bx-tab]')].map(b=>b.textContent.trim());document.querySelector('#modal .lc-bx-card.met')&&document.querySelector('#modal .lc-bx-card.met').click();
+      return {a,ms,l,tabs,open:!!document.querySelector('#modal .lc-bx-card.open')}})()""")
+    ok(tag+' bestiary tabs: 30 stalkers (codex met), 4 lords, counts in tabs, tap opens lore', tb['a']==30 and tb['ms']>=1 and tb['l']==4 and all('/' in t for t in tb['tabs']) and tb['open'], tb)
+    pg.evaluate("document.getElementById('modal').hidden=true;LCBattle.openSatchel()")
+    ok(tag+' bestiary reachable from Satchel', pg.evaluate("!!document.querySelector('#modal [data-bestiary]')"))
+    pg.evaluate("document.querySelector('#modal [data-bestiary]').click()")
+    ok(tag+' Satchel -> Bestiary opens', pg.evaluate("!!document.querySelector('#modal .lc-bestiary')"))
+    pg.evaluate("document.getElementById('modal').hidden=true")
     pg.evaluate("localStorage.setItem('lifecraft.scares','2')")
     c.close()
   ok('no console/page errors', not errs, errs[:5])
