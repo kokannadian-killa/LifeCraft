@@ -1761,7 +1761,8 @@ function spotFor(c) {
 // Sprite height in metres (matches the --u CSS sizes), used by the WebGL standees.
 function spriteMeters(n) {
   const c = n.classList;
-  return c.contains("npc") ? 1.8 : c.contains("horde") ? 1.9 : c.contains("field-cache") ? 0.8 : c.contains("gate") ? 3.2 : c.contains("bell") ? 2.2 : c.contains("life") ? 1.2 : c.contains("cottage") ? 5.5 : 1.6;
+  // Hit-area / label / occlusion height ≈ figure_height_m (v48); falls back to these when the DOM sprite has no manifest.
+  return c.contains("npc") ? 1.75 : c.contains("horde") ? 1.85 : c.contains("field-cache") ? 0.95 : c.contains("gate") ? 3.2 : c.contains("bell") ? 2.2 : c.contains("life") ? 1.2 : c.contains("cottage") ? 5.5 : 1.75;
 }
 function glFigures() {
   const out = [], z = zp();

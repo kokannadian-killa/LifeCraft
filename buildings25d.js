@@ -30,7 +30,10 @@ const ELEV_RE = /elevator|pool|ugg|cargill|richardson|viterra|parrish|p&h|paters
 export const seedOf = (f) => f.id || (f.c && f.c[0] ? Math.round(f.c[0][0] * 1e5) * 3 + Math.round(f.c[0][1] * 1e5) * 7 : 1);
 export function typeOf(f, A) { const t = typeOf0(f, A); B.tc[t] = (B.tc[t] || 0) + 1; return t; }
 function typeOf0(f, A) {
+  // Debug: window.__lcForceLandmark = "bell_tower" (etc.) places that landmark on ~1 in 8 large footprints.
+  const force = typeof window !== "undefined" && window.__lcForceLandmark;
   f._A = A; const sd = seedOf(f);
+  if (force && has(force) && (f._A || 80) > 80 && (sd % 8) === 0) return force;
   const b = String(f.b || "").toLowerCase(), k = f.k || "", lv = f.lv || 0, h = f.h || 0, am = f.am || "", mm = f.mm || "", u = hid({ id: sd * 13 + 5 });
   const pick = (want, fb) => (has(want) ? want : fb);
   if (f.t === "s") return h > 15 || ELEV_RE.test(f.n || "") ? "elevator" : "grain_bins";
@@ -42,8 +45,9 @@ function typeOf0(f, A) {
   if (/^(bell_tower|campanile)$/.test(b) && has("bell_tower")) return "bell_tower";
   if (church && (b === "cathedral" || A > 250) && (ab || u3 < 0.22) && has("collapsed_church")) return "collapsed_church";
   if (church && u3 >= 0.22 && u3 < 0.3 && has("bell_tower")) return "bell_tower";
-  if ((/^(townhall|courthouse|marketplace)$/.test(am) || /^(civic|public|government|courthouse)$/.test(b)) && u3 < 0.5 && has("gallows_square")) return "gallows_square";
-  if (k === "hall" && u3 < 0.06 && has("gallows_square")) return "gallows_square";
+  // Lily r7b: ~1 per 25–40 cells (was ~1/4); civic 8%, halls 1.5%.
+  if ((/^(townhall|courthouse|marketplace)$/.test(am) || /^(civic|public|government|courthouse)$/.test(b)) && u3 < 0.08 && has("gallows_square")) return "gallows_square";
+  if (k === "hall" && u3 < 0.015 && has("gallows_square")) return "gallows_square";
   if ((/^(barn|farm_auxiliary)$/.test(b) || (!b && k === "barn")) && A > 250 && u3 < 0.2 && has("tithe_barn")) return "tithe_barn";
   if (/^(detached|house|yes|)$/.test(b) && A > 230 && lv < 3 && (ab ? u3 < 0.5 : u3 < 0.02) && has("burned_manor")) return "burned_manor";
   if (/^(windmill|watermill|mill)$/.test(mm) || /^(mill|windmill|watermill)$/.test(b)) return pick("rotted_mill", pick("barn", "house"));

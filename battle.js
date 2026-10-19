@@ -1315,7 +1315,9 @@ function stalkerArt(id) {
   const m = stalkerManifest(), e = m && m[id];
   const dir = e && e.dir ? (/^(assets|art)\//.test(e.dir) ? e.dir : "assets/" + e.dir).replace(/\/?$/, "/") : STALKER_CFG.artRoot + id + "/";
   const f = (x) => x ? (/^(assets|art)\//.test(x) ? x : dir + x) : null;
-  return { dir, portrait: e ? f(e.portrait || "portrait.webp") : null, frames: e && e.frames !== false ? f(e.frames || "frames.json") : null, height_m: (e && +e.height_m) || 1.8, fromManifest: !!e };
+  // v48: height_m = cell/billboard; figure_height_m = visible feet-to-head (labels, hit areas, HP-bar anchors / --hm).
+  const fig = (e && (+e.figure_height_m || +e.height_m)) || 1.8;
+  return { dir, portrait: e ? f(e.portrait || "portrait.webp") : null, frames: e && e.frames !== false ? f(e.frames || "frames.json") : null, height_m: fig, cell_height_m: (e && +e.height_m) || fig, fromManifest: !!e };
 }
 function stalkerPhone() { return typeof matchMedia === "function" && matchMedia("(max-width: 600px)").matches; }
 // Generic 2.5D sheet loader (stalkers + lords): <dir>views/34[/phone]/frames.json + albedo atlas, fetched once per key.
@@ -1590,7 +1592,7 @@ function lordFigure(b) {
   const L = HORDE_CONFIG.lords[b.lordId], a = lordArt(b.lordId), src = String(b.img || "assets/horde-ash.png").replace(/(-cut)?\.png$/, "-cut.png");
   return `<div class="lc-horde lc-lord-stage" style="--lord:${L.color}"><span class="lc-lfig"><img class="lc-lord-cut" src="${src}" alt=""><span class="lc-lord-sil" data-lord="${b.lordId}"></span></span><i class="lc-embers"></i></div>`;
 }
-function lordHeight(lid) { const m = LORD_ART.m && LORD_ART.m[lid]; return (m && +m.height_m) || 3.3; }
+function lordHeight(lid) { const m = LORD_ART.m && LORD_ART.m[lid]; return (m && (+m.figure_height_m || +m.height_m)) || 3.3; }
 function dressLord() {
   const b = battle, el = document.querySelector("#modal .lc3d"); if (!b || !el) return;
   const host = el.querySelector(".lc-lord-sil"); if (!host) return;

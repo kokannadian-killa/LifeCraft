@@ -94,8 +94,10 @@ export function loadBillboard(dir, opts = {}) {
     if (!views.front && S.phone) { const m = /^(views\/[^/]+\/)/.exec((meta.maps && meta.maps.albedo) || ""), pd = dir + (m ? m[1] : "") + "phone/", pm = await getJSON(pd + "frames.json"); if (pm && pm.cell) rootSheet = sheet(pd, pm); }
     const main = views.front || rootSheet || sheet(dir, meta);
     if (!(await settle([main, ...Object.values(views)]))) return null;
+    const h0 = opts.height_m || (info && info.height_m) || meta.height_m || 1.8;
+    const figH = opts.figure_height_m || (info && info.figure_height_m) || meta.figure_height_m || h0;
     const def = { dir, key, rec, root: meta, meta: main.meta, sheet: main, views, additive: opts.additive != null ? !!opts.additive : !!meta.additive,
-      height: opts.height_m || (info && info.height_m) || meta.height_m || 1.8, hasHeight: !!(opts.height_m || (info && info.height_m) || meta.height_m), entry: opts };
+      height: h0, figureHeight: figH, hasHeight: !!(opts.height_m || (info && info.height_m) || meta.height_m), entry: opts };
     rec.def = def; return def;
   })();
   S.defs.set(key, rec);
@@ -106,7 +108,8 @@ async function loadDirectional(dir, opts, rec) {
   const dirs = {};
   await Promise.all(Object.entries(dj.directions).map(async ([d, f]) => { const sub = dir + f.replace(/frames\.json$/, ""); const pm = S.phone ? await getJSON(sub + "phone/frames.json") : null; const m = pm || await getJSON(sub + "frames.json"); if (m && m.cell) dirs[d] = sheet(pm ? sub + "phone/" : sub, m); }));
   const main = dirs.S || Object.values(dirs)[0]; if (!main || !(await settle(Object.values(dirs)))) return null;
-  const def = { dir, key: rec && dir, rec, meta: main.meta, sheet: main, views: {}, dirs, mirror: dj.mirror || { SW: "SE", W: "E", NW: "NE" }, additive: false, height: opts.height_m || 1.8, hasHeight: !!opts.height_m, entry: opts };
+  const h0 = opts.height_m || 1.8, figH = opts.figure_height_m || h0;
+  const def = { dir, key: rec && dir, rec, meta: main.meta, sheet: main, views: {}, dirs, mirror: dj.mirror || { SW: "SE", W: "E", NW: "NE" }, additive: false, height: h0, figureHeight: figH, hasHeight: !!opts.height_m, entry: opts };
   if (rec) rec.def = def; return def;
 }
 export const manifestJSON = () => S.manifest;
@@ -204,6 +207,9 @@ const wrap = (a) => ((a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
 // opts: { height, i (seed), flat (ground decal), mirror (force mirror), shared (static: one material for all) }
 const sharedMats = new Map();
 export const mirrorFor = (faces, rel) => (faces === "left" ? rel > 0 : faces === "right" ? rel < 0 : faces === "front" ? false : rel < 0);
+// Visible feet-to-head (v48): labels, hit areas and HP-bar anchors use this; the billboard itself draws at height_m (cell).
+export const figureHeightOf = (def) => (def && (def.figureHeight || def.height)) || 1.75;
+if (typeof window !== 'undefined' && window.__lcSprites) window.__lcSprites.figureHeightOf = figureHeightOf;
 export function makeBillboard(def, opts = {}) {
   if (!PLANE) { PLANE = new THREE.PlaneGeometry(1, 1).rotateX(Math.PI / 2); FLAT = new THREE.PlaneGeometry(1, 1); PLANE.userData.keep = FLAT.userData.keep = true; } // shared by every billboard: realm3d's group teardown must not dispose them
   const add = !!def.additive, rec = def.rec; if (rec) { rec.refs++; rec.last = performance.now(); }
@@ -249,7 +255,7 @@ export function makeBillboard(def, opts = {}) {
     if (!s) { const T2 = tex(sh), m2 = mkMat(T2); if (!add && T2.normalMap) m2.normalScale = new THREE.Vector2(1.2, 1.2); s = { T: T2, mat: m2 }; sheetT.set(k, s); }
     curKey = k; cur = sh; T = s.T; mesh.material = s.mat; cr.mat = s.mat; cr.clip = clipOf(cr.curAnim) || clipOf("idle") || cr.clip; fit(sh);
   };
-  const cr = { node, shadow, sprite: true, mixer: null, mat, mesh, tilt, def, injured: false, curAnim: "idle", clip: null, t: seed, once: false, done: false, face: 0, view: curKey, released: false,
+  const cr = { node, shadow, sprite: true, mixer: null, mat, mesh, tilt, def, figureHeight: def.figureHeight || def.height, injured: false, curAnim: "idle", clip: null, t: seed, once: false, done: false, face: 0, view: curKey, released: false,
     has: (n) => !!clipOf(n),
     play(name, once) {
       if (name === "idle" && cr.injured && clipOf("injured")) name = "injured";
