@@ -1,4 +1,4 @@
-"""v54 view unifier: shared cell + stance.py pivot (feet for loco, torso for
+"""v55 view unifier: shared cell + stance.py pivot (feet for loco, torso for
 collapsed clips / chain_lady, cross-view body-jump guard ≤0.15 m).
 Every view of a billboard entity gets the SAME cell w×h and base-centre pivot.
 """
@@ -216,6 +216,13 @@ def _make_iou_fn(data, cands, mpp, hm, n_steps=9):
 
 
 
+def _make_rendered_score_fn(ent, data, cands, hm):
+    """pivots(dir->x) -> (max_body, max_em15) via rendered_metric (tasbot copy)."""
+    import rendered_metric as _rm
+    return _rm.make_pivot_scorer(ent, clips=('idle', 'walk'), hm=hm)
+
+
+
 def unify_single(ent, quality=None, margin=MARGIN, verbose=True):
     return unify(ent, quality, margin, verbose, single=True)
 
@@ -272,9 +279,10 @@ def unify(ent, quality=None, margin=MARGIN, verbose=True, single=False):
         pivots = choose_view_pivots(
             {k: (v[0], v[1]) for k, v in cands.items()}, mpp, force_body=True)
     elif use_mm:
-        # silhouette IoU body-jump at 4 cm (same grid as tasbot) for the score
-        iou_fn = _make_iou_fn(data, cands, mpp, hm)
-        pivots = minimax_view_pivots(cands, mpp, jump_max=BODY_JUMP_M, iou_fn=iou_fn)
+        # tasbot rendered metric (offline copy of qa-tasbot.html + qa_rmask)
+        score_fn = _make_rendered_score_fn(ent, data, cands, hm)
+        pivots = minimax_view_pivots(
+            cands, mpp, jump_max=BODY_JUMP_M, body_cap=0.20, score_fn=score_fn)
     else:
         jump = 0.10 if base == 'leviathan' else BODY_JUMP_M
         pivots = choose_view_pivots(cands, mpp, force_body=False, jump_max=jump)
@@ -338,8 +346,8 @@ def unify(ent, quality=None, margin=MARGIN, verbose=True, single=False):
                 o = o.resize((max(1, round(o.width * s)), max(1, round(o.height * s))), Image.LANCZOS)
             o.save(f'{dd}/{fv["maps"][k]}', quality=q.get(k, 72 if k == 'normal' else 60), method=6)
         fv.update(cell=[W, H], rows=rows, atlas=[W * cols, H * rows], pivot_px=[half, top],
-                  pivot_rule=('v54 repack: shared cell; loco=feet (bone_file minimax feet↔torso) / '
-                              'guard≤0.15m / chain_lady torso; collapsed re-centred on torso; ≥8 px margin'))
+                  pivot_rule=('v55 repack: shared cell; loco=feet (bone_file minimax, rendered body≤0.20) / '
+                              'chain_lady torso; collapsed re-centred on torso; ≥8 px margin'))
         if any(v in ('34', 'side') for v in own[d]):
             fv['faces'] = 'left'
         json.dump(fv, open(f'{dd}/frames.json', 'w'), indent=1)

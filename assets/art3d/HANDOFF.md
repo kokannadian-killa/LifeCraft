@@ -183,3 +183,12 @@ Preview: assets/previews/v53_pivots.jpg.
 - **What changed:** template2d/stance.py minimax_view_pivots (9-step feet↔torso, IoU+em15, body≤0.15 m); repack.py wires it for bone_file skirmisher/caster/elite; chain_lady torso; injured=v53; iron_shades grunt front leg midtone+rim lift; all chars re-unified + phone; preview v54_pivots.jpg.
 - **Body (4 cm atlas IoU):** bone skirm idle 0.24 / inj 0.16; bone elite idle 0.08; bone caster idle 0.16; Belial 0.24; rest ≤0.20 as v53.
 - **Ready to merge?** no — do not push; parent/user pushes after review.
+
+---
+# Handoff Note (v55)
+- **Bot:** ArtBot
+- **Task:** v55 QA-v54 pivot close-out — rendered metric; revert skirm/elite to v53; keep caster v54; grunt side lift
+- **Branch / worktree:** artbot (/workspace/lifecraft/web-art)
+- **What changed:** template2d/rendered_metric.py (tasbot harness copy); stance/repack minimax uses rendered body≤0.20; bone skirm+elite kept v53; caster kept v54; fly caster + iron skirm reverted to v53; iron grunt side leg lift; phone re-derived for touched ents; preview v55_pivots.jpg.
+- **Pivot work closing.** Residuals: loco feet rows ~35 (excl. chain_lady still >26); bone elite 0.20 art lean; caster walk body +1 cell vs v53; open Lows listed in NOTES.
+- **Ready to merge?** no — do not push.

@@ -57,6 +57,6 @@
   "emissive": "atlas_emissive.webp"
  },
  "notes": "normal is tangent-space +Y up (OpenGL); alpha is in albedo; pivot = feet (bottom-centre of cell); normal/emissive may be lower-res than albedo (same UV layout)",
- "pivot_rule": "v54 repack: shared cell; loco=feet (bone_file minimax feet\u2194torso) / guard\u22640.15m / chain_lady torso; collapsed re-centred on torso; \u22658 px margin",
+ "pivot_rule": "v55: kept v54 bone_file minimax (feet rows 4\u21920; rendered body\u22640.20)",
  "faces": "left"
 }

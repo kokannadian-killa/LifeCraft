@@ -1,4 +1,4 @@
-"""v54 (QA-v53 N-f / N-i): shared stance-centre for repack pivot x.
+"""v55 (QA-v54 close-out): shared stance-centre for repack pivot x.
 
 Locomotion (idle/walk/run): keep v52 foot-mid — 2-D band CCs, prefer clean
 leg blobs, torso only on cape/tail/blade merge, blend on disagree.
@@ -227,19 +227,17 @@ def em15_cx_clip(alpha, fv, clip_name='idle'):
 
 
 def minimax_view_pivots(view_data, mpp, jump_max=BODY_JUMP_M, n_steps=MINIMAX_STEPS,
-                       iou_fn=None):
-    """Per-view x on feet→torso; keep v53 body wins, improve em15/feet.
+                       iou_fn=None, body_cap=None, score_fn=None):
+    """9-step feet→torso search via coordinate descent (rendered metric).
 
-    Hard caps:
-      - body-centre offset jump ≤ jump_max (0.15 m)
-      - silhouette IoU body jump ≤ max(jump_max, torso_iou) when iou_fn given
-        (never worse than all-torso by more than one 4 cm cell)
-    Objective among feasible: minimise em15 jump, then IoU body, then prefer feet.
-    view_data: dict key -> (feet_x, body_x, em15_x)
+    Hard cap: body_jump ≤ body_cap (default 0.20 when score_fn set, else jump_max).
+    Among feasible: minimise em15_jump, then body, then prefer feet.
+    Starts at all-torso (preserves v53 body wins); walks each view toward feet.
     """
     keys = list(view_data.keys())
     if not keys:
         return {}
+    cap = (0.20 if score_fn is not None else jump_max) if body_cap is None else body_cap
     ts = [i / (n_steps - 1) for i in range(n_steps)]
     cands = {}
     for k in keys:
@@ -252,32 +250,45 @@ def minimax_view_pivots(view_data, mpp, jump_max=BODY_JUMP_M, n_steps=MINIMAX_ST
             return 0.0
         return max(abs(offs[a] - offs[b]) for a in vs for b in vs)
 
-    torso = {k: view_data[k][1] for k in keys}
-    torso_iou = float(iou_fn(torso)) if iou_fn is not None else 0.0
-    # allow up to the better of the hard cap and the all-torso IoU (+1 cell)
-    iou_cap = max(jump_max, torso_iou) + 1e-9
-
-    best = None
-    from itertools import product
-    for idxs in product(range(n_steps), repeat=len(keys)):
+    def eval_idxs(idxs):
         piv = {k: cands[k][idxs[i]] for i, k in enumerate(keys)}
         body_off = {k: (view_data[k][1] - piv[k]) * mpp for k in keys}
-        em_off = {k: (view_data[k][2] - piv[k]) * mpp for k in keys}
-        bj_cx = pair_jump(body_off)
-        if bj_cx > jump_max + 1e-9:
-            continue
-        ej = pair_jump(em_off)
-        bj = float(iou_fn(piv)) if iou_fn is not None else bj_cx
-        if bj > iou_cap:
-            continue
+        if pair_jump(body_off) > max(cap, BODY_JUMP_M) + 1e-9:
+            return None
+        if score_fn is not None:
+            bj, ej = score_fn(piv)
+        else:
+            em_off = {k: (view_data[k][2] - piv[k]) * mpp for k in keys}
+            ej = pair_jump(em_off)
+            bj = float(iou_fn(piv)) if iou_fn is not None else pair_jump(body_off)
+        if bj > cap + 1e-9:
+            return None
         mean_t = sum(idxs) / (len(keys) * max(1, (n_steps - 1)))
-        # minimise em15 jump (feet), then IoU body, then prefer feet (low t)
-        key = (ej, bj, mean_t)
-        if best is None or key < best[0]:
-            best = (key, piv, bj, ej)
-    if best is None:
-        return torso
-    return best[1]
+        return (ej, bj, mean_t), piv
+
+    # start all torso (last step index)
+    idxs = [n_steps - 1] * len(keys)
+    cur = eval_idxs(idxs)
+    if cur is None:
+        return {k: view_data[k][1] for k in keys}
+    best_key, best_piv = cur
+
+    improved = True
+    while improved:
+        improved = False
+        for i, k in enumerate(keys):
+            for si in range(n_steps):
+                trial = list(idxs)
+                trial[i] = si
+                ev = eval_idxs(trial)
+                if ev is None:
+                    continue
+                key, piv = ev
+                if key < best_key:
+                    best_key, best_piv = key, piv
+                    idxs = trial
+                    improved = True
+    return best_piv
 
 
 
