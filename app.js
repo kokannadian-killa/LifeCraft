@@ -313,7 +313,7 @@ function stride() {
     applyCamera();
     const pin = document.querySelector(".you-pin");
     if (pin) { pin.classList.add("strode"); setTimeout(() => pin.classList.remove("strode"), 300); }
-    checkHorde();
+    checkHordeGraced();
   });
 }
 const FIELD = {
@@ -1627,6 +1627,19 @@ function fxAmbient() {
 }
 // Haunt scheduler heartbeat: one frame a second while the 3D view rests (cheap), so haunts can start.
 setInterval(() => { try { if (gl3d.full && !geo.raf && !geo.amb && !document.hidden) { applyCamera(); fxAmbient(); } } catch {} }, 1000);
+// Battle grace: after a battle screen closes (leave, defeat, win), no new horde gate opens until ~20 s have passed
+// or the player has moved 40 m from where it closed, whichever comes first.
+const BATTLE_GRACE = { ms: 20000, m: 40, pending: false, t: 0, pos: null };
+function battleGrace() {
+  const G = BATTLE_GRACE, m = document.getElementById("modal"), open = !!(m && !m.hidden);
+  if (typeof battle !== "undefined" && battle) { G.pending = true; return true; }
+  if (G.pending) { if (open) return true; G.pending = false; G.t = performance.now(); const p = stand(); G.pos = { lat: p.lat, lng: p.lng }; }
+  if (!G.t) return false;
+  if (performance.now() - G.t >= G.ms || meters(stand(), G.pos) >= G.m) { G.t = 0; return false; }
+  return true;
+}
+setInterval(() => { try { battleGrace(); } catch {} }, 500); // start the clock when the screen closes, even while idle
+function checkHordeGraced() { if (battleGrace()) return; checkHorde(); if (typeof battle !== "undefined" && battle) BATTLE_GRACE.pending = true; }
 function geoKick() { if (!geo.raf) { geo.last = performance.now(); geo.raf = requestAnimationFrame(geoFrame); } }
 function geoFrame(t) {
   geo.raf = 0;
@@ -1650,7 +1663,7 @@ function geoFrame(t) {
   let diff = ((wantBearing - geo.bearing + 540) % 360) - 180;
   if (Math.abs(diff) > 0.3) { geo.bearing += diff * Math.min(1, dt / 220); busy = true; } else geo.bearing = wantBearing;
   applyCamera();
-  if (t - geo.lastCheck > 350) { geo.lastCheck = t; checkHorde(); checkStartle(); }
+  if (t - geo.lastCheck > 350) { geo.lastCheck = t; checkHordeGraced(); checkStartle(); }
   if (busy) geo.raf = requestAnimationFrame(geoFrame);
   // Ambient 3D life (hordes idling, ravens, battle stage, chest reveals): keep drawing, capped at ~30 fps for phones.
   else fxAmbient();
