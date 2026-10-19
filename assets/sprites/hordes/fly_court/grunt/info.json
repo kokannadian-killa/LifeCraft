@@ -20,19 +20,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
   "front": 245796,
-  "34": 190240,
+  "34": 188308,
+  "side": 163822,
   "back": 219852
  },
- "atlas_total_kb": 640.5,
+ "atlas_total_kb": 798.6,
  "source": {
   "concept": "art/template2d/sources/fly_court/grunt_front.png",
   "views": {
    "front": "art/template2d/sources/fly_court/grunt_front.png",
    "34": "art-drop/modelsheets/fly_court/grunt_34_v2.png",
+   "side": "art/template2d/sources/fly_court/grunt_side.png",
    "back": "art/template2d/sources/fly_court/grunt_back.png"
   }
  }

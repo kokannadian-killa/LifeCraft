@@ -15,19 +15,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
   "front": 477818,
-  "34": 510066,
+  "34": 533960,
+  "side": 292264,
   "back": 451080
  },
- "atlas_total_kb": 1405.2,
+ "atlas_total_kb": 1714.0,
  "source": {
   "concept": "art/template2d/sources/lords/lucifer_front.png",
   "views": {
    "front": "art/template2d/sources/lords/lucifer_front.png",
    "34": "art/template2d/sources/lords/lucifer_34.png",
+   "side": "art-drop/modelsheets/lords/lucifer/side.png",
    "back": "art/template2d/sources/lords/lucifer_back.png"
   }
  }
