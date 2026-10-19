@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 151978,
-  "34": 131554,
-  "back": 141982
+  "front": 228370,
+  "34": 199436,
+  "back": 214838
  },
- "atlas_total_kb": 415.5,
+ "atlas_total_kb": 627.6,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/chain_lady/front.png",
   "views": {

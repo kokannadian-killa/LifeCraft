@@ -18,17 +18,17 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 225504,
-  "34": 202174,
-  "back": 224060
+  "front": 199304,
+  "34": 149928,
+  "back": 163288
  },
- "atlas_total_kb": 636.5,
+ "atlas_total_kb": 500.5,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/fog_walker/front.png",
   "views": {
    "front": "art-drop/modelsheets/stalkers/fog_walker/front.png",
-   "34": "art-drop/modelsheets/stalkers/fog_walker/34.png",
-   "back": "art-drop/modelsheets/stalkers/fog_walker/back.png"
+   "34": "art/template2d/sources/stalkers/fog_walker_34.png",
+   "back": "art/template2d/sources/stalkers/fog_walker_back.png"
   }
  }
 }

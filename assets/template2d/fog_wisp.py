@@ -10,7 +10,7 @@ def fbm(h,w):
 for f in glob.glob(sys.argv[1]+'/views/*/**/atlas_albedo.webp',recursive=True)+glob.glob(sys.argv[1]+'/views/*/atlas_albedo.webp'):
     im=Image.open(f).convert('RGBA'); a=np.asarray(im).astype(np.float32); h,w=a.shape[:2]
     n=fbm(h,w); er=np.asarray(Image.fromarray(a[...,3].astype(np.uint8)).filter(ImageFilter.GaussianBlur(6))).astype(np.float32)/255
-    side=('/views/34/' in f) or ('/views/back/' in f); k=(.6+.4*n)*(.7+.3*er)*(.85 if side else 1)   # 34/back sheets came out more solid: extra mist
-    a[...,3]*=np.clip(k,0,1); m_=.3 if side else .15; a[...,:3]=a[...,:3]*(1-m_)+np.array([150,155,160])*m_
+    side=('/views/34/' in f) or ('/views/back/' in f); k=(.78+.22*n)*(.82+.18*er)   # 34/back sheets came out more solid: extra mist
+    a[...,3]*=np.clip(k,0,1); m_=.08; a[...,:3]=a[...,:3]*(1-m_)+np.array([150,155,160])*m_
     Image.fromarray(a.clip(0,255).astype(np.uint8)).save(f,quality=60,alpha_quality=50)
 print('fog_wisp ok')

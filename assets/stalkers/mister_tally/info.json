@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 146938,
-  "34": 155732,
-  "back": 134266
+  "front": 220448,
+  "34": 226664,
+  "back": 202380
  },
- "atlas_total_kb": 426.7,
+ "atlas_total_kb": 634.3,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/mister_tally/front.png",
   "views": {

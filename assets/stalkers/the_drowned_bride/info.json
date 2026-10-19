@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 137242,
-  "34": 131666,
-  "back": 122102
+  "front": 207148,
+  "34": 198612,
+  "back": 186756
  },
- "atlas_total_kb": 381.8,
+ "atlas_total_kb": 578.6,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/the_drowned_bride/front.png",
   "views": {

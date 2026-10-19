@@ -4801,7 +4801,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 345.1,
+   "kb": 360.1,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -4876,7 +4876,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 426.7,
+   "kb": 419.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5001,7 +5001,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 298.6,
+   "kb": 298.7,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5126,7 +5126,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 381.8,
+   "kb": 382.5,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5151,7 +5151,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 327.7,
+   "kb": 329.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5176,14 +5176,14 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 390.6,
+   "kb": 386.1,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
   "the_long_man": {
    "n": 30,
    "name": "The Long Man",
-   "desc": "an impossibly tall, unnaturally stretched emaciated figure filling the whole frame from top to bottom, its small pale cracked bald head with one sunken glowing eye near the very top of the image, an extremely elongated narrow torso, absurdly long thin legs and arms, bending forward at the waist and reaching down with very long spindly fingers, a long tattered grey greatcoat hanging in strips",
+   "desc": "an impossibly tall, unnaturally stretched emaciated figure, HUNCHED and BENT FORWARD at the waist with its spine curved like a hook, its long neck craning down so the small pale head hangs low in front of its chest, an extremely elongated narrow torso, absurdly long thin legs, very long thin arms dangling down to the ground with long spindly fingers, a long tattered grey greatcoat hanging in strips, one sunken glowing eye",
    "prop": "his own long reaching hands, no held object",
    "dir": "stalkers/the_long_man/",
    "frames": "frames.json",
@@ -5198,10 +5198,10 @@
     "34",
     "back"
    ],
-   "height_m": 3.0,
+   "height_m": 2.7,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 325.4,
+   "kb": 418.1,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5251,7 +5251,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 415.5,
+   "kb": 417.0,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5401,7 +5401,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 457.1,
+   "kb": 455.5,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -5476,7 +5476,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 440.7,
+   "kb": 446.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   }

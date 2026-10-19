@@ -2,7 +2,7 @@
  "horde": "stalker",
  "creature": "the_long_man",
  "name": "The Long Man",
- "height_m": 3.0,
+ "height_m": 2.7,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -18,17 +18,17 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 172094,
-  "34": 160360,
-  "back": 167072
+  "front": 212478,
+  "34": 223516,
+  "back": 211286
  },
- "atlas_total_kb": 487.8,
+ "atlas_total_kb": 632.1,
  "source": {
-  "concept": "art/template2d/sources/stalkers/the_long_man_front.png",
+  "concept": "art-drop/modelsheets/stalkers/the_long_man/front.png",
   "views": {
-   "front": "art/template2d/sources/stalkers/the_long_man_front.png",
-   "34": "art/template2d/sources/stalkers/the_long_man_34.png",
-   "back": "art/template2d/sources/stalkers/the_long_man_back.png"
+   "front": "art-drop/modelsheets/stalkers/the_long_man/front.png",
+   "34": "art-drop/modelsheets/stalkers/the_long_man/34.png",
+   "back": "art-drop/modelsheets/stalkers/the_long_man/back.png"
   }
  }
 }

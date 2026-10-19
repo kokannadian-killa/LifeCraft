@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 133436,
-  "34": 131102,
-  "back": 135484
+  "front": 199326,
+  "34": 194012,
+  "back": 201392
  },
- "atlas_total_kb": 390.6,
+ "atlas_total_kb": 580.8,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/the_hitchhiker/front.png",
   "views": {
