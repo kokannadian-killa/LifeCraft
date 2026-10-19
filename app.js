@@ -1442,9 +1442,16 @@ function syncSpawns(force) {
     const cur = have.get(s.id);
     if (cur) { if (cur.id !== inBattle && (cur.lat !== s.lat || cur.lng !== s.lng)) {
         if (s.type === "horde" && meters(me, s) < SPAWN.safeAddM) { const i = FIELD.hordes.indexOf(cur); if (i >= 0) FIELD.hordes.splice(i, 1); } // never jump a horde next to the player
+        else if (s.type === "horde" && FIELD.hordes.some((h) => h !== cur && meters(h, s) < ((typeof HORDE_CONFIG !== "undefined" && HORDE_CONFIG.minGap) || 70))) { const i = FIELD.hordes.indexOf(cur); if (i >= 0) FIELD.hordes.splice(i, 1); } // keep the 70 m gap
         else { cur.lat = s.lat; cur.lng = s.lng; }
         changed = true; } return; } // re-planned cell
-    if (s.type === "horde") { if (meters(me, s) < SPAWN.safeAddM) return; FIELD.hordes.push(spawnHordeObj(s)); }
+    if (s.type === "horde") {
+      if (meters(me, s) < SPAWN.safeAddM) return;
+      // HORDE_CONFIG.minGap (70 m) between hordes, across cells too: two 30 m gates must never overlap.
+      const gap = (typeof HORDE_CONFIG !== "undefined" && HORDE_CONFIG.minGap) || 70;
+      if (FIELD.hordes.some((h) => meters(h, s) < gap)) return;
+      FIELD.hordes.push(spawnHordeObj(s));
+    }
     else FIELD.caches.push({ id: s.id, spawn: true, loot: s.type === "cache", hidden: s.type === "cache", tucked: s.tucked, name: s.name, lat: s.lat, lng: s.lng });
     changed = true;
   });
