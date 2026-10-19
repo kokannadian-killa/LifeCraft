@@ -18,7 +18,7 @@
   "blink": {
    "start": 0,
    "count": 16,
-   "fps": 6,
+   "fps": 8,
    "loop": true
   }
  },
@@ -27,6 +27,8 @@
   "emissive": "atlas_emissive.webp"
  },
  "additive": true,
- "phone": "phone/ (50%)",
- "notes": "additive: black = transparent; alpha also provided. Artbot2."
+ "author": "Artbot2",
+ "version": "v3",
+ "notes": "additive: black = transparent; alpha = max(rgb).",
+ "height_m": 1.6
 }
