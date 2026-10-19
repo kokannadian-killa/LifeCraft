@@ -1,0 +1,190 @@
+# Artbot2 props/trees 2.5D builder (fork of ArtBot build25d.py header+render tail). blender -b -P build25d_props.py -- <out> <kind> <seed>
+# blender -b -P build25d.py -- <out_dir> <kind> <variant_seed> [width_m]
+import bpy, sys, math, os, random, json
+sys.path.insert(0,'/workspace/lifecraft/art/sprites/tools'); import spritekit as K; import bhelp as B
+from mathutils import Vector
+from bpy_extras.object_utils import world_to_camera_view
+a=sys.argv[sys.argv.index('--')+1:]; out,kind,seed=a[0],a[1],int(a[2]); W=float(a[3]) if len(a)>3 else 0; random.seed(seed); R_=math.radians
+K.reset(); K.lights(key_e=3.0,fill_e=1.4,rim_e=3.4); cam=K.camera(target=(0,0,0),ortho=10,elev=16,dist=60)
+sc=bpy.context.scene; sc.cycles.use_denoising=True
+def sun(n,pos,e,c):   # camera-relative key so every view's facade reads (billboards: light follows the camera)
+    d=bpy.data.lights.new(n,'SUN'); d.energy=e; d.color=c; o=bpy.data.objects.new(n,d); sc.collection.objects.link(o)
+    o.rotation_euler=(Vector((0,0,0))-Vector(pos)).to_track_quat('-Z','Y').to_euler()
+sun('camkey',(-2,-20,14),2.6,(1,.82,.62)); sun('camfill',(20,-6,6),.8,(.62,.72,1))
+T=B.tex
+plank=T('plank','plank_wall',(.55,.5,.45),.5); siding=T('siding','plank_wall',(.5,.52,.5),.6); shingle=T('shingle','shingle_roof',(.62,.6,.62),.5)
+plaster=T('plaster','cracked_plaster',(.6,.58,.54),.4); stone=T('stone','mossy_stone_wall',(.8,.8,.8),.5); door=T('door','wood_door',(.7,.7,.7),1.0)
+dk=K.mat('dk',(.04,.04,.05),rough=.8); trim=K.mat('trim',(.16,.14,.13),rough=.7); rust=K.mat('rust',(.3,.14,.07),rough=.8,metal=.4)
+warm=K.mat('warmwin',(1,.7,.32),emit=(1,.6,.26),es=6); glass=K.mat('glass',(.05,.06,.08),rough=.15,metal=.3)
+cast=K.mat('castiron',(.05,.05,.05),rough=.55,metal=.8,noise=.8,noise_scale=6,col2=(.28,.12,.05))
+oldwood=T('oldwood','plank_wall',(.62,.58,.52),1.6); gstone=T('gstone','mossy_stone_wall',(.75,.75,.72),1.4)
+cloth=K.mat('cloth',(.32,.08,.06),rough=.95,noise=.8,noise_scale=5,col2=(.12,.09,.07)); bone=K.mat('bonew',(.55,.52,.45),rough=.7)
+leaf=K.mat('leaf',(.09,.13,.05),rough=.9,noise=.9,noise_scale=9,col2=(.16,.14,.05)); bark=T('barkt','tree_bark',(.6,.55,.5),1.2)
+hedgem=T('hedgem','hedge',(.8,.75,.6),1.5); flame=K.mat('flame',(1,.6,.25),emit=(1,.55,.2),es=12)
+signred=K.mat('signred',(.6,.02,.02),rough=.6,noise=.6,noise_scale=7,col2=(.3,.06,.03)); signw=K.mat('signw',(.75,.72,.65),rough=.7,noise=.7,noise_scale=12,col2=(.35,.2,.1))
+size=[0,0,0]; clips=[('idle',1,1,True,1)]; views=['front','34','side','back']; cell=256; J=lambda s:random.uniform(-s,s)
+def post(x,y,h,m,r=.06,lean=4): return B.box((r*2,r*2,h),(x,y,h/2),m,(R_(J(lean)),R_(J(lean)),0))
+if kind=='fence_picket':
+    L=2.4
+    for x in (-L/2,L/2): post(x,0,1.3,oldwood,.06)
+    for z in (.35,.95): B.box((L,.05,.09),(0,-.07,z+J(.04)),oldwood,(R_(J(2)),R_(J(3)),0))
+    for i in range(14):
+        if random.random()<.2: continue
+        x=-L/2+.1+i*.16; h=random.uniform(.6,1.15); B.box((.09,.03,h),(x,-.11,h/2+.05),oldwood,(0,R_(J(9)),0))
+    size=[L,1.3,.3]
+elif kind=='fence_rail':
+    L=3.0
+    for x in (-L/2,0,L/2): post(x,0,1.25,oldwood,.08,6)
+    for z in (.45,.95):
+        if random.random()<.8: B.box((L,.07,.12),(0,-.1,z),oldwood,(0,R_(J(6)),0))
+    B.box((L*.5,.07,.12),(L*.3,-.2,.15),oldwood,(R_(70),R_(10),0))   # fallen rail
+    size=[L,1.25,.5]
+elif kind=='fence_iron':
+    L=2.4; B.box((L,.3,.35),(0,0,.17),gstone)
+    for x in (-L/2,L/2): B.box((.3,.3,1.8),(x,0,.9),gstone); B.box((.36,.36,.12),(x,0,1.86),gstone)
+    for i in range(13):
+        x=-L/2+.25+i*.16; b=J(8) if random.random()<.3 else J(1.5); h=1.4
+        if random.random()<.12: continue
+        B.box((.025,.025,h),(x,0,.35+h/2),cast,(0,R_(b),0)); bpy.ops.mesh.primitive_cone_add(vertices=4,radius1=.04,depth=.14,location=(x+math.sin(R_(b))*h,0,.35+h+.06)); K.obj_mat(bpy.context.object,cast)
+    for z in (.5,1.55): B.box((L-.3,.03,.04),(0,0,z),cast)
+    size=[L,1.92,.3]
+elif kind=='lamp_post':
+    h=4.2; B.box((.4,.4,.3),(0,0,.15),gstone); B.cyl(.07,h,(0,0,h/2),cast,10,(R_(4),0,0),r2=.05)
+    top=(0,-math.sin(R_(4))*h,h); B.box((.7,.05,.05),(0,top[1]-.25,h-.1),cast)
+    B.cyl(.18,.45,(0,top[1]-.55,h-.35),cast,6,r2=.12); B.cyl(.12,.3,(0,top[1]-.55,h-.38),flame,6); bpy.ops.mesh.primitive_cone_add(vertices=6,radius1=.24,depth=.22,location=(0,top[1]-.55,h-.05)); K.obj_mat(bpy.context.object,cast)
+    for i in range(3): B.box((.02,.02,.4),(J(.1),top[1]-.55+J(.1),h-.75),cast,(R_(J(20)),0,0))
+    size=[.8,h+.1,.9]
+elif kind=='well':
+    r=1.0; bpy.ops.mesh.primitive_cylinder_add(vertices=14,radius=r,depth=.9,location=(0,0,.45)); o=bpy.context.object; md=o.modifiers.new('s','SOLIDIFY'); md.thickness=.25; K.obj_mat(o,gstone)
+    B.cyl(r*.75,.05,(0,0,.3),K.mat('wellwater',(.01,.015,.01),rough=.05))
+    for i in range(4): B.box((.3,.25,.22),(math.cos(i*1.6)*r,math.sin(i*1.6)*r,.95),gstone,(0,0,i))
+    for x in (-r*.9,r*.9): post(x,0,2.3,oldwood,.08,3)
+    B.gable(2.6,1.6,.7,(0,0,2.25),shingle); B.cyl(.07,1.8,(0,0,1.75),oldwood,8,(0,R_(90),0))
+    B.cyl(.012,1.2,(.2,0,1.15),K.mat('rope',(.3,.24,.15),rough=1)); B.cyl(.17,.3,(.2,0,.6),oldwood,10,r2=.14); B.box((.04,.8,.04),(1.05,0,1.75),cast)
+    size=[2.6,3.0,2.2]
+elif kind=='market_stall':
+    w=3.0; d=1.8
+    for x in (-w/2,w/2):
+        for y in (-d/2,d/2): post(x,y,2.4 if y<0 else 2.0,oldwood,.07,3)
+    B.box((w,d*.6,.08),(0,-d*.2,.9),oldwood,(R_(3),0,0)); B.box((w,.06,.85),(0,-d/2,.45),oldwood)
+    B.box((w+.3,d+.5,.03),(0,-.1,2.25),cloth,(R_(-12),0,0))
+    for i in range(6): B.box((.05,.6,.03+J(.01)),(-w/2+i*.6,-d/2-.2,2.0),cloth,(R_(70+J(15)),0,0))   # torn flaps
+    for i in range(5): B.cyl(.12,.14,(-1.2+i*.55,-d*.3,1.0),K.mat(f'rot{i}',(random.uniform(.2,.35),random.uniform(.12,.2),.05),rough=.9),8)
+    for i in range(3): B.box((.4,.3,.3),(w/2+.3,-d/2+i*.5,.15+(i==2)*.3),oldwood,(0,0,J(.3)))
+    size=[w+.6,2.6,d+.6]
+elif kind=='cart':
+    B.box((2.2,1.2,.08),(0,0,.75),oldwood,(0,R_(-8),R_(2)))
+    for y in (-.6,.6): B.box((2.2,.05,.4),(0,y,.95),oldwood,(0,R_(-8),0))
+    B.box((.05,1.2,.35),(1.1,0,1.05),oldwood,(0,R_(-25),0))
+    for y,brk in ((-.68,False),(.68,True)):
+        bpy.ops.mesh.primitive_torus_add(major_radius=.55,minor_radius=.05,location=(-.2,y,.55 if not brk else .35),rotation=(R_(90),0,0) if not brk else (R_(70),R_(20),0)); K.obj_mat(bpy.context.object,oldwood)
+        for k in range(8 if not brk else 5): B.box((.04,.04,1.05),(-.2,y,.55 if not brk else .35),oldwood,(R_(90) if False else 0,R_(k*22.5),0) if not brk else (R_(-20),R_(k*30),0))
+    for x in (1.3,): B.box((1.8,.08,.08),(x+.6,-.3,.25),oldwood,(0,R_(15),R_(8))); B.box((1.8,.08,.08),(x+.6,.3,.2),oldwood,(0,R_(17),R_(-6)))
+    size=[3.6,1.3,1.5]
+elif kind=='barrel':
+    for i,(x,y,tip) in enumerate([(0,0,0),(.7,.15,0),(-.35,-.7,90)]):
+        rot=(R_(tip),0,J(1)); z=.45 if tip==0 else .32
+        o=B.cyl(.32,.9,(x,y,z),oldwood,16,rot); o.scale=(1,1,1)
+        for hz in (-.3,.3): B.cyl(.335,.05,(x,y+(hz if tip else 0),z+(0 if tip else hz)),rust,16,rot)
+    B.box((.05,.3,.02),(-.1,-1.1,.02),oldwood,(0,0,.6))
+    size=[1.6,.9,1.6]
+elif kind.startswith('gravestone'):
+    v=kind[-1]
+    if v=='a': B.box((.6,.18,.9),(0,0,.45),gstone,(R_(J(8)),R_(J(10)),0)); bpy.ops.mesh.primitive_cylinder_add(vertices=16,radius=.3,depth=.18,location=(0,0,.9),rotation=(R_(90),0,0)); K.obj_mat(bpy.context.object,gstone)
+    elif v=='b': B.box((.14,.14,1.3),(0,0,.65),gstone,(R_(J(6)),R_(J(12)),0)); B.box((.6,.14,.14),(0,0,1.0),gstone,(0,R_(J(6)),0))
+    else:
+        B.box((.7,.2,.55),(0,0,.27),gstone,(R_(12),R_(J(6)),0)); B.box((.6,.2,.4),(.25,-.35,.06),gstone,(R_(80),0,R_(30)))   # snapped, top fallen
+    B.box((.9,1.8,.12),(0,-1.0,.04),K.mat('dirt',(.12,.1,.08),rough=1,noise=.8,noise_scale=4,col2=(.07,.08,.04)),(R_(J(2)),0,0))
+    size=[1.0,1.35,2.0]
+elif kind=='hedge_dead' or kind=='hedge_live':
+    L=3.0; m=hedgem if kind=='hedge_live' else bark
+    for i in range(22 if kind=='hedge_live' else 0):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3,radius=random.uniform(.35,.55),location=(J(L/2),J(.25),random.uniform(.4,1.1))); c=bpy.context.object
+        d_=c.modifiers.new('d','DISPLACE'); tx=bpy.data.textures.new('n','CLOUDS'); tx.noise_scale=.2; d_.texture=tx; d_.strength=.25; K.obj_mat(c,leaf if random.random()<.5 else hedgem)
+    if kind=='hedge_dead':
+        for i in range(70):
+            x=J(L/2); a=random.uniform(0,6.28); B.cyl(.015,random.uniform(.6,1.4),(x,J(.25),.6),bark,5,(R_(J(45)),R_(J(45)),a))
+        for i in range(12):
+            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=random.uniform(.2,.4),location=(J(L/2),J(.2),random.uniform(.2,.8))); c=bpy.context.object; c.scale=(1,1,.7); K.obj_mat(c,K.mat('deadleaf',(.18,.13,.07),rough=1,noise=.9,noise_scale=12,col2=(.08,.06,.04)))
+    size=[L+.6,1.5,.9]
+elif kind=='mailbox':
+    post(0,0,1.1,oldwood,.05,7); B.box((.25,.5,.25),(0,0,1.15),rust,(0,0,R_(J(5)))); B.cyl(.125,.5,(0,0,1.27),rust,12,(R_(90),0,0))
+    B.box((.24,.02,.2),(0,-.3,1.12),rust,(R_(60),0,0)); B.box((.02,.05,.2),(.14,.05,1.35),signred,(0,R_(-40),0))
+    size=[.5,1.4,.7]
+elif kind=='power_pole':
+    h=9.0; B.cyl(.14,h,(0,0,h/2),T('pole','tree_bark',(.4,.35,.3),2),10,(R_(3),R_(-2),0),r2=.11)
+    B.box((2.4,.12,.12),(0,0,h-.6),oldwood,(0,R_(6),0)); B.box((1.6,.1,.1),(0,0,h-1.4),oldwood,(0,R_(-3),0))
+    for x in (-1.0,-.35,.35,1.0): B.cyl(.05,.16,(x,0,h-.45),K.mat('insul',(.12,.18,.14),rough=.2),8)
+    B.cyl(.25,.6,(.3,.2,h-2.2),K.mat('xfmr',(.2,.21,.2),rough=.6,metal=.7,noise=.8,noise_scale=5,col2=(.3,.12,.05)),12)
+    for x in (-1.0,-.35,.35,1.0):
+        for s in (-1,1):
+            p0=Vector((x,0,h-.4)); p1=Vector((x+J(.2),s*2.2,h-1.4+(-2.5 if (x==1.0 and s>0) else 0)))
+            for k in range(6):
+                a_=p0.lerp(p1,k/6); b_=p0.lerp(p1,(k+1)/6); sag=lambda t:-.6*4*t*(1-t)
+                a_.z+=sag(k/6); b_.z+=sag((k+1)/6); mid=(a_+b_)/2; dv=b_-a_
+                bpy.ops.mesh.primitive_cylinder_add(vertices=4,radius=.012,depth=dv.length,location=mid); o=bpy.context.object; o.rotation_euler=dv.to_track_quat('Z','Y').to_euler(); K.obj_mat(o,dk)
+    size=[3,h,4]
+elif kind=='stop_sign':
+    h=2.4; B.box((.07,.07,h),(0,.06,h/2),cast,(R_(-3),R_(-3),0))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=8,radius=.42,depth=.03,location=(0,-.06,h-.15),rotation=(R_(90),0,R_(22.5))); o=bpy.context.object; o.rotation_euler=(R_(90),R_(22.5),R_(6)); K.obj_mat(o,signw)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=8,radius=.38,depth=.035,location=(0,-.065,h-.15)); o=bpy.context.object; o.rotation_euler=(R_(90),R_(22.5),R_(6)); K.obj_mat(o,signred)
+    for t,z,sz in (('ARRÊT',h-.06,.17),('STOP',h-.27,.21)):
+        bpy.ops.object.text_add(location=(0,-.09,z),rotation=(R_(90),0,R_(6))); tob=bpy.context.object; tob.data.body=t; tob.data.size=sz; tob.data.align_x='CENTER'; tob.data.align_y='CENTER'; tob.data.extrude=.004; K.obj_mat(tob,signw); bpy.ops.object.convert(target='MESH')
+    for i in range(5): B.cyl(.012,.04,(J(.3),-.09,h-.15+J(.3)),dk,6,(R_(90),0,0))   # bullet holes
+    B.box((.25,.25,.02),(0,-.06,h-.62),signw,(R_(90),R_(45),0)); B.cyl(.02,.5,(0,0,h-.55),K.mat('chain',(.15,.1,.06),metal=.7,rough=.6),6,(R_(90),0,0))
+    size=[.9,h+.3,.4]
+elif kind.startswith('tree_live_'):
+    views=['front']; cell=192; t=kind.split('_')[-1]
+    piv=bpy.data.objects.new('sway',None); sc.collection.objects.link(piv)
+    def blob(loc,r,m=leaf):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3,radius=r,location=loc); c=bpy.context.object; d_=c.modifiers.new('d','DISPLACE'); tx=bpy.data.textures.new('n','CLOUDS'); tx.noise_scale=.35; d_.texture=tx; d_.strength=r*.5; K.obj_mat(c,m); c.parent=piv
+    if t=='spruce':
+        Ht=9+J(1.5); o=B.cyl(.2,Ht,(0,0,Ht/2),bark,8,r2=.05); o.parent=piv
+        for i in range(10):
+            z=1.2+i*(Ht-1.4)/10; r=(1-z/Ht)*2.0+.25
+            for k in range(7):
+                a_=k*0.9+i; bl=(math.cos(a_)*r*.6,math.sin(a_)*r*.6,z+.2); blob(bl,r*.45+.15,K.mat('spr',(.02,.06,.03),rough=.95,noise=.8,noise_scale=14,col2=(.06,.05,.02)))
+        size=[4.4,Ht,4.4]
+    elif t=='poplar':
+        Ht=12+J(1.5); o=B.cyl(.28,Ht*.8,(0,0,Ht*.4),bark,8,r2=.1); o.parent=piv
+        for i in range(16): blob((J(1.0),J(1.0),Ht*random.uniform(.4,.9)),random.uniform(.9,1.4))
+        size=[3.8,Ht,3.8]
+    else:
+        Ht=10+J(1); bw=K.mat('birchw',(.72,.7,.66),rough=.8,noise=.8,noise_scale=6,col2=(.08,.07,.06))
+        for k in range(2): o=B.cyl(.15,Ht*.85,(k*.4-.2,0,Ht*.42),bw,8,(0,R_((k-.5)*8),0),r2=.06); o.parent=piv
+        for i in range(12): blob((J(1.6),J(1.6),Ht*random.uniform(.45,.92)),random.uniform(.7,1.2),K.mat(f'bl{i%3}',(.13+i%3*.03,.16,.05),rough=.9,noise=.8,noise_scale=10,col2=(.25,.18,.05)))
+        size=[4.5,Ht,4.5]
+    for f in range(1,7): piv.rotation_euler=(R_(.9*math.sin(f/6*6.283)),R_(.5*math.cos(f/6*6.283)),0); piv.keyframe_insert('rotation_euler',frame=f)
+    clips=[('sway',1,6,True,5)]
+else: raise SystemExit('unknown kind '+kind)
+# root for view yaw
+root=bpy.data.objects.new('root',None); sc.collection.objects.link(root)
+for o in list(sc.objects):
+    if o.type in('MESH','EMPTY') and o not in(root,) and o.parent is None and o.name!='cam': o.parent=root
+YAW={'front':45,'34':90,'side':135,'back':225}
+def fit():
+    m=0; ext=[]
+    for v in views:
+        root.rotation_euler=(0,0,R_(YAW[v])); bpy.context.view_layer.update(); iw=cam.matrix_world.inverted(); xs=[];ys=[]
+        for o in sc.objects:
+            if o.type!='MESH': continue
+            for c in o.bound_box:
+                p=iw@(o.matrix_world@Vector(c)); xs.append(p.x); ys.append(p.y)
+        ext.append((min(xs),max(xs),min(ys),max(ys)))
+    return ext
+E=fit(); cx=max(max(abs(e[0]),abs(e[1])) for e in E); cy0=min(e[2] for e in E); cy1=max(e[3] for e in E)
+span=max(2*cx,cy1-cy0)*1.06; cam.data.ortho_scale=span; cam.data.shift_y=((cy0+cy1)/2)/span
+if len(views)>1 and max(size)>14: cell=384
+nfr=sum(c[2]-c[1]+1 for c in clips); meta_v={}
+for v in views:
+    root.rotation_euler=(0,0,R_(YAW[v])); bpy.context.view_layer.update()
+    m=K.render_clips(clips,f'{out}/views/{v}',cell=cell,cols=min(8,nfr),extra={'view':v},tmp=f'/tmp/sk_ab2_{kind}_{seed}')
+    u=world_to_camera_view(sc,cam,Vector((0,0,0))); m['pivot_px']=[round(u.x*cell,1),round((1-u.y)*cell,1)]
+    m['m_per_px']=span/cell; json.dump(m,open(f'{out}/views/{v}/frames.json','w'),indent=1); meta_v[v]=m
+root_m=dict(meta_v['front']); root_m['maps']={k:'views/front/'+f for k,f in root_m['maps'].items()}
+root_m['views']={v:{'dir':f'views/{v}/','cell':meta_v[v]['cell'],'mirror_of':None} for v in views} if len(views)>1 else None
+if root_m['views'] is None: root_m.pop('views')
+root_m.update(kind=kind,seed=seed,size_m=[round(x,2) for x in size],height_m=round(size[1],2),pivot_note='pivot_px = base centre (world origin) in each view',
+  view_rule='front |a|<=30, 34 30-70 (mirror x for the other side), side 70-110 (mirror x), back >110' if len(views)>1 else 'single view (radially symmetric)',
+  notes='Artbot2: pre-rendered decrepit-gothic Blender model, consistent views, painted post (tools/paint25d.py); lit windows in emissive')
+json.dump(root_m,open(f'{out}/frames.json','w'),indent=1); print('B25 DONE',kind,seed,size)

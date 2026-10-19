@@ -1,0 +1,41 @@
+{
+ "name": "leviathan",
+ "min_level": 50,
+ "lut": {
+  "file": "lut_32.png",
+  "size": 32,
+  "layout": "1024x32 strip: x=b*32+r, y=g (0 at top)"
+ },
+ "fog_sky": "fog_sky.json",
+ "decals": [
+  {
+   "name": "brine_pools",
+   "albedo": "decal_brine_pools.webp",
+   "phone": "phone/decal_brine_pools.webp",
+   "tile_m": 8.0,
+   "tileable": true,
+   "blend": "alpha",
+   "density": 0.35,
+   "random_rotate": true,
+   "scale_jitter": [
+    0.8,
+    1.25
+   ]
+  },
+  {
+   "name": "barnacles",
+   "albedo": "decal_barnacles.webp",
+   "phone": "phone/decal_barnacles.webp",
+   "tile_m": 8.0,
+   "tileable": true,
+   "blend": "alpha",
+   "density": 0.35,
+   "random_rotate": true,
+   "scale_jitter": [
+    0.8,
+    1.25
+   ]
+  }
+ ],
+ "author": "Artbot2"
+}

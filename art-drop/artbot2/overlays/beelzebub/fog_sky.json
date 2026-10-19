@@ -1,0 +1,16 @@
+{
+ "fog": {
+  "color": "#1a2112",
+  "type": "exp2",
+  "density": 0.024
+ },
+ "sky_tint": "#1f2a14",
+ "ambient_light": {
+  "color": "#3f4a25",
+  "intensity": 0.55
+ },
+ "rim_light": {
+  "color": "#a8b84a",
+  "intensity": 0.9
+ }
+}
