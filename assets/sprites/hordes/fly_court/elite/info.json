@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 239858,
-  "34": 190960,
-  "back": 212530
+  "front": 237198,
+  "34": 188290,
+  "back": 209278
  },
- "atlas_total_kb": 628.3,
+ "atlas_total_kb": 619.9,
  "source": {
   "concept": "art/template2d/sources/fly_court/elite_front.png",
   "views": {

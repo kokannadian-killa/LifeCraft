@@ -656,7 +656,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 673.6,
+   "kb": 646.7,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -669,7 +669,7 @@
    "category": "hordes",
    "horde": "fly_court",
    "creature": "caster",
-   "name": "Fly Court Caster",
+   "name": "Pyre Gorger",
    "dir": "hordes/fly_court/caster/",
    "frames": "frames.json",
    "clips": [
@@ -686,7 +686,7 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 272.0,
+   "kb": 491.5,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -699,7 +699,7 @@
    "category": "hordes",
    "horde": "fly_court",
    "creature": "skirmisher",
-   "name": "Fly Court Skirmisher",
+   "name": "Ravener",
    "dir": "hordes/fly_court/skirmisher/",
    "frames": "frames.json",
    "clips": [
@@ -716,7 +716,7 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 244.6,
+   "kb": 428.0,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -746,7 +746,7 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 628.3,
+   "kb": 619.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -896,7 +896,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 615.9,
+   "kb": 613.2,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -956,7 +956,7 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 541.9,
+   "kb": 535.1,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -986,7 +986,7 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 623.0,
+   "kb": 618.8,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -4672,7 +4672,7 @@
    "sigil": "sigil.png",
    "banner": "banner.webp",
    "phone": true,
-   "kb": 942.9,
+   "kb": 1004.5,
    "thumb": "thumb.webp",
    "lore": "Paradise Lost; Binsfeld (pride)",
    "portrait": "portrait.webp"
@@ -4787,7 +4787,7 @@
    "height_m": 2.0,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 364.1,
+   "kb": 373.3,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },

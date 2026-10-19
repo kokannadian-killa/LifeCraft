@@ -1,0 +1,39 @@
+{
+ "horde": "fly_court",
+ "creature": "grunt",
+ "name": "Glutton Thrall",
+ "height_m": 1.8,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "injured",
+  "death"
+ ],
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 255176,
+  "34": 207096,
+  "back": 227486
+ },
+ "atlas_total_kb": 673.6,
+ "source": {
+  "concept": "art/template2d/sources/fly_court/grunt_front.png",
+  "views": {
+   "front": "art/template2d/sources/fly_court/grunt_front.png",
+   "34": "art/template2d/sources/fly_court/grunt_34.png",
+   "back": "art/template2d/sources/fly_court/grunt_back.png"
+  }
+ }
+}

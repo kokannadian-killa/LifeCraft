@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 255176,
-  "34": 207096,
-  "back": 227486
+  "front": 245796,
+  "34": 196536,
+  "back": 219852
  },
- "atlas_total_kb": 673.6,
+ "atlas_total_kb": 646.7,
  "source": {
   "concept": "art/template2d/sources/fly_court/grunt_front.png",
   "views": {

@@ -49,4 +49,6 @@ for l in (sys.argv[1:] or list(L)):
     kb=sum(os.path.getsize(os.path.join(a,f)) for a,_,fs in os.walk(f'{ROOT}/{out}') for f in fs if f.startswith('atlas_') and f.endswith('.webp') and '/phone' not in a)/1024
     M['lords'][l]={'title':t['title'],'rules':t['rules'],'replaces':'per-horde bosses of '+', '.join(t['rules']),'dir':f'lords/{l}/','frames':'frames.json','clips':list(CL),'views':['front','34','back'],
       'height_m':t['h'],'sigil':'sigil.png','banner':'banner.webp','phone':True,'kb':round(kb,1),'thumb':'thumb.webp','lore':t['lore']}
+for _k,_e in list(M.get('entries',{}).items())+[('../lords/'+k,e) for k,e in M.get('lords',{}).items()]:   # keep bestiary portraits across rebuilds
+    if os.path.exists(f"{ROOT}/art/sprites/{_k}/portrait.webp"): _e['portrait']='portrait.webp'
 json.dump(M,open(f'{ROOT}/art/sprites/manifest.json','w'),indent=1)
