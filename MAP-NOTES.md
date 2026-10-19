@@ -195,3 +195,38 @@ Rules (`HCFG` in haunts.js):
 - Ruin / medieval variants named `<type>_ruin_<v>`.
 - Optional: species-tagged trees (OSM `leaf_type` / `genus`).
 - Atlases: keep 256 px cells for buildings (phone 128 px) and 192 px for trees (phone 96 px). Keep `pivot_px` at the base centre and give `m_per_px` per view.
+
+## Round 4 (2026-10-18): v28 buildings, props, overlays, terrain/backdrops
+
+**Buildings (v28, `buildings25d.js`).** The mapping is built at runtime from `assets/sprites/manifest.json` keys: `buildings/<kind>[_ruin]_<n|m|w>` (legacy `_a` letters still index). Nothing is hard-coded, and a kind with no art falls back to the old type or to 3D.
+- **Width class:** the closest atlas width to the footprint width (±1.5 m), then hashed by OSM id.
+- **OSM → kind:** amenity pub/bar/restaurant/biergarten → tavern; building or man_made tower/water_tower → watchtower; detached/house/yes over 230 m² → manor; plain small houses get cottage_timber (16%) or cottage_stone (12%). The rest follow the v27 table.
+- **Ruins** (`ruinState(f, A)`):
+  - 12% by OSM id, or 65% when `f.ab` (abandoned=yes, disused=yes, ruins=yes, building=ruins, abandoned:/disused:building).
+  - Rubble for `f.dm` (demolished), abandoned under 30 m², or a ruin roll under 22 m².
+  - Kinds without `_ruin` art stay intact unless abandoned (then rubble).
+- **Manifest:** v28 left its building entries stale, so on merge I regenerated them from each `buildings/*/frames.json`. ArtBot: please keep the manifest in sync.
+
+**Instancing.** One InstancedMesh per variant. The four view atlases (albedo + emissive) are bound to one material, and a per-instance `aView` attribute picks the view in the fragment shader. It chains after the cutaway `onBeforeCompile`. Normal maps are dropped on billboards; props are albedo-only except lamps.
+
+**Props (Artbot2, `assets/sprites/props/`).** Lazy per prop (`propDefs`), with the 3D model kept until each prop's art lands. Scatter is deterministic (from OSM ids and positions):
+- **Roadsides:** lamps from the existing lamp spots; power poles every 45 m on the far verge of major and gravel roads; stop signs where at least 2 road ends meet; mailboxes at the front of each house, two-storey or farmhouse.
+- **Lot lines:** picket fences, dead hedges or overgrown hedges on 55% of houses.
+- **Farms:** a well, a cart and a split-rail front fence at each farmhouse or barn.
+- **Churches:** 9 gravestones and an iron cemetery fence behind each chapel.
+- **Town centres:** stalls and barrels from the existing market spots.
+
+**Live trees.** About 25% of trees use the `*_live_1` variants.
+
+**Overlays (`overlay3d.js`, `assets/overlays/` copied from art-drop/artbot2).**
+- **Selection:** `index.json` "highest min_level <= level".
+- **Level source:** a `lifecraft:level` event, else `LifeCraft.level()`, else app `state.level` (read-only). No public getter exists yet; one is needed from the app owner.
+- **Grade:** baked into fog, hemisphere and moon tints (no LUT post pass on any device; the LUT strip is unused for now).
+- **Decals:** each is one tileable alpha layer on the ground plane (1 draw call).
+- **Debug:** `__lcOverlay.force = "leviathan"`.
+
+**Terrain and backdrops.** `terrain3d.js` maps OSM tags to ArtBot tiles, with a snow overlay Oct–Mar and a procedural fallback. `backdrop3d.js` picks the battle-stage backdrop by biome (river_valley, forest, city, suburb, prairie, plus mountain bboxes for Banff/Jasper/Canmore/Kananaskis).
+
+**Bugs fixed this round.**
+- A trailing comment swallowed `R.built = {...}`, so the scene rebuilt every frame from the terrain commit until 1794dea.
+- Artbot2 root frames.json files carry doubled paths (`views/front/views/front/...`). The loader now collapses them.
