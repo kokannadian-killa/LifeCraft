@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 302312,
-  "34": 244308,
-  "back": 242594
+  "front": 301128,
+  "34": 243888,
+  "back": 241634
  },
- "atlas_total_kb": 770.7,
+ "atlas_total_kb": 768.2,
  "source": {
   "concept": "art/template2d/sources/moss_court/caster_front.png",
   "views": {

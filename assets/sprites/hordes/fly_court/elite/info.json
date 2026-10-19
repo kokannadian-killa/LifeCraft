@@ -1,7 +1,7 @@
 {
  "horde": "fly_court",
  "creature": "elite",
- "name": "Fly Court Elite",
+ "name": "Warden of the Flies",
  "height_m": 2.4,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 138642,
-  "34": 99938,
-  "back": 108344
+  "front": 239858,
+  "34": 190960,
+  "back": 212530
  },
- "atlas_total_kb": 338.8,
+ "atlas_total_kb": 628.3,
  "source": {
   "concept": "art/template2d/sources/fly_court/elite_front.png",
   "views": {

@@ -8,18 +8,18 @@
   }
  },
  "cell": [
-  192,
-  192
+  320,
+  320
  ],
  "cols": 1,
  "rows": 1,
  "atlas": [
-  192,
-  192
+  320,
+  320
  ],
  "pivot_px": [
-  96.0,
-  120.5
+  160.0,
+  200.8
  ],
  "maps": {
   "albedo": "views/front/atlas_albedo.webp",
@@ -28,7 +28,7 @@
  },
  "notes": "pre-rendered decrepit-gothic Blender model, consistent views, painted post (tools/paint25d.py); lit windows in emissive",
  "view": "front",
- "m_per_px": 0.009040275340278944,
+ "m_per_px": 0.005424165204167367,
  "kind": "stump",
  "seed": 2,
  "size_m": [

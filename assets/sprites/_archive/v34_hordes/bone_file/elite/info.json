@@ -1,0 +1,39 @@
+{
+ "horde": "bone_file",
+ "creature": "elite",
+ "name": "Ossuary Knight",
+ "height_m": 2.4,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "injured",
+  "death"
+ ],
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 179602,
+  "34": 165098,
+  "back": 180886
+ },
+ "atlas_total_kb": 513.3,
+ "source": {
+  "concept": "art/template2d/sources/bone_file/elite_front.png",
+  "views": {
+   "front": "art/template2d/sources/bone_file/elite_front.png",
+   "34": "art/template2d/sources/bone_file/elite_34.png",
+   "back": "art/template2d/sources/bone_file/elite_back.png"
+  }
+ }
+}

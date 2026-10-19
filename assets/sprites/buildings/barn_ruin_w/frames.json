@@ -19,7 +19,7 @@
  ],
  "pivot_px": [
   192.0,
-  248.6
+  262.6
  ],
  "maps": {
   "albedo": "views/front/atlas_albedo.webp",
@@ -28,7 +28,7 @@
  },
  "notes": "pre-rendered decrepit-gothic Blender model, consistent views, painted post (tools/paint25d.py); lit windows in emissive",
  "view": "front",
- "m_per_px": 0.06837049921353659,
+ "m_per_px": 0.05684043347835541,
  "views": {
   "front": {
    "dir": "views/front/",

@@ -1,0 +1,34 @@
+{
+ "horde": "stalker",
+ "creature": "chain_lady",
+ "name": "Chain Lady",
+ "height_m": 1.85,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "attack",
+  "hit",
+  "death"
+ ],
+ "vfx": {},
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 151978,
+  "34": 129526,
+  "back": 141982
+ },
+ "atlas_total_kb": 413.6,
+ "source": {
+  "concept": "art-drop/modelsheets/stalkers/chain_lady/front.png",
+  "views": {
+   "front": "art-drop/modelsheets/stalkers/chain_lady/front.png",
+   "34": "art-drop/modelsheets/stalkers/chain_lady/34.png",
+   "back": "art-drop/modelsheets/stalkers/chain_lady/back.png"
+  }
+ }
+}

@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 104406,
-  "34": 84118,
-  "back": 88848
+  "front": 182044,
+  "34": 160398,
+  "back": 167432
  },
- "atlas_total_kb": 270.9,
+ "atlas_total_kb": 497.9,
  "source": {
   "concept": "art/template2d/sources/iron_shades/grunt_front.png",
   "views": {

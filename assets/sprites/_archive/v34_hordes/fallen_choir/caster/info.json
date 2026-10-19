@@ -1,0 +1,39 @@
+{
+ "horde": "fallen_choir",
+ "creature": "caster",
+ "name": "Fallen Choir Caster",
+ "height_m": 1.85,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "injured",
+  "death"
+ ],
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 213938,
+  "34": 186926,
+  "back": 169754
+ },
+ "atlas_total_kb": 557.2,
+ "source": {
+  "concept": "art/template2d/sources/fallen_choir/caster_front.png",
+  "views": {
+   "front": "art/template2d/sources/fallen_choir/caster_front.png",
+   "34": "art/template2d/sources/fallen_choir/caster_34.png",
+   "back": "art/template2d/sources/fallen_choir/caster_back.png"
+  }
+ }
+}

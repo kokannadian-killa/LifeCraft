@@ -19,7 +19,7 @@
  ],
  "pivot_px": [
   64.0,
-  98.05
+  106.15
  ],
  "maps": {
   "albedo": "atlas_albedo.webp",
@@ -28,6 +28,6 @@
  },
  "notes": "pre-rendered (Blender Cycles), camera elev 35deg yaw 45deg ortho; normal = camera space (+X right,+Y up,+Z to camera); mirror x for the opposite side",
  "view": "back",
- "m_per_px": 0.13985740274190903,
+ "m_per_px": 0.11833433151245118,
  "painted": true
 }

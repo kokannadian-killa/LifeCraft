@@ -1,0 +1,34 @@
+{
+ "horde": "stalker",
+ "creature": "the_surveyor",
+ "name": "The Surveyor",
+ "height_m": 1.85,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "attack",
+  "hit",
+  "death"
+ ],
+ "vfx": {},
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 166258,
+  "34": 150268,
+  "back": 151564
+ },
+ "atlas_total_kb": 457.1,
+ "source": {
+  "concept": "art-drop/modelsheets/stalkers/the_surveyor/front.png",
+  "views": {
+   "front": "art-drop/modelsheets/stalkers/the_surveyor/front.png",
+   "34": "art-drop/modelsheets/stalkers/the_surveyor/34.png",
+   "back": "art-drop/modelsheets/stalkers/the_surveyor/back.png"
+  }
+ }
+}
