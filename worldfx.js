@@ -81,7 +81,7 @@ function buildChest(o, cache) {
   const S = shared(), g = new THREE.Group(); let lid = null, lidPivot = new THREE.Group(), sp = null;
   const m = F.models.chest, sdef = peek("chests", cache ? "loot_cache" : CHEST_ART[o.rarity] || "chest_common", () => { o.rebuild = true; });
   if (sdef) { // ArtBot 2.5D chest / loot cache (closed -> opening -> open + loot_burst; cache hidden -> found -> found_loop -> sealing)
-    sp = makeBillboard(sdef, { i: o.seed * 10, /* real height from the manifest (chest 0.6 m, cache 0.5 m) */ faceMirror: true, puppet: { bob: 0 } }); sp.face = o.seed * 6.28;
+    sp = makeBillboard(sdef, { i: o.seed * 10, /* game-readable, not the manifest's real 0.6 / 0.5 m (a phone at chase cam could not read them) */ height: cache ? 0.85 : (o.rarity === "epic" || o.rarity === "legendary" ? 1.1 : 1.0), faceMirror: true, puppet: { bob: 0 } }); sp.face = o.seed * 6.28;
     sp.play(cache ? "hidden" : "closed"); g.add(sp.node);
   } else if (m) {
     const c = cloneModel(m), inner = c.children[0];

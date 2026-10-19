@@ -24,8 +24,20 @@ export function avatar(R, s, dt, me) {
   if (!a.node.parent) R.world.add(a.node);
   const walking = !!s.walking, run = walking && (s.speed || 0) > 2.6, want = walking ? (run && a.has("run") ? "run" : "walk") : "idle";
   if (s.moveHeading != null) a.face = headingToWorld(s.moveHeading);
-  if (a.curAnim !== want) a.play(want);
+  // debug / screenshots: __lcMapSprites.force = { view: "front"|"back"|"side", clip: "walk" } poses the avatar
+  const fo = M.force; let want2 = want;
+  if (fo) { const cp0 = camP(R); if (fo.view && cp0) { const toCam = Math.atan2(cp0.y - me[1], cp0.x - me[0]); a.face = toCam + (fo.view === "back" ? Math.PI : fo.view === "side" ? Math.PI / 2 : 0); } if (fo.clip && a.has(fo.clip)) want2 = fo.clip; }
+  if (a.curAnim !== want2) a.play(want2);
   a.node.position.set(me[0], me[1], 0); a.update(dt, camP(R));
+  // Player fill / rim: the back view faces away from the torch and read as a dark cut-out. A short-range warm fill
+  // sits 1.6 m camera-side at chest height (stronger on the back view); the back sheet also gets a faint emissive lift.
+  if (!M.fill) { M.fill = new THREE.PointLight(0xffd9b8, 1.4, 5.5, 1.6); M.fill.name = "player-fill"; }
+  if (M.fill.parent !== R.world) R.world.add(M.fill);
+  const cp = camP(R), back = a.view === "back"; let fx = 0, fy = -1;
+  if (cp) { const dx = cp.x - me[0], dy = cp.y - me[1], L = Math.hypot(dx, dy) || 1; fx = dx / L; fy = dy / L; }
+  M.fill.position.set(me[0] + fx * 1.6, me[1] + fy * 1.6, 1.5); M.fill.intensity = back ? 5 : 3;
+  // the warden turnaround is painted near-black (mean albedo ~40/255): lift the albedo, most on the back sheet
+  if (a.mat && a.mat.color) { const k = back ? 1.7 : a.view === "34" ? 1.35 : 1.25; if (a.mat.color.r !== k) a.mat.color.setScalar(k); }
   if (walking) { M.stepT = (M.stepT || 0) + dt; if (M.stepT > (run ? 0.32 : 0.48)) { M.stepT = 0; try { const S = window.LifeCraftSound; if (S && S.events && S.events.includes("footstep")) S.play("footstep"); } catch {} } } // footstep hook
   M.stats.avatar = { dir: a.dir, clip: a.curAnim };
   return true;
@@ -39,6 +51,7 @@ export function npc(R, key, src, x, y, face, frameNo, dt) {
   const def = peek("npcs", name); if (!def) return false;
   let n = M.npcs.get(key);
   if (!n || n.b.def !== def) { if (n) n.b.release(); n = { b: makeBillboard(def, { height: 1.75, i: M.npcs.size }) }; R.world.add(n.b.node); M.npcs.set(key, n); }
+  if (M.pin && M.pin[name] && R.me) { x = R.me[0] + M.pin[name][0]; y = R.me[1] + M.pin[name][1]; face = -Math.PI / 2; } // debug / screenshots: pin a named NPC next to the player, facing the camera
   if (face != null) n.b.face = face; else if (n.x != null && Math.hypot(x - n.x, y - n.y) > 0.01) n.b.face = Math.atan2(y - n.y, x - n.x);
   n.x = x; n.y = y; n.seen = frameNo; n.b.node.position.set(x, y, 0); n.b.update(dt, camP(R));
   return true;

@@ -1,0 +1,148 @@
+// ArtBot "2.5D everything": OSM buildings and trees drawn as painted billboards (instanced, one atlas per view).
+// Schema (ArtBot frames.json, canonical; see MAP-NOTES "Building / tree billboard spec"):
+//   root: size_m [w,h,d], height_m, kind, view_rule, views { front|34|side|back: { dir } }, phone/ = 50 % atlases
+//   view: cell [w,h], pivot_px (base centre = model centre on the ground), m_per_px, maps { albedo, normal, emissive (lit windows) }
+// Buildings: the 3D footprint box stays in the scene depth-only (colorWrite false) for depth, CPU occlusion /
+// picking (R.occ) and the cutaway; the billboard stands at the footprint centre, turned to the camera, with the view
+// picked from the angle between the building front and the camera (front <=30, 34 30-70, side 70-110 (both
+// mirrored on the other side), back >110). Width is scaled to the footprint, height to OSM (height / levels).
+// Trees: single view, instanced, sway clip (all instances of a variant share the frame, two phase groups).
+// Nothing swaps in until every atlas of the set has loaded; until then realm3d keeps the 3D cottages / trees.
+import * as THREE from "./vendor/three.module.min.js";
+import { peek } from "./sprites25d.js";
+
+// ArtBot v27 building types -> variant letters (assets/sprites/buildings/<type>_<v>/). Loaded per type, on first use.
+export const TYPES = { house: "abc", two_storey: "ab", shed: "ab", garage: "ab", apartment: "ab", shop: "abc", chapel: "a", school: "ab",
+  farmhouse: "ab", barn: "ab", grain_bins: "abc", elevator: "a", warehouse: "ab" };
+// Ruin slot (ArtBot's destroyed / medieval houses are next): RUINS[type] = variant letters of "<type>_ruin_<v>"; a building
+// becomes a ruin with chance RUIN_CHANCE (deterministic per OSM id) once that type has ruin art. Empty until it ships.
+export const RUINS = {}; export let RUIN_CHANCE = 0.12;
+export function setRuins(map, chance) { Object.assign(RUINS, map || {}); if (chance != null) RUIN_CHANCE = chance; }
+const ELEV_RE = /elevator|pool|ugg|cargill|richardson|viterra|parrish|p&h|paterson|louis dreyfus|bunge/i;
+// OSM tags (f.b raw building=, f.am amenity, f.lv levels, f.h metres, f.k realmParse kind, f.t "s" = silo) -> type
+export function typeOf(f, A) {
+  const b = String(f.b || "").toLowerCase(), k = f.k || "", lv = f.lv || 0, h = f.h || 0;
+  if (f.t === "s") return h > 15 || ELEV_RE.test(f.n || "") ? "elevator" : "grain_bins";
+  if (/^(garage|garages|carport)$/.test(b)) return "garage";
+  if (/^(shed|hut)$/.test(b)) return "shed";
+  if (/^(apartments|dormitory)$/.test(b)) return "apartment";
+  if (/^(retail|commercial|shop|supermarket|kiosk)$/.test(b)) return "shop";
+  if (k === "chapel" || /^(church|chapel|cathedral)$/.test(b) || f.am === "place_of_worship") return "chapel";
+  if (/^(school|kindergarten|college|university)$/.test(b) || k === "hall") return "school";
+  if (/^(farm|farm_auxiliary)$/.test(b)) return "farmhouse";
+  if (/^(barn|cowshed|stable)$/.test(b) || (!b && k === "barn")) return "barn";
+  if (/^(silo|storage_tank)$/.test(b)) return h > 15 || ELEV_RE.test(f.n || "") ? "elevator" : "grain_bins";
+  if (/^(industrial|warehouse)$/.test(b)) return "warehouse";
+  if (!b && k === "barn") return "barn";
+  if (A > 600) return "warehouse"; // big untyped "yes" boxes (malls, depots) never read as a cottage
+  return lv >= 2 || h >= 7.5 || A > 170 ? "two_storey" : "house"; // house / detached / residential / bungalow / yes / default
+}
+const hid = (f) => { const v = f.id || (f.c && f.c[0] ? f.c[0][0] * 1e5 + f.c[0][1] * 1e3 : 1); const x = Math.sin(v * 12.9898) * 43758.5453; return x - Math.floor(x); };
+const TREES = { spruce: ["dead_spruce_1", "dead_spruce_2"], poplar: ["dead_poplar_1", "dead_poplar_2"], birch: ["dead_birch_1", "dead_birch_2"], shrub: ["bare_shrub_1", "bare_shrub_2"], stump: ["stump_1", "stump_2"] };
+const VIEWS = ["front", "34", "side", "back"];
+const B = { types: new Map(), tdefs: null, held: new Set(), mats: new Map(), stats: { buildings: 0, trees: 0, meshes: 0 }, plane: null };
+window.__lcBuildings = B;
+
+function plane() { if (!B.plane) { B.plane = new THREE.PlaneGeometry(1, 1).rotateX(Math.PI / 2).translate(0, 0, 0.5); B.plane.userData.keep = true; } return B.plane; }
+function hold(def) { if (def && def.rec && !B.held.has(def)) { def.rec.refs++; B.held.add(def); } }
+function gather(cat, names, onReady) {
+  const out = {}; let ok = true;
+  for (const n of names) { const d = peek(cat, n, onReady); if (!d || d.disposed) ok = false; else out[n] = d; }
+  return ok ? out : null;
+}
+// All building / tree defs, or null while any is still loading (onReady fires when one lands).
+export function ready(onReady) {
+  if (!B.tdefs) { B.tdefs = gather("trees", Object.values(TREES).flat(), onReady); if (B.tdefs) Object.values(B.tdefs).forEach(hold); }
+  return { trees: B.tdefs };
+}
+const namesOf = (type) => [...(TYPES[type] || "")].map((v) => type + "_" + v).concat([...(RUINS[type] || "")].map((v) => type + "_ruin_" + v));
+// Defs for every variant of one building type (null while loading; onReady fires as each lands).
+export function defsFor(type, onReady) {
+  let t = B.types.get(type); if (t && t.defs && !Object.values(t.defs).some((d) => d.disposed)) return t.defs;
+  const defs = gather("buildings", namesOf(type), onReady); if (defs) { Object.values(defs).forEach(hold); B.types.set(type, { defs }); }
+  return defs;
+}
+const allDefs = () => { const o = {}; for (const t of B.types.values()) Object.assign(o, t.defs); return o; };
+const sheetOf = (def, v) => (def.views && def.views[v]) || (v === "front" ? def.sheet : null);
+function mat(key, sh, cut) { // shared per (variant, view): base textures, no clones
+  let m = B.mats.get(key); if (m) return m;
+  const T = sh.maps;
+  m = new THREE.MeshLambertMaterial({ map: T.albedo.e.t, normalMap: T.normal ? T.normal.e.t : null, emissiveMap: T.emissive ? T.emissive.e.t : null, emissive: T.emissive ? 0xffffff : 0x000000, alphaTest: 0.4, side: THREE.DoubleSide });
+  if (m.normalMap) m.normalScale = new THREE.Vector2(1.1, 1.1);
+  if (sh.meta.cols > 1) { m.map = m.map.clone(); m.map.repeat.set(1 / sh.meta.cols, 1 / sh.meta.rows); m.map.needsUpdate = true; if (m.normalMap) { m.normalMap = m.normalMap.clone(); m.normalMap.repeat.copy(m.map.repeat); m.normalMap.needsUpdate = true; } if (m.emissiveMap) { m.emissiveMap = m.emissiveMap.clone(); m.emissiveMap.repeat.copy(m.map.repeat); m.emissiveMap.needsUpdate = true; } m.userData.anim = true; }
+  m = cut ? cut(m) : m; m.userData.sheet = sh; B.mats.set(key, m); return m;
+}
+// variant: the painted widths closest to the footprint (within 1.5 m of the best), then one of those by OSM id; ruin slot
+function pickVariant(type, w, f) {
+  const defs = B.types.get(type).defs, u = hid(f), ruins = [...(RUINS[type] || "")].map((v) => type + "_ruin_" + v).filter((n) => defs[n]);
+  const pool = ruins.length && u < RUIN_CHANCE ? ruins : [...TYPES[type]].map((v) => type + "_" + v).filter((n) => defs[n]);
+  const dw = (n) => Math.abs(sizeOf(defs[n])[0] - w), best = Math.min(...pool.map(dw)), near = pool.filter((n) => dw(n) <= best + 1.5);
+  return near[Math.floor(hid({ id: (f.id || 1) * 7 + 3 }) * near.length) % near.length];
+}
+function sizeOf(def) { const m = def.root || def.meta || {}; return m.size_m || [8, m.height_m || 8, 10]; }
+const heightOf = (def) => (def.root && def.root.height_m) || sizeOf(def)[1];
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+
+// houses: [{ x, y, w, d, face, h (OSM metres or 0), type, f }] (metres, world group). Returns a Group or null.
+export function buildHouses(R, list, cut) {
+  if (!list.length) return null; const D = allDefs();
+  const g = new THREE.Group(); g.name = "buildings25d";
+  const items = list.map((o) => {
+    const name = pickVariant(o.type, o.w, o.f), def = D[name], sz = sizeOf(def);
+    const sx = Math.max(0.6, Math.min(1.8, o.w / sz[0])), sy = o.h ? Math.max(0.7, Math.min(1.7, o.h / heightOf(def))) : sx;
+    return { x: o.x, y: o.y, face: o.face, type: o.type, name, def, sx, sy };
+  });
+  const by = new Map(); // "name|view" -> InstancedMesh (capacity = houses of that variant)
+  for (const it of items) for (const v of VIEWS) { const k = it.name + "|" + v; if (!by.has(k)) by.set(k, { n: 0, v, name: it.name }); by.get(k).n++; }
+  for (const [k, b] of by) {
+    const sh = sheetOf(D[b.name], b.v); if (!sh) { by.delete(k); continue; }
+    const im = new THREE.InstancedMesh(plane(), mat(k, sh, cut), b.n); im.count = 0; im.name = "bb-" + k; im.frustumCulled = false; im.userData.sh = sh; b.im = im; g.add(im);
+  }
+  g.userData.items = items; g.userData.by = by; g.userData.kind = "houses"; g.userData.camKey = "";
+  B.stats.buildings = items.length; B.stats.meshes = by.size;
+  return g;
+}
+// trees: [{ x, y, r (0..1 hash), kind? ("spruce"|"poplar"|"birch"|"shrub"|"stump"), s (scale) }]
+export function buildTrees(R, list, cut) {
+  if (!B.tdefs || !list.length) return null;
+  const g = new THREE.Group(); g.name = "trees25d"; const by = new Map();
+  const items = list.map((t) => {
+    const kinds = t.kind && TREES[t.kind] ? TREES[t.kind] : t.r < 0.05 ? TREES.stump : t.r < 0.16 ? TREES.shrub : t.r < 0.55 ? TREES.spruce : t.r < 0.8 ? TREES.poplar : TREES.birch;
+    const name = kinds[Math.floor(t.r * 997) % kinds.length], phase = Math.floor(t.r * 131) % 2;
+    return { ...t, name, k: name + "|" + phase, mir: t.r * 7 % 1 < 0.5 };
+  });
+  for (const it of items) { if (!by.has(it.k)) by.set(it.k, { n: 0, name: it.name, phase: +it.k.split("|")[1] }); by.get(it.k).n++; }
+  for (const [k, b] of by) {
+    const def = B.tdefs[b.name], sh = sheetOf(def, "front"); if (!sh) { by.delete(k); continue; }
+    const m = mat("tree|" + k, sh, cut); const im = new THREE.InstancedMesh(plane(), m, b.n); im.count = 0; im.name = "tree-" + k; im.frustumCulled = false; im.userData.sh = sh; im.userData.phase = b.phase; b.im = im; g.add(im);
+  }
+  g.userData.items = items; g.userData.by = by; g.userData.kind = "trees"; g.userData.camKey = "";
+  B.stats.trees = items.length;
+  return g;
+}
+const M4 = new THREE.Matrix4(), T1 = new THREE.Matrix4(), T2 = new THREE.Matrix4(), RZ = new THREE.Matrix4(), SC = new THREE.Matrix4();
+function place(im, i, x, y, a, sh, sx, sy, mir) { // plane faces the camera direction a; pivot_px at (x, y, 0)
+  const [cw, ch] = sh.meta.cell, mpp = sh.meta.m_per_px || 0.05, piv = sh.meta.pivot_px || [cw / 2, ch];
+  const W = cw * mpp * sx, H = ch * mpp * sy, ox = (0.5 - piv[0] / cw) * W * (mir ? -1 : 1), oz = -(ch - piv[1]) / ch * H;
+  T1.makeTranslation(x, y, 0); RZ.makeRotationZ(a + Math.PI / 2); T2.makeTranslation(ox, 0, oz); SC.makeScale(mir ? -W : W, 1, H);
+  M4.copy(T1).multiply(RZ).multiply(T2).multiply(SC); im.setMatrixAt(i, M4);
+}
+// Per frame: re-face to the camera and re-bucket by view; skipped while the camera has not moved.
+export function update(R, grp, t) {
+  if (!grp || !R.camW) return;
+  const [cx, cy] = R.camW, key = Math.round(cx * 4) + "," + Math.round(cy * 4);
+  if (grp.userData.kind === "trees") { // sway: one frame index per variant phase (cheap, no per-instance attribute)
+    for (const b of grp.userData.by.values()) { const m = b.im.material, sh = b.im.userData.sh, c = sh.meta.clips && (sh.meta.clips.sway || sh.meta.clips.idle); if (c && c.count > 1 && m.map) { const f = c.start + Math.floor(t * (c.fps || 5) + b.phase * 3) % c.count, col = f % sh.meta.cols, row = Math.floor(f / sh.meta.cols); m.map.offset.set(col / sh.meta.cols, 1 - (row + 1) / sh.meta.rows); if (m.normalMap) m.normalMap.offset.copy(m.map.offset); if (m.emissiveMap) m.emissiveMap.offset.copy(m.map.offset); } }
+  }
+  if (grp.userData.camKey === key) return; grp.userData.camKey = key;
+  for (const b of grp.userData.by.values()) b.im.count = 0;
+  for (const it of grp.userData.items) {
+    const a = Math.atan2(cy - it.y, cx - it.x);
+    if (grp.userData.kind === "trees") { const b = grp.userData.by.get(it.k); if (!b) continue; const s = it.s || 1; place(b.im, b.im.count++, it.x, it.y, a, b.im.userData.sh, s, s, it.mir); continue; }
+    const rel = wrap(it.face - a), ad = Math.abs(rel), v = ad <= 0.52 ? "front" : ad <= 1.22 ? "34" : ad <= 1.92 ? "side" : "back";
+    let b = grp.userData.by.get(it.name + "|" + v); if (!b) b = grp.userData.by.get(it.name + "|front"); if (!b) continue;
+    place(b.im, b.im.count++, it.x, it.y, a, b.im.userData.sh, it.sx, it.sy, (v === "34" || v === "side") && rel < 0);
+  }
+  for (const b of grp.userData.by.values()) { b.im.instanceMatrix.needsUpdate = true; b.im.visible = b.im.count > 0; }
+}
+export function stats() { return { ...B.stats, mats: B.mats.size }; }

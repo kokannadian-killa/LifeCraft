@@ -66,7 +66,7 @@ export function loadBillboard(dir, opts = {}) {
     }
     const main = views.front || sheet(dir, meta);
     if (!(await settle([main, ...Object.values(views)]))) return null;
-    const def = { dir, key, rec, meta: main.meta, sheet: main, views, additive: opts.additive != null ? !!opts.additive : !!meta.additive,
+    const def = { dir, key, rec, root: meta, meta: main.meta, sheet: main, views, additive: opts.additive != null ? !!opts.additive : !!meta.additive,
       height: opts.height_m || (info && info.height_m) || meta.height_m || 1.8, entry: opts };
     rec.def = def; return def;
   })();

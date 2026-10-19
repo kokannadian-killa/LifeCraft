@@ -1771,11 +1771,12 @@ function realmParse(json) {
     const c = e.geometry.map((g) => [R5(g.lat), R5(g.lon)]);
     let f = null;
     if (t.man_made === "petroleum_well") { f = { t: "p", k: "pumpjack" }; f.n = ""; f.c = [c[0]]; out.push(f); continue; }
-    if (t.man_made === "silo" || t.man_made === "storage_tank" || /grain_silo|silo/.test(t.building || "")) { f = { t: "s", k: "silo", h: parseFloat(t.height) || 0 }; f.n = t.name || ""; f.c = c; out.push(f); continue; }
+    if (t.man_made === "silo" || t.man_made === "storage_tank" || /grain_silo|silo/.test(t.building || "")) { f = { t: "s", k: "silo", h: parseFloat(t.height) || 0 }; f.n = t.name || ""; if (e.id) f.id = e.id; f.mm = t.man_made || t.building || ""; f.c = c; out.push(f); continue; }
     if (t.building) {
       f = { t: "b", k: t.amenity === "place_of_worship" || t.building === "church" ? "chapel" : t.building === "school" ? "hall" : /barn|farm_auxiliary|cowshed|stable|shed|greenhouse/.test(t.building) ? "barn" : /^(farm|house|detached|yes)$/.test(t.building) ? "home" : "" };
       // Height in metres: explicit height, else levels x 3 m, else a typical value for the building type.
       const hh = parseFloat(t.height), lv = parseFloat(t["building:levels"]);
+      f.b = t.building; if (t.amenity) f.am = t.amenity; if (t.shop) f.b = f.b === "yes" ? "retail" : f.b; if (isFinite(lv) && lv > 0) f.lv = lv; if (e.id) f.id = e.id; // raw OSM type / levels / id for the 2.5D building styles
       f.h = isFinite(hh) && hh > 1 ? Math.min(80, hh) : isFinite(lv) && lv > 0 ? Math.min(80, lv * 3 + 1) : /garage|shed|carport|roof/.test(t.building) ? 3 : /apartments|commercial|retail|school|church|industrial|office/.test(t.building) ? 9 : 0;
     }
     else if (t.barrier) f = { t: "x", k: t.barrier === "hedge" ? "hedge" : t.barrier === "wall" ? "wall" : "fence" };
@@ -1934,7 +1935,16 @@ function glFrame(el, cam) {
       walking: !!(geo.walk || Object.keys(geo.keys).length || (geo.movedAt && performance.now() - geo.movedAt < 700)), moveHeading: geo.moveHeading || 0, speed: geo.speed || 0 });
     markSprites(el, gl3d.stats);
     // Ambient life (wanderers, late textures) redraws at ~12 fps on its own timer, never through geo.raf.
-    if (!gl3d.tick) gl3d.tick = setInterval(() => { const w = document.getElementById("world"); if (gl3d.full && w && !document.hidden && !geo.raf) applyCamera(); }, 85);
+    // Idle frames: ~12 fps while anything moves (player, camera, stage, chest, haunt); after 2 s of stillness the
+    // ambient redraw drops to ~5 fps (idle sprite loops, flicker, snow still breathe), 2 fps with reduced motion.
+    if (!gl3d.tick) gl3d.tick = setInterval(() => {
+      const w = document.getElementById("world"); if (!gl3d.full || !w || document.hidden || geo.raf) return;
+      const now = performance.now(), p = stand(), key = p.lat.toFixed(6) + "," + p.lng.toFixed(6) + "," + geo.bearing.toFixed(1) + "," + geo.pitch.toFixed(1) + "," + world.zoom + "," + (geo.walk ? 1 : 0) + Object.keys(geo.keys).length;
+      if (key !== gl3d.idleKey || (gl3d.mod.busy && gl3d.mod.busy())) { gl3d.idleKey = key; gl3d.lastMove = now; }
+      const still = now - (gl3d.lastMove || 0) > 2000, gap = !still ? 0 : document.body.classList.contains("reduce") ? 500 : 200;
+      gl3d.idle = still; if (gap && now - (gl3d.lastDraw || 0) < gap) return;
+      gl3d.lastDraw = now; applyCamera();
+    }, 85);
   } catch (e) { gl3d.failed = true; artSettle(); console.warn("3D realm off:", e); el.classList.remove("gl-on", "gl-full"); return false; }
   if (!artGate.settled && gl3d.stats && gl3d.stats.roads > 0) setTimeout(artSettle, 1500); // first 3D streets drawn
   const a = Math.min(1, geo.pitch / 30);

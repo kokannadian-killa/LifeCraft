@@ -9,6 +9,7 @@ import * as HAUNT from "./haunts.js";
 import * as MS from "./mapsprites.js";
 import * as AMB from "./ambient3d.js";
 import { peek as peekSprite } from "./sprites25d.js";
+import * as BB25 from "./buildings25d.js";
 window.__lcRuralMats = RURAL.ruralMats;
 
 const RADIUS = 210;          // metres of world built around the player (fog hides everything past ~150 m)
@@ -293,6 +294,17 @@ export function cutMaterial(m, cutU, instRadius = 1.4) {
   return m;
 }
 // JS mirror of CUT_GLSL for one house (used by occlusion, so a cut house never hides anything).
+// Footprint -> billboard placement: centre, width along the longest edge, depth across, front facing the nearest road.
+function bbFoot(pts, f, A, seed, roadsP) {
+  const ring = cleanRing(pts); let cx = 0, cy = 0; ring.forEach((p) => { cx += p[0]; cy += p[1]; }); cx /= ring.length; cy /= ring.length;
+  let best = 0, ux = 1, uy = 0;
+  for (let i = 0; i < ring.length; i++) { const a = ring[i], b = ring[(i + 1) % ring.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > best) { best = L; ux = (b[0] - a[0]) / L; uy = (b[1] - a[1]) / L; } }
+  let w0 = 1e9, w1 = -1e9, d0 = 1e9, d1 = -1e9; for (const p of ring) { const u = (p[0] - cx) * ux + (p[1] - cy) * uy, v = -(p[0] - cx) * uy + (p[1] - cy) * ux; w0 = Math.min(w0, u); w1 = Math.max(w1, u); d0 = Math.min(d0, v); d1 = Math.max(d1, v); }
+  let nx = -uy, ny = ux, bd = 1e12; // front = the long side facing the nearest road
+  for (const r of roadsP) for (let i = 0; i < r.length - 1; i++) { const a = r[i], b = r[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1e-9, t = Math.max(0, Math.min(1, ((cx - a[0]) * dx + (cy - a[1]) * dy) / L2)), px = a[0] + t * dx - cx, py = a[1] + t * dy - cy, d = px * px + py * py; if (d < bd) { bd = d; const side = px * -uy + py * ux; nx = side >= 0 ? -uy : uy; ny = side >= 0 ? ux : -ux; } }
+  const garage = /garage|shed|carport/.test(f.k || "") || A < 45;
+  return { x: cx, y: cy, w: w1 - w0, d: d1 - d0, face: Math.atan2(ny, nx), h: f.h || 0, garage, seed };
+}
 function houseCut(o, cam, me) {
   const abx = me[0] - cam[0], aby = me[1] - cam[1], L2 = Math.max(1e-3, abx * abx + aby * aby);
   const t = ((o.cx - cam[0]) * abx + (o.cy - cam[1]) * aby) / L2;
@@ -399,7 +411,7 @@ function init(canvas) {
   return R;
 }
 
-function build(s, cx, cy, skip) {
+function build(s, cx, cy, skip, rad) {
   // cx,cy: build centre in metres. Features from every loaded cell, culled to RADIUS.
   if (R.group) { R.world.remove(R.group); R.group.traverse((o) => { if (o.geometry && o.geometry !== R.treeGeo && !o.geometry.userData.keep) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); /* frees instanceMatrix/instanceColor GL buffers (leaked ~65 per rebuild) */ }); }
   // Batches per material and per quadrant around the build centre: still few draw calls, but the
@@ -409,12 +421,16 @@ function build(s, cx, cy, skip) {
   const quad = (pts) => { let x = 0, y = 0; for (const p of pts) { x += p[0]; y += p[1]; } x /= pts.length; y /= pts.length; return (x > cx ? 1 : 0) + (y > cy ? 2 : 0); };
   let B = Q[0];
   const walkways = []; // sidewalk segments for ambient wanderers
-  const toM = s.toM, R2 = RADIUS * RADIUS;
+  const toM = s.toM, R2 = (rad || RADIUS) * (rad || RADIUS);
   const trees = [], spots = { lamp: [], grave: [], stall: [], barrel: [], cart: [], well: [] };
   let houses = 0, roads = 0, nearHouses = [];
   const near = (pts) => pts.some((p) => (p[0] - cx) ** 2 + (p[1] - cy) ** 2 < R2);
   const gravel = [], seen = new Set(), rsp = { barns: [], hay: [], fence: [], belt: [], gravelLines: [] }, RL = RURAL.lists(), rctx = { cx, cy, near2: PROP_R2, far2: R2, pointIn, area, hashStr };
   const prairie = RURAL.prairie(s.me, s.feats); R.prairie = prairie.length;
+  // ArtBot 2.5D buildings / trees: once every atlas is in, houses become painted billboards (their 3D box stays depth-only)
+  const bbCb = () => { clearTimeout(R.bbT); R.bbT = setTimeout(() => { if (R.built) R.built.ver = "art"; }, 600); }; // one rebuild once a batch has landed
+  const BBD = s.bb25 === false ? {} : BB25.ready(bbCb), bbOn = s.bb25 !== false;
+  const roadsP = [], bbList = [], DQ = { wall: new Batch(), lit: new Batch(), roof: new Batch() };
   for (const f of prairie.length ? s.feats.concat(prairie) : s.feats) {
     const id = f.t + f.c[0][0] + "," + f.c[0][1] + "," + f.c.length;
     if (seen.has(id)) continue; seen.add(id); // features straddling two cells come twice
@@ -422,14 +438,18 @@ function build(s, cx, cy, skip) {
     if (!near(pts) && !(f.t === "g" && pts.length > 3 && pointIn(pts, cx, cy))) continue; // big fields: player inside
     B = Q[quad(pts)];
     if (f.t === "g" && (f.k === "field" || f.k === "yard" || f.k === "scrub")) flatPoly(B.grass, pts, 0.01, 10, f.k === "field" ? [0.95, 0.72, 0.42] : f.k === "yard" ? [0.7, 0.6, 0.5] : [0.75, 0.7, 0.55]);
+    if (f.t === "s" && bbOn && pts.length >= 3 && near(pts)) { // silos: painted grain bins / elevator once that art is in
+      const A1 = Math.abs(area(pts)), ty = BB25.typeOf(f, A1);
+      if (BB25.defsFor(ty, bbCb)) { const o = house(DQ.wall, DQ.lit, DQ.roof, pts, Math.max(6, f.h || (ty === "elevator" ? 28 : 8)), hashStr(id) * 1000, true); if (o) bbList.push({ ...bbFoot(pts, f, A1, 0, roadsP), type: ty, f }); continue; }
+    }
     if (RURAL.scatter(f, pts, id, RL, rctx)) continue;
-    if (f.t === "b" && f.k === "barn" && rsp.barns.length < 6 && peekSprite("props", "ruined_barn")) { // ArtBot ruined barn billboard replaces the box near the player
+    if (f.t === "b" && f.k === "barn" && rsp.barns.length < 6 && !(bbOn && BB25.defsFor(BB25.typeOf(f, Math.abs(area(pts))), bbCb)) && peekSprite("props", "ruined_barn")) { // v27 painted barn types win // ArtBot ruined barn billboard replaces the box near the player
       const mx = pts.reduce((a, p) => a + p[0], 0) / pts.length, my = pts.reduce((a, p) => a + p[1], 0) / pts.length;
       if ((mx - cx) ** 2 + (my - cy) ** 2 < 140 * 140) { rsp.barns.push([mx, my, Math.max(0.8, Math.min(1.6, Math.sqrt(Math.abs(area(pts))) / 12))]); continue; }
     }
     if (f.t === "b") nearHouses.push([f, pts, Math.min(...pts.map((p) => (p[0] - cx) ** 2 + (p[1] - cy) ** 2))]);
     else if (f.t === "r") {
-      roads++;
+      roads++; if (f.k !== "path") roadsP.push(pts);
       if (f.k === "path") ribbon(B.path, pts, 2.4, 0.06, 4, [0.9, 0.85, 0.8]);
       else if (f.gravel) { ribbon(B.dirt, pts, 7, 0.04, 6, [0.85, 0.8, 0.72]); if (rsp.gravelLines.length < 40 && pts.some((p) => (p[0] - cx) ** 2 + (p[1] - cy) ** 2 < 100 * 100)) rsp.gravelLines.push(pts); for (let i = 0; i < pts.length - 1 && gravel.length < 60; i++) if (Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) > 25) gravel.push([pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]]); continue; } // gravel range road: no lanterns, no verge trees
       else {
@@ -501,11 +521,18 @@ function build(s, cx, cy, skip) {
     if (d2 < 60 * 60) nearList.push({ id: f.c[0].join(), pts });
     B = Q[quad(pts)];
     const h = f.h || (f.k === "chapel" ? 9 : 5.2 + hash(seed) * 2.3);
-    const o = house(B.wall, B.lit, B.roof, pts, h, seed * 1000, d2 > LOD_NEAR * LOD_NEAR); houses++; sumH += h; sumA += Math.abs(area(pts));
+    const A0 = Math.abs(area(pts)), bbType = bbOn && A0 < 6000 ? BB25.typeOf(f, A0) : null, bbOk = !!(bbType && BB25.defsFor(bbType, bbCb)); // per-type art, loaded on first use (3D until it lands)
+    const o = bbOk ? house(DQ.wall, DQ.lit, DQ.roof, pts, h, seed * 1000, true) : house(B.wall, B.lit, B.roof, pts, h, seed * 1000, d2 > LOD_NEAR * LOD_NEAR); houses++;
+    if (bbOk && o) bbList.push({ ...bbFoot(pts, f, A0, seed, roadsP), type: bbType, f }); sumH += h; sumA += Math.abs(area(pts));
     if (o && d2 < OCC_R * OCC_R) occ.push(o);
   }
   const group = new THREE.Group();
   Q.forEach((B, qi) => { for (const k in B) { const g = B[k].geom(); if (g) { const m = new THREE.Mesh(g, R.M[k]); m.name = k; m.userData.q = qi; group.add(m); } } });
+  if (bbList.length) { // depth-only footprint boxes (+ cutaway shader) after the billboards, then the billboards
+    if (!R.M.depth) R.M.depth = cutMat(new THREE.MeshBasicMaterial({ colorWrite: false }));
+    for (const k in DQ) { const g = DQ[k].geom(); if (g) { const m = new THREE.Mesh(g, R.M.depth); m.name = "depth-" + k; m.renderOrder = 2; group.add(m); } }
+    const bg = BB25.buildHouses(R, bbList, cutMat); if (bg) group.add(bg); R.bbHouses = bg;
+  } else R.bbHouses = null;
   R.nearList = nearList; R.occ = occ; R.walkways = walkways; R.wanderers = [];
   const A = R.art && R.art.ready ? R.art.models : null;
   let propCount = 0;
@@ -520,7 +547,9 @@ function build(s, cx, cy, skip) {
     return list.length;
   };
   const treeParts = A && [A.tree1, A.tree2, A.tree3].map((x) => x && R.mergedParts(x)).filter(Boolean);
-  if (trees.length && treeParts && treeParts.length) {
+  R.bbTrees = null;
+  if (trees.length && BBD.trees) { const tg = BB25.buildTrees(R, trees.map(([x, y, r]) => ({ x, y, r, s: 0.85 + hash(r * 5.3) * 0.5 })), cutMat); if (tg) { group.add(tg); R.bbTrees = tg; } }
+  else if (trees.length && treeParts && treeParts.length) {
     const by = treeParts.map(() => []);
     trees.forEach(([x, y, r]) => by[Math.floor(hash(r * 3.7) * by.length) % by.length].push([x, y, r * 6.28, r]));
     by.forEach((list, i) => instance(treeParts[i], list, (t) => 0.85 + t[3] * 0.55, "trees"));
@@ -575,11 +604,14 @@ export function frame(s) {
   let inside = "";
   for (const h of R.nearList || []) if (pointIn(h.pts, me[0], me[1])) { inside = h.id; break; }
   if (R.built && R.built.skip && !inside && (R.nearSkip || []).some((h) => pointIn(h.pts, me[0], me[1]))) inside = R.built.skip;
-  if (!R.built || R.built.ver !== s.ver || R.built.key !== key || Math.hypot(me[0] - R.built.x, me[1] - R.built.y) > REBUILD_AT || inside !== R.built.skip) {
+  if (!R.built || R.built.partial || R.built.ver !== s.ver || R.built.key !== key || Math.hypot(me[0] - R.built.x, me[1] - R.built.y) > REBUILD_AT || inside !== R.built.skip) {
     const skipPts = inside && (R.nearList || []).find((h) => h.id === inside);
-    const why = !R.built ? "first" : R.built.ver !== s.ver ? "ver" : R.built.key !== key ? "origin" : inside !== R.built.skip ? "skip" : "move";
+    const why = !R.built ? "first" : R.built.partial ? "full" : R.built.ver !== s.ver ? "ver" : R.built.key !== key ? "origin" : inside !== R.built.skip ? "skip" : "move";
     R.rebuilds = R.rebuilds || {}; R.rebuilds[why] = (R.rebuilds[why] || 0) + 1;
-    build(s, me[0], me[1], inside); R.built = { ver: s.ver, key, x: me[0], y: me[1], skip: inside };
+    // Progressive first paint: the very first build covers only the nearest 90 m (streets show at once); the full
+    // 210 m build follows on the next frame, after that one has been drawn.
+    const first = !R.built && !R.firstDone; R.firstDone = true;
+    build(s, me[0], me[1], inside, first ? 90 : 0); R.built = { ver: s.ver, key, x: me[0], y: me[1], skip: inside, partial: first };
     R.nearSkip = skipPts ? [skipPts] : (inside ? R.nearSkip : []);
   }
   // CSS camera: perspective `persp` px at origin ps; plane rotateX(pitch) rotateZ(bearing); 1 m = u px.
@@ -606,6 +638,7 @@ export function frame(s) {
   const t0 = performance.now();
   const nowMs = performance.now(), dtf = Math.min(0.25, (nowMs - (R.lastFx || nowMs)) / 1000); R.lastFx = nowMs;
   try { FX.update(R, s, dtf); } catch (e) { if (!R.fxErr) { R.fxErr = String(e); console.warn("worldfx", e); } }
+  R.clock = (R.clock || 0) + dtf; try { BB25.update(R, R.bbHouses, R.clock); BB25.update(R, R.bbTrees, R.clock); R.stats.bb25 = BB25.stats(); } catch (e) { if (!R.bbErr) { R.bbErr = String(e); console.warn("bb25", e); } }
   try { HAUNT.update(R, s, dtf, FX.camera() || camera); } catch (e) { if (!R.hauntErr) { R.hauntErr = String(e); console.warn("haunts", e); } }
   window.__lcSprites.world = world;
   try { R.stats.avatar3d = !FX.staged() && MS.avatar(R, s, dtf, me); if (FX.staged() && MS.avatar && window.__lcMapSprites.avatar) window.__lcMapSprites.avatar.node.visible = false; MS.updateProps(R, dtf); R.stats.sprites = MS.stats(); R.stats.ambient = AMB.update(R, FX.staged() ? { ...s, u: 1 } : s, dtf, me); /* stage renders with an identity world matrix */ } catch (e) { if (!R.msErr) { R.msErr = String(e); console.warn("mapsprites", e); } }
@@ -685,5 +718,7 @@ function placeFigures(s, me, p, b, quiet) {
   MS.sweepNpcs(R.frameNo);
   for (const [k, f] of R.figMeshes) if (f.seen !== R.frameNo) { R.world.remove(f.mesh); R.world.remove(f.sh); R.figMeshes.delete(k); }
 }
+// Something is animating that must not be frame-starved (battle stage, chest opening, fx bursts, live haunt).
+export function busy() { try { const h = window.__lcHauntApi; return FX.animating() || !!(h && h.state().live.length); } catch { return false; } }
 export function api() { return { THREE, R, FX, occludedAt }; }
 export function stats() { return R ? { ...R.stats, calls: R.renderer.info.render.calls, tris: R.renderer.info.render.triangles } : null; }

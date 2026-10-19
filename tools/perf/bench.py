@@ -38,7 +38,8 @@ def pct(xs, p):
 def snapshot(pg):
     return pg.evaluate("""() => { const P = window.__perf; let st = null, r3 = null;
       try { st = gl3d.stats; } catch (e) {} try { r3 = gl3d.mod && gl3d.mod.stats ? gl3d.mod.stats() : null; } catch (e) {}
-      return { now: performance.now(), frames: P.frames.length, long: P.long.length, renders: P.renders, gl: { ...P.gl },
+      let gls = null; try { gls = window.__lcGLStats ? window.__lcGLStats() : null; } catch (e) { gls = { error: String(e) }; }
+      return { gls, now: performance.now(), frames: P.frames.length, long: P.long.length, renders: P.renders, gl: { ...P.gl },
         heap: performance.memory ? performance.memory.usedJSHeapSize : null,
         exposed: ['renderer', 'THREE', 'LifeCraftRealm', 'R'].filter(k => k in window),
         r3, glFull: (() => { try { return gl3d.full; } catch (e) { return null; } })(), glFailed: (() => { try { return gl3d.failed; } catch (e) { return null; } })() }; }""")
@@ -94,7 +95,7 @@ def phase(g, cdp, secs, walk_pts=None):
         'game_renders_per_s': round((b['renders'] - a['renders']) / dur, 1),
         'long_tasks': len(lt), 'long_task_ms_total': round(sum(d for _, d in lt)), 'long_task_ms_max': round(max([d for _, d in lt] or [0])),
         'heap_mb_start': round(heaps[0] / 2**20, 1) if heaps else None, 'heap_mb_end': round(heaps[-1] / 2**20, 1) if heaps else None, 'heap_mb_max': round(max(heaps) / 2**20, 1) if heaps else None,
-        'renderer_calls_tris': b['r3'], 'gl_live_objects': b['gl'], 'scene': b['r3'] and {k: b['r3'].get(k) for k in ('houses', 'roads', 'trees', 'draws')},
+        'gl_stats': b.get('gls'), 'renderer_calls_tris': b['r3'], 'gl_live_objects': b['gl'], 'scene': b['r3'] and {k: b['r3'].get(k) for k in ('houses', 'roads', 'trees', 'draws')},
         'gl_full': b['glFull'], 'gl_failed': b['glFailed'], 'window_exposes_renderer': b['exposed'],
     }
 
@@ -164,18 +165,18 @@ def run_spot(port, root, name, args, browser):
 
 def md(res):
     L = [f"# LifeCraft perf: {res['label']} ({res['timestamp']})", '', f"root `{res['root']}` @ `{res['commit']}`; Pixel 7 412x915 DPR 2.6; CPU 4x={not res['no_throttle']}; Fast 3G={not res['no_throttle']}; headless Chromium, WebGL: {res['spots'][0].get('webgl')}", '',
-         '| spot | phase | rAF fps mean | rAF fps p5 (1 s) | game renders/s | long tasks (>50 ms) | long-task ms total/max | heap MB start/end/max | draw calls | triangles | live GL tex/buf |', '|' + '---|' * 11]
+         '| spot | phase | **long-task ms total** / max (count) | heap MB start/end/max | rAF fps mean / p5 | draw calls | triangles | textures | geometries | programs | live GL tex/buf (hook) |', '|' + '---|' * 11]
     for s in res['spots']:
         for ph in ('idle', 'walk'):
             p = s.get(ph)
             if not p: continue
-            r = p['renderer_calls_tris'] or {}
-            L.append(f"| {s['spot']} | {ph} | {p['raf_fps_mean']} | {p['raf_fps_p5_1s']} | {p['game_renders_per_s']} | {p['long_tasks']} | {p['long_task_ms_total']}/{p['long_task_ms_max']} | {p['heap_mb_start']}/{p['heap_mb_end']}/{p['heap_mb_max']} | {r.get('calls')} | {r.get('tris')} | {p['gl_live_objects']['tex']}/{p['gl_live_objects']['buf']} |")
+            r = p['renderer_calls_tris'] or {}; g = p.get('gl_stats') or {}; src = 'gls' if g.get('calls') is not None else 'r3'
+            L.append(f"| {s['spot']} | {ph} | **{p['long_task_ms_total']}** / {p['long_task_ms_max']} ({p['long_tasks']}) | {p['heap_mb_start']}/{p['heap_mb_end']}/{p['heap_mb_max']} | {p['raf_fps_mean']} / {p['raf_fps_p5_1s']} | {g.get('calls', r.get('calls'))} | {g.get('triangles', r.get('tris'))} | {g.get('textures')} | {g.get('geometries')} | {g.get('programs')} | {p['gl_live_objects']['tex']}/{p['gl_live_objects']['buf']} |")
     L += ['', '| spot | boot s | time to map data s | time to first 3D streets s | zoom | scene (houses/roads/trees) | errors |', '|---|---|---|---|---|---|---|']
     for s in res['spots']:
         sc = (s.get('walk') or {}).get('scene') or {}
         L.append(f"| {s['spot']} | {s.get('boot_s')} | {s.get('time_to_data_s')} | {s.get('time_to_first_3d_streets_s')} | {s.get('zoom')} | {sc.get('houses')}/{sc.get('roads')}/{sc.get('trees')} | {s.get('error') or s.get('note_3d') or (s['page_errors'][:1] or '')} |")
-    L += ['', 'Times are ms since navigation start (performance.now). window does not expose the three.js renderer; draw calls/triangles come from realm3d.js stats() via gl3d.mod, texture/buffer counts from a WebGL create/delete hook.']
+    L += ['', 'Primary metric: long-task total ms (the count mostly tracks frames under SwiftShader). Draw calls/triangles/textures/geometries/programs from window.__lcGLStats() (three.js renderer.info) when present, else realm3d.js stats() (textures/geometries/programs blank). Live GL tex/buf from a WebGL create/delete hook. Times are s since navigation start.']
     return '\n'.join(L) + '\n'
 
 if __name__ == '__main__':
