@@ -1493,6 +1493,366 @@
    "kb": 30.5,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
+  },
+  "buildings/house_a": {
+   "category": "buildings",
+   "name": "house_a",
+   "dir": "buildings/house_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    8.0,
+    8.4,
+    10
+   ],
+   "height_m": 8.4,
+   "kb": 16.7,
+   "phone_kb": 10.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/house_b": {
+   "category": "buildings",
+   "name": "house_b",
+   "dir": "buildings/house_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    10.0,
+    9.5,
+    10
+   ],
+   "height_m": 9.5,
+   "kb": 16.3,
+   "phone_kb": 9.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/house_c": {
+   "category": "buildings",
+   "name": "house_c",
+   "dir": "buildings/house_c/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    12.0,
+    10.6,
+    10
+   ],
+   "height_m": 10.6,
+   "kb": 16.9,
+   "phone_kb": 10.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/garage_a": {
+   "category": "buildings",
+   "name": "garage_a",
+   "dir": "buildings/garage_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    4.0,
+    4.2,
+    6.5
+   ],
+   "height_m": 4.2,
+   "kb": 14.5,
+   "phone_kb": 8.6,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "buildings/garage_b": {
+   "category": "buildings",
+   "name": "garage_b",
+   "dir": "buildings/garage_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    6.5,
+    4.2,
+    6.5
+   ],
+   "height_m": 4.2,
+   "kb": 12.9,
+   "phone_kb": 8.1,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "trees/dead_spruce_1": {
+   "category": "trees",
+   "name": "dead_spruce_1",
+   "dir": "trees/dead_spruce_1/",
+   "frames": "frames.json",
+   "clips": [
+    "sway"
+   ],
+   "additive": false,
+   "views": [
+    "front"
+   ],
+   "size_m": [
+    4,
+    6.4,
+    4
+   ],
+   "height_m": 6.4,
+   "kb": 50.9,
+   "phone_kb": 28.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "trees/dead_spruce_2": {
+   "category": "trees",
+   "name": "dead_spruce_2",
+   "dir": "trees/dead_spruce_2/",
+   "frames": "frames.json",
+   "clips": [
+    "sway"
+   ],
+   "additive": false,
+   "views": [
+    "front"
+   ],
+   "size_m": [
+    4,
+    8.87,
+    4
+   ],
+   "height_m": 8.87,
+   "kb": 42.9,
+   "phone_kb": 22.0,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "trees/dead_poplar_1": {
+   "category": "trees",
+   "name": "dead_poplar_1",
+   "dir": "trees/dead_poplar_1/",
+   "frames": "frames.json",
+   "clips": [
+    "sway"
+   ],
+   "additive": false,
+   "views": [
+    "front"
+   ],
+   "size_m": [
+    3.5,
+    9.4,
+    3.5
+   ],
+   "height_m": 9.4,
+   "kb": 19.6,
+   "phone_kb": 11.2,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "trees/dead_poplar_2": {
+   "category": "trees",
+   "name": "dead_poplar_2",
+   "dir": "trees/dead_poplar_2/",
+   "frames": "frames.json",
+   "clips": [
+    "sway"
+   ],
+   "additive": false,
+   "views": [
+    "front"
+   ],
+   "size_m": [
+    3.5,
+    11.87,
+    3.5
+   ],
+   "height_m": 11.87,
+   "kb": 20.3,
+   "phone_kb": 11.5,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "trees/dead_birch_1": {
+   "category": "trees",
+   "name": "dead_birch_1",
+   "dir": "trees/dead_birch_1/",
+   "frames": "frames.json",
+   "clips": [
+    "sway"
+   ],
+   "additive": false,
+   "views": [
+    "front"
+   ],
+   "size_m": [
+    4,
+    7.34,
+    4
+   ],
+   "height_m": 7.34,
+   "kb": 33.1,
+   "phone_kb": 20.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "trees/dead_birch_2": {
+   "category": "trees",
+   "name": "dead_birch_2",
+   "dir": "trees/dead_birch_2/",
+   "frames": "frames.json",
+   "clips": [
+    "sway"
+   ],
+   "additive": false,
+   "views": [
+    "front"
+   ],
+   "size_m": [
+    4,
+    9.39,
+    4
+   ],
+   "height_m": 9.39,
+   "kb": 25.6,
+   "phone_kb": 15.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "trees/bare_shrub_1": {
+   "category": "trees",
+   "name": "bare_shrub_1",
+   "dir": "trees/bare_shrub_1/",
+   "frames": "frames.json",
+   "clips": [
+    "sway"
+   ],
+   "additive": false,
+   "views": [
+    "front"
+   ],
+   "size_m": [
+    2,
+    1.6,
+    2
+   ],
+   "height_m": 1.6,
+   "kb": 48.4,
+   "phone_kb": 26.6,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "trees/bare_shrub_2": {
+   "category": "trees",
+   "name": "bare_shrub_2",
+   "dir": "trees/bare_shrub_2/",
+   "frames": "frames.json",
+   "clips": [
+    "sway"
+   ],
+   "additive": false,
+   "views": [
+    "front"
+   ],
+   "size_m": [
+    2,
+    1.6,
+    2
+   ],
+   "height_m": 1.6,
+   "kb": 51.6,
+   "phone_kb": 29.0,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "trees/stump_1": {
+   "category": "trees",
+   "name": "stump_1",
+   "dir": "trees/stump_1/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front"
+   ],
+   "size_m": [
+    1.2,
+    0.9,
+    1.2
+   ],
+   "height_m": 0.9,
+   "kb": 4.4,
+   "phone_kb": 2.8,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
+  },
+  "trees/stump_2": {
+   "category": "trees",
+   "name": "stump_2",
+   "dir": "trees/stump_2/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front"
+   ],
+   "size_m": [
+    1.2,
+    0.9,
+    1.2
+   ],
+   "height_m": 0.9,
+   "kb": 4.2,
+   "phone_kb": 2.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (pre-rendered + paint25d)"
   }
  }
 }
