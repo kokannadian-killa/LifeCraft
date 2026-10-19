@@ -13,11 +13,12 @@ def sun(n,pos,e,c):   # camera-relative key so every view's facade reads (billbo
     o.rotation_euler=(Vector((0,0,0))-Vector(pos)).to_track_quat('-Z','Y').to_euler()
 sun('camkey',(-2,-20,14),2.6,(1,.82,.62)); sun('camfill',(20,-6,6),.8,(.62,.72,1))
 T=B.tex
-plank=T('plank','plank_wall',(.55,.5,.45),.5); siding=T('siding','plank_wall',(.5,.52,.5),.6); shingle=T('shingle','shingle_roof',(.62,.6,.62),.5)
+_v=random.Random(seed*7+len(kind)); _t=lambda c: tuple(min(1,x*_v.uniform(.78,1.18)) for x in c)   # QA10: per-variant paint/wood tint so _n/_m/_w differ beyond width
+plank=T('plank','plank_wall',_t((.55,.5,.45)),.5); siding=T('siding','plank_wall',_t((.5,.52,.5)),.6); shingle=T('shingle','shingle_roof',(.62,.6,.62),.5)
 timber=K.mat('timber',(.06,.045,.035),rough=.85,noise=.5,noise_scale=5); thatch=K.mat('thatch',(.32,.24,.12),rough=1,noise=.8,noise_scale=22,col2=(.12,.09,.05)); slate=T('slate','shingle_roof',(.38,.42,.5),.6); char=K.mat('char',(.03,.025,.02),rough=.95,noise=.6,noise_scale=9,col2=(.12,.05,.02))
 plaster=T('plaster','cracked_plaster',(.6,.58,.54),.4); stone=T('stone','mossy_stone_wall',(.8,.8,.8),.5); door=T('door','wood_door',(.7,.7,.7),1.0)
 dk=K.mat('dk',(.04,.04,.05),rough=.8); trim=K.mat('trim',(.16,.14,.13),rough=.7); rust=K.mat('rust',(.3,.14,.07),rough=.8,metal=.4)
-warm=K.mat('warmwin',(.85,.48,.18),emit=(1,.55,.2),es=2.2); glass=K.mat('glass',(.16,.1,.05),rough=.3,metal=.1,emit=(.6,.3,.1),es=.25)
+warm=K.mat('warmwin',(.8,.44,.16),emit=(1,.5,.16),es=1.3); glass=K.mat('glass',(.16,.1,.05),rough=.3,metal=.1,emit=(.6,.3,.1),es=.25)
 def window(x,y,z,w,h,face='-y',lit=None,gothic=False):
     lit=random.random()<.35 if lit is None else lit
     if RUIN: lit=False
@@ -74,6 +75,9 @@ elif kind=='garage':
     for k in range(5): B.box((dw,.06,.05),(0,-d/2-.09,.25+k*.42),plank,(0,R_(random.uniform(-3,3)),0))
     B.box((dw*.5,.07,.7),(random.choice((-1,1))*dw*.22,-d/2-.1,1.4),plank,(0,R_(random.uniform(-25,25)),0))
     window(w/2,1.0,1.5,.8,.7,face='x'); B.box((.12,.12,.9),(w/2+.2,-d/2-.2,.45),rust)
+    corners(w,d,h)
+    for sx in (-1,1): B.box((.08,d+.5,.28),(sx*(w/2+.22),0,h+.02),plank)   # QA15: textured fascia boards along the eaves
+    B.box((w+.4,.08,.22),(0,-d/2-.22,h+.05),plank)
     size=[w,h+1.6,d]
 elif kind=='two_storey':
     w=W or 9; d=9; h=6.0; rh=w*.5
@@ -220,8 +224,8 @@ elif kind=='rubble':   # collapsed house: just a rubble heap, charred beams, one
     for k in range(int(w)): B.box((.22,.22,random.uniform(2,5)),(random.gauss(0,w/4),random.gauss(0,d/4),1),char,(R_(random.uniform(-70,70)),R_(random.uniform(-70,70)),0))
     B.box((.9,.9,4.5),(w*.25,d*.15,2.25),stone); size=[w+1,4.6,d+1]
 elif kind.startswith('tree_') or kind in('shrub','stump'):
-    views=['front']; cell=192
-    bark=T('barkt','tree_bark',(.6,.55,.5),1.2)
+    views=['front']; cell=320
+    bark=T('barkt','tree_bark',(.85,.78,.7),1.2)   # QA1: lifted bark so dead trees read on dark ground
     birchm=K.mat('birch',(.72,.7,.66),rough=.8,noise=.8,noise_scale=6,col2=(.08,.07,.06))
     needles=K.mat('needles',(.07,.06,.04),rough=.95,noise=.7,noise_scale=14,col2=(.13,.1,.05))
     piv=bpy.data.objects.new('sway',None); sc.collection.objects.link(piv)
@@ -353,8 +357,8 @@ if RUIN and views!=['front']:
         else: mx.inputs[6].default_value=b.inputs['Base Color'].default_value
         nt.links.new(mx.outputs[2],b.inputs['Base Color'])
     for k in range(int(Wd*5)):
-        B.box((random.uniform(.3,1.1),random.uniform(.3,.9),random.uniform(.2,.5)),(random.gauss(0,Wd/3.5),random.gauss(-D*.2,D/3.5),random.uniform(0,.6)),random.choice((stone,char,plank)),(R_(random.uniform(-40,40)),0,R_(random.uniform(0,90))))
-    for k in range(int(Wd/2)): B.box((.2,.2,random.uniform(2,4.5)),(random.gauss(0,Wd/4),random.gauss(0,D/4),H*random.uniform(.2,.5)),char,(R_(random.uniform(-60,60)),R_(random.uniform(-60,60)),0))
+        B.box((random.uniform(.3,1.1),random.uniform(.3,.9),random.uniform(.2,.5)),(max(-Wd*.55,min(Wd*.55,random.gauss(0,Wd/3.5))),max(-D*.7,min(D*.5,random.gauss(-D*.2,D/3.5))),random.uniform(0,.6)),random.choice((stone,char,plank)),(R_(random.uniform(-40,40)),0,R_(random.uniform(0,90))))
+    for k in range(int(Wd/2)): B.box((.2,.2,random.uniform(2,4.5)),(max(-Wd*.5,min(Wd*.5,random.gauss(0,Wd/4))),max(-D*.5,min(D*.5,random.gauss(0,D/4))),H*random.uniform(.2,.5)),char,(R_(random.uniform(-60,60)),R_(random.uniform(-60,60)),0))
 # root for view yaw
 root=bpy.data.objects.new('root',None); sc.collection.objects.link(root); root.rotation_mode='XYZ'
 LEAN=R_(random.uniform(-1.4,1.4)) if views!=['front'] else 0
