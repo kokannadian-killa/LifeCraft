@@ -1771,6 +1771,8 @@ body { overflow: hidden; overscroll-behavior: none; }
 #world .geo-note { position: absolute; left: 50%; transform: translateX(-50%); top: 58px; margin: 0; max-width: min(92vw, 560px); z-index: 3;
   background: rgba(14, 11, 16, 0.82); border: 1px solid #5a4632; color: #f6e7c8; font-size: 12.5px; line-height: 1.35; padding: 5px 10px; text-align: center; pointer-events: none; }
 #world .geo-note:empty { display: none; }
+/* The translucent reward/battle popups let the map note show through under their headers ("+29 XP"); hide it while one is open. */
+body:has(#modal:not([hidden])) #world .geo-note { visibility: hidden; }
 #world .geo-note[data-mode="gps"] { border-color: #4a8a5a; }
 #world .geo-note[data-mode="sim"] { border-color: #e23b78; }
 #world .map-credit { position: absolute; left: 6px; bottom: 4px; z-index: 3; margin: 0; font-size: 11px; color: #c9b89a; background: rgba(0,0,0,.5); padding: 1px 5px; pointer-events: auto; }

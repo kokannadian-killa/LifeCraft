@@ -157,6 +157,12 @@ body.lc-mythic-shake #modal { animation: lc-mshake .6s cubic-bezier(.36,.07,.19,
 .lc-r-wrap { position: relative; display: block; width: fit-content; margin: 0 auto; z-index: 3; }
 .lc-r-frame { position: absolute; inset: -7%; width: 114%; height: 114%; pointer-events: none; z-index: 4; }
 .lc-has-frame .lc-r-item { border-color: transparent; }
+/* Reveal overlaps: the global ".modal > * img { max-width: 100% }" clamped the 114% frame, so it slid up-left over the
+   badge and roll chips. Keep its full size and reserve its 7% overhang so the chips above never sit under it. */
+#modal .lc-r-frame { max-width: none; }
+.lc-has-frame .lc-r-wrap { margin: 26px auto 22px; }
+.lc-has-frame .lc-r-wrap > img.lc-r-item { max-height: calc(42dvh - 48px); }
+.lc-has-frame .lc-r-wrap > .loot-scroll { width: min(480px, calc(100vw - 90px)); }
 .lc-r-icon { width: 18px; height: 18px; vertical-align: -4px; margin-right: 4px; }
 .lc-r-badge img { width: 20px; height: 20px; }
 /* ===== Weekly boss: bigger stage presence + aura; optional ArtBot overlay sprite on top ===== */
