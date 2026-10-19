@@ -10,3 +10,7 @@
 - 16:38 smoke (pid 1037667) at 98/105, fetch7 near end; letting both finish, no duplicates
 - smoke run1 (105) saved tools/geo-harness/smoke-run1.json. Many FAILs were only blocked prefetch beyond 650 m (coverage real==need); relaxed pass in smoke.py. 15 spots fixed by fetch7 -> batch run2
 - step3 DONE: 102 PASS/1 FAIL(whitehorse dataReady timeout, 3/12 cells loading)/2 fetch-failed (slave_lake, hamilton). results tools/geo-harness/results-canada.{json,md}. committed on taskbot/map-tests
+- 19:10 new task: diagnose whitehorse/ fetch slave_lake,hamilton / rural spawns
+- 19:11 STOP diag (fixed on mapbot). bench.py: __lcGLStats + long-task total primary; gate.py added. archives web-tb-base(2dad590) web-tb-cur(8cdd626). bench base running
+- baseline.json = mapbot-2dad590-base-20261018-191113; slave_lake+hamilton fetched (fetch8). bench cur 8cdd626 running
+- 19:24 gate PASS (results/mapbot-8cdd626-20261018-191754/gate.txt). Canada smoke on web-tb-cur in batches -> tools/geo-harness/smoke2-batch*.json (log /tmp/tb-sm.log)

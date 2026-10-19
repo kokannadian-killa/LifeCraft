@@ -1,0 +1,10 @@
+run mapbot-8cdd626 @   vs  baseline mapbot-2dad590-base @ 2dad590 (git archive of mapbot)
+PASS lee_ridge      walk long-task ms total  26576 -> 18640 (-30%, limit +15%)
+PASS lee_ridge      walk GL buffers          200 -> 194 (-3%, limit +20%)
+PASS lee_ridge      walk heap max MB         23.0 -> 19.4 (-16%, limit +20%)
+PASS lee_ridge      first 3D streets s       62.99 -> 60.87 (-3%, limit +15%)
+PASS edm_downtown   walk long-task ms total  13593 -> 13064 (-4%, limit +15%)
+PASS edm_downtown   walk GL buffers          202 -> 204 (+1%, limit +20%)
+PASS edm_downtown   walk heap max MB         20.7 -> 17.3 (-16%, limit +20%)
+PASS edm_downtown   first 3D streets s       67.52 -> 66.25 (-2%, limit +15%)
+GATE PASS
