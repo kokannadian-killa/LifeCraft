@@ -172,7 +172,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 249.7,
+   "kb": 484.3,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -201,7 +201,7 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 297.4,
+   "kb": 599.5,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -230,7 +230,7 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 214.6,
+   "kb": 450.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -259,7 +259,7 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 256.6,
+   "kb": 531.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -1314,7 +1314,7 @@
     "back"
    ],
    "height_m": 1.7,
-   "kb": 58.2,
+   "kb": 104.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -1489,10 +1489,12 @@
    ],
    "additive": false,
    "views": [
-    "front"
+    "front",
+    "34",
+    "back"
    ],
    "height_m": 1.8,
-   "kb": 30.5,
+   "kb": 107.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -1514,8 +1516,8 @@
     4
    ],
    "height_m": 6.4,
-   "kb": 50.9,
-   "phone_kb": 28.4,
+   "kb": 63.6,
+   "phone_kb": 31.8,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -1537,8 +1539,8 @@
     4
    ],
    "height_m": 8.87,
-   "kb": 42.9,
-   "phone_kb": 22.0,
+   "kb": 42.5,
+   "phone_kb": 22.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -2252,7 +2254,7 @@
    ],
    "height_m": 11.5,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/apartment_b": {
    "category": "buildings",
@@ -2276,7 +2278,7 @@
    ],
    "height_m": 11.5,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/apartment_m": {
    "category": "buildings",
@@ -2300,7 +2302,7 @@
    ],
    "height_m": 11.5,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/apartment_n": {
    "category": "buildings",
@@ -2324,7 +2326,7 @@
    ],
    "height_m": 11.5,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/apartment_w": {
    "category": "buildings",
@@ -2348,7 +2350,7 @@
    ],
    "height_m": 11.5,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/barn_a": {
    "category": "buildings",
@@ -2372,7 +2374,7 @@
    ],
    "height_m": 8.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/barn_b": {
    "category": "buildings",
@@ -2396,7 +2398,7 @@
    ],
    "height_m": 8.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/barn_m": {
    "category": "buildings",
@@ -2420,7 +2422,7 @@
    ],
    "height_m": 8.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/barn_n": {
    "category": "buildings",
@@ -2444,7 +2446,7 @@
    ],
    "height_m": 8.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/barn_ruin_m": {
    "category": "buildings",
@@ -2468,7 +2470,7 @@
    ],
    "height_m": 8.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/barn_ruin_n": {
    "category": "buildings",
@@ -2492,7 +2494,7 @@
    ],
    "height_m": 8.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/barn_ruin_w": {
    "category": "buildings",
@@ -2516,7 +2518,7 @@
    ],
    "height_m": 8.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/barn_w": {
    "category": "buildings",
@@ -2540,7 +2542,7 @@
    ],
    "height_m": 8.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/chapel_a": {
    "category": "buildings",
@@ -2564,7 +2566,7 @@
    ],
    "height_m": 17.1,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/chapel_m": {
    "category": "buildings",
@@ -2588,7 +2590,7 @@
    ],
    "height_m": 22.1,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/chapel_n": {
    "category": "buildings",
@@ -2612,7 +2614,7 @@
    ],
    "height_m": 22.1,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/chapel_ruin_m": {
    "category": "buildings",
@@ -2636,7 +2638,7 @@
    ],
    "height_m": 22.1,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/chapel_ruin_n": {
    "category": "buildings",
@@ -2660,7 +2662,7 @@
    ],
    "height_m": 22.1,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/chapel_ruin_w": {
    "category": "buildings",
@@ -2684,7 +2686,7 @@
    ],
    "height_m": 22.1,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/chapel_w": {
    "category": "buildings",
@@ -2708,7 +2710,7 @@
    ],
    "height_m": 22.1,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/cottage_stone_m": {
    "category": "buildings",
@@ -2732,7 +2734,7 @@
    ],
    "height_m": 8.2,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/cottage_stone_n": {
    "category": "buildings",
@@ -2756,7 +2758,7 @@
    ],
    "height_m": 7.0,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/cottage_stone_ruin_m": {
    "category": "buildings",
@@ -2780,7 +2782,7 @@
    ],
    "height_m": 8.2,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/cottage_stone_ruin_n": {
    "category": "buildings",
@@ -2804,7 +2806,7 @@
    ],
    "height_m": 7.0,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/cottage_stone_ruin_w": {
    "category": "buildings",
@@ -2828,7 +2830,7 @@
    ],
    "height_m": 9.4,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/cottage_stone_w": {
    "category": "buildings",
@@ -2852,7 +2854,7 @@
    ],
    "height_m": 9.4,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/cottage_timber_m": {
    "category": "buildings",
@@ -2876,7 +2878,7 @@
    ],
    "height_m": 9.65,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/cottage_timber_n": {
    "category": "buildings",
@@ -2900,7 +2902,7 @@
    ],
    "height_m": 8.15,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/cottage_timber_ruin_m": {
    "category": "buildings",
@@ -2924,7 +2926,7 @@
    ],
    "height_m": 9.65,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/cottage_timber_ruin_n": {
    "category": "buildings",
@@ -2948,7 +2950,7 @@
    ],
    "height_m": 8.15,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/cottage_timber_ruin_w": {
    "category": "buildings",
@@ -2972,7 +2974,7 @@
    ],
    "height_m": 11.15,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/cottage_timber_w": {
    "category": "buildings",
@@ -2996,7 +2998,7 @@
    ],
    "height_m": 11.15,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/elevator_a": {
    "category": "buildings",
@@ -3020,7 +3022,7 @@
    ],
    "height_m": 25,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/farmhouse_a": {
    "category": "buildings",
@@ -3044,7 +3046,7 @@
    ],
    "height_m": 10.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/farmhouse_b": {
    "category": "buildings",
@@ -3068,7 +3070,7 @@
    ],
    "height_m": 10.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/farmhouse_m": {
    "category": "buildings",
@@ -3092,7 +3094,7 @@
    ],
    "height_m": 10.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/farmhouse_n": {
    "category": "buildings",
@@ -3116,7 +3118,7 @@
    ],
    "height_m": 10.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/farmhouse_ruin_m": {
    "category": "buildings",
@@ -3140,7 +3142,7 @@
    ],
    "height_m": 10.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/farmhouse_ruin_n": {
    "category": "buildings",
@@ -3164,7 +3166,7 @@
    ],
    "height_m": 10.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/farmhouse_ruin_w": {
    "category": "buildings",
@@ -3188,7 +3190,7 @@
    ],
    "height_m": 10.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/farmhouse_w": {
    "category": "buildings",
@@ -3212,7 +3214,7 @@
    ],
    "height_m": 10.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/garage_a": {
    "category": "buildings",
@@ -3236,7 +3238,7 @@
    ],
    "height_m": 4.2,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/garage_b": {
    "category": "buildings",
@@ -3260,7 +3262,7 @@
    ],
    "height_m": 4.2,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/garage_m": {
    "category": "buildings",
@@ -3284,7 +3286,7 @@
    ],
    "height_m": 4.2,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/garage_n": {
    "category": "buildings",
@@ -3308,7 +3310,7 @@
    ],
    "height_m": 4.2,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/garage_w": {
    "category": "buildings",
@@ -3332,7 +3334,7 @@
    ],
    "height_m": 4.2,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/grain_bins_a": {
    "category": "buildings",
@@ -3356,7 +3358,7 @@
    ],
    "height_m": 4.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/grain_bins_b": {
    "category": "buildings",
@@ -3380,7 +3382,7 @@
    ],
    "height_m": 4.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/grain_bins_c": {
    "category": "buildings",
@@ -3404,7 +3406,7 @@
    ],
    "height_m": 4.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/grain_bins_m": {
    "category": "buildings",
@@ -3428,7 +3430,7 @@
    ],
    "height_m": 4.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/grain_bins_n": {
    "category": "buildings",
@@ -3452,7 +3454,7 @@
    ],
    "height_m": 4.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/grain_bins_w": {
    "category": "buildings",
@@ -3476,7 +3478,7 @@
    ],
    "height_m": 4.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/house_a": {
    "category": "buildings",
@@ -3500,7 +3502,7 @@
    ],
    "height_m": 8.4,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/house_b": {
    "category": "buildings",
@@ -3524,7 +3526,7 @@
    ],
    "height_m": 9.5,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/house_c": {
    "category": "buildings",
@@ -3548,7 +3550,7 @@
    ],
    "height_m": 10.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/house_m": {
    "category": "buildings",
@@ -3572,7 +3574,7 @@
    ],
    "height_m": 8.95,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/house_n": {
    "category": "buildings",
@@ -3596,7 +3598,7 @@
    ],
    "height_m": 7.85,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/house_ruin_m": {
    "category": "buildings",
@@ -3620,7 +3622,7 @@
    ],
    "height_m": 8.95,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/house_ruin_n": {
    "category": "buildings",
@@ -3644,7 +3646,7 @@
    ],
    "height_m": 7.85,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/house_ruin_w": {
    "category": "buildings",
@@ -3668,7 +3670,7 @@
    ],
    "height_m": 10.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/house_w": {
    "category": "buildings",
@@ -3692,7 +3694,7 @@
    ],
    "height_m": 10.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/manor_m": {
    "category": "buildings",
@@ -3716,7 +3718,7 @@
    ],
    "height_m": 14.5,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/manor_n": {
    "category": "buildings",
@@ -3740,7 +3742,7 @@
    ],
    "height_m": 14.5,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/manor_ruin_m": {
    "category": "buildings",
@@ -3764,7 +3766,7 @@
    ],
    "height_m": 14.5,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/manor_ruin_n": {
    "category": "buildings",
@@ -3788,7 +3790,7 @@
    ],
    "height_m": 14.5,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/manor_ruin_w": {
    "category": "buildings",
@@ -3812,7 +3814,7 @@
    ],
    "height_m": 14.5,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/manor_w": {
    "category": "buildings",
@@ -3836,7 +3838,7 @@
    ],
    "height_m": 14.5,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/rubble_m": {
    "category": "buildings",
@@ -3860,7 +3862,7 @@
    ],
    "height_m": 4.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/rubble_n": {
    "category": "buildings",
@@ -3884,7 +3886,7 @@
    ],
    "height_m": 4.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/rubble_w": {
    "category": "buildings",
@@ -3908,7 +3910,7 @@
    ],
    "height_m": 4.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/school_a": {
    "category": "buildings",
@@ -3932,7 +3934,7 @@
    ],
    "height_m": 9.7,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/school_b": {
    "category": "buildings",
@@ -3956,7 +3958,7 @@
    ],
    "height_m": 9.7,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/school_m": {
    "category": "buildings",
@@ -3980,7 +3982,7 @@
    ],
    "height_m": 16.7,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/school_n": {
    "category": "buildings",
@@ -4004,7 +4006,7 @@
    ],
    "height_m": 16.7,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/school_w": {
    "category": "buildings",
@@ -4028,7 +4030,7 @@
    ],
    "height_m": 16.7,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/shed_a": {
    "category": "buildings",
@@ -4052,7 +4054,7 @@
    ],
    "height_m": 3.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/shed_b": {
    "category": "buildings",
@@ -4076,7 +4078,7 @@
    ],
    "height_m": 3.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/shed_m": {
    "category": "buildings",
@@ -4100,7 +4102,7 @@
    ],
    "height_m": 3.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/shed_n": {
    "category": "buildings",
@@ -4124,7 +4126,7 @@
    ],
    "height_m": 3.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/shed_w": {
    "category": "buildings",
@@ -4148,7 +4150,7 @@
    ],
    "height_m": 3.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/shop_a": {
    "category": "buildings",
@@ -4172,7 +4174,7 @@
    ],
    "height_m": 5.1,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/shop_b": {
    "category": "buildings",
@@ -4196,7 +4198,7 @@
    ],
    "height_m": 5.1,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/shop_c": {
    "category": "buildings",
@@ -4220,7 +4222,7 @@
    ],
    "height_m": 5.1,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/shop_m": {
    "category": "buildings",
@@ -4244,7 +4246,7 @@
    ],
    "height_m": 5.1,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/shop_n": {
    "category": "buildings",
@@ -4268,7 +4270,7 @@
    ],
    "height_m": 5.1,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/shop_w": {
    "category": "buildings",
@@ -4292,7 +4294,7 @@
    ],
    "height_m": 5.1,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/tavern_m": {
    "category": "buildings",
@@ -4316,7 +4318,7 @@
    ],
    "height_m": 12.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/tavern_n": {
    "category": "buildings",
@@ -4340,7 +4342,7 @@
    ],
    "height_m": 12.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/tavern_ruin_m": {
    "category": "buildings",
@@ -4364,7 +4366,7 @@
    ],
    "height_m": 12.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/tavern_ruin_n": {
    "category": "buildings",
@@ -4388,7 +4390,7 @@
    ],
    "height_m": 12.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/tavern_ruin_w": {
    "category": "buildings",
@@ -4412,7 +4414,7 @@
    ],
    "height_m": 12.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/tavern_w": {
    "category": "buildings",
@@ -4436,7 +4438,7 @@
    ],
    "height_m": 12.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/two_storey_a": {
    "category": "buildings",
@@ -4460,7 +4462,7 @@
    ],
    "height_m": 10.8,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/two_storey_b": {
    "category": "buildings",
@@ -4484,7 +4486,7 @@
    ],
    "height_m": 12.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/two_storey_m": {
    "category": "buildings",
@@ -4508,7 +4510,7 @@
    ],
    "height_m": 11.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/two_storey_n": {
    "category": "buildings",
@@ -4532,7 +4534,7 @@
    ],
    "height_m": 10.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/two_storey_ruin_m": {
    "category": "buildings",
@@ -4556,7 +4558,7 @@
    ],
    "height_m": 11.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/two_storey_ruin_n": {
    "category": "buildings",
@@ -4580,7 +4582,7 @@
    ],
    "height_m": 10.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/two_storey_ruin_w": {
    "category": "buildings",
@@ -4604,7 +4606,7 @@
    ],
    "height_m": 12.8,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/two_storey_w": {
    "category": "buildings",
@@ -4628,7 +4630,7 @@
    ],
    "height_m": 12.8,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/warehouse_a": {
    "category": "buildings",
@@ -4652,7 +4654,7 @@
    ],
    "height_m": 10.1,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/warehouse_b": {
    "category": "buildings",
@@ -4676,7 +4678,7 @@
    ],
    "height_m": 10.1,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/warehouse_m": {
    "category": "buildings",
@@ -4700,7 +4702,7 @@
    ],
    "height_m": 10.1,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/warehouse_n": {
    "category": "buildings",
@@ -4724,7 +4726,7 @@
    ],
    "height_m": 10.1,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/warehouse_w": {
    "category": "buildings",
@@ -4748,7 +4750,7 @@
    ],
    "height_m": 10.1,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/watchtower_m": {
    "category": "buildings",
@@ -4772,7 +4774,7 @@
    ],
    "height_m": 18.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/watchtower_n": {
    "category": "buildings",
@@ -4796,7 +4798,7 @@
    ],
    "height_m": 18.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/watchtower_ruin_m": {
    "category": "buildings",
@@ -4820,7 +4822,7 @@
    ],
    "height_m": 18.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/watchtower_ruin_n": {
    "category": "buildings",
@@ -4844,7 +4846,7 @@
    ],
    "height_m": 18.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/watchtower_ruin_w": {
    "category": "buildings",
@@ -4868,7 +4870,7 @@
    ],
    "height_m": 18.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   },
   "buildings/watchtower_w": {
    "category": "buildings",
@@ -4892,7 +4894,7 @@
    ],
    "height_m": 18.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D v28"
+   "style": "painted 2.5D v31"
   }
  },
  "props": {
@@ -4918,5 +4920,119 @@
    "trees/poplar_live_1",
    "trees/spruce_live_1"
   ]
+ },
+ "lords": {
+  "lucifer": {
+   "title": "Lucifer, the Archangel Ruined",
+   "rules": [
+    "velvet_masque",
+    "fallen_choir"
+   ],
+   "replaces": "per-horde bosses of velvet_masque, fallen_choir",
+   "dir": "lords/lucifer/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 3.4,
+   "sigil": "sigil.png",
+   "banner": "banner.webp",
+   "phone": true,
+   "kb": 1002.1,
+   "thumb": "thumb.webp",
+   "lore": "Paradise Lost; Binsfeld (pride)"
+  },
+  "beelzebub": {
+   "title": "Beelzebub, Lord of the Flies",
+   "rules": [
+    "fly_court",
+    "bone_file"
+   ],
+   "replaces": "per-horde bosses of fly_court, bone_file",
+   "dir": "lords/beelzebub/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 3.2,
+   "sigil": "sigil.png",
+   "banner": "banner.webp",
+   "phone": true,
+   "kb": 1041.0,
+   "thumb": "thumb.webp",
+   "lore": "Dictionnaire Infernal; Binsfeld (gluttony)"
+  },
+  "belial": {
+   "title": "Belial, the Lawless King",
+   "rules": [
+    "iron_shades",
+    "ash_walkers"
+   ],
+   "replaces": "per-horde bosses of iron_shades, ash_walkers",
+   "dir": "lords/belial/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 3.3,
+   "sigil": "sigil.png",
+   "banner": "banner.webp",
+   "phone": true,
+   "kb": 847.0,
+   "thumb": "thumb.webp",
+   "lore": "Ars Goetia, 68th spirit"
+  },
+  "leviathan": {
+   "title": "Leviathan, Serpent of the Deep",
+   "rules": [
+    "drowned_tide",
+    "moss_court"
+   ],
+   "replaces": "per-horde bosses of drowned_tide, moss_court",
+   "dir": "lords/leviathan/",
+   "frames": "frames.json",
+   "clips": [
+    "idle",
+    "attack",
+    "hit",
+    "death"
+   ],
+   "views": [
+    "front",
+    "34",
+    "back"
+   ],
+   "height_m": 3.6,
+   "sigil": "sigil.png",
+   "banner": "banner.webp",
+   "phone": true,
+   "kb": 969.2,
+   "thumb": "thumb.webp",
+   "lore": "Job 41; Binsfeld (envy)"
+  }
  }
 }

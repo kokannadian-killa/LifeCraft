@@ -3,7 +3,7 @@
  "creature": "warden",
  "name": "Warden Ash",
  "height_m": 1.8,
- "sprite": "sprite.png",
+ "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
   "idle",
@@ -11,16 +11,22 @@
  ],
  "vfx": {},
  "views": [
-  "front"
+  "front",
+  "34",
+  "back"
  ],
  "atlas_bytes": {
-  "front": 31220
+  "front": 31220,
+  "34": 24106,
+  "back": 23248
  },
- "atlas_total_kb": 30.5,
+ "atlas_total_kb": 76.7,
  "source": {
   "concept": "art/template2d/sources/chars/warden_front.png",
   "views": {
-   "front": "art/template2d/sources/chars/warden_front.png"
+   "front": "art/template2d/sources/chars/warden_front.png",
+   "34": "art/template2d/sources/chars/warden_34.png",
+   "back": "art/template2d/sources/chars/warden_back.png"
   }
  }
 }

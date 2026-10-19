@@ -1,0 +1,39 @@
+{
+ "horde": "ash_walkers",
+ "creature": "grunt",
+ "name": "Cinder Husk",
+ "height_m": 1.8,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "injured",
+  "death"
+ ],
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 98440,
+  "34": 73766,
+  "back": 83494
+ },
+ "atlas_total_kb": 249.7,
+ "source": {
+  "concept": "art/template2d/sources/ash_walkers/grunt_front.png",
+  "views": {
+   "front": "art/template2d/sources/ash_walkers/grunt_front.png",
+   "34": "art/template2d/sources/ash_walkers/grunt_34.png",
+   "back": "art/template2d/sources/ash_walkers/grunt_back.png"
+  }
+ }
+}
