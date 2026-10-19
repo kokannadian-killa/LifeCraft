@@ -327,6 +327,32 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelector('.satchel [data-tut]').click()")
     ok(tag+' tutorial replay from Satchel', pg.evaluate("!document.getElementById('lc-tut').hidden"))
     pg.evaluate("document.querySelector('[data-tut-skip]').click(); document.querySelector('[data-satchel-close]').click()")
+    # --- Shadow Self ---
+    sh=pg.evaluate("""(()=>{const keep=JSON.stringify({l:state.level,x:state.xp,t:state.talents,sg:state.shadowGates});
+      state.shadowGates=undefined;state.level=12;state.xp=30;state.talents=5;const sg=LCBattle.shadowState();
+      const g=LCBattle.activeGate();const banked=LCBattle.shadowGateApply();const after={l:state.level,x:state.xp,t:state.talents,bank:sg.bank};
+      const again=LCBattle.shadowGateApply();state.xp=40;LCBattle.shadowGateApply();
+      return {v:sg.v,g,banked,after,again,bank2:sg.bank,keep}})()""")
+    exp=sum(int(100*l**1.15) for l in (10,11))+30
+    ok(tag+' shadow gate at L10: levels/XP past the gate banked, not lost (versioned save)', sh['v']==1 and sh['g']==10 and sh['after']['l']==10 and sh['after']['x']==0 and sh['after']['bank']==exp and sh['after']['t']==3, (sh, exp))
+    ok(tag+' gate apply idempotent; later XP also banked', sh['again']==0 and sh['bank2']==exp+40, sh)
+    pg.evaluate("document.getElementById('modal').hidden=true; battle=null; LCBattle.HORDE_CONFIG.idleMs=1e9"); pg.wait_for_timeout(3300)
+    ok(tag+" 'Your Shadow awaits' banner shown", pg.evaluate("!!document.getElementById('lc-shadow-banner') && /Shadow awaits/.test(document.getElementById('lc-shadow-banner').textContent)"))
+    pg.evaluate("document.getElementById('lc-shadow-banner').click()"); pg.wait_for_timeout(200)
+    so=pg.evaluate("({cur:LCBattle.current, fig:!!document.querySelector('#modal .lc-shadow-fig img'), tag:(document.querySelector('#modal .lc-shadow-tag')||{}).textContent, trait:battle&&battle.trait.id, log:battle&&battle.log})")
+    ok(tag+' shadow battle: mirrored avatar, mirror trait, taunt, current.shadow', so['cur']['shadow'] and so['cur']['creatureId']=='shadow' and so['fig'] and 'SHADOW' in so['tag'] and so['trait']=='mirror' and '\u201c' in so['log'], so)
+    ls=pg.evaluate("""(()=>{const xp=state.xp,c=state.coins,bank=state.shadowGates.bank;battle.you=1;battle.busy=false;battle.foe=battle.foeMax;LCBattle.HORDE_CONFIG.idleMs=1e9;document.querySelector('[data-act=strike]').click();
+      return new Promise(r=>setTimeout(()=>r({hp:state.hp,max:LCBattle.playerMaxHp(),xp:state.xp===xp,c:state.coins===c,bank:state.shadowGates.bank===bank,tries:state.shadowGates.tries[10],again:!!document.querySelector('[data-battle-refight^=shadow-]'),gate:LCBattle.activeGate()}),1500))})()""")
+    ok(tag+' shadow defeat: full HP, nothing lost, retry offered, taunts escalate (tries)', ls['hp']==ls['max'] and ls['xp'] and ls['c'] and ls['bank'] and ls['tries']==1 and ls['again'] and ls['gate']==10, ls)
+    pg.evaluate("document.querySelector('[data-battle-refight^=shadow-]').click()"); pg.wait_for_timeout(200)
+    wn=pg.evaluate("""(()=>{const bank=state.shadowGates.bank;battle.foe=1;battle.busy=false;battle.cd=0;document.querySelector('[data-act=special]').click();
+      return new Promise(r=>setTimeout(()=>{const el=document.querySelector('#modal .cutscene.ritual');r({cleared:!!state.shadowGates.cleared[10],bank:state.shadowGates.bank,lvl:state.level,banked:bank,gate:LCBattle.activeGate(),rar:el&&el.dataset.rarity,eb:el&&el.querySelector('.eyebrow').textContent})},1500))})()""")
+    ok(tag+' shadow win: gate cleared, banked XP released (levels up), Epic+ reveal', wn['cleared'] and wn['bank']==0 and wn['lvl']>10 and wn['gate'] is None and wn['rar'] in ('epic','legendary','mythic') and 'SHADOW' in wn['eb'], wn)
+    fn=pg.evaluate("""(()=>{document.getElementById('modal').hidden=true;battle=null;const sg=state.shadowGates;[10,25,40,60,80].forEach(g=>sg.cleared[g]=1);state.level=100;state.xp=0;
+      const g=LCBattle.activeGate();LCBattle.openShadow();const fin=battle.final;battle.foe=1;battle.busy=false;battle.cd=0;document.querySelector('[data-act=special]').click();
+      return new Promise(r=>setTimeout(()=>{const el=document.querySelector('#modal .cutscene.ritual');r({g,fin,title:state.title,final:!!sg.final,rar:el&&el.dataset.rarity,eb:el&&el.querySelector('.eyebrow').textContent})},1500))})()""")
+    ok(tag+' L100 final shadow: true final boss, Mythic reward + Shadowbane title', fn['g']==100 and fn['fin'] and fn['title']=='Shadowbane' and fn['final'] and fn['rar']=='mythic' and 'FINAL' in fn['eb'], fn)
+    pg.evaluate("document.getElementById('modal').hidden=true")
     c.close()
   ok('no console/page errors', not errs, errs[:5])
   b.close()

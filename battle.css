@@ -228,3 +228,17 @@ img.lc-lord-sigil { object-fit: contain; }
 .lc-st-hordes .lc-st-lord small { color: #bfb2a0; font-weight: 500; }
 .lc-st-hordes .lc-st-sub { padding-left: 14px; font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .lc-boss .lc-lord { animation: none; } }
+
+/* ===== Shadow Self ===== */
+#lc-shadow-banner { position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 41; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 8px 18px; border-radius: 14px; border: 1px solid #b06bff; color: #eadcff; background: linear-gradient(160deg, #24103a, #07030c); font: 600 12px system-ui;
+  box-shadow: 0 0 18px rgba(176,107,255,.55), inset 0 0 12px rgba(176,107,255,.25); animation: lc-shadowpulse 2s ease-in-out infinite alternate; cursor: pointer; }
+#lc-shadow-banner b { font-size: 15px; letter-spacing: .04em; } #lc-shadow-banner small { color: #bfa8e0; }
+body:has(#modal:not([hidden])) #lc-shadow-banner { display: none; }
+@keyframes lc-shadowpulse { to { box-shadow: 0 0 30px rgba(176,107,255,.85), inset 0 0 16px rgba(176,107,255,.4); } }
+.lc-shadow-fig img { filter: invert(1) hue-rotate(180deg) brightness(.45) contrast(1.6) saturate(.6) drop-shadow(0 0 14px #8a2be2); transform: scaleX(-1); }
+.lc-shadow-fig .lc-fig { --s: 1.1; }
+.lc-shadow-aura { position: absolute; left: 50%; bottom: 4%; width: 120%; aspect-ratio: 1.6; transform: translateX(-50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 70%, rgba(138,43,226,.55), rgba(20,0,40,.35) 45%, transparent 70%); filter: blur(8px); animation: lc-bossaura 1.4s ease-in-out infinite alternate; }
+.lc-shadow-btn { background: linear-gradient(160deg, #4a1f7a, #1b0a2e) !important; border-color: #b06bff !important; color: #f1e6ff !important; }
+@media (prefers-reduced-motion: reduce) { #lc-shadow-banner, .lc-shadow-aura { animation: none; } }
