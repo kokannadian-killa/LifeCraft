@@ -1,7 +1,7 @@
 {
  "horde": "fallen_choir",
  "creature": "caster",
- "name": "Fallen Choir Caster",
+ "name": "Morningstar Cantor",
  "height_m": 1.85,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 213938,
-  "34": 186926,
-  "back": 169754
+  "front": 212990,
+  "34": 185942,
+  "back": 168944
  },
- "atlas_total_kb": 557.2,
+ "atlas_total_kb": 554.6,
  "source": {
   "concept": "art/template2d/sources/fallen_choir/caster_front.png",
   "views": {

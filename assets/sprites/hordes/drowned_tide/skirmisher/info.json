@@ -1,7 +1,7 @@
 {
  "horde": "drowned_tide",
  "creature": "skirmisher",
- "name": "Drowned Tide Skirmisher",
+ "name": "Leviathan's Eel",
  "height_m": 1.2,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 178524,
-  "34": 156508,
-  "back": 165100
+  "front": 177164,
+  "34": 163414,
+  "back": 163692
  },
- "atlas_total_kb": 488.4,
+ "atlas_total_kb": 492.5,
  "source": {
   "concept": "art/template2d/sources/drowned_tide/skirmisher_front.png",
   "views": {

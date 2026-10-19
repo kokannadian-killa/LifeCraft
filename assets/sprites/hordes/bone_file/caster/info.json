@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 261946,
-  "34": 230740,
-  "back": 184082
+  "front": 260904,
+  "34": 229664,
+  "back": 183390
  },
- "atlas_total_kb": 660.9,
+ "atlas_total_kb": 658.2,
  "source": {
   "concept": "art/template2d/sources/bone_file/caster_front.png",
   "views": {

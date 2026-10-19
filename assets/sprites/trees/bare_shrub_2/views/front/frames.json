@@ -8,18 +8,18 @@
   }
  },
  "cell": [
-  192,
-  192
+  320,
+  320
  ],
  "cols": 6,
  "rows": 1,
  "atlas": [
-  1152,
-  192
+  1920,
+  320
  ],
  "pivot_px": [
-  96.0,
-  176.3
+  160.0,
+  293.8
  ],
  "maps": {
   "albedo": "atlas_albedo.webp",
@@ -28,6 +28,6 @@
  },
  "notes": "pre-rendered (Blender Cycles), camera elev 35deg yaw 45deg ortho; normal = camera space (+X right,+Y up,+Z to camera); mirror x for the opposite side",
  "view": "front",
- "m_per_px": 0.014445192739367486,
+ "m_per_px": 0.008667115643620492,
  "painted": true
 }

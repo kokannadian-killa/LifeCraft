@@ -1,0 +1,45 @@
+{
+ "clips": {
+  "sway": {
+   "start": 0,
+   "count": 6,
+   "fps": 5,
+   "loop": true
+  }
+ },
+ "cell": [
+  192,
+  192
+ ],
+ "cols": 6,
+ "rows": 1,
+ "atlas": [
+  1152,
+  192
+ ],
+ "pivot_px": [
+  96.0,
+  173.6
+ ],
+ "maps": {
+  "albedo": "views/front/atlas_albedo.webp",
+  "normal": "views/front/atlas_normal.webp",
+  "emissive": "views/front/atlas_emissive.webp"
+ },
+ "notes": "pre-rendered decrepit-gothic Blender model, consistent views, painted post (tools/paint25d.py); lit windows in emissive",
+ "view": "front",
+ "m_per_px": 0.03698009642151495,
+ "kind": "tree_spruce",
+ "seed": 1,
+ "size_m": [
+  4,
+  6.4,
+  4
+ ],
+ "height_m": 6.4,
+ "pivot_note": "pivot_px = base centre (world origin) in each view",
+ "view_rule": "single view (radially symmetric)",
+ "phone": {
+  "note": "views/<v>/phone/ = 50% atlases, same frames.json fields"
+ }
+}

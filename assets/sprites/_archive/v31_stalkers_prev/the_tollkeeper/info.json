@@ -1,0 +1,34 @@
+{
+ "horde": "stalker",
+ "creature": "the_tollkeeper",
+ "name": "The Tollkeeper",
+ "height_m": 1.85,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "attack",
+  "hit",
+  "death"
+ ],
+ "vfx": {},
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 167972,
+  "34": 144076,
+  "back": 147666
+ },
+ "atlas_total_kb": 448.9,
+ "source": {
+  "concept": "art-drop/modelsheets/stalkers/the_tollkeeper/front.png",
+  "views": {
+   "front": "art-drop/modelsheets/stalkers/the_tollkeeper/front.png",
+   "34": "art-drop/modelsheets/stalkers/the_tollkeeper/34.png",
+   "back": "art-drop/modelsheets/stalkers/the_tollkeeper/back.png"
+  }
+ }
+}

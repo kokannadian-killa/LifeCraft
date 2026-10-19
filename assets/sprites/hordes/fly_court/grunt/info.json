@@ -1,7 +1,7 @@
 {
  "horde": "fly_court",
  "creature": "grunt",
- "name": "Fly Court Grunt",
+ "name": "Glutton Thrall",
  "height_m": 1.8,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 149044,
-  "34": 113864,
-  "back": 122352
+  "front": 255176,
+  "34": 207096,
+  "back": 227486
  },
- "atlas_total_kb": 376.2,
+ "atlas_total_kb": 673.6,
  "source": {
   "concept": "art/template2d/sources/fly_court/grunt_front.png",
   "views": {

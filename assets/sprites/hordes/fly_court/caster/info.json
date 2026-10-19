@@ -1,7 +1,7 @@
 {
  "horde": "fly_court",
  "creature": "caster",
- "name": "Fly Court Caster",
+ "name": "Pyre Gorger",
  "height_m": 1.85,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 112544,
-  "34": 81176,
-  "back": 84826
+  "front": 198278,
+  "34": 154232,
+  "back": 159648
  },
- "atlas_total_kb": 272.0,
+ "atlas_total_kb": 500.2,
  "source": {
   "concept": "art/template2d/sources/fly_court/caster_front.png",
   "views": {

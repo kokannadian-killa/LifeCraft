@@ -1,0 +1,34 @@
+{
+ "horde": "stalker",
+ "creature": "the_quiet_kid",
+ "name": "The Quiet Kid",
+ "height_m": 1.3,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "attack",
+  "hit",
+  "death"
+ ],
+ "vfx": {},
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 110606,
+  "34": 109814,
+  "back": 113836
+ },
+ "atlas_total_kb": 326.4,
+ "source": {
+  "concept": "art-drop/modelsheets/stalkers/the_quiet_kid/front.png",
+  "views": {
+   "front": "art-drop/modelsheets/stalkers/the_quiet_kid/front.png",
+   "34": "art-drop/modelsheets/stalkers/the_quiet_kid/34.png",
+   "back": "art-drop/modelsheets/stalkers/the_quiet_kid/back.png"
+  }
+ }
+}

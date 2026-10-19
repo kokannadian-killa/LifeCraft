@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 275522,
-  "34": 210716,
-  "back": 225324
+  "front": 261530,
+  "34": 200536,
+  "back": 214922
  },
- "atlas_total_kb": 694.9,
+ "atlas_total_kb": 661.1,
  "source": {
   "concept": "art/template2d/sources/moss_court/skirmisher_front.png",
   "views": {

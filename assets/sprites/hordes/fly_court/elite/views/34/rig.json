@@ -9,7 +9,7 @@
    "file": "layers/lower.png",
    "offset": [
     7,
-    533
+    472
    ],
    "pivot": [
     318.5,
@@ -20,7 +20,7 @@
    "name": "upper",
    "file": "layers/upper.png",
    "offset": [
-    15,
+    16,
     7
    ],
    "pivot": [
