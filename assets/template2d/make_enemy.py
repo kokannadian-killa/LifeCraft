@@ -92,6 +92,7 @@ def puppet(img, glow, spec):
     head_m=np.clip((hr*1.25-d)/(hr*.2),0,1)
     waist=spec.get('waist',.62)*h; lower_m=np.clip((Y-waist)/(h*.06)+.5,0,1)
     upper_m=(1-lower_m)
+    lower_d=np.clip((Y-waist)/(h*.06)+1.5,0,1)   # v35: lower layer stays opaque under the soft upper edge (no see-through band at the waist seam)
     def lay(m): b=a.copy(); b[...,3]=(A*m*255).astype(np.uint8); return Image.fromarray(b)
     # body without head: inpaint the head disc from surrounding body colour so the head can move without a hole
     hole=head_m>.05; src_ok=(~hole)&(A>.6)          # fill only from opaque body pixels (never the transparent backdrop)
@@ -99,7 +100,7 @@ def puppet(img, glow, spec):
     fill=a[idx[0],idx[1]].astype(float); fill[...,:3]=nd.gaussian_filter(fill[...,:3],(6,6,0))*.9
     body=a.astype(float); body[hole]=fill[hole]; body=body.astype(np.uint8)
     def layb(m): b=body.copy(); b[...,3]=(A*m*255).astype(np.uint8); return Image.fromarray(b)
-    layers={'lower':(layb(lower_m),(w/2,waist)),'upper':(layb(upper_m),(w/2,waist)),'head':(lay(head_m),(cx,cy+hr*.8))}
+    layers={'lower':(layb(lower_d),(w/2,waist)),'upper':(layb(upper_m),(w/2,waist)),'head':(lay(head_m),(cx,cy+hr*.8))}
     if spec.get('_weapon_poly'):
         from PIL import ImageDraw
         wm=Image.new('L',(w,h),0); ImageDraw.Draw(wm).polygon([tuple(p) for p in spec['_weapon_poly']],fill=255)
@@ -114,7 +115,7 @@ def puppet(img, glow, spec):
         body2=body.copy(); body2[hole2]=f2[hole2].astype(np.uint8)
         A2=A*(1-wm)+A*wm*nd.gaussian_filter(inside.astype(float),2)
         def layc(m): b=body2.copy(); b[...,3]=(np.clip(A2*m,0,1)*255).astype(np.uint8); return Image.fromarray(b)
-        layers['lower']=(layc(lower_m),(w/2,waist)); layers['upper']=(layc(upper_m),(w/2,waist))
+        layers['lower']=(layc(lower_d),(w/2,waist)); layers['upper']=(layc(upper_m),(w/2,waist))
         layers['weapon']=(lay(wm),tuple(spec['_weapon_pivot']))
     return layers,(cx,cy,hr,waist)
 

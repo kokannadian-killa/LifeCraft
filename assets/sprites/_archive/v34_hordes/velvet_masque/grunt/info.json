@@ -1,0 +1,39 @@
+{
+ "horde": "velvet_masque",
+ "creature": "grunt",
+ "name": "Velvet Masque Grunt",
+ "height_m": 1.8,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "injured",
+  "death"
+ ],
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 229564,
+  "34": 202552,
+  "back": 199508
+ },
+ "atlas_total_kb": 616.8,
+ "source": {
+  "concept": "art/template2d/sources/velvet_masque/grunt_front.png",
+  "views": {
+   "front": "art/template2d/sources/velvet_masque/grunt_front.png",
+   "34": "art/template2d/sources/velvet_masque/grunt_34.png",
+   "back": "art/template2d/sources/velvet_masque/grunt_back.png"
+  }
+ }
+}

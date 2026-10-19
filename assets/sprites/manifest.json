@@ -56,7 +56,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 657.5,
+   "kb": 651.3,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -85,7 +85,7 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 661.9,
+   "kb": 658.2,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -114,7 +114,7 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 828.7,
+   "kb": 824.4,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -143,7 +143,7 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 513.3,
+   "kb": 508.2,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -172,7 +172,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 484.3,
+   "kb": 501.3,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -201,7 +201,7 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 599.5,
+   "kb": 632.8,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -230,7 +230,7 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 450.9,
+   "kb": 491.3,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -259,7 +259,7 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 531.9,
+   "kb": 560.1,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -288,7 +288,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 270.9,
+   "kb": 497.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -317,7 +317,7 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 270.5,
+   "kb": 494.7,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -346,7 +346,7 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 281.3,
+   "kb": 519.5,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -375,7 +375,7 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 299.3,
+   "kb": 560.1,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -404,7 +404,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 714.0,
+   "kb": 707.4,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -433,7 +433,7 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 767.7,
+   "kb": 768.2,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -462,7 +462,7 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 694.9,
+   "kb": 661.1,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -491,7 +491,7 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 762.4,
+   "kb": 762.3,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -503,7 +503,7 @@
    "category": "hordes",
    "horde": "fallen_choir",
    "creature": "grunt",
-   "name": "Fallen Choir Grunt",
+   "name": "Cindercherub",
    "dir": "hordes/fallen_choir/grunt/",
    "frames": "frames.json",
    "clips": [
@@ -520,7 +520,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 654.6,
+   "kb": 650.3,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -532,7 +532,7 @@
    "category": "hordes",
    "horde": "fallen_choir",
    "creature": "caster",
-   "name": "Fallen Choir Caster",
+   "name": "Morningstar Cantor",
    "dir": "hordes/fallen_choir/caster/",
    "frames": "frames.json",
    "clips": [
@@ -549,7 +549,7 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 556.8,
+   "kb": 554.6,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -561,7 +561,7 @@
    "category": "hordes",
    "horde": "fallen_choir",
    "creature": "skirmisher",
-   "name": "Fallen Choir Skirmisher",
+   "name": "Lament Shade",
    "dir": "hordes/fallen_choir/skirmisher/",
    "frames": "frames.json",
    "clips": [
@@ -578,7 +578,7 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 593.7,
+   "kb": 590.5,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -590,7 +590,7 @@
    "category": "hordes",
    "horde": "fallen_choir",
    "creature": "elite",
-   "name": "Fallen Choir Elite",
+   "name": "Herald of the Fall",
    "dir": "hordes/fallen_choir/elite/",
    "frames": "frames.json",
    "clips": [
@@ -607,7 +607,7 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 616.9,
+   "kb": 613.7,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -619,7 +619,7 @@
    "category": "hordes",
    "horde": "fly_court",
    "creature": "grunt",
-   "name": "Fly Court Grunt",
+   "name": "Glutton Thrall",
    "dir": "hordes/fly_court/grunt/",
    "frames": "frames.json",
    "clips": [
@@ -636,7 +636,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 376.2,
+   "kb": 673.6,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -706,7 +706,7 @@
    "category": "hordes",
    "horde": "fly_court",
    "creature": "elite",
-   "name": "Fly Court Elite",
+   "name": "Warden of the Flies",
    "dir": "hordes/fly_court/elite/",
    "frames": "frames.json",
    "clips": [
@@ -723,7 +723,7 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 338.8,
+   "kb": 628.3,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -735,7 +735,7 @@
    "category": "hordes",
    "horde": "drowned_tide",
    "creature": "grunt",
-   "name": "Drowned Tide Grunt",
+   "name": "Brinebound Thrall",
    "dir": "hordes/drowned_tide/grunt/",
    "frames": "frames.json",
    "clips": [
@@ -752,7 +752,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 510.3,
+   "kb": 512.5,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -764,7 +764,7 @@
    "category": "hordes",
    "horde": "drowned_tide",
    "creature": "caster",
-   "name": "Drowned Tide Caster",
+   "name": "Brine Augur",
    "dir": "hordes/drowned_tide/caster/",
    "frames": "frames.json",
    "clips": [
@@ -781,7 +781,7 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 582.1,
+   "kb": 580.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -793,7 +793,7 @@
    "category": "hordes",
    "horde": "drowned_tide",
    "creature": "skirmisher",
-   "name": "Drowned Tide Skirmisher",
+   "name": "Leviathan's Eel",
    "dir": "hordes/drowned_tide/skirmisher/",
    "frames": "frames.json",
    "clips": [
@@ -810,7 +810,7 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 488.4,
+   "kb": 492.5,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -822,7 +822,7 @@
    "category": "hordes",
    "horde": "drowned_tide",
    "creature": "elite",
-   "name": "Drowned Tide Elite",
+   "name": "Tidelord of Envy",
    "dir": "hordes/drowned_tide/elite/",
    "frames": "frames.json",
    "clips": [
@@ -839,7 +839,7 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 639.2,
+   "kb": 635.3,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -851,7 +851,7 @@
    "category": "hordes",
    "horde": "velvet_masque",
    "creature": "grunt",
-   "name": "Velvet Masque Grunt",
+   "name": "Masked Reveler",
    "dir": "hordes/velvet_masque/grunt/",
    "frames": "frames.json",
    "clips": [
@@ -868,7 +868,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 614.0,
+   "kb": 615.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -880,7 +880,7 @@
    "category": "hordes",
    "horde": "velvet_masque",
    "creature": "caster",
-   "name": "Velvet Masque Caster",
+   "name": "Mirror Succubus",
    "dir": "hordes/velvet_masque/caster/",
    "frames": "frames.json",
    "clips": [
@@ -897,7 +897,7 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 490.8,
+   "kb": 487.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -909,7 +909,7 @@
    "category": "hordes",
    "horde": "velvet_masque",
    "creature": "skirmisher",
-   "name": "Velvet Masque Skirmisher",
+   "name": "Silk Stalker",
    "dir": "hordes/velvet_masque/skirmisher/",
    "frames": "frames.json",
    "clips": [
@@ -926,7 +926,7 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 544.6,
+   "kb": 541.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -938,7 +938,7 @@
    "category": "hordes",
    "horde": "velvet_masque",
    "creature": "elite",
-   "name": "Velvet Masque Elite",
+   "name": "Asmoday, the Masque King",
    "dir": "hordes/velvet_masque/elite/",
    "frames": "frames.json",
    "clips": [
@@ -955,7 +955,7 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 629.8,
+   "kb": 623.0,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -1646,8 +1646,8 @@
     4
    ],
    "height_m": 6.4,
-   "kb": 63.6,
-   "phone_kb": 31.8,
+   "kb": 134.6,
+   "phone_kb": 74.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -1669,8 +1669,8 @@
     4
    ],
    "height_m": 8.87,
-   "kb": 42.5,
-   "phone_kb": 22.4,
+   "kb": 92.1,
+   "phone_kb": 51.3,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -1692,8 +1692,8 @@
     3.5
    ],
    "height_m": 9.4,
-   "kb": 19.6,
-   "phone_kb": 11.2,
+   "kb": 41.9,
+   "phone_kb": 24.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -1715,8 +1715,8 @@
     3.5
    ],
    "height_m": 11.87,
-   "kb": 20.3,
-   "phone_kb": 11.5,
+   "kb": 44.8,
+   "phone_kb": 25.7,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -1738,8 +1738,8 @@
     4
    ],
    "height_m": 7.34,
-   "kb": 33.1,
-   "phone_kb": 20.7,
+   "kb": 66.9,
+   "phone_kb": 43.8,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -1761,8 +1761,8 @@
     4
    ],
    "height_m": 9.39,
-   "kb": 25.6,
-   "phone_kb": 15.9,
+   "kb": 52.9,
+   "phone_kb": 33.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -1784,8 +1784,8 @@
     2
    ],
    "height_m": 1.6,
-   "kb": 48.4,
-   "phone_kb": 26.6,
+   "kb": 105.2,
+   "phone_kb": 61.0,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -1807,8 +1807,8 @@
     2
    ],
    "height_m": 1.6,
-   "kb": 51.6,
-   "phone_kb": 29.0,
+   "kb": 112.8,
+   "phone_kb": 65.3,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -1830,8 +1830,8 @@
     1.2
    ],
    "height_m": 0.9,
-   "kb": 4.4,
-   "phone_kb": 2.8,
+   "kb": 9.1,
+   "phone_kb": 5.0,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -1853,8 +1853,8 @@
     1.2
    ],
    "height_m": 0.9,
-   "kb": 4.2,
-   "phone_kb": 2.7,
+   "kb": 8.7,
+   "phone_kb": 4.8,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -2477,8 +2477,8 @@
     10
    ],
    "height_m": 8.95,
-   "kb": 23.3,
-   "phone_kb": 14.0,
+   "kb": 23.4,
+   "phone_kb": 14.1,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -2503,7 +2503,7 @@
     10
    ],
    "height_m": 10.6,
-   "kb": 20.1,
+   "kb": 20.0,
    "phone_kb": 11.9,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
@@ -2529,8 +2529,8 @@
     9
    ],
    "height_m": 10.3,
-   "kb": 24.8,
-   "phone_kb": 14.3,
+   "kb": 24.6,
+   "phone_kb": 14.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -2634,7 +2634,7 @@
    ],
    "height_m": 3.3,
    "kb": 18.2,
-   "phone_kb": 11.4,
+   "phone_kb": 11.3,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -2660,7 +2660,7 @@
    ],
    "height_m": 3.3,
    "kb": 19.5,
-   "phone_kb": 12.1,
+   "phone_kb": 12.0,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -2711,8 +2711,8 @@
     6.5
    ],
    "height_m": 4.2,
-   "kb": 17.0,
-   "phone_kb": 10.9,
+   "kb": 18.4,
+   "phone_kb": 11.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -2737,8 +2737,8 @@
     6.5
    ],
    "height_m": 4.2,
-   "kb": 16.8,
-   "phone_kb": 10.6,
+   "kb": 20.7,
+   "phone_kb": 12.8,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -2815,7 +2815,7 @@
     13.2
    ],
    "height_m": 11.5,
-   "kb": 36.3,
+   "kb": 36.2,
    "phone_kb": 19.6,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
@@ -2841,8 +2841,8 @@
     11.6
    ],
    "height_m": 5.1,
-   "kb": 15.3,
-   "phone_kb": 10.1,
+   "kb": 15.2,
+   "phone_kb": 10.0,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -2893,7 +2893,7 @@
     11.6
    ],
    "height_m": 5.1,
-   "kb": 27.3,
+   "kb": 27.4,
    "phone_kb": 15.7,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
@@ -2919,7 +2919,7 @@
     22
    ],
    "height_m": 22.1,
-   "kb": 32.4,
+   "kb": 32.3,
    "phone_kb": 21.1,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
@@ -2945,8 +2945,8 @@
     22
    ],
    "height_m": 22.1,
-   "kb": 30.6,
-   "phone_kb": 20.0,
+   "kb": 30.5,
+   "phone_kb": 20.1,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -2971,8 +2971,8 @@
     22
    ],
    "height_m": 22.1,
-   "kb": 32.7,
-   "phone_kb": 21.4,
+   "kb": 32.6,
+   "phone_kb": 21.3,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -3023,7 +3023,7 @@
     17
    ],
    "height_m": 16.7,
-   "kb": 33.3,
+   "kb": 33.2,
    "phone_kb": 22.0,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
@@ -3050,7 +3050,7 @@
    ],
    "height_m": 16.7,
    "kb": 32.6,
-   "phone_kb": 22.4,
+   "phone_kb": 22.3,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -3102,7 +3102,7 @@
    ],
    "height_m": 10.3,
    "kb": 21.4,
-   "phone_kb": 13.2,
+   "phone_kb": 13.3,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -3154,7 +3154,7 @@
    ],
    "height_m": 8.6,
    "kb": 20.7,
-   "phone_kb": 12.7,
+   "phone_kb": 12.6,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -3180,7 +3180,7 @@
    ],
    "height_m": 8.6,
    "kb": 20.5,
-   "phone_kb": 12.1,
+   "phone_kb": 12.0,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -3231,7 +3231,7 @@
     2.6
    ],
    "height_m": 4.6,
-   "kb": 21.7,
+   "kb": 21.6,
    "phone_kb": 13.8,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
@@ -3284,7 +3284,7 @@
    ],
    "height_m": 4.6,
    "kb": 21.0,
-   "phone_kb": 13.4,
+   "phone_kb": 13.3,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -3335,7 +3335,7 @@
     14
    ],
    "height_m": 10.1,
-   "kb": 30.4,
+   "kb": 30.5,
    "phone_kb": 18.5,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
@@ -3388,7 +3388,7 @@
    ],
    "height_m": 8.15,
    "kb": 20.4,
-   "phone_kb": 12.8,
+   "phone_kb": 12.9,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -3413,8 +3413,8 @@
     7.2
    ],
    "height_m": 9.65,
-   "kb": 22.5,
-   "phone_kb": 13.8,
+   "kb": 22.6,
+   "phone_kb": 13.7,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -3439,8 +3439,8 @@
     7.2
    ],
    "height_m": 11.15,
-   "kb": 20.5,
-   "phone_kb": 12.5,
+   "kb": 20.6,
+   "phone_kb": 12.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -3466,7 +3466,7 @@
    ],
    "height_m": 7.0,
    "kb": 19.1,
-   "phone_kb": 11.8,
+   "phone_kb": 11.9,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -3491,7 +3491,7 @@
     6.8
    ],
    "height_m": 8.2,
-   "kb": 20.7,
+   "kb": 20.8,
    "phone_kb": 12.6,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
@@ -3517,7 +3517,7 @@
     6.8
    ],
    "height_m": 9.4,
-   "kb": 20.8,
+   "kb": 20.7,
    "phone_kb": 12.8,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
@@ -3544,7 +3544,7 @@
    ],
    "height_m": 12.3,
    "kb": 22.0,
-   "phone_kb": 14.1,
+   "phone_kb": 14.0,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -3569,8 +3569,8 @@
     11.6
    ],
    "height_m": 12.3,
-   "kb": 23.4,
-   "phone_kb": 14.5,
+   "kb": 23.3,
+   "phone_kb": 14.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -3595,7 +3595,7 @@
     11.6
    ],
    "height_m": 12.3,
-   "kb": 33.2,
+   "kb": 33.0,
    "phone_kb": 19.3,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
@@ -3647,7 +3647,7 @@
     6.0
    ],
    "height_m": 18.6,
-   "kb": 26.0,
+   "kb": 25.9,
    "phone_kb": 15.0,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
@@ -3699,8 +3699,8 @@
     10.8
    ],
    "height_m": 14.5,
-   "kb": 42.3,
-   "phone_kb": 24.6,
+   "kb": 42.5,
+   "phone_kb": 24.7,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -3725,8 +3725,8 @@
     10.8
    ],
    "height_m": 14.5,
-   "kb": 41.3,
-   "phone_kb": 24.3,
+   "kb": 41.2,
+   "phone_kb": 24.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -3751,7 +3751,7 @@
     10.8
    ],
    "height_m": 14.5,
-   "kb": 35.0,
+   "kb": 34.9,
    "phone_kb": 20.5,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
@@ -3804,7 +3804,7 @@
    ],
    "height_m": 4.6,
    "kb": 25.7,
-   "phone_kb": 16.1,
+   "phone_kb": 16.0,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -3855,8 +3855,8 @@
     10
    ],
    "height_m": 7.85,
-   "kb": 18.8,
-   "phone_kb": 11.6,
+   "kb": 21.1,
+   "phone_kb": 12.7,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -3881,8 +3881,8 @@
     10
    ],
    "height_m": 8.95,
-   "kb": 19.1,
-   "phone_kb": 11.6,
+   "kb": 20.2,
+   "phone_kb": 12.3,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -3907,8 +3907,8 @@
     10
    ],
    "height_m": 10.6,
-   "kb": 20.3,
-   "phone_kb": 12.7,
+   "kb": 21.2,
+   "phone_kb": 12.9,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -3933,8 +3933,8 @@
     9
    ],
    "height_m": 10.3,
-   "kb": 24.6,
-   "phone_kb": 14.5,
+   "kb": 27.4,
+   "phone_kb": 16.1,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -3959,8 +3959,8 @@
     9
    ],
    "height_m": 11.3,
-   "kb": 21.2,
-   "phone_kb": 12.7,
+   "kb": 25.2,
+   "phone_kb": 14.9,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -3985,8 +3985,8 @@
     9
    ],
    "height_m": 12.8,
-   "kb": 24.8,
-   "phone_kb": 15.0,
+   "kb": 29.3,
+   "phone_kb": 17.3,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -4011,8 +4011,8 @@
     10.6
    ],
    "height_m": 10.3,
-   "kb": 21.4,
-   "phone_kb": 13.4,
+   "kb": 23.3,
+   "phone_kb": 14.0,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -4037,8 +4037,8 @@
     10.6
    ],
    "height_m": 10.3,
-   "kb": 23.2,
-   "phone_kb": 14.4,
+   "kb": 25.8,
+   "phone_kb": 15.7,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -4063,8 +4063,8 @@
     10.6
    ],
    "height_m": 10.3,
-   "kb": 20.6,
-   "phone_kb": 13.1,
+   "kb": 20.5,
+   "phone_kb": 13.0,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -4089,8 +4089,8 @@
     9.6
    ],
    "height_m": 8.6,
-   "kb": 20.8,
-   "phone_kb": 12.5,
+   "kb": 23.2,
+   "phone_kb": 14.1,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -4115,8 +4115,8 @@
     9.6
    ],
    "height_m": 8.6,
-   "kb": 21.0,
-   "phone_kb": 13.0,
+   "kb": 23.5,
+   "phone_kb": 14.3,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -4141,8 +4141,8 @@
     9.6
    ],
    "height_m": 8.6,
-   "kb": 33.1,
-   "phone_kb": 19.6,
+   "kb": 39.2,
+   "phone_kb": 22.3,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -4167,8 +4167,8 @@
     22
    ],
    "height_m": 22.1,
-   "kb": 24.9,
-   "phone_kb": 15.2,
+   "kb": 41.0,
+   "phone_kb": 25.7,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -4193,8 +4193,8 @@
     22
    ],
    "height_m": 22.1,
-   "kb": 36.5,
-   "phone_kb": 22.9,
+   "kb": 44.8,
+   "phone_kb": 28.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -4219,8 +4219,8 @@
     22
    ],
    "height_m": 22.1,
-   "kb": 39.9,
-   "phone_kb": 24.9,
+   "kb": 49.7,
+   "phone_kb": 31.3,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -4245,7 +4245,7 @@
     7.2
    ],
    "height_m": 8.15,
-   "kb": 23.2,
+   "kb": 23.5,
    "phone_kb": 14.8,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
@@ -4271,8 +4271,8 @@
     7.2
    ],
    "height_m": 9.65,
-   "kb": 23.5,
-   "phone_kb": 15.0,
+   "kb": 29.1,
+   "phone_kb": 18.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
@@ -4801,7 +4801,7 @@
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 360.1,
+   "kb": 422.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },

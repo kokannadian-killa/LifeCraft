@@ -1,7 +1,7 @@
 {
  "horde": "drowned_tide",
  "creature": "grunt",
- "name": "Drowned Tide Grunt",
+ "name": "Brinebound Thrall",
  "height_m": 1.8,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
@@ -23,11 +23,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 197624,
-  "34": 152248,
-  "back": 172704
+  "front": 196228,
+  "34": 157168,
+  "back": 171420
  },
- "atlas_total_kb": 510.3,
+ "atlas_total_kb": 512.5,
  "source": {
   "concept": "art/template2d/sources/drowned_tide/grunt_front.png",
   "views": {
