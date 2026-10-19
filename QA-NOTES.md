@@ -32,3 +32,4 @@
 - run 1 48ab load start [14.69 11.43 10.97] end [10.26 12.86 12.90] dir /workspace/lifecraft/qa/tools/perf/results/qa-48ab-r1-20261018-234110 :: FAILED: Error: Page.wait_for_function: Target crashed  
 - run 1 f6a6 load start [10.26 12.86 12.90] end [15.34 15.27 13.92] dir /workspace/lifecraft/qa/tools/perf/results/qa-f6a6-r1-20261018-235212 ::  idle  lt= 13178/3695  n= 14  fps= 0.5 ;  walk  lt= 23647/2025  n= 66  fps= 0.8 ; 
 - run 2 48ab load start [15.34 15.27 13.92] end [2.43 3.05 7.87] dir  :: FAILED: 
+- run 2 f6a6 load start [2.39 3.03 7.84] end [7.48 5.04 7.79] dir /workspace/lifecraft/qa/tools/perf/results/qa-f6a6-r2-20261019-000914 ::  idle  lt= 13532/1526  n= 21  fps= 0.8 ;  walk  lt= 16652/1215  n= 80  fps= 1.1 ; 
