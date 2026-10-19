@@ -98,12 +98,12 @@
   }
  },
  "view_rule": "angle = camera direction relative to the enemy facing (+Z): |a|<=60 front, 60-120 34 (mirror x for the other side), >120 back; missing views fall back to the nearest",
- "pivot_rule": "v51 repack: shared cell; pivot = stance.py (2-D band CCs, two lowest-reaching leg-like blobs, reject thin/wide cape-tail-blade; locomotion clips only; body fallback); injured frames re-centred onto that pivot; >=8 px margin",
+ "pivot_rule": "v52 repack: shared cell; pivot = stance.py (2-D band CCs, prefer clean foot mid, torso only on cape/tail/blade merge, blend if disagree; locomotion only; injured re-centred); >=8 px margin",
  "faces": "left",
  "faces_note": "34/side art faces image-LEFT: show un-mirrored when the camera sees the character moving screen-left (mir = faces===\"left\" ? rel>0 : rel<0)",
  "figure_height_m": 1.75,
  "height_m": 2.11,
  "phone": {
-  "note": "views/<v>/phone/ has the same frames.json/maps with cells <=128 px; load dir+view.dir+\"phone/\""
+  "note": "views/<v>/phone/ has the same frames.json/maps with cells <=128 px"
  }
 }

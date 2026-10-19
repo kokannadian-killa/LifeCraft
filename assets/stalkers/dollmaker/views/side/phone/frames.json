@@ -1,16 +1,16 @@
 {
  "cell": [
-  96,
+  94,
   128
  ],
  "cols": 8,
  "rows": 5,
  "atlas": [
-  768,
+  752,
   640
  ],
  "pivot_px": [
-  48.0,
+  47.0,
   124.923
  ],
  "clips": {
@@ -45,6 +45,6 @@
   "emissive": "atlas_emissive.webp"
  },
  "notes": "normal is tangent-space +Y up (OpenGL); alpha is in albedo; pivot = feet (bottom-centre of cell); normal/emissive may be lower-res than albedo (same UV layout)",
- "pivot_rule": "v51 repack: shared cell; pivot = stance.py (2-D band CCs, two lowest-reaching leg-like blobs, reject thin/wide cape-tail-blade; locomotion clips only; body fallback); injured frames re-centred onto that pivot; >=8 px margin",
+ "pivot_rule": "v52 repack: shared cell; pivot = stance.py (2-D band CCs, prefer clean foot mid, torso only on cape/tail/blade merge, blend if disagree; locomotion only; injured re-centred); >=8 px margin",
  "faces": "left"
 }

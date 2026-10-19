@@ -1,12 +1,12 @@
-"""v51 (QA-v50 N-a / L5): shared stance-centre for repack pivot x.
+"""v52 (QA-v51 N-f): shared stance-centre for repack pivot x.
 
 Foot blobs are labelled in 2-D (connected components on the bottom-band alpha),
-not a column projection, so tails / capes / weapon tips that only touch a foot
-in a 1-D projection do not merge with it. The two lowest-reaching leg-like
-blobs are kept; thin tips and very-wide horizontal strips (tail, cape hem,
-blade) are rejected. Stance = mid of those two (foot-weighted). If the mid
-lands far from the torso mass (25–70% of figure height), fall back to the
-torso centre so cross-view body IoU stays tight.
+not a column projection. Thin tips and very-wide horizontal strips (cape hem /
+tail / blade) are rejected. When ≥2 clean leg-like blobs remain (bipeds and
+quadrupeds), stance prefers the foot mid (outermost of up to four lowest-
+reaching). Torso fallback is reserved for occluded / cape-tail-blade merges.
+When clean feet and torso disagree by more than ~0.12 of figure width (~0.15 m),
+blend them, weighted toward the feet.
 
 Per-clip = median over that clip's frames. Per-view pivot (stance_cx_view) =
 median of locomotion clips only (idle/walk/run) — injured is measured with its
@@ -18,6 +18,12 @@ from scipy import ndimage as nd
 BAND_FRAC = 0.15
 ALPHA = 102  # runtime alphaTest 0.4
 LOCOMOTION = ('idle', 'walk', 'run')
+# disagree threshold as fraction of figure opaque width (~0.15 m on typical chars)
+DISAGREE_FW = 0.08
+# blend weights when feet and body disagree (prefer feet)
+W_FEET, W_BODY = 0.75, 0.25
+# body-heavy blend when cape/tail/blade contamination was detected
+W_FEET_CONT, W_BODY_CONT = 0.30, 0.70
 
 
 def _body_cx(on, top, bot, h):
@@ -35,7 +41,6 @@ def stance_cx_frame(tile, frac=BAND_FRAC):
     top, bot = int(ys.min()), int(ys.max())
     H, W = on.shape
     h = bot - top + 1
-    # thresholds use the figure's opaque width, not the cell width (cell grows in repack)
     xs_all = np.nonzero(on.any(0))[0]
     Fw = int(xs_all.max() - xs_all.min() + 1) if len(xs_all) else W
     nb = max(4, int(frac * h))
@@ -52,12 +57,13 @@ def stance_cx_frame(tile, frac=BAND_FRAC):
         area = int(xx.size)
         asp = span / max(1, ht)
         lowest = bot - nb + int(yy.max())
-        # foot-weighted cx: mean x of pixels in the blob's lowest 30% of its height
         y_cut = yy.max() - max(1, int(0.30 * ht))
         foot_x = xx[yy >= y_cut]
         cx = float(foot_x.mean()) + 0.5
+        cx_all = float(xx.mean()) + 0.5
         blobs.append(dict(
-            cx=cx, lo=lo, hi=hi, span=span, ht=ht, area=area, asp=asp, lowest=lowest))
+            cx=cx, cx_all=cx_all, lo=lo, hi=hi, span=span, ht=ht,
+            area=area, asp=asp, lowest=lowest))
     if not blobs:
         return _body_cx(on, top, bot, h)
 
@@ -66,30 +72,70 @@ def stance_cx_frame(tile, frac=BAND_FRAC):
 
     def is_wide(b):
         # cape hem / tail / blade: flat and spanning a large fraction of the figure
-        return b['asp'] >= 3.2 and b['span'] >= int(0.35 * Fw)
+        return b['asp'] >= 3.0 and b['span'] >= int(0.35 * Fw)
+
+    def is_contam(b):
+        # mass above the foot contact pulls the blob centre (cape draped over a boot)
+        return (abs(b['cx_all'] - b['cx']) > 0.06 * Fw
+                and b['span'] >= int(0.45 * Fw))
+
+    had_wide = any(is_wide(b) for b in blobs)
+    had_contam = any(is_contam(b) for b in blobs if not is_thin(b))
+    merged = had_wide or had_contam
 
     legs = [b for b in blobs if not is_thin(b) and not is_wide(b)]
     if not legs:
-        legs = [b for b in blobs if not is_wide(b)] or blobs
-    # two lowest-reaching (highest lowest-y), break ties by area
+        # only wide / empty → torso (feet occluded or merged)
+        return _body_cx(on, top, bot, h)
+
+    # lowest-reaching first; keep up to 4 for quadrupeds
     legs.sort(key=lambda b: (-b['lowest'], -b['area']))
     body = _body_cx(on, top, bot, h)
-    if len(legs) == 1:
-        mid = legs[0]['cx']
+
+    # drop tiny leftovers after a mega was removed (weapon tip alone)
+    if had_wide and max(c['area'] for c in legs) < max(20, int(0.06 * Fw * nb)):
+        return body
+
+    keep = legs[:min(4, len(legs))]
+    if len(keep) == 1:
+        mid = keep[0]['cx']
+        n_feet = 1
     else:
-        a, b = legs[0], legs[1]
+        a, b = keep[0], keep[1]
         # second much higher and much smaller → single planted foot
         if (a['lowest'] - b['lowest']) > max(6, int(0.08 * h)) and b['area'] < 0.35 * a['area']:
             mid = a['cx']
-        elif (max(a['hi'], b['hi']) - min(a['lo'], b['lo'])) >= 0.55 * Fw:
-            # pair spans most of the figure (foot + far tip / tail residue)
-            return body
+            n_feet = 1
         else:
-            mid = (a['cx'] + b['cx']) / 2
-    # mid far from torso (weapon / cape residue still pulling) → torso
-    if abs(mid - body) > 0.05 * Fw:
+            # outermost of the kept lowest-reaching blobs
+            L = min(keep, key=lambda c: c['cx'])
+            R = max(keep, key=lambda c: c['cx'])
+            span_lr = max(c['hi'] for c in keep) - min(c['lo'] for c in keep)
+            mid = (L['cx'] + R['cx']) / 2
+            n_feet = len(keep)
+            # extreme span with a merge flag: still keep mid but mark merged for body-heavy blend
+            if span_lr >= 0.70 * Fw and merged:
+                pass  # mid kept; merged already True → body-heavy blend below
+
+    delta = abs(mid - body)
+    thr = DISAGREE_FW * Fw
+
+    # No clean pair and a wide strip was seen → torso (feet occluded)
+    if n_feet < 2 and had_wide:
         return body
-    return mid
+
+    # Clean feet (or a solid single plant) close to torso → feet
+    if delta <= thr:
+        return mid
+
+    # Disagree: blend. Wide cape/tail/blade merges lean on the torso so
+    # cross-view body IoU stays tight (Leviathan / Belial / Beelzebub).
+    # Mild contamination and clean feet lean on the feet.
+    if had_wide:
+        return W_FEET_CONT * mid + W_BODY_CONT * body
+    if had_contam:
+        return 0.55 * mid + 0.45 * body
+    return W_FEET * mid + W_BODY * body
 
 
 def stance_cx_clip(alpha, fv, clip_name, frac=BAND_FRAC):

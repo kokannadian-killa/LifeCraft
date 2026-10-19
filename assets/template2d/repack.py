@@ -103,7 +103,7 @@ def unify(ent,quality=None,margin=MARGIN,verbose=True,single=False):
             if s!=1: o=o.resize((max(1,round(o.width*s)),max(1,round(o.height*s))),Image.LANCZOS)
             o.save(f'{dd}/{fv["maps"][k]}',quality=q.get(k,72 if k=='normal' else 60),method=6)
         fv.update(cell=[W,H],rows=rows,atlas=[W*cols,H*rows],pivot_px=[half,top],
-                  pivot_rule='v51 repack: shared cell; pivot = stance.py (2-D band CCs, two lowest-reaching leg-like blobs, reject thin/wide cape-tail-blade; locomotion clips only; body fallback); injured frames re-centred onto that pivot; >=8 px margin')
+                  pivot_rule='v52 repack: shared cell; pivot = stance.py (2-D band CCs, prefer clean foot mid, torso only on cape/tail/blade merge, blend if disagree; locomotion only; injured re-centred); >=8 px margin')
         if any(v in ('34','side') for v in own[d]): fv['faces']='left'
         json.dump(fv,open(f'{dd}/frames.json','w'),indent=1)
         if os.path.isdir(f'{dd}/phone'): shutil.rmtree(f'{dd}/phone')   # stale: re-run phone_atlas.py

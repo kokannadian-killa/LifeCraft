@@ -148,3 +148,15 @@ Targets (body / IoU silhouette shift):
 - ash elite 34 injured stance +0.008 (was −0.19); fly elite front injured stance −0.006 (was −0.17).
 
 Preview: assets/previews/v51_pivots.jpg (before v49 / after, Leviathan + Belial + necro_f + ash/fly elite injured).
+- v52 (2026-10-19 ~09:20 MDT): QA-v51-delta N-f / N-g. stance.py prefers the 2-D foot mid whenever ≥2 clean leg-like blobs remain (bipeds + quadrupeds); torso fallback only on cape/tail/blade merges (wide strips); when feet and torso disagree by >0.08·Fw (~0.15 m) blend toward feet (0.75/0.25), or body-heavy (0.30/0.70) when a wide merge was seen. Injured still uses its own per-clip median and is re-centred onto the locomotion pivot. All 80 characters re-unified + phone atlases re-derived from full. N-g: iron_shades skirmisher + bone_file elite front got a lower-body midtone lift + cool rim (legs readable on dark ground; L≥40 figure height = 100% of figure_height_m).
+
+Before → after (v51 c1867058 → v52):
+- feet>0.15 m rows (em15 AND both-feet, same side): loco 44→18, injured 29→25 (remaining mostly lords cape/tail/blade + drowned hem; real foot slides fixed below).
+- Leviathan 34↔side bodyΔ −0.004, IoU 34>side +0.06 (v51 body win kept).
+- Belial 34↔back bodyΔ −0.028, IoU 34>back +0.02 (v51 body win kept); 34↔side bodyΔ −0.059 / IoU +0.24.
+- bone skirmisher back: em15 +0.013 / em10 +0.48 (15% clears ≤0.1; 10% still one hind foot).
+- ash elite side injured: em15/bf +0.10 (was +0.27).
+- the_long_man 34: body +0.096, em15/bf ≈0 (was body~0 / em15 regress under v51 torso).
+- Beelzebub atlas IoU max 0.10 kept.
+
+Preview: assets/previews/v52_pivots.jpg.
