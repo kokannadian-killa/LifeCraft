@@ -1,0 +1,53 @@
+{
+ "clips": {
+  "closed": {
+   "start": 0,
+   "count": 4,
+   "fps": 6,
+   "loop": true
+  },
+  "opening": {
+   "start": 4,
+   "count": 8,
+   "fps": 12,
+   "loop": false
+  },
+  "open": {
+   "start": 12,
+   "count": 6,
+   "fps": 8,
+   "loop": true
+  },
+  "loot_burst": {
+   "start": 18,
+   "count": 10,
+   "fps": 12,
+   "loop": false
+  }
+ },
+ "cell": [
+  80,
+  80
+ ],
+ "cols": 8,
+ "rows": 4,
+ "atlas": [
+  640,
+  320
+ ],
+ "pivot_px": [
+  40.0,
+  68.8
+ ],
+ "maps": {
+  "albedo": "atlas_albedo.webp",
+  "normal": "atlas_normal.webp",
+  "emissive": "atlas_emissive.webp"
+ },
+ "notes": "pre-rendered (Blender Cycles), camera elev 35deg yaw 45deg ortho; normal = camera space (+X right,+Y up,+Z to camera); mirror x for the opposite side",
+ "height_m": 0.6,
+ "thumb_clip": "closed",
+ "view_note": "single pre-rendered 3/4 view; mirror x for the other side",
+ "faces": "front",
+ "phone_note": "nn-perf: 50% phone atlas (tools/perf/build_phone_atlases.py)"
+}

@@ -8,7 +8,8 @@
 //                 views?:{ front|34|back: { dir:"views/<v>/", cell } } -> views/<v>/frames.json (+ views/<v>/phone/) }
 //   frame idx = start+i; col = idx % cols, row = floor(idx / cols). Normals: tangent-space, OpenGL +Y.
 //   directions.json { directions:{S,SE,E,NE,N: "dirs/<d>/frames.json"}, mirror:{SW:"SE",W:"E",NW:"NE"} }
-// Phones / low-end devices load the 128 px atlases in views/<v>/phone/ (sprites.phone; ?sprites=phone|hi overrides).
+// Phones / low-end devices load the 50% atlases in views/<v>/phone/ or, for single-sheet defs, <dir>phone/
+// (sprites.phone; ?sprites=phone|hi overrides). Phone mode never falls back to a full-size sheet when a phone/ one exists.
 // Memory: textures are cached per URL and every billboard clones them (clones share one GPU upload, the offset is a
 // per-material uniform); defs are ref-counted and disposed 30 s after their last billboard is released.
 // Legacy paths (assets/art2d/...) and the procedural demo (assets/art3d/sprites/_demo) stay as fallbacks.
@@ -64,7 +65,11 @@ export function loadBillboard(dir, opts = {}) {
       if (!vm) vm = await getJSON(vd + "frames.json");
       if (vm && vm.cell) views[k] = sheet(base, vm);
     }
-    const main = views.front || sheet(dir, meta);
+    let main = views.front;
+    if (!main) { // single-sheet def (haunts, fx, chests, ravens, flat props): phone mode uses <dir>phone/ (50% atlas) when present
+      const pm = S.phone && (!opts.frames || opts.frames === "frames.json") ? await getJSON(dir + "phone/frames.json") : null;
+      main = pm && pm.cell && pm.maps ? sheet(dir + "phone/", { ...pm, clips: pm.clips || meta.clips }) : sheet(dir, meta);
+    }
     if (!(await settle([main, ...Object.values(views)]))) return null;
     const def = { dir, key, rec, meta: main.meta, sheet: main, views, additive: opts.additive != null ? !!opts.additive : !!meta.additive,
       height: opts.height_m || (info && info.height_m) || meta.height_m || 1.8, entry: opts };

@@ -1,0 +1,44 @@
+{
+ "clips": {
+  "flock_burst": {
+   "start": 0,
+   "count": 12,
+   "fps": 12,
+   "loop": false
+  }
+ },
+ "cell": [
+  128,
+  128
+ ],
+ "cols": 6,
+ "rows": 2,
+ "atlas": [
+  768,
+  256
+ ],
+ "pivot_px": [
+  64.0,
+  104.96
+ ],
+ "maps": {
+  "albedo": "atlas_albedo.webp",
+  "normal": "atlas_normal.webp",
+  "emissive": "atlas_emissive.webp"
+ },
+ "height_m": 1.6,
+ "thumb_clip": "flock_burst",
+ "notes": "7 ravens from the raven fly clip, radiating up and out, fading at the end; play once when the player startles a flock",
+ "faces": "front",
+ "views": {
+  "front": {
+   "dir": "",
+   "cell": [
+    256,
+    256
+   ],
+   "mirror_of": null
+  }
+ },
+ "phone_note": "nn-perf: 50% phone atlas (tools/perf/build_phone_atlases.py)"
+}

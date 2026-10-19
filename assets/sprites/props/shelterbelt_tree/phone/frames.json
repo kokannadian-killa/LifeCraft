@@ -1,0 +1,35 @@
+{
+ "clips": {
+  "sway": {
+   "start": 0,
+   "count": 8,
+   "fps": 6,
+   "loop": true
+  }
+ },
+ "cell": [
+  128,
+  128
+ ],
+ "cols": 8,
+ "rows": 1,
+ "atlas": [
+  1024,
+  128
+ ],
+ "pivot_px": [
+  64.0,
+  110.08
+ ],
+ "maps": {
+  "albedo": "atlas_albedo.webp",
+  "normal": "atlas_normal.webp",
+  "emissive": "atlas_emissive.webp"
+ },
+ "notes": "pre-rendered (Blender Cycles), camera elev 35deg yaw 45deg ortho; normal = camera space (+X right,+Y up,+Z to camera); mirror x for the opposite side",
+ "height_m": 4.800000000000001,
+ "thumb_clip": "sway",
+ "view_note": "single pre-rendered 3/4 view; mirror x for the other side",
+ "faces": "front",
+ "phone_note": "nn-perf: 50% phone atlas (tools/perf/build_phone_atlases.py)"
+}
