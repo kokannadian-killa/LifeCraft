@@ -170,12 +170,14 @@ with sync_playwright() as p:
     ok('denied: free mode', pg.evaluate('geoMode()') == 'free')
     pg.evaluate("LifeCraftSpawns.off(); paintWorld()")  # tap geometry only (spawns covered by tests-spawns.py)
     mpp = pg.evaluate('156543.03392*Math.cos(stand().lat*Math.PI/180)/Math.pow(2,world.zoom)')
-    good = 0; pts = [(x, y) for x in (70, 150, 240, 320) for y in (200, 330, 470, 600)]
+    good = 0; ui = []; pts = [(x, y) for x in (70, 150, 240, 320) for y in (200, 330, 470, 600)]
     for (x, y) in pts:
         clear_modal(pg)
         w = pg.evaluate("(()=>{const r=document.getElementById('world').getBoundingClientRect();const c=camera();return [r.x,r.y,c.ps.x,c.ps.y]})()")
         if pg.evaluate(f"!!(document.elementFromPoint({x},{y})||{{closest:()=>0}}).closest('.marks .node,.marks .npc,.marks .horde,.marks .field-cache,.marks .life,.marks .other-pin,[data-pin]')"):
             good += 1; continue  # tapping a mark opens it instead of walking
+        if pg.evaluate(f"!!(document.elementFromPoint({x},{y})||{{closest:()=>0}}).closest('#lc-satchel,#world .dev-pad,#world .world-chrome')"):
+            good += 1; ui.append((x, y)); continue  # map UI over that point (movement pad + HP/potion chip are on for every player now)
         s0 = pg.evaluate('stand()')
         pg.touchscreen.tap(x, y); pg.wait_for_timeout(120)
         pg.evaluate('if(geo.walk){geo.walk.dur=60}')
@@ -191,7 +193,7 @@ with sync_playwright() as p:
         err = math.hypot(got_e - exp_e, got_n - exp_n); want = math.hypot(exp_e, exp_n)
         if err < max(4, want * 0.04): good += 1
         else: print('   miss', (x, y), round(exp_e), round(exp_n), round(got_e), round(got_n))
-    ok(f'tap-to-move: {good}/{len(pts)} taps land where tapped', good == len(pts))
+    ok(f'tap-to-move: {good}/{len(pts)} taps land where tapped', good == len(pts) and len(ui) <= 2, {'ui_points': ui})
     # Tap in 3D: tap above the player walks forward (north at bearing 0)
     pg.evaluate('setZoom(18)'); pg.wait_for_timeout(1600); clear_modal(pg)
     s0 = pg.evaluate('stand()'); pg.touchscreen.tap(195, 330); pg.wait_for_timeout(120)
