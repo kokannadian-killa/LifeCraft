@@ -106,3 +106,4 @@ chest_common/rare/epic (closed,opening,open,loot_burst), mimic (idle,snap_open,c
   - buildings/house_{a,b,c} (8/10/12 m wide), garage_{a,b} (4/6.5 m): views front/34/side/back (34 and side mirror x for the other side), lit windows in emissive.
   - trees/dead_spruce_1/2, dead_poplar_1/2, dead_birch_1/2, bare_shrub_1/2 (sway 6f), stump_1/2: single view. Tree size_m footprint is nominal (3.5–4 m).
   - Previews: previews/v26_buildings.png, v26_trees.png. Not yet checked in a three.js scene.
+- v27 (Oct 18): 25 buildings (house_a-c re-rendered with corner boards/gutters/shutters/fascia; two_storey_a/b, shed_a/b, apartment_a/b, shop_a-c, chapel_a, school_a/b, farmhouse_a/b, barn_a/b, grain_bins_a/b/c (2/3/4 bins), elevator_a, warehouse_a/b), 4 views + size_m/height_m + phone; dead_spruce_1/2 re-rendered without needle pancakes. Known: lit panes read white in albedo; bins have bright specular strip. Next: props.
