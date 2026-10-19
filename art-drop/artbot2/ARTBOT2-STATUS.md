@@ -40,3 +40,51 @@ Format:
 - Builder: src/build25d_props.py. Packer: src/pack_ab2.py.
 
 Not checked in a three.js scene yet. Market goods and the trees are still simple.
+
+## v3 polish (2026-10-18 ~9:30 PM MDT)
+- **red_eyes:** 16 frames, 8x2 grid of 128 px cells. Four eye pairs with bright cores and bloom, staggered blinks, and a faint red fog wisp.
+- **dust_gust:** 16 frames, 8x2 grid of 256 px cells. A dense rolling dust sheet with ash flecks and ember sparks.
+- **ghost_wagon:** rebuilt from a Blender model (kind ghost_wagon in src/build25d_props.py) of a spectral wagon pulled by a skeletal horse. 4x2 grid, tight crop, with flicker and a three-layer mist trail.
+- All three haunt FX are additive. Contact sheet over dark fog grey: _contact/haunt_fx_v3.png.
+- **Props:**
+  - pitted cast iron and rust materials
+  - grime and moss skirts at the base of stone and wood (the moss caps on top read as plates, so I disabled them)
+  - market stall goods: produce heaps, crates, sacks, hanging herbs, jars, a lantern
+  - trees: 40-46 smaller, darker foliage clumps instead of 12-16
+  - Same names, schema and phone atlases as before.
+- **Contact sheets:** _contact/props_v3.png and _contact/props_v3_detail.png.
+- **Still weak:**
+  - The props are still simple geometric models.
+  - The market stall awning reads as a flat board.
+  - The ghost wagon body is brighter than the horse.
+  - Nothing has been checked in a three.js scene.
+
+## v4: in-scene test + shape pass (2026-10-18 ~10:30 PM MDT)
+- **Test page:** tools/artbot2/scene.html loads the props and trees through the real sprites25d.js and manifest.json. It also loads the haunt FX from art-drop/artbot2 and applies each overlay's fog, sky, ambient/rim light and decals. tools/artbot2/shoot.py takes the Playwright screenshots; it expects a static server on 127.0.0.1:47311 at the worktree root (port 8791 is taken by the sandbox tunnel).
+- **Screenshots** (_contact/):
+  - props for all four overlays: scene_v4_<overlay>_props.png
+  - haunt FX for lucifer and leviathan: scene_v4_<overlay>_fx.png
+  - phone atlases: scene_v4_lucifer_props_phone.png
+  - No 404s or console errors.
+- **Fixed: scale.** sprites25d.js scales the whole cell to height_m, but my entries had the object height, so the props would have rendered too small. height_m is now the cell height (cell_h * m_per_px); the object height moved to object_height_m. I fixed the haunt FX frames.json the same way: ghost_wagon 2.2 -> 3.02, dust_gust 3 -> 4.
+- **Fixed: tree phone atlases.** Single-view trees dropped `views`, so phone/ was never loaded. Root frames.json now always lists views.
+- **Awning:** the market stall now has a draped, sagging cloth awning with a ragged hem, tears, moth holes and hanging strips.
+- **Shape pass:** bevels on all hard edges, warped wood (subsurf + clouds displace) and chipped stone (voronoi displace). Names, schema and file sizes are unchanged (about 10-25 KB per view).
+- **Contact sheets** (_contact/):
+  - props_v4.png and props_v4_detail.png
+  - haunt_fx_v4.png: the FX art is the same as v3; only height_m changed.
+- **Still weak:**
+  - The live spruce reads as stacked clumps.
+  - The LUT colour grade is not applied in the test page (it needs a post-process pass in realm3d).
+  - In the test the ember-crack decal is tiled over the whole ground; the game should scatter it at overlay.json's density.
+  - The gravestone ground slab dominates its silhouette.
+
+## v5 (2026-10-18 ~10:20 PM MDT)
+- Haunt FX added to the runtime manifest:
+  - keys: haunts_ab2/red_eyes, haunts_ab2/dust_gust, haunts_ab2/ghost_wagon (additive:true)
+  - files: assets/sprites/haunts_ab2/<name>/, with phone/ at 50%
+  - Each root frames.json lists views.front (dir "./") so sprites25d.js loads the phone atlases.
+  - Checked in tools/artbot2/scene.html via spriteFor('haunts_ab2', name), in hi and phone mode, with no errors.
+  - ArtBot's sprites/haunts/ghost_wagon is untouched.
+- Market stall awning is now deep red. The paint pass mutes it to a dark maroon.
+- Screenshots: _contact/scene_v5_haunts_ab2.png and _contact/scene_v5_haunts_ab2_phone.png

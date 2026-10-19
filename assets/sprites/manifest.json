@@ -4634,9 +4634,11 @@
     4.3,
     0.9
    ],
-   "height_m": 4.3,
-   "kb": 10.6,
-   "phone_kb": 8.1,
+   "height_m": 4.757,
+   "object_height_m": 4.3,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 10.9,
+   "phone_kb": 8.2,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -4661,9 +4663,11 @@
     1.25,
     0.5
    ],
-   "height_m": 1.25,
-   "kb": 16.6,
-   "phone_kb": 13.0,
+   "height_m": 3.567,
+   "object_height_m": 1.25,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 19.6,
+   "phone_kb": 14.6,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -4688,9 +4692,11 @@
     1.3,
     0.3
    ],
-   "height_m": 1.3,
-   "kb": 24.2,
-   "phone_kb": 17.8,
+   "height_m": 2.931,
+   "object_height_m": 1.3,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 28.1,
+   "phone_kb": 19.1,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -4715,9 +4721,11 @@
     1.92,
     0.3
    ],
-   "height_m": 1.92,
-   "kb": 32.0,
-   "phone_kb": 21.5,
+   "height_m": 2.949,
+   "object_height_m": 1.92,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 38.7,
+   "phone_kb": 24.7,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -4742,9 +4750,11 @@
     2.6,
     2.4
    ],
-   "height_m": 2.6,
-   "kb": 20.5,
-   "phone_kb": 15.2,
+   "height_m": 4.608,
+   "object_height_m": 2.6,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 33.5,
+   "phone_kb": 21.7,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -4769,9 +4779,11 @@
     3.0,
     2.2
    ],
-   "height_m": 3.0,
-   "kb": 24.4,
-   "phone_kb": 16.2,
+   "height_m": 3.945,
+   "object_height_m": 3.0,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 25.7,
+   "phone_kb": 16.3,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -4796,9 +4808,11 @@
     1.3,
     1.5
    ],
-   "height_m": 1.3,
-   "kb": 14.1,
-   "phone_kb": 8.9,
+   "height_m": 5.87,
+   "object_height_m": 1.3,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 14.7,
+   "phone_kb": 9.1,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -4823,9 +4837,11 @@
     0.9,
     1.6
    ],
-   "height_m": 0.9,
-   "kb": 16.7,
-   "phone_kb": 11.1,
+   "height_m": 2.742,
+   "object_height_m": 0.9,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 15.9,
+   "phone_kb": 10.5,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -4850,9 +4866,11 @@
     1.35,
     2.0
    ],
-   "height_m": 1.35,
-   "kb": 7.6,
-   "phone_kb": 5.5,
+   "height_m": 4.03,
+   "object_height_m": 1.35,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 8.3,
+   "phone_kb": 5.9,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -4877,9 +4895,11 @@
     1.35,
     2.0
    ],
-   "height_m": 1.35,
-   "kb": 7.6,
-   "phone_kb": 5.8,
+   "height_m": 4.029,
+   "object_height_m": 1.35,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 8.7,
+   "phone_kb": 6.1,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -4904,8 +4924,10 @@
     1.35,
     2.0
    ],
-   "height_m": 1.35,
-   "kb": 7.1,
+   "height_m": 4.028,
+   "object_height_m": 1.35,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 7.7,
    "phone_kb": 5.2,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
@@ -4931,9 +4953,11 @@
     1.5,
     0.9
    ],
-   "height_m": 1.5,
-   "kb": 32.9,
-   "phone_kb": 18.1,
+   "height_m": 3.69,
+   "object_height_m": 1.5,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 33.1,
+   "phone_kb": 18.2,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -4958,8 +4982,10 @@
     1.5,
     0.9
    ],
-   "height_m": 1.5,
-   "kb": 19.1,
+   "height_m": 4.109,
+   "object_height_m": 1.5,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 19.2,
    "phone_kb": 11.3,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
@@ -4985,9 +5011,11 @@
     1.4,
     0.7
    ],
-   "height_m": 1.4,
-   "kb": 12.0,
-   "phone_kb": 9.5,
+   "height_m": 1.644,
+   "object_height_m": 1.4,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 13.8,
+   "phone_kb": 10.3,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -5009,9 +5037,11 @@
     12.07,
     3.8
    ],
-   "height_m": 12.07,
-   "kb": 16.7,
-   "phone_kb": 11.2,
+   "height_m": 12.516,
+   "object_height_m": 12.07,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 19.1,
+   "phone_kb": 12.0,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -5033,9 +5063,11 @@
     9.36,
     4.5
    ],
-   "height_m": 9.36,
-   "kb": 19.5,
-   "phone_kb": 12.7,
+   "height_m": 10.055,
+   "object_height_m": 9.36,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 26.0,
+   "phone_kb": 16.4,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -5060,9 +5092,11 @@
     9.0,
     4
    ],
-   "height_m": 9.0,
-   "kb": 16.2,
-   "phone_kb": 11.2,
+   "height_m": 9.364,
+   "object_height_m": 9.0,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 16.4,
+   "phone_kb": 11.3,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -5084,7 +5118,9 @@
     8.58,
     4.4
    ],
-   "height_m": 8.58,
+   "height_m": 9.128,
+   "object_height_m": 8.58,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
    "kb": 23.6,
    "phone_kb": 13.7,
    "thumb": "thumb.webp",
@@ -5111,9 +5147,11 @@
     2.7,
     0.4
    ],
-   "height_m": 2.7,
-   "kb": 10.6,
-   "phone_kb": 7.9,
+   "height_m": 2.924,
+   "object_height_m": 2.7,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 11.5,
+   "phone_kb": 8.4,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -5139,6 +5177,51 @@
    ],
    "additive": true,
    "author": "Artbot2"
+  },
+  "haunts_ab2/red_eyes": {
+   "category": "haunts_ab2",
+   "name": "red_eyes",
+   "dir": "haunts_ab2/red_eyes/",
+   "frames": "frames.json",
+   "clips": [
+    "blink"
+   ],
+   "additive": true,
+   "height_m": 1.6,
+   "kb": 161.4,
+   "phone_kb": 49.1,
+   "author": "Artbot2",
+   "note": "phone atlases in phone/ (50%)"
+  },
+  "haunts_ab2/dust_gust": {
+   "category": "haunts_ab2",
+   "name": "dust_gust",
+   "dir": "haunts_ab2/dust_gust/",
+   "frames": "frames.json",
+   "clips": [
+    "gust"
+   ],
+   "additive": true,
+   "height_m": 3.999,
+   "kb": 721.2,
+   "phone_kb": 249.8,
+   "author": "Artbot2",
+   "note": "phone atlases in phone/ (50%)"
+  },
+  "haunts_ab2/ghost_wagon": {
+   "category": "haunts_ab2",
+   "name": "ghost_wagon",
+   "dir": "haunts_ab2/ghost_wagon/",
+   "frames": "frames.json",
+   "clips": [
+    "ghost_wagon"
+   ],
+   "additive": true,
+   "height_m": 3.016,
+   "kb": 75.2,
+   "phone_kb": 31.8,
+   "author": "Artbot2",
+   "note": "phone atlases in phone/ (50%)"
   }
  },
  "props": {

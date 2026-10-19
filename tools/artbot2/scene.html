@@ -1,0 +1,33 @@
+<!doctype html><html><head><base href="/"></head><body style="margin:0;background:#000"><canvas id=c width=1280 height=720></canvas>
+<script type="module">
+// Artbot2 in-scene check: loads props/trees from assets/sprites/manifest.json via sprites25d.js, haunt FX + overlay fog/decals from art-drop/artbot2.
+// ?overlay=lucifer|beelzebub|leviathan|asmodeus  ?set=props|fx  ?phone=1
+import * as THREE from "/vendor/three.module.min.js";
+import * as SP from "/sprites25d.js";
+const q=new URLSearchParams(location.search), ov=q.get('overlay')||'lucifer', set=q.get('set')||'props'; if(q.get('phone')) SP.setPhone(true);
+const R=new THREE.WebGLRenderer({canvas:c,antialias:true}); R.outputColorSpace=THREE.SRGBColorSpace;
+const sc=new THREE.Scene(), world=new THREE.Group(); world.rotation.x=-Math.PI/2; sc.add(world); SP.sprites.world=world;
+const OD=`./art-drop/artbot2/overlays/${ov}/`, fs=await (await fetch(OD+'fog_sky.json')).json(), oj=await (await fetch(OD+'overlay.json')).json();
+sc.background=new THREE.Color(fs.sky_tint); sc.fog=new THREE.FogExp2(fs.fog.color,fs.fog.density);
+sc.add(new THREE.AmbientLight(fs.ambient_light.color,1.4)); const key=new THREE.DirectionalLight(0xffe0c0,1.6); key.position.set(-5,12,10); sc.add(key); const rim=new THREE.DirectionalLight(fs.rim_light.color,0.8); rim.position.set(5,6,-10); sc.add(rim);
+const TL=new THREE.TextureLoader(); const ground=TL.load('./art-drop/artbot2/terrain-extra/hedge_dead_albedo.webp'); ground.wrapS=ground.wrapT=THREE.RepeatWrapping; ground.repeat.set(30,30); ground.colorSpace=THREE.SRGBColorSpace;
+const G=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshLambertMaterial({map:ground,color:0x777766})); world.add(G);
+for(const d of oj.decals){const t=TL.load(OD+d.albedo); t.colorSpace=THREE.SRGBColorSpace; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(80/d.tile_m,80/d.tile_m); const m=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshLambertMaterial({map:t,transparent:true,depthWrite:false})); m.position.z=0.01; world.add(m);}
+// 1 m grid ticks + 1.8 m reference pole (human height)
+const pole=new THREE.Mesh(new THREE.BoxGeometry(.05,.05,1.8),new THREE.MeshBasicMaterial({color:0x40ff40})); pole.position.set(-1.5,-1.2,.9); world.add(pole);
+await SP.manifest(); const bbs=[], report=[];
+let items=[];
+if(set==='props') items=(SP.sprites.manifest.props||{items:[]}).items.map(k=>({k,p:SP.spriteFor(...k.split(/\/(.*)/s).slice(0,2))}));
+else items=['red_eyes','dust_gust','ghost_wagon'].map(n=>({k:'fx/'+n,p:SP.spriteFor('haunts_ab2',n)}));
+let x=0,row=0;
+for(const it of items){const def=await it.p; if(!def){report.push({k:it.k,err:'LOAD FAILED'});continue;}
+  const b=SP.makeBillboard(def,{i:bbs.length}); const wdt=def.height*def.meta.cell[0]/def.meta.cell[1];
+  const obj=(def.entry&&def.entry.size_m)?def.entry.size_m[0]:wdt*.6; if(x+obj>22){x=0;row++;}
+  b.node.position.set(x+obj/2,row*9-4,0); x+=obj+1.2; world.add(b.node); bbs.push(b); const cl=Object.keys(def.meta.clips||{})[0]; if(cl&&b.play) b.play(cl);
+  report.push({k:it.k,h_cell_m:+def.height.toFixed(2),obj_h:def.entry&&def.entry.object_height_m,views:Object.keys(def.views||{}),phone:SP.sprites.phone,additive:def.additive});}
+const cam=new THREE.PerspectiveCamera(42,1280/720,.1,300); cam.position.set(10,11,22); cam.lookAt(10,0,-6);
+if(set==='fx'){cam.position.set(5,3,8); cam.lookAt(5,1,-3);}
+const cp=new THREE.Vector3(); let t=0;
+function frame(){t+=1/30; const p=cam.position.clone(); world.worldToLocal(p); for(const b of bbs) b.update&&b.update(1/30,p); R.render(sc,cam);}
+for(let i=0;i<20;i++) frame(); window.__report=report; window.__done=true;
+</script></body></html>

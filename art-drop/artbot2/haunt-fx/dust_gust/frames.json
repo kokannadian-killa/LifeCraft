@@ -13,7 +13,7 @@
   128.0,
   256
  ],
- "m_per_px": 0.00859,
+ "m_per_px": 0.01562,
  "clips": {
   "gust": {
    "start": 0,
@@ -27,6 +27,8 @@
   "emissive": "atlas_emissive.webp"
  },
  "additive": true,
- "phone": "phone/ (50%)",
- "notes": "additive: black = transparent; alpha also provided. Artbot2."
+ "author": "Artbot2",
+ "version": "v3",
+ "notes": "additive: black = transparent; alpha = max(rgb).",
+ "height_m": 3.999
 }
