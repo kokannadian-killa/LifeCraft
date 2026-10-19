@@ -1,0 +1,24 @@
+{
+ "web": "web-tb-cur",
+ "update": true,
+ "scenes": {
+  "haunt": {
+   "ok": true,
+   "errors": [],
+   "dpr": 1,
+   "calls": 44,
+   "haunt": {
+    "id": "haunt-sprint-1",
+    "type": "sprint",
+    "big": true,
+    "lootable": false,
+    "pos": {
+     "lat": 53.467534,
+     "lng": -113.441771
+    },
+    "level": 2,
+    "forced": true
+   }
+  }
+ }
+}

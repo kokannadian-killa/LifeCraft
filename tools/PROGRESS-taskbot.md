@@ -15,3 +15,14 @@
 - baseline.json = mapbot-2dad590-base-20261018-191113; slave_lake+hamilton fetched (fetch8). bench cur 8cdd626 running
 - 19:24 gate PASS (results/mapbot-8cdd626-20261018-191754/gate.txt). Canada smoke on web-tb-cur in batches -> tools/geo-harness/smoke2-batch*.json (log /tmp/tb-sm.log)
 - 20:01 run2 done: 105/105 PASS; results-canada2.{md,json}; committing
+- 20:01 new: (1) diagnose weak spawns hughenden/qe2/la_crete/elk_island (2) tools/visual
+- 20:05 diag: hughenden spot was ~12 km E of village (farmland, 0 OSM ways) -> 52.5108,-110.9633; qe2 spot was ~6.5 km W of Hwy 2 -> 52.0527,-113.8973 (motorway ref 2). fetching
+- 20:09 (1) done: tools/diag/WEAK-SPAWNS.md. next (2) visual
+- 20:10 (2) tools/visual/visual.py written; making baselines from web-tb-cur
+- 20:12 baselines made; determinism run A
+- 20:19 v1 not deterministic (HUD fade, flicker/particles, adaptive DPR). v2: pause+reseed+run_for(4000), canvas-only. remaking baselines
+- 20:31 v2 still flaky (A: 2/5 pass, B: 0/5); investigating
+- 20:32 v3: clock paused from start, stepped; HUD hidden. remaking baselines
+- 20:35 v3 baselines made; det runs
+- 20:45 v3 deterministic: det-A 5/5, det-B 5/5 pass
+- 20:50 haunt: settle then sprint mid-run, haunt rng seeded; 2/2 pass. committing; then final full run

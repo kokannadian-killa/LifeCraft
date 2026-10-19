@@ -1,0 +1,243 @@
+{
+ "hughenden": {
+  "spot": "hughenden",
+  "lat": 52.585,
+  "lng": -110.785,
+  "osm_ways": [],
+  "osm_water": [],
+  "feats": {
+   "r": 0,
+   "rMajor": 0,
+   "w": 0,
+   "b": 0
+  },
+  "nearest_road_from_center": {
+   "lat": 52.57963492791954,
+   "lng": -110.78498143899733,
+   "meters": 597.2,
+   "name": "Township Road 420",
+   "kind": "minor"
+  },
+  "sparse_center": false,
+  "grid_from_center": {
+   "lat": 52.57963492791954,
+   "lng": -110.78498143899733,
+   "meters": 597.2,
+   "name": "Township Road 420",
+   "kind": "minor"
+  },
+  "replay_200": {
+   "unwalkable_raw": 0,
+   "bias_skipped": 59,
+   "no_road_in_lim": 76,
+   "road_outside_ring": 63,
+   "road_unwalkable": 0,
+   "snapped": 2,
+   "snapped_major": 0,
+   "snapped_syn": 0,
+   "raw_within30": 1
+  }
+ },
+ "rural_qe2_midpoint": {
+  "spot": "rural_qe2_midpoint",
+  "lat": 52.06,
+  "lng": -113.993,
+  "osm_ways": [
+   {
+    "highway": "unclassified",
+    "name": "",
+    "surface": "unpaved",
+    "min_m": 625
+   }
+  ],
+  "osm_water": [
+   {
+    "id": 852536283,
+    "tag": "waterway=river",
+    "wetland": "",
+    "min_m": 518
+   },
+   {
+    "id": 75805612,
+    "tag": "waterway=river",
+    "wetland": "",
+    "min_m": 476
+   },
+   {
+    "id": 144361600,
+    "tag": "waterway=stream",
+    "wetland": "",
+    "min_m": 411
+   }
+  ],
+  "feats": {
+   "r": 1,
+   "rMajor": 0,
+   "w": 0,
+   "b": 0
+  },
+  "nearest_road_from_center": {
+   "lat": 52.06,
+   "lng": -113.98463775813806,
+   "meters": 572.3,
+   "name": "Range Road 173",
+   "kind": "minor",
+   "syn": 1
+  },
+  "sparse_center": true,
+  "grid_from_center": {
+   "lat": 52.06,
+   "lng": -113.98463775813806,
+   "meters": 572.3,
+   "name": "Range Road 173",
+   "kind": "minor",
+   "syn": 1
+  },
+  "replay_200": {
+   "unwalkable_raw": 0,
+   "bias_skipped": 59,
+   "no_road_in_lim": 68,
+   "road_outside_ring": 44,
+   "road_unwalkable": 0,
+   "snapped": 29,
+   "snapped_major": 0,
+   "snapped_syn": 29,
+   "raw_within30": 1
+  }
+ },
+ "rural_la_crete_farms": {
+  "spot": "rural_la_crete_farms",
+  "lat": 58.19,
+  "lng": -116.37,
+  "osm_ways": [
+   {
+    "highway": "unclassified",
+    "name": "102 Avenue",
+    "surface": "unpaved",
+    "min_m": 410
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "unpaved",
+    "min_m": 493
+   },
+   {
+    "highway": "residential",
+    "name": "100 Avenue",
+    "surface": "",
+    "min_m": 520
+   },
+   {
+    "highway": "unclassified",
+    "name": "106 Avenue",
+    "surface": "unpaved",
+    "min_m": 526
+   },
+   {
+    "highway": "unclassified",
+    "name": "92 Street",
+    "surface": "unpaved",
+    "min_m": 624
+   },
+   {
+    "highway": "cycleway",
+    "name": "",
+    "surface": "asphalt",
+    "min_m": 635
+   }
+  ],
+  "osm_water": [],
+  "feats": {
+   "r": 13,
+   "rMajor": 0,
+   "w": 0,
+   "b": 0
+  },
+  "nearest_road_from_center": {
+   "lat": 58.18955,
+   "lng": -116.37693,
+   "meters": 409.7,
+   "name": "102 Avenue",
+   "kind": "minor"
+  },
+  "sparse_center": false,
+  "grid_from_center": {
+   "lat": 58.18955,
+   "lng": -116.37693,
+   "meters": 409.7,
+   "name": "102 Avenue",
+   "kind": "minor"
+  },
+  "replay_200": {
+   "unwalkable_raw": 0,
+   "bias_skipped": 59,
+   "no_road_in_lim": 70,
+   "road_outside_ring": 30,
+   "road_unwalkable": 0,
+   "snapped": 41,
+   "snapped_major": 0,
+   "snapped_syn": 29,
+   "raw_within30": 3
+  }
+ },
+ "rural_elk_island": {
+  "spot": "rural_elk_island",
+  "lat": 53.61,
+  "lng": -112.87,
+  "osm_ways": [
+   {
+    "highway": "footway",
+    "name": "Tawayik Lake Trail",
+    "surface": "grass",
+    "min_m": 369
+   },
+   {
+    "highway": "unclassified",
+    "name": "Tawayik Lake Access Road",
+    "surface": "unpaved",
+    "min_m": 539
+   }
+  ],
+  "osm_water": [
+   {
+    "id": 4928194,
+    "tag": "water",
+    "wetland": "",
+    "min_m": 256
+   }
+  ],
+  "feats": {
+   "r": 13,
+   "rMajor": 0,
+   "w": 6,
+   "b": 0
+  },
+  "nearest_road_from_center": {
+   "lat": 53.61163258326906,
+   "lng": -112.86532760090944,
+   "meters": 358.1,
+   "name": "Tawayik Lake Trail",
+   "kind": "path"
+  },
+  "sparse_center": false,
+  "grid_from_center": {
+   "lat": 53.61163258326906,
+   "lng": -112.86532760090944,
+   "meters": 358.1,
+   "name": "Tawayik Lake Trail",
+   "kind": "path"
+  },
+  "replay_200": {
+   "unwalkable_raw": 315,
+   "bias_skipped": 53,
+   "no_road_in_lim": 13,
+   "road_outside_ring": 56,
+   "road_unwalkable": 3,
+   "snapped": 75,
+   "snapped_major": 0,
+   "snapped_syn": 5,
+   "raw_within30": 14
+  }
+ }
+}

@@ -1,0 +1,406 @@
+{
+ "hughenden": {
+  "spot": "hughenden",
+  "lat": 52.5108,
+  "lng": -110.9633,
+  "osm_ways": [
+   {
+    "highway": "residential",
+    "name": "Campbell Street",
+    "surface": "",
+    "min_m": 50
+   },
+   {
+    "highway": "residential",
+    "name": "Simpson Avenue",
+    "surface": "unpaved",
+    "min_m": 90
+   },
+   {
+    "highway": "tertiary",
+    "name": "Rydberg Street",
+    "surface": "",
+    "min_m": 90
+   },
+   {
+    "highway": "tertiary",
+    "name": "Rydberg Street",
+    "surface": "",
+    "min_m": 90
+   },
+   {
+    "highway": "residential",
+    "name": "Coutts Street",
+    "surface": "",
+    "min_m": 158
+   },
+   {
+    "highway": "residential",
+    "name": "Campbell Street",
+    "surface": "unpaved",
+    "min_m": 165
+   },
+   {
+    "highway": "tertiary",
+    "name": "Rydberg Street",
+    "surface": "",
+    "min_m": 165
+   },
+   {
+    "highway": "residential",
+    "name": "Mckenzie Avenue",
+    "surface": "",
+    "min_m": 167
+   },
+   {
+    "highway": "residential",
+    "name": "Cochrane Street",
+    "surface": "",
+    "min_m": 167
+   },
+   {
+    "highway": "residential",
+    "name": "Mckenzie Avenue",
+    "surface": "",
+    "min_m": 167
+   },
+   {
+    "highway": "residential",
+    "name": "Campbell Street",
+    "surface": "",
+    "min_m": 178
+   },
+   {
+    "highway": "residential",
+    "name": "Simpson Avenue",
+    "surface": "unpaved",
+    "min_m": 178
+   },
+   {
+    "highway": "residential",
+    "name": "Rydberg Street",
+    "surface": "unpaved",
+    "min_m": 183
+   },
+   {
+    "highway": "residential",
+    "name": "Mckenzie Avenue",
+    "surface": "",
+    "min_m": 183
+   },
+   {
+    "highway": "residential",
+    "name": "Mckenzie Avenue",
+    "surface": "",
+    "min_m": 183
+   },
+   {
+    "highway": "tertiary",
+    "name": "Rydberg Street",
+    "surface": "",
+    "min_m": 186
+   },
+   {
+    "highway": "residential",
+    "name": "Coutts Street",
+    "surface": "unpaved",
+    "min_m": 198
+   },
+   {
+    "highway": "residential",
+    "name": "Mckenzie Avenue",
+    "surface": "",
+    "min_m": 240
+   },
+   {
+    "highway": "residential",
+    "name": "Campbell Street",
+    "surface": "",
+    "min_m": 240
+   },
+   {
+    "highway": "residential",
+    "name": "Selkirk Avenue",
+    "surface": "unpaved",
+    "min_m": 284
+   },
+   {
+    "highway": "residential",
+    "name": "Selkirk Avenue",
+    "surface": "unpaved",
+    "min_m": 284
+   },
+   {
+    "highway": "residential",
+    "name": "Lawley Avenue",
+    "surface": "unpaved",
+    "min_m": 288
+   },
+   {
+    "highway": "tertiary",
+    "name": "Rydberg Street",
+    "surface": "",
+    "min_m": 299
+   },
+   {
+    "highway": "residential",
+    "name": "Coutts Street",
+    "surface": "unpaved",
+    "min_m": 300
+   },
+   {
+    "highway": "residential",
+    "name": "Simpson Avenue",
+    "surface": "",
+    "min_m": 306
+   },
+   {
+    "highway": "unclassified",
+    "name": "Range Road 74",
+    "surface": "",
+    "min_m": 323
+   },
+   {
+    "highway": "tertiary",
+    "name": "McTavish Street",
+    "surface": "",
+    "min_m": 324
+   },
+   {
+    "highway": "tertiary",
+    "name": "McTavish Street",
+    "surface": "",
+    "min_m": 324
+   },
+   {
+    "highway": "residential",
+    "name": "Selkirk Avenue",
+    "surface": "unpaved",
+    "min_m": 325
+   },
+   {
+    "highway": "tertiary",
+    "name": "McTavish Street",
+    "surface": "",
+    "min_m": 360
+   },
+   {
+    "highway": "tertiary",
+    "name": "McTavish Street",
+    "surface": "",
+    "min_m": 418
+   },
+   {
+    "highway": "tertiary",
+    "name": "McTavish Street",
+    "surface": "unpaved",
+    "min_m": 423
+   },
+   {
+    "highway": "unclassified",
+    "name": "Township Road 411",
+    "surface": "",
+    "min_m": 453
+   },
+   {
+    "highway": "tertiary",
+    "name": "Rydberg Street",
+    "surface": "",
+    "min_m": 455
+   },
+   {
+    "highway": "residential",
+    "name": "",
+    "surface": "unpaved",
+    "min_m": 482
+   },
+   {
+    "highway": "unclassified",
+    "name": "",
+    "surface": "",
+    "min_m": 523
+   },
+   {
+    "highway": "tertiary",
+    "name": "Range Road 74",
+    "surface": "",
+    "min_m": 525
+   },
+   {
+    "highway": "tertiary",
+    "name": "Township Road 411",
+    "surface": "",
+    "min_m": 525
+   },
+   {
+    "highway": "tertiary",
+    "name": "Township Road 411",
+    "surface": "",
+    "min_m": 532
+   },
+   {
+    "highway": "unclassified",
+    "name": "Range Road 74B",
+    "surface": "unpaved",
+    "min_m": 633
+   }
+  ],
+  "osm_water": [],
+  "feats": {
+   "r": 50,
+   "rMajor": 16,
+   "w": 0,
+   "b": 0
+  },
+  "nearest_road_from_center": {
+   "lat": 52.51112594542752,
+   "lng": -110.96377880299806,
+   "meters": 48.7,
+   "name": "Campbell Street",
+   "kind": "minor"
+  },
+  "sparse_center": false,
+  "grid_from_center": {
+   "lat": 52.51112594542752,
+   "lng": -110.96377880299806,
+   "meters": 48.7,
+   "name": "Campbell Street",
+   "kind": "minor"
+  },
+  "replay_200": {
+   "unwalkable_raw": 0,
+   "bias_skipped": 59,
+   "no_road_in_lim": 49,
+   "road_outside_ring": 2,
+   "road_unwalkable": 0,
+   "snapped": 90,
+   "snapped_major": 25,
+   "snapped_syn": 0,
+   "raw_within30": 19
+  }
+ },
+ "rural_qe2_midpoint": {
+  "spot": "rural_qe2_midpoint",
+  "lat": 52.0527,
+  "lng": -113.8973,
+  "osm_ways": [
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 345
+   },
+   {
+    "highway": "unclassified",
+    "name": "Township Road 360",
+    "surface": "asphalt",
+    "min_m": 373
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 375
+   },
+   {
+    "highway": "unclassified",
+    "name": "",
+    "surface": "compacted",
+    "min_m": 407
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 427
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 497
+   },
+   {
+    "highway": "motorway",
+    "name": "Queen Elizabeth II Highway",
+    "surface": "asphalt",
+    "min_m": 502
+   },
+   {
+    "highway": "unclassified",
+    "name": "",
+    "surface": "",
+    "min_m": 502
+   },
+   {
+    "highway": "motorway",
+    "name": "Queen Elizabeth II Highway",
+    "surface": "asphalt",
+    "min_m": 502
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 505
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 564
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 614
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 628
+   },
+   {
+    "highway": "service",
+    "name": "",
+    "surface": "",
+    "min_m": 641
+   }
+  ],
+  "osm_water": [],
+  "feats": {
+   "r": 21,
+   "rMajor": 7,
+   "w": 0,
+   "b": 4
+  },
+  "nearest_road_from_center": {
+   "lat": 52.052716421133795,
+   "lng": -113.89733450418674,
+   "meters": 3,
+   "name": "Queen Elizabeth II Highway",
+   "kind": "major"
+  },
+  "sparse_center": false,
+  "grid_from_center": {
+   "lat": 52.052716421133795,
+   "lng": -113.89733450418674,
+   "meters": 3,
+   "name": "Queen Elizabeth II Highway",
+   "kind": "major"
+  },
+  "replay_200": {
+   "unwalkable_raw": 2,
+   "bias_skipped": 67,
+   "no_road_in_lim": 38,
+   "road_outside_ring": 6,
+   "road_unwalkable": 0,
+   "snapped": 89,
+   "snapped_major": 37,
+   "snapped_syn": 16,
+   "raw_within30": 11
+  }
+ }
+}
