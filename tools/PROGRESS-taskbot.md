@@ -26,3 +26,5 @@
 - 20:35 v3 baselines made; det runs
 - 20:45 v3 deterministic: det-A 5/5, det-B 5/5 pass
 - 20:50 haunt: settle then sprint mid-run, haunt rng seeded; 2/2 pass. committing; then final full run
+- 20:52 final full visual run (log /tmp/vfinal.log)
+- 21:00 final full run 5/5 PASS. ALL DONE
