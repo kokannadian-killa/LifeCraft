@@ -2,7 +2,7 @@
  "horde": "stalker",
  "creature": "grinning_gus",
  "name": "Grinning Gus",
- "height_m": 1.85,
+ "height_m": 2.047,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -33,5 +33,6 @@
    "side": "art-drop/modelsheets/stalkers/grinning_gus/side.png",
    "back": "art-drop/modelsheets/stalkers/grinning_gus/back.png"
   }
- }
+ },
+ "figure_height_m": 1.85
 }

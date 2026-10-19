@@ -2,7 +2,7 @@
  "horde": "player",
  "creature": "avatar",
  "name": "Wanderer",
- "height_m": 1.75,
+ "height_m": 2.046,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -36,5 +36,6 @@
    "34": "art/template2d/sources/chars/avatar_34.png",
    "back": "art/template2d/sources/chars/avatar_back.png"
   }
- }
+ },
+ "figure_height_m": 1.75
 }

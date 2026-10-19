@@ -2,7 +2,7 @@
  "horde": "player",
  "creature": "holy_knight",
  "name": "Holy Knight",
- "height_m": 1.75,
+ "height_m": 2.169,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -38,5 +38,6 @@
    "back": "art/template2d/sources/players/holy_knight_back.png",
    "side": "art/template2d/sources/players/holy_knight_side.png"
   }
- }
+ },
+ "figure_height_m": 1.75
 }

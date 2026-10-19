@@ -41,3 +41,6 @@ for key in want:
     M['entries'][key]={'category':key.split('/')[0],'name':nm,'title':c['name'],'dir':key+'/','frames':'frames.json','clips':list(c['clips']),'additive':False,
       'views':list(av),'height_m':c['h'],'kb':round(kb,1),'thumb':'thumb.webp','style':'painted 2.5D (template2d)'}
     json.dump(M,open(f'{ROOT}/art/sprites/manifest.json','w'),indent=1)
+
+# v48 (QA-v47 I1): manifest height_m = billboard (cell) height so the visible figure == figure_height_m (spec)
+import fit_heights; fit_heights.main(verbose=False)

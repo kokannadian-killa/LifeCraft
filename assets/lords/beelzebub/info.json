@@ -2,7 +2,7 @@
  "horde": "lord",
  "creature": "beelzebub",
  "name": "Beelzebub, Lord of the Flies",
- "height_m": 3.2,
+ "height_m": 3.686,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -33,5 +33,6 @@
    "side": "art/template2d/turnaround/out/beelzebub/side.png",
    "back": "art/template2d/sources/lords/beelzebub_back.png"
   }
- }
+ },
+ "figure_height_m": 3.2
 }

@@ -2,7 +2,7 @@
  "horde": "velvet_masque",
  "creature": "skirmisher",
  "name": "Silk Stalker",
- "height_m": 1.2,
+ "height_m": 1.454,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -38,5 +38,6 @@
    "side": "art/template2d/sources/velvet_masque/skirmisher_side.png",
    "back": "art/template2d/sources/velvet_masque/skirmisher_back.png"
   }
- }
+ },
+ "figure_height_m": 1.2
 }

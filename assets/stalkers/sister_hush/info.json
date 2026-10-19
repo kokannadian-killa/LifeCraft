@@ -2,7 +2,7 @@
  "horde": "stalker",
  "creature": "sister_hush",
  "name": "Sister Hush",
- "height_m": 1.85,
+ "height_m": 2.145,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -30,5 +30,6 @@
    "34": "art-drop/modelsheets/stalkers/sister_hush/34_v2.png",
    "back": "art-drop/modelsheets/stalkers/sister_hush/back.png"
   }
- }
+ },
+ "figure_height_m": 1.85
 }

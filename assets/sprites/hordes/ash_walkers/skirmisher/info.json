@@ -2,7 +2,7 @@
  "horde": "ash_walkers",
  "creature": "skirmisher",
  "name": "Soot Runner",
- "height_m": 1.2,
+ "height_m": 1.47,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -38,5 +38,6 @@
    "side": "art-drop/modelsheets/ash/skirmisher_side.png",
    "back": "art/template2d/sources/ash_walkers/skirmisher_back.png"
   }
- }
+ },
+ "figure_height_m": 1.2
 }

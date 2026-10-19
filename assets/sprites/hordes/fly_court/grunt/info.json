@@ -2,7 +2,7 @@
  "horde": "fly_court",
  "creature": "grunt",
  "name": "Glutton Thrall",
- "height_m": 1.8,
+ "height_m": 2.028,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -38,5 +38,6 @@
    "side": "art/template2d/sources/fly_court/grunt_side.png",
    "back": "art/template2d/sources/fly_court/grunt_back.png"
   }
- }
+ },
+ "figure_height_m": 1.8
 }

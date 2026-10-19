@@ -2,7 +2,7 @@
  "horde": "iron_shades",
  "creature": "skirmisher",
  "name": "Chain Wraith",
- "height_m": 1.2,
+ "height_m": 1.481,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -38,5 +38,6 @@
    "side": "art/template2d/sources/iron_shades/skirmisher_side.png",
    "back": "art/template2d/sources/iron_shades/skirmisher_back.png"
   }
- }
+ },
+ "figure_height_m": 1.2
 }

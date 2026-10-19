@@ -2,7 +2,7 @@
  "horde": "fallen_choir",
  "creature": "elite",
  "name": "Herald of the Fall",
- "height_m": 2.4,
+ "height_m": 2.743,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -38,5 +38,6 @@
    "side": "art/template2d/sources/fallen_choir/elite_side.png",
    "back": "art/template2d/sources/fallen_choir/elite_back.png"
   }
- }
+ },
+ "figure_height_m": 2.4
 }

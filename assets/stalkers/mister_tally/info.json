@@ -2,7 +2,7 @@
  "horde": "stalker",
  "creature": "mister_tally",
  "name": "Mister Tally",
- "height_m": 1.85,
+ "height_m": 2.165,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -33,5 +33,6 @@
    "side": "art-drop/modelsheets/stalkers/mister_tally/side.png",
    "back": "art-drop/modelsheets/stalkers/mister_tally/back.png"
   }
- }
+ },
+ "figure_height_m": 1.85
 }

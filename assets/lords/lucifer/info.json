@@ -2,7 +2,7 @@
  "horde": "lord",
  "creature": "lucifer",
  "name": "Lucifer, the Archangel Ruined",
- "height_m": 3.4,
+ "height_m": 3.699,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -33,5 +33,6 @@
    "side": "art-drop/modelsheets/lords/lucifer/side.png",
    "back": "art/template2d/sources/lords/lucifer_back.png"
   }
- }
+ },
+ "figure_height_m": 3.4
 }

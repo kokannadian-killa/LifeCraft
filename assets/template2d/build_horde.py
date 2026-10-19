@@ -52,3 +52,6 @@ for role,h in ROLES.items():
         if os.path.exists(f'{ROOT}/art/sprites/{_k}/portrait.webp'): _e['portrait']='portrait.webp'
     json.dump(M,open(man,'w'),indent=1)
 subprocess.run([f'{ROOT}/.artvenv/bin/python',f'{T}/horde_sheet.py',horde])
+
+# v48 (QA-v47 I1): manifest height_m = billboard (cell) height so the visible figure == figure_height_m (spec)
+import fit_heights; fit_heights.main(verbose=False)

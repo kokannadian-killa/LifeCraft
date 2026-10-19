@@ -34,3 +34,6 @@ for i in ids:
       'height_m':H.get(i,1.85),'portrait':'portrait.webp','phone':True,'kb':round(kb,1),'thumb':'thumb.webp','style':'painted 2.5D (template2d)'}
     built.append(i); json.dump(M,open(f'{ROOT}/art/sprites/manifest.json','w'),indent=1)
 print('BUILT',len(built),' '.join(built))
+
+# v48 (QA-v47 I1): manifest height_m = billboard (cell) height so the visible figure == figure_height_m (spec)
+import fit_heights; fit_heights.main(verbose=False)

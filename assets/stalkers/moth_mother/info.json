@@ -2,7 +2,7 @@
  "horde": "stalker",
  "creature": "moth_mother",
  "name": "Moth Mother",
- "height_m": 2.2,
+ "height_m": 2.541,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -33,5 +33,6 @@
    "side": "art-drop/modelsheets/stalkers/moth_mother/side.png",
    "back": "art-drop/modelsheets/stalkers/moth_mother/back.png"
   }
- }
+ },
+ "figure_height_m": 2.2
 }

@@ -2,7 +2,7 @@
  "horde": "bone_file",
  "creature": "caster",
  "name": "Bone Archer",
- "height_m": 1.85,
+ "height_m": 2.267,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -38,5 +38,6 @@
    "side": "art/template2d/sources/bone_file/caster_side.png",
    "back": "art/template2d/sources/bone_file/caster_back.png"
   }
- }
+ },
+ "figure_height_m": 1.85
 }

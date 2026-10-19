@@ -2,7 +2,7 @@
  "horde": "drowned_tide",
  "creature": "caster",
  "name": "Brine Augur",
- "height_m": 1.85,
+ "height_m": 2.283,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -35,5 +35,6 @@
    "34": "art-drop/modelsheets/drowned_tide/caster_34_v2.png",
    "back": "art/template2d/sources/drowned_tide/caster_back.png"
   }
- }
+ },
+ "figure_height_m": 1.85
 }

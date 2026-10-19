@@ -2,7 +2,7 @@
  "horde": "velvet_masque",
  "creature": "grunt",
  "name": "Masked Reveler",
- "height_m": 1.8,
+ "height_m": 2.221,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -38,5 +38,6 @@
    "side": "art/template2d/sources/velvet_masque/grunt_side.png",
    "back": "art/template2d/sources/velvet_masque/grunt_back.png"
   }
- }
+ },
+ "figure_height_m": 1.8
 }

@@ -2,7 +2,7 @@
  "horde": "stalker",
  "creature": "the_quiet_kid",
  "name": "The Quiet Kid",
- "height_m": 1.3,
+ "height_m": 1.507,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -33,5 +33,6 @@
    "side": "art-drop/modelsheets/stalkers/the_quiet_kid/side.png",
    "back": "art-drop/modelsheets/stalkers/the_quiet_kid/back.png"
   }
- }
+ },
+ "figure_height_m": 1.3
 }

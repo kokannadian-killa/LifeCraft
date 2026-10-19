@@ -2,7 +2,7 @@
  "horde": "stalker",
  "creature": "ferryman_ash",
  "name": "Ferryman Ash",
- "height_m": 1.85,
+ "height_m": 2.007,
  "sprite": "views/front/sprite.png",
  "atlas": "frames.json",
  "clips": [
@@ -33,5 +33,6 @@
    "side": "art-drop/modelsheets/stalkers/ferryman_ash/side.png",
    "back": "art-drop/modelsheets/stalkers/ferryman_ash/back.png"
   }
- }
+ },
+ "figure_height_m": 1.85
 }
