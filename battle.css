@@ -406,3 +406,12 @@ body.lc-lordfall-shake { animation: lc-j-shake .6s linear; }
 .lc3d.lc-lord-art .lc-boss-overlay { display: none; }
 .lc3d.lc-lord-art .lc-horde.lc-lord-stage { transform: none; }
 .lc3d.lc-lord-art .lc-boss-aura { opacity: .6; }
+
+/* Haunt info card: ArtBot portrait + name + lore (hauntloot.js), same family as bestiary tiles */
+.lc-haunt-card { text-align: center; max-width: min(420px, 92vw); }
+.lc-haunt-pic { position: relative; display: block; width: min(220px, 70vw); aspect-ratio: 1; margin: 8px auto; border-radius: 12px; overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #2a1c22, #08050a 75%); border: 1px solid rgba(201,162,74,.35); }
+.lc-haunt-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lc-haunt-sil { position: absolute; inset: 0; display: grid; place-items: center; font-size: 64px; opacity: .55; }
+.lc-haunt-pic img ~ .lc-haunt-sil, .lc-haunt-pic:has(img) .lc-haunt-sil { opacity: .2; }
+.lc-haunt-lore { text-align: left; line-height: 1.45; color: #f0e4c8 !important; }
