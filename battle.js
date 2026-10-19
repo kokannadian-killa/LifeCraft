@@ -331,7 +331,7 @@ function artFor(hordeId, creatureId) {
 // ---- Haptics: navigator.vibrate on crits/defeat/victory. No vibration option existed, so battle.js owns one
 // (localStorage "lifecraft.vibrate", default on; toggle in the Satchel). Silently skipped where unsupported.
 const HAPTICS = {
-  patterns: { crit: [35], defeat: [90, 60, 90, 60, 180], victory: [40, 40, 90] },
+  patterns: { crit: [35], defeat: [90, 60, 90, 60, 180], victory: [40, 40, 90], lordfall: [60, 40, 120, 40, 260] },
   get on() { try { return localStorage.getItem("lifecraft.vibrate") !== "0"; } catch (e) { return true; } },
   set(on) { try { localStorage.setItem("lifecraft.vibrate", on ? "1" : "0"); } catch (e) {} },
   log: [],
@@ -921,6 +921,7 @@ function attackFor(cls, level) {
 // Life-size horde: N cut-out figures on depth rows, each with its own ground shadow, sway phase and
 // parallax depth. Phase classes on .cutscene drive lunge (answer), recoil (strike) and idle breathing.
 function hordeFigures(b) {
+  if (b.boss && b.lordId && HORDE_CONFIG.lords[b.lordId]) return lordFigure(b);
   if (b.stalker) return `<div class="lc-horde lc-stalker-fig"><span class="lc-fig" style="--x:0%;--z:0px;--s:1;--d:0s">${stalkerFigure(b.stalker)}</span></div>`;
   if (b.shadow) return `<div class="lc-horde lc-shadow-fig"><span class="lc-fig" style="--x:0%;--z:0px;--s:1;--d:0s"><i class="lc-shadow"></i><i class="lc-shadow-aura"></i><img src="${typeof charArt === "function" ? charArt(state.className, state.level, state.gender) : ""}" alt=""></span><i class="lc-embers"></i></div>`;
   const src = String(b.img || "assets/horde-ash.png").replace(/(-cut)?\.png$/, "-cut.png");
@@ -948,12 +949,14 @@ function paintBattle() {
   modal.innerHTML = `<div class="cutscene hit gate lc3d${battle.boss ? " lc-boss" : ""}${fx} phase-${phase} ${battle.struck && battle.phase !== "potion" ? "shake" : ""}" data-cls="${esc(state.className)}" data-gender="${esc(state.gender || "male")}"><img class="backdrop" src="assets/battle-gate.jpg" alt=""><div class="flash"></div>${lordBanner(battle)}<h2>${esc(battle.name)}</h2><div class="lc-stage"><div class="lc-floor"></div><div class="lc-fog"></div>${burst}${heal}<div class="duel"><div class="duelist you"><img src="${charArt(state.className, state.level, state.gender)}" alt=""><b>You</b><small data-you-hp>${Math.max(0, battle.you)} / ${battle.youMax}</small><i style="width:${youPct}%"></i></div><div class="pack-wrap">${battle.boss ? `<div class="lc-boss-aura"></div><div class="lc-sprite lc-boss-overlay" aria-hidden="true"></div>` : ""}${dmg}${sparks}${hordeFigures(battle)}</div><div class="duelist foe"><b>${esc(battle.name)}</b>${battle.trait ? `<span class="lc-trait" data-trait="${battle.trait.id}" title="${esc(battle.trait.tip)}" aria-label="${esc(battle.trait.name + ": " + battle.trait.tip)}"><b class="lc-ticon">${battle.trait.icon}</b>${esc(battle.trait.name)}</span>` : ""}<small>${esc(battle.creature ? battle.creature.name : "")} · ${battle.count} figures · <span data-foe-hp>${Math.max(0, battle.foe)} / ${battle.foeMax}</span></small><i style="width:${foePct}%"></i></div></div></div><p class="note">${esc(battle.log)}</p><div class="actions"><button class="primary" data-act="special" ${battle.cd > 0 ? "disabled" : ""}>${sp}</button><button class="ghost" data-act="strike">Strike</button><button class="ghost" data-act="guard">Guard</button><button class="ghost lc-chip lc-rarity lc-rarity-uncommon" data-act="potion" data-id="heal" ${potions().heal > 0 ? "" : "disabled"}>Heal ×${potions().heal || 0}</button><button class="ghost lc-chip lc-rarity lc-rarity-rare" data-act="potion" data-id="fury" ${potions().fury > 0 ? "" : "disabled"}>Fury ×${potions().fury || 0}</button><button class="ghost" data-act="leave-battle">Leave</button><button class="ghost lc-tut-btn" data-tut aria-label="How battles work">?</button></div><div class="lc-shop"><small>${battle.gear && (battle.gear.atk || battle.gear.def) ? `<span class="lc-gear" title="From equipped gear">Gear +${Math.round(battle.gear.atk * 100)}% atk · -${Math.round(battle.gear.def * 100)}% dmg</span> · ` : ""}Turn ${battle.turn + 1}${battle.fury ? " · fury " + battle.fury : ""}${battle.focus ? " · focused" : ""} · Gold ${state.coins || 0}</small><button class="ghost" data-buy="heal">Buy heal ${HORDE_CONFIG.potionPrice.heal}g</button><button class="ghost" data-buy="fury">Buy fury ${HORDE_CONFIG.potionPrice.fury}g</button></div></div>`;
   if (battle.boss) paintBossOverlay();
   if (battle.stalker) dressStalker();
+  if (battle.boss && battle.lordId) dressLord();
 }
 function winBattle() {
   const b = battle;
   if (!b) return;
   if (b.shadow) return shadowWin(b);
   if (b.stalker) return stalkerWin(b);
+  if (b.boss && b.lordId && !b.lordFallen) return lordDeath(b, () => { if (battle === b) winBattle(); });
   const C = HORDE_CONFIG;
   const horde = FIELD.hordes.find((item) => item.id === b.id) || { name: b.name };
   const BM = b.boss ? C.boss : null;
@@ -1312,40 +1315,43 @@ function stalkerArt(id) {
   return { dir, portrait: e ? f(e.portrait || "portrait.webp") : null, frames: e && e.frames !== false ? f(e.frames || "frames.json") : null, height_m: (e && +e.height_m) || 1.8, fromManifest: !!e };
 }
 function stalkerPhone() { return typeof matchMedia === "function" && matchMedia("(max-width: 600px)").matches; }
-// Fetch (once) the per-view frames for this stalker: views/34[/phone]/frames.json, atlas path resolved next to it.
-function loadStalkerFrames(id, cb) {
-  const a = stalkerArt(id); if (!a.frames || typeof fetch !== "function") return cb && cb(null);
-  const key = id + (stalkerPhone() ? ":phone" : "");
+// Generic 2.5D sheet loader (stalkers + lords): <dir>views/34[/phone]/frames.json + albedo atlas, fetched once per key.
+function loadSheet(dir, key, cb) {
+  if (!dir || typeof fetch !== "function") return cb && cb(null);
+  const phone = stalkerPhone(); key = key + (phone ? ":phone" : "");
   if (STALKER_ART.frames[key] !== undefined) return cb && cb(STALKER_ART.frames[key]);
   (STALKER_ART.pending[key] = STALKER_ART.pending[key] || []).push(cb);
   if (STALKER_ART.pending[key].length > 1) return;
-  const vdir = a.dir + "views/34/" + (stalkerPhone() ? "phone/" : "");
+  const vdir = dir + "views/34/" + (phone ? "phone/" : "");
   const done = (v) => { STALKER_ART.frames[key] = v; (STALKER_ART.pending[key] || []).forEach((f) => f && f(v)); delete STALKER_ART.pending[key]; };
   try {
     fetch(vdir + "frames.json").then((r) => r.ok ? r.json() : null).then((j) => {
       if (!j || !j.clips || !j.cell) return done(null);
-      const alb = j.maps && j.maps.albedo ? (/^views\//.test(j.maps.albedo) ? a.dir + j.maps.albedo : vdir + j.maps.albedo) : vdir + "atlas_albedo.webp";
-      const img = new Image(); img.onload = () => done({ ...j, src: alb }); img.onerror = () => done(null); img.src = alb;
+      const alb = j.maps && j.maps.albedo ? (/^views\//.test(j.maps.albedo) ? dir + j.maps.albedo : vdir + j.maps.albedo) : vdir + "atlas_albedo.webp";
+      const img = new Image(); img.onload = () => done({ ...j, src: alb, vdir }); img.onerror = () => done(null); img.src = alb;
     }).catch(() => done(null));
   } catch (e) { done(null); }
 }
-// Billboard: CSS sprite on .lc-stalker-sil, clip by battle phase, scaled by height_m; CSS silhouette stays as fallback underneath.
-function mountStalkerBillboard(host, id, clip) {
-  if (!host) return;
-  loadStalkerFrames(id, (F) => {
-    if (!F || !host.isConnected) return;
-    const a = stalkerArt(id), C = F.clips[clip] || F.clips.idle; if (!C) return;
+function loadStalkerFrames(id, cb) { const a = stalkerArt(id); if (!a.frames) return cb && cb(null); loadSheet(a.dir, "stalker:" + id, cb); }
+// Billboard: CSS sprite inside host, playing `clip`; non-looping clips return to idle unless hold (death holds its last frame).
+// onEnd fires when a non-looping clip finishes (or at once under reduced motion / missing art: onEnd(false)).
+function playBillboard(host, dir, key, heightM, clip, onEnd) {
+  if (!host) return onEnd && onEnd(false);
+  loadSheet(dir, key, (F) => {
+    if (!F || !host.isConnected) return onEnd && onEnd(false);
+    const C = F.clips[clip] || F.clips.idle; if (!C) return onEnd && onEnd(false);
     let bb = host.querySelector(".lc-s-bb");
     if (!bb) { bb = document.createElement("i"); bb.className = "lc-s-bb"; host.appendChild(bb); }
-    host.classList.add("lc-s-art"); host.style.setProperty("--hm", (a.height_m / 1.8).toFixed(3));
+    host.classList.add("lc-s-art"); host.style.setProperty("--hm", ((heightM || 1.8) / 1.8).toFixed(3)); host.dataset.clip = clip;
     const [cw, ch] = F.cell, [aw, ah] = F.atlas || [cw * F.cols, ch * F.rows];
     bb.style.cssText = `background-image:url('${F.src}');aspect-ratio:${cw}/${ch};`;
-    const show = (i) => { const n = C.start + i, x = n % F.cols, y = Math.floor(n / F.cols); bb.style.backgroundSize = `${aw / cw * 100}% ${ah / ch * 100}%`; bb.style.backgroundPosition = `${F.cols > 1 ? x / (F.cols - 1) * 100 : 0}% ${F.rows > 1 ? y / (F.rows - 1) * 100 : 0}%`; };
+    const show = (i) => { const n = C.start + i, x = n % F.cols, y = Math.floor(n / F.cols); bb.style.backgroundSize = `${aw / cw * 100}% ${ah / ch * 100}%`; bb.style.backgroundPosition = `${F.cols > 1 ? x / (F.cols - 1) * 100 : 0}% ${F.rows > 1 ? y / (F.rows - 1) * 100 : 0}%`; host.dataset.frame = n; };
     clearInterval(host._t); let i = 0; show(0);
-    if (reducedMotion()) { show(clip === "death" ? C.count - 1 : 0); return; }
-    host._t = setInterval(() => { if (!host.isConnected) return clearInterval(host._t); i++; if (i >= C.count) { if (C.loop) i = 0; else { clearInterval(host._t); if (clip !== "death") mountStalkerBillboard(host, id, "idle"); return; } } show(i); }, 1000 / (C.fps || 8));
+    if (reducedMotion()) { show(clip === "death" ? C.count - 1 : 0); if (!C.loop && onEnd) onEnd(true); return; }
+    host._t = setInterval(() => { if (!host.isConnected) return clearInterval(host._t); i++; if (i >= C.count) { if (C.loop) i = 0; else { clearInterval(host._t); if (clip === "death") { show(C.count - 1); return onEnd && onEnd(true); } if (onEnd) onEnd(true); else playBillboard(host, dir, key, heightM, "idle"); return; } } show(i); }, 1000 / (C.fps || 8));
   });
 }
+function mountStalkerBillboard(host, id, clip) { const a = stalkerArt(id); if (!a.frames) return; playBillboard(host, a.dir, "stalker:" + id, a.height_m, clip); }
 function stalkerStats() {
   const st = battleStatsState(); if (!st) return null;
   const o = st.stalkers && typeof st.stalkers === "object" ? st.stalkers : {};
@@ -1575,4 +1581,42 @@ document.addEventListener("click", (e) => {
   if (t.closest("[data-bestiary]")) { e.stopPropagation(); const m = document.getElementById("modal"); m.hidden = true; m.innerHTML = ""; openBestiary(); return; }
   const c = t.closest(".lc-bx-card.met"); if (c) c.classList.toggle("open");
 }, true);
-window.LCBattle = { BESTIARY_LORE, bestiaryState, bestiaryEntries, openBestiary, finalCreatureName, markSeen, loadStalkerFrames, _stalkerArt: STALKER_ART, _lordArt: LORD_ART, loadLordManifest, STALKERS, STALKER_CFG, stalkerStats, newStalkerBattle, stalkerTick, stalkerAmbush, openStalker, pickStalker, eligibleStalkers, inHours, scareLevel, uneaseLevel, stalkerArt, _stalk: STALK, shadowState, activeGate, shadowGateApply, shadowRelease, newShadowBattle, openShadow, shadowTaunt, lordOf, lordArt, bossWinsState, openStats, recordFight, battleStatsState, openTutorial, closeTutorial, tutorialSeen, TUTORIAL, weeklyBoss, isoWeek, ensureBoss, bossBeaten, uiArt, spriteSheet, rollGear, randomizeDrop, equippedRolls, rarityClass, decorateReveal, RARITY_ORDER, atkCurve, defCurve, typicalGear, battleStats, gearBonus, HAPTICS, get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };
+// ---- Lord boss billboard + death sequence (ArtBot v36/v37: death clip has the burst + sigil flare baked in). ----
+// Art: lords.<id> -> assets/lords/<id>/views/34[/phone]/; the horde cut-out stays underneath as fallback.
+function lordFigure(b) {
+  const L = HORDE_CONFIG.lords[b.lordId], a = lordArt(b.lordId), src = String(b.img || "assets/horde-ash.png").replace(/(-cut)?\.png$/, "-cut.png");
+  return `<div class="lc-horde lc-lord-stage" style="--lord:${L.color}"><span class="lc-lfig"><img class="lc-lord-cut" src="${src}" alt=""><span class="lc-lord-sil" data-lord="${b.lordId}"></span></span><i class="lc-embers"></i></div>`;
+}
+function lordHeight(lid) { const m = LORD_ART.m && LORD_ART.m[lid]; return (m && +m.height_m) || 3.3; }
+function dressLord() {
+  const b = battle, el = document.querySelector("#modal .lc3d"); if (!b || !el) return;
+  const host = el.querySelector(".lc-lord-sil"); if (!host) return;
+  try { const hi = el.querySelector(".duelist.you img"), hh = hi && hi.getBoundingClientRect().height; if (hh > 20) el.style.setProperty("--hero", Math.round(hh) + "px"); } catch (e) {}
+  if (b.lordFallen) return; // death sequence owns the sprite
+  const a = lordArt(b.lordId), clip = b.phase === "answer" ? "attack" : b.phase === "strike" ? "hit" : "idle";
+  playBillboard(host, a.dir, "lord:" + b.lordId, lordHeight(b.lordId), clip);
+  const on = () => host.classList.contains("lc-s-art") && (el.classList.add("lc-lord-art"), true);
+  if (!on() && window.MutationObserver) { const mo = new MutationObserver(() => { if (on() || !host.isConnected) mo.disconnect(); }); mo.observe(host, { attributes: true, attributeFilter: ["class"] }); setTimeout(() => mo.disconnect(), 20000); }
+}
+// Boss victory: lord death clip (burst + sigil flare), screen shake, sound, haptic; CSS burst + sigil when art is missing.
+// Reduced motion: no shake/animation, last death frame + static flare, shorter hold. Then the normal win flow runs.
+function lordDeath(b, done) {
+  b.lordFallen = true; b.busy = true; clearTimeout(b.idleTimer);
+  const el = document.querySelector("#modal .lc3d"), L = HORDE_CONFIG.lords[b.lordId], a = lordArt(b.lordId), rm = reducedMotion();
+  let finished = false; const finish = () => { if (finished) return; finished = true; document.body.classList.remove("lc-lordfall-shake"); done(); };
+  if (!el) return finish();
+  el.classList.add("lc-lord-dying"); if (rm) el.classList.add("lc-rm");
+  b.log = (L.boss && L.boss.name ? L.boss.name : L.name) + " falls. The legion breaks."; const note = el.querySelector(".note"); if (note) note.textContent = b.log;
+  const fx = document.createElement("div"); fx.className = "lc-lord-death"; fx.setAttribute("aria-hidden", "true"); fx.style.setProperty("--lord", L.color);
+  fx.innerHTML = `<i class="lc-ld-ring"></i><i class="lc-ld-rays"></i>${a.sigil ? `<img class="lc-ld-sigil" src="${a.sigil}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'lc-ld-sigil',textContent:'${L.sigil}'}))">` : `<b class="lc-ld-sigil">${L.sigil}</b>`}`;
+  (el.querySelector(".pack-wrap") || el).appendChild(fx);
+  if (!rm) { document.body.classList.add("lc-lordfall-shake"); setTimeout(() => document.body.classList.remove("lc-lordfall-shake"), 700); }
+  if (!stalkerSound("lord-death")) SFX.play("crit");
+  HAPTICS.buzz("lordfall");
+  const host = el.querySelector(".lc-lord-sil");
+  // Art path: the baked clip carries burst + sigil, so the CSS layer only adds a soft glow. Missing art: full CSS burst.
+  playBillboard(host, a.dir, "lord:" + b.lordId, lordHeight(b.lordId), "death", (ok) => { fx.classList.add(ok ? "art" : "css"); if (!ok) el.classList.add("lc-ld-noart"); setTimeout(finish, rm ? 700 : ok ? 500 : 1300); });
+  setTimeout(finish, rm ? 2500 : 4500); // safety: never strand the player
+  return true;
+}
+window.LCBattle = { lordDeath, playBillboard, loadSheet, BESTIARY_LORE, bestiaryState, bestiaryEntries, openBestiary, finalCreatureName, markSeen, loadStalkerFrames, _stalkerArt: STALKER_ART, _lordArt: LORD_ART, loadLordManifest, STALKERS, STALKER_CFG, stalkerStats, newStalkerBattle, stalkerTick, stalkerAmbush, openStalker, pickStalker, eligibleStalkers, inHours, scareLevel, uneaseLevel, stalkerArt, _stalk: STALK, shadowState, activeGate, shadowGateApply, shadowRelease, newShadowBattle, openShadow, shadowTaunt, lordOf, lordArt, bossWinsState, openStats, recordFight, battleStatsState, openTutorial, closeTutorial, tutorialSeen, TUTORIAL, weeklyBoss, isoWeek, ensureBoss, bossBeaten, uiArt, spriteSheet, rollGear, randomizeDrop, equippedRolls, rarityClass, decorateReveal, RARITY_ORDER, atkCurve, defCurve, typicalGear, battleStats, gearBonus, HAPTICS, get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };
