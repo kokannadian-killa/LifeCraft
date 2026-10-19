@@ -16,7 +16,11 @@ def check(s, cls, g):
     heroWrong = [x for x in r['heroSeen'] if x.startswith('shown:') and f'/player/{want}/' not in x]
     s.mark(f'third {tag}', want=want, **r, ok=not wrong and not heroWrong and r['seen'][-1] == '3D:' + want, wrong3d=wrong, heroWrong=heroWrong)
     s.shot(f'v-av-third-{tag}')
-for cls in (sys.argv[1:] or SLUG):
+ONLY_F = len(sys.argv) > 1 and sys.argv[1] == '--female'
+for cls in ([a for a in sys.argv[1:] if a != '--female'] or SLUG):
+    if ONLY_F:
+        with local('v-av', cls=cls, gender='female') as s: check(s, cls, 'female')
+        continue
     with local('v-av', cls=cls) as s:
         check(s, cls, 'male')
         s.ev("state.gender='female';save()"); s.page.reload(wait_until='load'); s.page.wait_for_timeout(2500)

@@ -14,7 +14,7 @@ def local(step, cls='Sorcerer', dev=True, pre=None, gender='male'):
             s.ctx.route('**/api/osm*', osm)
             s.ctx.route('**/api/interpreter*', lambda r: r.abort())
             p = s.page; s.base = f'http://127.0.0.1:{port}/'
-            p.goto(s.base + ('?dev=1' if dev else '?dev=0'), wait_until='load'); p.wait_for_selector('form.create', state='visible')
+            p.goto(s.base + ('?dev=1' if dev else '?dev=0'), wait_until='load', timeout=90000); p.wait_for_selector('form.create', state='visible')
             if pre: p.wait_for_timeout(1200); pre(s)
             p.fill('form.create input[name=name]', 'Ko L'); p.click(f'form.create [data-act=pick-gender][data-id={gender}]'); p.locator(f'.class-card[data-id="{cls}"]').click()
             p.click('form.create button[type=submit]'); p.wait_for_timeout(800)

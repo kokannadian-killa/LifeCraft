@@ -1541,7 +1541,7 @@ function geoInit() {
     navigator.permissions.query({ name: "geolocation" }).then((p) => { if (p.state === "granted" || (p.state === "prompt" && state.toured && !DEV)) startGps(); }).catch(() => {});
   }
   window.addEventListener("keydown", (e) => {
-    if (!DEV || e.target.closest("input, textarea, select")) return;
+    if (e.target.closest("input, textarea, select")) return; // arrow/WASD walking is for every player (was ?dev=1 only)
     const k = { ArrowUp: "n", ArrowDown: "s", ArrowLeft: "w", ArrowRight: "e", w: "n", s: "s", a: "w", d: "e", W: "n", S: "s", A: "w", D: "e" }[e.key];
     if (!k || !document.getElementById("modal").hidden) return;
     e.preventDefault(); geo.keys[k] = true; geoKick();
@@ -1570,7 +1570,11 @@ function onFix(pos) {
   if (pos.coords.heading != null && isFinite(pos.coords.heading) && (pos.coords.speed || 0) > 0.6) geo.heading = pos.coords.heading;
   const now = performance.now(), gap = geo.lastFixAt ? now - geo.lastFixAt : 1000; geo.lastFixAt = now;
   // GPS jitter: a fix that moved less than max(2.5 m, 35% of its accuracy) while no walk is under way is noise.
-  const jitter = !first && !geo.walk && meters(stand(), fix) < Math.max(2.5, (fix.acc || 0) * 0.35);
+  // Measured against the last fix that moved the figure (not the figure itself), so a pad / tap / key walk is not
+  // snapped back by a fix from the spot you are still standing on; walking for real still moves you.
+  const ref = geo.realFix || stand();
+  const jitter = !first && !(geo.walk && geo.walk.gps) && meters(ref, fix) < Math.max(2.5, (fix.acc || 0) * 0.35);
+  if (!jitter) geo.realFix = { lat: fix.lat, lng: fix.lng };
   if (!jitter && (geoMode() === "gps" || (first && geoMode() === "sim"))) {
     const far = meters(stand(), fix) > 400;
     // Smooth walking: glide to each fix over the time the next one usually takes (no stop-start between fixes).
@@ -1603,7 +1607,7 @@ function walkTo(dest, opts) {
   if (d > (opts.fromGps ? Math.max(6, ((geo.gps && geo.gps.acc) || 0) * 0.5) : 2)) geo.moveHeading = bearingTo(from, dest);
   const dur = opts.dur != null ? opts.dur : Math.min(4000, Math.max(260, d / 32 * 1000));
   if (!dur) { geo.pos = { lat: dest.lat, lng: dest.lng }; geo.walk = null; }
-  else geo.walk = { from: { ...from }, to: { lat: dest.lat, lng: dest.lng }, t0: performance.now(), dur };
+  else geo.walk = { from: { ...from }, to: { lat: dest.lat, lng: dest.lng }, t0: performance.now(), dur, gps: !!opts.fromGps };
   geoKick();
 }
 function stepSim(dt) {
@@ -1663,7 +1667,7 @@ function geoFrame(t) {
     geo.pos = { lat: geo.walk.from.lat + (geo.walk.to.lat - geo.walk.from.lat) * e, lng: geo.walk.from.lng + (geo.walk.to.lng - geo.walk.from.lng) * e }; geo.movedAt = t;
     if (k >= 1) geo.walk = null; else busy = true;
   }
-  if (DEV && stepSim(dt)) { busy = true; geo.movedAt = t; }
+  if (stepSim(dt)) { busy = true; geo.movedAt = t; } // held keys / pad walk for every player, not only ?dev=1
   // Pitch eases toward the 2D/3D target; bearing eases toward the heading.
   const wa = geo.third && gl3d.full && gl3d.stats && gl3d.stats.wallAhead;
   const wallBoost = wa && wa.h > 5 && wa.d < 16 ? Math.min(14, (16 - wa.d) / 16 * 18) : 0; // look down over a near wall
@@ -2386,7 +2390,7 @@ function tapMap(e) {
   const z = zp(), P = project(stand().lat, stand().lng, z);
   const dest = unproject(P.x + q.x, P.y + q.y, z);
   world.gated = "";
-  if (geoMode() === "gps") { geo.target = dest; toast("Destination marked. Walk there for real; your GPS moves the figure."); geoKick(); return; }
+  // Tap-to-move works for every player, GPS or not (it was ?dev=1 / no-GPS only); a real GPS move still relocates the figure.
   geo.target = null;
   world.follow = true; world.panX = 0; world.panY = 0;
   walkTo(dest);
@@ -3079,7 +3083,7 @@ function onClick(e) {
   if (act === "street-names") { toggleStreetNames(); return; }
   if (act === "recenter") { world.follow = true; world.panX = 0; world.panY = 0; geo.manualBearing = null; geo.target = null; world.gated = ""; geoKick(); return; }
   if (act === "geo-follow") { return askSensor("place", (ok) => { if (ok) startGps(); else { geo.note = "Location declined. Tap the map to walk. Nothing is lost."; paintNote(); } }); }
-  if (act === "sim-step") { if (DEV) simStep(id); return; }
+  if (act === "sim-step") { simStep(id); return; } // movement pad: every player
   if (act === "dock") {
     if (id === "map") { sheetOpen(false); return; }
     if (id === "menu") { document.body.classList.toggle("drawer-open"); return; }
