@@ -197,8 +197,9 @@ export function makeBillboard(def, opts = {}) {
           const d8 = DIR8[((Math.round(rel / (Math.PI / 4)) % 8) + 8) % 8], src = def.mirror[d8] || d8, sh = def.dirs[src] || def.dirs.S;
           mir = !!def.mirror[d8]; swap(src, sh); cr.dir = d8;
         } else if (Object.keys(def.views).length > 1) { // front / 34 / back; 34 mirrored when facing screen-left
-          const ad = Math.abs(rel), v = ad <= 1.05 ? "front" : ad >= 2.1 ? "back" : "34", k = def.views[v] ? v : "front";
-          swap(k, def.views[k] || def.sheet); if (k === "34") mir = rel < 0; cr.view = k;
+          const ad = Math.abs(rel), sd = !!def.views.side; // with a side view (v38 class avatars): front / 34 / side / 34 / back bands
+          const v = sd ? (ad <= 0.5 ? "front" : ad < 1.2 ? "34" : ad <= 1.95 ? "side" : ad < 2.6 ? "34" : "back") : ad <= 1.05 ? "front" : ad >= 2.1 ? "back" : "34", k = def.views[v] ? v : "front";
+          swap(k, def.views[k] || def.sheet); if (k === "34" || k === "side") mir = rel < 0; cr.view = k;
           cr.dir = k === "front" ? (ad < 0.4 ? "S" : rel > 0 ? "SE" : "SW") : k === "back" ? (ad > 2.75 ? "N" : rel > 0 ? "NE" : "NW") : rel > 0 ? "E" : "W";
         } else if (opts.faceMirror) mir = rel < 0;
         if (mir !== mirrored) { mirrored = mir; mesh.scale.x = -mesh.scale.x; mesh.position.x = -mesh.position.x; }

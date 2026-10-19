@@ -66,7 +66,7 @@ export function avatar(R, s, dt, me) {
   M.fill.position.set(me[0] + fx * 1.6, me[1] + fy * 1.6, 1.5); M.fill.intensity = back ? 5 : 3;
   { const tint = CLASS_FILL[CLASS_SLUG[M.cls.cls]] || 0xffd9b8; if (M.fillTint !== tint) { M.fillTint = tint; M.fill.color.setHex(tint); } }
   // the warden turnaround is painted near-black (mean albedo ~40/255): lift the albedo, most on the back sheet
-  if (a.mat && a.mat.color) { const k = back ? 1.7 : a.view === "34" ? 1.35 : 1.25; if (a.mat.color.r !== k) a.mat.color.setScalar(k); }
+  if (a.mat && a.mat.color) { const k = M.stats.avatarArt !== "avatar" ? (back ? 1.25 : 1.0) : back ? 1.7 : a.view === "34" ? 1.35 : 1.25; /* class art (v38) is painted lighter: only a small back-view lift */ if (a.mat.color.r !== k) a.mat.color.setScalar(k); }
   if (walking) { M.stepT = (M.stepT || 0) + dt; if (M.stepT > (run ? 0.32 : 0.48)) { M.stepT = 0; try { const S = window.LifeCraftSound; if (S && S.events && S.events.includes("footstep")) S.play("footstep"); } catch {} } } // footstep hook
   M.stats.avatar = { dir: a.dir, clip: a.curAnim, cls: M.cls.cls, art: M.stats.avatarArt, rate: +(a.rate || 1).toFixed(2), speed: +spd.toFixed(2) };
   return true;
