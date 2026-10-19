@@ -29,5 +29,6 @@
  "additive": false,
  "height_m": 1.0,
  "thumb_clip": "ground_hands",
- "notes": "painted (Pollinations flux ref, free endpoint) + template matte/readability; src/haunts_painted.py"
+ "notes": "painted (Pollinations flux ref, free endpoint) + template matte/readability; src/haunts_painted.py",
+ "faces": "front"
 }

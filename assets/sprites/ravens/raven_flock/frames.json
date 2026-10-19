@@ -28,5 +28,16 @@
  },
  "height_m": 1.6,
  "thumb_clip": "flock_burst",
- "notes": "7 ravens from the raven fly clip, radiating up and out, fading at the end; play once when the player startles a flock"
+ "notes": "7 ravens from the raven fly clip, radiating up and out, fading at the end; play once when the player startles a flock",
+ "faces": "front",
+ "views": {
+  "front": {
+   "dir": "",
+   "cell": [
+    256,
+    256
+   ],
+   "mirror_of": null
+  }
+ }
 }

@@ -1,17 +1,17 @@
 {
  "cell": [
-  96,
-  161
+  116,
+  160
  ],
  "cols": 8,
  "rows": 6,
  "atlas": [
-  768,
-  966
+  928,
+  960
  ],
  "pivot_px": [
-  48.0,
-  161
+  58,
+  156
  ],
  "clips": {
   "idle": {
@@ -61,37 +61,40 @@
   "front": {
    "dir": "views/front/",
    "cell": [
-    96,
-    161
+    116,
+    160
    ],
    "mirror_of": null
   },
   "34": {
    "dir": "views/34/",
    "cell": [
-    68,
-    143
+    116,
+    160
    ],
    "mirror_of": null
   },
   "side": {
    "dir": "views/side/",
    "cell": [
-    76,
-    143
+    116,
+    160
    ],
    "mirror_of": null
   },
   "back": {
    "dir": "views/back/",
    "cell": [
-    88,
-    143
+    116,
+    160
    ],
    "mirror_of": null
   }
  },
  "view_rule": "angle = camera direction relative to the enemy facing (+Z): |a|<=60 front, 60-120 34 (mirror x for the other side), >120 back; missing views fall back to the nearest",
+ "pivot_rule": "v46 repack: shared cell for all views; pivot = feet line (lowest solid idle row) x lower-body median; >=8 px margin round every frame",
+ "faces": "left",
+ "faces_note": "34/side art faces image-LEFT: show un-mirrored when the camera sees the character moving screen-left (mir = faces===\"left\" ? rel>0 : rel<0)",
  "phone": {
   "note": "views/<v>/phone/ has the same frames.json/maps with cells <=128 px; load dir+view.dir+\"phone/\""
  }

@@ -77,5 +77,6 @@
   "note": "views/<v>/phone/ = 50% atlases, same frames.json fields"
  },
  "source": "art-drop/modelsheets/clutter/grave_marker_a/",
- "design": "a weathered blank stone gravestone with a rounded top, cracked and lichen-spotted, toppled and lying FLAT on its back on a round earth mound with dry grass"
+ "design": "a weathered blank stone gravestone with a rounded top, cracked and lichen-spotted, toppled and lying FLAT on its back on a round earth mound with dry grass",
+ "faces": "left"
 }

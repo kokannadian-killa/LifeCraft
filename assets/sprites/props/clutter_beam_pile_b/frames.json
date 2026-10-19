@@ -78,5 +78,6 @@
  },
  "source": "art-drop/modelsheets/clutter/beam_pile_b/",
  "design": "a collapsed heap of half-burnt roof rafters and planks leaning on each other, blackened ends, ash drift",
- "flag": "34 is a mirror placeholder of the front (TaskBot gen tries failed); accepted for this low pile, replace if a real 3/4 lands"
+ "flag": "34 is a mirror placeholder of the front (TaskBot gen tries failed); accepted for this low pile, replace if a real 3/4 lands",
+ "faces": "left"
 }

@@ -19,12 +19,12 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 272456,
-  "34": 246056,
-  "side": 136072,
-  "back": 220510
+  "front": 178898,
+  "34": 160090,
+  "side": 133226,
+  "back": 144480
  },
- "atlas_total_kb": 854.6,
+ "atlas_total_kb": 602.2,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/scarecrow_tom/front.png",
   "views": {

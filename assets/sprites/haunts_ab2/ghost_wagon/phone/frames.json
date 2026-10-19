@@ -38,5 +38,6 @@
  ],
  "views": [
   "front"
- ]
+ ],
+ "faces": "front"
 }

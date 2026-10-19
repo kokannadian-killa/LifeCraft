@@ -77,5 +77,6 @@
  "author": "Artbot2",
  "phone": {
   "note": "views/<v>/phone/ = 50% atlases"
- }
+ },
+ "faces": "right"
 }

@@ -30,5 +30,6 @@
  "m_per_px": 0.004422676267407435,
  "painted": true,
  "notes": "painted concept sheet (GenerateImage, New TaskBot clutter set), rembg isnet + bg-difference cutout, readability lift; normal from painted luminance; warm accent in emissive; 34 = MIRROR of the front (flagged placeholder, accepted for this low pile; replace if a real 3/4 ever lands)",
- "placeholder": true
+ "placeholder": true,
+ "faces": "left"
 }

@@ -24,12 +24,12 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 213546,
-  "34": 190904,
-  "side": 145952,
-  "back": 166484
+  "front": 115850,
+  "34": 116560,
+  "side": 93994,
+  "back": 105292
  },
- "atlas_total_kb": 700.1,
+ "atlas_total_kb": 421.6,
  "source": {
   "concept": "art/template2d/sources/ash_walkers/elite_front.png",
   "views": {

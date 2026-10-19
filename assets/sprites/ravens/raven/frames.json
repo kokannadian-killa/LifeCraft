@@ -65,7 +65,16 @@
  "notes": "pre-rendered (Blender Cycles), camera elev 35deg yaw 45deg ortho; normal = camera space (+X right,+Y up,+Z to camera); mirror x for the opposite side",
  "height_m": 0.45,
  "views": {
-  "34": "default (mirror x for the other side)"
+  "34": {
+   "dir": "",
+   "cell": [
+    128,
+    128
+   ],
+   "mirror_of": "front",
+   "note": "default (mirror x for the other side)"
+  }
  },
- "thumb_clip": "perch_idle"
+ "thumb_clip": "perch_idle",
+ "faces": "left"
 }

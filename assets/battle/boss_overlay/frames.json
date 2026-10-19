@@ -24,5 +24,6 @@
  "maps": {
   "albedo": "atlas.webp"
  },
- "additive": true
+ "additive": true,
+ "faces": "front"
 }

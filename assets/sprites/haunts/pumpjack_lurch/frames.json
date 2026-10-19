@@ -29,5 +29,6 @@
  "additive": true,
  "height_m": 2.0,
  "thumb_clip": "pumpjack_lurch",
- "notes": "procedural src/haunts.py"
+ "notes": "procedural src/haunts.py",
+ "faces": "front"
 }

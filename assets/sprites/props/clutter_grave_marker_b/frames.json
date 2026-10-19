@@ -77,5 +77,6 @@
   "note": "views/<v>/phone/ = 50% atlases, same frames.json fields"
  },
  "source": "art-drop/modelsheets/clutter/grave_marker_b/",
- "design": "a toppled crooked wooden grave cross, rotten and split, lashed with old rope, fallen sideways onto a low mound of earth"
+ "design": "a toppled crooked wooden grave cross, rotten and split, lashed with old rope, fallen sideways onto a low mound of earth",
+ "faces": "left"
 }

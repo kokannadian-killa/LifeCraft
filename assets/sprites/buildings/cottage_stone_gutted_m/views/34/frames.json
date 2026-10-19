@@ -1,1 +1,36 @@
-{"clips": {"idle": {"start": 0, "count": 1, "fps": 1, "loop": true}}, "cell": [384, 384], "cols": 1, "rows": 1, "atlas": [384, 384], "pivot_px": [192.0, 286.2], "maps": {"albedo": "atlas_albedo.webp", "normal": "atlas_normal.webp", "emissive": "atlas_emissive.webp"}, "notes": "pre-rendered (Blender Cycles), camera elev 35deg yaw 45deg ortho; normal = camera space (+X right,+Y up,+Z to camera); mirror x for the opposite side", "view": "34", "m_per_px": 0.03455891475081444, "source": "v12 GenerateImage paint-over of the 3D render (silhouette/pivot from the render)", "painted": true, "author": "Artbot2"}
+{
+ "clips": {
+  "idle": {
+   "start": 0,
+   "count": 1,
+   "fps": 1,
+   "loop": true
+  }
+ },
+ "cell": [
+  384,
+  384
+ ],
+ "cols": 1,
+ "rows": 1,
+ "atlas": [
+  384,
+  384
+ ],
+ "pivot_px": [
+  192.0,
+  286.2
+ ],
+ "maps": {
+  "albedo": "atlas_albedo.webp",
+  "normal": "atlas_normal.webp",
+  "emissive": "atlas_emissive.webp"
+ },
+ "notes": "pre-rendered (Blender Cycles), camera elev 35deg yaw 45deg ortho; normal = camera space (+X right,+Y up,+Z to camera); mirror x for the opposite side",
+ "view": "34",
+ "m_per_px": 0.03455891475081444,
+ "source": "v12 GenerateImage paint-over of the 3D render (silhouette/pivot from the render)",
+ "painted": true,
+ "author": "Artbot2",
+ "faces": "right"
+}

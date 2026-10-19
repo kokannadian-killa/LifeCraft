@@ -77,5 +77,6 @@
   "note": "views/<v>/phone/ = 50% atlases, same frames.json fields"
  },
  "source": "art-drop/modelsheets/clutter/rubble_a/",
- "design": "a waist-high pile of broken grey fieldstone blocks, crumbled mortar, a few cracked roof slates and dust"
+ "design": "a waist-high pile of broken grey fieldstone blocks, crumbled mortar, a few cracked roof slates and dust",
+ "faces": "left"
 }

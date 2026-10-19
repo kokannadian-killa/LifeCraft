@@ -29,6 +29,7 @@
  "view": "front",
  "m_per_px": 0.04797047970479705,
  "painted": true,
+ "faces": "left",
  "notes": "painted concept sheet (GenerateImage, New TaskBot buildings_v2), rembg isnet cutout, readability lift; normal from painted luminance (camera space); amber glow in emissive",
  "views": {
   "front": {
@@ -67,11 +68,19 @@
  "kind": "collapsed_chapel",
  "variant": "m",
  "size_m": [
+  14.68,
+  13.0,
+  20.3
+ ],
+ "height_m": 13.0,
+ "faces_note": "34/side art (painted sheets) shows the front facade turning to image-LEFT",
+ "size_note": "size_m = opaque art width (front) x height x opaque art width (side), in game metres",
+ "real_size_m": [
   9.0,
   13,
   18
  ],
- "height_m": 13,
+ "game_scale": 1.0,
  "pivot_note": "pivot_px = base centre (world origin) in each view",
  "view_rule": "front |a|<=30, 34 30-70 (mirror x for the other side), side 70-110 (mirror x), back >110 (mirror of front: no back sheet)",
  "phone": {

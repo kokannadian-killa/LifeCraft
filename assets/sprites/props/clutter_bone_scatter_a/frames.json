@@ -77,5 +77,6 @@
   "note": "views/<v>/phone/ = 50% atlases, same frames.json fields"
  },
  "source": "art-drop/modelsheets/clutter/bone_scatter_a/",
- "design": "a few old, dry, sun-bleached animal bones and a cracked cow skull scattered on bare dirt, dusty and clean, not gory"
+ "design": "a few old, dry, sun-bleached animal bones and a cracked cow skull scattered on bare dirt, dusty and clean, not gory",
+ "faces": "left"
 }

@@ -29,5 +29,6 @@
  "view": "34",
  "m_per_px": 0.043478260869565216,
  "painted": true,
+ "faces": "left",
  "notes": "painted concept sheet (GenerateImage, New TaskBot buildings_v2), rembg isnet cutout, readability lift; normal from painted luminance (camera space); amber glow in emissive"
 }

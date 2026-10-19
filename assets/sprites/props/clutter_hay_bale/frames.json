@@ -77,5 +77,6 @@
   "note": "views/<v>/phone/ = 50% atlases, same frames.json fields"
  },
  "source": "art-drop/modelsheets/clutter/hay_bale/",
- "design": "a burnt hay bale, its straw half charred black, collapsing, loose singed straw around it"
+ "design": "a burnt hay bale, its straw half charred black, collapsing, loose singed straw around it",
+ "faces": "left"
 }

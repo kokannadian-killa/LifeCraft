@@ -24,17 +24,17 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 195788,
-  "34": 164818,
-  "side": 156936,
-  "back": 181090
+  "front": 104450,
+  "34": 99124,
+  "side": 93940,
+  "back": 109666
  },
- "atlas_total_kb": 682.3,
+ "atlas_total_kb": 397.6,
  "source": {
   "concept": "art/template2d/sources/velvet_masque/skirmisher_front.png",
   "views": {
    "front": "art/template2d/sources/velvet_masque/skirmisher_front.png",
-   "34": "art-drop/modelsheets/velvet_masque/skirmisher_34_v3.png",
+   "34": "art/template2d/sources/velvet_masque/skirmisher_34.png",
    "side": "art/template2d/sources/velvet_masque/skirmisher_side.png",
    "back": "art/template2d/sources/velvet_masque/skirmisher_back.png"
   }

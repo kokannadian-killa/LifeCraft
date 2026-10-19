@@ -29,5 +29,6 @@
  "additive": false,
  "height_m": 1.0,
  "thumb_clip": "blood_splat",
- "notes": "procedural tools/fx.py"
+ "notes": "procedural tools/fx.py",
+ "faces": "front"
 }

@@ -28,7 +28,7 @@ for key in want:
         if c.get('raven') and v in c['raven']:
             import raven_perch; side,fs,tilt,fl=c['raven'][v]; raven_perch.perch(dst,dst,side,fs,tilt,fl)
         av[v]={'src':os.path.relpath(dst,ROOT)}
-        if v!='front': av[v].update(webp_q=46,alpha_q=38,cell_h=128)
+        if v!='front': av[v].update(webp_q=46,alpha_q=38)
     spec={'horde':'npc' if key.startswith('npcs') else 'player','creature':nm,'name':c['name'],'height_m':c['h'],'out':f'art/sprites/{key}',
       'concept':av['front']['src'],'upscale':1,'max_h':1024,'mist_fade':0,'matting':'isnet-general-use','fill_holes':True,'island_frac':.03,'cell_h':144,'webp_q':52,'alpha_q':45,
       'aux_scale':.5,'normal_q':60,'emissive_q':45,'head_r':.075,'waist':.55,'clips':c['clips'],'vfx':{'victory':'loot_glint'} if 'victory' in c['clips'] else {},

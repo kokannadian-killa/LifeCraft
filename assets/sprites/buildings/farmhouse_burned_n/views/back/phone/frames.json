@@ -31,5 +31,6 @@
  "m_per_px": 0.06752569655577342,
  "source": "v11 GenerateImage paint-over of the 3D render (silhouette/pivot from the render) ; back = mirrored front",
  "painted": true,
- "author": "Artbot2"
+ "author": "Artbot2",
+ "faces": "right"
 }

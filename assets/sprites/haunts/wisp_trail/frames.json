@@ -29,5 +29,6 @@
  "additive": true,
  "height_m": 1.0,
  "thumb_clip": "wisp_trail",
- "notes": "procedural src/haunts.py"
+ "notes": "procedural src/haunts.py",
+ "faces": "front"
 }

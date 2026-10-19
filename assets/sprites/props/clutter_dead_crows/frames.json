@@ -77,5 +77,6 @@
   "note": "views/<v>/phone/ = 50% atlases, same frames.json fields"
  },
  "source": "art-drop/modelsheets/clutter/dead_crows/",
- "design": "a small stylised cluster of three dead black crows lying on their backs and sides on dry dirt among black feathers, clean and stylised, no blood, no gore"
+ "design": "a small stylised cluster of three dead black crows lying on their backs and sides on dry dirt among black feathers, clean and stylised, no blood, no gore",
+ "faces": "left"
 }
