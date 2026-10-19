@@ -155,4 +155,6 @@ export function updateProps(R, dt) {
   const cp = camP(R); let k = 0;
   for (const p of M.props) { const d = R.me ? Math.hypot(p.x - R.me[0], p.y - R.me[1]) : 0; p.b.update(d < 80 && k++ < 12 ? dt : 0, cp); }
 }
+// realm3d suspend (3D view left): release the map props / decals so their atlases can be freed; rebuilt on return
+export function clearProps() { for (const p of M.props) p.b.release(); M.props = []; if (M.decals) { M.decals.parent && M.decals.parent.remove(M.decals); M.decals.dispose(); M.decals = null; } M.builtFor = null; for (const n of M.npcs.values()) n.b.release(); M.npcs.clear(); }
 export function stats() { return M.stats; }

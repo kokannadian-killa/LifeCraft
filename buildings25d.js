@@ -9,7 +9,7 @@
 // Trees: single view, instanced, sway clip (all instances of a variant share the frame, two phase groups).
 // Nothing swaps in until every atlas of the set has loaded; until then realm3d keeps the 3D cottages / trees.
 import * as THREE from "./vendor/three.module.min.js";
-import { peek, manifest, manifestJSON } from "./sprites25d.js";
+import { peek, manifest, manifestJSON, sprites as SPR } from "./sprites25d.js";
 
 // ArtBot v27 building types -> variant letters (assets/sprites/buildings/<type>_<v>/). Loaded per type, on first use.
 // v28: names come from the sprite manifest, never a hard-coded list. "<kind>_<n|m|w>" (narrow/medium/wide) and
@@ -65,9 +65,9 @@ window.__lcBuildings = B;
 
 function plane() { if (!B.plane) { B.plane = new THREE.PlaneGeometry(1, 1).rotateX(Math.PI / 2).translate(0, 0, 0.5); B.plane.userData.keep = true; } return B.plane; }
 function hold(def) { if (def && def.rec && !B.held.has(def)) { def.rec.refs++; B.held.add(def); } }
-function gather(cat, names, onReady) {
+function gather(cat, names, onReady, exact) {
   const out = {}; let ok = true;
-  for (const n of names) { const d = peek(cat, n, onReady); if (!d || d.disposed) ok = false; else out[n] = d; }
+  for (const n of names) { const d = peek(cat, n, onReady, exact); if (!d || d.disposed) ok = false; else out[n] = d; }
   return ok ? out : null;
 }
 // All building / tree defs, or null while any is still loading (onReady fires when one lands).
@@ -79,11 +79,15 @@ const namesOf = (type) => KINDS[type] ? KINDS[type].base.concat(KINDS[type].ruin
 // Defs for every variant of one building type (null while loading; onReady fires as each lands).
 export function defsFor(type, onReady) {
   if (!indexReady(onReady) || !has(type)) return null;
-  let t = B.types.get(type); if (t && t.defs && !Object.values(t.defs).some((d) => d.disposed)) return t.defs;
-  const defs = gather("buildings", namesOf(type), onReady); if (defs) { Object.values(defs).forEach(hold); B.types.set(type, { defs }); const t = performance.now(); for (const n of Object.keys(defs)) B.used.set(n, t); }
-  return defs;
+  // keyed by atlas resolution (sprites25d detail switch): the current one is loaded exactly; until it lands the other
+  // resolution's set (if any) keeps drawing, so a zoom in / out never drops the buildings back to boxes
+  const res = (p) => type + (p ? "#p" : ""), live = (t) => t && t.defs && !Object.values(t.defs).some((d) => d.disposed);
+  const t = B.types.get(res(SPR.phone)); if (live(t)) return t.defs;
+  const defs = gather("buildings", namesOf(type), onReady, true);
+  if (defs) { Object.values(defs).forEach(hold); B.types.set(res(SPR.phone), { defs, phone: SPR.phone }); const now = performance.now(); for (const d of Object.values(defs)) B.used.set(d, now); return defs; }
+  const o = B.types.get(res(!SPR.phone)); return live(o) ? o.defs : null;
 }
-const allDefs = () => { const o = {}; for (const t of B.types.values()) Object.assign(o, t.defs); return o; };
+const allDefs = () => { const o = {}, cur = [...B.types.values()].sort((a, b) => (a.phone === SPR.phone) - (b.phone === SPR.phone)); for (const t of cur) Object.assign(o, t.defs); return o; }; // current resolution wins
 const sheetOf = (def, v) => (def.views && def.views[v]) || (v === "front" ? def.sheet : null);
 function mat(key, sh, cut) { // shared per (variant, view): base textures, no clones
   let m = B.mats.get(key); if (m) return m;
@@ -97,7 +101,7 @@ function mat(key, sh, cut) { // shared per (variant, view): base textures, no cl
 // ruin roll per OSM id: ~12 %, 65 % for abandoned / disused / ruins=yes; rubble for demolished or tiny footprints
 export function ruinState(f, A) { const u = hid(f); if (f.dm || (f.ab && A < 30)) return "rubble"; return u < (f.ab ? RUIN_ABANDONED : RUIN_CHANCE) ? (A < 22 ? "rubble" : "ruin") : ""; }
 function pickVariant(type, w, f) {
-  const defs = B.types.get(type).defs, K = KINDS[type], st = ruinState(f, f._A || w * w);
+  const tt = B.types.get(type + (SPR.phone ? "#p" : "")) || B.types.get(type + (SPR.phone ? "" : "#p")), defs = tt.defs, K = KINDS[type], st = ruinState(f, f._A || w * w);
   const ok = (l) => (l || []).filter((n) => defs[n]), rub = ok(KINDS.rubble && KINDS.rubble.base), ru = ok(K.ruin);
   let pool = st === "rubble" && rub.length ? rub : st === "ruin" && ru.length ? ru : st === "ruin" && f.ab && rub.length ? rub : ok(K.base);
   if (!pool.length) pool = ok(K.base);
@@ -117,7 +121,7 @@ export function buildHouses(R, list, cut) {
     const sx = Math.max(0.6, Math.min(1.8, o.w / sz[0])), sy = o.h ? Math.max(0.7, Math.min(1.7, o.h / heightOf(def))) : sx;
     return { x: o.x, y: o.y, face: o.face, type: o.type, name, def, sx, sy };
   });
-  instFaced(g, items, D, cut, "bb-", R); markLive("bb", items.map((i) => i.name)); B.stats.buildings = items.length; B.stats.meshes = g.userData.groups.length;
+  instFaced(g, items, D, cut, "bb-", R); markLive("bb", items.map((i) => i.def)); B.stats.buildings = items.length; B.stats.meshes = g.userData.groups.length;
   return g;
 }
 // shared: one InstancedMesh per (name, view), capacity = items of that name; update() re-buckets by camera angle
@@ -130,8 +134,8 @@ function instFaced(g, items, D, cut, pre, R) { // the 4 view atlases of a varian
     const gn = names.slice(gi * per, gi * per + per), n = gn.reduce((a, k) => a + cnt.get(k), 0);
     const shs = gn.flatMap((k) => { const f = sheetOf(D[k], "front"); return VIEWS.map((v) => sheetOf(D[k], v) || f); });
     const geo = plane().clone(); geo.setAttribute("aView", new THREE.InstancedBufferAttribute(new Float32Array(n), 1));
-    const im = new THREE.InstancedMesh(geo, matV(pre + gn.join("+"), shs, cut), n); im.count = 0; im.name = pre + gn.join("+"); im.frustumCulled = false; im.userData.shs = shs; im.userData.sh = shs[0];
-    const b = { im, names: gn, faces: gn.map((k) => (D[k].root && D[k].root.faces) || "left") }; im.material.userData.names = gn; groups.push(b); g.add(im); for (const k of gn) by.set(k, b);
+    const im = new THREE.InstancedMesh(geo, matV(pre + gn.map((k) => D[k].key || k).join("+"), shs, cut), n); im.count = 0; im.name = pre + gn.join("+"); im.frustumCulled = false; im.userData.shs = shs; im.userData.sh = shs[0];
+    const b = { im, names: gn, faces: gn.map((k) => (D[k].root && D[k].root.faces) || "left") }; im.material.userData.defs = gn.map((k) => D[k]); groups.push(b); g.add(im); for (const k of gn) by.set(k, b);
   }
   g.userData.items = items; g.userData.by = by; g.userData.groups = groups; g.userData.kind = "faced"; g.userData.camKey = "";
 }
@@ -159,12 +163,12 @@ function matV(key, shs, cut) {
 // ---- props (Artbot2: lamps, poles, mailboxes, stop signs, fences, hedges, wells, carts, stalls, gravestones, barrels)
 const P = { defs: {} };
 export function propDefs(names, onReady) { // the subset of names already loaded (lazy: each loads on first request)
-  const out = {}; for (const n of new Set(names)) { const d = peek("props", n, onReady); if (d && !d.disposed) { hold(d); out[n] = d; if (!B.used.has(n)) B.used.set(n, performance.now()); } } return out;
+  const out = {}; for (const n of new Set(names)) { const d = peek("props", n, onReady); if (d && !d.disposed) { hold(d); out[n] = d; if (!B.used.has(d)) B.used.set(d, performance.now()); } } return out;
 }
 // items: [{ x, y, face, name, s? }]; real size from the atlas (m_per_px); items whose art is not loaded yet are skipped
 export function buildProps(R, items, cut) {
   const D = propDefs(items.map((i) => i.name)); const list = items.filter((i) => D[i.name]).map((i) => ({ x: i.x, y: i.y, face: i.face || 0, name: i.name, sx: i.s || 1, sy: i.s || 1 }));
-  if (!list.length) return null; const g = new THREE.Group(); g.name = "props25d"; instFaced(g, list, D, cut, "prop-", R); markLive("prop", list.map((i) => i.name));
+  if (!list.length) return null; const g = new THREE.Group(); g.name = "props25d"; instFaced(g, list, D, cut, "prop-", R); markLive("prop", list.map((i) => D[i.name]));
   B.stats.props = list.length; return g;
 }
 // trees: [{ x, y, r (0..1 hash), kind? ("spruce"|"poplar"|"birch"|"shrub"|"stump"), s (scale) }]
@@ -252,16 +256,14 @@ export function update(R, grp, t) {
 export function stats() { return { ...B.stats, mats: B.mats.size, held: B.held.size, types: B.types.size, pruned: B.pruned, typeCounts: { ...B.tc } }; }
 // ---- texture budget: building / prop atlases are held while a live group uses them; once no group has used a variant
 // for maxAge ms its materials are disposed and its def released (sprites25d's sweep then frees the GPU textures).
-function markLive(kind, names) { B.live[kind] = new Set(names); const t = performance.now(); for (const n of names) B.used.set(n, t); }
-const nameOf = (d) => (d.dir || "").replace(/\/$/, "").split("/").pop();
+function markLive(kind, defs) { B.live[kind] = new Set(defs); const t = performance.now(); for (const d of defs) B.used.set(d, t); }
+// 3D view suspended: no group is live any more (prune(0) then frees every building / prop set)
+export function forget() { B.live = {}; }
 export function prune(maxAge = 60000) {
   const now = performance.now(), live = new Set(Object.values(B.live).flatMap((x) => [...x])), trees = new Set(Object.values(B.tdefs || {}));
-  const stale = (n) => !live.has(n) && now - (B.used.get(n) || 0) > maxAge;
-  for (const [k, m] of B.mats) { const ns = m.userData.names; if (!ns || !ns.every(stale)) continue; m.dispose(); B.mats.delete(k); }
-  for (const d of [...B.held]) { if (trees.has(d)) continue; const n = nameOf(d); if (!stale(n)) continue; if (d.rec) { d.rec.refs--; d.rec.last = now; } B.held.delete(d); B.pruned++; }
-  for (const [t, v] of B.types) if (Object.values(v.defs).some((d) => !B.held.has(d))) { for (const d of Object.values(v.defs)) if (B.held.has(d) && d.rec) { d.rec.refs--; B.held.delete(d); } B.types.delete(t); }
-  for (const n of Object.keys(P.defs)) if (stale(n)) delete P.defs[n];
+  const stale = (d) => !live.has(d) && !trees.has(d) && now - (B.used.get(d) || 0) > maxAge;
+  for (const [k, m] of B.mats) { const ds = m.userData.defs; if (!ds || !ds.every(stale)) continue; m.dispose(); B.mats.delete(k); }
+  for (const d of [...B.held]) { if (!stale(d)) continue; if (d.rec) { d.rec.refs--; d.rec.last = now; } B.held.delete(d); B.used.delete(d); B.pruned++; }
+  for (const [t, v] of B.types) if (Object.values(v.defs).some((d) => !B.held.has(d))) { for (const d of Object.values(v.defs)) if (B.held.has(d) && !live.has(d)) { if (d.rec) d.rec.refs--; B.held.delete(d); } B.types.delete(t); }
 }
-// detail switch (phone <-> hi atlases): drop every held building / prop / tree def so the next build reloads them
-export function resetDefs() { for (const d of B.held) if (d.rec) d.rec.refs--; B.held.clear(); B.types.clear(); B.tdefs = null; for (const m of B.mats.values()) m.dispose(); B.mats.clear(); B.used.clear(); }
 setInterval(() => { try { prune(); } catch (e) {} }, 20000);

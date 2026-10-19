@@ -4,7 +4,7 @@ import fs from "fs"; import path from "path"; import os from "os";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const src = fs.readFileSync(path.join(root, "buildings25d.js"), "utf8")
   .replace("./vendor/three.module.min.js", "file://" + path.join(root, "vendor/three.module.min.js"))
-  .replace(/^import \{ peek, manifest, manifestJSON \}.*$/m, "const peek = () => null, manifest = () => Promise.resolve(), manifestJSON = () => null;");
+  .replace(/^import \{ peek, manifest, manifestJSON[^\n]*$/m, "const peek = () => null, manifest = () => Promise.resolve(), manifestJSON = () => null, SPR = { phone: true };");
 globalThis.window = {}; globalThis.setInterval = () => 0;
 const tmp = path.join(os.tmpdir(), "bb25-typeof-" + process.pid + ".mjs"); fs.writeFileSync(tmp, src);
 const M = await import(tmp); fs.unlinkSync(tmp);

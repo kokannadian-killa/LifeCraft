@@ -15,22 +15,42 @@
 import * as THREE from "./vendor/three.module.min.js";
 
 const ROOT = "assets/sprites/", LEGACY = "assets/art2d/";
-const S = { defs: new Map(), tex: new Map(), manifest: undefined, man: null, legacy: null, demo: false, phone: detectPhone(), loads: 0, disposed: 0 };
+const S = { defs: new Map(), tex: new Map(), manifest: undefined, man: null, legacy: null, demo: false, phone: true, loads: 0, disposed: 0, capped: 0, near: false };
+// Texture budget (Chrome's GPU process was OOM-killed at 2 GB on desktop): the device class decides the ceiling.
+//  - phones / low-memory: always the phone (50 %) atlases;
+//  - desktop: phone atlases at normal zoom too; full-resolution atlases only close up (setDetail(true) from realm3d
+//    when a character covers enough screen pixels). ?sprites=phone|hi (or localStorage lc.sprites) pins either.
+//  - every decoded atlas is capped by device and DPR (S.cap px on its long side) before upload.
+S.force = forced(); S.devPhone = detectPhone(); S.phone = S.force ? S.force === "phone" : true;
+S.lowGPU = S.force ? S.force === "phone" : S.devPhone; // device class for full-screen textures (terrain, overlays, battle backdrops)
+S.cap = (() => { const d = Math.min(window.devicePixelRatio || 1, 2); return S.devPhone ? 1024 : d >= 1.5 ? 2048 : 1536; })();
 export const sprites = S;
 window.__lcSprites = S;
+function forced() { try { const q = new URLSearchParams(location.search).get("sprites") || localStorage.getItem("lc.sprites"); return q === "phone" || q === "hi" ? q : null; } catch { return null; } }
 function detectPhone() {
   try {
-    const q = new URLSearchParams(location.search).get("sprites") || localStorage.getItem("lc.sprites");
-    if (q === "phone") return true; if (q === "hi") return false;
     const mem = navigator.deviceMemory || 8, small = Math.min(screen.width, screen.height) <= 520;
     return mem <= 4 || small || (matchMedia && matchMedia("(pointer:coarse)").matches && (navigator.hardwareConcurrency || 8) <= 6);
   } catch { return false; }
 }
 export function setPhone(on) { S.phone = !!on; }
+// Desktop detail switch (realm3d, from on-screen pixels per metre): true = close up, full-resolution atlases. New loads
+// use the new resolution; peek() keeps returning the other resolution's def until the new one lands (no pop / blank),
+// existing billboards keep theirs and the sweep frees the old atlases once nothing uses them. Returns true on change.
+export function setDetail(near) {
+  near = !!near; if (S.force || S.devPhone || near === S.near) return false;
+  S.near = near; S.phone = !near; S.detailSwaps = (S.detailSwaps || 0) + 1; return true;
+}
+// downscale an atlas whose long side exceeds S.cap (UVs are normalised, so the frames.json cell math is unchanged)
+function capImage(t) {
+  const im = t.image; if (!im || !im.width) return; const big = Math.max(im.width, im.height); if (big <= S.cap) return;
+  try { const k = S.cap / big, c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; S.capped++; } catch (e) {}
+}
 const texL = new THREE.TextureLoader();
 function baseTex(url, srgb) {
   let e = S.tex.get(url);
-  if (!e) { let ok; e = { t: null, refs: 0, ready: new Promise((r) => (ok = r)) }; e.t = texL.load(url, () => { S.loads++; ok(true); }, undefined, () => { e.failed = true; ok(false); }); if (srgb) e.t.colorSpace = THREE.SRGBColorSpace; e.t.anisotropy = 4; S.tex.set(url, e); }
+  if (!e) { let ok; e = { t: null, refs: 0, ready: new Promise((r) => (ok = r)) }; e.t = texL.load(url, (t) => { capImage(t); S.loads++; ok(true); }, undefined, () => { e.failed = true; ok(false); }); if (srgb) e.t.colorSpace = THREE.SRGBColorSpace; e.t.anisotropy = 4; S.tex.set(url, e); }
   return e;
 }
 const absU = (dir, f) => (f ? (/^(data:|blob:|\/|https?:)/.test(f) || f.startsWith("assets/") ? f : dir + f) : null);
@@ -65,7 +85,11 @@ export function loadBillboard(dir, opts = {}) {
       if (!vm) vm = await getJSON(vd + "frames.json");
       if (vm && vm.cell) views[k] = sheet(base, vm);
     }
-    const main = views.front || sheet(dir, meta);
+    // single-view roots (trees, some props): no views block, maps point into views/<v>/; phones / desktop-normal-zoom
+    // take that view's phone/ (50 %) atlas instead of the full sheet (8 dead trees x 3 maps were 1920x320 on phones)
+    let rootSheet = null;
+    if (!views.front && S.phone) { const m = /^(views\/[^/]+\/)/.exec((meta.maps && meta.maps.albedo) || ""), pd = dir + (m ? m[1] : "") + "phone/", pm = await getJSON(pd + "frames.json"); if (pm && pm.cell) rootSheet = sheet(pd, pm); }
+    const main = views.front || rootSheet || sheet(dir, meta);
     if (!(await settle([main, ...Object.values(views)]))) return null;
     const def = { dir, key, rec, root: meta, meta: main.meta, sheet: main, views, additive: opts.additive != null ? !!opts.additive : !!meta.additive,
       height: opts.height_m || (info && info.height_m) || meta.height_m || 1.8, entry: opts };
@@ -117,17 +141,19 @@ export function hordeNames() { return [...new Set(Object.values(S.man || {}).fil
 export function setDemo(on) { S.demo = !!on; }
 // Synchronous helper for render loops: the def if loaded, else null (starts the load; onReady fires once it lands).
 const ready = new Map();
-export function peek(category, name, onReady) {
-  const k = category + "/" + name; let r = ready.get(k);
+// exact: only the current resolution (else the other resolution's def stands in while the current one loads).
+export function peek(category, name, onReady, exact) {
+  const base = category + "/" + name, k = base + (S.phone ? "#p" : ""); let r = ready.get(k);
   if (!r) { r = { def: undefined, cbs: [] }; ready.set(k, r); spriteFor(category, name).then((d) => { r.def = d || null; r.cbs.splice(0).forEach((f) => f(r.def)); }); }
   if (r.def === undefined && onReady && !r.cbs.includes(onReady)) r.cbs.push(onReady);
+  if (r.def === undefined && !exact) { const o = ready.get(base + (S.phone ? "" : "#p")); if (o && o.def && !o.def.disposed) return o.def; }
   return r.def || null;
 }
 // Dispose defs with no live billboards for 30 s (offscreen hordes etc.) so phones keep only what is in view.
-function sweep() {
+function sweep(force) {
   const now = performance.now();
   for (const [k, rec] of S.defs) {
-    if (!rec.def || rec.refs > 0 || now - rec.last < 30000 || rec.def.entry.keep) continue;
+    if (!rec.def || rec.refs > 0 || (!force && now - rec.last < 30000) || rec.def.entry.keep) continue;
     const sheets = [rec.def.sheet, ...Object.values(rec.def.views || {}), ...Object.values(rec.def.dirs || {})];
     for (const sh of sheets) for (const m of Object.values(sh.maps)) if (m && m.e) { m.e.refs--; if (m.e.refs <= 0) { m.e.t.dispose(); S.tex.delete(m.url); } }
     rec.def.disposed = true; S.defs.delete(k); S.disposed++;
@@ -135,6 +161,8 @@ function sweep() {
   }
 }
 setInterval(sweep, 10000);
+// realm3d calls this on a location jump and when the 3D view is left: drop every def nothing shows right now
+export function sweepUnused() { const n = S.disposed; sweep(true); return S.disposed - n; }
 export function _sweepNow(ageMs = 0) { for (const rec of S.defs.values()) rec.last = Math.min(rec.last, performance.now() - 30000 - ageMs); sweep(); }
 
 let PLANE = null, FLAT = null, SHADOW = null;
@@ -161,7 +189,7 @@ const wrap = (a) => ((a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
 // opts: { height, i (seed), flat (ground decal), mirror (force mirror), shared (static: one material for all) }
 const sharedMats = new Map();
 export function makeBillboard(def, opts = {}) {
-  if (!PLANE) { PLANE = new THREE.PlaneGeometry(1, 1).rotateX(Math.PI / 2); FLAT = new THREE.PlaneGeometry(1, 1); }
+  if (!PLANE) { PLANE = new THREE.PlaneGeometry(1, 1).rotateX(Math.PI / 2); FLAT = new THREE.PlaneGeometry(1, 1); PLANE.userData.keep = FLAT.userData.keep = true; } // shared by every billboard: realm3d's group teardown must not dispose them
   const add = !!def.additive, rec = def.rec; if (rec) { rec.refs++; rec.last = performance.now(); }
   const touch = (sh) => { for (const m of Object.values(sh.maps)) if (m && m.e && !m.counted) { m.counted = true; m.e.refs++; } };
   const tex = (sh) => { touch(sh); const own = (m, srgb) => { if (!m) return null; const c = m.e.t.clone(); c.repeat.set(1 / sh.meta.cols, 1 / sh.meta.rows); c.needsUpdate = true; return c; }; return { map: own(sh.maps.albedo), normalMap: add ? null : own(sh.maps.normal), emissiveMap: add ? null : own(sh.maps.emissive) }; };

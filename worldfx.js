@@ -380,7 +380,7 @@ export function stageBattle(opts) {
   dx = Math.cos(lay.a); dy = Math.sin(lay.a);
   const st = { hordeId: String(h.id || ""), kind: h.kind || "ash", count: Math.min(CFG.maxCreatures, h.count || 3), level: h.level, p: [me[0], me[1]], dir: [dx, dy], hx: me[0] + dx * 6.5, hy: me[1] + dy * 6.5, camDist: lay.dist, camSide: lay.sgn, root: new THREE.Group(), t0: F.t, shake: 0, fx: [], hero: null, fallen: 0, victory: 0, red: 0, heroSrc: opts && opts.heroSrc };
   R.world.add(st.root);
-  st.bd = new THREE.Group(); R.world.add(st.bd); st.backdropOff = BD.attach(st.bd, /* own group: the stage rebuild clears st.root */ (me[0] + st.hx) / 2, (me[1] + st.hy) / 2, (opts && opts.biome) || R.biome || "suburb", !!(window.__lcSprites && window.__lcSprites.phone)); st.biome = (opts && opts.biome) || R.biome || "suburb"; // ArtBot backdrop by biome
+  st.bd = new THREE.Group(); R.world.add(st.bd); st.backdropOff = BD.attach(st.bd, /* own group: the stage rebuild clears st.root */ (me[0] + st.hx) / 2, (me[1] + st.hy) / 2, (opts && opts.biome) || R.biome || "suburb", !!(window.__lcSprites && window.__lcSprites.lowGPU)); st.biome = (opts && opts.biome) || R.biome || "suburb"; // ArtBot backdrop by biome
   F.stage = st; st.rebuild = true;
   st.cam = new THREE.PerspectiveCamera(55, 1, 0.3, 400);
   if (R.camW) { const dx0 = R.camW[0] - me[0], dy0 = R.camW[1] - me[1], L0 = Math.hypot(dx0, dy0) || 1, k0 = Math.min(1, 14 / L0); st.camFrom = [me[0] + dx0 * k0, me[1] + dy0 * k0, 9]; } // map camera pose, pulled in
