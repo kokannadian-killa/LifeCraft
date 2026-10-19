@@ -229,12 +229,12 @@ const LifeCraftEngine = (() => {
     if (kind === "quest-item") {
       const items = [
         { name: "Tallow wick", text: "A short light for the next page." },
-        { name: "Way token", text: "Proof the crossing was chosen." },
+        { name: "Way token", text: "Proof the crossing was chosen.", img: "assets/way-token.svg" },
         { name: "Sealed note", text: "A thanks that does not need a reply." },
         { name: "Iron nail", text: "A small proof the work was finished." }
       ];
       const item = items[Math.floor(Math.random() * items.length)];
-      return { uniqueItemID: stamp, baseItemID: stamp, name: item.name, class: "Any", slot: "quest-item", kind, stats: {}, buff: "Quest item", type: "ITEM", rarity: "Common", img: "assets/scroll.jpg", text: item.text, quantity: 1 };
+      return { uniqueItemID: stamp, baseItemID: stamp, name: item.name, class: "Any", slot: "quest-item", kind, stats: {}, buff: "Quest item", type: "ITEM", rarity: "Common", img: item.img || "assets/scroll.jpg", text: item.text, quantity: 1 };
     }
     if (kind === "quest") {
       const title = ["Name the next skill", "Sit with the weather", "Send one specific thanks"][Math.floor(Math.random() * 3)];

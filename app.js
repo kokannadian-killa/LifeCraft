@@ -168,6 +168,7 @@ function load() {
     next.sensors = next.sensors || { place: null, motion: null, camera: null };
     next.trinkets = next.trinkets || [];
     next.questItems = next.questItems || [];
+    (next.inventory || []).forEach((it) => { if (it && it.kind === "quest-item" && it.name === "Way token" && /scroll\.jpg$/.test(it.img || "")) it.img = "assets/way-token.svg"; });
     // Necklace art: torc-storm.jpg is painted as a ring, so torcs/charms saved with it showed ring art.
     [next.trinkets, next.inventory || []].forEach((list) => list.forEach((it) => { if (it && (it.kind === "necklace" || it.slot === "necklace") && it.img === "assets/torc-storm.jpg") it.img = /Charm$/.test(it.name || "") ? "assets/charm-ward.svg" : "assets/torc-bone.jpg"; }));
     next.talks = next.talks || {};
@@ -1004,7 +1005,7 @@ function revealRitual(title, img, note, eyebrow, xp, rarity) {
   const backdrop = eyebrow && String(eyebrow).indexOf("HORDE") >= 0 ? "assets/battle-break.jpg" : "assets/cache-burst.jpg";
   const count = rank === "Epic" ? 22 : rank === "Rare" ? 16 : 10;
   const motes = Array.from({ length: count }, (_, i) => `<i class="mote" style="--d:${i}"></i>`).join("");
-  modal.innerHTML = `<div class="cutscene ritual rush rarity-${rank.toLowerCase()}"><img class="backdrop" src="${backdrop}" alt=""><img class="surge" src="assets/gold-metal.jpg" alt=""><div class="flash"></div><div class="flash late"></div>${motes}<b class="xp-count" data-xp>+0 XP</b><b class="gold-count" data-gold></b><div class="eyebrow">${esc(eyebrow || "REWARD")}</div><h2>${esc(title)}</h2>${/scroll|parchment/.test(String(img)) ? `<div class="loot-scroll loot-pop"><img src="${img}" alt=""><div class="scroll-text"><b>${esc(title)}</b><span>${note}</span></div></div>` : `<img class="loot-pop" src="${img}" alt="">`}<p class="note reward-note">${note}</p><button class="primary" data-act="close">Keep the reward</button></div>`;
+  modal.innerHTML = `<div class="cutscene ritual rush rarity-${rank.toLowerCase()}"><img class="backdrop" src="${backdrop}" alt=""><img class="surge" src="assets/gold-metal.jpg" alt=""><div class="flash"></div><div class="flash late"></div>${motes}<b class="xp-count" data-xp>+0 XP</b><b class="gold-count" data-gold></b><div class="eyebrow">${esc(eyebrow || "REWARD")}</div><h2>${esc(title)}</h2>${/scroll|parchment/.test(String(img)) ? `<div class="loot-scroll loot-pop"><img src="${img}" alt=""><div class="scroll-text"><b>${esc(title)}</b></div></div>` : `<img class="loot-pop" src="${img}" alt="">`}<p class="note reward-note">${note}</p><button class="primary" data-act="close">Keep the reward</button></div>`;
   fanfare(rank === "Epic" || (eyebrow && String(eyebrow).indexOf("HORDE") >= 0) || (window.__lcLevels > 0) ? "level" : "win");
   tickXp(xp || 0);
   tickGold(window.__lcGold || 0);

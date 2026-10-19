@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Charm">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 256 256" role="img" aria-label="Charm">
   <!-- Fallback art for stalker/boss "Charm" drops (no painted charm exists yet): a cord pendant, distinct from rings and torcs. -->
   <defs>
     <radialGradient id="bg" cx="50%" cy="55%" r="60%"><stop offset="0" stop-color="#1c1712"/><stop offset="1" stop-color="#050404"/></radialGradient>
