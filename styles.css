@@ -1712,6 +1712,8 @@ img.art-missing { object-fit: contain; background: #1a140e; }
 @media (max-width: 480px) {
   .modal > .sheet, .modal > .cache { padding: 56px 34px 40px !important; }
   html:not(.art-ok) .modal > .sheet, html:not(.art-ok) .modal > .cache { padding: 24px 18px !important; }
+  /* Character creation: the torn rim of tatter.png eats ~8% of each side; the eyebrow/heading/intro sat on the tear. */
+  html.art-ok .modal > .sheet.create { padding: 84px 50px 48px 54px !important; }
   .modal > * .actions button { flex: 1 1 auto; }
 }
 /* While a popup is open, the toast moves to the top so it never covers the popup's buttons. */
