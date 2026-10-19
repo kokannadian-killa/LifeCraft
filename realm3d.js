@@ -10,6 +10,8 @@ import * as MS from "./mapsprites.js";
 import * as AMB from "./ambient3d.js";
 import { peek as peekSprite } from "./sprites25d.js";
 import * as BB25 from "./buildings25d.js";
+import * as TER from "./terrain3d.js";
+import * as BD from "./backdrop3d.js";
 window.__lcRuralMats = RURAL.ruralMats;
 
 const RADIUS = 210;          // metres of world built around the player (fog hides everything past ~150 m)
@@ -383,6 +385,13 @@ function init(canvas) {
     dirt: new THREE.MeshLambertMaterial({ map: T.dirt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 }),
     cobble: new THREE.MeshLambertMaterial({ map: T.cobble, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }),
     path: new THREE.MeshLambertMaterial({ map: T.dirt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10 }),
+    // ArtBot terrain kinds (procedural stand-ins until assets/terrain loads; terrain3d.js swaps the maps in)
+    stubble: new THREE.MeshLambertMaterial({ map: T.grass, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }),
+    forest: new THREE.MeshLambertMaterial({ map: T.grass, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }),
+    parking: new THREE.MeshLambertMaterial({ map: T.dirt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -3 }),
+    gravel: new THREE.MeshLambertMaterial({ map: T.dirt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -7 }),
+    sidewalk: new THREE.MeshLambertMaterial({ map: T.dirt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10 }),
+    mud: new THREE.MeshLambertMaterial({ map: T.dirt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10 }),
     wall: new THREE.MeshLambertMaterial({ map: T.wall, vertexColors: true, side: THREE.DoubleSide }),
     lit: new THREE.MeshBasicMaterial({ map: T.wallLit, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, fog: true }),
     roof: new THREE.MeshLambertMaterial({ map: T.roof, vertexColors: true, side: THREE.DoubleSide }),
@@ -416,7 +425,7 @@ function build(s, cx, cy, skip, rad) {
   if (R.group) { R.world.remove(R.group); R.group.traverse((o) => { if (o.geometry && o.geometry !== R.treeGeo && !o.geometry.userData.keep) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); /* frees instanceMatrix/instanceColor GL buffers (leaked ~65 per rebuild) */ }); }
   // Batches per material and per quadrant around the build centre: still few draw calls, but the
   // quadrants behind the camera are frustum-culled.
-  const KINDS = ["grass", "marsh", "dirt", "cobble", "path", "wall", "lit", "roof", "fence", "stone", "hedge"];
+  const KINDS = ["grass", "stubble", "forest", "parking", "marsh", "dirt", "gravel", "cobble", "path", "sidewalk", "mud", "wall", "lit", "roof", "fence", "stone", "hedge"];
   const Q = [0, 1, 2, 3].map(() => Object.fromEntries(KINDS.map((k) => [k, new Batch()])));
   const quad = (pts) => { let x = 0, y = 0; for (const p of pts) { x += p[0]; y += p[1]; } x /= pts.length; y /= pts.length; return (x > cx ? 1 : 0) + (y > cy ? 2 : 0); };
   let B = Q[0];
@@ -430,14 +439,16 @@ function build(s, cx, cy, skip, rad) {
   // ArtBot 2.5D buildings / trees: once every atlas is in, houses become painted billboards (their 3D box stays depth-only)
   const bbCb = () => { clearTimeout(R.bbT); R.bbT = setTimeout(() => { if (R.built) R.built.ver = "art"; }, 600); }; // one rebuild once a batch has landed
   const BBD = s.bb25 === false ? {} : BB25.ready(bbCb), bbOn = s.bb25 !== false;
-  const roadsP = [], bbList = [], DQ = { wall: new Batch(), lit: new Batch(), roof: new Batch() };
+  const bio = { b: 0, bArea: 0, water: 0, wood: 0, field: 0 }, roadsP = [], bbList = [], DQ = { wall: new Batch(), lit: new Batch(), roof: new Batch() };
   for (const f of prairie.length ? s.feats.concat(prairie) : s.feats) {
     const id = f.t + f.c[0][0] + "," + f.c[0][1] + "," + f.c.length;
     if (seen.has(id)) continue; seen.add(id); // features straddling two cells come twice
     const pts = f.c.map((q) => toM(q[0], q[1]));
     if (!near(pts) && !(f.t === "g" && pts.length > 3 && pointIn(pts, cx, cy))) continue; // big fields: player inside
     B = Q[quad(pts)];
-    if (f.t === "g" && (f.k === "field" || f.k === "yard" || f.k === "scrub")) flatPoly(B.grass, pts, 0.01, 10, f.k === "field" ? [0.95, 0.72, 0.42] : f.k === "yard" ? [0.7, 0.6, 0.5] : [0.75, 0.7, 0.55]);
+    if (pts.length > 2) { const a0 = Math.abs(area(pts)); if (f.t === "b") { bio.b++; bio.bArea += a0; } else if (f.t === "w") bio.water += a0; else if (f.t === "g") { if (f.k === "wood") bio.wood += a0; else if (f.k === "field" || f.farm) bio.field += a0; } } else if (f.t === "w") bio.water += 400; // biome counts (stage backdrop)
+    if (f.t === "g" && (f.k === "field" || f.k === "yard" || f.k === "scrub")) { if (f.farm) flatPoly(B.stubble, pts, 0.01, TER.tile("stubble", 10), [0.95, 0.72, 0.42]); else flatPoly(B.grass, pts, 0.01, TER.tile("grass", 10), f.k === "field" ? [0.95, 0.72, 0.42] : f.k === "yard" ? [0.7, 0.6, 0.5] : [0.75, 0.7, 0.55]); }
+    if (f.t === "g" && f.k === "parking") { flatPoly(B.parking, pts, 0.015, TER.tile("parking", 8)); continue; } // asphalt lot: no trees
     if (f.t === "s" && bbOn && pts.length >= 3 && near(pts)) { // silos: painted grain bins / elevator once that art is in
       const A1 = Math.abs(area(pts)), ty = BB25.typeOf(f, A1);
       if (BB25.defsFor(ty, bbCb)) { const o = house(DQ.wall, DQ.lit, DQ.roof, pts, Math.max(6, f.h || (ty === "elevator" ? 28 : 8)), hashStr(id) * 1000, true); if (o) bbList.push({ ...bbFoot(pts, f, A1, 0, roadsP), type: ty, f }); continue; }
@@ -450,10 +461,10 @@ function build(s, cx, cy, skip, rad) {
     if (f.t === "b") nearHouses.push([f, pts, Math.min(...pts.map((p) => (p[0] - cx) ** 2 + (p[1] - cy) ** 2))]);
     else if (f.t === "r") {
       roads++; if (f.k !== "path") roadsP.push(pts);
-      if (f.k === "path") ribbon(B.path, pts, 2.4, 0.06, 4, [0.9, 0.85, 0.8]);
-      else if (f.gravel) { ribbon(B.dirt, pts, 7, 0.04, 6, [0.85, 0.8, 0.72]); if (rsp.gravelLines.length < 40 && pts.some((p) => (p[0] - cx) ** 2 + (p[1] - cy) ** 2 < 100 * 100)) rsp.gravelLines.push(pts); for (let i = 0; i < pts.length - 1 && gravel.length < 60; i++) if (Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) > 25) gravel.push([pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]]); continue; } // gravel range road: no lanterns, no verge trees
+      if (f.k === "path") { const sw = f.hw === "sidewalk" || f.hw === "footway"; ribbon(sw ? B.sidewalk : B.mud, pts, sw ? 2 : 2.4, 0.06, TER.tile(sw ? "sidewalk" : "mud", 4), [0.9, 0.85, 0.8]); }
+      else if (f.gravel) { ribbon(B.gravel, pts, 7, 0.04, TER.tile("gravel", 6), [0.85, 0.8, 0.72]); if (rsp.gravelLines.length < 40 && pts.some((p) => (p[0] - cx) ** 2 + (p[1] - cy) ** 2 < 100 * 100)) rsp.gravelLines.push(pts); for (let i = 0; i < pts.length - 1 && gravel.length < 60; i++) if (Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) > 25) gravel.push([pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]]); continue; } // gravel range road: no lanterns, no verge trees
       else {
-        const w = f.k === "major" ? 11 : 7.5; ribbon(B.dirt, pts, w + 3.6, 0.03, 6, [0.8, 0.75, 0.7]); ribbon(B.cobble, pts, w, 0.05, 3, [1, 1, 1]);
+        const w = f.k === "major" ? 11 : 7.5; ribbon(B.dirt, pts, w + 3.6, 0.03, TER.tile("dirt", 6), [0.8, 0.75, 0.7]); ribbon(B.cobble, pts, w, 0.05, TER.tile("cobble", 3), [1, 1, 1]); // verge = cracked sidewalk, carriageway = cobblestone
         for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L > 8 && Math.hypot((a[0] + b[0]) / 2 - cx, (a[1] + b[1]) / 2 - cy) < 70) { const o = w / 2 + 0.9; const nx = -(b[1] - a[1]) / L * o, ny = (b[0] - a[0]) / L * o; walkways.push([a[0] + nx, a[1] + ny, b[0] + nx, b[1] + ny], [a[0] - nx, a[1] - ny, b[0] - nx, b[1] - ny]); } }
       }
       if (f.k !== "path") { // lantern posts every ~38 m, alternating sides, near the player only
@@ -482,9 +493,9 @@ function build(s, cx, cy, skip, rad) {
           run += L;
         }
       }
-    } else if (f.t === "w") { if (f.k === "line") ribbon(B.marsh, pts, 4, 0.02, 6, [1, 1, 1]); else flatPoly(B.marsh, pts, 0.02, 12); }
+    } else if (f.t === "w") { if (f.k === "line") ribbon(B.marsh, pts, 4, 0.02, TER.tile("marsh", 6), [1, 1, 1]); else flatPoly(B.marsh, pts, 0.02, TER.tile("marsh", 12)); }
     else if (f.t === "g") {
-      flatPoly(B.grass, pts, 0.01, 10, f.k === "wood" ? [0.7, 0.75, 0.65] : [1, 1, 1]);
+      if (f.k === "wood") flatPoly(B.forest, pts, 0.012, TER.tile("forest", 10), [0.7, 0.75, 0.65]); else if (f.farm) flatPoly(B.stubble, pts, 0.01, TER.tile("stubble", 10)); else flatPoly(B.grass, pts, 0.01, TER.tile("grass", 10), [1, 1, 1]);
       // scatter dead trees inside parks/woods (deterministic per feature)
       const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
       const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
@@ -533,6 +544,7 @@ function build(s, cx, cy, skip, rad) {
     for (const k in DQ) { const g = DQ[k].geom(); if (g) { const m = new THREE.Mesh(g, R.M.depth); m.name = "depth-" + k; m.renderOrder = 2; group.add(m); } }
     const bg = BB25.buildHouses(R, bbList, cutMat); if (bg) group.add(bg); R.bbHouses = bg;
   } else R.bbHouses = null;
+  R.biome = BD.biome(s.me.lat, s.me.lng, bio); R.bio = bio;
   R.nearList = nearList; R.occ = occ; R.walkways = walkways; R.wanderers = [];
   const A = R.art && R.art.ready ? R.art.models : null;
   let propCount = 0;
@@ -611,7 +623,8 @@ export function frame(s) {
     // Progressive first paint: the very first build covers only the nearest 90 m (streets show at once); the full
     // 210 m build follows on the next frame, after that one has been drawn.
     const first = !R.built && !R.firstDone; R.firstDone = true;
-    build(s, me[0], me[1], inside, first ? 90 : 0); R.built = { ver: s.ver, key, x: me[0], y: me[1], skip: inside, partial: first };
+    build(s, me[0], me[1], inside, first ? 90 : 0);
+    if (!R.terK) { R.terK = 1; TER.init(!!(window.__lcSprites && window.__lcSprites.phone)).then((ok) => { if (ok && TER.apply(R.M) && R.built) R.built.ver = "terrain"; }); } // ArtBot terrain after the first build R.built = { ver: s.ver, key, x: me[0], y: me[1], skip: inside, partial: first };
     R.nearSkip = skipPts ? [skipPts] : (inside ? R.nearSkip : []);
   }
   // CSS camera: perspective `persp` px at origin ps; plane rotateX(pitch) rotateZ(bearing); 1 m = u px.
@@ -628,7 +641,7 @@ export function frame(s) {
   // themed ground follows the player, texture locked to world metres (snap to the 8 m texture period)
   const G = (FOG_FAR + 60) * 2, sx = Math.round(me[0] / 8) * 8, sy = Math.round(me[1] / 8) * 8;
   R.ground.position.set(sx, sy, 0); R.ground.scale.set(G, G, 1);
-  R.T.ground.repeat.set(G / (R.groundTile || 8), G / (R.groundTile || 8));
+  { const gt = TER.tile("ground", R.groundTile || 8); R.M.ground.map.repeat.set(G / gt, G / gt); if (R.M.ground.normalMap && R.M.ground.normalMap !== R.M.ground.map) R.M.ground.normalMap.repeat.copy(R.M.ground.map.repeat); }
   R.torch.position.set(me[0], me[1], 2.6); R.torch.distance = 28 * s.u;
   if (R.camW) { const dx = R.camW[0] - me[0], dy = R.camW[1] - me[1], L = Math.hypot(dx, dy) || 1; R.torch.position.set(me[0] + dx / L * 1.4, me[1] + dy / L * 1.4, 2.4); } // held a step toward the camera so the avatar's back is lit
   // Camera position in world metres (for the cutaway corridor and occlusion rays).

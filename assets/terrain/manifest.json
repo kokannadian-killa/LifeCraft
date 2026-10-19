@@ -1,0 +1,206 @@
+{
+  "textures": [
+    {
+      "name": "cobblestone",
+      "tile_m": 2,
+      "files": {
+        "albedo": "cobblestone/albedo.webp",
+        "normal": "cobblestone/normal.webp",
+        "phone_albedo": "cobblestone/phone/albedo.webp",
+        "phone_normal": "cobblestone/phone/normal.webp"
+      },
+      "alpha": false,
+      "normal_convention": "OpenGL +Y up",
+      "seam_ratio": {
+        "albedo": 0.984,
+        "normal": 1.425,
+        "phone_albedo": 0.934,
+        "phone_normal": 1.174
+      },
+      "seam_pass": true,
+      "seam_method": "edge diff / p95 interior adjacent-line diff, both axes; pass <1.5"
+    },
+    {
+      "name": "gravel_range_road",
+      "tile_m": 3,
+      "files": {
+        "albedo": "gravel_range_road/albedo.webp",
+        "normal": "gravel_range_road/normal.webp",
+        "phone_albedo": "gravel_range_road/phone/albedo.webp",
+        "phone_normal": "gravel_range_road/phone/normal.webp"
+      },
+      "alpha": false,
+      "normal_convention": "OpenGL +Y up",
+      "seam_ratio": {
+        "albedo": 1.242,
+        "normal": 1.423,
+        "phone_albedo": 1.279,
+        "phone_normal": 1.411
+      },
+      "seam_pass": true,
+      "seam_method": "edge diff / p95 interior adjacent-line diff, both axes; pass <1.5"
+    },
+    {
+      "name": "cracked_asphalt_sidewalk",
+      "tile_m": 3,
+      "files": {
+        "albedo": "cracked_asphalt_sidewalk/albedo.webp",
+        "normal": "cracked_asphalt_sidewalk/normal.webp",
+        "phone_albedo": "cracked_asphalt_sidewalk/phone/albedo.webp",
+        "phone_normal": "cracked_asphalt_sidewalk/phone/normal.webp"
+      },
+      "alpha": false,
+      "normal_convention": "OpenGL +Y up",
+      "seam_ratio": {
+        "albedo": 1.453,
+        "normal": 1.302,
+        "phone_albedo": 1.459,
+        "phone_normal": 1.151
+      },
+      "seam_pass": true,
+      "seam_method": "edge diff / p95 interior adjacent-line diff, both axes; pass <1.5"
+    },
+    {
+      "name": "dead_grass",
+      "tile_m": 2,
+      "files": {
+        "albedo": "dead_grass/albedo.webp",
+        "normal": "dead_grass/normal.webp",
+        "phone_albedo": "dead_grass/phone/albedo.webp",
+        "phone_normal": "dead_grass/phone/normal.webp"
+      },
+      "alpha": false,
+      "normal_convention": "OpenGL +Y up",
+      "seam_ratio": {
+        "albedo": 0.557,
+        "normal": 1.309,
+        "phone_albedo": 0.785,
+        "phone_normal": 1.147
+      },
+      "seam_pass": true,
+      "seam_method": "edge diff / p95 interior adjacent-line diff, both axes; pass <1.5"
+    },
+    {
+      "name": "dead_wheat_stubble",
+      "tile_m": 4,
+      "files": {
+        "albedo": "dead_wheat_stubble/albedo.webp",
+        "normal": "dead_wheat_stubble/normal.webp",
+        "phone_albedo": "dead_wheat_stubble/phone/albedo.webp",
+        "phone_normal": "dead_wheat_stubble/phone/normal.webp"
+      },
+      "alpha": false,
+      "normal_convention": "OpenGL +Y up",
+      "seam_ratio": {
+        "albedo": 1.059,
+        "normal": 1.342,
+        "phone_albedo": 1.111,
+        "phone_normal": 1.131
+      },
+      "seam_pass": true,
+      "seam_method": "edge diff / p95 interior adjacent-line diff, both axes; pass <1.5"
+    },
+    {
+      "name": "mud_path",
+      "tile_m": 3,
+      "files": {
+        "albedo": "mud_path/albedo.webp",
+        "normal": "mud_path/normal.webp",
+        "phone_albedo": "mud_path/phone/albedo.webp",
+        "phone_normal": "mud_path/phone/normal.webp"
+      },
+      "alpha": false,
+      "normal_convention": "OpenGL +Y up",
+      "seam_ratio": {
+        "albedo": 1.096,
+        "normal": 1.319,
+        "phone_albedo": 1.147,
+        "phone_normal": 1.144
+      },
+      "seam_pass": true,
+      "seam_method": "edge diff / p95 interior adjacent-line diff, both axes; pass <1.5"
+    },
+    {
+      "name": "snow_dusting",
+      "tile_m": 4,
+      "files": {
+        "albedo": "snow_dusting/albedo.webp",
+        "normal": "snow_dusting/normal.webp",
+        "phone_albedo": "snow_dusting/phone/albedo.webp",
+        "phone_normal": "snow_dusting/phone/normal.webp"
+      },
+      "alpha": true,
+      "normal_convention": "OpenGL +Y up",
+      "seam_ratio": {
+        "albedo": 0.362,
+        "normal": 0.799,
+        "phone_albedo": 0.41,
+        "phone_normal": 0.652
+      },
+      "seam_pass": true,
+      "seam_method": "edge diff / p95 interior adjacent-line diff, both axes; pass <1.5"
+    },
+    {
+      "name": "dark_water",
+      "tile_m": 5,
+      "files": {
+        "albedo": "dark_water/albedo.webp",
+        "normal": "dark_water/normal.webp",
+        "phone_albedo": "dark_water/phone/albedo.webp",
+        "phone_normal": "dark_water/phone/normal.webp"
+      },
+      "alpha": false,
+      "normal_convention": "OpenGL +Y up",
+      "seam_ratio": {
+        "albedo": 1.327,
+        "normal": 1.293,
+        "phone_albedo": 1.061,
+        "phone_normal": 1.07
+      },
+      "seam_pass": true,
+      "seam_method": "edge diff / p95 interior adjacent-line diff, both axes; pass <1.5"
+    },
+    {
+      "name": "parking_lot",
+      "tile_m": 6,
+      "files": {
+        "albedo": "parking_lot/albedo.webp",
+        "normal": "parking_lot/normal.webp",
+        "phone_albedo": "parking_lot/phone/albedo.webp",
+        "phone_normal": "parking_lot/phone/normal.webp"
+      },
+      "alpha": false,
+      "normal_convention": "OpenGL +Y up",
+      "seam_ratio": {
+        "albedo": 1.17,
+        "normal": 1.346,
+        "phone_albedo": 1.018,
+        "phone_normal": 1.11
+      },
+      "seam_pass": true,
+      "seam_method": "edge diff / p95 interior adjacent-line diff, both axes; pass <1.5"
+    },
+    {
+      "name": "forest_floor",
+      "tile_m": 2,
+      "files": {
+        "albedo": "forest_floor/albedo.webp",
+        "normal": "forest_floor/normal.webp",
+        "phone_albedo": "forest_floor/phone/albedo.webp",
+        "phone_normal": "forest_floor/phone/normal.webp"
+      },
+      "alpha": false,
+      "normal_convention": "OpenGL +Y up",
+      "seam_ratio": {
+        "albedo": 0.793,
+        "normal": 1.406,
+        "phone_albedo": 0.972,
+        "phone_normal": 1.239
+      },
+      "seam_pass": true,
+      "seam_method": "edge diff / p95 interior adjacent-line diff, both axes; pass <1.5"
+    }
+  ],
+  "size": 1024,
+  "phone_size": 512
+}
