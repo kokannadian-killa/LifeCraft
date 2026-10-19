@@ -51,7 +51,7 @@ export function avatar(R, s, dt, me) {
   if (s.moveHeading != null) a.face = headingToWorld(s.moveHeading);
   // debug / screenshots: __lcMapSprites.force = { view: "front"|"back"|"side", clip: "walk" } poses the avatar
   const fo = M.force; let want2 = want;
-  if (fo) { const cp0 = camP(R); if (fo.view && cp0) { const toCam = Math.atan2(cp0.y - me[1], cp0.x - me[0]); a.face = toCam + (fo.view === "back" ? Math.PI : fo.view === "side" ? Math.PI / 2 : 0); } if (fo.clip && a.has(fo.clip)) want2 = fo.clip; }
+  if (fo) { const cp0 = camP(R); if (fo.view && cp0) { const toCam = Math.atan2(cp0.y - me[1], cp0.x - me[0]); a.face = toCam + (fo.view === "back" ? Math.PI : fo.view === "side" ? Math.PI / 2 : fo.view === "34" ? 0.85 : 0); } if (fo.clip && a.has(fo.clip)) want2 = fo.clip; }
   if (a.curAnim !== want2) a.play(want2);
   // stride sync: walk clip paced for 1.4 m/s, run for 3.2 m/s; clamped so a GPS jump never strobes the legs
   a.rate = want2 === "walk" ? Math.max(0.6, Math.min(1.6, (spd || 1.4) / 1.4)) : want2 === "run" ? Math.max(0.8, Math.min(1.5, spd / 3.2)) : 1;
