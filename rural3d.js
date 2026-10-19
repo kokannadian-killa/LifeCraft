@@ -104,7 +104,7 @@ const MILE = 1609.34;
 const fillCache = new Map();
 export function sparse(me, feats) {
   let n = 0; const kx = 111320 * Math.cos(me.lat * Math.PI / 180);
-  for (const f of feats) { if (f.syn || (f.t !== "b" && f.t !== "r")) continue; const c = f.c[0]; if (Math.abs((c[0] - me.lat) * 111320) < 450 && Math.abs((c[1] - me.lng) * kx) < 450 && ++n >= 14) return false; }
+  for (const f of feats) { if (f.syn || f.mw || (f.t !== "b" && f.t !== "r")) continue; /* motorway lanes (QEII: many short ways) do not make a place built-up */ const c = f.c[0]; if (Math.abs((c[0] - me.lat) * 111320) < 450 && Math.abs((c[1] - me.lng) * kx) < 450 && ++n >= 14) return false; }
   return true;
 }
 export function prairie(me, feats) {
