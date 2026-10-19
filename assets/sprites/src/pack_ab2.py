@@ -11,10 +11,10 @@ root=json.load(open(f'{src}/frames.json')); views=list(root.get('views') or {'fr
 for v in views:
     vs=f'{src}/views/{v}'; vd=f'{dst}/views/{v}'; os.makedirs(vd+'/phone',exist_ok=True); m=json.load(open(f'{vs}/frames.json'))
     a=np.asarray(Image.open(f'{vs}/_png/atlas_albedo.png').convert('RGBA')).astype(float); rgb=a[...,:3]
-    rgb=rgb*.45+kuwahara(rgb,2)*.55   # lighter paint than ArtBot: user asked more realistic
+    if not os.environ.get('AB2_NOPAINT'): rgb=rgb*.45+kuwahara(rgb,2)*.55   # lighter paint than ArtBot: user asked more realistic (skipped for v11 painted-over sheets)
     o=readability.apply(np.dstack([rgb,a[...,3]]).clip(0,255).astype(np.uint8),{'mid_lift':6.0,'rim':.12,'bone_boost':0.0})
     ims={'albedo':Image.fromarray(o),'normal':Image.open(f'{vs}/_png/atlas_normal.png').convert('RGB'),'emissive':Image.open(f'{vs}/_png/atlas_emissive.png').convert('RGB')}
-    q={'albedo':72,'normal':55,'emissive':45}
+    q={'albedo':int(os.environ.get('AB2_QA','72')),'normal':55,'emissive':45}  # v12: AB2_QA=80 for painted-over buildings
     for k,im in ims.items():
         f=m['maps'][k]; im.save(f'{vd}/{f}',quality=q[k],method=6,**({'alpha_quality':60} if k=='albedo' else {}))
         im.resize((im.width//2,im.height//2),Image.LANCZOS).save(f'{vd}/phone/{f}',quality=max(q[k]-10,40),method=6)

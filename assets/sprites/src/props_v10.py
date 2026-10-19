@@ -116,11 +116,21 @@ elif v=='longhouse_ruined':
     for i,x in enumerate((-w*.35,-w*.1,w*.18)): window(x,-d/2,1.9,.6,.55,lit=(i==0))
     door(w*.38,-d/2); slump_roof(w,d,h+.5,rh,slateB,.12); rubble(w/2+.8,0,1.6,12,[stoneB,timberB]); size=[w+.8,h+rh+.3,d+1.2]
 elif v=='farmhouse_burned':
+    # v11: variants differ beyond width -> n: collapse on the right, chimney left end; m: collapse left, chimney right; w: front corner gone, chimney mid-back + burned lean-to
+    var={1:'n',2:'m',3:'w'}.get(seed,'m'); cs=1 if var=='n' else -1
     h=5.6; rh=w*.42; shell(w,d,2.8,stoneB,.45); shell(w,d,2.8,plasterB,.3,2.8); frame(w,d,2.8,charB,2.8)
-    rafters(w,d,h,rh,charB,.35); chimney(w/2-.45,d*.15,h+rh+.6); B.box((w-.5,d-.5,.15),(J(.4),.2,2.6),charB,(R_(9),R_(-7),0))   # upper floor dropped on one side
-    for i,x in enumerate((-w*.3,0,w*.28)): window(x,-d/2,1.5,.7,.9,lit=(i==2)); window(x,-d/2,4.2,.7,.9,shut=False)
-    cut((-w*.2,-d/2,h),2.0,(1.3,1,1.2)); cut((-w/2,0,h*.75),1.6,(1,1.5,1)); embers(14,w,d); rubble(-w*.3,-d/2-.9,1.8,14,[ashB,charB,plasterB,stoneB])
-    size=[w+.6,h+rh+.8,d+2.0]
+    rafters(w,d,h,rh,charB,{'n':.5,'m':.35,'w':.22}[var])
+    if var=='w': chimney(0,d/2-.45,h+rh+.9)
+    else: chimney(-cs*(w/2-.45),d*.15,h+rh+.6)
+    B.box((w-.5,d-.5,.15),(J(.4),.2,2.6),charB,(R_(9),R_(cs*7),0))   # upper floor dropped on one side
+    for i,x in enumerate((-w*.3,0,w*.28)): window(x,-d/2,1.5,.7,.9,lit=(i==(0 if var=='n' else 2))); window(x,-d/2,4.2,.7,.9,shut=False)
+    if var=='w':
+        cut((-w*.38,-d/2,h*.6),2.6,(1.2,1.2,1.4)); cut((w*.15,-d/2,h),1.6,(1.4,1,1))
+        wallbox(-w/2-1.5,0,.4,d*.8,1.6,stoneB); wallbox(-w/2-.8,-d*.4,1.6,.4,1.2,stoneB); B.box((2.4,d*.8,.12),(-w/2-1.3,0,.9),charB,(R_(6),R_(-25),0))   # burned lean-to
+        rubble(-w*.35,-d/2-1.0,2.2,18,[ashB,charB,plasterB,stoneB])
+    else:
+        cut((cs*w*.2,-d/2,h),2.0,(1.3,1,1.2)); cut((cs*w/2,0,h*.75),1.6,(1,1.5,1)); rubble(cs*w*.3,-d/2-.9,1.8,14,[ashB,charB,plasterB,stoneB])
+    embers(14,w,d); size=[w+.6+(2.4 if var=='w' else 0),h+rh+.8,d+2.0]
 elif v=='farmhouse_stone_ruined':
     h=5.2; rh=w*.4; shell(w,d,h,stoneB,.5); o=B.gable(w+.7,d+.9,rh,(0,0,h),slateB,hole=True); B.endwall(w,d,rh-.05,(0,0,h),stoneB); chimney(-w/2+.5,d*.2,h+rh+.7)
     for i,x in enumerate((-w*.28,w*.28)): window(x,-d/2,1.6,.8,1.0,lit=(i==1),shut=(i==0)); window(x,-d/2,4.0,.8,1.0,shut=False)
@@ -140,7 +150,26 @@ elif v=='farmhouse_sagging':
     B.box((.18,.18,4.2),(-w/2-.9,-d/2-.4,1.9),timberB,(R_(-8),R_(26),0))   # prop beam
     cut((w*.3,-d/2,h1+h2+rh*.5),1.4,(1.2,1,1)); rubble(-w/2-.4,-d/2-1.0,1.3,8,[plasterB,timberB]); size=[w+1.8,h1+h2+rh+.4,d+1.8]
 else: raise SystemExit('unknown v10 kind '+kind)
+# v12: variants differ beyond width. _w gets a type-specific extra; _n is the mirror image of the layout (collapse side, chimney, door swap)
+VAR={1:'n',2:'m',3:'w'}.get(seed,'m')
+if v!='farmhouse_burned' and VAR=='w':
+    H0=size[1]
+    def leanto(sx,hh=1.8,lw=2.4):
+        x=sx*(w/2+lw/2); wallbox(x+sx*lw/2,0,.4,d*.75,hh,stoneB); wallbox(x,-d*.37,lw,.4,hh*.6,stoneB)
+        B.box((lw+.4,d*.8,.12),(x,0,hh*.55),charB if 'burn' in v else timberB,(R_(5),R_(-sx*24),0)); rubble(x,-d/2-.6,1.0,8,[stoneB,charB,timberB])
+    if v=='cottage_burned_out': chimney(-w/2+.45,0,H0-.3); cut((w*.3,d/2,2.6),1.4)
+    elif v=='cottage_thatch_sunken': leanto(1); chimney(-w/2+.4,d*.1,H0)
+    elif v=='cottage_stone_gutted': chimney(w*.05,d/2-.3,H0-.9); cut((-w*.3,-d/2,1.6),1.5,(1.3,1,1.4)); rubble(-w*.3,-d/2-1.2,1.4,12,[stoneB])
+    elif v=='croft_collapsed': leanto(-1,1.4,2.8); B.box((w*.6,d*.7,.2),(w*.1,0,1.0),thatchB,(R_(18),R_(-6),0))
+    elif v=='longhouse_ruined': chimney(-w*.1,d*.1,H0+.4); leanto(1,1.6,3.0)
+    elif v=='farmhouse_stone_ruined': leanto(-1,2.0,2.2); chimney(w/2-.5,-d*.2,H0)
+    elif v=='farmhouse_sagging': leanto(-1,1.6,2.0); chimney(w*.15,d*.3,H0+.3); B.box((.18,.18,4.0),(w/2+.9,-d/2-.4,1.8),timberB,(R_(-8),R_(-26),0))
+    size[0]+=2.6
 apply_cuts()
+if v!='farmhouse_burned' and VAR=='n':
+    import mathutils as _mu
+    bpy.context.view_layer.update(); _M=_mu.Matrix.Diagonal((-1,1,1,1))
+    for o in [o for o in sc.objects if o.parent is None and o.type in('MESH','EMPTY')]: o.matrix_world=_M@o.matrix_world
 bpy.context.view_layer.update(); _ms=[o for o in sc.objects if o.type=='MESH' and not o.name.startswith('cut') and o.parent is None]
 _pts=[o.matrix_world@_V(c) for o in _ms for c in o.bound_box]; _dx=(min(p.x for p in _pts)+max(p.x for p in _pts))/2; _dy=(min(p.y for p in _pts)+max(p.y for p in _pts))/2
 for o in sc.objects:
