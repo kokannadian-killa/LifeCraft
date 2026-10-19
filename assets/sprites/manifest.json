@@ -7022,6 +7022,198 @@
    "style": "painted 2.5D (concept sheet, clutter set)",
    "kind": "clutter",
    "author": "ArtBot"
+  },
+  "buildings/ruined_gatehouse_m": {
+   "category": "buildings",
+   "name": "ruined_gatehouse_m",
+   "dir": "buildings/ruined_gatehouse_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    13.11,
+    6.0,
+    13.76
+   ],
+   "height_m": 6.0,
+   "real_size_m": [
+    16.0,
+    12.0,
+    15.0
+   ],
+   "kb": 61.0,
+   "phone_kb": 28.4,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, buildings_v3)",
+   "kind": "ruined_gatehouse"
+  },
+  "buildings/collapsed_church_m": {
+   "category": "buildings",
+   "name": "collapsed_church_m",
+   "dir": "buildings/collapsed_church_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    20.94,
+    13.0,
+    14.45
+   ],
+   "height_m": 13.0,
+   "real_size_m": [
+    32.0,
+    26.0,
+    14.0
+   ],
+   "kb": 84.3,
+   "phone_kb": 35.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, buildings_v3)",
+   "kind": "collapsed_church"
+  },
+  "buildings/tithe_barn_m": {
+   "category": "buildings",
+   "name": "tithe_barn_m",
+   "dir": "buildings/tithe_barn_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    13.91,
+    5.5,
+    7.18
+   ],
+   "height_m": 5.5,
+   "real_size_m": [
+    30.0,
+    11.0,
+    12.0
+   ],
+   "kb": 67.6,
+   "phone_kb": 30.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, buildings_v3)",
+   "kind": "tithe_barn"
+  },
+  "buildings/gallows_square_m": {
+   "category": "buildings",
+   "name": "gallows_square_m",
+   "dir": "buildings/gallows_square_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    3.65,
+    2.75,
+    2.39
+   ],
+   "height_m": 2.75,
+   "real_size_m": [
+    7.0,
+    5.5,
+    5.0
+   ],
+   "kb": 120.0,
+   "phone_kb": 55.0,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, buildings_v3)",
+   "kind": "gallows_square"
+  },
+  "buildings/bell_tower_m": {
+   "category": "buildings",
+   "name": "bell_tower_m",
+   "dir": "buildings/bell_tower_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    11.61,
+    11.0,
+    10.36
+   ],
+   "height_m": 11.0,
+   "real_size_m": [
+    6.0,
+    22.0,
+    6.0
+   ],
+   "kb": 90.8,
+   "phone_kb": 40.1,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, buildings_v3)",
+   "kind": "bell_tower"
+  },
+  "buildings/burned_manor_m": {
+   "category": "buildings",
+   "name": "burned_manor_m",
+   "dir": "buildings/burned_manor_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    13.48,
+    6.5,
+    9.24
+   ],
+   "height_m": 6.5,
+   "real_size_m": [
+    22.0,
+    13.0,
+    14.0
+   ],
+   "kb": 66.5,
+   "phone_kb": 30.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, buildings_v3)",
+   "kind": "burned_manor"
   }
  },
  "lords": {

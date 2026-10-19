@@ -1,0 +1,90 @@
+{
+ "clips": {
+  "idle": {
+   "start": 0,
+   "count": 1,
+   "fps": 1,
+   "loop": true
+  }
+ },
+ "cell": [
+  320,
+  320
+ ],
+ "cols": 1,
+ "rows": 1,
+ "atlas": [
+  320,
+  320
+ ],
+ "pivot_px": [
+  160.0,
+  314.0
+ ],
+ "maps": {
+  "albedo": "views/front/atlas_albedo.webp",
+  "normal": "views/front/atlas_normal.webp",
+  "emissive": "views/front/atlas_emissive.webp"
+ },
+ "view": "front",
+ "m_per_px": 0.011853448275862068,
+ "painted": true,
+ "faces": "left",
+ "notes": "painted concept sheet (GenerateImage, New TaskBot buildings_v3), rembg isnet cutout, readability lift; normal from painted luminance (camera space); amber glow in emissive",
+ "views": {
+  "front": {
+   "dir": "views/front/",
+   "cell": [
+    320,
+    320
+   ],
+   "mirror_of": null
+  },
+  "34": {
+   "dir": "views/34/",
+   "cell": [
+    320,
+    320
+   ],
+   "mirror_of": null
+  },
+  "side": {
+   "dir": "views/side/",
+   "cell": [
+    320,
+    320
+   ],
+   "mirror_of": null
+  },
+  "back": {
+   "dir": "views/front/",
+   "cell": [
+    320,
+    320
+   ],
+   "mirror_of": "front"
+  }
+ },
+ "kind": "gallows_square",
+ "variant": "m",
+ "size_m": [
+  3.65,
+  2.75,
+  2.39
+ ],
+ "height_m": 2.75,
+ "faces_note": "34/side art (painted sheets) shows the front facade turning to image-LEFT",
+ "size_note": "size_m = opaque art width (front) x height x opaque art width (side), in game metres",
+ "real_size_m": [
+  7.0,
+  5.5,
+  5.0
+ ],
+ "game_scale": 0.5,
+ "pivot_note": "pivot_px = base centre (world origin) in each view",
+ "view_rule": "front |a|<=30, 34 30-70 (mirror x for the other side), side 70-110 (mirror x), back >110 (mirror of front: no back sheet)",
+ "phone": {
+  "note": "views/<v>/phone/ = 50% atlases, same frames.json fields"
+ },
+ "source": "art-drop/modelsheets/buildings_v3/gallows_square/"
+}
