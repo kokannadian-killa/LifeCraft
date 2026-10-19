@@ -1,14 +1,38 @@
 {
- "web": "web-tb-cur",
+ "web": ".",
  "update": true,
  "scenes": {
+  "lee_ridge": {
+   "ok": true,
+   "errors": [],
+   "dpr": 1,
+   "calls": 79
+  },
+  "edm_downtown": {
+   "ok": true,
+   "errors": [],
+   "dpr": 1,
+   "calls": 82
+  },
+  "rural_farm_road": {
+   "ok": true,
+   "errors": [],
+   "dpr": 1,
+   "calls": 46
+  },
+  "battle": {
+   "ok": true,
+   "errors": [],
+   "dpr": 1,
+   "calls": 85
+  },
   "haunt": {
    "ok": true,
    "errors": [],
    "dpr": 1,
-   "calls": 44,
+   "calls": 83,
    "haunt": {
-    "id": "haunt-sprint-1",
+    "id": "haunt-sprint-2",
     "type": "sprint",
     "big": true,
     "lootable": false,
