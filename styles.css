@@ -2046,3 +2046,5 @@ body #lc-satchel { right: auto; left: 10px; bottom: calc(108px + env(safe-area-i
 body.reduce #haunt-vignette { display: none; }
 .haunt-vignette-art { position: fixed; inset: 0; pointer-events: none; background-repeat: no-repeat; opacity: .55; mix-blend-mode: multiply; z-index: 0; }
 #world.gl-full.avatar3d .torch { display: none; }
+/* Lily: generic map markers (LifeCraftMap.addMarker fallback), e.g. the stalker lurker */
+#world .marks .extra-mark { position: absolute; transform: translate(-50%, -50%); z-index: 30; pointer-events: none; display: block; }

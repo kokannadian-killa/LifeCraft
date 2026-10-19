@@ -176,8 +176,13 @@ function load() {
   } catch { return defaultState(); }
 }
 function save() {
+  shadowHold();
   try { localStorage.setItem(KEY, JSON.stringify(state)); markSaved(); }
   catch (error) { toast("Could not save on this browser."); }
+}
+// SHADOW-SPEC: every XP grant ends in save(); hold levels/XP past an uncleared Shadow gate in the bank before persisting.
+function shadowHold() {
+  try { const B = window.LCBattle; if (!B || typeof B.shadowGateApply !== "function" || !B.activeGate(state)) return 0; const n = B.shadowGateApply(state) || 0; if (n > 0 && !shadowHold.quiet) shadowPrompt(B.activeGate(state)); return n; } catch (e) { return 0; }
 }
 function markSaved() {
   const el = document.getElementById("saved");
@@ -2251,10 +2256,21 @@ function paintMarks() {
   }).join("");
   const marks = LENS.map((p) => { const pt = project(p.lat, p.lng, z); return `<button class="node bb" data-act="lens-poi" data-id="${p.id}" style="left:${pt.x + ox}px;top:${pt.y + oy}px"><em></em><small>${esc(p.skin)}</small></button>`; }).join("");
   const people = others().map((p) => { const pt = project(p.lat, p.lng, z); const who = speakerById(p.id); const fig = figureOf(who) || "assets/npc-friend.png"; return `<button class="npc folk bb" data-act="talk" data-id="${esc(p.id)}" style="left:${pt.x + ox}px;top:${pt.y + oy}px;--s:${sc}"><img src="${fig}" alt="" decoding="async"><small>${esc(p.name)}</small></button>`; }).join("");
+  const extra = [...EXTRA_MARKS.values()].map((m) => { const pt = project(m.lat, m.lng, z); return `<span class="extra-mark bb ${esc(m.className || "")}" data-kind="${esc(m.kind || "")}" data-mark-id="${esc(m.id)}" aria-hidden="true" style="left:${pt.x + ox}px;top:${pt.y + oy}px;--s:${sc}"><i></i></span>`; }).join("");
   const me = planePoint(stand().lat, stand().lng);
-  el.querySelector(".marks").innerHTML = `${houses}${caches}${hordes}${life}${npcs}${people}<i class="range" data-range style="left:${me.x}px;top:${me.y}px"></i><span class="player-pin char bb" data-pin data-cls="${esc(state.className || "Pathfinder")}" style="left:${me.x}px;top:${me.y}px"><img class="fig" src="${charArt(state.className, state.level, state.gender)}" alt=""><small>${esc(state.name)}</small></span>${marks}`;
+  el.querySelector(".marks").innerHTML = `${houses}${caches}${hordes}${life}${npcs}${people}${extra}<i class="range" data-range style="left:${me.x}px;top:${me.y}px"></i><span class="player-pin char bb" data-pin data-cls="${esc(state.className || "Pathfinder")}" style="left:${me.x}px;top:${me.y}px"><img class="fig" src="${charArt(state.className, state.level, state.gender)}" alt=""><small>${esc(state.name)}</small></span>${marks}`;
   buildSprites(el);
 }
+// Lily: minimal generic map markers (STALKERS-SPEC hook 2). Used only when Map Bot's LifeCraftMap has no addMarker of its own.
+const EXTRA_MARKS = new Map();
+const lcMarkerApi = {
+  addMarker(m) { if (!m || !m.id || !isFinite(m.lat) || !isFinite(m.lng)) return false; EXTRA_MARKS.set(String(m.id), { ...m, id: String(m.id) }); try { if (document.querySelector("#world .marks")) paintMarks(); } catch {} return true; },
+  moveMarker(id, lat, lng) { const m = EXTRA_MARKS.get(String(id)); if (!m) return false; m.lat = lat; m.lng = lng; try { if (document.querySelector("#world .marks")) paintMarks(); } catch {} return true; },
+  removeMarker(id) { const ok = EXTRA_MARKS.delete(String(id)); try { if (ok && document.querySelector("#world .marks")) paintMarks(); } catch {} return ok; },
+  markers() { return [...EXTRA_MARKS.values()]; }
+};
+function installMarkerApi() { const M = window.LifeCraftMap; if (!M) return false; for (const k of Object.keys(lcMarkerApi)) if (typeof M[k] !== "function") M[k] = lcMarkerApi[k]; return true; }
+document.addEventListener("DOMContentLoaded", () => { if (!installMarkerApi()) { let n = 0; const t = setInterval(() => { if (installMarkerApi() || ++n > 120) clearInterval(t); }, 500); } });
 function bindWorld(el) {
   el.addEventListener("load", (e) => { if (e.target.classList && e.target.classList.contains("tile")) stainAbyss(e.target); }, true);
   const pts = new Map();
@@ -2624,7 +2640,7 @@ function finishPlace(id, seal) {
     state.inventory = state.inventory || [];
     state.inventory.unshift(drop);
     keepDrop(drop);
-    while (state.xp >= LifeCraftEngine.xpToNext(state.level)) {
+    while (state.xp >= LifeCraftEngine.xpToNext(state.level) && !(window.LCBattle && LCBattle.activeGate && LCBattle.activeGate(state) === state.level)) {
       state.xp -= LifeCraftEngine.xpToNext(state.level);
       state.level += 1;
       state.talents = (state.talents || 0) + 1;
@@ -2890,7 +2906,14 @@ function record(id, seal) {
   modal.innerHTML = `<div class="cache sealed"><div class="eyebrow">REWARD CACHE</div><h2>The cache is sealed.</h2><img class="loom" src="assets/cache-closed.jpg" alt="Sealed cache"><p class="note">${esc(q.title)} is sealed by ${seal || "record"}. Open it when you want. Waiting costs nothing.</p><button class="primary pulse" data-act="open-cache">Open the cache</button></div>`;
   fanfare("gate"); window.LifeCraftSound && LifeCraftSound.play("quest-complete");
   modal.dataset.grant = JSON.stringify({ xp: result.rewardsGained.xp, bonus: result.rewardsGained.bonus || 0, coins: result.rewardsGained.gold, levels: result.levelsGained, title: q.title, item: result.rewardsGained.item, chestId: result.chest.uniqueItemID, bonusText: bonus });
-  toast("Recorded. The next good action is easier to begin.", true);
+  if (result.shadowBanked) shadowPrompt(result.shadowGate); else toast("Recorded. The next good action is easier to begin.", true);
+}
+// SHADOW-SPEC hook 2: the gate held the level, so no level-up fanfare; say so and offer the fight.
+function shadowPrompt(gate) {
+  const g = gate || (window.LCBattle && LCBattle.activeGate ? LCBattle.activeGate() : null);
+  if (g == null) return;
+  toast(`Your Shadow blocks the way past level ${g}. XP is banked.`, true);
+  try { window.dispatchEvent(new CustomEvent("lifecraft:shadowgate", { detail: { gate: g } })); } catch {}
 }
 function reveal() {
   const grant = JSON.parse(document.getElementById("modal").dataset.grant);
