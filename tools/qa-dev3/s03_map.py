@@ -2,14 +2,14 @@ from lc import *
 with Session('03-map') as s:
     p = s.page
     s.timed('goto ?dev=1 load', lambda: p.goto(BASE + '?dev=1', wait_until='load'))
-    s.timed('map view: Map tab click', lambda: (p.wait_for_selector('nav >> text=Map', timeout=15000), p.click('.tabbar >> text=Map') if p.query_selector('.tabbar') else p.click('text=Map >> nth=-1')))
+    s.timed('map view: Map tab click', lambda: (p.wait_for_selector('[data-act=dock][data-id=map]', timeout=15000), p.click('[data-act=dock][data-id=map]')))
     p.wait_for_timeout(2500)
     s.mark('geo', g=s.ev("({mode:geoMode(),pos:stand(),gps:geo.gps,note:geo.note,zoom:typeof world!=='undefined'?world.z:null,hordes:FIELD.hordes.length,near:FIELD.hordes.map(h=>Math.round(meters(stand(),h))).sort((a,b)=>a-b).slice(0,5),gl:!!window.__lcGLStats})"))
     s.mark('fps idle', fps=s.fps(3000), lt=s.lt())
     s.shot('03-map-idle'); s.mark('broken', imgs=s.broken_images())
     # zoom controls
-    for sel in ['[data-act=zoom-in]', '[aria-label*="Zoom in" i]']:
-        if p.query_selector(sel): s.timed('zoom in x2', lambda: (p.click(sel), p.wait_for_timeout(600), p.click(sel))); break
+    sel='[data-act=zoom][data-id=in]'; s.mark('zoom before', z=s.ev("typeof world!=='undefined'?world.z:null"))
+    s.timed('zoom in x2', lambda: (p.click(sel), p.wait_for_timeout(600), p.click(sel)))
     p.wait_for_timeout(2000); s.shot('03-map-zoomed'); s.mark('zoom', z=s.ev("typeof world!=='undefined'?world.z:null"))
     # keyboard walk north 6 s
     t0 = s.lt()['now']; start = s.ev("stand()")
