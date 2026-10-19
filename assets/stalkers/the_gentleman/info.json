@@ -15,19 +15,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 175992,
-  "34": 178380,
-  "back": 156714
+  "front": 175488,
+  "34": 170950,
+  "side": 92314,
+  "back": 156064
  },
- "atlas_total_kb": 499.1,
+ "atlas_total_kb": 580.9,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/the_gentleman/front.png",
   "views": {
    "front": "art-drop/modelsheets/stalkers/the_gentleman/front.png",
-   "34": "art-drop/modelsheets/stalkers/the_gentleman/34.png",
+   "34": "art-drop/modelsheets/stalkers/the_gentleman/34_v2.png",
+   "side": "art-drop/modelsheets/stalkers/the_gentleman/side.png",
    "back": "art-drop/modelsheets/stalkers/the_gentleman/back.png"
   }
  }

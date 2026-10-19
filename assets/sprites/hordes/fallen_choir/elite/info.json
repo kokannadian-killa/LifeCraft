@@ -20,19 +20,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 231378,
-  "34": 187004,
-  "back": 210088
+  "front": 231146,
+  "34": 186266,
+  "side": 172878,
+  "back": 210404
  },
- "atlas_total_kb": 613.7,
+ "atlas_total_kb": 781.9,
  "source": {
   "concept": "art/template2d/sources/fallen_choir/elite_front.png",
   "views": {
    "front": "art/template2d/sources/fallen_choir/elite_front.png",
    "34": "art/template2d/sources/fallen_choir/elite_34.png",
+   "side": "art/template2d/sources/fallen_choir/elite_side.png",
    "back": "art/template2d/sources/fallen_choir/elite_back.png"
   }
  }

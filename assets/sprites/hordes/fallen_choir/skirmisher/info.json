@@ -20,19 +20,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 224392,
-  "34": 191470,
-  "back": 188766
+  "front": 223554,
+  "34": 171010,
+  "side": 160340,
+  "back": 188260
  },
- "atlas_total_kb": 590.5,
+ "atlas_total_kb": 725.7,
  "source": {
   "concept": "art/template2d/sources/fallen_choir/skirmisher_front.png",
   "views": {
    "front": "art/template2d/sources/fallen_choir/skirmisher_front.png",
-   "34": "art/template2d/sources/fallen_choir/skirmisher_34.png",
+   "34": "art-drop/modelsheets/fallen_choir/skirmisher_34_v2.png",
+   "side": "art/template2d/sources/fallen_choir/skirmisher_side.png",
    "back": "art/template2d/sources/fallen_choir/skirmisher_back.png"
   }
  }

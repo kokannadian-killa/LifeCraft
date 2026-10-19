@@ -20,19 +20,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 179730,
-  "34": 157606,
-  "back": 169246
+  "front": 178316,
+  "34": 140524,
+  "side": 55742,
+  "back": 167640
  },
- "atlas_total_kb": 494.7,
+ "atlas_total_kb": 529.5,
  "source": {
   "concept": "art/template2d/sources/iron_shades/caster_front.png",
   "views": {
    "front": "art/template2d/sources/iron_shades/caster_front.png",
-   "34": "art/template2d/sources/iron_shades/caster_34.png",
+   "34": "art-drop/modelsheets/iron/caster_34_v2.png",
+   "side": "art-drop/modelsheets/iron/caster_side.png",
    "back": "art/template2d/sources/iron_shades/caster_back.png"
   }
  }

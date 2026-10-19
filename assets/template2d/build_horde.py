@@ -12,6 +12,8 @@ names={}
 mp=open(f'{SD}/MAPPING.md').read() if os.path.exists(f'{SD}/MAPPING.md') else ''
 for r in ROLES:
     m=re.search(rf'^\| {r} \| ([^|]+) \|',mp,re.M); names[r]=m.group(1).strip() if m else f"{horde.replace('_',' ').title()} {r.title()}"
+sys.path.insert(0,f'{T}/turnaround'); import ta
+def turnaround(key,views,q): return ta.apply(key,views,q)
 OVR=json.load(open(f'{T}/horde_overrides.json')).get(horde,{}) if os.path.exists(f'{T}/horde_overrides.json') else {}
 for r in ROLES:
     if OVR.get(r,{}).get('name'): names[r]=OVR[r]['name']   # final names (art-drop/NAMES.md)
@@ -24,6 +26,10 @@ for role,h in ROLES.items():
         if not os.path.exists(p): continue
         dst=f'{T}/sources/{horde}/{role}_{v}.png'; shutil.copy(p,dst); views[v]={'src':os.path.relpath(dst,ROOT)}
         if v!='front': views[v].update(webp_q=44,alpha_q=36,cell_h=128)
+    sp_=f'{SD}/{role}_side.png'
+    if os.path.exists(sp_) and f'hordes/{horde}/{role}' not in ta.TA.get('_noside',[]) and '34' in views and not views['34']['src'].endswith('_side.png'):   # v42: real side sheets (demon hordes) -> side view
+        dst=f'{T}/sources/{horde}/{role}_side.png'; shutil.copy(sp_,dst); views['side']={'src':os.path.relpath(dst,ROOT),'webp_q':44,'alpha_q':36,'cell_h':128}
+    turnaround(f'hordes/{horde}/{role}',views,dict(webp_q=44,alpha_q=36,cell_h=128))
     spec={'horde':horde,'creature':role,'name':names[role],'height_m':h,'out':f'art/sprites/hordes/{horde}/{role}',
           'concept':views['front']['src'],'upscale':1,'max_h':1024,'mist_fade':0,'matting':'isnet-general-use','island_frac':.03,
           'cell_h':144,'webp_q':52,'alpha_q':45,'aux_scale':.5,'normal_q':60,'emissive_q':45,'head_r':.075,'waist':.55,

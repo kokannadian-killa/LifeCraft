@@ -20,19 +20,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 245106,
-  "34": 200214,
-  "back": 220564
+  "front": 243690,
+  "34": 166058,
+  "side": 166396,
+  "back": 219984
  },
- "atlas_total_kb": 650.3,
+ "atlas_total_kb": 777.5,
  "source": {
   "concept": "art/template2d/sources/fallen_choir/grunt_front.png",
   "views": {
    "front": "art/template2d/sources/fallen_choir/grunt_front.png",
-   "34": "art/template2d/sources/fallen_choir/grunt_34.png",
+   "34": "art-drop/modelsheets/fallen_choir/grunt_34_v2.png",
+   "side": "art/template2d/sources/fallen_choir/grunt_side.png",
    "back": "art/template2d/sources/fallen_choir/grunt_back.png"
   }
  }
