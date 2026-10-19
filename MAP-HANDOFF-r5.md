@@ -20,3 +20,9 @@ The box was busy with the art bots the whole time.
 - This needs a rerun on an idle box. If it holds up, suspects are the v35/ab2 art merges and the decal/LUT geometry.
 ## Not done
 assets/osm has not been rebuilt for f.mw (motorway flag). The bundled fallback tiles lack it until rebuilt with tools/build_osm_fallback.mjs.
+
+## 2026-10-19 00:15 MDT addendum
+- Merged ArtBot v38 (3a6afdc1, local artbot branch, not on origin). All 10 class avatars (player/<class>[_f]) are picked from the save and verified, including phone atlases. sprites25d now uses a side band (front/34/side/34/back, side mirrored) when a sprite has a side view. Class art gets no albedo lift. Screenshots: shots/class-<class>[-f].png and shots/class-avatars-sheet.png.
+- Merged artbot2 a709341. Its merge_manifest.py assumes it runs on the artbot2 side, so I ran it with ours/theirs swapped; Artbot2 entries win (gravestones 2.758 m) and all v35/v38 entries are kept. validate.py: 0 errors. Re-pulled terrain-extra (fixed normals) as webp.
+- Tests: sprites 19/19, map3d 30/30, e2e-map 114/116 (the same pre-existing draw-call check, 66/88 calls).
+- Perf gate not rerun: the box was busy (load 6–13 on 8 cores).
