@@ -1,0 +1,33 @@
+{
+ "clips": {
+  "idle": {
+   "start": 0,
+   "count": 1,
+   "fps": 1,
+   "loop": true
+  }
+ },
+ "cell": [
+  384,
+  384
+ ],
+ "cols": 1,
+ "rows": 1,
+ "atlas": [
+  384,
+  384
+ ],
+ "pivot_px": [
+  192.0,
+  339.5
+ ],
+ "maps": {
+  "albedo": "atlas_albedo.webp",
+  "normal": "atlas_normal.webp",
+  "emissive": "atlas_emissive.webp"
+ },
+ "notes": "pre-rendered (Blender Cycles), camera elev 35deg yaw 45deg ortho; normal = camera space (+X right,+Y up,+Z to camera); mirror x for the opposite side",
+ "view": "back",
+ "m_per_px": 0.059069147792955246,
+ "painted": true
+}

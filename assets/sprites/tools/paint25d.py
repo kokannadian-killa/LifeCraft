@@ -15,7 +15,7 @@ def kuwahara(rgb,r=2):
     return out
 def paint(p):
     a=np.asarray(Image.open(p).convert('RGBA')).astype(float); A=a[...,3:]/255
-    rgb=a[...,:3]; k=kuwahara(rgb,2); rgb=rgb*.35+k*.65
+    rgb=a[...,:3]; k=kuwahara(rgb,2); rgb=rgb*.72+k*.28
     o=np.dstack([rgb,a[...,3]]).clip(0,255).astype(np.uint8); o=readability.apply(o,{'mid_lift':8.0,'rim':.15,'bone_boost':0.0})
     Image.fromarray(o).save(p)
 d,cat,name=sys.argv[1:4]; root=json.load(open(f'{d}/frames.json')); views=list(root.get('views',{}) or {'front':0})
