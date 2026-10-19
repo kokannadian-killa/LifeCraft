@@ -16,10 +16,13 @@ plank=T('plank','plank_wall',(.55,.5,.45),.5); siding=T('siding','plank_wall',(.
 plaster=T('plaster','cracked_plaster',(.6,.58,.54),.4); stone=T('stone','mossy_stone_wall',(.8,.8,.8),.5); door=T('door','wood_door',(.7,.7,.7),1.0)
 dk=K.mat('dk',(.04,.04,.05),rough=.8); trim=K.mat('trim',(.16,.14,.13),rough=.7); rust=K.mat('rust',(.3,.14,.07),rough=.8,metal=.4)
 warm=K.mat('warmwin',(1,.7,.32),emit=(1,.6,.26),es=6); glass=K.mat('glass',(.05,.06,.08),rough=.15,metal=.3)
-cast=K.mat('castiron',(.05,.05,.05),rough=.55,metal=.8,noise=.8,noise_scale=6,col2=(.28,.12,.05))
+cast=K.mat('castiron',(.05,.05,.05),rough=.6,metal=.75,noise=1.0,noise_scale=9,col2=(.33,.13,.04))
+rust=K.mat('rust2',(.32,.13,.05),rough=.85,metal=.35,noise=1.0,noise_scale=14,col2=(.12,.06,.03))
+mossm=K.mat('mossm',(.025,.05,.012),rough=1,noise=.9,noise_scale=20,col2=(.14,.13,.04))
+grime=K.mat('grime',(.05,.045,.035),rough=1,noise=.9,noise_scale=12,col2=(.1,.08,.05))
 oldwood=T('oldwood','plank_wall',(.62,.58,.52),1.6); gstone=T('gstone','mossy_stone_wall',(.75,.75,.72),1.4)
 cloth=K.mat('cloth',(.32,.08,.06),rough=.95,noise=.8,noise_scale=5,col2=(.12,.09,.07)); bone=K.mat('bonew',(.55,.52,.45),rough=.7)
-leaf=K.mat('leaf',(.09,.13,.05),rough=.9,noise=.9,noise_scale=9,col2=(.16,.14,.05)); bark=T('barkt','tree_bark',(.6,.55,.5),1.2)
+leaf=K.mat('leaf',(.025,.07,.02),rough=.9,noise=.9,noise_scale=9,col2=(.04,.09,.03)); bark=T('barkt','tree_bark',(.6,.55,.5),1.2)
 hedgem=T('hedgem','hedge',(.8,.75,.6),1.5); flame=K.mat('flame',(1,.6,.25),emit=(1,.55,.2),es=12)
 signred=K.mat('signred',(.6,.02,.02),rough=.6,noise=.6,noise_scale=7,col2=(.3,.06,.03)); signw=K.mat('signw',(.75,.72,.65),rough=.7,noise=.7,noise_scale=12,col2=(.35,.2,.1))
 size=[0,0,0]; clips=[('idle',1,1,True,1)]; views=['front','34','side','back']; cell=256; J=lambda s:random.uniform(-s,s)
@@ -69,7 +72,13 @@ elif kind=='market_stall':
     B.box((w,d*.6,.08),(0,-d*.2,.9),oldwood,(R_(3),0,0)); B.box((w,.06,.85),(0,-d/2,.45),oldwood)
     B.box((w+.3,d+.5,.03),(0,-.1,2.25),cloth,(R_(-12),0,0))
     for i in range(6): B.box((.05,.6,.03+J(.01)),(-w/2+i*.6,-d/2-.2,2.0),cloth,(R_(70+J(15)),0,0))   # torn flaps
-    for i in range(5): B.cyl(.12,.14,(-1.2+i*.55,-d*.3,1.0),K.mat(f'rot{i}',(random.uniform(.2,.35),random.uniform(.12,.2),.05),rough=.9),8)
+    for i in range(14):   # rotting produce heaps
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=random.uniform(.06,.11),location=(-1.3+i*.2+J(.05),-d*.3+J(.15),1.0)); K.obj_mat(bpy.context.object,K.mat(f'rot{i%4}',[(.35,.08,.04),(.3,.25,.06),(.12,.16,.05),(.25,.12,.18)][i%4],rough=.9,noise=.8,noise_scale=12,col2=(.08,.06,.03)))
+    for x in (-1.0,.2): B.box((.45,.32,.25),(x,-d*.25,1.08),oldwood,(0,0,J(.2)))   # crates
+    for i in range(3): bpy.ops.mesh.primitive_uv_sphere_add(radius=.22,location=(w/2-.4-i*.45,.3,.22)); o=bpy.context.object; o.scale=(1,1,1.3); K.obj_mat(o,K.mat('sack',(.36,.3,.2),rough=1,noise=.8,noise_scale=9,col2=(.15,.12,.08)))
+    for i in range(6): B.cyl(.012,.35,(-1.2+i*.5,-d/2+.1,1.95),K.mat('rope',(.3,.24,.15),rough=1),5); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1,radius=.08,location=(-1.2+i*.5,-d/2+.1,1.72)); bpy.context.object.scale=(.7,.7,1.6); K.obj_mat(bpy.context.object,K.mat('herbs',(.15,.12,.05) if i%2 else (.08,.07,.07),rough=1))
+    for i in range(4): B.cyl(.06,.16,(.8+i*.14,-d*.35,1.02),K.mat(f'jar{i%2}',(.15,.2,.12) if i%2 else (.25,.18,.1),rough=.15,metal=.1),10)
+    B.cyl(.09,.25,(w/2-.1,-d/2,1.8),cast,6); B.cyl(.06,.15,(w/2-.1,-d/2,1.8),flame,6)
     for i in range(3): B.box((.4,.3,.3),(w/2+.3,-d/2+i*.5,.15+(i==2)*.3),oldwood,(0,0,J(.3)))
     size=[w+.6,2.6,d+.6]
 elif kind=='cart':
@@ -147,16 +156,46 @@ elif kind.startswith('tree_live_'):
         size=[4.4,Ht,4.4]
     elif t=='poplar':
         Ht=12+J(1.5); o=B.cyl(.28,Ht*.8,(0,0,Ht*.4),bark,8,r2=.1); o.parent=piv
-        for i in range(16): blob((J(1.0),J(1.0),Ht*random.uniform(.4,.9)),random.uniform(.9,1.4))
+        for i in range(46): blob((J(1.1),J(1.1),Ht*random.uniform(.32,.95)),random.uniform(.45,.85))
         size=[3.8,Ht,3.8]
     else:
         Ht=10+J(1); bw=K.mat('birchw',(.72,.7,.66),rough=.8,noise=.8,noise_scale=6,col2=(.08,.07,.06))
         for k in range(2): o=B.cyl(.15,Ht*.85,(k*.4-.2,0,Ht*.42),bw,8,(0,R_((k-.5)*8),0),r2=.06); o.parent=piv
-        for i in range(12): blob((J(1.6),J(1.6),Ht*random.uniform(.45,.92)),random.uniform(.7,1.2),K.mat(f'bl{i%3}',(.13+i%3*.03,.16,.05),rough=.9,noise=.8,noise_scale=10,col2=(.25,.18,.05)))
+        for i in range(40): blob((J(1.8),J(1.8),Ht*random.uniform(.4,.95)),random.uniform(.4,.75),K.mat(f'bl{i%3}',(.04+i%3*.02,.09,.025),rough=.9,noise=.8,noise_scale=10,col2=(.1,.11,.03)))
         size=[4.5,Ht,4.5]
     for f in range(1,7): piv.rotation_euler=(R_(.9*math.sin(f/6*6.283)),R_(.5*math.cos(f/6*6.283)),0); piv.keyframe_insert('rotation_euler',frame=f)
     clips=[('sway',1,6,True,5)]
+elif kind=='ghost_wagon':
+    views=['front']; G=K.mat('ghost',(.5,.9,.85),rough=.5,emit=(.45,.95,.9),es=1.2)
+    B.box((2.2,1.2,.08),(0,0,.75),G,(0,R_(-4),0))
+    for y in (-.6,.6): B.box((2.2,.05,.4),(0,y,.95),G)
+    for y in (-.66,.66):
+        for x in (-.6,.6):
+            bpy.ops.mesh.primitive_torus_add(major_radius=.5,minor_radius=.04,location=(x,y,.5),rotation=(R_(90),0,0)); K.obj_mat(bpy.context.object,G)
+            for k in range(6): B.box((.03,.03,1.0),(x,y,.5),G,(0,R_(k*30),0))
+    for i in range(5): B.box((.04,1.3,.04),(-.9+i*.45,0,1.2+.5*math.sin(i/4*3.14)),G,(R_(J(10)),0,0))   # canopy hoops (tattered)
+    for i in range(7): B.box((.4,1.1,.02),(-1+i*.33,J(.1),1.55+J(.1)),G,(R_(J(25)),R_(J(15)),0))
+    for y in (-.4,.4): B.box((2.0,.04,.04),(2.1,y,.75),G,(0,R_(-6),0))   # shafts
+    hx=3.1   # skeletal horse
+    B.box((1.5,.12,.12),(hx,0,1.35),G)   # spine
+    for i in range(8): bpy.ops.mesh.primitive_torus_add(major_radius=.28-abs(i-3.5)*.03,minor_radius=.025,location=(hx-.6+i*.17,0,1.12),rotation=(0,R_(90),0)); K.obj_mat(bpy.context.object,G)
+    B.box((.12,.12,.8),(hx+.85,0,1.65),G,(0,R_(35),0))   # neck
+    bpy.ops.mesh.primitive_cone_add(vertices=6,radius1=.13,radius2=.06,depth=.6,location=(hx+1.25,0,1.9),rotation=(0,R_(115),0)); K.obj_mat(bpy.context.object,G)
+    for sx,ph in ((hx-.6,0),(hx+.6,1.4)):
+        for y,ofs in ((-.15,0),(.15,.9)):
+            a1=R_(25*math.sin(ph+ofs)); B.box((.07,.07,.6),(sx+.15*math.sin(a1),y,.95),G,(0,a1,0)); B.box((.05,.05,.6),(sx+.25*math.sin(a1),y,.35),G,(0,-a1*.6,0))
+    B.box((.04,.04,.7),(hx-.85,0,1.0),G,(0,R_(-30),0))   # tail
+    size=[5.6,2.2,1.4]
 else: raise SystemExit('unknown kind '+kind)
+# --- Artbot2 v3 weathering pass: moss clumps on tops, grime skirts at the base
+if kind not in('ghost_wagon',) and not kind.startswith('tree_live_'):
+    obs=[o for o in sc.objects if o.type=='MESH' and o.data.materials and o.data.materials[0].name.split('.')[0] in('gstone','oldwood','plank','barkt','hedgem')]
+    for o in random.sample(obs,0):  # top moss caps read as plates; disabled v3
+        bb=[o.matrix_world@Vector(c) for c in o.bound_box]; top=max(bb,key=lambda v:v.z)
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=random.uniform(.05,.11),location=(top.x+J(.04),top.y+J(.04),top.z)); c=bpy.context.object; c.scale=(1.6,1.6,.22); K.obj_mat(c,mossm)
+    for o in obs[:10]:
+        bb=[o.matrix_world@Vector(c) for c in o.bound_box]; z0=min(v.z for v in bb)
+        if z0<.1: cx=sum(v.x for v in bb)/8; cy=sum(v.y for v in bb)/8; bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2,radius=.12,location=(cx,cy,0)); c=bpy.context.object; c.scale=(1.6,1.6,.4); K.obj_mat(c,random.choice((mossm,grime)))
 # root for view yaw
 root=bpy.data.objects.new('root',None); sc.collection.objects.link(root)
 for o in list(sc.objects):

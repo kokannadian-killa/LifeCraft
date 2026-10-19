@@ -40,3 +40,21 @@ Format:
 - Builder: src/build25d_props.py. Packer: src/pack_ab2.py.
 
 Not checked in a three.js scene yet. Market goods and the trees are still simple.
+
+## v3 polish (2026-10-18 ~9:30 PM MDT)
+- **red_eyes:** 16 frames, 8x2 grid of 128 px cells. Four eye pairs with bright cores and bloom, staggered blinks, and a faint red fog wisp.
+- **dust_gust:** 16 frames, 8x2 grid of 256 px cells. A dense rolling dust sheet with ash flecks and ember sparks.
+- **ghost_wagon:** rebuilt from a Blender model (kind ghost_wagon in src/build25d_props.py) of a spectral wagon pulled by a skeletal horse. 4x2 grid, tight crop, with flicker and a three-layer mist trail.
+- All three haunt FX are additive. Contact sheet over dark fog grey: _contact/haunt_fx_v3.png.
+- **Props:**
+  - pitted cast iron and rust materials
+  - grime and moss skirts at the base of stone and wood (the moss caps on top read as plates, so I disabled them)
+  - market stall goods: produce heaps, crates, sacks, hanging herbs, jars, a lantern
+  - trees: 40-46 smaller, darker foliage clumps instead of 12-16
+  - Same names, schema and phone atlases as before.
+- **Contact sheets:** _contact/props_v3.png and _contact/props_v3_detail.png.
+- **Still weak:**
+  - The props are still simple geometric models.
+  - The market stall awning reads as a flat board.
+  - The ghost wagon body is brighter than the horse.
+  - Nothing has been checked in a three.js scene.
