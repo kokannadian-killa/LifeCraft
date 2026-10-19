@@ -98,9 +98,13 @@ with sync_playwright() as p:
     pg.evaluate('geo.moveHeading=0;geo.heading=null;geoKick()'); settle(pg); clear_modal(pg); pg.evaluate("document.getElementById('modal').hidden=true")
     st = pg.evaluate("[document.getElementById('world').classList.contains('third'), geo.pitch]")
     ok('zoom>=18: third-person view', st[0] and abs(st[1] - 64) < 1, st)
+    # The DOM hero's opacity has a 0.25 s CSS transition and the 3D avatar can come up a frame later: wait until the
+    # computed opacity matches its inline target (or the 3D avatar owns the hero) so a starved CPU can't catch it mid-fade.
+    try: pg.wait_for_function("(()=>{const h=document.querySelector('#world .hero3d');const live=typeof gl3d!=='undefined'&&gl3d.full&&gl3d.stats&&gl3d.stats.avatar3d;return live||Math.abs(parseFloat(getComputedStyle(h).opacity)-parseFloat(h.style.opacity||'0'))<0.02})()", timeout=15000, polling=200)
+    except Exception: pass
     hr = pg.evaluate("(()=>{const h=document.querySelector('#world .hero3d'),r=h.getBoundingClientRect(),i=h.querySelector('img');return [r.height,r.width,getComputedStyle(h).opacity,r.bottom,camera().ps.y+document.getElementById('world').getBoundingClientRect().y,i.naturalWidth/i.naturalHeight]})()")
     ok('3D hero: 18-25% of screen height', 0.18*844 <= hr[0] <= 0.25*844, hr)
-    ok('3D hero: unsquashed proportions + visible', abs(hr[1]/hr[0] - 0.67) < 0.05 and (float(hr[2]) > 0.9 or pg.evaluate("typeof gl3d!=='undefined' && !!gl3d.full")), hr)  # Lily: DOM hero fades out once Map Bot's 3D avatar is up
+    ok('3D hero: unsquashed proportions + visible', abs(hr[1]/hr[0] - 0.67) < 0.05 and (float(hr[2]) > 0.9 or pg.evaluate("typeof gl3d!=='undefined' && !!gl3d.full && !!(gl3d.stats && gl3d.stats.avatar3d)")), hr)  # Lily: DOM hero fades out once Map Bot's 3D avatar is up
     ok('3D hero: feet at the ground point', abs((hr[3] - hr[0]*0.04) - hr[4]) < 12, hr)
     sp = pg.evaluate("""(()=>{const H=innerHeight,W=innerWidth;return [...document.querySelectorAll('#world .sprites .sprite')].filter(n=>getComputedStyle(n).display!=='none').map(n=>{const r=n.getBoundingClientRect();const i=n.querySelector('img')||n;const ir=i.getBoundingClientRect();return {cls:n.className,k:parseFloat(n.style.getPropertyValue('--k')),bottom:r.bottom,top:parseFloat(n.style.top),left:parseFloat(n.style.left),z:+n.style.zIndex,ih:ir.height,iw:ir.width,nat:(i.naturalWidth||1)/(i.naturalHeight||1),cx:r.x+r.width/2,cy:ir.y+ir.height/2,rot:getComputedStyle(n).rotate}})})()""")
     print('   dbg', pg.evaluate("[document.querySelectorAll('#world .sprites .sprite').length, document.querySelector('#world .sprites').hidden, document.querySelectorAll('#world .marks .bb').length, [...document.querySelectorAll('#world .sprites .sprite')].slice(0,3).map(n=>n.style.cssText)]"))
@@ -162,7 +166,12 @@ with sync_playwright() as p:
             good += 1; continue  # tapping a mark opens it instead of walking
         s0 = pg.evaluate('stand()')
         pg.touchscreen.tap(x, y); pg.wait_for_timeout(120)
-        pg.evaluate('if(geo.walk){geo.walk.dur=60}'); pg.wait_for_timeout(450); clear_modal(pg)
+        pg.evaluate('if(geo.walk){geo.walk.dur=60}')
+        # wait for the walk to finish instead of a fixed 450 ms: under CPU starvation rAF drops to ~1 fps and the
+        # walk was still mid-way when stand() was read (a 'miss' that is only timing)
+        try: pg.wait_for_function('!geo.walk && !geo.raf', timeout=15000, polling=100)
+        except Exception: pass
+        pg.wait_for_timeout(150); clear_modal(pg)
         s1 = pg.evaluate('stand()')
         dx = x - w[0] - w[2]; dy = y - w[1] - w[3]
         exp_e, exp_n = dx * mpp, -dy * mpp
