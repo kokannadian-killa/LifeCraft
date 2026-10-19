@@ -55,7 +55,7 @@ const HORDE_CONFIG = {
   // Hordes compensate for *typical* gear (typical x curve) so geared fights stay ~5 turns; no-gear players
   // still win at their level, just less often.
   gear: { atkLow: 0.15, atkHigh: 1.15, atkPow: 1.3, defLow: 0.08, defHigh: 0.30, capOver: 1.05,
-    typical: 0.8, hpComp: 0.45, dmgComp: 1.8, eliteEase: 0.22, overPress: 1.2 },
+    typical: 0.8, hpComp: 0.45, dmgComp: 1.8, eliteEase: 0.27, overPress: 1.2 },
   // Per-horde creature multipliers (on top of CREATURE_BASE), used to even out trait/elite combos.
   creatureTune: {
     moss_court: { elite: { hp: 0.95, atk: 1.0 } },   // Regrow stretches long elite fights
@@ -104,11 +104,36 @@ const HORDE_CONFIG = {
       crit: { w: 16, unit: "%", label: "Crit" }, hp: { w: 20, unit: "", label: "Max HP" }, dodge: { w: 12, unit: "%", label: "Dodge" } },
     caps: { crit: 0.15, dodge: 0.10, hpFrac: 0.5 } // battle caps on summed rolls
   },
+  // The four demon lords. Each rules two hordes and lends them a subtle aura (keeps fights ~5 turns).
+  // As the weekly boss the lords rotate by ISO week number mod 4 (order below), each with a signature trait + attacks.
+  lords: {
+    lucifer: { name: "Lucifer", title: "the Fallen Light", sin: "Pride", sigil: "✶", color: "#f3d27a", hordes: ["velvet_masque", "fallen_choir"],
+      lore: "Once the brightest of all, he fell rather than kneel. His legions dance and sing to his pride.",
+      aura: { id: "pride", name: "Pride", tip: "Lucifer's pride: while above half health, his hordes take 3% less damage.", above: 0.5, dmgTaken: 0.97 },
+      boss: { name: "Lucifer, the Morning Star", trait: { id: "morningstar", icon: "✶", name: "Morning Star", tip: "Every third blow is the Fall of Light: a radiant strike for heavy damage.", every: 3, mult: 1.6 },
+        attacks: [{ id: "scorn", name: "Scornful gaze", mult: 1 }, { id: "wing", name: "Wing of embers", mult: 1.1, w: 0.6 }], fall: "Fall of Light" } },
+    beelzebub: { name: "Beelzebub", title: "Lord of Flies", sin: "Gluttony", sigil: "🜏", color: "#9bc24a", hordes: ["fly_court", "bone_file"],
+      lore: "The Lord of Flies feasts on rot. Where his court passes, nothing is left but bones and buzzing.",
+      aura: { id: "gluttony", name: "Gluttony", tip: "Beelzebub's hunger: his hordes heal for a twentieth of the damage they deal.", steal: 0.05 },
+      boss: { name: "Beelzebub, Lord of Flies", trait: { id: "plaguefeast", icon: "🪰", name: "Plague Feast", tip: "He devours: heals for a quarter of every blow he lands.", steal: 0.25 },
+        attacks: [{ id: "swarm", name: "Devouring swarm", mult: 1 }, { id: "maw", name: "The thousand mouths", mult: 1.25, w: 0.4 }] } },
+    belial: { name: "Belial", title: "the Lawless", sin: "Deceit", sigil: "⛧", color: "#ff6a2a", hordes: ["iron_shades", "ash_walkers"],
+      lore: "Prince of lies and war, bound by no law. Iron and fire march under his broken banner.",
+      aura: { id: "war", name: "War", tip: "Belial's war-drums: his hordes strike 3% harder.", atk: 1.03 },
+      boss: { name: "Belial, the Lawless", trait: { id: "hellfire", icon: "🔥", name: "Hellfire Pact", tip: "His fire clings: every blow burns you for a while after.", burnFrac: 0.035, burnTurns: 3 },
+        attacks: [{ id: "oath", name: "Broken oath", mult: 1 }, { id: "warbrand", name: "War brand", mult: 1.2, w: 0.5 }] } },
+    leviathan: { name: "Leviathan", title: "Serpent of the Abyss", sin: "Envy", sigil: "🜄", color: "#3fb6d8", hordes: ["drowned_tide", "moss_court"],
+      lore: "The coiled serpent of the deep envies all that lives in light, and drags it down.",
+      aura: { id: "envy", name: "Envy", tip: "Leviathan's envy: after you land a critical hit, his horde's next blow hits 15% harder.", afterCrit: 1.15 },
+      boss: { name: "Leviathan, Serpent of the Abyss", trait: { id: "coils", icon: "🌊", name: "Abyssal Coils", tip: "The coils crush: Guard blocks less and potions heal 30% less.", guardTaken: 0.45, healMult: 0.7 },
+        attacks: [{ id: "coil", name: "Crushing coil", mult: 1 }, { id: "maelstrom", name: "Maelstrom", mult: 1.25, w: 0.4 }] } }
+  },
+  lordOrder: ["lucifer", "beelzebub", "belial", "leviathan"],
+  lordArtRoot: "art/lords/",
   // Weekly boss: one per ISO week, horde picked deterministically from the week key (seeded), beatable once per week.
   boss: { enabled: true, hpMult: 1.15, hpPerLvl: 0.004, atkMult: 0.5, levelAdd: 0, xpMult: 3, goldMult: 3, minRarity: "Epic",
     spawnMin: 120, saveKey: "bossWins",
-    names: { ash_walkers: "The Cinder King", bone_file: "Ossuary Warden", iron_shades: "The Iron Regent", moss_court: "Queen of Rot",
-      fallen_choir: "The Last Cantor", fly_court: "Lord of Flies", drowned_tide: "Leviathan's Herald", velvet_masque: "The Crimson Host" } },
+    names: {} }, // boss names now come from HORDE_CONFIG.lords[*].boss
   // ArtBot battle UI art (artbot branch). Looked up in manifest.battle_ui[key] first, then these default paths.
   // Missing files fall back to CSS. Keys: frame_<tier>, badge_<tier>, icon_<stat>, loot_<tier> (atlas dir), boss_overlay.
   battleUi: { root: "assets/battle/", bossOverlay: "assets/battle/boss_overlay/", altRoots: ["art/battle/", "art/hordes/_boss_overlay/"] },
@@ -130,32 +155,32 @@ const HORDE_ROSTER = {
     grunt: { name: "Cinder Husk", attacks: [{ id: "claw", name: "Ash claw", mult: 1 }] },
     caster: { name: "Ember Speaker", attacks: [{ id: "spit", name: "Coal spit", mult: 1 }, { id: "smoke", name: "Choking smoke", mult: 0.8, w: 0.5 }] },
     skirmisher: { name: "Soot Runner", attacks: [{ id: "slash", name: "Running slash", mult: 1 }] },
-    elite: { name: "Pyre Warden", attacks: [{ id: "brand", name: "Brand", mult: 1 }, { id: "flare", name: "Pyre flare", mult: 1.3, w: 0.35 }] } } },
+    elite: { name: "Pyre Warden of Belial", attacks: [{ id: "brand", name: "Brand", mult: 1 }, { id: "flare", name: "Pyre flare", mult: 1.3, w: 0.35 }] } } },
   bone_file: { name: "Bone File", img: "assets/horde-bone.png", creatures: {
     grunt: { name: "Rattle Guard", attacks: [{ id: "jab", name: "Femur jab", mult: 1 }] },
     caster: { name: "Marrow Cantor", attacks: [{ id: "hex", name: "Brittle hex", mult: 1 }] },
     skirmisher: { name: "Knuckle Pike", attacks: [{ id: "pike", name: "Pike thrust", mult: 1 }, { id: "trip", name: "Trip", mult: 0.7, w: 0.5 }] },
-    elite: { name: "Ossuary Captain", attacks: [{ id: "cleave", name: "Rib cleave", mult: 1 }, { id: "volley", name: "Bone volley", mult: 1.3, w: 0.35 }] } } },
+    elite: { name: "Rot-Feast Captain", attacks: [{ id: "cleave", name: "Rib cleave", mult: 1 }, { id: "volley", name: "Bone volley", mult: 1.3, w: 0.35 }] } } },
   iron_shades: { name: "Iron Shades", img: "assets/horde-iron.png", creatures: {
     grunt: { name: "Rust Shade", attacks: [{ id: "bash", name: "Gauntlet bash", mult: 1 }] },
-    caster: { name: "Forge Whisper", attacks: [{ id: "slag", name: "Slag lash", mult: 1 }] },
+    caster: { name: "Lie-Smith", attacks: [{ id: "slag", name: "Slag lash", mult: 1 }] },
     skirmisher: { name: "Chain Wraith", attacks: [{ id: "chain", name: "Chain whip", mult: 1 }] },
-    elite: { name: "Anvil Knight", attacks: [{ id: "hammer", name: "Hammerfall", mult: 1 }, { id: "quake", name: "Anvil quake", mult: 1.3, w: 0.35 }] } } },
+    elite: { name: "Warlord of Belial", attacks: [{ id: "hammer", name: "Hammerfall", mult: 1 }, { id: "quake", name: "Anvil quake", mult: 1.3, w: 0.35 }] } } },
   moss_court: { name: "Moss Court", img: "assets/horde-moss.png", creatures: {
-    grunt: { name: "Bog Courtier", attacks: [{ id: "grasp", name: "Root grasp", mult: 1 }] },
+    grunt: { name: "Kelp Courtier", attacks: [{ id: "grasp", name: "Root grasp", mult: 1 }] },
     caster: { name: "Spore Herald", attacks: [{ id: "spores", name: "Spore cloud", mult: 1 }, { id: "rot", name: "Rot curse", mult: 0.85, w: 0.5 }] },
     skirmisher: { name: "Thorn Page", attacks: [{ id: "thorn", name: "Thorn dart", mult: 1 }] },
-    elite: { name: "Lichen Regent", attacks: [{ id: "crown", name: "Crown of thorns", mult: 1 }, { id: "bloom", name: "Grave bloom", mult: 1.3, w: 0.35 }] } } },
+    elite: { name: "Coveting Regent", attacks: [{ id: "crown", name: "Crown of thorns", mult: 1 }, { id: "bloom", name: "Grave bloom", mult: 1.3, w: 0.35 }] } } },
   fallen_choir: { name: "Fallen Choir", img: "assets/horde-bone.png", creatures: {
     grunt: { name: "Hollow Chorister", attacks: [{ id: "wail", name: "Wail", mult: 1 }] },
     caster: { name: "Dirge Cantor", attacks: [{ id: "dirge", name: "Dirge", mult: 1 }, { id: "hush", name: "Deadly hush", mult: 0.85, w: 0.5 }] },
     skirmisher: { name: "Bell Shade", attacks: [{ id: "toll", name: "Toll strike", mult: 1 }] },
-    elite: { name: "Choirmaster Unsung", attacks: [{ id: "requiem", name: "Requiem", mult: 1 }, { id: "crescendo", name: "Crescendo", mult: 1.3, w: 0.35 }] } } },
+    elite: { name: "Choirmaster of the Fall", attacks: [{ id: "requiem", name: "Requiem", mult: 1 }, { id: "crescendo", name: "Crescendo", mult: 1.3, w: 0.35 }] } } },
   fly_court: { name: "Fly Court", img: "assets/horde-moss.png", creatures: {
-    grunt: { name: "Carrion Footman", attacks: [{ id: "bite", name: "Bite", mult: 1 }] },
+    grunt: { name: "Glutton Footman", attacks: [{ id: "bite", name: "Bite", mult: 1 }] },
     caster: { name: "Swarm Caller", attacks: [{ id: "swarm", name: "Swarm", mult: 1 }] },
     skirmisher: { name: "Gnat Lancer", attacks: [{ id: "lance", name: "Darting lance", mult: 1 }, { id: "buzz", name: "Buzzing feint", mult: 0.7, w: 0.5 }] },
-    elite: { name: "Lord of Flies", attacks: [{ id: "plague", name: "Plague breath", mult: 1 }, { id: "court", name: "Court descends", mult: 1.3, w: 0.35 }] } } },
+    elite: { name: "Seneschal of Flies", attacks: [{ id: "plague", name: "Plague breath", mult: 1 }, { id: "court", name: "Court descends", mult: 1.3, w: 0.35 }] } } },
   drowned_tide: { name: "Drowned Tide", img: "assets/horde-iron.png", creatures: {
     grunt: { name: "Brine Thrall", attacks: [{ id: "drag", name: "Drag under", mult: 1 }] },
     caster: { name: "Undertow Seer", attacks: [{ id: "surge", name: "Surge", mult: 1 }] },
@@ -165,7 +190,7 @@ const HORDE_ROSTER = {
     grunt: { name: "Masked Reveller", attacks: [{ id: "stab", name: "Fan blade", mult: 1 }] },
     caster: { name: "Velvet Mesmer", attacks: [{ id: "glamour", name: "Glamour", mult: 1 }, { id: "waltz", name: "Death waltz", mult: 0.85, w: 0.5 }] },
     skirmisher: { name: "Harlequin Knife", attacks: [{ id: "knife", name: "Flicker knife", mult: 1 }] },
-    elite: { name: "The Host Unmasked", attacks: [{ id: "unmask", name: "Unmasking", mult: 1 }, { id: "finale", name: "Grand finale", mult: 1.3, w: 0.35 }] } } }
+    elite: { name: "Herald of the Morning Star", attacks: [{ id: "unmask", name: "Unmasking", mult: 1 }, { id: "finale", name: "Grand finale", mult: 1.3, w: 0.35 }] } } }
 };
 const CREATURE_IDS = ["grunt", "caster", "skirmisher", "elite"];
 function bandFor(level) { const B = HORDE_CONFIG.bands; return B.find((b) => level >= b.min && level <= b.max) || B[B.length - 1]; }
@@ -236,13 +261,27 @@ function isoWeek(d) {
   const y0 = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
   return d.getUTCFullYear() + "-W" + String(Math.ceil(((d - y0) / 86400000 + 1) / 7)).padStart(2, "0");
 }
-function weeklyBoss(date) {
-  const week = isoWeek(date || new Date());
-  let h = 2166136261; for (const ch of week) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
-  const ids = Object.keys(HORDE_ROSTER), hordeId = ids[Math.floor(mulberry32(h >>> 0)() * ids.length)];
-  return { week, hordeId, name: HORDE_CONFIG.boss.names[hordeId] || "Weekly Boss" };
+function lordOf(hordeId) { const L = HORDE_CONFIG.lords; for (const id of Object.keys(L)) if (L[id].hordes.includes(hordeId)) return id; return null; }
+function lordArt(lordId) {
+  const dir = HORDE_CONFIG.lordArtRoot + lordId + "/", m = ART.manifest && (ART.manifest.lords || (ART.manifest.battle_ui || {}).lords);
+  const e = m && m[lordId], f = (x) => x ? (/^(assets|art)\//.test(x) ? x : "art/" + x) : null;
+  const sprite = e && e.dir ? { dir: f(e.dir).replace(/\/?$/, "/"), atlas: f(e.atlas), frames: f(e.frames) } : null;
+  return { dir, sigil: e && e.sigil ? f(e.sigil) : null, banner: e && e.banner ? f(e.banner) : null, overlay: sprite || uiArt("boss_overlay") };
 }
-function bossBeaten(week) { const w = (state && state[HORDE_CONFIG.boss.saveKey]) || {}; return !!w[week || weeklyBoss().week]; }
+// Lords rotate weekly: ISO week number mod 4 over HORDE_CONFIG.lordOrder.
+function weeklyBoss(date) {
+  const week = isoWeek(date || new Date()), n = parseInt(week.split("-W")[1], 10) || 0;
+  const O = HORDE_CONFIG.lordOrder, lordId = O[n % O.length], lord = HORDE_CONFIG.lords[lordId];
+  return { week, lordId, hordeId: lord.hordes[0], name: lord.boss.name };
+}
+// bossWins save: { "<ISO week>": timestamp | true (legacy) | {t, lordId} }. Migration keeps old weeks as beaten.
+function bossWinsState() {
+  if (typeof state === "undefined" || !state) return {};
+  const k = HORDE_CONFIG.boss.saveKey, w = state[k] && typeof state[k] === "object" ? state[k] : {};
+  for (const wk of Object.keys(w)) { const v = w[wk]; if (v === true || typeof v === "number") w[wk] = { t: typeof v === "number" ? v : 0, lordId: null }; else if (!v || typeof v !== "object") delete w[wk]; }
+  state[k] = w; return w;
+}
+function bossBeaten(week) { return !!bossWinsState()[week || weeklyBoss().week]; }
 function ensureBoss() {
   const B = HORDE_CONFIG.boss;
   if (!B.enabled || typeof FIELD === "undefined") return null;
@@ -253,8 +292,8 @@ function ensureBoss() {
   const spot = hordeSpot();
   if (!spot) return null;
   const R = HORDE_ROSTER[wb.hordeId], level = Math.max(1, (state.level || 1) + B.levelAdd);
-  const h = { id: "boss-" + wb.week, boss: true, week: wb.week, kind: wb.hordeId, hordeId: wb.hordeId, band: bandFor(level).band, base: wb.name,
-    name: "👑 " + wb.name + " · Weekly Boss · Lvl " + level, level, count: 9, img: R.img, ...spot };
+  const h = { id: "boss-" + wb.week, boss: true, week: wb.week, lordId: wb.lordId, kind: wb.hordeId, hordeId: wb.hordeId, band: bandFor(level).band, base: wb.name,
+    name: HORDE_CONFIG.lords[wb.lordId].sigil + " " + wb.name + " · Weekly Boss · Lvl " + level, level, count: 9, img: R.img, ...spot };
   FIELD.hordes.push(h);
   return h;
 }
@@ -515,8 +554,12 @@ function newBattle(horde, playerLevel, skills, creatureId, rng) {
   const BB = HORDE_CONFIG.boss;
   const foeMax = Math.round(s.foeMax * cr.hp * (horde.boss ? BB.hpMult * (1 + (BB.hpPerLvl || 0) * level) : ease));
   const dmgScale = s.dmgScale * (horde.boss ? BB.atkMult : 1);
-  const trait = HORDE_CONFIG.traits[hordeId] || null;
-  return { dmgScale, trait, burn: 0, id: horde.id, name: horde.name, count: horde.count, img: horde.img, level, hordeId, creatureId: cid, creature: cr,
+  const lordId = horde.lordId || lordOf(hordeId), lord = lordId ? HORDE_CONFIG.lords[lordId] : null;
+  const trait = horde.boss && lord ? lord.boss.trait : (HORDE_CONFIG.traits[hordeId] || null);
+  const aura = !horde.boss && lord ? lord.aura : null;
+  let creature = cr;
+  if (horde.boss && lord) creature = { ...cr, id: "boss", name: lord.boss.name, attacks: lord.boss.attacks };
+  return { dmgScale, trait, aura, lordId, burn: 0, foeTurns: 0, id: horde.id, name: horde.name, count: horde.count, img: horde.img, level, hordeId, creatureId: horde.boss && lord ? "boss" : cid, creature,
     boss: !!horde.boss, week: horde.week || null, pl: playerLevel, skills, foe: foeMax, foeMax, you: s.youMax, youMax: s.youMax, turn: 0, focus: false, cd: 0, fury: 0 };
 }
 // action: "strike" | "special" | "guard" | "idle". Returns { dealt, taken, over: "win"|"lose"|null }
@@ -535,13 +578,16 @@ function battleStep(b, action, rng) {
     if (rng() < C.critChance + ((b.gear && b.gear.crit) || 0)) { hit *= 1.5; crit = true; }
     if (b.creature) hit *= 1 - b.creature.def;
     if (b.gear) hit *= 1 + b.gear.atk;
+    const A0 = b.aura;
+    if (A0 && A0.id === "pride" && b.foe > b.foeMax * A0.above) hit *= A0.dmgTaken;
     dealt = Math.round(hit);
+    if (crit) b.critRiled = true;
     if (T && T.id === "veil" && !crit && rng() < T.dodge) { dealt = 0; ev.push("dodge"); }
     b.foe -= dealt;
     if (T && T.id === "thorns" && dealt > 0) { thorns = Math.max(1, Math.round(dealt * T.thornsFrac)); b.you -= thorns; ev.push("thorns"); }
   }
   let healed = 0;
-  if (action === "heal") { healed = Math.min(b.youMax - b.you, Math.round(b.youMax * C.potionHeal * (T && T.id === "undertow" ? T.healMult : 1))); b.you += healed; if (T && T.id === "undertow") ev.push("undertow"); }
+  if (action === "heal") { healed = Math.min(b.youMax - b.you, Math.round(b.youMax * C.potionHeal * (T && (T.id === "undertow" || T.id === "coils") ? T.healMult : 1))); b.you += healed; if (T && T.id === "undertow") ev.push("undertow"); }
   if (action === "fury") b.fury = C.furyTurns;
   if (action !== "special" && b.cd > 0) b.cd--;
   b.turn++;
@@ -563,14 +609,21 @@ function battleStep(b, action, rng) {
     back *= b.creature.atk * atk.mult; atkName = atk.name;
     if (rng() < Math.max(0, (b.creature.speed - 1) * 0.5)) back *= 1.5; // quick follow-up hit at half damage
   }
+  const A = b.aura; b.foeTurns = (b.foeTurns || 0) + 1;
+  if (A && A.id === "war") back *= A.atk;
+  if (A && A.id === "envy" && b.critRiled) { back *= A.afterCrit; ev.push("envy"); }
+  b.critRiled = false;
+  if (T && T.id === "morningstar" && b.foeTurns % T.every === 0) { back *= T.mult; ev.push("morningstar"); const L = HORDE_CONFIG.lords[b.lordId]; if (L && L.boss.fall) atkName = L.boss.fall; }
   if (T && T.id === "crescendo" && b.foe < b.foeMax * T.below) { back *= T.atkMult; ev.push("crescendo"); }
   if (T && T.id === "swarm" && rng() < T.chance) { back *= 1 + T.mult; ev.push("swarm"); }
-  if (action === "guard") { back *= (T && T.id === "guardbreak") ? T.guardTaken : C.guardTaken; b.focus = true; if (T && T.id === "guardbreak") ev.push("guardbreak"); }
+  if (action === "guard") { back *= (T && (T.id === "guardbreak" || T.id === "coils")) ? T.guardTaken : C.guardTaken; b.focus = true; if (T && T.id === "guardbreak") ev.push("guardbreak"); }
   if (b.gear) back *= 1 - b.gear.def;
   if (b.gear && b.gear.dodge && back > 0 && rng() < b.gear.dodge) { back = 0; ev.push("dodge"); }
   taken = Math.max(1, Math.round(back));
   b.you -= taken;
-  if (T && T.id === "burn") {
+  const steal = (A && A.id === "gluttony" ? A.steal : 0) + (T && T.id === "plaguefeast" ? T.steal : 0);
+  if (steal && b.foe < b.foeMax) { const h = Math.min(b.foeMax - b.foe, Math.round(taken * steal)); b.foe += h; regrow += h; if (h) ev.push("feast"); }
+  if (T && (T.id === "burn" || T.id === "hellfire")) {
     if (b.burn > 0) { burnDmg = Math.max(1, Math.round(b.youMax * T.burnFrac)); b.you -= burnDmg; b.burn--; ev.push("burn"); }
     b.burn = T.burnTurns;
   }
@@ -763,7 +816,7 @@ function openBattle(id) {
   if (battle.gear.hp) { battle.youMax += battle.gear.hp; battle.you = Math.min(battle.youMax, battle.you + battle.gear.hp); }
   loadArtManifest();
   if (battle.boss) { battle.creatureId = "boss"; battle.creature = { ...battle.creature, id: "boss", name: horde.base || "Weekly Boss" }; }
-  const cur = { boss: battle.boss, spawnId: horde.id, hordeId: battle.hordeId, creatureId: battle.creatureId, creatureName: battle.creature.name, band: horde.band || bandFor(battle.level).band, level: battle.level, art: artFor(battle.hordeId, battle.creatureId) };
+  const cur = { lordId: battle.lordId, lordArt: battle.lordId ? lordArt(battle.lordId) : null, boss: battle.boss, spawnId: horde.id, hordeId: battle.hordeId, creatureId: battle.creatureId, creatureName: battle.creature.name, band: horde.band || bandFor(battle.level).band, level: battle.level, art: artFor(battle.hordeId, battle.creatureId) };
   battle.current = cur; LCCurrent.v = cur;
   try { window.dispatchEvent(new CustomEvent("lifecraft:battlecreature", { detail: cur })); } catch (e) {}
   battle.log = battle.creature.name + " leads the " + horde.name + ". Strike, guard, or use your move. Standing idle invites a blow. A loss takes nothing.";
@@ -867,7 +920,7 @@ function paintBattle() {
   const fx = (battle.crit ? " crit" : "") + (battle.phase === "potion" ? " potion-" + battle.potion : "");
   const burst = battle.phase === "potion" ? `<div class="lc-burst">${Array.from({ length: 14 }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div>` : "";
   const heal = battle.phase === "potion" && battle.healed ? `<b class="dmg heal">+${battle.healed}</b>` : "";
-  modal.innerHTML = `<div class="cutscene hit gate lc3d${battle.boss ? " lc-boss" : ""}${fx} phase-${phase} ${battle.struck && battle.phase !== "potion" ? "shake" : ""}" data-cls="${esc(state.className)}" data-gender="${esc(state.gender || "male")}"><img class="backdrop" src="assets/battle-gate.jpg" alt=""><div class="flash"></div><div class="eyebrow">HORDE GATE</div><h2>${esc(battle.name)}</h2><div class="lc-stage"><div class="lc-floor"></div><div class="lc-fog"></div>${burst}${heal}<div class="duel"><div class="duelist you"><img src="${charArt(state.className, state.level, state.gender)}" alt=""><b>You</b><small data-you-hp>${Math.max(0, battle.you)} / ${battle.youMax}</small><i style="width:${youPct}%"></i></div><div class="pack-wrap">${battle.boss ? `<div class="lc-boss-aura"></div><div class="lc-sprite lc-boss-overlay" aria-hidden="true"></div>` : ""}${dmg}${sparks}${hordeFigures(battle)}</div><div class="duelist foe"><b>${esc(battle.name)}</b>${battle.trait ? `<span class="lc-trait" data-trait="${battle.trait.id}" title="${esc(battle.trait.tip)}" aria-label="${esc(battle.trait.name + ": " + battle.trait.tip)}"><b class="lc-ticon">${battle.trait.icon}</b>${esc(battle.trait.name)}</span>` : ""}<small>${esc(battle.creature ? battle.creature.name : "")} · ${battle.count} figures · <span data-foe-hp>${Math.max(0, battle.foe)} / ${battle.foeMax}</span></small><i style="width:${foePct}%"></i></div></div></div><p class="note">${esc(battle.log)}</p><div class="actions"><button class="primary" data-act="special" ${battle.cd > 0 ? "disabled" : ""}>${sp}</button><button class="ghost" data-act="strike">Strike</button><button class="ghost" data-act="guard">Guard</button><button class="ghost lc-chip lc-rarity lc-rarity-uncommon" data-act="potion" data-id="heal" ${potions().heal > 0 ? "" : "disabled"}>Heal ×${potions().heal || 0}</button><button class="ghost lc-chip lc-rarity lc-rarity-rare" data-act="potion" data-id="fury" ${potions().fury > 0 ? "" : "disabled"}>Fury ×${potions().fury || 0}</button><button class="ghost" data-act="leave-battle">Leave</button><button class="ghost lc-tut-btn" data-tut aria-label="How battles work">?</button></div><div class="lc-shop"><small>${battle.gear && (battle.gear.atk || battle.gear.def) ? `<span class="lc-gear" title="From equipped gear">Gear +${Math.round(battle.gear.atk * 100)}% atk · -${Math.round(battle.gear.def * 100)}% dmg</span> · ` : ""}Turn ${battle.turn + 1}${battle.fury ? " · fury " + battle.fury : ""}${battle.focus ? " · focused" : ""} · Gold ${state.coins || 0}</small><button class="ghost" data-buy="heal">Buy heal ${HORDE_CONFIG.potionPrice.heal}g</button><button class="ghost" data-buy="fury">Buy fury ${HORDE_CONFIG.potionPrice.fury}g</button></div></div>`;
+  modal.innerHTML = `<div class="cutscene hit gate lc3d${battle.boss ? " lc-boss" : ""}${fx} phase-${phase} ${battle.struck && battle.phase !== "potion" ? "shake" : ""}" data-cls="${esc(state.className)}" data-gender="${esc(state.gender || "male")}"><img class="backdrop" src="assets/battle-gate.jpg" alt=""><div class="flash"></div>${lordBanner(battle)}<h2>${esc(battle.name)}</h2><div class="lc-stage"><div class="lc-floor"></div><div class="lc-fog"></div>${burst}${heal}<div class="duel"><div class="duelist you"><img src="${charArt(state.className, state.level, state.gender)}" alt=""><b>You</b><small data-you-hp>${Math.max(0, battle.you)} / ${battle.youMax}</small><i style="width:${youPct}%"></i></div><div class="pack-wrap">${battle.boss ? `<div class="lc-boss-aura"></div><div class="lc-sprite lc-boss-overlay" aria-hidden="true"></div>` : ""}${dmg}${sparks}${hordeFigures(battle)}</div><div class="duelist foe"><b>${esc(battle.name)}</b>${battle.trait ? `<span class="lc-trait" data-trait="${battle.trait.id}" title="${esc(battle.trait.tip)}" aria-label="${esc(battle.trait.name + ": " + battle.trait.tip)}"><b class="lc-ticon">${battle.trait.icon}</b>${esc(battle.trait.name)}</span>` : ""}<small>${esc(battle.creature ? battle.creature.name : "")} · ${battle.count} figures · <span data-foe-hp>${Math.max(0, battle.foe)} / ${battle.foeMax}</span></small><i style="width:${foePct}%"></i></div></div></div><p class="note">${esc(battle.log)}</p><div class="actions"><button class="primary" data-act="special" ${battle.cd > 0 ? "disabled" : ""}>${sp}</button><button class="ghost" data-act="strike">Strike</button><button class="ghost" data-act="guard">Guard</button><button class="ghost lc-chip lc-rarity lc-rarity-uncommon" data-act="potion" data-id="heal" ${potions().heal > 0 ? "" : "disabled"}>Heal ×${potions().heal || 0}</button><button class="ghost lc-chip lc-rarity lc-rarity-rare" data-act="potion" data-id="fury" ${potions().fury > 0 ? "" : "disabled"}>Fury ×${potions().fury || 0}</button><button class="ghost" data-act="leave-battle">Leave</button><button class="ghost lc-tut-btn" data-tut aria-label="How battles work">?</button></div><div class="lc-shop"><small>${battle.gear && (battle.gear.atk || battle.gear.def) ? `<span class="lc-gear" title="From equipped gear">Gear +${Math.round(battle.gear.atk * 100)}% atk · -${Math.round(battle.gear.def * 100)}% dmg</span> · ` : ""}Turn ${battle.turn + 1}${battle.fury ? " · fury " + battle.fury : ""}${battle.focus ? " · focused" : ""} · Gold ${state.coins || 0}</small><button class="ghost" data-buy="heal">Buy heal ${HORDE_CONFIG.potionPrice.heal}g</button><button class="ghost" data-buy="fury">Buy fury ${HORDE_CONFIG.potionPrice.fury}g</button></div></div>`;
   if (battle.boss) paintBossOverlay();
 }
 function winBattle() {
@@ -893,7 +946,7 @@ function winBattle() {
   if (Math.random() < C.potionDropChance) { potion = Math.random() < 0.6 ? "heal" : "fury"; potions()[potion]++; }
   save();
   battle = null; lcSound("music", "hub");
-  if (BM) { state[BM.saveKey] = { ...(state[BM.saveKey] || {}), [b.week]: Date.now() }; const bi = FIELD.hordes.findIndex((h) => h.id === b.id); if (bi >= 0) FIELD.hordes.splice(bi, 1); save(); }
+  if (BM) { const bw = bossWinsState(); bw[b.week] = { t: Date.now(), lordId: b.lordId || null }; state[BM.saveKey] = bw; const bi = FIELD.hordes.findIndex((h) => h.id === b.id); if (bi >= 0) FIELD.hordes.splice(bi, 1); save(); }
   else respawnHorde(b.id);
   world.gated = "";
   const drop = result.success ? result.chest : null;
@@ -936,6 +989,12 @@ function decorateReveal(drop) {
     else if (k === "legendary") setTimeout(() => SFX.play("crit"), 200);
   } catch (e) {}
 }
+function lordBanner(b) {
+  const L = b.lordId && HORDE_CONFIG.lords[b.lordId];
+  if (!L) return `<div class="eyebrow">HORDE GATE</div>`;
+  const art = lordArt(b.lordId), A = b.boss ? b.trait : b.aura;
+  return `<div class="lc-lord" data-lord="${b.lordId}" style="--lord:${L.color}" title="${esc(L.lore)}">${art.sigil ? `<img class="lc-lord-sigil" src="${art.sigil}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'lc-lord-sigil',textContent:'${L.sigil}'}))">` : `<b class="lc-lord-sigil">${L.sigil}</b>`}<span>${b.boss ? "THE LORD HIMSELF" : "LEGION OF " + esc(L.name.toUpperCase())}</span>${A ? `<small class="lc-lord-aura" title="${esc(A.tip)}">${esc(A.name)}</small>` : ""}</div>`;
+}
 function paintBossOverlay() { const el = document.querySelector("#modal .lc-boss-overlay"); if (el && !el.classList.contains("on")) spriteSheet(el, uiArt("boss_overlay"), ["loop"]); }
 // ---- Battle stats/history (state.battleStats, versioned; migrate() fills missing fields, never drops data) ----
 const STATS_VER = 1, STATS_RECENT = 10;
@@ -970,7 +1029,9 @@ function openStats() {
   if (!st || battle) return;
   openSatchel.open = false;
   const total = st.wins + st.losses, pct = total ? Math.round(st.wins / total * 100) : 0;
-  const hordes = Object.keys(HORDE_ROSTER).map((id) => `<li><span>${esc(HORDE_ROSTER[id].name)}</span><b>${st.byHorde[id] || 0}</b></li>`).join("");
+  const bw = bossWinsState();
+  const hordes = Object.keys(HORDE_CONFIG.lords).map((lid) => { const L = HORDE_CONFIG.lords[lid], n = L.hordes.reduce((a, h) => a + (st.byHorde[h] || 0), 0), bossN = Object.values(bw).filter((v) => v && v.lordId === lid).length;
+    return `<li class="lc-st-lord" style="--lord:${L.color}"><span><b class="lc-lord-sigil">${L.sigil}</b> ${esc(L.name)} <small>${esc(L.sin)}</small></span><b>${n}${bossN ? ` <small>· 👑${bossN}</small>` : ""}</b></li>` + L.hordes.map((id) => `<li class="lc-st-sub"><span>${esc(HORDE_ROSTER[id].name)}</span><b>${st.byHorde[id] || 0}</b></li>`).join(""); }).join("");
   const r = st.rarest;
   const rare = r ? `<div class="lc-st-rare ${rarityClass(r.rarity)} lc-chip"><span class="lc-r-badge">${esc(r.rarity)}${r.ilvl ? ` <small>Item level ${r.ilvl}</small>` : ""}</span><b class="lc-st-rname">${esc(r.name)}</b>${r.lines ? `<ul class="lc-r-lines">${r.lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}</div>` : `<p class="note">No drops yet. Win a fight!</p>`;
   const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "now" : m < 60 ? m + "m" : m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; };
@@ -980,7 +1041,7 @@ function openStats() {
     <div class="lc-st-grid"><div><b>${st.wins}</b><small>Wins</small></div><div><b>${st.losses}</b><small>Losses</small></div><div><b>${pct}%</b><small>Win rate</small></div>
     <div><b>${st.streak}</b><small>Streak</small></div><div><b>${st.best}</b><small>Best streak</small></div><div><b>${st.bosses}</b><small>Bosses</small></div>
     <div><b>${st.xp}</b><small>XP earned</small></div><div><b>${st.gold}</b><small>Gold earned</small></div></div>
-    <h3>Rarest drop</h3>${rare}<h3>Hordes defeated</h3><ul class="lc-st-hordes">${hordes}</ul><h3>Last fights</h3><ul class="lc-st-recent">${recent}</ul>
+    <h3>Rarest drop</h3>${rare}<h3>Wins per lord</h3><ul class="lc-st-hordes">${hordes}</ul><h3>Last fights</h3><ul class="lc-st-recent">${recent}</ul>
     <div class="actions"><button class="ghost" data-stats-back>Back to Satchel</button><button class="primary" data-satchel-close>Close</button></div></div>`;
 }
 document.addEventListener("click", (e) => {
@@ -1043,4 +1104,4 @@ document.addEventListener("click", (e) => {
   const m = document.getElementById("modal"); m.hidden = true; m.innerHTML = "";
   openBattle(btn.dataset.battleRefight);
 }, true);
-window.LCBattle = { openStats, recordFight, battleStatsState, openTutorial, closeTutorial, tutorialSeen, TUTORIAL, weeklyBoss, isoWeek, ensureBoss, bossBeaten, uiArt, spriteSheet, rollGear, randomizeDrop, equippedRolls, rarityClass, decorateReveal, RARITY_ORDER, atkCurve, defCurve, typicalGear, battleStats, gearBonus, HAPTICS, get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };
+window.LCBattle = { lordOf, lordArt, bossWinsState, openStats, recordFight, battleStatsState, openTutorial, closeTutorial, tutorialSeen, TUTORIAL, weeklyBoss, isoWeek, ensureBoss, bossBeaten, uiArt, spriteSheet, rollGear, randomizeDrop, equippedRolls, rarityClass, decorateReveal, RARITY_ORDER, atkCurve, defCurve, typicalGear, battleStats, gearBonus, HAPTICS, get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };

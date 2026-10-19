@@ -216,3 +216,15 @@ body.lc-mythic-shake #modal { animation: lc-mshake .6s cubic-bezier(.36,.07,.19,
 .lc-st-recent li span { flex: 1; min-width: 0; } .lc-st-recent small { display: block; color: #9d907d; font-size: 12px; }
 .lc-st-recent em { font-style: normal; font-size: 12px; padding: 2px 8px; border-radius: 6px; white-space: nowrap; max-width: 40%; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 600px) { .lc-st-grid { grid-template-columns: repeat(4, 1fr); } .lc-st-grid b { font-size: 17px; } .lc-st-hordes { grid-template-columns: 1fr; } }
+
+/* ===== Demon lords: banner/sigil on the battle screen + record rows ===== */
+.lc-lord { display: inline-flex; align-items: center; gap: 8px; padding: 3px 12px 3px 6px; border-radius: 99px; border: 1px solid var(--lord); background: linear-gradient(90deg, color-mix(in srgb, var(--lord) 30%, #000), rgba(0,0,0,.6)); color: var(--lord); font: 800 11px/1.6 system-ui; letter-spacing: .16em; box-shadow: 0 0 12px color-mix(in srgb, var(--lord) 45%, transparent); position: relative; z-index: 3; }
+.lc-lord-sigil { font-size: 16px; line-height: 1; filter: drop-shadow(0 0 4px var(--lord)); width: 20px; height: 20px; display: inline-grid; place-items: center; }
+img.lc-lord-sigil { object-fit: contain; }
+.lc-lord-aura { letter-spacing: .04em; font-weight: 700; color: #f2e9d8; background: rgba(0,0,0,.45); border-radius: 6px; padding: 0 6px; }
+.lc-boss .lc-lord { font-size: 12px; animation: lc-lordglow 1.8s ease-in-out infinite alternate; }
+@keyframes lc-lordglow { to { box-shadow: 0 0 22px var(--lord); } }
+.lc-st-hordes .lc-st-lord { grid-column: 1 / -1; border-bottom: 1px solid var(--lord); color: var(--lord); font-weight: 700; margin-top: 4px; }
+.lc-st-hordes .lc-st-lord small { color: #bfb2a0; font-weight: 500; }
+.lc-st-hordes .lc-st-sub { padding-left: 14px; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .lc-boss .lc-lord { animation: none; } }

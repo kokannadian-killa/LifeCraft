@@ -125,21 +125,43 @@ with sync_playwright() as p:
       const run=(g)=>{const b=mk(g);const t=[];for(let i=0;i<3;i++){b.you=b.youMax=1e6;t.push(LCBattle.battleStep(b,'strike',r).taken)}return t};
       const cap={atk:LCBattle.atkCurve(100)*1.05,def:0},typ={atk:LCBattle.typicalGear(100).atk,def:0};const a=run(cap),b=run(typ),n=run(null);C.critChance=cc;return {a,b,n}})()""")
     ok(tag+' reckless pressure: back-to-back strikes hurt only over-geared players', rp['a'][2]>rp['a'][0]*1.05 and abs(rp['b'][2]-rp['b'][0])<=1 and abs(rp['n'][2]-rp['n'][0])<=1, rp)
+    # --- demon lords ---
+    ld=pg.evaluate("""(()=>{const C=LCBattle.HORDE_CONFIG,L=C.lords,all=[].concat(...Object.values(L).map(l=>l.hordes));
+      const ok=Object.keys(L).join()==='lucifer,beelzebub,belial,leviathan'&&all.length===8&&new Set(all).size===8&&Object.values(L).every(l=>l.lore&&l.sigil&&l.color&&l.aura&&l.boss.trait&&l.boss.attacks.length>=2);
+      const map={velvet_masque:'lucifer',fallen_choir:'lucifer',fly_court:'beelzebub',bone_file:'beelzebub',iron_shades:'belial',ash_walkers:'belial',drowned_tide:'leviathan',moss_court:'leviathan'};
+      const own=Object.entries(map).every(([h,l])=>LCBattle.lordOf(h)===l);
+      const rot=['2026-01-05','2026-01-12','2026-01-19','2026-01-26','2026-02-02'].map(d=>LCBattle.weeklyBoss(new Date(d+'T12:00:00')).lordId);
+      const art=LCBattle.lordArt('belial');return {ok,own,rot,art:art.dir,ov:!!(art.overlay&&art.overlay.dir)}})()""")
+    ok(tag+' four lords rule two hordes each (lore, sigil, aura, boss)', ld['ok'] and ld['own'], ld)
+    ok(tag+' lords rotate weekly (ISO week mod 4)', ld['rot']==['belial','leviathan','lucifer','beelzebub','belial'], ld['rot'])
+    ok(tag+' lord art path art/lords/<lord>/ with boss-overlay fallback', ld['art']=='art/lords/belial/' and ld['ov'], ld)
+    pg.evaluate("document.getElementById('modal').hidden=true; battle=null; LCBattle.HORDE_CONFIG.idleMs=1e9; const h=FIELD.hordes.find(x=>!x.boss); h.hordeId='fly_court'; h.kind='fly_court'; openBattle(h.id)"); pg.wait_for_timeout(200)
+    lb=pg.evaluate("({lord:LCBattle.current&&LCBattle.current.lordId,banner:(document.querySelector('#modal .lc-lord')||{}).textContent,aura:battle.aura&&battle.aura.id})")
+    ok(tag+" battle shows 'Legion of Beelzebub' banner; current.lordId", lb['lord']=='beelzebub' and 'LEGION OF BEELZEBUB' in (lb['banner'] or '') and lb['aura']=='gluttony', lb)
+    pg.evaluate("document.querySelector('[data-act=leave-battle]').click()"); pg.wait_for_timeout(150)
+    au=pg.evaluate("""(()=>{const C=LCBattle.HORDE_CONFIG,cc=C.critChance;C.critChance=0;const r=()=>0.5;
+      const mk=(h)=>{const b=LCBattle.newBattle({id:'t',level:90,hordeId:h},90,0,'grunt');b.trait=null;b.you=b.youMax=1e6;return b};
+      const w=mk('iron_shades'),w0=mk('iron_shades');w0.aura=null;const tw=LCBattle.battleStep(w,'idle',r).taken,tw0=LCBattle.battleStep(w0,'idle',r).taken;
+      const g=mk('fly_court');g.foe=g.foeMax-50;const f0=g.foe;LCBattle.battleStep(g,'guard',r);C.critChance=cc;return {war:[tw,tw0],feast:g.foe>f0}})()""")
+    ok(tag+' lord auras apply (Belial war hits harder, Beelzebub gluttony heals)', au['war'][0]>au['war'][1] and au['feast'], au)
+    mg2=pg.evaluate("""(()=>{const keep=state.bossWins;state.bossWins={'2026-W40':1760000000000,'2026-W41':true,'bad':null};const w=LCBattle.bossWinsState();
+      const r={a:w['2026-W40'],b:w['2026-W41'],bad:'bad' in w,beat:LCBattle.bossBeaten('2026-W40')&&LCBattle.bossBeaten('2026-W41')};state.bossWins=keep;return r})()""")
+    ok(tag+' bossWins migration keeps legacy weeks beaten', mg2['a']['t']==1760000000000 and mg2['b']['t']==0 and not mg2['bad'] and mg2['beat'], mg2)
     # --- weekly boss ---
     pg.evaluate("LCBattle.HORDE_CONFIG.boss.enabled=true; if(window.LifeCraftMap) LifeCraftMap.isWalkable=()=>true; FIELD.hordes.splice(0,2)")
     wb=pg.evaluate("""(()=>{const a=LCBattle.weeklyBoss(new Date(2026,9,18)),b=LCBattle.weeklyBoss(new Date(2026,9,14)),c=LCBattle.weeklyBoss(new Date(2026,9,25));
       const wk=new Set();for(let i=0;i<20;i++)wk.add(LCBattle.weeklyBoss(new Date(2026,0,1+7*i)).hordeId);
       return {a,b,c,var:wk.size,iso:LCBattle.isoWeek(new Date(2026,0,1))}})()""")
-    ok(tag+' weekly boss deterministic per ISO week, varies across weeks', wb['a']==wb['b'] and wb['a']['week']=='2026-W42' and wb['c']['week']=='2026-W43' and wb['var']>=3 and wb['iso']=='2026-W01', wb)
+    ok(tag+' weekly boss deterministic per ISO week, varies across weeks', wb['a']==wb['b'] and wb['a']['week']=='2026-W42' and wb['a']['lordId']=='belial' and wb['c']['lordId']=='leviathan' and wb['var']==4 and wb['iso']=='2026-W01', wb)
     bs=pg.evaluate("""(()=>{const st=JSON.stringify(state);LCBattle.initHordes();const h=LCBattle.ensureBoss();const n=FIELD.hordes.filter(x=>x.boss).length;LCBattle.ensureBoss();const n2=FIELD.hordes.filter(x=>x.boss).length;
       const reg=LCBattle.newBattle({id:'r',level:20,hordeId:h?h.hordeId:'ash_walkers'},20,0,'elite'),bb=LCBattle.newBattle({id:'b',level:20,hordeId:h?h.hordeId:'ash_walkers',boss:true},20,0);
       return {h:!!h,id:h&&h.id,n,n2,name:h&&h.name,bigger:bb.foeMax>reg.foeMax,boss:bb.boss}})()""")
-    ok(tag+' boss spawns once, marked on the map, more HP', bs['h'] and bs['n']==1 and bs['n2']==1 and bs['id'].startswith('boss-') and 'Weekly Boss' in bs['name'] and bs['bigger'] and bs['boss'], bs)
+    ok(tag+' boss spawns once, marked on the map, more HP', bs['h'] and bs['n']==1 and bs['n2']==1 and bs['id'].startswith('boss-') and 'Weekly Boss' in bs['name'] and any(n in bs['name'] for n in ('Lucifer','Beelzebub','Belial','Leviathan')) and bs['bigger'] and bs['boss'], bs)
     bw=pg.evaluate("""(()=>{const h=FIELD.hordes.find(x=>x.boss);const xp0=state.xp,c0=state.coins,lv=state.level;LCBattle.HORDE_CONFIG.idleMs=1e9;
       document.getElementById('modal').hidden=true;openBattle(h.id);const cur=LCBattle.current;const boss=document.querySelector('#modal .lc-boss .lc-boss-aura')!==null;
       battle.foe=1;battle.cd=0;document.querySelector('[data-act=special]').click();return new Promise(r=>setTimeout(()=>{const el=document.querySelector('#modal .cutscene.ritual');
       r({cur,boss,rar:el&&el.dataset.rarity,eyebrow:el&&el.querySelector('.eyebrow').textContent,beaten:LCBattle.bossBeaten(),left:FIELD.hordes.some(x=>x.boss),again:!!LCBattle.ensureBoss(),gold:state.coins-c0})},1500))})()""")
-    ok(tag+' boss fight: boss stage, Epic+ reveal, recorded once/week, gone after win', bw['cur']['creatureId']=='boss' and bw['boss'] and bw['rar'] in ('epic','legendary','mythic') and 'BOSS' in bw['eyebrow'] and bw['beaten'] and not bw['left'] and not bw['again'] and bw['gold']>0, bw)
+    ok(tag+' boss fight: boss stage, Epic+ reveal, recorded once/week, gone after win', bw['cur']['creatureId']=='boss' and bw['cur']['lordId'] in ('lucifer','beelzebub','belial','leviathan') and bw['boss'] and bw['rar'] in ('epic','legendary','mythic') and 'BOSS' in bw['eyebrow'] and bw['beaten'] and not bw['left'] and not bw['again'] and bw['gold']>0, bw)
     pg.evaluate("document.getElementById('modal').hidden=true")
     ua=pg.evaluate("""(()=>{const keep=LCBattle.ART.manifest;LCBattle.ART.manifest={battle_ui:{frames:{epic:'art/battle/frame_epic.webp'},badges:{epic:'art/battle/badge_epic.webp'},stat_icons:{crit:'art/battle/icon_crit.webp'},
       loot_reveal:{epic:{dir:'art/battle/loot_epic',atlas:'art/battle/loot_epic/atlas.webp',frames:'art/battle/loot_epic/frames.json'}},loot_epic_128:{dir:'art/battle/loot_epic',atlas:'art/battle/loot_epic/atlas_128.webp',frames:'art/battle/loot_epic/frames_128.json'},
@@ -300,7 +322,7 @@ with sync_playwright() as p:
     pg.evaluate("document.getElementById('modal').hidden=true; battle=null; openSatchel()"); pg.wait_for_timeout(150)
     pg.evaluate("document.querySelector('[data-stats]').click()"); pg.wait_for_timeout(150)
     sp=pg.evaluate("""(()=>{const m=document.querySelector('#modal .lc-stats');return m&&{tiles:m.querySelectorAll('.lc-st-grid div').length,hordes:m.querySelectorAll('.lc-st-hordes li').length,recent:m.querySelectorAll('.lc-st-recent li').length,rare:!!m.querySelector('.lc-st-rare.lc-rarity')}})()""")
-    ok(tag+' stats panel opens from Satchel with rarity-styled rarest drop', sp and sp['tiles']==8 and sp['hordes']==8 and sp['recent']>=3 and sp['rare'], sp)
+    ok(tag+' stats panel opens from Satchel with rarity-styled rarest drop', sp and sp['tiles']==8 and sp['hordes']==12 and sp['recent']>=3 and sp['rare'], sp)
     pg.evaluate("document.querySelector('[data-stats-back]').click()"); pg.wait_for_timeout(100)
     pg.evaluate("document.querySelector('.satchel [data-tut]').click()")
     ok(tag+' tutorial replay from Satchel', pg.evaluate("!document.getElementById('lc-tut').hidden"))
