@@ -1,0 +1,75 @@
+{
+ "cell": [
+  108,
+  215
+ ],
+ "cols": 8,
+ "rows": 5,
+ "atlas": [
+  864,
+  1075
+ ],
+ "pivot_px": [
+  54.0,
+  215
+ ],
+ "clips": {
+  "idle": {
+   "start": 0,
+   "count": 8,
+   "fps": 6,
+   "loop": true
+  },
+  "attack": {
+   "start": 8,
+   "count": 10,
+   "fps": 12,
+   "loop": false
+  },
+  "hit": {
+   "start": 18,
+   "count": 4,
+   "fps": 12,
+   "loop": false
+  },
+  "death": {
+   "start": 22,
+   "count": 12,
+   "fps": 9,
+   "loop": false
+  }
+ },
+ "maps": {
+  "albedo": "views/front/atlas_albedo.webp",
+  "normal": "views/front/atlas_normal.webp",
+  "emissive": "views/front/atlas_emissive.webp"
+ },
+ "notes": "normal is tangent-space +Y up (OpenGL); alpha is in albedo; pivot = feet (bottom-centre of cell); normal/emissive may be lower-res than albedo (same UV layout)",
+ "views": {
+  "front": {
+   "dir": "views/front/",
+   "cell": [
+    108,
+    215
+   ],
+   "mirror_of": null
+  },
+  "34": {
+   "dir": "views/34/",
+   "cell": [
+    132,
+    215
+   ],
+   "mirror_of": null
+  },
+  "back": {
+   "dir": "views/back/",
+   "cell": [
+    112,
+    215
+   ],
+   "mirror_of": null
+  }
+ },
+ "view_rule": "angle = camera direction relative to the enemy facing (+Z): |a|<=60 front, 60-120 34 (mirror x for the other side), >120 back; missing views fall back to the nearest"
+}

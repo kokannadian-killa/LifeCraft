@@ -1,0 +1,34 @@
+{
+ "horde": "stalker",
+ "creature": "lantern_man",
+ "name": "Lantern Man",
+ "height_m": 1.85,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "attack",
+  "hit",
+  "death"
+ ],
+ "vfx": {},
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 157752,
+  "34": 141798,
+  "back": 137880
+ },
+ "atlas_total_kb": 427.2,
+ "source": {
+  "concept": "art-drop/modelsheets/stalkers/lantern_man/front.png",
+  "views": {
+   "front": "art-drop/modelsheets/stalkers/lantern_man/front.png",
+   "34": "art-drop/modelsheets/stalkers/lantern_man/34.png",
+   "back": "art-drop/modelsheets/stalkers/lantern_man/back.png"
+  }
+ }
+}

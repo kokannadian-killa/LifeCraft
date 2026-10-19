@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 115548,
-  "34": 105304,
-  "back": 116828
+  "front": 173926,
+  "34": 159718,
+  "back": 175274
  },
- "atlas_total_kb": 329.8,
+ "atlas_total_kb": 497.0,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/the_conductor/front.png",
   "views": {

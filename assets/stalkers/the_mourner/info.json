@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 142644,
-  "34": 124966,
-  "back": 132094
+  "front": 213468,
+  "34": 187922,
+  "back": 196862
  },
- "atlas_total_kb": 390.3,
+ "atlas_total_kb": 584.2,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/the_mourner/front.png",
   "views": {

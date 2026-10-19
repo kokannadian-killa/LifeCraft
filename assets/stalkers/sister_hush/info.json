@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 153112,
-  "34": 157180,
-  "back": 158644
+  "front": 152620,
+  "34": 155314,
+  "back": 157914
  },
- "atlas_total_kb": 457.9,
+ "atlas_total_kb": 454.9,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/sister_hush/front.png",
   "views": {

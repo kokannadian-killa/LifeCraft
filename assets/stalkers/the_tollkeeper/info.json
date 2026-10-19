@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 167972,
-  "34": 144076,
-  "back": 147666
+  "front": 250074,
+  "34": 219492,
+  "back": 223004
  },
- "atlas_total_kb": 448.9,
+ "atlas_total_kb": 676.3,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/the_tollkeeper/front.png",
   "views": {

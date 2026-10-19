@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 119746,
-  "34": 106380,
-  "back": 107790
+  "front": 179180,
+  "34": 161302,
+  "back": 166252
  },
- "atlas_total_kb": 326.1,
+ "atlas_total_kb": 494.9,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/the_babysitter/front.png",
   "views": {

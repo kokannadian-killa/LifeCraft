@@ -1,0 +1,34 @@
+{
+ "horde": "lord",
+ "creature": "belial",
+ "name": "Belial, the Lawless King",
+ "height_m": 3.3,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "attack",
+  "hit",
+  "death"
+ ],
+ "vfx": {},
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 290704,
+  "34": 296244,
+  "back": 280362
+ },
+ "atlas_total_kb": 847.0,
+ "source": {
+  "concept": "art-drop/modelsheets/lords/belial/front.png",
+  "views": {
+   "front": "art-drop/modelsheets/lords/belial/front.png",
+   "34": "art-drop/modelsheets/lords/belial/34.png",
+   "back": "art-drop/modelsheets/lords/belial/back.png"
+  }
+ }
+}

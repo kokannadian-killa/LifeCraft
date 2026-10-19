@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 157752,
-  "34": 141798,
-  "back": 137880
+  "front": 235952,
+  "34": 212780,
+  "back": 208770
  },
- "atlas_total_kb": 427.2,
+ "atlas_total_kb": 642.1,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/lantern_man/front.png",
   "views": {

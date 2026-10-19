@@ -1,0 +1,34 @@
+{
+ "horde": "stalker",
+ "creature": "stormcaller_sal",
+ "name": "Stormcaller Sal",
+ "height_m": 1.85,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "attack",
+  "hit",
+  "death"
+ ],
+ "vfx": {},
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 143808,
+  "34": 141456,
+  "back": 138668
+ },
+ "atlas_total_kb": 414.0,
+ "source": {
+  "concept": "art-drop/modelsheets/stalkers/stormcaller_sal/front.png",
+  "views": {
+   "front": "art-drop/modelsheets/stalkers/stormcaller_sal/front.png",
+   "34": "art-drop/modelsheets/stalkers/stormcaller_sal/34.png",
+   "back": "art-drop/modelsheets/stalkers/stormcaller_sal/back.png"
+  }
+ }
+}

@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 132374,
-  "34": 120602,
-  "back": 124086
+  "front": 198696,
+  "34": 179518,
+  "back": 186242
  },
- "atlas_total_kb": 368.2,
+ "atlas_total_kb": 551.2,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/butcher_hollow/front.png",
   "views": {

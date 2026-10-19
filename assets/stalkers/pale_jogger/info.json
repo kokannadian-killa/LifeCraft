@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 125060,
-  "34": 104058,
-  "back": 119038
+  "front": 185148,
+  "34": 156060,
+  "back": 179488
  },
- "atlas_total_kb": 340.0,
+ "atlas_total_kb": 508.5,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/pale_jogger/front.png",
   "views": {

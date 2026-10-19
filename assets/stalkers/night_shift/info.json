@@ -18,11 +18,11 @@
   "back"
  ],
  "atlas_bytes": {
-  "front": 171552,
-  "34": 176324,
-  "back": 170120
+  "front": 256808,
+  "34": 263292,
+  "back": 253936
  },
- "atlas_total_kb": 505.9,
+ "atlas_total_kb": 755.9,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/night_shift/front.png",
   "views": {
