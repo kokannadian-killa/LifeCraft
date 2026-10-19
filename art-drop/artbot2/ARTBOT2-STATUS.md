@@ -173,3 +173,9 @@ props_v7.png, props_v7_detail.png, props_v6_vs_v7.png (v6 and v7 side by side, 3
 - Validator 0 errors/0 warnings (22 entries); scene check hi+phone 0 errors. Props total 398.8 KB hi / 257.1 KB phone.
 - Sheets: _contact/props_v8.png, props_v8_detail.png, props_v7_vs_v8.png, phone_detail_v7_vs_v8.png, scene_v8_*.png.
 - Still weak: canopies still read as clumpy blob clusters (no leaf cards), overgrown hedge slightly clay-like, well stone still mid-grey under key light, lamp pole reads dark slate rather than true black after readability lift.
+
+## v9 part 1 — 2026-10-19 (now working for ArtBot; heavy-decrepit pass on the 16 existing props)
+- Materials: wood dirtier/darker with more lichen, stone soot + lichen, cast iron/sheet rust much heavier (mottled, not solid orange), stop sign paint more rusted.
+- New generic HEAVY DECAY pass in build25d_props.py: snapped uprights with splintered stumps + the broken-off piece lying on the ground (fences/cart), boolean chunks bitten out of stone/barrel/wood (pillar caps, headstones, barrel rims), splinters/stone chips scattered at the base.
+- Per prop: picket/cemetery bars more missing + bent; lamp more rust + smashed glass at base; well roof caved in, fallen shingles, dropped bucket; awning more torn + fallen pole; barrels burst staves, loose hoops, dark spill; more dead hedge clumps; mailbox shot through + tilted; power pole snapped/sagging crossarm; stop sign post bent, 13 bullet holes.
+- Validator 0/0, scene check hi+phone 0 errors. Sheet: _contact/props_v9_part1.png (v8 34-view vs v9 all views); scene_v9p1_*.png.

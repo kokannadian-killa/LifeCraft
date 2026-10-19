@@ -19,7 +19,7 @@
  ],
  "pivot_px": [
   128.0,
-  223.0
+  218.8
  ],
  "maps": {
   "albedo": "views/front/views/front/atlas_albedo.webp",
@@ -28,7 +28,7 @@
  },
  "notes": "Artbot2: pre-rendered decrepit-gothic Blender model, consistent views, painted post (tools/paint25d.py); lit windows in emissive",
  "view": "front",
- "m_per_px": 0.015410385001450777,
+ "m_per_px": 0.015660880950745196,
  "views": {
   "front": {
    "dir": "views/front/",
@@ -70,7 +70,7 @@
   3.0,
   2.2
  ],
- "height_m": 3.945,
+ "height_m": 4.009,
  "pivot_note": "pivot_px = base centre (world origin) in each view",
  "view_rule": "front |a|<=30, 34 30-70 (mirror x for the other side), side 70-110 (mirror x), back >110",
  "object_height_m": 3.0,
