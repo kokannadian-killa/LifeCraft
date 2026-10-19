@@ -9,7 +9,7 @@ import * as RURAL from "./rural3d.js";
 import * as HAUNT from "./haunts.js";
 import * as MS from "./mapsprites.js";
 import * as AMB from "./ambient3d.js";
-import { peek as peekSprite, flushShadows } from "./sprites25d.js";
+import { peek as peekSprite, flushShadows, setDetail, _sweepNow, sweepUnused, sprites as SPRS } from "./sprites25d.js";
 import * as BB25 from "./buildings25d.js";
 import * as TER from "./terrain3d.js";
 import * as BD from "./backdrop3d.js";
@@ -368,12 +368,75 @@ function cutMat(m) {
   if (!c) { c = cutMaterial(m.clone(), R.cutU); R.cutMats.set(m, c); }
   return c;
 }
+// ---------- GPU texture accounting ----------
+// Wraps the WebGL context so __lcGLStats().texMB is the real uploaded texture memory (all levels, incl. mipmaps, render
+// targets and textures from every module), not an estimate. Cheap: a Map update per upload / delete.
+let GLT = { bytes: 0, rb: 0, peak: 0, map: new Map() };
+function trackGL(gl) {
+  const T = { bytes: 0, rb: 0, peak: 0, map: new Map(), rbs: new Map(), unit: gl.getParameter(gl.ACTIVE_TEXTURE), bound: {}, rbBound: null };
+  const BPP = { [gl.RGBA]: 4, [gl.RGB]: 4, [gl.LUMINANCE]: 1, [gl.ALPHA]: 1, [gl.LUMINANCE_ALPHA]: 2 };
+  if (gl.RGBA8) Object.assign(BPP, { [gl.RGBA8]: 4, [gl.SRGB8_ALPHA8]: 4, [gl.RGB8]: 4, [gl.SRGB8]: 4, [gl.R8]: 1, [gl.RG8]: 2, [gl.R16F]: 2, [gl.RG16F]: 4, [gl.RGBA16F]: 8, [gl.R32F]: 4, [gl.RGBA32F]: 16, [gl.DEPTH_COMPONENT24]: 4, [gl.DEPTH_COMPONENT32F]: 4, [gl.DEPTH24_STENCIL8]: 4, [gl.DEPTH32F_STENCIL8]: 8 });
+  BPP[gl.DEPTH_COMPONENT16] = 2; BPP[gl.DEPTH_COMPONENT] = 4; BPP[gl.DEPTH_STENCIL] = 4; BPP[gl.RGBA4] = 2; BPP[gl.RGB565] = 2; BPP[gl.RGB5_A1] = 2;
+  const bpp = (f) => BPP[f] || 4, cube = (t) => t >= gl.TEXTURE_CUBE_MAP_POSITIVE_X && t <= gl.TEXTURE_CUBE_MAP_NEGATIVE_Z;
+  const cur = (t) => T.bound[T.unit + ":" + (cube(t) ? gl.TEXTURE_CUBE_MAP : t)];
+  const put = (tex, key, b) => { if (!tex) return; let e = T.map.get(tex); if (!e) T.map.set(tex, (e = { lv: {}, n: 0 }));
+    T.bytes -= e.n; if (b == null) delete e.lv[key]; else e.lv[key] = b; e.n = 0; for (const v of Object.values(e.lv)) e.n += v; T.bytes += e.n; if (T.bytes > T.peak) T.peak = T.bytes; };
+  const wrap = (name, fn) => { const o = gl[name]; if (o) gl[name] = function () { fn.apply(null, arguments); return o.apply(gl, arguments); }; };
+  wrap("activeTexture", (u) => { T.unit = u; });
+  wrap("bindTexture", (t, x) => { T.bound[T.unit + ":" + t] = x; });
+  wrap("texStorage2D", (t, lv, f, w, h) => { let b = 0; for (let l = 0; l < lv; l++) b += Math.max(1, w >> l) * Math.max(1, h >> l) * bpp(f); put(cur(t), "s", b * (t === gl.TEXTURE_CUBE_MAP ? 6 : 1)); });
+  wrap("texStorage3D", (t, lv, f, w, h, d) => { let b = 0; for (let l = 0; l < lv; l++) b += Math.max(1, w >> l) * Math.max(1, h >> l) * (t === gl.TEXTURE_3D ? Math.max(1, d >> l) : d) * bpp(f); put(cur(t), "s3", b); });
+  wrap("texImage2D", function (t, l, f) { let w = 0, h = 0; if (arguments.length >= 9) { w = arguments[3]; h = arguments[4]; } else { const src = arguments[5]; w = (src && (src.videoWidth || src.naturalWidth || src.width)) || 0; h = (src && (src.videoHeight || src.naturalHeight || src.height)) || 0; } put(cur(t), t + ":" + l, w * h * bpp(f)); });
+  wrap("compressedTexImage2D", function (t, l, f, w, h, bd, data) { put(cur(t), t + ":" + l, (data && data.byteLength) || w * h); });
+  wrap("generateMipmap", (t) => { const tex = cur(t), e = tex && T.map.get(tex); if (!e || e.lv.s) return; let b0 = 0; for (const [k, v] of Object.entries(e.lv)) if (/:0$/.test(k)) b0 += v; put(tex, "mip", Math.round(b0 / 3)); });
+  wrap("deleteTexture", (x) => { const e = T.map.get(x); if (e) { T.bytes -= e.n; T.map.delete(x); } });
+  wrap("bindRenderbuffer", (t, x) => { T.rbBound = x; });
+  const rbPut = (b) => { const x = T.rbBound; if (!x) return; T.rb -= T.rbs.get(x) || 0; T.rbs.set(x, b); T.rb += b; };
+  wrap("renderbufferStorage", (t, f, w, h) => rbPut(w * h * bpp(f)));
+  wrap("renderbufferStorageMultisample", (t, smp, f, w, h) => rbPut(w * h * bpp(f) * Math.max(1, smp)));
+  wrap("deleteRenderbuffer", (x) => { T.rb -= T.rbs.get(x) || 0; T.rbs.delete(x); });
+  return T;
+}
+// Desktop texture detail: full-resolution sprite / building atlases only when a 1.75 m figure covers about twice the
+// phone atlas cell (~110 device px); hysteresis so a pinch at the threshold does not thrash.
+const HI_PXM = 64;
+function texDetail(s) {
+  const pxm = s.u * (R.dpr || 1), near = R.texNear ? pxm > HI_PXM * 0.8 : pxm > HI_PXM; R.texNear = near; R.pxm = pxm;
+  if (setDetail(near) && R.built) R.built.ver = "detail"; // rebuild: buildings pick up the new atlas set
+  const now = performance.now(); if (R.budgetAt && now - R.budgetAt < 5000) return; R.budgetAt = now;
+  const capMB = SPRS.lowGPU ? 256 : 640; // over budget: free every atlas nothing draws right now (sprite defs with no billboards, stale building sets)
+  if (GLT.bytes / 1048576 > capMB) { try { BB25.prune(5000); _sweepNow(0); } catch (e) {} R.budgetSweeps = (R.budgetSweeps || 0) + 1; }
+}
+// Tear down the built world: geometries + instance buffers, and any material / texture that is not one of the
+// cross-build caches (R.M, rural MATS, buildings25d mats, sprite atlases: those are flagged or owned elsewhere).
+function dropGroup() {
+  const g = R.group; if (!g) return; R.world.remove(g); R.group = null;
+  const keepM = new Set([...Object.values(R.M || {}), ...(R.lampMat || []), ...Object.values(RURAL.ruralMats ? RURAL.ruralMats() || {} : {})]);
+  g.traverse((o) => {
+    if (o.geometry && o.geometry !== R.treeGeo && !o.geometry.userData.keep) o.geometry.dispose();
+    if (o.isInstancedMesh) o.dispose(); /* frees instanceMatrix/instanceColor GL buffers (leaked ~65 per rebuild) */
+    for (const m of [].concat(o.material || [])) if (m && m.userData && m.userData.perBuild && !keepM.has(m)) { for (const k of ["map", "normalMap", "emissiveMap", "alphaMap"]) if (m[k] && !(m[k].userData && m[k].userData.shared)) m[k].dispose(); m.dispose(); }
+  });
+}
+// Leaving 3D (app.js stops calling frame() below the 3D zoom): after 3 s without a frame, free what only the 3D view
+// holds - the built world, map props, building / prop atlas sets, unused sprite atlases and render lists. frame()
+// rebuilds on return (progressive first paint, as on boot).
+function suspend() {
+  if (!R || R.suspended) return; R.suspended = true; R.suspends = (R.suspends || 0) + 1;
+  try { MS.clearProps && MS.clearProps(); } catch (e) {}
+  dropGroup(); R.built = null; R.firstDone = false; R.bbHouses = R.bbTrees = R.bbProps = null;
+  try { BB25.forget && BB25.forget(); BB25.prune(0); } catch (e) {}
+  try { R.swept = (R.swept || 0) + sweepUnused(); } catch (e) {}
+  try { R.renderer.renderLists.dispose(); } catch (e) {}
+}
+setInterval(() => { if (R && R.lastFrameAt && !R.suspended && !document.hidden && performance.now() - R.lastFrameAt > 3000) suspend(); }, 500); // the 3D view draws >= 2 fps even when idle
 // ---------- scene ----------
 function init(canvas) {
   // DPR cap: 1.25 on phones, 1.5 on bigger screens; lowered further at runtime if frames get slow.
   const dpr = Math.min(window.devicePixelRatio || 1, (canvas.clientWidth || innerWidth) < 700 ? 1.25 : 1.5);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: dpr < 1.4, alpha: false, powerPreference: "high-performance" });
   renderer.setPixelRatio(dpr); renderer.setClearColor(FOG, 1); renderer.localClippingEnabled = true;
+  GLT = trackGL(renderer.getContext());
   const scene = new THREE.Scene(); scene.onBeforeRender = () => { try { flushShadows(scene); } catch (e) {} }; // all contact shadows: 1 draw
   scene.fog = new THREE.Fog(FOG, 1000, 2000);
   const camera = new THREE.PerspectiveCamera(60, 1, 5, 1e6);
@@ -415,7 +478,7 @@ function init(canvas) {
   const shadowTex = canvasTex(64, 64, (g, w, h) => { const gr = g.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, "rgba(0,0,0,0.75)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, false);
   R = { renderer, scene, camera, world, T, M, ground, torch, moon, hemi, cutU, figs, shadowTex, figMeshes: new Map(), figMat: new Map(), cutMats: new Map(), mergedParts: null, art: null, texCache: new Map(), wanderers: [], dpr, dprMax: dpr, slow: 0, fast: 0, built: null, group: null, treeGeo: deadTreeGeometry(), stats: {} };
   // Debug / perf harness: read-only three.js renderer stats (draw calls, triangles, live textures/geometries, programs).
-  window.__lcGLStats = () => { const i = renderer.info; return { calls: i.render.calls, triangles: i.render.triangles, points: i.render.points, lines: i.render.lines, frame: i.render.frame, textures: i.memory.textures, geometries: i.memory.geometries, programs: (i.programs || []).length, dpr: R && R.dpr, sprites: window.__lcSprites ? { defs: __lcSprites.defs.size, tex: __lcSprites.tex.size, phone: __lcSprites.phone, disposed: __lcSprites.disposed } : null }; };
+  window.__lcGLStats = () => { const i = renderer.info; return { calls: i.render.calls, triangles: i.render.triangles, points: i.render.points, lines: i.render.lines, frame: i.render.frame, textures: i.memory.textures, geometries: i.memory.geometries, programs: (i.programs || []).length, texMB: +(GLT.bytes / 1048576).toFixed(1), texN: GLT.map.size, rbMB: +(GLT.rb / 1048576).toFixed(1), texPeakMB: +(GLT.peak / 1048576).toFixed(1), texNear: !!R.texNear, budgetSweeps: R.budgetSweeps || 0, dpr: R && R.dpr, sprites: window.__lcSprites ? { defs: __lcSprites.defs.size, tex: __lcSprites.tex.size, phone: __lcSprites.phone, disposed: __lcSprites.disposed, capped: __lcSprites.capped, cap: __lcSprites.cap, near: __lcSprites.near } : null }; };
   FX.setOccluder(occludedAt); FX.setBlocker && FX.setBlocker(blocked);
   import("./art3d.js").then((m) => { R.mergedParts = m.mergedParts; R.art = m.art; m.loadArt(R); }).catch(() => {});
   return R;
@@ -423,7 +486,7 @@ function init(canvas) {
 
 function build(s, cx, cy, skip, rad) {
   // cx,cy: build centre in metres. Features from every loaded cell, culled to RADIUS.
-  if (R.group) { R.world.remove(R.group); R.group.traverse((o) => { if (o.geometry && o.geometry !== R.treeGeo && !o.geometry.userData.keep) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); /* frees instanceMatrix/instanceColor GL buffers (leaked ~65 per rebuild) */ }); }
+  if (R.group) dropGroup();
   // Batches per material and per quadrant around the build centre: still few draw calls, but the
   // quadrants behind the camera are frustum-culled.
   const KINDS = ["grass", "stubble", "forest", "parking", "marsh", "dirt", "gravel", "cobble", "path", "sidewalk", "mud", "wall", "lit", "roof", "fence", "stone", "hedge"];
@@ -625,6 +688,7 @@ function pointIn(poly, x, y) { let c = false; for (let i = 0, j = poly.length - 
 // s = { canvas, W, H, ps:{x,y}, pitch, bearing (deg), persp, u (px per metre), origin:{lat,lng}, me:{lat,lng}, feats, ver }
 export function frame(s) {
   if (!R) init(s.canvas);
+  R.lastFrameAt = performance.now(); if (R.suspended) R.suspended = false;
   const { renderer, camera, world } = R;
   const size = renderer.getSize(new THREE.Vector2());
   if (size.x !== s.W || size.y !== s.H) renderer.setSize(s.W, s.H, false);
@@ -650,10 +714,13 @@ export function frame(s) {
     // 210 m build follows on the next frame, after that one has been drawn.
     const first = !R.built && !R.firstDone; R.firstDone = true;
     const bt0 = performance.now(); build(s, me[0], me[1], inside, first ? 90 : 0); (R.buildMs = R.buildMs || []).push(why + ":" + Math.round(performance.now() - bt0)); if (R.buildMs.length > 40) R.buildMs.shift(); // debug: last builds
-    if (!R.terK) { R.terK = 1; TER.init(!!(window.__lcSprites && window.__lcSprites.phone)).then((ok) => { if (ok && TER.apply(R.M) && R.built) R.built.ver = "terrain"; }); } // ArtBot terrain after the first build
+    if (!R.terK) { R.terK = 1; TER.init(!!(window.__lcSprites && window.__lcSprites.lowGPU)).then((ok) => { if (ok && TER.apply(R.M) && R.built) R.built.ver = "terrain"; }); } // ArtBot terrain after the first build
+    const jump = R.built && (why === "origin" || Math.hypot(me[0] - R.built.x, me[1] - R.built.y) > 1000);
     R.built = { ver: s.ver, key, x: me[0], y: me[1], skip: inside, partial: first };
+    if (jump) { try { BB25.prune(0); R.swept = (R.swept || 0) + sweepUnused(); } catch (e) {} R.jumps = (R.jumps || 0) + 1; } // location jump: free the old area's atlases now, not after 30 s
     R.nearSkip = skipPts ? [skipPts] : (inside ? R.nearSkip : []);
   }
+  texDetail(s);
   // CSS camera: perspective `persp` px at origin ps; plane rotateX(pitch) rotateZ(bearing); 1 m = u px.
   const fov = 2 * Math.atan(s.H / 2 / s.persp) * 180 / Math.PI;
   camera.fov = fov; camera.aspect = s.W / s.H; camera.position.set(0, 0, s.persp);
@@ -667,7 +734,7 @@ export function frame(s) {
   R.scene.fog.near = s.persp + FOG_NEAR * s.u; R.scene.fog.far = s.persp + FOG_FAR * s.u;
   // themed ground follows the player, texture locked to world metres (snap to the 8 m texture period)
   const G = (FOG_FAR + 60) * 2, sx = Math.round(me[0] / 8) * 8, sy = Math.round(me[1] / 8) * 8;
-  R.ground.position.set(sx, sy, 0); R.ground.scale.set(G, G, 1); OVL.tick(R, !!(window.__lcSprites && window.__lcSprites.phone));
+  R.ground.position.set(sx, sy, 0); R.ground.scale.set(G, G, 1); OVL.tick(R, !!(window.__lcSprites && window.__lcSprites.lowGPU));
   { const gt = TER.tile("ground", R.groundTile || 8); R.M.ground.map.repeat.set(G / gt, G / gt); if (R.M.ground.normalMap && R.M.ground.normalMap !== R.M.ground.map) R.M.ground.normalMap.repeat.copy(R.M.ground.map.repeat); }
   R.torch.position.set(me[0], me[1], 2.6); R.torch.distance = 28 * s.u;
   if (R.camW) { const dx = R.camW[0] - me[0], dy = R.camW[1] - me[1], L = Math.hypot(dx, dy) || 1; R.torch.position.set(me[0] + dx / L * 1.4, me[1] + dy / L * 1.4, 2.4); } // held a step toward the camera so the avatar's back is lit
