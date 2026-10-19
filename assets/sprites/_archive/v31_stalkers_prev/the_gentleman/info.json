@@ -1,0 +1,34 @@
+{
+ "horde": "stalker",
+ "creature": "the_gentleman",
+ "name": "The Gentleman",
+ "height_m": 1.85,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "attack",
+  "hit",
+  "death"
+ ],
+ "vfx": {},
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 116288,
+  "34": 117880,
+  "back": 102944
+ },
+ "atlas_total_kb": 329.2,
+ "source": {
+  "concept": "art-drop/modelsheets/stalkers/the_gentleman/front.png",
+  "views": {
+   "front": "art-drop/modelsheets/stalkers/the_gentleman/front.png",
+   "34": "art-drop/modelsheets/stalkers/the_gentleman/34.png",
+   "back": "art-drop/modelsheets/stalkers/the_gentleman/back.png"
+  }
+ }
+}

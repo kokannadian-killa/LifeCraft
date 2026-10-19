@@ -1,0 +1,34 @@
+{
+ "horde": "stalker",
+ "creature": "fog_walker",
+ "name": "Fog Walker",
+ "height_m": 1.85,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "attack",
+  "hit",
+  "death"
+ ],
+ "vfx": {},
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 145748,
+  "34": 136826,
+  "back": 141586
+ },
+ "atlas_total_kb": 414.2,
+ "source": {
+  "concept": "art-drop/modelsheets/stalkers/fog_walker/front.png",
+  "views": {
+   "front": "art-drop/modelsheets/stalkers/fog_walker/front.png",
+   "34": "art-drop/modelsheets/stalkers/fog_walker/34.png",
+   "back": "art-drop/modelsheets/stalkers/fog_walker/back.png"
+  }
+ }
+}
