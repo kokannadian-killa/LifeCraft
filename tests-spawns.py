@@ -46,7 +46,7 @@ with sync_playwright() as p:
         pg.evaluate("LifeCraftMap.isWalkable=(lat)=>lat<stand().lat; window.dispatchEvent(new Event('lifecraft:mapdata'))")
         ok(tag + ' mapdata re-plans cells that became unwalkable', pg.evaluate("FIELD.hordes.concat(FIELD.caches).filter(x=>x.spawn).every(x=>x.lat<stand().lat)"))
         pg.evaluate("LifeCraftMap.isWalkable=__w; LifeCraftSpawns.state.placed.clear(); LifeCraftSpawns.sync(true)")
-        ok(tag + ' no horde pops in within 45 m', pg.evaluate("FIELD.hordes.filter(h=>h.spawn).every(h=>meters(stand(),h)>=45)"))
+        ok(tag + ' no horde pops in within 45 m', pg.evaluate("FIELD.hordes.filter(h=>h.spawn).every(h=>meters(stand(),h)>=45)"), pg.evaluate("FIELD.hordes.filter(h=>h.spawn&&meters(stand(),h)<45).map(h=>[h.id,h.name,Math.round(meters(stand(),h))])"))
         # hidden loot cache: not drawn until within 40 m, reveal sound gated
         go(pg, *SPOTS['leeridge'])
         cache = pg.evaluate("(()=>{for(let i=0;i<60;i++){const c=FIELD.caches.find(x=>x.loot&&meters(stand(),x)>60);if(c)return c;geo.pos=shift(stand().lat,stand().lng,260,0);LifeCraftSpawns.sync(true)}return null})()")
