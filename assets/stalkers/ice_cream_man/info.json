@@ -15,19 +15,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 236676,
-  "34": 224528,
-  "back": 225872
+  "front": 235906,
+  "34": 224050,
+  "side": 123312,
+  "back": 225164
  },
- "atlas_total_kb": 671.0,
+ "atlas_total_kb": 789.5,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/ice_cream_man/front.png",
   "views": {
    "front": "art-drop/modelsheets/stalkers/ice_cream_man/front.png",
    "34": "art-drop/modelsheets/stalkers/ice_cream_man/34.png",
+   "side": "art-drop/modelsheets/stalkers/ice_cream_man/side.png",
    "back": "art-drop/modelsheets/stalkers/ice_cream_man/back.png"
   }
  }

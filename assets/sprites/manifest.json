@@ -53,10 +53,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.8,
-   "kb": 646.6,
+   "kb": 795.1,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -83,10 +84,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
-   "kb": 652.7,
+   "kb": 805.7,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -117,7 +119,7 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 1064.7,
+   "kb": 1127.3,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -144,10 +146,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 2.4,
-   "kb": 505.9,
+   "kb": 655.7,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -174,10 +177,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.8,
-   "kb": 498.4,
+   "kb": 619.4,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -204,10 +208,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
-   "kb": 629.8,
+   "kb": 803.8,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -238,7 +243,7 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 550.9,
+   "kb": 609.8,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -265,10 +270,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 2.4,
-   "kb": 557.6,
+   "kb": 700.1,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -295,10 +301,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.8,
-   "kb": 493.3,
+   "kb": 553.2,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -329,7 +336,7 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 529.5,
+   "kb": 572.0,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -356,10 +363,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.2,
-   "kb": 516.1,
+   "kb": 644.0,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -386,10 +394,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 2.4,
-   "kb": 554.2,
+   "kb": 653.8,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -416,10 +425,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.8,
-   "kb": 707.4,
+   "kb": 779.3,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -446,10 +456,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
-   "kb": 768.2,
+   "kb": 859.5,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -476,10 +487,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.2,
-   "kb": 661.1,
+   "kb": 697.7,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -506,10 +518,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 2.4,
-   "kb": 762.3,
+   "kb": 860.2,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -660,10 +673,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.8,
-   "kb": 640.5,
+   "kb": 798.6,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -725,7 +739,7 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 547.5,
+   "kb": 543.1,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -787,7 +801,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 574.2,
+   "kb": 625.9,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -818,7 +832,7 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 664.9,
+   "kb": 739.3,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -849,7 +863,7 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 546.5,
+   "kb": 598.6,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -880,7 +894,7 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 718.7,
+   "kb": 796.0,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -911,7 +925,7 @@
     "back"
    ],
    "height_m": 1.8,
-   "kb": 710.5,
+   "kb": 807.1,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -942,7 +956,7 @@
     "back"
    ],
    "height_m": 1.85,
-   "kb": 559.7,
+   "kb": 632.3,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -973,7 +987,7 @@
     "back"
    ],
    "height_m": 1.2,
-   "kb": 610.2,
+   "kb": 682.3,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -1004,7 +1018,7 @@
     "back"
    ],
    "height_m": 2.4,
-   "kb": 727.8,
+   "kb": 828.1,
    "thumb": "thumb.webp",
    "additive": false,
    "vfx": {
@@ -3989,6 +4003,7 @@
    "style": "painted 2.5D (pre-rendered + paint25d)"
   },
   "props/lamp_post_gaslamp": {
+   "key": "props/lamp_post_gaslamp",
    "category": "props",
    "name": "lamp_post_gaslamp",
    "dir": "props/lamp_post_gaslamp/",
@@ -4008,16 +4023,17 @@
     4.3,
     0.9
    ],
-   "height_m": 4.757,
+   "height_m": 4.889,
    "object_height_m": 4.3,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 10.9,
-   "phone_kb": 8.2,
+   "kb": 12.2,
+   "phone_kb": 8.9,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
   },
   "props/fence_rail_split": {
+   "key": "props/fence_rail_split",
    "category": "props",
    "name": "fence_rail_split",
    "dir": "props/fence_rail_split/",
@@ -4040,13 +4056,14 @@
    "height_m": 3.567,
    "object_height_m": 1.25,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 19.6,
-   "phone_kb": 14.6,
+   "kb": 22.8,
+   "phone_kb": 16.4,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
   },
   "props/fence_picket_rot": {
+   "key": "props/fence_picket_rot",
    "category": "props",
    "name": "fence_picket_rot",
    "dir": "props/fence_picket_rot/",
@@ -4069,13 +4086,14 @@
    "height_m": 2.931,
    "object_height_m": 1.3,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 28.1,
-   "phone_kb": 19.1,
+   "kb": 28.7,
+   "phone_kb": 19.8,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
   },
   "props/fence_iron_cemetery": {
+   "key": "props/fence_iron_cemetery",
    "category": "props",
    "name": "fence_iron_cemetery",
    "dir": "props/fence_iron_cemetery/",
@@ -4098,13 +4116,14 @@
    "height_m": 2.949,
    "object_height_m": 1.92,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 38.7,
-   "phone_kb": 24.7,
+   "kb": 39.2,
+   "phone_kb": 26.3,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
   },
   "props/market_stall_tattered": {
+   "key": "props/market_stall_tattered",
    "category": "props",
    "name": "market_stall_tattered",
    "dir": "props/market_stall_tattered/",
@@ -4124,16 +4143,17 @@
     2.6,
     2.4
    ],
-   "height_m": 4.608,
+   "height_m": 5.689,
    "object_height_m": 2.6,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 33.8,
-   "phone_kb": 21.9,
+   "kb": 30.6,
+   "phone_kb": 19.3,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
   },
   "props/well_stone": {
+   "key": "props/well_stone",
    "category": "props",
    "name": "well_stone",
    "dir": "props/well_stone/",
@@ -4153,16 +4173,17 @@
     3.0,
     2.2
    ],
-   "height_m": 3.945,
+   "height_m": 4.009,
    "object_height_m": 3.0,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 25.7,
-   "phone_kb": 16.3,
+   "kb": 29.5,
+   "phone_kb": 19.4,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
   },
   "props/cart_broken": {
+   "key": "props/cart_broken",
    "category": "props",
    "name": "cart_broken",
    "dir": "props/cart_broken/",
@@ -4185,13 +4206,14 @@
    "height_m": 5.87,
    "object_height_m": 1.3,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 14.7,
-   "phone_kb": 9.1,
+   "kb": 17.3,
+   "phone_kb": 10.6,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
   },
   "props/barrels_rotten": {
+   "key": "props/barrels_rotten",
    "category": "props",
    "name": "barrels_rotten",
    "dir": "props/barrels_rotten/",
@@ -4211,16 +4233,17 @@
     0.9,
     1.6
    ],
-   "height_m": 2.742,
+   "height_m": 3.734,
    "object_height_m": 0.9,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 15.9,
+   "kb": 16.9,
    "phone_kb": 10.5,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
   },
   "props/gravestone_rounded": {
+   "key": "props/gravestone_rounded",
    "category": "props",
    "name": "gravestone_rounded",
    "dir": "props/gravestone_rounded/",
@@ -4240,16 +4263,17 @@
     1.35,
     2.0
    ],
-   "height_m": 2.758,
+   "height_m": 2.99,
    "object_height_m": 1.35,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 10.8,
-   "phone_kb": 7.2,
+   "kb": 15.4,
+   "phone_kb": 10.1,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
   },
   "props/gravestone_cross": {
+   "key": "props/gravestone_cross",
    "category": "props",
    "name": "gravestone_cross",
    "dir": "props/gravestone_cross/",
@@ -4269,16 +4293,17 @@
     1.35,
     2.0
    ],
-   "height_m": 2.758,
+   "height_m": 3.083,
    "object_height_m": 1.35,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 10.6,
-   "phone_kb": 7.8,
+   "kb": 15.0,
+   "phone_kb": 10.3,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
   },
   "props/gravestone_broken": {
+   "key": "props/gravestone_broken",
    "category": "props",
    "name": "gravestone_broken",
    "dir": "props/gravestone_broken/",
@@ -4298,16 +4323,17 @@
     1.35,
     2.0
    ],
-   "height_m": 2.758,
+   "height_m": 3.019,
    "object_height_m": 1.35,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 10.1,
-   "phone_kb": 6.6,
+   "kb": 13.0,
+   "phone_kb": 8.6,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
   },
   "props/hedge_dead": {
+   "key": "props/hedge_dead",
    "category": "props",
    "name": "hedge_dead",
    "dir": "props/hedge_dead/",
@@ -4327,16 +4353,17 @@
     1.5,
     0.9
    ],
-   "height_m": 3.69,
+   "height_m": 3.929,
    "object_height_m": 1.5,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 33.1,
-   "phone_kb": 18.2,
+   "kb": 41.4,
+   "phone_kb": 22.5,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
   },
   "props/hedge_overgrown": {
+   "key": "props/hedge_overgrown",
    "category": "props",
    "name": "hedge_overgrown",
    "dir": "props/hedge_overgrown/",
@@ -4356,16 +4383,17 @@
     1.5,
     0.9
    ],
-   "height_m": 4.109,
+   "height_m": 4.261,
    "object_height_m": 1.5,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 19.2,
-   "phone_kb": 11.3,
+   "kb": 17.1,
+   "phone_kb": 10.9,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
   },
   "props/mailbox_rusted": {
+   "key": "props/mailbox_rusted",
    "category": "props",
    "name": "mailbox_rusted",
    "dir": "props/mailbox_rusted/",
@@ -4385,11 +4413,11 @@
     1.4,
     0.7
    ],
-   "height_m": 1.644,
+   "height_m": 1.738,
    "object_height_m": 1.4,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 13.8,
-   "phone_kb": 10.3,
+   "kb": 19.1,
+   "phone_kb": 13.5,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -4411,11 +4439,11 @@
     12.07,
     3.8
    ],
-   "height_m": 12.516,
+   "height_m": 12.526,
    "object_height_m": 12.07,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 19.1,
-   "phone_kb": 12.0,
+   "kb": 19.4,
+   "phone_kb": 12.7,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -4437,16 +4465,17 @@
     9.36,
     4.5
    ],
-   "height_m": 10.055,
+   "height_m": 10.069,
    "object_height_m": 9.36,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 26.0,
-   "phone_kb": 16.4,
+   "kb": 26.7,
+   "phone_kb": 17.1,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
   },
   "props/power_pole_wires": {
+   "key": "props/power_pole_wires",
    "category": "props",
    "name": "power_pole_wires",
    "dir": "props/power_pole_wires/",
@@ -4466,11 +4495,11 @@
     9.0,
     4
    ],
-   "height_m": 9.364,
+   "height_m": 9.965,
    "object_height_m": 9.0,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 16.4,
-   "phone_kb": 11.3,
+   "kb": 17.4,
+   "phone_kb": 12.3,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -4492,16 +4521,17 @@
     8.58,
     4.4
    ],
-   "height_m": 9.372,
+   "height_m": 9.373,
    "object_height_m": 8.58,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 33.4,
-   "phone_kb": 17.4,
+   "kb": 33.7,
+   "phone_kb": 17.8,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
   },
   "props/stop_sign_gothic": {
+   "key": "props/stop_sign_gothic",
    "category": "props",
    "name": "stop_sign_gothic",
    "dir": "props/stop_sign_gothic/",
@@ -4521,11 +4551,11 @@
     2.7,
     0.4
    ],
-   "height_m": 2.924,
+   "height_m": 3.105,
    "object_height_m": 2.7,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 11.5,
-   "phone_kb": 8.4,
+   "kb": 14.9,
+   "phone_kb": 11.0,
    "thumb": "thumb.webp",
    "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
    "author": "Artbot2"
@@ -5965,31 +5995,1624 @@
    "thumb": "thumb.webp",
    "style": "painted 2.5D (concept sheet, buildings_v2)",
    "kind": "plague_house"
+  },
+  "props/gibbet_rotted": {
+   "key": "props/gibbet_rotted",
+   "category": "props",
+   "name": "gibbet_rotted",
+   "dir": "props/gibbet_rotted/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    2.6,
+    4.5,
+    1.4
+   ],
+   "height_m": 5.22,
+   "object_height_m": 4.5,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 22.1,
+   "phone_kb": 15.4,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/stocks_rotted": {
+   "key": "props/stocks_rotted",
+   "category": "props",
+   "name": "stocks_rotted",
+   "dir": "props/stocks_rotted/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    1.8,
+    1.2,
+    0.9
+   ],
+   "height_m": 2.442,
+   "object_height_m": 1.2,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 24.8,
+   "phone_kb": 15.6,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/wall_collapsed_a": {
+   "key": "props/wall_collapsed_a",
+   "category": "props",
+   "name": "wall_collapsed_a",
+   "dir": "props/wall_collapsed_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    4.0,
+    1.1,
+    1.95
+   ],
+   "height_m": 4.234,
+   "object_height_m": 1.1,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 21.2,
+   "phone_kb": 12.7,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/wall_collapsed_b": {
+   "key": "props/wall_collapsed_b",
+   "category": "props",
+   "name": "wall_collapsed_b",
+   "dir": "props/wall_collapsed_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    4.0,
+    2.3,
+    1.95
+   ],
+   "height_m": 4.404,
+   "object_height_m": 2.3,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 28.5,
+   "phone_kb": 17.5,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/wall_collapsed_c": {
+   "key": "props/wall_collapsed_c",
+   "category": "props",
+   "name": "wall_collapsed_c",
+   "dir": "props/wall_collapsed_c/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    3.2,
+    2.0,
+    3.15
+   ],
+   "height_m": 4.258,
+   "object_height_m": 2.0,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 28.3,
+   "phone_kb": 16.7,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/cart_overturned": {
+   "key": "props/cart_overturned",
+   "category": "props",
+   "name": "cart_overturned",
+   "dir": "props/cart_overturned/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    3.8,
+    2.3,
+    2.4
+   ],
+   "height_m": 4.537,
+   "object_height_m": 2.3,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 22.7,
+   "phone_kb": 14.6,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/haywain_rotted": {
+   "key": "props/haywain_rotted",
+   "category": "props",
+   "name": "haywain_rotted",
+   "dir": "props/haywain_rotted/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    5.6,
+    2.3,
+    2.8
+   ],
+   "height_m": 6.376,
+   "object_height_m": 2.3,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 28.7,
+   "phone_kb": 17.1,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/market_stall_burned": {
+   "key": "props/market_stall_burned",
+   "category": "props",
+   "name": "market_stall_burned",
+   "dir": "props/market_stall_burned/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    3.8,
+    2.4,
+    2.6
+   ],
+   "height_m": 4.347,
+   "object_height_m": 2.4,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 29.0,
+   "phone_kb": 19.3,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/shrine_toppled": {
+   "key": "props/shrine_toppled",
+   "category": "props",
+   "name": "shrine_toppled",
+   "dir": "props/shrine_toppled/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    2.6,
+    1.4,
+    2.2
+   ],
+   "height_m": 3.495,
+   "object_height_m": 1.4,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 19.1,
+   "phone_kb": 12.5,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/plague_cart": {
+   "key": "props/plague_cart",
+   "category": "props",
+   "name": "plague_cart",
+   "dir": "props/plague_cart/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    3.4,
+    2.1,
+    1.6
+   ],
+   "height_m": 3.884,
+   "object_height_m": 2.1,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 30.0,
+   "phone_kb": 18.5,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/well_crank_broken": {
+   "key": "props/well_crank_broken",
+   "category": "props",
+   "name": "well_crank_broken",
+   "dir": "props/well_crank_broken/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    2.6,
+    2.0,
+    2.0
+   ],
+   "height_m": 3.307,
+   "object_height_m": 2.0,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 25.8,
+   "phone_kb": 17.4,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/crates_scattered": {
+   "key": "props/crates_scattered",
+   "category": "props",
+   "name": "crates_scattered",
+   "dir": "props/crates_scattered/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    3.2,
+    1.3,
+    2.4
+   ],
+   "height_m": 3.724,
+   "object_height_m": 1.3,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 22.7,
+   "phone_kb": 14.2,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/gate_graveyard": {
+   "key": "props/gate_graveyard",
+   "category": "props",
+   "name": "gate_graveyard",
+   "dir": "props/gate_graveyard/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    3.2,
+    3.1,
+    2.0
+   ],
+   "height_m": 4.347,
+   "object_height_m": 3.1,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 38.5,
+   "phone_kb": 23.8,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/bridge_railing_broken": {
+   "key": "props/bridge_railing_broken",
+   "category": "props",
+   "name": "bridge_railing_broken",
+   "dir": "props/bridge_railing_broken/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    4.2,
+    1.25,
+    1.2
+   ],
+   "height_m": 4.474,
+   "object_height_m": 1.25,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 19.4,
+   "phone_kb": 13.1,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/barrels_smashed": {
+   "key": "props/barrels_smashed",
+   "category": "props",
+   "name": "barrels_smashed",
+   "dir": "props/barrels_smashed/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    2.6,
+    1.0,
+    2.0
+   ],
+   "height_m": 3.406,
+   "object_height_m": 1.0,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 21.3,
+   "phone_kb": 13.6,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "props/lantern_pole_crooked": {
+   "key": "props/lantern_pole_crooked",
+   "category": "props",
+   "name": "lantern_pole_crooked",
+   "dir": "props/lantern_pole_crooked/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    1.6,
+    3.5,
+    1.0
+   ],
+   "height_m": 3.809,
+   "object_height_m": 3.5,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 17.5,
+   "phone_kb": 12.8,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2"
+  },
+  "buildings/cottage_burned_out_n": {
+   "key": "buildings/cottage_burned_out_n",
+   "category": "buildings",
+   "name": "cottage_burned_out_n",
+   "dir": "buildings/cottage_burned_out_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    6.6,
+    6.1,
+    6.6
+   ],
+   "height_m": 10.318,
+   "object_height_m": 6.1,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 25.0,
+   "phone_kb": 16.1,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2",
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+  },
+  "buildings/cottage_thatch_sunken_n": {
+   "key": "buildings/cottage_thatch_sunken_n",
+   "category": "buildings",
+   "name": "cottage_thatch_sunken_n",
+   "dir": "buildings/cottage_thatch_sunken_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    6.9,
+    6.7,
+    7.2
+   ],
+   "height_m": 13.02,
+   "object_height_m": 6.7,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 18.6,
+   "phone_kb": 11.2,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2",
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+  },
+  "buildings/cottage_stone_gutted_n": {
+   "key": "buildings/cottage_stone_gutted_n",
+   "category": "buildings",
+   "name": "cottage_stone_gutted_n",
+   "dir": "buildings/cottage_stone_gutted_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    6.6,
+    7.2,
+    8.0
+   ],
+   "height_m": 11.592,
+   "object_height_m": 7.2,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 21.2,
+   "phone_kb": 13.3,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2",
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+  },
+  "buildings/croft_collapsed_n": {
+   "key": "buildings/croft_collapsed_n",
+   "category": "buildings",
+   "name": "croft_collapsed_n",
+   "dir": "buildings/croft_collapsed_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    6.6,
+    4.42,
+    8.6
+   ],
+   "height_m": 12.837,
+   "object_height_m": 4.42,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 13.8,
+   "phone_kb": 8.9,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2",
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+  },
+  "buildings/longhouse_ruined_n": {
+   "key": "buildings/longhouse_ruined_n",
+   "category": "buildings",
+   "name": "longhouse_ruined_n",
+   "dir": "buildings/longhouse_ruined_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    6.8,
+    5.18,
+    8.2
+   ],
+   "height_m": 13.848,
+   "object_height_m": 5.18,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 16.2,
+   "phone_kb": 9.5,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2",
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+  },
+  "buildings/farmhouse_burned_n": {
+   "key": "buildings/farmhouse_burned_n",
+   "category": "buildings",
+   "name": "farmhouse_burned_n",
+   "dir": "buildings/farmhouse_burned_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    6.6,
+    8.92,
+    9.0
+   ],
+   "height_m": 12.379,
+   "object_height_m": 8.92,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 26.4,
+   "phone_kb": 16.2,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2",
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+  },
+  "buildings/farmhouse_stone_ruined_n": {
+   "key": "buildings/farmhouse_stone_ruined_n",
+   "category": "buildings",
+   "name": "farmhouse_stone_ruined_n",
+   "dir": "buildings/farmhouse_stone_ruined_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    9.2,
+    8.5,
+    8.6
+   ],
+   "height_m": 14.306,
+   "object_height_m": 8.5,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 17.8,
+   "phone_kb": 11.4,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2",
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+  },
+  "buildings/farmhouse_sagging_n": {
+   "key": "buildings/farmhouse_sagging_n",
+   "category": "buildings",
+   "name": "farmhouse_sagging_n",
+   "dir": "buildings/farmhouse_sagging_n/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    7.8,
+    8.3,
+    8.8
+   ],
+   "height_m": 12.973,
+   "object_height_m": 8.3,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 24.2,
+   "phone_kb": 14.1,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2",
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+  },
+  "buildings/cottage_burned_out_m": {
+   "key": "buildings/cottage_burned_out_m",
+   "category": "buildings",
+   "name": "cottage_burned_out_m",
+   "dir": "buildings/cottage_burned_out_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    8.6,
+    7.0,
+    6.6
+   ],
+   "height_m": 11.934,
+   "object_height_m": 7.0,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 25.5,
+   "phone_kb": 17.0,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2",
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+  },
+  "buildings/cottage_thatch_sunken_m": {
+   "key": "buildings/cottage_thatch_sunken_m",
+   "category": "buildings",
+   "name": "cottage_thatch_sunken_m",
+   "dir": "buildings/cottage_thatch_sunken_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    8.9,
+    7.9,
+    7.2
+   ],
+   "height_m": 13.914,
+   "object_height_m": 7.9,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 18.7,
+   "phone_kb": 11.5,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2",
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+  },
+  "buildings/cottage_stone_gutted_m": {
+   "key": "buildings/cottage_stone_gutted_m",
+   "category": "buildings",
+   "name": "cottage_stone_gutted_m",
+   "dir": "buildings/cottage_stone_gutted_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    8.6,
+    8.2,
+    8.0
+   ],
+   "height_m": 13.271,
+   "object_height_m": 8.2,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 20.4,
+   "phone_kb": 13.4,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2",
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+  },
+  "buildings/croft_collapsed_m": {
+   "key": "buildings/croft_collapsed_m",
+   "category": "buildings",
+   "name": "croft_collapsed_m",
+   "dir": "buildings/croft_collapsed_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    8.6,
+    5.06,
+    8.6
+   ],
+   "height_m": 14.598,
+   "object_height_m": 5.06,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 13.9,
+   "phone_kb": 8.9,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2",
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+  },
+  "buildings/longhouse_ruined_m": {
+   "key": "buildings/longhouse_ruined_m",
+   "category": "buildings",
+   "name": "longhouse_ruined_m",
+   "dir": "buildings/longhouse_ruined_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    8.8,
+    5.94,
+    8.2
+   ],
+   "height_m": 15.073,
+   "object_height_m": 5.94,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 15.9,
+   "phone_kb": 9.7,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2",
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+  },
+  "buildings/farmhouse_burned_m": {
+   "key": "buildings/farmhouse_burned_m",
+   "category": "buildings",
+   "name": "farmhouse_burned_m",
+   "dir": "buildings/farmhouse_burned_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    8.6,
+    9.76,
+    9.0
+   ],
+   "height_m": 13.556,
+   "object_height_m": 9.76,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 26.0,
+   "phone_kb": 16.2,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2",
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+  },
+  "buildings/farmhouse_stone_ruined_m": {
+   "key": "buildings/farmhouse_stone_ruined_m",
+   "category": "buildings",
+   "name": "farmhouse_stone_ruined_m",
+   "dir": "buildings/farmhouse_stone_ruined_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    11.2,
+    9.3,
+    8.6
+   ],
+   "height_m": 16.475,
+   "object_height_m": 9.3,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 17.3,
+   "phone_kb": 11.1,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2",
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+  },
+  "buildings/farmhouse_sagging_m": {
+   "key": "buildings/farmhouse_sagging_m",
+   "category": "buildings",
+   "name": "farmhouse_sagging_m",
+   "dir": "buildings/farmhouse_sagging_m/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    9.8,
+    9.2,
+    8.8
+   ],
+   "height_m": 14.642,
+   "object_height_m": 9.2,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 23.4,
+   "phone_kb": 13.9,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2",
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+  },
+  "buildings/cottage_burned_out_w": {
+   "key": "buildings/cottage_burned_out_w",
+   "category": "buildings",
+   "name": "cottage_burned_out_w",
+   "dir": "buildings/cottage_burned_out_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    10.6,
+    7.9,
+    6.6
+   ],
+   "height_m": 13.433,
+   "object_height_m": 7.9,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 26.4,
+   "phone_kb": 17.3,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2",
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+  },
+  "buildings/cottage_thatch_sunken_w": {
+   "key": "buildings/cottage_thatch_sunken_w",
+   "category": "buildings",
+   "name": "cottage_thatch_sunken_w",
+   "dir": "buildings/cottage_thatch_sunken_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    10.9,
+    9.1,
+    7.2
+   ],
+   "height_m": 16.012,
+   "object_height_m": 9.1,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 18.3,
+   "phone_kb": 11.1,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2",
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+  },
+  "buildings/cottage_stone_gutted_w": {
+   "key": "buildings/cottage_stone_gutted_w",
+   "category": "buildings",
+   "name": "cottage_stone_gutted_w",
+   "dir": "buildings/cottage_stone_gutted_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    10.6,
+    9.2,
+    8.0
+   ],
+   "height_m": 13.96,
+   "object_height_m": 9.2,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 23.5,
+   "phone_kb": 15.4,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2",
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+  },
+  "buildings/croft_collapsed_w": {
+   "key": "buildings/croft_collapsed_w",
+   "category": "buildings",
+   "name": "croft_collapsed_w",
+   "dir": "buildings/croft_collapsed_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    10.6,
+    5.7,
+    8.6
+   ],
+   "height_m": 16.557,
+   "object_height_m": 5.7,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 14.2,
+   "phone_kb": 9.3,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2",
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+  },
+  "buildings/longhouse_ruined_w": {
+   "key": "buildings/longhouse_ruined_w",
+   "category": "buildings",
+   "name": "longhouse_ruined_w",
+   "dir": "buildings/longhouse_ruined_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    10.8,
+    6.7,
+    8.2
+   ],
+   "height_m": 17.346,
+   "object_height_m": 6.7,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 15.5,
+   "phone_kb": 9.4,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2",
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+  },
+  "buildings/farmhouse_burned_w": {
+   "key": "buildings/farmhouse_burned_w",
+   "category": "buildings",
+   "name": "farmhouse_burned_w",
+   "dir": "buildings/farmhouse_burned_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    10.6,
+    10.6,
+    9.0
+   ],
+   "height_m": 14.911,
+   "object_height_m": 10.6,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 25.3,
+   "phone_kb": 16.3,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2",
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+  },
+  "buildings/farmhouse_stone_ruined_w": {
+   "key": "buildings/farmhouse_stone_ruined_w",
+   "category": "buildings",
+   "name": "farmhouse_stone_ruined_w",
+   "dir": "buildings/farmhouse_stone_ruined_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    13.2,
+    10.1,
+    8.6
+   ],
+   "height_m": 17.002,
+   "object_height_m": 10.1,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 17.0,
+   "phone_kb": 11.2,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2",
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+  },
+  "buildings/farmhouse_sagging_w": {
+   "key": "buildings/farmhouse_sagging_w",
+   "category": "buildings",
+   "name": "farmhouse_sagging_w",
+   "dir": "buildings/farmhouse_sagging_w/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    11.8,
+    10.1,
+    8.8
+   ],
+   "height_m": 17.106,
+   "object_height_m": 10.1,
+   "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
+   "kb": 21.3,
+   "phone_kb": 12.7,
+   "thumb": "thumb.webp",
+   "style": "2.5D pre-rendered, realistic-decrepit (Artbot2)",
+   "author": "Artbot2",
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (ArtBot buildings convention); 6/8/10 m wall width"
+  },
+  "props/clutter_rubble_a": {
+   "category": "props",
+   "name": "clutter_rubble_a",
+   "dir": "props/clutter_rubble_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    1.77,
+    0.9,
+    1.42
+   ],
+   "height_m": 0.9,
+   "kb": 148.4,
+   "phone_kb": 58.6,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, clutter set)",
+   "kind": "clutter",
+   "author": "ArtBot"
+  },
+  "props/clutter_rubble_b": {
+   "category": "props",
+   "name": "clutter_rubble_b",
+   "dir": "props/clutter_rubble_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    1.64,
+    0.6,
+    1.31
+   ],
+   "height_m": 0.6,
+   "kb": 62.4,
+   "phone_kb": 30.6,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, clutter set)",
+   "kind": "clutter",
+   "author": "ArtBot"
+  },
+  "props/clutter_rubble_c": {
+   "category": "props",
+   "name": "clutter_rubble_c",
+   "dir": "props/clutter_rubble_c/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    0.97,
+    0.5,
+    0.78
+   ],
+   "height_m": 0.5,
+   "kb": 123.9,
+   "phone_kb": 52.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, clutter set)",
+   "kind": "clutter",
+   "author": "ArtBot"
+  },
+  "props/clutter_beam_pile_a": {
+   "category": "props",
+   "name": "clutter_beam_pile_a",
+   "dir": "props/clutter_beam_pile_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    1.51,
+    0.8,
+    1.21
+   ],
+   "height_m": 0.8,
+   "kb": 83.5,
+   "phone_kb": 39.2,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, clutter set)",
+   "kind": "clutter",
+   "author": "ArtBot"
+  },
+  "props/clutter_beam_pile_b": {
+   "category": "props",
+   "name": "clutter_beam_pile_b",
+   "dir": "props/clutter_beam_pile_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    2.22,
+    1.1,
+    1.78
+   ],
+   "height_m": 1.1,
+   "kb": 89.0,
+   "phone_kb": 41.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, clutter set)",
+   "kind": "clutter",
+   "author": "ArtBot",
+   "flag": "34 is a mirror placeholder of the front (TaskBot gen tries failed); accepted for this low pile, replace if a real 3/4 lands"
+  },
+  "props/clutter_bone_scatter_a": {
+   "category": "props",
+   "name": "clutter_bone_scatter_a",
+   "dir": "props/clutter_bone_scatter_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    0.7,
+    0.3,
+    0.56
+   ],
+   "height_m": 0.3,
+   "kb": 98.4,
+   "phone_kb": 52.6,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, clutter set)",
+   "kind": "clutter",
+   "author": "ArtBot"
+  },
+  "props/clutter_bone_scatter_b": {
+   "category": "props",
+   "name": "clutter_bone_scatter_b",
+   "dir": "props/clutter_bone_scatter_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    1.35,
+    0.6,
+    1.08
+   ],
+   "height_m": 0.6,
+   "kb": 143.2,
+   "phone_kb": 63.5,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, clutter set)",
+   "kind": "clutter",
+   "author": "ArtBot"
+  },
+  "props/clutter_cart_wheel": {
+   "category": "props",
+   "name": "clutter_cart_wheel",
+   "dir": "props/clutter_cart_wheel/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    1.19,
+    0.9,
+    0.95
+   ],
+   "height_m": 0.9,
+   "kb": 140.3,
+   "phone_kb": 73.7,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, clutter set)",
+   "kind": "clutter",
+   "author": "ArtBot"
+  },
+  "props/clutter_grave_marker_a": {
+   "category": "props",
+   "name": "clutter_grave_marker_a",
+   "dir": "props/clutter_grave_marker_a/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    0.97,
+    0.45,
+    0.78
+   ],
+   "height_m": 0.45,
+   "kb": 85.4,
+   "phone_kb": 38.1,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, clutter set)",
+   "kind": "clutter",
+   "author": "ArtBot"
+  },
+  "props/clutter_grave_marker_b": {
+   "category": "props",
+   "name": "clutter_grave_marker_b",
+   "dir": "props/clutter_grave_marker_b/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    1.55,
+    0.8,
+    1.24
+   ],
+   "height_m": 0.8,
+   "kb": 93.8,
+   "phone_kb": 47.5,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, clutter set)",
+   "kind": "clutter",
+   "author": "ArtBot"
+  },
+  "props/clutter_hay_bale": {
+   "category": "props",
+   "name": "clutter_hay_bale",
+   "dir": "props/clutter_hay_bale/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    1.77,
+    0.6,
+    1.42
+   ],
+   "height_m": 0.6,
+   "kb": 77.3,
+   "phone_kb": 33.1,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, clutter set)",
+   "kind": "clutter",
+   "author": "ArtBot"
+  },
+  "props/clutter_chimney_stack": {
+   "category": "props",
+   "name": "clutter_chimney_stack",
+   "dir": "props/clutter_chimney_stack/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    2.42,
+    2.4,
+    1.94
+   ],
+   "height_m": 2.4,
+   "kb": 154.0,
+   "phone_kb": 82.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, clutter set)",
+   "kind": "clutter",
+   "author": "ArtBot"
+  },
+  "props/clutter_plague_sacks": {
+   "category": "props",
+   "name": "clutter_plague_sacks",
+   "dir": "props/clutter_plague_sacks/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    1.46,
+    0.9,
+    1.17
+   ],
+   "height_m": 0.9,
+   "kb": 96.1,
+   "phone_kb": 42.3,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, clutter set)",
+   "kind": "clutter",
+   "author": "ArtBot"
+  },
+  "props/clutter_dead_crows": {
+   "category": "props",
+   "name": "clutter_dead_crows",
+   "dir": "props/clutter_dead_crows/",
+   "frames": "frames.json",
+   "clips": [
+    "idle"
+   ],
+   "additive": false,
+   "views": [
+    "front",
+    "34",
+    "side",
+    "back"
+   ],
+   "size_m": [
+    0.62,
+    0.25,
+    0.5
+   ],
+   "height_m": 0.25,
+   "kb": 90.6,
+   "phone_kb": 41.9,
+   "thumb": "thumb.webp",
+   "style": "painted 2.5D (concept sheet, clutter set)",
+   "kind": "clutter",
+   "author": "ArtBot"
   }
- },
- "props": {
-  "note": "Artbot2 2.5D prop/tree billboards (pending ArtBot agreement on this key); each value is a key into entries",
-  "items": [
-   "props/barrels_rotten",
-   "props/cart_broken",
-   "props/fence_iron_cemetery",
-   "props/fence_picket_rot",
-   "props/fence_rail_split",
-   "props/gravestone_broken",
-   "props/gravestone_cross",
-   "props/gravestone_rounded",
-   "props/hedge_dead",
-   "props/hedge_overgrown",
-   "props/lamp_post_gaslamp",
-   "props/mailbox_rusted",
-   "props/market_stall_tattered",
-   "props/power_pole_wires",
-   "props/stop_sign_gothic",
-   "props/well_stone",
-   "trees/birch_live_1",
-   "trees/poplar_live_1",
-   "trees/spruce_live_1"
-  ]
  },
  "lords": {
   "lucifer": {
@@ -6010,13 +7633,14 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 3.4,
    "sigil": "sigil.png",
    "banner": "banner.webp",
    "phone": true,
-   "kb": 1004.5,
+   "kb": 1273.1,
    "thumb": "thumb.webp",
    "lore": "Paradise Lost; Binsfeld (pride)",
    "portrait": "portrait.webp"
@@ -6099,17 +7723,58 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 3.6,
    "sigil": "sigil.png",
    "banner": "banner.webp",
    "phone": true,
-   "kb": 943.3,
+   "kb": 1234.3,
    "thumb": "thumb.webp",
    "lore": "Job 41; Binsfeld (envy)",
    "portrait": "portrait.webp"
   }
+ },
+ "props": {
+  "note": "Artbot2 2.5D prop/tree billboards (pending ArtBot agreement on this key); each value is a key into entries",
+  "items": [
+   "props/barrels_rotten",
+   "props/barrels_smashed",
+   "props/bridge_railing_broken",
+   "props/cart_broken",
+   "props/cart_overturned",
+   "props/crates_scattered",
+   "props/fence_iron_cemetery",
+   "props/fence_picket_rot",
+   "props/fence_rail_split",
+   "props/gate_graveyard",
+   "props/gibbet_rotted",
+   "props/gravestone_broken",
+   "props/gravestone_cross",
+   "props/gravestone_rounded",
+   "props/haywain_rotted",
+   "props/hedge_dead",
+   "props/hedge_overgrown",
+   "props/lamp_post_gaslamp",
+   "props/lantern_pole_crooked",
+   "props/mailbox_rusted",
+   "props/market_stall_burned",
+   "props/market_stall_tattered",
+   "props/plague_cart",
+   "props/power_pole_wires",
+   "props/shrine_toppled",
+   "props/stocks_rotted",
+   "props/stop_sign_gothic",
+   "props/wall_collapsed_a",
+   "props/wall_collapsed_b",
+   "props/wall_collapsed_c",
+   "props/well_crank_broken",
+   "props/well_stone",
+   "trees/birch_live_1",
+   "trees/poplar_live_1",
+   "trees/spruce_live_1"
+  ]
  },
  "stalkers": {
   "butcher_hollow": {
@@ -6154,12 +7819,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 398.8,
+   "kb": 506.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6179,12 +7845,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 422.4,
+   "kb": 549.5,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6230,12 +7897,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 424.2,
+   "kb": 570.7,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6255,12 +7923,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 417.5,
+   "kb": 534.7,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6280,12 +7949,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 505.5,
+   "kb": 627.9,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6305,12 +7975,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 337.1,
+   "kb": 460.3,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6330,12 +8001,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 385.9,
+   "kb": 493.9,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6355,12 +8027,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 2.1,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 484.3,
+   "kb": 617.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6406,12 +8079,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 411.7,
+   "kb": 540.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6431,12 +8105,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.7,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 324.0,
+   "kb": 418.9,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6456,12 +8131,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 326.8,
+   "kb": 412.0,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6481,12 +8157,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 411.0,
+   "kb": 536.3,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6506,12 +8183,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 380.0,
+   "kb": 510.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6557,12 +8235,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 383.0,
+   "kb": 465.8,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6582,12 +8261,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 2.7,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 415.7,
+   "kb": 569.6,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6607,12 +8287,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 387.7,
+   "kb": 500.8,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6632,12 +8313,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 415.2,
+   "kb": 521.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6657,12 +8339,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 408.0,
+   "kb": 539.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6682,12 +8365,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 383.9,
+   "kb": 510.0,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6707,12 +8391,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 2.2,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 490.2,
+   "kb": 655.6,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6732,12 +8417,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 394.5,
+   "kb": 489.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6757,12 +8443,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.3,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 322.9,
+   "kb": 409.6,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6782,12 +8469,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 452.7,
+   "kb": 590.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6807,12 +8495,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 446.9,
+   "kb": 577.9,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6832,12 +8521,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 2.1,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 361.1,
+   "kb": 484.0,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -6857,12 +8547,13 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 1.85,
    "portrait": "portrait.webp",
    "phone": true,
-   "kb": 444.4,
+   "kb": 564.8,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   }

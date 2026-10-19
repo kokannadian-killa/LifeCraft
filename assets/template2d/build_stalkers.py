@@ -15,11 +15,12 @@ for i in ids:
     if os.path.exists(f'{ROOT}/{out}/frames.json') and not force: continue
     nm=i.replace('the_','The ').replace('_',' ').title().replace('The ','The '); info=INFO.get(i,{})
     SS=f'{T}/sources/stalkers'; av={v:{'src':os.path.relpath(f'{SS}/{i}_{v}.png' if os.path.exists(f'{SS}/{i}_{v}.png') else f'{d}/{v}.png',ROOT)} for v in ('front','34','back')}
+    ta.apply(f'stalkers/{i}',av,{})   # v42 accepted turnaround / New TaskBot views (before the per-character tweaks so a side view gets them too)
     if i=='the_long_man':   # hand-made head cut (fractions of the cut-out figure) + head rides the torso through the bend
-        for v,hf in LM_HEAD.items(): av[v]['head_frac']=list(hf)
+        for v,hf in LM_HEAD.items():
+            if v in av: av[v]['head_frac']=list(hf)
     if i=='fog_walker':   # wispy 34/back: rembg drops the mist -> soft background-difference alpha instead (keeps see-through fog + solid staff)
-        for v in ('front','34','back'): av[v].update(matting=None)   # v35: grey-bg fog sheets -> background-threshold cutout keeps the whole body; back eyes dimmed in sources/stalkers/fog_walker_back.png
-    ta.apply(f'stalkers/{i}',av,{})   # v42 accepted turnaround / New TaskBot views
+        for v in av: av[v].update(matting=None)   # v35: grey-bg fog sheets -> background-threshold cutout keeps the whole body; back eyes dimmed in sources/stalkers/fog_walker_back.png
     spec={'horde':'stalker','creature':i,'name':nm,'height_m':H.get(i,1.85),'out':out,'concept':av['front']['src'],'upscale':1,'max_h':1024,'mist_fade':0,'matting':'isnet-general-use','fill_holes':True,
       'island_frac':.03,'cell_h':192,'webp_q':54,'alpha_q':46,'aux_scale':.5,'normal_q':60,'emissive_q':45,'waist':.55,'clips':CL,'attack_lean':5 if i=='the_long_man' else 0,'head_follow':i=='the_long_man','head_r':.05 if i=='the_long_man' else .07,'vfx':{},'angle_views':av,
       'notes':'slasher-style Stalker ambush enemy (template2d/build_stalkers.py); dread over gore'}

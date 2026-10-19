@@ -15,19 +15,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 206368,
-  "34": 199458,
-  "back": 185710
+  "front": 205924,
+  "34": 198668,
+  "side": 133476,
+  "back": 185142
  },
- "atlas_total_kb": 577.7,
+ "atlas_total_kb": 706.3,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/the_drowned_bride/front.png",
   "views": {
    "front": "art-drop/modelsheets/stalkers/the_drowned_bride/front.png",
    "34": "art-drop/modelsheets/stalkers/the_drowned_bride/34.png",
+   "side": "art-drop/modelsheets/stalkers/the_drowned_bride/side.png",
    "back": "art-drop/modelsheets/stalkers/the_drowned_bride/back.png"
   }
  }

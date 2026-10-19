@@ -1,7 +1,7 @@
 <!doctype html><html><head><base href="/"></head><body style="margin:0;background:#000"><canvas id=c width=1280 height=720></canvas>
 <script type="module">
 // Artbot2 in-scene check: loads props/trees from assets/sprites/manifest.json via sprites25d.js, haunt FX + overlay fog/decals from art-drop/artbot2.
-// ?overlay=lucifer|beelzebub|leviathan|asmodeus  ?set=props|fx  ?phone=1
+// ?overlay=lucifer|beelzebub|leviathan|asmodeus  ?set=props|fx|buildings  ?phone=1
 import * as THREE from "/vendor/three.module.min.js";
 import * as SP from "/sprites25d.js";
 const q=new URLSearchParams(location.search), ov=q.get('overlay')||'lucifer', set=q.get('set')||'props'; if(q.get('phone')) SP.setPhone(true);
@@ -18,15 +18,17 @@ const pole=new THREE.Mesh(new THREE.BoxGeometry(.05,.05,1.8),new THREE.MeshBasic
 await SP.manifest(); const bbs=[], report=[];
 let items=[];
 if(set==='props') items=(SP.sprites.manifest.props||{items:[]}).items.map(k=>({k,p:SP.spriteFor(...k.split(/\/(.*)/s).slice(0,2))}));
+else if(set==='buildings') items=Object.entries(SP.sprites.manifest.entries).filter(([k,e])=>e.author==='Artbot2'&&e.category==='buildings').map(([k])=>({k,p:SP.spriteFor('buildings',k.slice(10))}));
 else items=['red_eyes','dust_gust','ghost_wagon'].map(n=>({k:'fx/'+n,p:SP.spriteFor('haunts_ab2',n)}));
 let x=0,row=0;
 for(const it of items){const def=await it.p; if(!def){report.push({k:it.k,err:'LOAD FAILED'});continue;}
   const b=SP.makeBillboard(def,{i:bbs.length}); const wdt=def.height*def.meta.cell[0]/def.meta.cell[1];
-  const obj=(def.entry&&def.entry.size_m)?def.entry.size_m[0]:wdt*.6; if(x+obj>22){x=0;row++;}
-  b.node.position.set(x+obj/2,row*9-4,0); x+=obj+1.2; world.add(b.node); bbs.push(b); const cl=Object.keys(def.meta.clips||{})[0]; if(cl&&b.play) b.play(cl);
+  const obj=(def.entry&&def.entry.size_m)?def.entry.size_m[0]:wdt*.6; const XL=set==='buildings'?44:22, RS=set==='buildings'?15:9; if(x+obj>XL){x=0;row++;}
+  b.node.position.set(x+obj/2,row*RS-4,0); x+=obj+1.2; world.add(b.node); bbs.push(b); const cl=Object.keys(def.meta.clips||{})[0]; if(cl&&b.play) b.play(cl);
   report.push({k:it.k,h_cell_m:+def.height.toFixed(2),obj_h:def.entry&&def.entry.object_height_m,views:Object.keys(def.views||{}),phone:SP.sprites.phone,additive:def.additive});}
 const cam=new THREE.PerspectiveCamera(42,1280/720,.1,300); cam.position.set(10,11,22); cam.lookAt(10,0,-6);
 if(set==='fx'){cam.position.set(5,3,8); cam.lookAt(5,1,-3);}
+if(set==='buildings'){cam.position.set(22,26,34); cam.lookAt(22,0,-30);}
 const cp=new THREE.Vector3(); let t=0;
 function frame(){t+=1/30; const p=cam.position.clone(); world.worldToLocal(p); for(const b of bbs) b.update&&b.update(1/30,p); R.render(sc,cam);}
 for(let i=0;i<20;i++) frame(); window.__report=report; window.__done=true;

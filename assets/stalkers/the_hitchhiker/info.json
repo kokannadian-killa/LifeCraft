@@ -15,19 +15,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 198064,
-  "34": 188994,
-  "back": 200490
+  "front": 197298,
+  "34": 188262,
+  "side": 127836,
+  "back": 200216
  },
- "atlas_total_kb": 573.8,
+ "atlas_total_kb": 696.9,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/the_hitchhiker/front.png",
   "views": {
    "front": "art-drop/modelsheets/stalkers/the_hitchhiker/front.png",
    "34": "art-drop/modelsheets/stalkers/the_hitchhiker/34.png",
+   "side": "art-drop/modelsheets/stalkers/the_hitchhiker/side.png",
    "back": "art-drop/modelsheets/stalkers/the_hitchhiker/back.png"
   }
  }

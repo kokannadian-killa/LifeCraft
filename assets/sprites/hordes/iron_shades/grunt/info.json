@@ -20,19 +20,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
   "front": 180002,
   "34": 159020,
+  "side": 61366,
   "back": 166140
  },
- "atlas_total_kb": 493.3,
+ "atlas_total_kb": 553.2,
  "source": {
   "concept": "art/template2d/sources/iron_shades/grunt_front.png",
   "views": {
    "front": "art/template2d/sources/iron_shades/grunt_front.png",
    "34": "art/template2d/sources/iron_shades/grunt_34.png",
+   "side": "art/template2d/sources/iron_shades/grunt_side.png",
    "back": "art/template2d/sources/iron_shades/grunt_back.png"
   }
  }

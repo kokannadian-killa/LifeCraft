@@ -1,0 +1,81 @@
+{
+ "clips": {
+  "idle": {
+   "start": 0,
+   "count": 1,
+   "fps": 1,
+   "loop": true
+  }
+ },
+ "cell": [
+  768,
+  768
+ ],
+ "cols": 1,
+ "rows": 1,
+ "atlas": [
+  768,
+  768
+ ],
+ "pivot_px": [
+  384.0,
+  762.0
+ ],
+ "maps": {
+  "albedo": "views/front/atlas_albedo.webp",
+  "normal": "views/front/atlas_normal.webp",
+  "emissive": "views/front/atlas_emissive.webp"
+ },
+ "view": "front",
+ "m_per_px": 0.004081632653061224,
+ "painted": true,
+ "notes": "painted concept sheet (GenerateImage, New TaskBot clutter set), rembg isnet + bg-difference cutout, readability lift; normal from painted luminance; warm accent in emissive",
+ "views": {
+  "front": {
+   "dir": "views/front/",
+   "cell": [
+    768,
+    768
+   ],
+   "mirror_of": null
+  },
+  "34": {
+   "dir": "views/34/",
+   "cell": [
+    768,
+    768
+   ],
+   "mirror_of": null
+  },
+  "side": {
+   "dir": "views/34/",
+   "cell": [
+    768,
+    768
+   ],
+   "mirror_of": "34"
+  },
+  "back": {
+   "dir": "views/front/",
+   "cell": [
+    768,
+    768
+   ],
+   "mirror_of": "front"
+  }
+ },
+ "kind": "clutter",
+ "size_m": [
+  2.42,
+  2.4,
+  1.94
+ ],
+ "height_m": 2.4,
+ "pivot_note": "pivot_px = base centre (world origin, common sheet baseline y=708) in each view",
+ "view_rule": "front |a|<=30, 34 30-70 (mirror x for the other side), side 70-110 = 34 mirrored-x (no side sheet), back >110 = front mirrored-x (no back sheet)",
+ "phone": {
+  "note": "views/<v>/phone/ = 50% atlases, same frames.json fields"
+ },
+ "source": "art-drop/modelsheets/clutter/chimney_stack/",
+ "design": "a collapsed stone and brick chimney stack, the top broken off and lying in pieces beside the leaning lower half, soot-stained"
+}

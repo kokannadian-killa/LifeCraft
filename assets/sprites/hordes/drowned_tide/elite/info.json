@@ -25,11 +25,11 @@
  ],
  "atlas_bytes": {
   "front": 242088,
-  "34": 198024,
-  "side": 96616,
+  "34": 186318,
+  "side": 187528,
   "back": 199202
  },
- "atlas_total_kb": 718.7,
+ "atlas_total_kb": 796.0,
  "source": {
   "concept": "art/template2d/sources/drowned_tide/elite_front.png",
   "views": {

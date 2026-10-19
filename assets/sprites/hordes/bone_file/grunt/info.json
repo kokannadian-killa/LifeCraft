@@ -20,19 +20,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
   "front": 241360,
   "34": 204864,
+  "side": 152122,
   "back": 215886
  },
- "atlas_total_kb": 646.6,
+ "atlas_total_kb": 795.1,
  "source": {
   "concept": "art/template2d/sources/bone_file/grunt_front.png",
   "views": {
    "front": "art/template2d/sources/bone_file/grunt_front.png",
    "34": "art/template2d/sources/bone_file/grunt_34.png",
+   "side": "art/template2d/sources/bone_file/grunt_side.png",
    "back": "art/template2d/sources/bone_file/grunt_back.png"
   }
  }

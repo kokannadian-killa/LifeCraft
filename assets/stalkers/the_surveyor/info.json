@@ -15,19 +15,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 247248,
-  "34": 223090,
-  "back": 226290
+  "front": 246398,
+  "34": 222250,
+  "side": 140792,
+  "back": 226354
  },
- "atlas_total_kb": 680.3,
+ "atlas_total_kb": 816.2,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/the_surveyor/front.png",
   "views": {
    "front": "art-drop/modelsheets/stalkers/the_surveyor/front.png",
    "34": "art-drop/modelsheets/stalkers/the_surveyor/34.png",
+   "side": "art-drop/modelsheets/stalkers/the_surveyor/side.png",
    "back": "art-drop/modelsheets/stalkers/the_surveyor/back.png"
   }
  }

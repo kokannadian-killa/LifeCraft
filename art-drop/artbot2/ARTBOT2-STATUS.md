@@ -133,3 +133,65 @@ Result now: 0 errors, 0 warnings.
 ### Contact sheets
 props_v6.png, props_v6_detail.png, tiling_v6.png (decals and terrain tiled 2x2), haunt_fx_v6.png (same FX art as v3).
 - Found while testing the resolver: origin/mapbot carries OLDER Artbot2 manifest entries (e.g. gravestone height_m 4.03). merge_manifest.py now always keeps artbot2's Artbot2 entries. After resolving, the artbot, mapbot and master merges all validate 0 errors (HEAD 41cbfba).
+
+## v7: realism pass (2026-10-19 ~4:00 AM MDT)
+### Materials
+New src/pbr_ab2.py: procedural Cycles materials replace the old flat noise materials.
+- **wood:** grain (distorted wave bands), splits along the grain, silvered weathered tones.
+- **stone:** mottled, with thin broken voronoi cracks.
+- **iron:** dark metal with rust blooms, vertical rust streaks, rust-driven roughness and metalness, and optional peeling paint (used on the stop sign).
+- **All of them:** bump, AO crevice darkening, pointiness edge wear, damp dirt gradient toward the base (glossier near the ground), and patchy lichen on up-facing faces.
+
+### Lighting
+48 samples (was 16), a soft dark sky fill for AO, and a softer key with a stronger rim.
+
+### Geometry
+Rusty nail heads on the picket fence; a chain on the well (replaces the rope).
+
+### Grave mound
+Dark damp earth (roughness 0.55) with about 70 sparse dead-grass blades. This applies to all three gravestones.
+
+### Checks
+- validate.py: 0 errors, 0 warnings.
+- scene.html: 4 overlays props + 2 overlays FX, each in hi + phone (_contact/scene_v7_*.png). All 22 sprites load, with no console errors or 404s.
+- Sizes: 392 KB hi and 253 KB phone for all 19 props/trees. That's about the same as v6.
+
+### Contact sheets
+props_v7.png, props_v7_detail.png, props_v6_vs_v7.png (v6 and v7 side by side, 3/4 view; front view for trees).
+
+### Still weak
+- Barrel tops and the well stone still read a little pale under the camera-key light.
+- The lamp post shaft is heavily rusted.
+- The live trees and hedges did not get the new materials (they use foliage materials).
+- These are still sprite-scale models: fine detail like nails and the chain barely reads at 128 px phone size.
+
+## v8 — 2026-10-18 (live trees/hedges realism, dark damp props, phone-readable details)
+- Trees (spruce/poplar/birch _live_1): pbr_ab2 bark (birch white peeling + black lenticels/marks, furrowed poplar, scaly spruce), leaf material with hue/value variation, ~8-11% dead brown clumps, canopy AO (dist .9). Blobs now ico-subdiv4 + clouds+voronoi displace, smooth shaded. 6-frame sway kept.
+- Hedges: hedge_overgrown uses leaf PBR (variation + dead patches + AO); hedge_dead = furrowed dead bark twigs + few dead-leaf clumps.
+- Barrels: dark damp wood tops (mean 60 vs 71). Well: darker damp stone (mean 70 vs 79), lichen. Lamp post: matte black iron, patchy rust only (new `matte` param on iron; lamp only).
+- Nails: bigger (r .022) orange-rust heads + rust stains; well chain 15 thick rust links — both read at phone 50%.
+- Validator 0 errors/0 warnings (22 entries); scene check hi+phone 0 errors. Props total 398.8 KB hi / 257.1 KB phone.
+- Sheets: _contact/props_v8.png, props_v8_detail.png, props_v7_vs_v8.png, phone_detail_v7_vs_v8.png, scene_v8_*.png.
+- Still weak: canopies still read as clumpy blob clusters (no leaf cards), overgrown hedge slightly clay-like, well stone still mid-grey under key light, lamp pole reads dark slate rather than true black after readability lift.
+
+## v9 part 1 — 2026-10-19 (now working for ArtBot; heavy-decrepit pass on the 16 existing props)
+- Materials: wood dirtier/darker with more lichen, stone soot + lichen, cast iron/sheet rust much heavier (mottled, not solid orange), stop sign paint more rusted.
+- New generic HEAVY DECAY pass in build25d_props.py: snapped uprights with splintered stumps + the broken-off piece lying on the ground (fences/cart), boolean chunks bitten out of stone/barrel/wood (pillar caps, headstones, barrel rims), splinters/stone chips scattered at the base.
+- Per prop: picket/cemetery bars more missing + bent; lamp more rust + smashed glass at base; well roof caved in, fallen shingles, dropped bucket; awning more torn + fallen pole; barrels burst staves, loose hoops, dark spill; more dead hedge clumps; mailbox shot through + tilted; power pole snapped/sagging crossarm; stop sign post bent, 13 bullet holes.
+- Validator 0/0, scene check hi+phone 0 errors. Sheet: _contact/props_v9_part1.png (v8 34-view vs v9 all views); scene_v9p1_*.png.
+
+## v9 part 2 — 2026-10-19 (16 new heavily-decrepit medieval props, props/)
+- New (src/props_v9.py, kinds v9_*): gibbet_rotted, stocks_rotted, wall_collapsed_a/b/c, cart_overturned (new name; cart_broken untouched), haywain_rotted, market_stall_burned (dying embers in emissive), shrine_toppled (one lit candle + coins = warm cue), plague_cart, well_crank_broken, crates_scattered (split coin pouch = warm loot cue), gate_graveyard, bridge_railing_broken, barrels_smashed, lantern_pole_crooked (amber lantern in emissive).
+- All have front/34/side/back, size_m, height_m (cell), object_height_m, base-centre pivot_px (v9 footprints re-centred on the origin), m_per_px, emissive, phone/ 50%. Manifest "props" index now 35 items (844.7 KB hi / 538.3 KB phone total).
+- Fixes carried in this commit: bhelp.box bakes loc/rot into the mesh, so the part-1 snap step now recentres the origin first (fence_picket_rot, fence_rail_split, cart_broken rebuilt); well_stone ring is now open (no cap over the water).
+- Validator 0 errors 0 warnings (38 entries); scene check hi+phone 0 errors. Sheet: _contact/props_v9_part2.png; scene_v9p2_*.png.
+- Weak: plague-cart shrouded bodies merge into one lumpy slab; shrine candle flame and coin glints are tiny at phone size; cool fill makes some cut/inner faces read bluish-white (crates, bridge end, well side); burned stall reads more "collapsed" than charred; walls' blocks are clean boxes (no mortar).
+- Part 3 note: ArtBot buildings _n/_m/_w = narrow/medium/wide footprint of the same building (e.g. cottage_stone 5.6/7.6/9.6 m wide, seeds 1/2/3).
+
+## v10 part 3 — 2026-10-19 (8 destroyed medieval cottages/farmhouses x _n/_m/_w = 24 buildings; part-2 fixes)
+- New buildings/ (src/props_v10.py, kinds v10_*, width arg 6/8/10 m = _n/_m/_w, seeds 1/2/3, matching ArtBot's narrow/medium/wide convention): cottage_burned_out, cottage_thatch_sunken, cottage_stone_gutted, croft_collapsed, longhouse_ruined, farmhouse_burned, farmhouse_stone_ruined, farmhouse_sagging. New names only; ArtBot's buildings untouched.
+- Half-collapsed roofs (caved front slopes + slumped roof slabs, bare charred rafters, broken ridges), burned beams + embers, sagging/racked timber frames (farmhouse_sagging upper storey racked over, prop beam), boolean-holed walls, rubble/ash mounds, fallen doors, hanging shutters, soot/damp streaks, one amber surviving window each (emissive).
+- Canonical frames.json per building (4 views, size_m, height_m=cell, object_height_m, base-centre pivot, m_per_px, emissive, phone/ 50%); manifest entries only (category buildings, author Artbot2), like ArtBot's.
+- Part-2 fixes: plague cart = 3 separate rope-bound shrouded bodies; burned stall properly charred; wall blocks irregular (bevel+displace) on a recessed mortar bed; fill light neutral (was blue) -> all 35 props re-rendered.
+- scene.html gained ?set=buildings. Validator 0/0 (62 entries); scene check hi+phone 0 errors. Sheets: _contact/buildings_v10_part3.png, props_v10_part2_fixes.png, scene_v10_*.png.
+- Weak: building walls are single slabs (stone texture reads as streaky grime, no coursed stone at 256 px); back views are plain; n/m/w differ mostly by width (same layout); interiors are just a dark ash floor; booleans skip roof shells (holes come from gable hole/slabs only).

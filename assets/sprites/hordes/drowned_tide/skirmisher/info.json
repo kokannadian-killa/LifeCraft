@@ -25,11 +25,11 @@
  ],
  "atlas_bytes": {
   "front": 176878,
-  "34": 151206,
-  "side": 68612,
+  "34": 142060,
+  "side": 131196,
   "back": 162878
  },
- "atlas_total_kb": 546.5,
+ "atlas_total_kb": 598.6,
  "source": {
   "concept": "art/template2d/sources/drowned_tide/skirmisher_front.png",
   "views": {

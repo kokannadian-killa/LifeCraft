@@ -20,19 +20,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
   "front": 207000,
-  "34": 164472,
+  "34": 139964,
+  "side": 126476,
   "back": 196022
  },
- "atlas_total_kb": 554.2,
+ "atlas_total_kb": 653.8,
  "source": {
   "concept": "art/template2d/sources/iron_shades/elite_front.png",
   "views": {
    "front": "art/template2d/sources/iron_shades/elite_front.png",
-   "34": "art/template2d/sources/iron_shades/elite_34.png",
+   "34": "art-drop/modelsheets/iron/elite_34_v2.png",
+   "side": "art/template2d/sources/iron_shades/elite_side.png",
    "back": "art/template2d/sources/iron_shades/elite_back.png"
   }
  }

@@ -15,19 +15,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 213986,
-  "34": 213470,
-  "back": 207496
+  "front": 212894,
+  "34": 212762,
+  "side": 131844,
+  "back": 207178
  },
- "atlas_total_kb": 620.1,
+ "atlas_total_kb": 746.8,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/stormcaller_sal/front.png",
   "views": {
    "front": "art-drop/modelsheets/stalkers/stormcaller_sal/front.png",
    "34": "art-drop/modelsheets/stalkers/stormcaller_sal/34.png",
+   "side": "art-drop/modelsheets/stalkers/stormcaller_sal/side.png",
    "back": "art-drop/modelsheets/stalkers/stormcaller_sal/back.png"
   }
  }

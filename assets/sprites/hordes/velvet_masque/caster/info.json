@@ -25,11 +25,11 @@
  ],
  "atlas_bytes": {
   "front": 178998,
-  "34": 154834,
-  "side": 75942,
+  "34": 153896,
+  "side": 151260,
   "back": 163328
  },
- "atlas_total_kb": 559.7,
+ "atlas_total_kb": 632.3,
  "source": {
   "concept": "art/template2d/sources/velvet_masque/caster_front.png",
   "views": {

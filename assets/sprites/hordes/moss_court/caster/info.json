@@ -20,19 +20,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 301128,
-  "34": 243888,
-  "back": 241634
+  "front": 299848,
+  "34": 243188,
+  "side": 96718,
+  "back": 240388
  },
- "atlas_total_kb": 768.2,
+ "atlas_total_kb": 859.5,
  "source": {
   "concept": "art/template2d/sources/moss_court/caster_front.png",
   "views": {
    "front": "art/template2d/sources/moss_court/caster_front.png",
    "34": "art/template2d/sources/moss_court/caster_34.png",
+   "side": "art/template2d/sources/moss_court/caster_side.png",
    "back": "art/template2d/sources/moss_court/caster_back.png"
   }
  }

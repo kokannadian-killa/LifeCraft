@@ -20,19 +20,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
   "front": 258854,
   "34": 227030,
+  "side": 156670,
   "back": 182508
  },
- "atlas_total_kb": 652.7,
+ "atlas_total_kb": 805.7,
  "source": {
   "concept": "art/template2d/sources/bone_file/caster_front.png",
   "views": {
    "front": "art/template2d/sources/bone_file/caster_front.png",
    "34": "art/template2d/sources/bone_file/caster_34.png",
+   "side": "art/template2d/sources/bone_file/caster_side.png",
    "back": "art/template2d/sources/bone_file/caster_back.png"
   }
  }

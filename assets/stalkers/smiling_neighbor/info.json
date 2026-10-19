@@ -15,19 +15,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 209280,
-  "34": 197978,
-  "back": 203578
+  "front": 208582,
+  "34": 197144,
+  "side": 96994,
+  "back": 203268
  },
- "atlas_total_kb": 596.5,
+ "atlas_total_kb": 689.4,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/smiling_neighbor/front.png",
   "views": {
    "front": "art-drop/modelsheets/stalkers/smiling_neighbor/front.png",
    "34": "art-drop/modelsheets/stalkers/smiling_neighbor/34.png",
+   "side": "art-drop/modelsheets/stalkers/smiling_neighbor/side.png",
    "back": "art-drop/modelsheets/stalkers/smiling_neighbor/back.png"
   }
  }

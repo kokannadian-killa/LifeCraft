@@ -1,0 +1,81 @@
+{
+ "clips": {
+  "idle": {
+   "start": 0,
+   "count": 1,
+   "fps": 1,
+   "loop": true
+  }
+ },
+ "cell": [
+  512,
+  512
+ ],
+ "cols": 1,
+ "rows": 1,
+ "atlas": [
+  512,
+  512
+ ],
+ "pivot_px": [
+  256.0,
+  506.0
+ ],
+ "maps": {
+  "albedo": "views/front/atlas_albedo.webp",
+  "normal": "views/front/atlas_normal.webp",
+  "emissive": "views/front/atlas_emissive.webp"
+ },
+ "view": "front",
+ "m_per_px": 0.00124297331223053,
+ "painted": true,
+ "notes": "painted concept sheet (GenerateImage, New TaskBot clutter set), rembg isnet + bg-difference cutout, readability lift; normal from painted luminance; warm accent in emissive",
+ "views": {
+  "front": {
+   "dir": "views/front/",
+   "cell": [
+    512,
+    512
+   ],
+   "mirror_of": null
+  },
+  "34": {
+   "dir": "views/34/",
+   "cell": [
+    512,
+    512
+   ],
+   "mirror_of": null
+  },
+  "side": {
+   "dir": "views/34/",
+   "cell": [
+    512,
+    512
+   ],
+   "mirror_of": "34"
+  },
+  "back": {
+   "dir": "views/front/",
+   "cell": [
+    512,
+    512
+   ],
+   "mirror_of": "front"
+  }
+ },
+ "kind": "clutter",
+ "size_m": [
+  0.62,
+  0.25,
+  0.5
+ ],
+ "height_m": 0.25,
+ "pivot_note": "pivot_px = base centre (world origin, common sheet baseline y=708) in each view",
+ "view_rule": "front |a|<=30, 34 30-70 (mirror x for the other side), side 70-110 = 34 mirrored-x (no side sheet), back >110 = front mirrored-x (no back sheet)",
+ "phone": {
+  "note": "views/<v>/phone/ = 50% atlases, same frames.json fields"
+ },
+ "source": "art-drop/modelsheets/clutter/dead_crows/",
+ "design": "a small stylised cluster of three dead black crows lying on their backs and sides on dry dirt among black feathers, clean and stylised, no blood, no gore"
+}

@@ -15,19 +15,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 185148,
-  "34": 156060,
-  "back": 179488
+  "front": 184158,
+  "34": 155814,
+  "side": 126172,
+  "back": 179044
  },
- "atlas_total_kb": 508.5,
+ "atlas_total_kb": 630.1,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/pale_jogger/front.png",
   "views": {
    "front": "art-drop/modelsheets/stalkers/pale_jogger/front.png",
    "34": "art-drop/modelsheets/stalkers/pale_jogger/34.png",
+   "side": "art-drop/modelsheets/stalkers/pale_jogger/side.png",
    "back": "art-drop/modelsheets/stalkers/pale_jogger/back.png"
   }
  }

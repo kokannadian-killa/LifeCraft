@@ -20,19 +20,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
   "front": 195078,
   "34": 146674,
+  "side": 123918,
   "back": 168642
  },
- "atlas_total_kb": 498.4,
+ "atlas_total_kb": 619.4,
  "source": {
   "concept": "art/template2d/sources/ash_walkers/grunt_front.png",
   "views": {
    "front": "art/template2d/sources/ash_walkers/grunt_front.png",
    "34": "art/template2d/sources/ash_walkers/grunt_34.png",
+   "side": "art/template2d/sources/ash_walkers/grunt_side.png",
    "back": "art/template2d/sources/ash_walkers/grunt_back.png"
   }
  }

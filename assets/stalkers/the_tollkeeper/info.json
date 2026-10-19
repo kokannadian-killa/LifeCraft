@@ -15,19 +15,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 250074,
-  "34": 219492,
-  "back": 223004
+  "front": 249854,
+  "34": 219026,
+  "side": 201112,
+  "back": 222400
  },
- "atlas_total_kb": 676.3,
+ "atlas_total_kb": 871.5,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/the_tollkeeper/front.png",
   "views": {
    "front": "art-drop/modelsheets/stalkers/the_tollkeeper/front.png",
    "34": "art-drop/modelsheets/stalkers/the_tollkeeper/34.png",
+   "side": "art-drop/modelsheets/stalkers/the_tollkeeper/side.png",
    "back": "art-drop/modelsheets/stalkers/the_tollkeeper/back.png"
   }
  }
