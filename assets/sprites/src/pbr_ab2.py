@@ -26,7 +26,7 @@ def _math(nt,op,a,b=None,clamp=True):
     return m.outputs[0]
 def _rng(nt,v,a,b,c=0.,d=1.):
     m=_n(nt,'ShaderNodeMapRange'); m.inputs['From Min'].default_value=a; m.inputs['From Max'].default_value=b; m.inputs['To Min'].default_value=c; m.inputs['To Max'].default_value=d; nt.links.new(v,m.inputs['Value']); return m.outputs['Result']
-def pbr(name,kind,tint=(1,1,1),paint=None,lichen=.5,dirt=.6,scale=1.):
+def pbr(name,kind,tint=(1,1,1),paint=None,lichen=.5,dirt=.6,scale=1.,rust_amt=1.,matte=0.):
     m=bpy.data.materials.new(name); m.use_nodes=True; nt=m.node_tree; L=nt.links.new; B=nt.nodes['Principled BSDF']
     tc=_n(nt,'ShaderNodeTexCoord'); mp=_n(nt,'ShaderNodeMapping'); mp.inputs['Scale'].default_value=(scale,scale,scale); L(tc.outputs['Object'],mp.inputs['Vector']); V=mp.outputs['Vector']
     nz=_n(nt,'ShaderNodeTexNoise',Scale=4.,Detail=8.,Roughness=.6); L(V,nz.inputs['Vector']); N=nz.outputs['Fac']
@@ -45,10 +45,35 @@ def pbr(name,kind,tint=(1,1,1),paint=None,lichen=.5,dirt=.6,scale=1.):
         cm=_math(nt,'MULTIPLY',_rng(nt,vo.outputs['Distance'],.0,.012,1,0),_rng(nt,fine.outputs['Fac'],.35,.6))   # thin, broken cracks
         col=_mix(nt,g.outputs[0],(.03,.03,.03),_math(nt,'MULTIPLY',cm,.95))
         h=_math(nt,'SUBTRACT',_math(nt,'ADD',N,_math(nt,'MULTIPLY',fine.outputs['Fac'],.5)),_math(nt,'MULTIPLY',cm,1.2),clamp=False); rough=.92; bs=.5; lichen=lichen*1.4
+    elif kind=='birch':   # white papery bark, black horizontal lenticels/marks, peeling tan curls
+        bm=_n(nt,'ShaderNodeMapping'); bm.inputs['Scale'].default_value=(3,3,26); L(tc.outputs['Object'],bm.inputs['Vector'])
+        mk=_n(nt,'ShaderNodeTexNoise',Scale=2.,Detail=3.); L(bm.outputs['Vector'],mk.inputs['Vector'])
+        marks=_math(nt,'MULTIPLY',_rng(nt,mk.outputs['Fac'],.6,.66),_rng(nt,N,.35,.55))
+        g=_ramp(nt,[(0,(.55,.53,.49)),(1,(.78,.76,.71))]); L(fine.outputs['Fac'],g.inputs[0])
+        peel=_rng(nt,N,.66,.7); col=_mix(nt,g.outputs[0],(.45,.3,.2),_math(nt,'MULTIPLY',peel,.8))
+        col=_mix(nt,col,(.02,.02,.02),marks); h=_math(nt,'ADD',_math(nt,'MULTIPLY',peel,.5),_math(nt,'MULTIPLY',marks,-.6),clamp=False); rough=.75; bs=.4; lichen=lichen*.6
+    elif kind=='furrow':  # rough deeply furrowed grey-brown bark (poplar/cottonwood)
+        fm=_n(nt,'ShaderNodeMapping'); fm.inputs['Scale'].default_value=(9,9,1.4); L(tc.outputs['Object'],fm.inputs['Vector'])
+        fv=_n(nt,'ShaderNodeTexVoronoi',feature='DISTANCE_TO_EDGE',Scale=2.); L(fm.outputs['Vector'],fv.inputs['Vector'])
+        ridge=_rng(nt,fv.outputs['Distance'],0,.18)
+        g=_ramp(nt,[(0,(.03,.028,.025)),(.4,(.14,.13,.115)),(1,(.26,.245,.22))]); L(ridge,g.inputs[0])
+        col=_mix(nt,g.outputs[0],(.6,.6,.6),_rng(nt,N,.5,.8,0,.5),'MULTIPLY'); h=_math(nt,'ADD',ridge,_math(nt,'MULTIPLY',fine.outputs['Fac'],.3)); rough=.95; bs=.9
+    elif kind=='scaly':   # spruce: thin red-brown plates with dark seams
+        sm=_n(nt,'ShaderNodeMapping'); sm.inputs['Scale'].default_value=(14,14,7); L(tc.outputs['Object'],sm.inputs['Vector'])
+        sv=_n(nt,'ShaderNodeTexVoronoi',feature='DISTANCE_TO_EDGE',Scale=1.); L(sm.outputs['Vector'],sv.inputs['Vector'])
+        plate=_rng(nt,sv.outputs['Distance'],0,.08)
+        g=_ramp(nt,[(0,(.025,.015,.01)),(.5,(.16,.085,.05)),(1,(.24,.14,.09))]); L(plate,g.inputs[0])
+        col=_mix(nt,g.outputs[0],(.5,.5,.5),_rng(nt,N,.55,.75,0,.5),'MULTIPLY'); h=_math(nt,'ADD',plate,_math(nt,'MULTIPLY',fine.outputs['Fac'],.3)); rough=.9; bs=.6
+    elif kind=='leaf':    # foliage: hue/value variation, dead brown patches, strong AO inside the canopy (set via tint)
+        lv=_n(nt,'ShaderNodeTexNoise',Scale=22.,Detail=4.); L(V,lv.inputs['Vector'])
+        g=_ramp(nt,[(0,(.015,.035,.012)),(.5,(.04,.085,.025)),(1,(.09,.13,.04))]); L(lv.outputs['Fac'],g.inputs[0])
+        dead=_rng(nt,N,.62,.7); dc=_ramp(nt,[(0,(.12,.07,.03)),(1,(.24,.16,.07))]); L(fine.outputs['Fac'],dc.inputs[0])
+        col=_mix(nt,g.outputs[0],dc.outputs[0],_math(nt,'MULTIPLY',dead,paint[0] if paint else .8))
+        h=_math(nt,'ADD',lv.outputs['Fac'],fine.outputs['Fac']); rough=.8; bs=.5; lichen=0.; dirt=0.
     else:   # iron: dark metal, rust blooms + vertical rust streaks, optional peeling paint
         st_m=_n(nt,'ShaderNodeMapping'); st_m.inputs['Scale'].default_value=(14,14,1.2); L(tc.outputs['Object'],st_m.inputs['Vector'])
         sn=_n(nt,'ShaderNodeTexNoise',Scale=3.,Detail=4.); L(st_m.outputs['Vector'],sn.inputs['Vector'])
-        rust=_math(nt,'MAXIMUM',_rng(nt,N,.52,.66),_rng(nt,sn.outputs['Fac'],.62,.74))
+        rust=_math(nt,'MAXIMUM',_rng(nt,N,.52+.14*(1-rust_amt),.66+.1*(1-rust_amt)),_rng(nt,sn.outputs['Fac'],.62+.12*(1-rust_amt),.74+.1*(1-rust_amt)))
         rc=_ramp(nt,[(0,(.10,.035,.015)),(.5,(.30,.11,.035)),(1,(.45,.2,.07))]); L(fine.outputs['Fac'],rc.inputs[0])
         base=(.05,.05,.055)
         if paint:
@@ -57,7 +82,7 @@ def pbr(name,kind,tint=(1,1,1),paint=None,lichen=.5,dirt=.6,scale=1.):
             col=_mix(nt,pc,rc.outputs[0],_math(nt,'MULTIPLY',peel,1.0)); h=_math(nt,'ADD',_math(nt,'MULTIPLY',peel,.6),fine.outputs['Fac'])
         else:
             col=_mix(nt,base,rc.outputs[0],rust); h=_math(nt,'ADD',_math(nt,'MULTIPLY',rust,.5),fine.outputs['Fac'])
-        L(_rng(nt,rust,0,1,.35 if not paint else .5,.95),B.inputs['Roughness']); L(_rng(nt,rust,0,1,.75,.1),B.inputs['Metallic']); rough=None; bs=.3; lichen=lichen*.3
+        L(_rng(nt,rust,0,1,(.35 if not paint else .5)+.4*matte,.95),B.inputs['Roughness']); L(_rng(nt,rust,0,1,.75-.45*matte,.1),B.inputs['Metallic']); rough=None; bs=.3; lichen=lichen*.3
     col=_mix(nt,col,tint,1.,'MULTIPLY')
     geo=_n(nt,'ShaderNodeNewGeometry')
     # lichen / moss on up-facing surfaces, patchy
@@ -69,7 +94,7 @@ def pbr(name,kind,tint=(1,1,1),paint=None,lichen=.5,dirt=.6,scale=1.):
     col=_mix(nt,col,(.035,.028,.02),_math(nt,'MULTIPLY',dz,_rng(nt,N,.2,.8,.6,1.)))
     # edge wear (pointiness) + AO crevices
     ew=_rng(nt,geo.outputs['Pointiness'],.53,.6,0,.25); col=_mix(nt,col,_mix(nt,col,(1.3,1.25,1.2),1.,'MULTIPLY'),ew)
-    ao=_n(nt,'ShaderNodeAmbientOcclusion',samples=8); ao.inputs['Distance'].default_value=.25; aof=_rng(nt,ao.outputs['AO'],0,1,.35,1)
+    ao=_n(nt,'ShaderNodeAmbientOcclusion',samples=8); ao.inputs['Distance'].default_value=.9 if kind=='leaf' else .25; aof=_rng(nt,ao.outputs['AO'],0,1,.12 if kind=='leaf' else .35,1)
     col=_mix(nt,col,_mix(nt,(0,0,0),(1,1,1),aof),1.,'MULTIPLY')
     L(col,B.inputs['Base Color'])
     if rough is not None: L(_rng(nt,dz,0,1,rough,rough-.35),B.inputs['Roughness'])   # damp = glossier near the ground

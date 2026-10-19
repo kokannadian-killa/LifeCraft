@@ -164,3 +164,12 @@ props_v7.png, props_v7_detail.png, props_v6_vs_v7.png (v6 and v7 side by side, 3
 - The lamp post shaft is heavily rusted.
 - The live trees and hedges did not get the new materials (they use foliage materials).
 - These are still sprite-scale models: fine detail like nails and the chain barely reads at 128 px phone size.
+
+## v8 — 2026-10-18 (live trees/hedges realism, dark damp props, phone-readable details)
+- Trees (spruce/poplar/birch _live_1): pbr_ab2 bark (birch white peeling + black lenticels/marks, furrowed poplar, scaly spruce), leaf material with hue/value variation, ~8-11% dead brown clumps, canopy AO (dist .9). Blobs now ico-subdiv4 + clouds+voronoi displace, smooth shaded. 6-frame sway kept.
+- Hedges: hedge_overgrown uses leaf PBR (variation + dead patches + AO); hedge_dead = furrowed dead bark twigs + few dead-leaf clumps.
+- Barrels: dark damp wood tops (mean 60 vs 71). Well: darker damp stone (mean 70 vs 79), lichen. Lamp post: matte black iron, patchy rust only (new `matte` param on iron; lamp only).
+- Nails: bigger (r .022) orange-rust heads + rust stains; well chain 15 thick rust links — both read at phone 50%.
+- Validator 0 errors/0 warnings (22 entries); scene check hi+phone 0 errors. Props total 398.8 KB hi / 257.1 KB phone.
+- Sheets: _contact/props_v8.png, props_v8_detail.png, props_v7_vs_v8.png, phone_detail_v7_vs_v8.png, scene_v8_*.png.
+- Still weak: canopies still read as clumpy blob clusters (no leaf cards), overgrown hedge slightly clay-like, well stone still mid-grey under key light, lamp pole reads dark slate rather than true black after readability lift.
