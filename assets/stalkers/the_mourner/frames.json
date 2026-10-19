@@ -62,6 +62,14 @@
    ],
    "mirror_of": null
   },
+  "side": {
+   "dir": "views/side/",
+   "cell": [
+    124,
+    215
+   ],
+   "mirror_of": null
+  },
   "back": {
    "dir": "views/back/",
    "cell": [

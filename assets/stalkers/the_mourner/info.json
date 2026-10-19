@@ -15,19 +15,22 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
-  "front": 213468,
-  "34": 187922,
-  "back": 196862
+  "front": 212542,
+  "34": 187236,
+  "side": 115844,
+  "back": 196468
  },
- "atlas_total_kb": 584.2,
+ "atlas_total_kb": 695.4,
  "source": {
   "concept": "art-drop/modelsheets/stalkers/the_mourner/front.png",
   "views": {
    "front": "art-drop/modelsheets/stalkers/the_mourner/front.png",
    "34": "art-drop/modelsheets/stalkers/the_mourner/34.png",
+   "side": "art-drop/modelsheets/stalkers/the_mourner/side.png",
    "back": "art-drop/modelsheets/stalkers/the_mourner/back.png"
   }
  }

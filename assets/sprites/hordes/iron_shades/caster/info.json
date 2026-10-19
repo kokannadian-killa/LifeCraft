@@ -25,11 +25,11 @@
  ],
  "atlas_bytes": {
   "front": 178316,
-  "34": 140524,
-  "side": 55742,
+  "34": 129538,
+  "side": 110188,
   "back": 167640
  },
- "atlas_total_kb": 529.5,
+ "atlas_total_kb": 572.0,
  "source": {
   "concept": "art/template2d/sources/iron_shades/caster_front.png",
   "views": {
