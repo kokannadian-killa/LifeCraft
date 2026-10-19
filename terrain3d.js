@@ -39,12 +39,12 @@ export const isReady = () => T.ready;
 export function apply(M) {
   if (!T.ready) return 0; let n = 0;
   for (const [kind, name] of Object.entries(KIND_TEX)) {
-    const m = M[kind], e = T.tex.get(name); if (!m || !e) continue;
+    const m = M[kind], e = T.tex.get(name); if (!m || !e || (window.__lcTerrSkip || []).includes(kind)) continue; // debug knob: __lcTerrSkip = [kinds]
     const own = kind === "ground"; // the ground plane sets its own repeat: clone so the shared tiles keep repeat 1
-    m.map = own ? e.a.clone() : e.a; m.normalMap = e.n ? (own ? e.n.clone() : e.n) : null; if (own) { m.map.needsUpdate = true; if (m.normalMap) m.normalMap.needsUpdate = true; } if (m.normalMap) m.normalScale = new THREE.Vector2(0.9, 0.9);
-    m.vertexColors = false; m.color.setRGB(1, 1, 1); m.userData.terrain = name; snow(m, e.tile); m.needsUpdate = true; n++;
+    m.map = own ? e.a.clone() : e.a; m.normalMap = e.n && kind !== "marsh" ? (own ? e.n.clone() : e.n) : null; // water: albedo only (big river polygons + normal + snow patch crashed SwiftShader downtown) if (own) { m.map.needsUpdate = true; if (m.normalMap) m.normalMap.needsUpdate = true; } if (m.normalMap) m.normalScale = new THREE.Vector2(0.9, 0.9);
+    m.vertexColors = false; m.color.setRGB(1, 1, 1); m.userData.terrain = name; if (kind !== "marsh") snow(m, e.tile); m.needsUpdate = true; n++;
   }
-  for (const [kind, name] of [["hedge", "hedge_dead"], ["tree", "bark_dead"]]) { const m = M[kind], e = T.tex.get(name); if (!m || !e) continue; m.map = e.a; m.normalMap = e.n; if (e.n) m.normalScale = new THREE.Vector2(0.8, 0.8); if (kind === "tree") m.color.setHex(0xb0a090); m.userData.terrain = name; m.needsUpdate = true; n++; }
+  for (const [kind, name] of [["hedge", "hedge_dead"], ["tree", "bark_dead"]]) { const m = M[kind], e = T.tex.get(name); if (!m || !e || (window.__lcTerrSkip || []).includes(kind)) continue; m.map = e.a; m.normalMap = e.n; if (e.n) m.normalScale = new THREE.Vector2(0.8, 0.8); if (kind === "tree") m.color.setHex(0xb0a090); m.userData.terrain = name; m.needsUpdate = true; n++; }
   return n;
 }
 // Snow dusting: sample the RGBA overlay in metres (vMapUv * tile / snow tile) and mix by its alpha.
