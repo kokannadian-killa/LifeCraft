@@ -1195,12 +1195,19 @@ const LOCAL_TILES = new Set(["16/12120_21209", "16/12120_21210", "16/12120_21211
 const CLASS_ALIAS = { necro: "Necromancer", necromancer: "Necromancer", sorc: "Sorcerer", sorcerer: "Sorcerer", assassin: "Assassin", sin: "Assassin", barb: "Barbarian", barbarian: "Barbarian", knight: "Holy Knight", "holy knight": "Holy Knight", "holy-knight": "Holy Knight" };
 // The player's figure everywhere: a selfie blend if they made one, otherwise their own class/gender/level art.
 function portrait() { return state.portrait || charArt(state.className, state.level, state.gender); }
-// Chase camera shows the player from behind; female back art falls back to the base class back.
-const BACK_KEY = { Necromancer: "necro", Sorcerer: "sorc", Assassin: "assassin", Barbarian: "barb", "Holy Knight": "knight" };
-function backArt(cls, gender) {
-  const k = BACK_KEY[cls] || "knight";
-  return gender === "female" && !backArt.missing ? `assets/back-${k}-f.png` : `assets/back-${k}.png`;
+// Third-person figure = Map Bot's class avatar (mapsprites.js): ArtBot v38+ player/<class>[_f] art, picked from the
+// same className/gender. The DOM hero (shown until the 3D avatar is drawn, or when WebGL is off / in the deep view) uses
+// that sprite's own views: back walking away, front walking toward, side when crossing. (It used the old pre-v38
+// assets/back-*.png, a different-looking character, and the 3D avatar fell back to the shared Wanderer while loading.)
+const AVATAR_SLUG = { Necromancer: "necromancer", Sorcerer: "sorcerer", Assassin: "assassin", Barbarian: "barbarian", "Holy Knight": "holy_knight" };
+function playerLook() { return { cls: state.className || "", gender: state.gender === "female" ? "female" : "male" }; }
+window.lcPlayerLook = playerLook; // live source of truth for mapsprites.js (the save in localStorage can lag or fail to write)
+function classAvatarArt(cls, gender, view) {
+  const slug = AVATAR_SLUG[cls];
+  const name = !slug ? "avatar" : gender === "female" && !classAvatarArt.noF[slug] ? slug + "_f" : slug;
+  return `assets/sprites/player/${name}/views/${view || "back"}/sprite.png`;
 }
+classAvatarArt.noF = {};
 function charArt(cls, level, gender) {
   // Pick the highest art tier the level has reached; every key in the map is a real file (10..80, 100 = top art).
   const pick = Math.max(10, Number(level) || 0);
@@ -2142,15 +2149,18 @@ function applyCamera() {
   const lift = Math.max(0, Math.min(1, geo.pitch / PITCH3D));
   if (torch) { torch.style.left = cam.ps.x + "px"; torch.style.top = cam.ps.y + "px"; }
   if (hero) {
-    const img = hero.querySelector("img"), src = backArt(state.className, state.gender);
-    if (!img.onerror) img.onerror = () => { if (/-f\.png$/.test(img.dataset.want || "")) { backArt.missing = true; img.setAttribute("src", backArt(state.className, "")); } };
-    if (img.dataset.want !== src) { img.dataset.want = src; img.setAttribute("src", src); }
-    hero.dataset.view = "back";
+    const img = hero.querySelector("img");
     const moving = !!(geo.walk || Object.keys(geo.keys).length || (geo.movedAt && performance.now() - geo.movedAt < 700));
     hero.classList.toggle("moving", moving);
-    // Travel direction relative to the camera: back view when walking away, mirrored when walking left.
+    // Travel direction relative to the camera: back view when walking away, front toward, side (mirrored when walking left).
     const rel = (((geo.moveHeading || 0) + geo.bearing) % 360 + 540) % 360 - 180;
-    hero.dataset.face = !moving || Math.abs(rel) < 35 ? "away" : Math.abs(rel) > 145 ? "toward" : rel < 0 ? "left" : "right";
+    const face = !moving || Math.abs(rel) < 35 ? "away" : Math.abs(rel) > 145 ? "toward" : rel < 0 ? "left" : "right";
+    const view = face === "away" ? "back" : face === "toward" ? "front" : "side", look = playerLook();
+    const src = classAvatarArt(look.cls, look.gender, view);
+    if (!img.onerror) img.onerror = () => { const m = /player\/(\w+)_f\//.exec(img.dataset.want || ""); if (m) { classAvatarArt.noF[m[1]] = true; img.dataset.want = ""; } };
+    if (img.dataset.want !== src) { img.dataset.want = src; img.setAttribute("src", src); }
+    hero.dataset.view = view;
+    hero.dataset.face = face;
     hero.dataset.cls = state.className || "";
     hero.querySelector("small").textContent = state.name || "";
     hero.style.left = cam.ps.x + "px"; hero.style.top = cam.ps.y + "px";
