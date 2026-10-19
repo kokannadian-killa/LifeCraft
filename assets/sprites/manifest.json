@@ -5077,12 +5077,13 @@
    "height_m": 10.551,
    "object_height_m": 6.1,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 88.7,
-   "phone_kb": 33.8,
+   "kb": 83.4,
+   "phone_kb": 32.9,
    "thumb": "thumb.webp",
    "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x chimney + back-wall cut (v12)"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x chimney + back-wall cut (v12)",
+   "back_note": "views/back = real painted back (v13, New TaskBot art), no longer the mirrored front"
   },
   "buildings/cottage_thatch_sunken_n": {
    "key": "buildings/cottage_thatch_sunken_n",
@@ -5108,12 +5109,13 @@
    "height_m": 11.11,
    "object_height_m": 6.7,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 94.1,
-   "phone_kb": 33.2,
+   "kb": 91.4,
+   "phone_kb": 31.8,
    "thumb": "thumb.webp",
    "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a +x lean-to and -x chimney (v12)"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a +x lean-to and -x chimney (v12)",
+   "back_note": "views/back = real painted back (v13, New TaskBot art), no longer the mirrored front"
   },
   "buildings/cottage_stone_gutted_n": {
    "key": "buildings/cottage_stone_gutted_n",
@@ -5139,12 +5141,13 @@
    "height_m": 10.82,
    "object_height_m": 7.2,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 81.4,
-   "phone_kb": 28.7,
+   "kb": 79.2,
+   "phone_kb": 28.8,
    "thumb": "thumb.webp",
    "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds back-wall chimney, -x front breach and rubble (v12)"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds back-wall chimney, -x front breach and rubble (v12)",
+   "back_note": "views/back = real painted back (v13, New TaskBot art), no longer the mirrored front"
   },
   "buildings/croft_collapsed_n": {
    "key": "buildings/croft_collapsed_n",
@@ -5170,12 +5173,13 @@
    "height_m": 12.863,
    "object_height_m": 4.42,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 43.3,
-   "phone_kb": 17.1,
+   "kb": 42.1,
+   "phone_kb": 16.6,
    "thumb": "thumb.webp",
    "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to and slumped thatch slab (v12)"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to and slumped thatch slab (v12)",
+   "back_note": "views/back = real painted back (v13, New TaskBot art), no longer the mirrored front"
   },
   "buildings/longhouse_ruined_n": {
    "key": "buildings/longhouse_ruined_n",
@@ -5201,12 +5205,13 @@
    "height_m": 11.942,
    "object_height_m": 5.18,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 61.6,
-   "phone_kb": 23.7,
+   "kb": 58.9,
+   "phone_kb": 22.7,
    "thumb": "thumb.webp",
    "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a mid chimney and +x lean-to (v12)"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a mid chimney and +x lean-to (v12)",
+   "back_note": "views/back = real painted back (v13, New TaskBot art), no longer the mirrored front"
   },
   "buildings/farmhouse_burned_n": {
    "key": "buildings/farmhouse_burned_n",
@@ -5232,12 +5237,13 @@
    "height_m": 12.965,
    "object_height_m": 8.92,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 73.7,
-   "phone_kb": 29.5,
+   "kb": 71.6,
+   "phone_kb": 29.0,
    "thumb": "thumb.webp",
    "style": "2.5D painted-over (v11: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (6/8/10 m) + different collapse side/chimney (v11)"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (6/8/10 m) + different collapse side/chimney (v11)",
+   "back_note": "views/back = real painted back (v13, New TaskBot art), no longer the mirrored front"
   },
   "buildings/farmhouse_stone_ruined_n": {
    "key": "buildings/farmhouse_stone_ruined_n",
@@ -5263,12 +5269,13 @@
    "height_m": 12.305,
    "object_height_m": 8.5,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 85.8,
+   "kb": 87.2,
    "phone_kb": 28.2,
    "thumb": "thumb.webp",
    "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to and +x chimney (v12)"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to and +x chimney (v12)",
+   "back_note": "views/back = real painted back (v13, New TaskBot art), no longer the mirrored front"
   },
   "buildings/farmhouse_sagging_n": {
    "key": "buildings/farmhouse_sagging_n",
@@ -5294,12 +5301,13 @@
    "height_m": 14.81,
    "object_height_m": 8.3,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 78.2,
-   "phone_kb": 29.9,
+   "kb": 73.8,
+   "phone_kb": 28.9,
    "thumb": "thumb.webp",
    "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to, chimney and prop beam (v12)"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to, chimney and prop beam (v12)",
+   "back_note": "views/back = real painted back (v13, New TaskBot art), no longer the mirrored front"
   },
   "buildings/cottage_burned_out_m": {
    "key": "buildings/cottage_burned_out_m",
@@ -5325,12 +5333,13 @@
    "height_m": 11.934,
    "object_height_m": 7.0,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 93.0,
-   "phone_kb": 36.9,
+   "kb": 88.2,
+   "phone_kb": 36.5,
    "thumb": "thumb.webp",
    "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x chimney + back-wall cut (v12)"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x chimney + back-wall cut (v12)",
+   "back_note": "views/back = real painted back (v13, New TaskBot art), no longer the mirrored front"
   },
   "buildings/cottage_thatch_sunken_m": {
    "key": "buildings/cottage_thatch_sunken_m",
@@ -5356,12 +5365,13 @@
    "height_m": 13.914,
    "object_height_m": 7.9,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 78.7,
-   "phone_kb": 29.2,
+   "kb": 75.4,
+   "phone_kb": 28.6,
    "thumb": "thumb.webp",
    "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a +x lean-to and -x chimney (v12)"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a +x lean-to and -x chimney (v12)",
+   "back_note": "views/back = real painted back (v13, New TaskBot art), no longer the mirrored front"
   },
   "buildings/cottage_stone_gutted_m": {
    "key": "buildings/cottage_stone_gutted_m",
@@ -5387,12 +5397,13 @@
    "height_m": 13.271,
    "object_height_m": 8.2,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 71.8,
-   "phone_kb": 26.5,
+   "kb": 67.0,
+   "phone_kb": 24.8,
    "thumb": "thumb.webp",
    "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds back-wall chimney, -x front breach and rubble (v12)"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds back-wall chimney, -x front breach and rubble (v12)",
+   "back_note": "views/back = real painted back (v13, New TaskBot art), no longer the mirrored front"
   },
   "buildings/croft_collapsed_m": {
    "key": "buildings/croft_collapsed_m",
@@ -5418,12 +5429,13 @@
    "height_m": 14.598,
    "object_height_m": 5.06,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 46.4,
-   "phone_kb": 18.5,
+   "kb": 44.6,
+   "phone_kb": 18.0,
    "thumb": "thumb.webp",
    "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to and slumped thatch slab (v12)"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to and slumped thatch slab (v12)",
+   "back_note": "views/back = real painted back (v13, New TaskBot art), no longer the mirrored front"
   },
   "buildings/longhouse_ruined_m": {
    "key": "buildings/longhouse_ruined_m",
@@ -5449,12 +5461,13 @@
    "height_m": 15.073,
    "object_height_m": 5.94,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 56.9,
-   "phone_kb": 21.8,
+   "kb": 55.9,
+   "phone_kb": 21.4,
    "thumb": "thumb.webp",
    "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a mid chimney and +x lean-to (v12)"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a mid chimney and +x lean-to (v12)",
+   "back_note": "views/back = real painted back (v13, New TaskBot art), no longer the mirrored front"
   },
   "buildings/farmhouse_burned_m": {
    "key": "buildings/farmhouse_burned_m",
@@ -5480,12 +5493,13 @@
    "height_m": 14.16,
    "object_height_m": 9.76,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 82.4,
-   "phone_kb": 32.5,
+   "kb": 78.2,
+   "phone_kb": 30.8,
    "thumb": "thumb.webp",
    "style": "2.5D painted-over (v11: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (6/8/10 m) + different collapse side/chimney (v11)"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (6/8/10 m) + different collapse side/chimney (v11)",
+   "back_note": "views/back = real painted back (v13, New TaskBot art), no longer the mirrored front"
   },
   "buildings/farmhouse_stone_ruined_m": {
    "key": "buildings/farmhouse_stone_ruined_m",
@@ -5511,12 +5525,13 @@
    "height_m": 16.475,
    "object_height_m": 9.3,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 65.8,
-   "phone_kb": 22.4,
+   "kb": 62.4,
+   "phone_kb": 21.6,
    "thumb": "thumb.webp",
    "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to and +x chimney (v12)"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to and +x chimney (v12)",
+   "back_note": "views/back = real painted back (v13, New TaskBot art), no longer the mirrored front"
   },
   "buildings/farmhouse_sagging_m": {
    "key": "buildings/farmhouse_sagging_m",
@@ -5542,12 +5557,13 @@
    "height_m": 14.642,
    "object_height_m": 9.2,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 94.7,
-   "phone_kb": 32.5,
+   "kb": 87.9,
+   "phone_kb": 30.9,
    "thumb": "thumb.webp",
    "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to, chimney and prop beam (v12)"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to, chimney and prop beam (v12)",
+   "back_note": "views/back = real painted back (v13, New TaskBot art), no longer the mirrored front"
   },
   "buildings/cottage_burned_out_w": {
    "key": "buildings/cottage_burned_out_w",
@@ -5573,12 +5589,13 @@
    "height_m": 14.361,
    "object_height_m": 7.9,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 90.3,
-   "phone_kb": 35.8,
+   "kb": 84.8,
+   "phone_kb": 34.9,
    "thumb": "thumb.webp",
    "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x chimney + back-wall cut (v12)"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x chimney + back-wall cut (v12)",
+   "back_note": "views/back = real painted back (v13, New TaskBot art), no longer the mirrored front"
   },
   "buildings/cottage_thatch_sunken_w": {
    "key": "buildings/cottage_thatch_sunken_w",
@@ -5604,12 +5621,13 @@
    "height_m": 16.297,
    "object_height_m": 9.1,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 79.5,
-   "phone_kb": 29.2,
+   "kb": 74.7,
+   "phone_kb": 28.0,
    "thumb": "thumb.webp",
    "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a +x lean-to and -x chimney (v12)"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a +x lean-to and -x chimney (v12)",
+   "back_note": "views/back = real painted back (v13, New TaskBot art), no longer the mirrored front"
   },
   "buildings/cottage_stone_gutted_w": {
    "key": "buildings/cottage_stone_gutted_w",
@@ -5635,12 +5653,13 @@
    "height_m": 15.389,
    "object_height_m": 9.2,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 83.7,
-   "phone_kb": 31.1,
+   "kb": 76.2,
+   "phone_kb": 28.7,
    "thumb": "thumb.webp",
    "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds back-wall chimney, -x front breach and rubble (v12)"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds back-wall chimney, -x front breach and rubble (v12)",
+   "back_note": "views/back = real painted back (v13, New TaskBot art), no longer the mirrored front"
   },
   "buildings/croft_collapsed_w": {
    "key": "buildings/croft_collapsed_w",
@@ -5666,12 +5685,13 @@
    "height_m": 15.83,
    "object_height_m": 5.7,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 53.0,
-   "phone_kb": 21.3,
+   "kb": 51.1,
+   "phone_kb": 20.5,
    "thumb": "thumb.webp",
    "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to and slumped thatch slab (v12)"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to and slumped thatch slab (v12)",
+   "back_note": "views/back = real painted back (v13, New TaskBot art), no longer the mirrored front"
   },
   "buildings/longhouse_ruined_w": {
    "key": "buildings/longhouse_ruined_w",
@@ -5697,12 +5717,13 @@
    "height_m": 17.381,
    "object_height_m": 6.7,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 57.2,
-   "phone_kb": 23.0,
+   "kb": 54.9,
+   "phone_kb": 22.5,
    "thumb": "thumb.webp",
    "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a mid chimney and +x lean-to (v12)"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a mid chimney and +x lean-to (v12)",
+   "back_note": "views/back = real painted back (v13, New TaskBot art), no longer the mirrored front"
   },
   "buildings/farmhouse_burned_w": {
    "key": "buildings/farmhouse_burned_w",
@@ -5728,12 +5749,13 @@
    "height_m": 15.981,
    "object_height_m": 10.6,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 87.2,
-   "phone_kb": 33.6,
+   "kb": 84.6,
+   "phone_kb": 33.4,
    "thumb": "thumb.webp",
    "style": "2.5D painted-over (v11: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (6/8/10 m) + different collapse side/chimney (v11)"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint (6/8/10 m) + different collapse side/chimney (v11)",
+   "back_note": "views/back = real painted back (v13, New TaskBot art), no longer the mirrored front"
   },
   "buildings/farmhouse_stone_ruined_w": {
    "key": "buildings/farmhouse_stone_ruined_w",
@@ -5759,12 +5781,13 @@
    "height_m": 18.578,
    "object_height_m": 10.1,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 70.6,
-   "phone_kb": 24.5,
+   "kb": 68.0,
+   "phone_kb": 23.6,
    "thumb": "thumb.webp",
    "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to and +x chimney (v12)"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to and +x chimney (v12)",
+   "back_note": "views/back = real painted back (v13, New TaskBot art), no longer the mirrored front"
   },
   "buildings/farmhouse_sagging_w": {
    "key": "buildings/farmhouse_sagging_w",
@@ -5790,12 +5813,13 @@
    "height_m": 18.105,
    "object_height_m": 10.1,
    "height_note": "height_m = full cell height in metres (sprites25d.js scales the whole cell to height_m)",
-   "kb": 81.6,
-   "phone_kb": 28.2,
+   "kb": 75.8,
+   "phone_kb": 26.9,
    "thumb": "thumb.webp",
    "style": "2.5D painted-over (v12: free GenerateImage over the Blender render), realistic-decrepit (Artbot2)",
    "author": "Artbot2",
-   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to, chimney and prop beam (v12)"
+   "variant_note": "_n/_m/_w = narrow/medium/wide footprint; _n is mirrored (collapse on the other side); _w adds a -x lean-to, chimney and prop beam (v12)",
+   "back_note": "views/back = real painted back (v13, New TaskBot art), no longer the mirrored front"
   }
  },
  "lords": {
