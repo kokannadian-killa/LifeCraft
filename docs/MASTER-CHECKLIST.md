@@ -109,6 +109,10 @@ Rust, Android, Windows, and macOS host the same Sanctum. A feature that is done 
 - [x] Drop can be armor, weapon, rune, ring, torc, quest item, or a quest.
 - [x] Reward ritual: plate, clash frame, XP count, chime.
 - [x] Open a sealed cache from inventory.
+- [x] Random gear (GEAR-RANDOM-SPEC): every gear/jewel drop is its own copy with item level, rarity (Common to Mythic) and rolled stat lines; boss drops are Epic or better; old saves migrate deterministically.
+- [x] Per-copy wear ("Wear this copy") and rarity tiles in the Armory and Caches; battle reads the worn copy's rolls.
+- [x] Shadow Self gates (SHADOW-SPEC) at levels 10/25/40/60/80/100: level-ups stop at an uncleared gate, XP past it is banked, a toast replaces the level-up fanfare, and beating your Shadow releases the bank.
+- [x] Stalker ambushes (STALKERS-SPEC): Rare+ gear at x2 XP and gold, nothing lost on a defeat, gated by Scares 0-3.
 - [ ] Crafting recipes and materials.
 - [ ] Premium gems and a real-money receipt check.
 
