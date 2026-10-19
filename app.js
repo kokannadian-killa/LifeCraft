@@ -249,6 +249,7 @@ function render() {
   try {
     const view = document.getElementById("view");
     view.innerHTML = views[ui.view]();
+    if (render.lastView !== ui.view) { view.scrollTop = 0; render.lastView = ui.view; } // a new view opens at its top, not at the old view's scroll offset
     if (state.motion) { view.classList.remove("enter"); void view.offsetWidth; view.classList.add("enter"); dust(view); }
   } catch (error) {
     document.getElementById("view").innerHTML = `<section class="panel"><h2>The scroll snagged.</h2><p>${esc(error.message)}</p></section>`;
