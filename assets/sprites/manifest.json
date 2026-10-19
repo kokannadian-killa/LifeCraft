@@ -1308,13 +1308,8 @@
     "talk"
    ],
    "additive": false,
-   "views": [
-    "front",
-    "34",
-    "back"
-   ],
    "height_m": 1.7,
-   "kb": 58.2,
+   "kb": 29.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)"
   },
@@ -1488,9 +1483,6 @@
     "talk"
    ],
    "additive": false,
-   "views": [
-    "front"
-   ],
    "height_m": 1.8,
    "kb": 30.5,
    "thumb": "thumb.webp",
