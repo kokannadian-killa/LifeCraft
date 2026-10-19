@@ -1,0 +1,25 @@
+{
+ "eye_rgb": [
+  1.0,
+  0.133,
+  0.114
+ ],
+ "eye_px_per_atlas": {
+  "caster/views/34": 795,
+  "caster/views/34/phone": 342,
+  "caster/views/front": 1042,
+  "caster/views/front/phone": 602,
+  "elite/views/34": 145,
+  "elite/views/34/phone": 28,
+  "elite/views/front": 521,
+  "elite/views/front/phone": 244,
+  "grunt/views/34": 474,
+  "grunt/views/34/phone": 191,
+  "grunt/views/front": 464,
+  "grunt/views/front/phone": 392,
+  "skirmisher/views/34": 1,
+  "skirmisher/views/34/phone": 0,
+  "skirmisher/views/front": 16,
+  "skirmisher/views/front/phone": 3
+ }
+}

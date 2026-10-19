@@ -1,0 +1,39 @@
+{
+ "horde": "fallen_choir",
+ "creature": "elite",
+ "name": "Fallen Choir Elite",
+ "height_m": 2.4,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "injured",
+  "death"
+ ],
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 133562,
+  "34": 96112,
+  "back": 110118
+ },
+ "atlas_total_kb": 331.8,
+ "source": {
+  "concept": "art/template2d/sources/fallen_choir/elite_front.png",
+  "views": {
+   "front": "art/template2d/sources/fallen_choir/elite_front.png",
+   "34": "art/template2d/sources/fallen_choir/elite_34.png",
+   "back": "art/template2d/sources/fallen_choir/elite_back.png"
+  }
+ }
+}
