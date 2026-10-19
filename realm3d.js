@@ -684,7 +684,8 @@ export function frame(s) {
     if (s.heading != null) R.stats.wallAhead = wallAhead(me, s.heading, 18);
   }
   if (!FX.staged()) HAUNT.cameraFx(camera, dtf); else if (camera.zoom !== 1) { camera.zoom = 1; camera.updateProjectionMatrix(); }
-  renderer.render(R.scene, FX.camera() || camera);
+  if (!OVL.post(renderer, R.scene, FX.camera() || camera, R.lastFrameMs || 0)) renderer.render(R.scene, FX.camera() || camera);
+  R.lastFrameMs = performance.now() - t0; R.stats.lut = OVL.lutActive(); R.stats.overlayDecals = window.__lcOverlay.decalCount || 0;
   adaptResolution(performance.now() - t0);
   R.stats.dpr = R.dpr; R.stats.figures = R.figMeshes.size; R.stats.wanderers = R.wanderers.length;
   R.stats.calls = renderer.info.render.calls; R.stats.tris = renderer.info.render.triangles;
