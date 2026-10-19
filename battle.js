@@ -139,7 +139,7 @@ const HORDE_CONFIG = {
       ["How many times will you crawl back?", "I am what you hide. I am winning.", "Kneel and I'll make it quick."],
       ["You can't beat yourself. You never could.", "Every loss you've had, I kept.", "This is the last time you stand."]
     ] },
-  lordArtRoot: "art/lords/",
+  lordArtRoot: "assets/lords/", lordManifest: "assets/sprites/manifest.json", // ArtBot lords.<id> {dir, frames, sigil, banner, height_m}
   // Weekly boss: one per ISO week, horde picked deterministically from the week key (seeded), beatable once per week.
   boss: { enabled: true, hpMult: 1.15, hpPerLvl: 0.004, atkMult: 0.5, levelAdd: 0, xpMult: 3, goldMult: 3, minRarity: "Epic",
     spawnMin: 120, saveKey: "bossWins",
@@ -272,11 +272,21 @@ function isoWeek(d) {
   return d.getUTCFullYear() + "-W" + String(Math.ceil(((d - y0) / 86400000 + 1) / 7)).padStart(2, "0");
 }
 function lordOf(hordeId) { const L = HORDE_CONFIG.lords; for (const id of Object.keys(L)) if (L[id].hordes.includes(hordeId)) return id; return null; }
+// Lord art: ArtBot sprites manifest (assets/sprites/manifest.json) lords.<id>, paths relative to assets/ (dir) and dir (files).
+// Guarded: before/without the manifest we still try assets/lords/<id>/sigil.png + banner.webp; <img> onerror falls back to the emoji sigil.
+const LORD_ART = { m: null, tried: false };
+function loadLordManifest() {
+  if (LORD_ART.tried || typeof fetch !== "function" || !HORDE_CONFIG.lordManifest) return; LORD_ART.tried = true;
+  try { fetch(HORDE_CONFIG.lordManifest, { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).then((j) => { if (j && j.lords) LORD_ART.m = j.lords; }).catch(() => {}); } catch (e) {}
+}
 function lordArt(lordId) {
-  const dir = HORDE_CONFIG.lordArtRoot + lordId + "/", m = ART.manifest && (ART.manifest.lords || (ART.manifest.battle_ui || {}).lords);
-  const e = m && m[lordId], f = (x) => x ? (/^(assets|art)\//.test(x) ? x : "art/" + x) : null;
-  const sprite = e && e.dir ? { dir: f(e.dir).replace(/\/?$/, "/"), atlas: f(e.atlas), frames: f(e.frames) } : null;
-  return { dir, sigil: e && e.sigil ? f(e.sigil) : null, banner: e && e.banner ? f(e.banner) : null, overlay: sprite || uiArt("boss_overlay") };
+  loadLordManifest();
+  const m = LORD_ART.m || (ART.manifest && (ART.manifest.lords || (ART.manifest.battle_ui || {}).lords)), e = m && m[lordId];
+  const root = (x) => /^(assets|art)\//.test(x) ? x : "assets/" + x;
+  const dir = e && e.dir ? root(e.dir).replace(/\/?$/, "/") : HORDE_CONFIG.lordArtRoot + lordId + "/";
+  const f = (x, d) => { x = x || d; return x ? (/^(assets|art)\//.test(x) ? x : dir + x) : null; };
+  const sprite = e && e.frames ? { dir, frames: f(e.frames), atlas: e.atlas ? f(e.atlas) : null, clips: e.clips || null, views: e.views || null, height_m: e.height_m || null } : null;
+  return { dir, title: e && e.title || null, sigil: f(e && e.sigil, "sigil.png"), banner: f(e && e.banner, "banner.webp"), sprite, overlay: sprite || uiArt("boss_overlay"), fromManifest: !!e };
 }
 // Lords rotate weekly: ISO week number mod 4 over HORDE_CONFIG.lordOrder.
 function weeklyBoss(date) {
@@ -1012,7 +1022,7 @@ function lordBanner(b) {
   const L = b.lordId && HORDE_CONFIG.lords[b.lordId];
   if (!L) return `<div class="eyebrow">HORDE GATE</div>`;
   const art = lordArt(b.lordId), A = b.boss ? b.trait : b.aura;
-  return `<div class="lc-lord" data-lord="${b.lordId}" style="--lord:${L.color}" title="${esc(L.lore)}">${art.sigil ? `<img class="lc-lord-sigil" src="${art.sigil}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'lc-lord-sigil',textContent:'${L.sigil}'}))">` : `<b class="lc-lord-sigil">${L.sigil}</b>`}<span>${b.boss ? "THE LORD HIMSELF" : "LEGION OF " + esc(L.name.toUpperCase())}</span>${A ? `<small class="lc-lord-aura" title="${esc(A.tip)}">${esc(A.name)}</small>` : ""}</div>`;
+  return `<div class="lc-lord${art.banner ? " lc-lord-bn" : ""}" data-lord="${b.lordId}" style="--lord:${L.color};${art.banner ? `--banner:url('${art.banner}')` : ""}" title="${esc(L.lore)}">${art.sigil ? `<img class="lc-lord-sigil" src="${art.sigil}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'lc-lord-sigil',textContent:'${L.sigil}'}))">` : `<b class="lc-lord-sigil">${L.sigil}</b>`}<span>${b.boss ? "THE LORD HIMSELF" : "LEGION OF " + esc(L.name.toUpperCase())}</span>${A ? `<small class="lc-lord-aura" title="${esc(A.tip)}">${esc(A.name)}</small>` : ""}</div>`;
 }
 function paintBossOverlay() { const el = document.querySelector("#modal .lc-boss-overlay"); if (el && !el.classList.contains("on")) spriteSheet(el, uiArt("boss_overlay"), ["loop"]); }
 // ---- Battle stats/history (state.battleStats, versioned; migrate() fills missing fields, never drops data) ----
@@ -1050,7 +1060,7 @@ function openStats() {
   const total = st.wins + st.losses, pct = total ? Math.round(st.wins / total * 100) : 0;
   const bw = bossWinsState();
   const hordes = Object.keys(HORDE_CONFIG.lords).map((lid) => { const L = HORDE_CONFIG.lords[lid], n = L.hordes.reduce((a, h) => a + (st.byHorde[h] || 0), 0), bossN = Object.values(bw).filter((v) => v && v.lordId === lid).length;
-    return `<li class="lc-st-lord" style="--lord:${L.color}"><span><b class="lc-lord-sigil">${L.sigil}</b> ${esc(L.name)} <small>${esc(L.sin)}</small></span><b>${n}${bossN ? ` <small>· 👑${bossN}</small>` : ""}</b></li>` + L.hordes.map((id) => `<li class="lc-st-sub"><span>${esc(HORDE_ROSTER[id].name)}</span><b>${st.byHorde[id] || 0}</b></li>`).join(""); }).join("");
+    return `<li class="lc-st-lord" style="--lord:${L.color};--banner:url('${lordArt(lid).banner}')"><span><img class="lc-lord-sigil" src="${lordArt(lid).sigil}" alt="${L.sigil}" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'lc-lord-sigil',textContent:'${L.sigil}'}))"> ${esc(L.name)} <small>${esc(L.sin)}</small></span><b>${n}${bossN ? ` <small>· 👑${bossN}</small>` : ""}</b></li>` + L.hordes.map((id) => `<li class="lc-st-sub"><span>${esc(HORDE_ROSTER[id].name)}</span><b>${st.byHorde[id] || 0}</b></li>`).join(""); }).join("");
   const r = st.rarest;
   const rare = r ? `<div class="lc-st-rare ${rarityClass(r.rarity)} lc-chip"><span class="lc-r-badge">${esc(r.rarity)}${r.ilvl ? ` <small>Item level ${r.ilvl}</small>` : ""}</span><b class="lc-st-rname">${esc(r.name)}</b>${r.lines ? `<ul class="lc-r-lines">${r.lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}</div>` : `<p class="note">No drops yet. Win a fight!</p>`;
   const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "now" : m < 60 ? m + "m" : m < 1440 ? Math.round(m / 60) + "h" : Math.round(m / 1440) + "d"; };
@@ -1446,4 +1456,4 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
   setInterval(() => { try { if (STALK.lurker && !stalkerBusy()) { const r = lurkerStep(stand(), Date.now(), false); if (!r) paintUnease(); } } catch (e) {} }, 3000);
   document.addEventListener("click", (e) => { const t = e.target.closest && e.target.closest('[data-act="leave-battle"]'); if (t && battle && battle.stalker) stalkerEscape(battle); }, true);
 }
-window.LCBattle = { STALKERS, STALKER_CFG, stalkerStats, newStalkerBattle, stalkerTick, stalkerAmbush, openStalker, pickStalker, eligibleStalkers, inHours, scareLevel, uneaseLevel, stalkerArt, _stalk: STALK, shadowState, activeGate, shadowGateApply, shadowRelease, newShadowBattle, openShadow, shadowTaunt, lordOf, lordArt, bossWinsState, openStats, recordFight, battleStatsState, openTutorial, closeTutorial, tutorialSeen, TUTORIAL, weeklyBoss, isoWeek, ensureBoss, bossBeaten, uiArt, spriteSheet, rollGear, randomizeDrop, equippedRolls, rarityClass, decorateReveal, RARITY_ORDER, atkCurve, defCurve, typicalGear, battleStats, gearBonus, HAPTICS, get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };
+window.LCBattle = { _lordArt: LORD_ART, loadLordManifest, STALKERS, STALKER_CFG, stalkerStats, newStalkerBattle, stalkerTick, stalkerAmbush, openStalker, pickStalker, eligibleStalkers, inHours, scareLevel, uneaseLevel, stalkerArt, _stalk: STALK, shadowState, activeGate, shadowGateApply, shadowRelease, newShadowBattle, openShadow, shadowTaunt, lordOf, lordArt, bossWinsState, openStats, recordFight, battleStatsState, openTutorial, closeTutorial, tutorialSeen, TUTORIAL, weeklyBoss, isoWeek, ensureBoss, bossBeaten, uiArt, spriteSheet, rollGear, randomizeDrop, equippedRolls, rarityClass, decorateReveal, RARITY_ORDER, atkCurve, defCurve, typicalGear, battleStats, gearBonus, HAPTICS, get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };
