@@ -23,6 +23,7 @@ export const CLASS_SLUG = { Necromancer: "necromancer", Sorcerer: "sorcerer", As
 const CLASS_FILL = { necromancer: 0xb8ffd0, sorcerer: 0xb8d0ff, assassin: 0xffd9b8, barbarian: 0xffc8a0, holy_knight: 0xfff0c0 }; // fill-light tint, a hint of the class even on shared art
 const SAVE_KEY = "lifecraft.v1.sanctum";
 function readClass() {
+  try { const L = window.lcPlayerLook && window.lcPlayerLook(); if (L) return { cls: L.cls || "", gender: L.gender || "male" }; } catch {} // app.js live state (same source as the DOM hero)
   try { const j = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); return { cls: (j && j.className) || "", gender: (j && j.gender) || "male" }; } catch { return { cls: "", gender: "male" }; }
 }
 M.cls = readClass(); M.clsAt = 0;
@@ -30,10 +31,14 @@ const reClass = (d) => { const n = d && d.className != null ? { cls: d.className
 try { window.addEventListener("storage", (e) => { if (e.key === SAVE_KEY) reClass(); }); window.addEventListener("lifecraft:classchange", (e) => reClass(e.detail)); } catch {}
 // candidate sprite names, best first; peek() caches a miss, so missing art costs one manifest lookup
 function avatarDef() {
-  const now = performance.now(); if (now - M.clsAt > 1500) { M.clsAt = now; reClass(); }
+  const now = performance.now(); if (window.lcPlayerLook || now - M.clsAt > 1500) { M.clsAt = now; reClass(); }
   const slug = CLASS_SLUG[M.cls.cls] || (M.cls.cls ? String(M.cls.cls).toLowerCase().replace(/\W+/g, "_") : "");
   const names = slug ? (M.cls.gender === "female" ? [slug + "_f", slug] : [slug]) : [];
-  for (const n of names) { const d = peek("player", n); if (d) { M.stats.avatarArt = n; return d; } }
+  // Never stand in the shared Wanderer while the player's own class art is still loading: that showed the wrong
+  // character in third person (app.js keeps the DOM hero, drawn from the same class art, up until this one is ready).
+  M.miss = M.miss || {}; M.missCb = M.missCb || {}; let pending = false;
+  for (const n of names) { const d = peek("player", n, M.missCb[n] || (M.missCb[n] = (x) => { if (!x) M.miss[n] = 1; })); if (d) { M.stats.avatarArt = n; return d; } if (!M.miss[n]) pending = true; }
+  if (pending) { M.stats.avatarArt = "loading"; return null; }
   M.stats.avatarArt = "avatar"; return peek("player", "avatar", () => { M.avatarFail = false; });
 }
 M.avatarDef = avatarDef; // worldfx's battle stage uses the same class art
