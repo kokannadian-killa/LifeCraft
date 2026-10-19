@@ -41,16 +41,19 @@ export function setDetail(near) {
   near = !!near; if (S.force || S.devPhone || near === S.near) return false;
   S.near = near; S.phone = !near; S.detailSwaps = (S.detailSwaps || 0) + 1; return true;
 }
-// downscale an atlas whose long side exceeds S.cap (UVs are normalised, so the frames.json cell math is unchanged)
+// downscale an atlas whose long side exceeds S.cap (UVs are normalised, so the frames.json cell math is unchanged).
+// createImageBitmap resize, not a 2D canvas: canvas-backed textures blew up SwiftShader renderers. The bitmap is
+// flipped at decode (WebGL ignores UNPACK_FLIP_Y for ImageBitmap), so flipY is turned off on the texture.
 function capImage(t) {
-  const im = t.image; if (!im || !im.width) return; const big = Math.max(im.width, im.height); if (big <= S.cap) return;
-  try { const k = S.cap / big, c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
-    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; S.capped++; } catch (e) {}
+  const im = t.image; if (!im || !im.width || typeof createImageBitmap !== "function") return null; const big = Math.max(im.width, im.height); if (big <= S.cap) return null;
+  const k = S.cap / big, w = Math.max(1, Math.round(im.width * k)), h = Math.max(1, Math.round(im.height * k));
+  return createImageBitmap(im, { resizeWidth: w, resizeHeight: h, resizeQuality: "high", imageOrientation: "flipY", premultiplyAlpha: "none" })
+    .then((bm) => { t.image = bm; t.flipY = false; t.needsUpdate = true; S.capped++; }).catch(() => {});
 }
 const texL = new THREE.TextureLoader();
 function baseTex(url, srgb) {
   let e = S.tex.get(url);
-  if (!e) { let ok; e = { t: null, refs: 0, ready: new Promise((r) => (ok = r)) }; e.t = texL.load(url, (t) => { capImage(t); S.loads++; ok(true); }, undefined, () => { e.failed = true; ok(false); }); if (srgb) e.t.colorSpace = THREE.SRGBColorSpace; e.t.anisotropy = 4; S.tex.set(url, e); }
+  if (!e) { let ok; e = { t: null, refs: 0, ready: new Promise((r) => (ok = r)) }; e.t = texL.load(url, (t) => { const p = capImage(t); S.loads++; if (p) p.then(() => ok(true)); else ok(true); }, undefined, () => { e.failed = true; ok(false); }); if (srgb) e.t.colorSpace = THREE.SRGBColorSpace; e.t.anisotropy = 4; S.tex.set(url, e); }
   return e;
 }
 const absU = (dir, f) => (f ? (/^(data:|blob:|\/|https?:)/.test(f) || f.startsWith("assets/") ? f : dir + f) : null);
@@ -161,6 +164,18 @@ function sweep(force) {
   }
 }
 setInterval(sweep, 10000);
+// Free a removed subtree's own geometries / materials (procedural fallbacks, per-event meshes). Skips billboard
+// subtrees (release() owns those), anything in `shared` (values, one level of nesting) and userData.keep / .shared.
+export function freeTree(root, shared) {
+  if (!root) return; const keep = new Set();
+  for (const v of Object.values(shared || {})) { if (v && typeof v === "object") { keep.add(v); if (!v.isBufferGeometry && !v.isMaterial && !v.isTexture) for (const w of Object.values(v)) keep.add(w); } }
+  const own = (x) => x && !keep.has(x) && !(x.userData && (x.userData.keep || x.userData.shared));
+  const walk = (o) => { if (o.userData && o.userData.billboard) return;
+    if (o.geometry && own(o.geometry)) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose();
+    for (const m of [].concat(o.material || [])) if (own(m)) m.dispose();
+    for (const c of o.children) walk(c); };
+  walk(root);
+}
 // realm3d calls this on a location jump and when the 3D view is left: drop every def nothing shows right now
 export function sweepUnused() { const n = S.disposed; sweep(true); return S.disposed - n; }
 export function _sweepNow(ageMs = 0) { for (const rec of S.defs.values()) rec.last = Math.min(rec.last, performance.now() - 30000 - ageMs); sweep(); }
