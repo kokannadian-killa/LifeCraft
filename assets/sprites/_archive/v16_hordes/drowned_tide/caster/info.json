@@ -1,0 +1,39 @@
+{
+ "horde": "drowned_tide",
+ "creature": "caster",
+ "name": "Drowned Tide Caster",
+ "height_m": 1.85,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "injured",
+  "death"
+ ],
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 122344,
+  "34": 103262,
+  "back": 89272
+ },
+ "atlas_total_kb": 307.5,
+ "source": {
+  "concept": "art/template2d/sources/drowned_tide/caster_front.png",
+  "views": {
+   "front": "art/template2d/sources/drowned_tide/caster_front.png",
+   "34": "art/template2d/sources/drowned_tide/caster_34.png",
+   "back": "art/template2d/sources/drowned_tide/caster_back.png"
+  }
+ }
+}

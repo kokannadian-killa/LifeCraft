@@ -1,0 +1,40 @@
+{
+ "horde": "player",
+ "creature": "avatar",
+ "name": "Wanderer",
+ "height_m": 1.75,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "run",
+  "attack",
+  "hurt",
+  "victory",
+  "injured",
+  "death"
+ ],
+ "vfx": {
+  "victory": "loot_glint"
+ },
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 122946,
+  "34": 99912,
+  "back": 107036
+ },
+ "atlas_total_kb": 322.2,
+ "source": {
+  "concept": "art/template2d/sources/chars/avatar_front.png",
+  "views": {
+   "front": "art/template2d/sources/chars/avatar_front.png",
+   "34": "art/template2d/sources/chars/avatar_34.png",
+   "back": "art/template2d/sources/chars/avatar_back.png"
+  }
+ }
+}

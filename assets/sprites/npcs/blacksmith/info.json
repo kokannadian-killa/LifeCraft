@@ -1,0 +1,32 @@
+{
+ "horde": "npc",
+ "creature": "blacksmith",
+ "name": "Brann the Blacksmith",
+ "height_m": 1.8,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "talk"
+ ],
+ "vfx": {},
+ "views": [
+  "front",
+  "34",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 32296,
+  "34": 24972,
+  "back": 23716
+ },
+ "atlas_total_kb": 79.1,
+ "source": {
+  "concept": "art/template2d/sources/chars/blacksmith_front.png",
+  "views": {
+   "front": "art/template2d/sources/chars/blacksmith_front.png",
+   "34": "art/template2d/sources/chars/blacksmith_34.png",
+   "back": "art/template2d/sources/chars/blacksmith_back.png"
+  }
+ }
+}
