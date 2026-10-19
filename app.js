@@ -1784,7 +1784,7 @@ function realmParse(json) {
       const h = t.highway;
       const k = /motorway|trunk|primary|secondary|tertiary/.test(h) ? "major" : /residential|unclassified|living_street|service|road/.test(h) ? "minor" : /footway|path|cycleway|steps|pedestrian|track|bridleway/.test(h) ? "path" : "";
       if (!k) continue;
-      f = { t: "r", k }; if (k === "path") f.hw = /footway|pedestrian|steps|cycleway/.test(h) ? (t.footway === "sidewalk" ? "sidewalk" : "footway") : "trail"; // terrain: sidewalk vs mud path
+      f = { t: "r", k }; if (/^(motorway|motorway_link)$/.test(h) || (h === "trunk" && t.motorroad === "yes")) f.mw = 1; /* no walkers on the lanes */ if (k === "path") f.hw = /footway|pedestrian|steps|cycleway/.test(h) ? (t.footway === "sidewalk" ? "sidewalk" : "footway") : "trail"; // terrain: sidewalk vs mud path
       if (h === "track" || /gravel|unpaved|dirt|compacted|ground|fine_gravel/.test(t.surface || "") || (h === "unclassified" && !t.surface)) { f.gravel = 1; if (h === "track") f.k = "minor"; }
     } else if (t.natural === "water" || t.waterway || t.natural === "wetland") f = { t: "w", k: t.waterway ? "line" : "area" };
     else if (t.amenity === "parking") f = { t: "g", k: "parking" };
