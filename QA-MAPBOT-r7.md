@@ -53,3 +53,22 @@ No clear one-line product bugs from this pass. Phone atlas gaps are ArtBot/asset
 - **Cause.** `sprites25d.js` `loadBillboard` asks every view for `views/<v>/phone/frames.json` when `S.phone` is set. A root-only sheet with no views block also gets `<dir>/phone/frames.json`. The disk audit on qa 626c57338 found no phone atlas on any of the 32 root-only entries: 5 chests, 11 haunts, 6 fx and 10 props (gravel_road_*, hay_bale, pumpjack, …). The 2 ravens have the same problem: their only view is a `mirror_of`, so they also fall through to the root probe. Every phone session therefore makes about 34 requests that 404.
 - **A tiny QA-side fix exists.** All of these entries keep `maps.albedo` at the root (`atlas_albedo.webp`). Every single-view sheet that does have a phone atlas (the 13 trees) keeps it under `views/<v>/`. So probing only when the albedo regex matches would remove the root-probe 404s without regressing trees.
 - **Why it isn't committed on qa.** Map Bot already committed a fix to the same lines: **origin/mapbot e2a947c8e** (2026-10-19 11:51 MDT), "request phone/frames.json only where declared (manifest phone/phone_kb, root frames phone, player/npcs)". It has been run through Map Bot's guarded sprites/haunts/map3d/e2e-map chain. A second edit to `sprites25d.js:87–94` on qa would conflict when master merges mapbot, and it would add nothing. Lily's rule is also not to merge mapbot ourselves. **Action: merge e2a947c8e into master. After it lands, the 404s should be gone.** The 404s still reproduced on qa during the chest-size runs (haunts/*, chests/mimic), as expected.
+
+## Follow-up: chest on-map size at Lee Ridge, Pixel 7 (Lily batch item 2)
+
+Setup: Pixel 7 at 412×915 CSS px (screens are 1082×2202), on the local qa tree with OSM fixtures and the GPS fixed at Lee Ridge. Script: `tools/qa-dev3/chest_size.py`, run via `e2e_guard.py --out chest-size6`, verdict PASS. Raw numbers are in `qa-shots/chest-size/measure.json`. All px below are CSS px.
+
+| View | Chest (marker / sprite) | Nearby building | Ratio |
+|---|---|---|---|
+| Top-down z16 (DOM map, `.field-cache` art) | 20.7 × 19.8 px ("Way chest") | house footprint next to it, 1.8 px away: 9.3 × 10.2 px. Others 14–20 px wide | chest ≈ 1–2× a house |
+| Top-down z17 | 41.4 × 39.6 px ("Bone casket") | house 12 px away: 22.3 × 17.2 px. Others 18–22 px | chest ≈ 2× a house |
+| Third-person z19.5 (standing 9 m S, 2.2 m E of the chest; chest 12.8 m from camera target) | projected 1.1 m frame = 57.3 × 49.6 px. **Visible chest ≈ 10–14 px** (crop) | cottage_stone_w 36 m behind it: frame 198 px tall, visible house ~250 px in shot. A house_w 26 m away: frame 665 px | at the same depth, 52 px/m → a 6–8 m house ≈ 310–420 px vs ≈ 25 px for the chest's art box |
+
+Screens: `qa-shots/chest-size/topdown-z16.jpg`, `topdown-z17.jpg`, `third-0-9m.jpg` (and `third-0-9m-crop.jpg`, chest boxed in pink), `third-1-9m.jpg`.
+
+**Verdict.**
+- **Top-down: fine.** Chests read as icons, 1–2× a house footprint.
+- **Third-person: still too small.** The chest is a ~10–14 px dark lump at 13 m, below the avatar's knee line. The house behind it is ~20× taller. No label shows in the third-0-9m shot. In an earlier run, standing straight behind the chest, the avatar covered it completely; only the "COMMON CHEST" tap label showed.
+  - The ArtBot chest sheet fills only 43 % of its frame height (69/160 px) and 49 % of its width. So the r7b `want` of 1.1 m gives a visible chest of only ~0.47 m.
+  - Suggested fix (Map Bot, `worldfx.js buildChest`): size on the visible art, not the frame. Use want ≈ 2.4–2.6 m of frame to get ~1.1 m of visible chest, or crop the sheet.
+- **Check also:** at measure time `o.sp` was unset on the chest record (`frameH_m` null in measure.json). The shape on screen looks more like the fallback box/GLB than the ArtBot billboard. Map Bot should confirm which path draws phone chests. The `chests/*` `phone/frames.json` 404 (item 1) could delay the sprite.

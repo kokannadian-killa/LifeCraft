@@ -1,0 +1,820 @@
+[
+ {
+  "what": "fx-wait",
+  "err": "Page.wait_for_function: Timeout 15000ms exceeded."
+ },
+ {
+  "what": "topdown-z16",
+  "full": false,
+  "dom": {
+   "zoom": 16,
+   "third": false,
+   "u": "27.97px",
+   "mpp": 1.4219203131010714,
+   "nChests": 12,
+   "nB": 900,
+   "pairs": [
+    {
+     "chest": {
+      "cls": "field-cache deep bb",
+      "label": "Iron cache",
+      "src": "assets/cache-deep-cut.png",
+      "nat": [
+       640,
+       607
+      ],
+      "rect": [
+       98.1,
+       325.7,
+       20.7,
+       19.8
+      ],
+      "c": [
+       108.42187881469727,
+       335.5843811035156
+      ],
+      "dMe": 107.02353872278692
+     },
+     "near": {
+      "d": 10.3,
+      "b": {
+       "cls": "rb home",
+       "rect": [
+        104.9,
+        335.7,
+        20,
+        15.7
+       ],
+       "c": [
+        114.9000015258789,
+        343.5500030517578
+       ]
+      }
+     }
+    },
+    {
+     "chest": {
+      "cls": "field-cache deep bb",
+      "label": "Iron cache",
+      "src": "assets/cache-deep-cut.png",
+      "nat": [
+       640,
+       607
+      ],
+      "rect": [
+       325.6,
+       294.3,
+       20.7,
+       19.8
+      ],
+      "c": [
+       335.92189025878906,
+       304.1781311035156
+      ],
+      "dMe": 150.1314195002077
+     },
+     "near": {
+      "d": 36.4,
+      "b": {
+       "cls": "rb home",
+       "rect": [
+        335.1,
+        334.1,
+        14,
+        11.8
+       ],
+       "c": [
+        342.1000061035156,
+        340
+       ]
+      }
+     }
+    },
+    {
+     "chest": {
+      "cls": "field-cache deep bb",
+      "label": "Way chest",
+      "src": "assets/cache-deep-cut.png",
+      "nat": [
+       640,
+       607
+      ],
+      "rect": [
+       173,
+       525.2,
+       20.7,
+       19.8
+      ],
+      "c": [
+       183.34687042236328,
+       535.1312561035156
+      ],
+      "dMe": 157.3071479903595
+     },
+     "near": {
+      "d": 1.8,
+      "b": {
+       "cls": "rb home",
+       "rect": [
+        177.6,
+        531.4,
+        9.3,
+        10.2
+       ],
+       "c": [
+        182.25000762939453,
+        536.5
+       ]
+      }
+     }
+    },
+    {
+     "chest": {
+      "cls": "field-cache deep bb",
+      "label": "Moss trunk",
+      "src": "assets/cache-deep-cut.png",
+      "nat": [
+       640,
+       607
+      ],
+      "rect": [
+       144.7,
+       198.8,
+       20.7,
+       19.8
+      ],
+      "c": [
+       155.02811431884766,
+       208.7406234741211
+      ],
+      "dMe": 178.18454514078292
+     },
+     "near": {
+      "d": 125.2,
+      "b": {
+       "cls": "rb home",
+       "rect": [
+        132.9,
+        325.5,
+        20.9,
+        15.7
+       ],
+       "c": [
+        143.3499984741211,
+        333.3500061035156
+       ]
+      }
+     }
+    },
+    {
+     "chest": {
+      "cls": "field-cache deep bb",
+      "label": "Bone casket",
+      "src": "assets/cache-deep-cut.png",
+      "nat": [
+       640,
+       607
+      ],
+      "rect": [
+       256.9,
+       165.4,
+       20.7,
+       19.8
+      ],
+      "c": [
+       267.26564025878906,
+       175.2874984741211
+      ],
+      "dMe": 213.1648445361956
+     },
+     "near": {
+      "d": 173.2,
+      "b": {
+       "cls": "rb home",
+       "rect": [
+        193,
+        327.1,
+        14.4,
+        15.7
+       ],
+       "c": [
+        200.20000457763672,
+        334.9499969482422
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "gl": {
+   "zoom": null,
+   "u": null,
+   "nChests": null,
+   "err": "no realm",
+   "keys": null
+  },
+  "glChests": [],
+  "pair": null
+ },
+ {
+  "what": "topdown-z17",
+  "full": false,
+  "dom": {
+   "zoom": 17,
+   "third": false,
+   "u": "55.93px",
+   "mpp": 0.7109601565505357,
+   "nChests": 2,
+   "nB": 900,
+   "pairs": [
+    {
+     "chest": {
+      "cls": "field-cache deep bb",
+      "label": "Way chest",
+      "src": "assets/cache-deep-cut.png",
+      "nat": [
+       640,
+       607
+      ],
+      "rect": [
+       105.9,
+       571,
+       41.4,
+       39.6
+      ],
+      "c": [
+       126.59375,
+       590.7781372070312
+      ],
+      "dMe": 225.71461580029228
+     },
+     "near": {
+      "d": 33.4,
+      "b": {
+       "cls": "rb home",
+       "rect": [
+        148.2,
+        593.3,
+        18.6,
+        20.3
+       ],
+       "c": [
+        157.5,
+        603.4499816894531
+       ]
+      }
+     }
+    },
+    {
+     "chest": {
+      "cls": "field-cache deep bb",
+      "label": "Bone casket",
+      "src": "assets/cache-deep-cut.png",
+      "nat": [
+       640,
+       607
+      ],
+      "rect": [
+       339.8,
+       650.4,
+       41.4,
+       39.6
+      ],
+      "c": [
+       360.5249786376953,
+       670.2156372070312
+      ],
+      "dMe": 329.28868940815147
+     },
+     "near": {
+      "d": 12.2,
+      "b": {
+       "cls": "rb home",
+       "rect": [
+        351.4,
+        649.6,
+        22.3,
+        17.2
+       ],
+       "c": [
+        362.5500030517578,
+        658.1999816894531
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "gl": {
+   "zoom": null,
+   "u": null,
+   "nChests": null,
+   "err": "no realm",
+   "keys": null
+  },
+  "glChests": [],
+  "pair": null
+ },
+ {
+  "what": "chests-near",
+  "list": [
+   {
+    "id": "sc--30071_23807_165970-0",
+    "lat": 53.46655,
+    "lng": -113.44282,
+    "rarity": "common",
+    "d": 124
+   },
+   {
+    "id": "sc--30070_23807_165970-1",
+    "lat": 53.466175354635126,
+    "lng": -113.44028035278731,
+    "rarity": "common",
+    "d": 160
+   },
+   {
+    "id": "sc--30070_23808_165970-0",
+    "lat": 53.46884146720251,
+    "lng": -113.44427789183297,
+    "rarity": "common",
+    "d": 240
+   },
+   {
+    "id": "sc--30069_23808_165970-0",
+    "lat": 53.46945990721042,
+    "lng": -113.43977569592184,
+    "rarity": "common",
+    "d": 260
+   },
+   {
+    "id": "sl--30068_23808_165970",
+    "lat": 53.46877079276056,
+    "lng": -113.43787327175733,
+    "rarity": "common",
+    "d": 290
+   },
+   {
+    "id": "sc--30068_23808_165970-1",
+    "lat": 53.468391054620135,
+    "lng": -113.43732582041261,
+    "rarity": "common",
+    "d": 303
+   }
+  ]
+ },
+ {
+  "what": "third-0-9m",
+  "zoom": 19.5,
+  "third": true,
+  "u": 153.82307058955402,
+  "nOn": 1,
+  "nB": 15,
+  "err": null,
+  "pair": {
+   "gap_m": 35.9,
+   "chest": {
+    "id": "sc--30071_23807_165970-0",
+    "rarity": "common",
+    "x": -81.5,
+    "y": 93.5,
+    "frameH_m": null,
+    "frameW_m": 1,
+    "cell": null,
+    "art": null,
+    "base": [
+     98,
+     493
+    ],
+    "hPx": 57.3,
+    "wPx": 49.6,
+    "dist": 12.8
+   },
+   "building": {
+    "name": "cottage_stone_w",
+    "type": "cottage_stone",
+    "x": -87.8,
+    "y": 58.2,
+    "frameW_m": 12.6,
+    "frameH_m": 12.6,
+    "cell": [
+     128,
+     128
+    ],
+    "sx": 0.84,
+    "sy": 0.84,
+    "dir": "assets/sprites/buildings/cottage_stone_w/",
+    "base": [
+     93,
+     438
+    ],
+    "hPx": 198.3,
+    "wPx": 169.9
+   }
+  },
+  "chests": [
+   {
+    "id": "sc--30071_23807_165970-0",
+    "rarity": "common",
+    "x": -81.5,
+    "y": 93.5,
+    "frameH_m": null,
+    "frameW_m": 1,
+    "cell": null,
+    "art": null,
+    "base": [
+     98,
+     493
+    ],
+    "hPx": 57.3,
+    "wPx": 49.6,
+    "dist": 12.8
+   }
+  ],
+  "buildings": [
+   {
+    "name": "cottage_stone_w",
+    "type": "cottage_stone",
+    "x": -87.8,
+    "y": 58.2,
+    "frameW_m": 12.6,
+    "frameH_m": 12.6,
+    "cell": [
+     128,
+     128
+    ],
+    "sx": 0.84,
+    "sy": 0.84,
+    "dir": "assets/sprites/buildings/cottage_stone_w/",
+    "base": [
+     93,
+     438
+    ],
+    "hPx": 198.3,
+    "wPx": 169.9
+   },
+   {
+    "name": "cottage_timber_w",
+    "type": "cottage_timber",
+    "x": -96.4,
+    "y": 38.7,
+    "frameW_m": 24.9,
+    "frameH_m": 24.9,
+    "cell": [
+     128,
+     128
+    ],
+    "sx": 1.51,
+    "sy": 1.51,
+    "dir": "assets/sprites/buildings/cottage_timber_w/",
+    "base": [
+     44,
+     433
+    ],
+    "hPx": 295.1,
+    "wPx": 243.8
+   },
+   {
+    "name": "two_storey_w",
+    "type": "two_storey",
+    "x": -76.8,
+    "y": 54.2,
+    "frameW_m": 22.4,
+    "frameH_m": 22.4,
+    "cell": [
+     128,
+     128
+    ],
+    "sx": 1.3,
+    "sy": 1.3,
+    "dir": "assets/sprites/buildings/two_storey_w/",
+    "base": [
+     237,
+     437
+    ],
+    "hPx": 351.7,
+    "wPx": 275.5
+   }
+  ]
+ },
+ {
+  "what": "third-1-9m",
+  "zoom": 19.5,
+  "third": true,
+  "u": 153.8217129827735,
+  "nOn": 1,
+  "nB": 16,
+  "err": null,
+  "pair": {
+   "gap_m": 25.8,
+   "chest": {
+    "id": "sc--30070_23807_165970-1",
+    "rarity": "common",
+    "x": 86.8,
+    "y": 135.2,
+    "frameH_m": null,
+    "frameW_m": 1,
+    "cell": null,
+    "art": null,
+    "base": [
+     98,
+     493
+    ],
+    "hPx": 57.3,
+    "wPx": 49.6,
+    "dist": 12.8
+   },
+   "building": {
+    "name": "house_w",
+    "type": "house",
+    "x": 96.4,
+    "y": 111.3,
+    "frameW_m": 26,
+    "frameH_m": 26,
+    "cell": [
+     128,
+     128
+    ],
+    "sx": 1.25,
+    "sy": 1.25,
+    "dir": "assets/sprites/buildings/house_w/",
+    "base": [
+     335,
+     445
+    ],
+    "hPx": 664.7,
+    "wPx": 464.3
+   }
+  },
+  "chests": [
+   {
+    "id": "sc--30070_23807_165970-1",
+    "rarity": "common",
+    "x": 86.8,
+    "y": 135.2,
+    "frameH_m": null,
+    "frameW_m": 1,
+    "cell": null,
+    "art": null,
+    "base": [
+     98,
+     493
+    ],
+    "hPx": 57.3,
+    "wPx": 49.6,
+    "dist": 12.8
+   }
+  ],
+  "buildings": [
+   {
+    "name": "house_w",
+    "type": "house",
+    "x": 74.1,
+    "y": 84.5,
+    "frameW_m": 23.5,
+    "frameH_m": 23.5,
+    "cell": [
+     128,
+     128
+    ],
+    "sx": 1.13,
+    "sy": 1.13,
+    "dir": "assets/sprites/buildings/house_w/",
+    "base": [
+     56,
+     434
+    ],
+    "hPx": 296.7,
+    "wPx": 244
+   },
+   {
+    "name": "house_w",
+    "type": "house",
+    "x": 84.6,
+    "y": 101.7,
+    "frameW_m": 23.2,
+    "frameH_m": 23.2,
+    "cell": [
+     128,
+     128
+    ],
+    "sx": 1.11,
+    "sy": 1.11,
+    "dir": "assets/sprites/buildings/house_w/",
+    "base": [
+     145,
+     439
+    ],
+    "hPx": 423.1,
+    "wPx": 321.9
+   },
+   {
+    "name": "house_w",
+    "type": "house",
+    "x": 96.4,
+    "y": 111.3,
+    "frameW_m": 26,
+    "frameH_m": 26,
+    "cell": [
+     128,
+     128
+    ],
+    "sx": 1.25,
+    "sy": 1.25,
+    "dir": "assets/sprites/buildings/house_w/",
+    "base": [
+     335,
+     445
+    ],
+    "hPx": 664.7,
+    "wPx": 464.3
+   }
+  ]
+ },
+ {
+  "what": "topdown-z17-atchest",
+  "dom": {
+   "zoom": 17,
+   "third": false,
+   "u": "55.93px",
+   "mpp": 0.7109818549877515,
+   "nChests": 3,
+   "nB": 900,
+   "pairs": [
+    {
+     "chest": {
+      "cls": "field-cache deep bb",
+      "label": "Bone casket",
+      "src": "assets/cache-deep-cut.png",
+      "nat": [
+       640,
+       607
+      ],
+      "rect": [
+       214.7,
+       447.6,
+       41.4,
+       39.6
+      ],
+      "c": [
+       235.44062042236328,
+       467.41563415527344
+      ],
+      "dMe": 92.7091427468674
+     },
+     "near": {
+      "d": 12.2,
+      "b": {
+       "cls": "rb home",
+       "rect": [
+        226.3,
+        446.8,
+        22.3,
+        17.2
+       ],
+       "c": [
+        237.44998931884766,
+        455.40000915527344
+       ]
+      }
+     }
+    },
+    {
+     "chest": {
+      "cls": "field-cache deep bb",
+      "label": "Way chest",
+      "src": "assets/cache-deep-cut.png",
+      "nat": [
+       640,
+       607
+      ],
+      "rect": [
+       -19.2,
+       368.2,
+       41.4,
+       39.6
+      ],
+      "c": [
+       1.4937381744384766,
+       387.99375915527344
+      ],
+      "dMe": 204.70767303680086
+     },
+     "near": {
+      "d": 33.4,
+      "b": {
+       "cls": "rb home",
+       "rect": [
+        23.1,
+        390.5,
+        18.6,
+        20.3
+       ],
+       "c": [
+        32.399993896484375,
+        400.65000915527344
+       ]
+      }
+     }
+    },
+    {
+     "chest": {
+      "cls": "field-cache deep bb",
+      "label": "Sealed coffer",
+      "src": "assets/cache-deep-cut.png",
+      "nat": [
+       640,
+       607
+      ],
+      "rect": [
+       237,
+       640.6,
+       41.4,
+       39.6
+      ],
+      "c": [
+       257.66249084472656,
+       660.3531494140625
+      ],
+      "dMe": 285.5637776609359
+     },
+     "near": {
+      "d": 25,
+      "b": {
+       "cls": "rb home",
+       "rect": [
+        240.2,
+        622.2,
+        21.5,
+        28.2
+       ],
+       "c": [
+        250.94998931884766,
+        636.3000183105469
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "glChests": [
+   {
+    "id": "sc--30070_23807_165970-1",
+    "rarity": "common",
+    "x": 86.8,
+    "y": 135.2,
+    "frameH_m": null,
+    "frameW_m": 1,
+    "cell": null,
+    "art": null,
+    "base": [
+     203,
+     413
+    ],
+    "hPx": 0.1,
+    "wPx": 1.4,
+    "dist": 21.4
+   }
+  ],
+  "pair": {
+   "gap_m": 25.8,
+   "chest": {
+    "id": "sc--30070_23807_165970-1",
+    "rarity": "common",
+    "x": 86.8,
+    "y": 135.2,
+    "frameH_m": null,
+    "frameW_m": 1,
+    "cell": null,
+    "art": null,
+    "base": [
+     203,
+     413
+    ],
+    "hPx": 0.1,
+    "wPx": 1.4,
+    "dist": 21.4
+   },
+   "building": {
+    "name": "house_w",
+    "type": "house",
+    "x": 96.4,
+    "y": 111.3,
+    "frameW_m": 26,
+    "frameH_m": 26,
+    "cell": [
+     128,
+     128
+    ],
+    "sx": 1.25,
+    "sy": 1.25,
+    "dir": "assets/sprites/buildings/house_w/",
+    "base": [
+     216,
+     379
+    ],
+    "hPx": 4.2,
+    "wPx": 36.6
+   }
+  }
+ }
+]
