@@ -47,3 +47,9 @@ Implied density if a cell has ~0.5–1 civic and ~1–2 halls: **about 1 gallows
 
 ## Not fixed
 No clear one-line product bugs from this pass. Phone atlas gaps are ArtBot/asset work, not a Map Bot logic typo.
+
+## Follow-up 2026-10-19/20: phone/frames.json 404s (Lily batch item 1). Decision: left for Map Bot
+
+- **Cause.** `sprites25d.js` `loadBillboard` asks every view for `views/<v>/phone/frames.json` when `S.phone` is set. A root-only sheet with no views block also gets `<dir>/phone/frames.json`. The disk audit on qa 626c57338 found no phone atlas on any of the 32 root-only entries: 5 chests, 11 haunts, 6 fx and 10 props (gravel_road_*, hay_bale, pumpjack, …). The 2 ravens have the same problem: their only view is a `mirror_of`, so they also fall through to the root probe. Every phone session therefore makes about 34 requests that 404.
+- **A tiny QA-side fix exists.** All of these entries keep `maps.albedo` at the root (`atlas_albedo.webp`). Every single-view sheet that does have a phone atlas (the 13 trees) keeps it under `views/<v>/`. So probing only when the albedo regex matches would remove the root-probe 404s without regressing trees.
+- **Why it isn't committed on qa.** Map Bot already committed a fix to the same lines: **origin/mapbot e2a947c8e** (2026-10-19 11:51 MDT), "request phone/frames.json only where declared (manifest phone/phone_kb, root frames phone, player/npcs)". It has been run through Map Bot's guarded sprites/haunts/map3d/e2e-map chain. A second edit to `sprites25d.js:87–94` on qa would conflict when master merges mapbot, and it would add nothing. Lily's rule is also not to merge mapbot ourselves. **Action: merge e2a947c8e into master. After it lands, the 404s should be gone.** The 404s still reproduced on qa during the chest-size runs (haunts/*, chests/mimic), as expected.
