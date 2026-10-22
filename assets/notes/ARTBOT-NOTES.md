@@ -318,3 +318,23 @@ Preview: assets/previews/v53_pivots.jpg.
     - (1) The existing packed idle/run/hurt/victory/death tiles are soft and low-contrast next to the new frames. idle→walk shows a crispness step, so re-render idle/run from the same keys next.
     - (2) The 34 and back views are still puppet-rigid.
     - (3) barbarian_f, assassin and holy_knight are not started. Waiting for Ko's OK on this sample.
+
+## v57 — player walk/attack rollout (2026-10-22, resumed after Ko's pause)
+- **Resume state check.** HEAD was 21fbacf (v56); no v57 commits, previews or atlas writes existed. The web-art worktree had 53 tracked files deleted outside ArtBot (template2d/turnaround/out/* refs and 3d-archive/v4-v6_template/template/out/bone_file_grunt*), and art/template2d/turnaround/out was gone too. Restored them from HEAD (git checkout HEAD -- those paths; list in /workspace/artbot_tmp/v57_restored_list.txt) and copied turnaround/out back into art/. Nothing was discarded. Pre-v57 player views are backed up in /workspace/artbot_tmp/v57/backup/players_pre_v57.tar.
+- **Method (same as v56).** Free GenerateImage key poses, no Pollen, every key and every sheet checked by eye. New in v57: 4-pose strips (one gen, 4 figures on flat grey) cut apart by component (template2d/anim/v57_keys.py). Refs are grey-bg turnaround/modelsheet images only, because the alpha sprite.png refs went off-model.
+- **Packer.** template2d/anim/v57_pack.py with per-class config v57_cfg.py. Previews by v57_preview.py; phone by v56_phone.py.
+  - idle(6) = crisp sprite.png pose with feet-anchored breathing, so idle/walk/run/attack share one sharpness.
+  - run(6) = walk keys with forward lean (side/34 +5-6°) and lift/bob.
+  - Auto-fit: a raised weapon that would leave the cell top shrinks that frame just enough.
+### barbarian (male)
+- **side walk.** 8 keys c1 d1 p1 u1 c2 d2 p2 u2:
+  - c1/p1/c2(tucked) from v56; d1/u1 are a new strip; p2/u2 are new single gens.
+  - d2 = c2 down squash (the d2 gen repeated c1's legs).
+  - The old thin/turned frames 6-7 are replaced by on-model p2 (sx 1.08) and u2, with the same facing as 0-5.
+  - IoU vs f0 = [1, .49, .48, .40, .52, .51, .56, .44], max 0.56 ≤ 0.6.
+- **34 and back.** New walk + attack from 4-pose strips (34 ref turnaround/out/barbarian/34.png; back ref modelsheet back.png). 34 faces left like the sprite.
+- **Front.** front walk/attack and side attack keep the v56 keys.
+- **IoU vs f0.** 34 walk min .68, attack .40; back walk .86 (stride toward camera reads via legs and bob), attack .51; side run .37-.53.
+- **Unchanged.** Cell, pivot, clip names, maps and schema are unchanged; frames.json gains anim.v57. Phone was re-derived (113x128).
+- **Preview.** assets/previews/v57_barbarian_anim.jpg/.gif.
+- **Known.** Back walk is subtle; back idle (sprite.png) is slightly warmer than the strip keys. hurt/victory/death tiles are untouched (still soft).

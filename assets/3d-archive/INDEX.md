@@ -18,3 +18,4 @@ Rebuild needs: /workspace/lifecraft/.artvenv (python: trimesh numpy pillow pyglt
 Git: branch artbot in /workspace/lifecraft/web-art (assets/art3d) holds v3 (11bc424), template v4 (55b366a), v5 (16acb1a), v6-wip (4d4f63a).
 - v54: QA-v53 — bone_file minimax feet↔torso (IoU+em15, body≤0.15 m); iron grunt front leg lift; re-unified + phone; preview v54_pivots.jpg
 - v55: QA-v54 close-out — rendered metric minimax; skirm/elite=v53; caster=v54; grunt side lift; pivot work closing
+- v57 barbarian: player anim rollout — idle/walk/run/attack x 4 views from GenerateImage key poses (strips) + in-betweens; side walk 8 distinct keys (IoU≤0.56); preview v57_barbarian_anim.gif/.jpg
