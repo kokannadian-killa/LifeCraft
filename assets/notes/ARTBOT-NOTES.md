@@ -338,3 +338,10 @@ Preview: assets/previews/v53_pivots.jpg.
 - **Unchanged.** Cell, pivot, clip names, maps and schema are unchanged; frames.json gains anim.v57. Phone was re-derived (113x128).
 - **Preview.** assets/previews/v57_barbarian_anim.jpg/.gif.
 - **Known.** Back walk is subtle; back idle (sprite.png) is slightly warmer than the strip keys. hurt/victory/death tiles are untouched (still soft).
+
+### barbarian_f
+- **side walk.** 8 keys c1 d1 p1 u1 c2s d2(c2s squash) p2n u2 from GenerateImage strips (eadb1b76 c/p, 899325c6 d/u, 1f46fef8 p1n/p2n, e21d0992 c2s = axe carried on the shoulder). The first c2 strip repeated c1 (IoU .88/.92); the axe-swung-back c2n forced a ~9 px hip nudge and a tuck rotation left a ghost blade, so it was replaced by the shoulder-carry c2s (no nudge). IoU vs f0 = [1, .48, .47, .565, .42, .44, .48, .588], max 0.588 <= 0.6.
+- **attack.** Side strip d4c1b81b (IoU min .35). 34 strip 215e782a (cut at x985; 34 recover re-uses mid because the gen switched hands). Front 69228aaa, back dd714738.
+- **34/front/back walk.** Strips 8175ed86 / 7ad1ac3a / 711d877f. 34 faces left. Front/back walks are subtle (IoU ~.8-.9), and read through legs and bob.
+- **Idle and run.** Rebuilt crisp from sprite.png and the walk keys. Same cell 144x168, pivot [72,165], schema and maps. Phone re-derived (110x128).
+- **Preview.** assets/previews/v57_barbarian_f_anim.jpg/.gif.

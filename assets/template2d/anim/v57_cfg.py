@@ -19,3 +19,14 @@ CFG={
    'back':{'idle':BREATH,'walk':walk4(),'run':run6(0),'attack':attack('back')}},
   'note':'v57: idle rebuilt from the crisp on-model sprite.png (breathing squash) so idle/walk/run/attack share one source sharpness; side walk = 8 distinct GenerateImage keys (v56 c1/p1/c2-tucked + v57 d1/u1/d2/p2/u2); 34/back walk+attack from v57 GenerateImage 4-pose strips (turnaround/modelsheet refs); run = walk keys + lean/lift; front/side attack = v56 keys'},
 }
+CFG['barbarian_f']={
+  'scale':{'side':142/556,'front':142/550,'34':142/530,'back':142/572},
+  'tuck':{'side_c2n':(265,265,470,370,-35)},
+  'kmul':{'side_d1':1.05,'side_u1':1.05,'side_d2':1.05,'side_u2':1.05},
+  'plan':{
+   'side':{'idle':BREATH,'walk':[('c1',1,1,0,0),('d1',1,1,0,0),('p1n',1,1,0,0),('u1',1,1,0,0),('c2s',1,1,0,0),('c2s',.965,1.01,0,0),('p2n',1,1,0,0),('u2',1,1,0,0)],
+           'run':[('c1',.96,1,6,0),('p1n',1,1,6,5),('u1',1.02,1,6,9),('c2s',.96,1,6,0),('p2n',1,1,6,5),('u2',1.02,1,6,9)],'attack':attack('side')},
+   'front':{'idle':BREATH,'walk':walk4(.965,1.015),'run':run6(0),'attack':attack('front')},
+   '34':{'idle':BREATH,'walk':walk4(),'run':run6(5),'attack':attack('34',recover='mid')},
+   'back':{'idle':BREATH,'walk':walk4(),'run':run6(0),'attack':attack('back')}},
+  'note':'v57: all 4 views from GenerateImage 4-pose strips (turnaround side/34 + modelsheet front/back refs): side walk 8 keys c1 d1 p1n u1 c2s(axe on shoulder)+down p2n u2 from 3 strips, walk/attack per view; idle = crisp sprite.png breathing; run = walk keys + lean/lift; 34 recover reuses mid (the gen switched hands)'}

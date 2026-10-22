@@ -28,6 +28,18 @@ def tile(im,meta,k,sy=1,sx=1,lean=0,dy=0,ihip=None):
     pad=Image.new('RGBA',(cw*2+2*im.width,ch*2+2*im.height),(0,0,0,0)); pad.alpha_composite(im,(ox+im.width,oy+im.height)); big=pad.crop((im.width,im.height,im.width+cw*2,im.height+ch*2))
     a=np.array(big); clip=(np.array(im)[...,3]>40).sum()-(a[...,3]>40).sum()
     return big,int(clip),(ox-ox0)/2
+def tuck_line(im,hand,tip,deg,width=42):
+    """part-rig: rotate the weapon (pixels within `width` of the grip->tip line, outside the opened body mask, beyond the grip)
+    about the grip by deg (PIL sign: + = counter-clockwise on screen), drawn behind the body; clears the old weapon pixels."""
+    from scipy import ndimage as nd
+    a=np.array(im); A=a[...,3]>60; h,w=A.shape; O=nd.binary_opening(A,iterations=10); lb,n=nd.label(O); sz=nd.sum(O,lb,range(1,n+1)); body=lb==1+int(np.argmax(sz))
+    Y,X=np.mgrid[:h,:w]; hx,hy=hand; tx,ty=tip; dx,dy=tx-hx,ty-hy; L=np.hypot(dx,dy); t=((X-hx)*dx+(Y-hy)*dy)/L; dist=np.abs((X-hx)*dy-(Y-hy)*dx)/L
+    band=(dist<width)&(t>12)&(t<L+60); axe=band&A&~nd.binary_dilation(body&~(band&(t>40)),iterations=2)
+    axe=nd.gaussian_filter(axe.astype(float),.8)
+    lay=a.copy(); lay[...,3]=(lay[...,3]*axe).astype(np.uint8); rest=a.copy(); rest[...,3]=(rest[...,3]*(1-axe)).astype(np.uint8); rest[...,3][band&(t>40)&~nd.binary_dilation(body,iterations=3)]=0   # no ghost fringe where the weapon was
+    pad=max(h,w); big=Image.new('RGBA',(w+2*pad,h+2*pad),(0,0,0,0)); big.paste(Image.fromarray(lay),(pad,pad))
+    big=big.rotate(deg,resample=Image.BICUBIC,center=(hx+pad,hy+pad)); out=Image.new('RGBA',big.size,(0,0,0,0)); out.alpha_composite(big); out.alpha_composite(Image.fromarray(rest),(pad,pad))
+    bb=out.getchannel('A').point(lambda v:255 if v>10 else 0).getbbox(); return out.crop(bb)
 def iou(a,b):
     a=a>60; b=b>60; return float((a&b).sum()/max(1,(a|b).sum()))
 if __name__=='__main__':
@@ -49,6 +61,7 @@ if __name__=='__main__':
                     for op in n.split('@')[1:]:
                         if op=='mirrorlegs': im=P.mirror_legs(im)
                         if op=='flip': im=im.transpose(Image.FLIP_LEFT_RIGHT)
+                        if op.startswith('tuck'): hx,hy,tx,ty,dg=C['tuck'][f'{view}_{n.split("@")[0]}']; im=tuck_line(im,(hx,hy),(tx,ty),dg)
                     keys[n]=(im,sc*C.get('kmul',{}).get(f'{view}_{n.split("@")[0]}',1.0))
                 im,k=keys[n]; i=c['start']+j; x,y=(i%cols)*cw,(i//cols)*ch
                 big,clip_px,nud=tile(im,meta,k,sy,sx,lean,dy,ihip); a,nm,em=P.finish(big,meta)

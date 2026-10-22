@@ -25,7 +25,10 @@ for e in cfg:
     S=A>.5; H=nd.binary_fill_holes(S)&~S; lb,k=nd.label(H)
     if k:
         sz=nd.sum(H,lb,range(1,k+1)); A=np.where(np.isin(lb,1+np.where(sz<S.sum()*.004/N)[0]),1.,A)
-    lb,k=nd.label(A>.5); sz=nd.sum(A>.5,lb,range(1,k+1)); W=A.shape[1]
+    lb,k=nd.label(A>.5); W=A.shape[1]
+    if e.get('cuts'):   # touching figures: split components at the given x lines (1280-px gen coords)
+        band=np.searchsorted(np.array(e['cuts']),np.arange(W))[None,:]; lb=np.where(lb>0,lb*(len(e['cuts'])+1)+band,0); _,lb=np.unique(lb,return_inverse=True); lb=lb.reshape(A.shape); k=lb.max()
+    sz=nd.sum(A>.5,lb,range(1,k+1))
     order=np.argsort(-sz); bodies=list(order[:N]+1)
     cx={i:np.nonzero(lb==i)[1].mean() for i in range(1,k+1) if sz[i-1]>=sz.max()*.01}
     bodies=sorted(bodies,key=lambda i:cx[i]); own={b:[b] for b in bodies}

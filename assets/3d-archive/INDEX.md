@@ -19,3 +19,4 @@ Git: branch artbot in /workspace/lifecraft/web-art (assets/art3d) holds v3 (11bc
 - v54: QA-v53 — bone_file minimax feet↔torso (IoU+em15, body≤0.15 m); iron grunt front leg lift; re-unified + phone; preview v54_pivots.jpg
 - v55: QA-v54 close-out — rendered metric minimax; skirm/elite=v53; caster=v54; grunt side lift; pivot work closing
 - v57 barbarian: player anim rollout — idle/walk/run/attack x 4 views from GenerateImage key poses (strips) + in-betweens; side walk 8 distinct keys (IoU≤0.56); preview v57_barbarian_anim.gif/.jpg
+- v57 barbarian_f: idle/walk/run/attack x4 views rebuilt from GenerateImage strips (side walk 8 keys, IoU<=0.588, c2 = shoulder-carry); phone re-derived; previews/v57_barbarian_f_anim.gif/.jpg
