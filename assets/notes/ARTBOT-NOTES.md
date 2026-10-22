@@ -345,3 +345,11 @@ Preview: assets/previews/v53_pivots.jpg.
 - **34/front/back walk.** Strips 8175ed86 / 7ad1ac3a / 711d877f. 34 faces left. Front/back walks are subtle (IoU ~.8-.9), and read through legs and bob.
 - **Idle and run.** Rebuilt crisp from sprite.png and the walk keys. Same cell 144x168, pivot [72,165], schema and maps. Phone re-derived (110x128).
 - **Preview.** assets/previews/v57_barbarian_f_anim.jpg/.gif.
+
+### assassin (male)
+- **Prowl walk/run (side).** 8 distinct keys rd1 ru1 q1 q2 rd2(-4° lean) ru2 q3 q4, from strips a77d53c8 (low crouch down/up) and 749c6d1c (crouched passing). Knees deep, torso hunched, arms tucked with the daggers close. The first upright-ish strip b3179de1 was rejected because its keys were too alike (IoU .67-.77); only its standing pose is used, as the scale reference (std = 530 px). IoU vs f0 = [1, .57, .49, .48, .56, .51, .49, .49], max 0.566 <= 0.6. Run = the same keys with an 8° lean and a 4-7 px lift.
+- **Cross-slash (all views).** Wind-up with the daggers crossed over the hood, a sweep through the X, arms flung out at impact, then recover. Strips: side 6624476f (its 4th figure came out as a back view, so recover reuses q1), 34 7a84250c (cuts 644/955; a stray dagger fragment from the neighbour was dropped from 34_mid with v57_fix_drop.py), front f38c8d34, back c00e869c. Impact frames are drawn at sx .80-.86 so the outstretched blades fit the 96 px cell (new width auto-fit in v57_pack.tile shrinks only what is still too wide).
+- **34/front/back prowl.** Strips efb8d6aa (34, crouched and facing left), f5ccfa31 (front, hunched with the arms tucked) and ea768a8b (back, hunched with the soles lifting). Walk IoU is subtle off-side (.68-.92).
+- **Unchanged.** Same cell 96x168, pivot [48,164], clips, maps and schema. Phone re-derived.
+- **Preview.** assets/previews/v57_assassin_anim.jpg/.gif.
+- **Rejected gens.** 83372afb (cross-slash turned to front/right), 66756e47 and a0f6bb66 (upright, not prowling), and 4d2e7458 (34 copied the side profile).

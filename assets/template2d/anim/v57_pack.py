@@ -19,6 +19,9 @@ def tile(im,meta,k,sy=1,sx=1,lean=0,dy=0,ihip=None):
     room=(py-1)*2-dy*2-3; tall=sole-np.nonzero(A.max(1)>.15)[0].min()
     if tall>room:   # raised weapon would leave the cell top: shrink this frame just enough (feet stay on the pivot)
         f=room/tall; im=im.resize((max(1,int(im.width*f)),max(1,int(im.height*f))),Image.LANCZOS); A=np.array(im)[...,3]/255.; ys=np.nonzero(A.max(1)>.3)[0]; sole=ys.max()
+    xs=np.nonzero(A.max(0)>.15)[0]; wide=xs.max()-xs.min()
+    if wide>cw*2-8:   # outstretched blades wider than the cell: shrink this frame just enough (feet stay on the pivot)
+        f=(cw*2-8)/wide; im=im.resize((max(1,int(im.width*f)),max(1,int(im.height*f))),Image.LANCZOS); A=np.array(im)[...,3]/255.; ys=np.nonzero(A.max(1)>.3)[0]; sole=ys.max()
     hx=P.hipx(A)
     big=Image.new('RGBA',(cw*2,ch*2),(0,0,0,0)); ox=int(round(ihip*2-hx)); oy=int(round((py-1)*2-sole-dy*2)); ox0=ox
     xs=np.nonzero(A.max(0)>.15)[0]; l,r=ox+xs.min(),ox+xs.max()

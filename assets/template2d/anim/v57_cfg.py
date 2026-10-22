@@ -5,8 +5,8 @@ def walk4(sq=.965,st=1.015):   # c/p keys + feet-anchored down/up in-betweens
     return [('c1',1,1,0,0),('c1',sq,1.01,0,0),('p1',1,1,0,0),('p1',st,1,0,0),('c2',1,1,0,0),('c2',sq,1.01,0,0),('p2',1,1,0,0),('p2',st,1,0,0)]
 def run6(lean=6,lift=(0,5,9),keys=('c1','p1','p1','c2','p2','p2')):
     sy=(.96,1.0,1.02); return [(k,sy[i%3],1,lean,lift[i%3]) for i,k in enumerate(keys)]
-def attack(view,settle=True,recover='recover'):
-    return [('ready',1,1,0,0),('windup',1,1,0,0),('windup',1.0,1,-3,0),('mid',1,1,0,0),('impact',1,1,0,0),('impact',.97,1.01,2 if view in('side','34') else 0,0),(recover,1,1,0,0),('ready',1,1,0,0)]
+def attack(view,settle=True,recover='recover',isx=1.0):
+    return [('ready',1,1,0,0),('windup',1,1,0,0),('windup',1.0,1,-3,0),('mid',1,1,0,0),('impact',1,isx,0,0),('impact',.97,isx*1.01,2 if view in('side','34') else 0,0),(recover,1,1,0,0),('ready',1,1,0,0)]
 CFG={
  'barbarian':{
   'scale':{'side':140/655,'front':130/663,'34':142/551,'back':142/493},
@@ -30,3 +30,18 @@ CFG['barbarian_f']={
    '34':{'idle':BREATH,'walk':walk4(),'run':run6(5),'attack':attack('34',recover='mid')},
    'back':{'idle':BREATH,'walk':walk4(),'run':run6(0),'attack':attack('back')}},
   'note':'v57: all 4 views from GenerateImage 4-pose strips (turnaround side/34 + modelsheet front/back refs): side walk 8 keys c1 d1 p1n u1 c2s(axe on shoulder)+down p2n u2 from 3 strips, walk/attack per view; idle = crisp sprite.png breathing; run = walk keys + lean/lift; 34 recover reuses mid (the gen switched hands)'}
+CFG['assassin']={
+  'scale':{'side':142/530,'front':142/530,'34':142/530,'back':142/530},
+  'kmul':{},
+  'plan':{},
+  'note':'v57 assassin'}
+_aw=[('rd1',1,1,0,0),('ru1',1,1,0,0),('q1',1,1,0,0),('q2',1,1,0,0),('rd2',1,1,-4,0),('ru2',1,1,0,0),('q3',1,1,0,0),('q4',1,1,0,0)]
+CFG['assassin']={
+  'scale':{'side':142/530,'front':142/515,'34':142/540,'back':142/520},
+  'kmul':{**{f'front_{k}':515/490 for k in ('windup','mid','impact','recover')},**{f'34_{k}':540/510 for k in ('windup','mid','impact','recover')},**{f'back_{k}':520/500 for k in ('windup','mid','impact','recover')}},
+  'plan':{
+   'side':{'idle':BREATH,'walk':_aw,'run':[('rd1',.97,1,8,0),('ru1',1,1,8,4),('q1',1.01,1,8,7),('rd2',.97,1,4,0),('ru2',1,1,8,4),('q3',1.01,1,8,7)],'attack':attack('side',recover='q1',isx=.86)},
+   'front':{'idle':BREATH,'walk':walk4(.965,1.015),'run':run6(0,(0,4,7)),'attack':attack('front',isx=.84)},
+   '34':{'idle':BREATH,'walk':walk4(),'run':run6(7,(0,4,7)),'attack':attack('34',isx=.86)},
+   'back':{'idle':BREATH,'walk':walk4(),'run':run6(0,(0,4,7)),'attack':attack('back',isx=.8)}},
+  'note':'v57: low crouched prowl walk/run (side 8 keys rd1 ru1 q1 q2 rd2 ru2 q3 q4 from 2 GenerateImage strips) + double-dagger cross-slash (wind-up X over the hood, sweep through, arms flung out, recover) for all 4 views from GenerateImage 4-pose strips; idle = crisp sprite.png breathing; run = prowl keys + lean/lift'}
