@@ -353,3 +353,13 @@ Preview: assets/previews/v53_pivots.jpg.
 - **Unchanged.** Same cell 96x168, pivot [48,164], clips, maps and schema. Phone re-derived.
 - **Preview.** assets/previews/v57_assassin_anim.jpg/.gif.
 - **Rejected gens.** 83372afb (cross-slash turned to front/right), 66756e47 and a0f6bb66 (upright, not prowling), and 4d2e7458 (34 copied the side profile).
+
+### assassin_f
+- **Prowl walk/run (side).** 8 keys rd1, ru1 (+6° lean), q1, q2 (-3°), rd2 (sx 1.1, +4°), ru2, q3, q4 (-3°). Sources: strip 381eaa2c (standing scale ref, std = 465 px, plus low down/up) and strip 6829c967 (crouched passing). The female gens were less varied than the male's, so small lean/stride offsets bring each frame under the limit. IoU vs f0 = [1, .55, .56, .53, .59, .59, .54, .54], max 0.592 <= 0.6. 90d9adca (upright high-knee poses) was rejected as off the crouch.
+- **Cross-slash.** Strips 6818dea6 (side, recover in profile), 069cee8c (34, faces left), aa91d21b (front) and eb40f136 (back). Side attack keys at kmul .9 to match the walk scale. Impacts at sx .80-.86 to fit the 96 px cell.
+- **Prowl, other views.**
+  - 34: strip 38a0f0f0, crouched and facing left.
+  - Front: strip cbad8ae8, a hands-together sneak with the daggers held at the chest, which reads differently from the male's tucked arms.
+  - Back: strip cb0b82b8, which is upright. Gens 64a52f9e and c735caf6 were rejected because they copied the male body.
+- **Unchanged.** Same cell 96x168, pivot [48,164], clips, maps and schema. Phone re-derived.
+- **Preview.** assets/previews/v57_assassin_f_anim.jpg/.gif.

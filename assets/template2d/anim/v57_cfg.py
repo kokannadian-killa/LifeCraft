@@ -45,3 +45,12 @@ CFG['assassin']={
    '34':{'idle':BREATH,'walk':walk4(),'run':run6(7,(0,4,7)),'attack':attack('34',isx=.86)},
    'back':{'idle':BREATH,'walk':walk4(),'run':run6(0,(0,4,7)),'attack':attack('back',isx=.8)}},
   'note':'v57: low crouched prowl walk/run (side 8 keys rd1 ru1 q1 q2 rd2 ru2 q3 q4 from 2 GenerateImage strips) + double-dagger cross-slash (wind-up X over the hood, sweep through, arms flung out, recover) for all 4 views from GenerateImage 4-pose strips; idle = crisp sprite.png breathing; run = prowl keys + lean/lift'}
+CFG['assassin_f']={
+  'scale':{'side':142/465,'front':142/560,'34':142/505,'back':142/525},
+  'kmul':{**{f'side_{k}':.9 for k in ('windup','mid','impact','recover')},**{f'front_{k}':560/495 for k in ('windup','mid','impact','recover')},**{f'34_{k}':505/530 for k in ('windup','mid','impact','recover')},**{f'back_{k}':525/490 for k in ('windup','mid','impact','recover')}},
+  'plan':{
+   'side':{'idle':BREATH,'walk':[('rd1',1,1,0,0),('ru1',1,1,6,0),('q1',1,1,-3,0),('q2',1,1,-3,0),('rd2',1,1.1,4,0),('ru2',1,1,0,0),('q3',1,1,-3,0),('q4',1,1,-3,0)],'run':[('rd1',.97,1,8,0),('ru1',1,1,8,4),('q1',1.01,1,8,7),('rd2',.97,1,4,0),('ru2',1,1,8,4),('q3',1.01,1,8,7)],'attack':attack('side',isx=.86)},
+   'front':{'idle':BREATH,'walk':walk4(.965,1.015),'run':run6(0,(0,4,7)),'attack':attack('front',isx=.84)},
+   '34':{'idle':BREATH,'walk':walk4(),'run':run6(7,(0,4,7)),'attack':attack('34',isx=.86)},
+   'back':{'idle':BREATH,'walk':walk4(),'run':run6(0,(0,4,7)),'attack':attack('back',isx=.8)}},
+  'note':'v57: low crouched prowl walk/run (side 8 keys rd1 ru1 q1 q2 rd2 ru2 q3 q4 from 2 GenerateImage strips; front = hands-together sneak) + double-dagger cross-slash for all 4 views from GenerateImage 4-pose strips; idle = crisp sprite.png breathing; run = prowl keys + lean/lift'}
