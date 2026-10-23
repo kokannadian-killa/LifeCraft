@@ -280,6 +280,7 @@
     if (c) showTip(c.dataset.gi, c, false); else if (t && !t.hidden && !e.target.closest("#gi-tip")) hideTip();
   }
   function onDown(e) {
+    ui.lastPointer = performance.now();
     const c = root(e) && e.target.closest("[data-gi]"); if (!c || e.button > 0) return;
     press = { key: c.dataset.gi, el: c, x: e.clientX, y: e.clientY, id: e.pointerId, touch: e.pointerType !== "mouse", t: performance.now(), ts: e.timeStamp, timer: 0, long: false };
     if (press.touch) press.timer = setTimeout(() => { if (!press) return; press.long = true; startDrag(e.clientX, e.clientY); try { navigator.vibrate && navigator.vibrate(12); } catch (x) {} }, 380);
@@ -346,7 +347,14 @@
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (c.dataset.slot) takeOff(c.dataset.slot); else equipKey(c.dataset.gi); }
     if (e.key === "Escape") hideTip();
   }
-  function onFocus(e) { const c = root(e) && e.target.closest("[data-gi]"); if (c) showTip(c.dataset.gi, c, false); }
+  // Keyboard focus only: on phones a tap focuses the cell *after* touchend (synthesized mousedown), which used to swap
+  // the pinned item sheet (with its Equip button) for a plain hover tip.
+  function onFocus(e) {
+    const c = root(e) && e.target.closest("[data-gi]"); if (!c) return;
+    if (performance.now() - (ui.lastPointer || -1e9) < 1000) return;
+    const t = document.getElementById("gi-tip"); if (t && !t.hidden && t.classList.contains("pinned")) return;
+    showTip(c.dataset.gi, c, false);
+  }
   document.addEventListener("pointerover", onOver);
   document.addEventListener("pointerdown", onDown);
   document.addEventListener("pointermove", onMove, { passive: false });
