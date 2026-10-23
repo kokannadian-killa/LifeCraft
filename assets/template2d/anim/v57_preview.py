@@ -14,7 +14,8 @@ def bgcell(t,m,mark=True):
 rows=[(v,c) for v in VIEWS for c in ('idle','walk','run','attack')]
 T={r:tiles(*r) for r in rows}; cw,ch=T[rows[0]][1]['cell']; W,H=int(cw*Z),int(ch*Z)
 sheet=Image.new('RGB',(W*8+80,(H+14)*len(rows)+26),(28,29,32)); d=ImageDraw.Draw(sheet)
-d.text((8,6),f'v57 {cls} - GenerateImage key poses + in-betweens; idle from on-model sprite.png; red tick = feet pivot',fill=(230,230,230))
+import re as _re, os as _os; _ver=(_re.search(r'(v\d+)_',_os.path.basename(sys.argv[2])) or [None,'v57'])[1]
+d.text((8,6),f'{_ver} {cls} - GenerateImage key poses + in-betweens; idle from on-model sprite.png; red tick = feet pivot',fill=(230,230,230))
 for r,(v,c) in enumerate(rows):
     ts,m=T[(v,c)]; y=26+r*(H+14); d.text((6,y+H//2-8),f'{v}\n{c}',fill=(240,200,120))
     for j,t in enumerate(ts): sheet.paste(bgcell(t,m).convert('RGB'),(80+j*W,y)); d.text((82+j*W,y+H),str(j),fill=(150,150,150))

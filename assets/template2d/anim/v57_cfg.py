@@ -67,6 +67,10 @@ CFG['holy_knight']={
    '34':{'idle':BREATH,'walk':walk4(.97,1.01),'run':run6(4,(0,3,6)),'attack':attack('34',isx=.9)},
    'back':{'idle':BREATH,'walk':walk4(.97,1.01),'run':run6(0,(0,3,6)),'attack':attack('back',recover='mid')}},
   'note':'v57: upright heavy armoured march (side 8 keys c1 d1 p1 u1 c2 d2 p2 u2 from 2 GenerateImage strips, shield carried on the near arm as on-model) + shield-braced longsword attack (shield up, wind-up high, overhead diagonal slash, guard recover) for all 4 views; idle = crisp sprite.png breathing; run = march keys + small lean/lift (heavy)'}
+# v58: side view re-keyed so the shield is carried FORWARD in front of the torso (as in 34/front): shield-less GenerateImage side keys
+# (361c58f2 walk, 9984cf80 stride/knee-up, 0fa68207 one-handed attack) + the on-model kite shield composited by v58_shield.py
+CFG['holy_knight']['kmul'].update({**{f'side_h{k}':101/102 for k in ('n0','na','nb','nc','nd')},**{f'side_h{k}':101/98 for k in ('ns1','nk1','ns2','nk2')},
+                                   **{f'side_h{k}':101/91 for k in ('nwindup','nmid','nimpact','nrecover')}})
 _hkf_halo={'side':(98,{'windup':74,'mid':76,'impact':78,'recover':82}),'34':(100,{'windup':87,'mid':85,'impact':87,'recover':85}),
            'front':(109.5,{'windup':97,'mid':98,'impact':98,'recover':98}),'back':(118.5,{'windup':93,'mid':88,'impact':92,'recover':104})}
 def _tk(seq): return [(n+'@tuck',)+tuple(r) if n=='impact' else (n,)+tuple(r) for n,*r in seq]
@@ -83,3 +87,10 @@ CFG['holy_knight_f']={
    '34':{'idle':BREATH,'walk':walk4(.97,1.01),'run':run6(4,(0,3,6)),'attack':attack('34',isx=.9)},
    'back':{'idle':BREATH,'walk':walk4(.97,1.01),'run':run6(0,(0,3,6)),'attack':_tk(attack('back',isx=.95))}},
   'note':'v57: upright armoured march (side 8 keys s1 c1 p1 k1 c2 c2-squash p2 k2 from 2 GenerateImage strips, bare-headed with hair swing, shield carried forward) + shield-braced longsword attack for all 4 views; halo glow cleared to the on-model ring; impact blades tucked toward the ground so the lunge fits the 96px cell; idle = crisp sprite.png breathing; run = march keys + lean/lift'}
+# v58 holy_knight side plan (shield forward): walk/run/attack from the composited h* keys; idle (and the attack 'ready' bookends) stay the on-model
+# sprite.png pose (shield resting on the near arm, like the 34/front idle), so the shield is raised forward as he sets off / braces
+CFG['holy_knight']['plan']['side']={'idle':BREATH,
+  'walk':[('hns1',1,1,5,0),('hnb',1,1,0,0),('hnk1',1,1,0,0),('hnd',1,1,0,0),('hna',1,1,0,0),('hnk2',1,1,3,0),('hnc',.985,1,0,0),('hn0',1,1,0,0)],
+  'run':[('hns1',.97,1,6,0),('hnk1',1,1,4,4),('hnd',1.01,1,4,7),('hna',.97,1,4,0),('hnk2',1,1,5,4),('hnc',1.01,1,4,7)],
+  'attack':[('ready',1,1,0,0),('hnwindup',1,1,0,0),('hnwindup',1.0,1,-3,0),('hnmid',1,1,0,0),('hnimpact',1,.9,0,0),('hnimpact',.97,.91,2,0),('hnrecover',1,1,0,0),('ready',1,1,0,0)]}
+CFG['holy_knight']['note']+=' | v58: side walk/run/attack re-keyed with the shield carried FORWARD in front of the torso (shield-less GenerateImage keys + on-model shield composited by v58_shield.py, weapon kept in front where the slash crosses)'

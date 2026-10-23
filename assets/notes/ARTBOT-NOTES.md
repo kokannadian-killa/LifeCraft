@@ -400,3 +400,18 @@ Preview: assets/previews/v53_pivots.jpg.
 - **Size match.** Per-key kmul is set from the halo-ring diameter against the view's walk strip. All strips use the `halo_hollow` and `keep_bg_holes` options, so the halo is the on-model hollow ring.
 - **Unchanged.** Cell 96x172, pivot [48,168], clips, maps and schema. Phone re-derived.
 - **Preview.** assets/previews/v57_holy_knight_f_anim.jpg/.gif.
+
+## v58 — holy knight polish
+### holy_knight
+- **Shield now carried forward in the side view (walk, run, attack), to match the 34/front views.** The generator again drew the shield on the near arm, even with references and an explicit prompt (c6901eb0, rejected). So the side view is now composited:
+  - Shield-less GenerateImage side keys with the near forearm raised forward and the fist closed: 361c58f2 (walk), 9984cf80 (long stride / knee-up) and 0fa68207 (one-handed sword attack). 82e17967 was rejected because the sword was held two-handed.
+  - New v58_shield.py cuts the on-model kite shield from the v57 side_std key and places it in front of the torso on each key.
+  - The shield is foreshortened to 0.6 width so it reads as turned forward, with a darker trailing rim for thickness. Its grip sits on the fist, with a small per-key tilt.
+  - The forearm goes in behind the shield. On impact the sword blade is pasted back in front of the shield, so the slash crosses the body.
+- **Side walk.** 8 keys: hns1 (+5°), hnb, hnk1 (knee up), hnd, hna, hnk2 (+3°), hnc, hn0.
+  - IoU vs f0 = [1, .526, .577, .535, .549, .534, .562, .512], max 0.577 ≤ 0.6.
+  - Run = hns1, hnk1, hnd, hna, hnk2, hnc at lean 4–6 with lift.
+- **Side attack.** ready → wind-up (shield forward, sword high) → overhead → impact (lunge slash in front of the braced shield) → recover (sword upright behind the shield rim) → ready.
+- **Idle.** The idle (and the attack's ready bookends) stays the on-model sprite.png pose, with the shield resting on the near arm like the 34/front idle. The shield is raised forward as he sets off or braces.
+- **Unchanged.** Front/34/back; cell 112x176, pivot [56,165], clips, maps and schema. Phone re-derived.
+- **Preview.** assets/previews/v58_holy_knight_anim.jpg/.gif. The preview header now reads its version from the output filename.
