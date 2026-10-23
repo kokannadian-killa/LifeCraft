@@ -54,6 +54,8 @@ def city(port):
         ok('beams: grey / blue / purple / gold by rarity', cols.get('b-com') == '#9c9890' and cols.get('b-rare') == '#2f6bff' and cols.get('b-epic') == '#9b4dff' and cols.get('b-leg') == '#ffb020', cols)
         ok('beams: taller with rarity, glint shader, unfogged', b['b-leg']['h'] > b['b-epic']['h'] > b['b-rare']['h'] > b['b-com']['h'] and all(v['glint'] and not v['fog'] for v in b.values()), b)
         calls = pg.evaluate("gl3d.stats.calls")
+        if calls > 60:  # diagnostic: which objects draw
+            print('draws by object:', json.dumps(pg.evaluate("""(async()=>{const m=await import('./realm3d.js'),R=m.api().R,o={};R.scene.traverseVisible(x=>{if((x.isMesh||x.isPoints||x.isLine||x.isSprite)&&x.material){let p=x,n=x.name;while(!n&&p.parent){p=p.parent;n=p.name}const k=(x.isInstancedMesh?'inst:':x.isPoints?'pts:':'')+(n||x.type)+(x.material.customProgramCacheKey&&x.material.onBeforeCompile?'/'+x.material.customProgramCacheKey():'');o[k]=(o[k]||0)+1}});o.__post=window.__lcOverlay&&window.__lcOverlay.postCalls;o.__juice=gl3d.stats.juice&&gl3d.stats.juice.live;return o})()""")))
         ok(f'draw calls in budget with 5 beams + trail ({calls} <= 60)', calls <= 60, calls)
         # radar ping: forced, beams flare as the ring passes
         pr = pg.evaluate("import('./juice3d.js').then(m=>m.ping(true))")
