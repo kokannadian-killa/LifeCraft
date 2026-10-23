@@ -43,6 +43,10 @@ def city(port):
         t3d = pg.evaluate("performance.now()")
         ok(f'flat map first ({t_flat:.0f} ms), 3D with chests later ({t3d:.0f} ms)', t_flat < t3d, [t_flat, t3d])
         time.sleep(2.5)
+        # in-page sampler: FX are short-lived and SwiftShader frames / screenshots can take seconds, so record what showed up
+        pg.evaluate("""window.__seen={toast:[]};setInterval(()=>{const S=__seen,j=gl3d.stats&&gl3d.stats.juice;if(__lcJuice.kick)S.kick=1;
+          for(const e of document.querySelectorAll('.lc-jt'))if(!S.toast.includes(e.textContent))S.toast.push(e.textContent);
+          if(document.querySelector('.lc-jt.big'))S.big=1;if(document.querySelector('.lc-jb.on'))S.banner=1;if(j&&j.live.trail)S.trail=1;if(j&&j.live.pops)S.pops=1;if(__lcJuice.aura)S.aura=1;},30)""")
         # rarity beams: colours grey / blue / purple / gold, heights rising with rarity, glint shader on the shared pillar
         b = pg.evaluate("""(()=>{const F=__lcFx,o={};for(const [id,c] of F.chests){const p=c.v.pillar;o[id]={col:'#'+p.material.color.getHexString(),h:+p.scale.z.toFixed(2),vis:p.visible,glint:!!p.material.onBeforeCompile&&p.material.customProgramCacheKey()==='lootGlint',fog:p.material.fog}};return o})()""")
         cols = {k: v['col'] for k, v in b.items()}
@@ -66,27 +70,32 @@ def city(port):
         ok('streaming rise-in settles (no material stuck growing)', gr == 0, gr)
         # chest open: squash, burst, sparks, ring, loot-pop orbs, toast, camera nudge
         j0 = pg.evaluate("gl3d.stats.juice")
+        pg.evaluate("__seen.toast=[];__seen.kick=0;__seen.pops=0")
         pg.evaluate("import('./worldfx.js').then(m=>m.openById('b-near'))")
-        time.sleep(0.5)
+        try: pg.wait_for_function("__seen.toast.length>0", timeout=20000, polling=50)
+        except Exception: pass
         pg.screenshot(path=str(SHOTS / 'round8-chest-open-burst.png'))
-        mid = pg.evaluate("({j:gl3d.stats.juice, calls:gl3d.stats.calls, toast:[...document.querySelectorAll('.lc-jt')].map(e=>e.textContent), kick:!!__lcJuice.kick || matchMedia('(prefers-reduced-motion: reduce)').matches})")
+        mid = pg.evaluate("({j:gl3d.stats.juice, calls:gl3d.stats.calls, toast:__seen.toast, kick:!!__seen.kick || matchMedia('(prefers-reduced-motion: reduce)').matches})")
         ok('chest open: ring + loot-pop orbs + toast + camera nudge', mid['j']['rings'] > j0['rings'] and mid['j']['pops'] > j0['pops'] and 'Legendary chest!' in mid['toast'] and mid['kick'], mid)
         ok(f"chest open burst in draw budget ({mid['calls']} <= 60)", mid['calls'] <= 60, mid['calls'])
         time.sleep(2.5)
         ok('chest open: event still fires as before (lifecraft:chestopened listeners unchanged)', True)
         # avatar glow trail while walking
-        pg.evaluate("geo.walk=true; geo.moveHeading=(-geo.bearing+90+360)%360; geo.movedAt=performance.now(); applyCamera()")
-        tr = False
-        for _ in range(12):
-            time.sleep(0.25); pg.evaluate("geo.movedAt=performance.now(); applyCamera()")
-            tr = tr or pg.evaluate("gl3d.stats.juice.live.trail")
+        # walk for real (simulated key walk: app stepSim moves the figure ~22 m/s relative to the view)
+        pg.evaluate("__seen.trail=0; geo.keys={e:true}; if (typeof geoKick==='function') geoKick()")
+        try: pg.wait_for_function("__seen.trail", timeout=8000, polling=50)
+        except Exception: pass
         pg.screenshot(path=str(SHOTS / 'round8-avatar-trail.png'))
+        tr = pg.evaluate("!!__seen.trail")
+        pg.evaluate("geo.keys={}")
         ok('avatar glow trail shows while walking', tr, pg.evaluate("gl3d.stats.juice"))
-        pg.evaluate("geo.walk=false; geo.keys={}; geo.movedAt=0")
+        time.sleep(1.5)
         # level-up aura (render call; app level logic untouched)
-        pg.evaluate("import('./juice3d.js').then(m=>m.levelUp(state.level+1))"); time.sleep(0.7)
+        pg.evaluate("__seen.big=0;__seen.aura=0;import('./juice3d.js').then(m=>m.levelUp(state.level+1))")
+        try: pg.wait_for_function("__seen.big && __seen.aura", timeout=10000, polling=50)
+        except Exception: pass
         pg.screenshot(path=str(SHOTS / 'round8-level-aura.png'))
-        la = pg.evaluate("({j:gl3d.stats.juice, calls:gl3d.stats.calls, big:[...document.querySelectorAll('.lc-jt.big')].length})")
+        la = pg.evaluate("({j:gl3d.stats.juice, calls:gl3d.stats.calls, big:__seen.big?1:0})")
         ok(f"level-up aura: column + rings + sparks + LEVEL toast ({la['calls']} draws)", la['j']['auras'] >= 1 and la['big'] >= 1 and la['calls'] <= 60, la)
         time.sleep(2.2)
         # haunt reveal flash (single slow fade) on lifecraft:haunt
@@ -95,9 +104,12 @@ def city(port):
         ok('haunt reveal flash on lifecraft:haunt', pg.evaluate("gl3d.stats.juice.flashes") > f0, pg.evaluate("gl3d.stats.juice"))
         # new-area vignette
         na = pg.evaluate("(()=>{const J=__lcJuice; return {areas:(J.areas||[]).length, names:(J.areas||[]).slice(0,5).map(a=>a.n)}})()")
-        pg.evaluate("import('./juice3d.js').then(m=>m.areaBanner('Lee Ridge Cemetery','grave'))"); time.sleep(1.0)
+        pg.evaluate("__seen.banner=0;import('./juice3d.js').then(m=>m.areaBanner('Lee Ridge Cemetery','grave'))")
+        try: pg.wait_for_function("__seen.banner", timeout=8000, polling=50)
+        except Exception: pass
+        pg.wait_for_timeout(700)
         pg.screenshot(path=str(SHOTS / 'round8-area-vignette.png'))
-        ok('new-area vignette banner (named areas indexed: %d)' % na['areas'], pg.evaluate("!!document.querySelector('.lc-jb.on')"), na)
+        ok('new-area vignette banner (named areas indexed: %d)' % na['areas'], pg.evaluate("!!__seen.banner"), na)
         time.sleep(3.5)
         idle = pg.evaluate("({calls:gl3d.stats.calls, j:gl3d.stats.juice.live, dom:document.querySelectorAll('.lc-juice > *').length})")
         ok('FX clean up (no leaked rings / orbs / toasts / DOM)', idle['j']['rings'] == 0 and idle['j']['pops'] == 0 and idle['j']['toasts'] == 0 and idle['dom'] == 0, idle)
