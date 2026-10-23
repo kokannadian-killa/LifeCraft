@@ -141,6 +141,10 @@ def run(port):
         if zs:
             sc, zb = min(zs); print('perchPick best zoom', zb, 'score %.2f' % sc, 'of', zs, flush=True)
             if zb != ZOOM - 1.2 or not (pk and pk['chosen']): pk = pick(zb, False)  # re-pick at the best zoom: installs its perchPick hook
+            if sc > 0.75:  # still near the edge (probe 120953: the only flock tree at ndc x -0.82): allow the real map perches the flock's
+                pp = pick(zb, True)  # spawn-time list missed (roof / fence / dead tree, +1 penalty) - PICK keeps the flock one if it still wins
+                if pp and pp['chosen'] and pp['chosen'][0] != 'ground' and pp['chosen'][5]['frac'] >= 0.8: pk = pp  # a branch / roof, fully visible
+                else: pk = pick(zb, False)  # keep the flock perch (re-installs its hook); probe 121856 got a half-hidden ground spot
         if not (pk and pk['chosen']): pk = pick(ZOOM, True)
         # release the held perch timers now that the pick hook is in: bird 0's first landing is already on the chosen perch
         pg.evaluate("import('./ravens3d.js').then(m=>{m.RCFG.perchAfter=[0.4,0.6]; __lcJuice.circ.flock.birds.forEach((B,i)=>{ if(B.mode==='loop') B.perchAt=1.0+i*2.5; })})")

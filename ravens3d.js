@@ -21,9 +21,9 @@ import { peek, makeBillboard, sprites } from "./sprites25d.js";
 
 export const RCFG = {
   max: 3, speed: [3.3, 4.4], wobble: 0.12, rad: [2.4, 4.2], alt: [2.8, 5.0], knots: 7, hyst: 0.14,
-  bankGain: 1.5, bankMax: 0.62, bankEase: 5, pitchGain: 0.55, pitchMax: 0.2, turnR: 2.6, maxYaw: 4.5, colorLift: 1.7, climbOn: 0.35, sinkOn: -0.3, flapEvery: [2.6, 5.5], flapFor: [0.9, 1.6],
+  bankGain: 1.5, bankMax: 0.62, bankEase: 5, pitchGain: 0.55, pitchMax: 0.2, turnR: 2.6, maxYaw: 4.5, colorLift: 1.4, climbOn: 0.35, sinkOn: -0.3, flapEvery: [2.6, 5.5], flapFor: [0.9, 1.6],
   refFly: 4.0, refGlide: 4.0, perchR: 30, perchAfter: [7, 16], perchFor: [4, 8], landDecel: 2.2, landV: 1.1, touchV: 0.7,
-  artRoll: 0.585, trueRoll: [0.3, 1.4], perchDistM: 8, perchOffW: 3, perchTop: 2, artRollV: { front: { bank_left: 0.576, bank_right: -0.579 }, "34": { bank_left: 0.558, bank_right: -0.924 }, back: { bank_left: -0.594, bank_right: 0.594 } }, anchorCam: 0.3, bankArtMirrored: true, bankOn: 0.34, bankOff: 0.24, rollGain: 1, screenRollSign: 1, heightScale: 1.25,
+  artRoll: 0.585, trueRoll: [0.3, 1.4], rim: 0.22, rimCol: [0.32, 0.38, 0.55], rimFlat: 0.08, perchDistM: 8, perchOffW: 3, perchTop: 2, artRollV: { front: { bank_left: 0.576, bank_right: -0.579 }, "34": { bank_left: 0.558, bank_right: -0.924 }, back: { bank_left: -0.594, bank_right: 0.594 } }, anchorCam: 0.3, bankArtMirrored: true, bankOn: 0.34, bankOff: 0.24, rollGain: 1, screenRollSign: 1, heightScale: 1.25,
   hopDist: [0.12, 0.3], hopTurn: 0.9, belowEl: [1.05, 0.92], actPlan: null, perchPick: null, camKeep: 6, camKeepR: 12, perchCamMin: 7, keepFade: 8, keepFloor: 1.2,
   occR: 45, occPad: 0.3, occTop: 6, occW: 2.5, climbBend: 0.6, climbBendW: 1.5, acrossD: 5, acrossW: 1.5, bendMax: 0.9
 };
@@ -109,10 +109,27 @@ function loopPath(F, r, dir) {
   for (let i = 0; i < n; i++) { const u = i / n, a = a0 + dir * u * TAU + (r() - 0.5) * 0.12, rad = rm + ra * Math.sin(2 * u * TAU + ph); k.push([F.centre.x + Math.cos(a) * rad, F.centre.y + Math.sin(a) * rad, zm + za * Math.sin(u * TAU + zph)]); }
   return makePath(k, true);
 }
+// night readability: black feathers on a dark map read as a hole. A faint cool rim on the sprite's silhouette edges (where the
+// camera-space normal map turns away from the viewer, a little more on top edges - sky light), added as emissive so it does not
+// depend on the scene lights; without a normal map (lowGPU) a small flat lift. Strength RCFG.rim x darkness (fog luminance),
+// one shared uniform, one shared program (customProgramCacheKey) - no extra draw calls or textures.
+export const RIM = { value: 0 };
+function rimHook(m) {
+  if (!m.isMeshLambertMaterial) return;
+  const c = RCFG.rimCol.map((v) => v.toFixed(3)).join(", ");
+  m.onBeforeCompile = (sh) => { sh.uniforms.uRim = RIM;
+    sh.fragmentShader = sh.fragmentShader.replace("void main() {", "uniform float uRim;\nvoid main() {").replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+#ifdef USE_NORMALMAP
+  { float e = 1.0 - abs(normal.z); totalEmissiveRadiance += vec3(${c}) * (e * e * e * (0.6 + 0.4 * max(normal.y, 0.0))) * uRim; }
+#else
+  totalEmissiveRadiance += vec3(${c}) * ${RCFG.rimFlat.toFixed(3)} * uRim;
+#endif`); };
+  m.customProgramCacheKey = () => "ravenRim";
+}
 function makeBird(F, def, i, seed, world) {
   const r = rnd(Math.floor(seed * 1000) + 17), dir = r() < 0.75 ? 1 : -1;
   const b = F.mk(def, { i: i + 3, heightScale: RCFG.heightScale, shadow: false, clip: "glide", faceMirror: true, viewHyst: RCFG.hyst, viewBands: BANDS,
-    belowEl: RCFG.belowEl, clipFit: true, colorLift: RCFG.colorLift, noNormal: !!(sprites && sprites.lowGPU), puppet: { bob: 0, lean: 0 } });
+    belowEl: RCFG.belowEl, clipFit: true, colorLift: RCFG.colorLift, matHook: rimHook, noNormal: !!(sprites && sprites.lowGPU), puppet: { bob: 0, lean: 0 } });
   const B = { b, node: b.node, r, dir, loop: loopPath(F, r, dir), v0: rng(r, RCFG.speed), wob: r() * TAU, s: 0, mode: "loop", path: null, head: 0, yawR: 0, bank: 0, pitch: 0,
     flapT: rng(r, RCFG.flapEvery), flapLeft: 0, hold: 0, wing: "glide", bankSide: 0, clipName: "", perchAt: rng(r, RCFG.perchAfter) + i * 2.5, perch: null, perchLeft: 0,
     pos: [0, 0, 0], vz: 0, v: 0, i, cyc: 0, act: null };
@@ -416,5 +433,7 @@ export function tickFlock(F, dt, cam, leaving) { F.t += dt;
   if (F.R && F.t < 30 && (F.rescan = (F.rescan == null ? 2 : F.rescan) - dt) <= 0) { F.rescan = 2;
     for (const p of perchesNear(F.R, F.centre.x, F.centre.y)) if (!F.perches.some((q) => Math.abs(q.x - p.x) + Math.abs(q.y - p.y) < 0.3)) F.perches.push(p);
     F.occ = occList(F.R, F.centre); }
+  { const fc = F.R && F.R.scene && F.R.scene.fog && F.R.scene.fog.color, L = fc ? 0.2126 * fc.r + 0.7152 * fc.g + 0.0722 * fc.b : 0; // linear
+    RIM.value = RCFG.rim * smooth((0.05 - L) / 0.04); } // full on a night map (fog 0x1b1714 ~ 0.009 linear), off on a bright one
   for (const B of F.birds) { B._dt = dt; tickBird(F, B, dt, cam, leaving); } }
 export function releaseFlock(F) { for (const B of F.birds) B.release(); F.birds.length = 0; }

@@ -271,7 +271,8 @@ const DIR8 = ["S", "SE", "E", "NE", "N", "NW", "W", "SW"];
 const wrap = (a) => ((a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
 // Instantiate a billboard from a loaded def. Interface (shared with GLB creatures in worldfx.js):
 // { node, sprite:true, play(name, once), update(dt, camPos), hurt(), release(), face (world radians, travel/facing dir) }
-// opts: { height, i (seed), flat (ground decal), mirror (force mirror), shared (static: one material for all) }
+// opts: { height, i (seed), flat (ground decal), mirror (force mirror), shared (static: one material for all),
+//   colorLift (albedo multiplier), matHook(mat, T) (called once per material built, every view sheet) }
 const sharedMats = new Map();
 export const mirrorFor = (faces, rel) => (faces === "left" ? rel > 0 : faces === "right" ? rel < 0 : faces === "front" ? false : rel < 0);
 // Visible feet-to-head (v48): labels, hit areas and HP-bar anchors use this; the billboard itself draws at height_m (cell).
@@ -290,8 +291,11 @@ export function makeBillboard(def, opts = {}) {
     ? new THREE.MeshBasicMaterial({ map: T.map, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: true })
     : new THREE.MeshLambertMaterial({ map: T.map, alphaTest: 0.4, side: THREE.DoubleSide, normalMap: T.normalMap || null, emissiveMap: T.emissiveMap || null, emissive: T.emissiveMap ? 0xffffff : 0x120202 });
   let T, mat;
+  // per-material setup, for the first sheet AND every view / direction sheet built later by swap() (colorLift used to reach only
+  // the first, so the ravens' side / 34 / back views drew 1/1.7 as bright as front and popped in brightness at view switches)
+  const prep = (m, T0) => { if (!add && T0.normalMap) m.normalScale = new THREE.Vector2(1.2, 1.2); if (!add && opts.colorLift) m.color.setScalar(opts.colorLift); if (opts.matHook) opts.matHook(m, T0); return m; };
   if (opts.shared && sharedMats.has(def.key)) ({ T, mat } = sharedMats.get(def.key));
-  else { T = tex(def.sheet); mat = mkMat(T); if (!add && T.normalMap) mat.normalScale = new THREE.Vector2(1.2, 1.2); if (!add && opts.colorLift) mat.color.setScalar(opts.colorLift); if (opts.shared) sharedMats.set(def.key, { T, mat }); }
+  else { T = tex(def.sheet); mat = prep(mkMat(T), T); if (opts.shared) sharedMats.set(def.key, { T, mat }); }
   // Height (Lily r7): the manifest / frames height_m (= the shared cell height) sizes every billboard; a spawn-time
   // opts.height is only a fallback for art without one, opts.heightScale a deliberate scale (e.g. a haunt dust gust).
   const meta0 = def.meta, [cw, ch] = meta0.cell, h = (def.hasHeight ? def.height : (opts.height || def.height)) * (opts.heightScale || 1), w = h * cw / ch, piv = meta0.pivot_px || [cw / 2, ch];
@@ -327,7 +331,7 @@ export function makeBillboard(def, opts = {}) {
   const clipOf = (n) => (cur.meta.clips || {})[n] || null;
   const swap = (k, sh) => { // switch atlas (view / direction); materials per sheet are built once and kept
     if (k === curKey) return; let s = sheetT.get(k);
-    if (!s) { const T2 = tex(sh), m2 = mkMat(T2); if (!add && T2.normalMap) m2.normalScale = new THREE.Vector2(1.2, 1.2); s = { T: T2, mat: m2 }; sheetT.set(k, s); }
+    if (!s) { const T2 = tex(sh), m2 = prep(mkMat(T2), T2); s = { T: T2, mat: m2 }; sheetT.set(k, s); }
     curKey = k; cur = sh; T = s.T; mesh.material = s.mat; cr.mat = s.mat; cr.clip = clipOf(cr.curAnim) || clipOf("idle") || cr.clip; fit(sh);
   };
   const cr = { node, shadow, sprite: true, mixer: null, mat, mesh, tilt, def, figureHeight: def.figureHeight || def.height, injured: false, curAnim: "idle", clip: null, t: seed, once: false, done: false, face: 0, view: curKey, released: false,
