@@ -745,7 +745,9 @@ function equippedRolls(user) {
   return out;
 }
 // ---- Player HP, potions, rest (persisted on state; a defeat never touches xp/coins/items) ----
-function playerMaxHp() { return battleStats(state.level || 1, (state.skills || []).length, 1).youMax; }
+// Max HP includes worn gear (+Max HP rolls) everywhere: the free-roam HP badge, rest and potions, and battle start
+// (Lily, inventory pass: gear HP used to exist only inside a fight and was clipped off again afterwards).
+function playerMaxHp() { return battleStats(state.level || 1, (state.skills || []).length, 1).youMax + ((gearBonus(state) || {}).hp || 0); }
 // Save migration to the 80-HP scale. Idempotent via state.hpVer; keeps HP %, never lowers max.
 function migrateHp() {
   const C = HORDE_CONFIG;
@@ -836,7 +838,7 @@ function openBattle(id) {
   guardCombatMusic(); lcSound("music", "combat");
   battle.you = playerHp();
   battle.gear = gearBonus(state);
-  if (battle.gear.hp) { battle.youMax += battle.gear.hp; battle.you = Math.min(battle.youMax, battle.you + battle.gear.hp); }
+  if (battle.gear.hp) { battle.youMax += battle.gear.hp; battle.you = Math.min(battle.youMax, battle.you); } // playerHp() already counts gear HP
   loadArtManifest();
   if (battle.boss) { battle.creatureId = "boss"; battle.creature = { ...battle.creature, id: "boss", name: horde.base || "Weekly Boss" }; }
   const cur = { lordId: battle.lordId, lordArt: battle.lordId ? lordArt(battle.lordId) : null, boss: battle.boss, spawnId: horde.id, hordeId: battle.hordeId, creatureId: battle.creatureId, creatureName: battle.creature.name, band: horde.band || bandFor(battle.level).band, level: battle.level, art: artFor(battle.hordeId, battle.creatureId) };
@@ -1146,7 +1148,7 @@ function openShadow() {
   battle = newShadowBattle(gate, state);
   guardCombatMusic(); lcSound("music", "combat");
   battle.you = playerHp(); battle.gear = gearBonus(state);
-  if (battle.gear.hp) { battle.youMax += battle.gear.hp; battle.you = Math.min(battle.youMax, battle.you + battle.gear.hp); }
+  if (battle.gear.hp) { battle.youMax += battle.gear.hp; battle.you = Math.min(battle.youMax, battle.you); } // playerHp() already counts gear HP
   const cur = { shadow: true, gate, final: battle.final, lordId: null, hordeId: "shadow", creatureId: "shadow", creatureName: battle.creature.name, level: battle.level, art: { dir: "art/shadow/", fallback: "css" } };
   battle.current = cur; LCCurrent.v = cur;
   try { window.dispatchEvent(new CustomEvent("lifecraft:battlecreature", { detail: cur })); } catch (e) {}
@@ -1461,7 +1463,7 @@ function openStalker(id) {
   battle = newStalkerBattle(id, state);
   guardCombatMusic(); lcSound("music", "combat");
   battle.you = playerHp(); battle.gear = gearBonus(state);
-  if (battle.gear.hp) { battle.youMax += battle.gear.hp; battle.you = Math.min(battle.youMax, battle.you + battle.gear.hp); }
+  if (battle.gear.hp) { battle.youMax += battle.gear.hp; battle.you = Math.min(battle.youMax, battle.you); } // playerHp() already counts gear HP
   const cur = { stalker: id, lordId: null, hordeId: "stalker", creatureId: "stalker", creatureName: STALKERS[id].name, level: battle.level, art: { dir: stalkerArt(id).dir, fallback: "css" } };
   battle.current = cur; LCCurrent.v = cur;
   try { window.dispatchEvent(new CustomEvent("lifecraft:battlecreature", { detail: cur })); } catch (e) {}
