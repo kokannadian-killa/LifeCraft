@@ -32,7 +32,9 @@ for (let i = 0; i < 60 * 240; i++) { RV.tickFlock(F, dt, CAM, false);
     const j = Math.hypot(B.pos[0] - P.p[0], B.pos[1] - P.p[1], B.pos[2] - P.p[2]); if (j > maxJump) { maxJump = j; jumpAt = P.c + ">" + c + " " + B.mode; }
     { const y = Math.abs(Math.atan2(Math.sin(B.head - P.h), Math.cos(B.head - P.h))) / dt; if (process.env.YAWDBG && i > 2 && B.mode !== "perched" && y > 4) console.log("yaw", y.toFixed(1), (P.m||"") + ">" + B.mode, c, (B.s||0).toFixed(2), B.path ? B.path.len.toFixed(2) : "-", B.pos.map((v) => v.toFixed(2)).join(","));
     if (i > 2 && B.mode !== "perched" && y > maxYaw) { maxYaw = y; yawAt = P.c + ">" + c + " " + B.mode; } }
-    if (/loop|toPerch|climb/.test(B.mode) && P.m === B.mode) { const mv = Math.hypot(B.pos[0] - P.p[0], B.pos[1] - P.p[1]); if (mv > 1e-3) { const e = Math.abs(Math.atan2(Math.sin(Math.atan2(B.pos[1] - P.p[1], B.pos[0] - P.p[0]) - B.head), Math.cos(Math.atan2(B.pos[1] - P.p[1], B.pos[0] - P.p[0]) - B.head))); if (e > 0.25) { slipN++; if (process.env.SLIPDBG && e > 0.25) console.log("slip", e.toFixed(2), B.mode, (B.s||0).toFixed(2), (B.mode==="loop"?B.loop:B.path).len.toFixed(2)); } slip = Math.max(slip, e); } }
+    // sideslip of the DRAWN bird (node position, after the camera keep-out warp) against its heading
+    if (/loop|toPerch|climb/.test(B.mode) && P.m === B.mode && P.dp) { const mx = np.x - P.dp[0], my = np.y - P.dp[1], mv = Math.hypot(mx, my); if (mv > 1e-3) { const e = Math.abs(Math.atan2(Math.sin(Math.atan2(my, mx) - B.head), Math.cos(Math.atan2(my, mx) - B.head))); if (e > 0.25) { slipN++; if (process.env.SLIPDBG) console.log("slip", e.toFixed(2), B.mode, (B.s||0).toFixed(2), (B.mode==="loop"?B.loop:B.path).len.toFixed(2)); } slip = Math.max(slip, e); } }
+    P.dp = [np.x, np.y];
     if (c === "hop" && (f < 3 || f > 8) && Math.hypot(B.pos[0] - P.p[0], B.pos[1] - P.p[1]) > 1e-4 && P.c === "hop") slide++;
     // displayed roll model (measured from the v65 atlases + chase frames, + = CCW on screen, the billboard draws the art mirrored):
     // front bank_left shows +0.585 rad, back bank_left -0.585, 34 like its nearer pole (sign flipped when mirrored); side: no in-plane roll.

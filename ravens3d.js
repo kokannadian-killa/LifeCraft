@@ -24,7 +24,7 @@ export const RCFG = {
   bankGain: 1.5, bankMax: 0.62, bankEase: 5, pitchGain: 0.55, pitchMax: 0.2, turnR: 2.6, maxYaw: 4.5, colorLift: 1.7, climbOn: 0.35, sinkOn: -0.3, flapEvery: [2.6, 5.5], flapFor: [0.9, 1.6],
   refFly: 4.0, refGlide: 4.0, perchR: 30, perchAfter: [7, 16], perchFor: [4, 8], landDecel: 2.2, landV: 1.1, touchV: 0.7,
   artRoll: 0.585, anchorCam: 0.15, bankArtMirrored: true, bankOn: 0.34, bankOff: 0.24, rollGain: 1, screenRollSign: 1, heightScale: 1.25,
-  hopDist: [0.12, 0.3], hopTurn: 0.9, belowEl: [1.05, 0.92], actPlan: null, perchPick: null, camKeep: 6
+  hopDist: [0.12, 0.3], hopTurn: 0.9, belowEl: [1.05, 0.92], actPlan: null, perchPick: null, camKeep: 6, camKeepR: 12, keepFade: 8, keepFloor: 1.2
 };
 // v65 view bands (|angle| between heading and camera): front <= 30, 34 30-70, side 70-150, back > 150 deg
 export const BANDS = [["front", 0.52], ["34", 1.22], ["side", 2.62], ["back", 9]];
@@ -175,11 +175,20 @@ function pathBend(P, skip = 0) {
 }
 // closest approach of a path to the player's camera (3D, sampled every 0.5 m); Infinity without a camera
 function camGap(P, cam) { if (!cam) return Infinity; let g = Infinity; for (let d = 0; d <= P.len; d += 0.5) { const p = P.at(d).p; g = Math.min(g, Math.hypot(p[0] - cam.x, p[1] - cam.y, p[2] - (cam.z || 0))); } return g; }
+// camera keep-out warp for free flight: drawn distance f(d) = d + w*c*(K - d)^2 inside K = camKeepR, c = camKeep / K^2, so
+// f(0) = camKeep (nothing is ever drawn closer than camKeep at w = 1), f(K) = K with f'(K) = 1 (no seam), and f' >= 0 for
+// K >= 2 camKeep (monotonic: the warped flight path never folds). Never pushed below keepFloor (m). The flight branch takes heading and
+// speed from the WARPED path, so the drawn bird flies along what is drawn (no sideslip, constant drawn speed).
 function camEase(p, cam, w) {
-  if (!cam) return p; const dx = p[0] - cam.x, dy = p[1] - cam.y, dz = p[2] - (cam.z || 0), d = Math.hypot(dx, dy, dz) || 1e-3, k = RCFG.camKeep;
-  if (d >= k) return p; const u = 1 - d / k, push = k * u * u * 0.5 * w; // smooth (zero slope at the keep radius) and monotonic (0.5 = steepest that never folds)
-  return [p[0] + dx / d * push, p[1] + dy / d * push, p[2] + dz / d * push];
+  if (!cam) return p; const dx = p[0] - cam.x, dy = p[1] - cam.y, dz = p[2] - (cam.z || 0), d = Math.hypot(dx, dy, dz) || 1e-3, K = Math.max(RCFG.camKeepR, 2 * RCFG.camKeep);
+  if (d >= K) return p; const push = w * RCFG.camKeep / (K * K) * (K - d) * (K - d);
+  return [p[0] + dx / d * push, p[1] + dy / d * push, Math.max(Math.min(p[2], RCFG.keepFloor), p[2] + dz / d * push)]; // never pushed into the ground
 }
+// keep-out weight along a flight path (loop 1; approach fades over its last keepFade m, climb-out over its first, smoothstep) and the drawn
+// (warped) view of a path, for scoring candidate paths by what will actually be drawn
+const keepW = (mode, len, d) => { const f = RCFG.keepFade, u = mode === "loop" ? 1 : mode === "toPerch" ? clamp((len - d) / f, 0, 1) : mode === "climb" ? clamp(d / f, 0, 1) : 0; return u * u * (3 - 2 * u); };
+function drawnPath(P, cam, mode) { if (!cam || camGap(P, cam) > Math.max(RCFG.camKeepR, 2 * RCFG.camKeep)) return P; const at = (d) => { const a = camEase(P.at(d - 0.15).p, cam, keepW(mode, P.len, d - 0.15)), c = camEase(P.at(d + 0.15).p, cam, keepW(mode, P.len, d + 0.15));
+  return { p: camEase(P.at(d).p, cam, keepW(mode, P.len, d)), t: [c[0] - a[0], c[1] - a[1], c[2] - a[2]] }; }; return { len: P.len, at }; }
 const camPen = (P, cam) => Math.max(0, RCFG.camKeep - camGap(P, cam)) * 4;
 // detour knot: the point of segment a->b nearest the camera, pushed out sideways to camKeep + 2 m (side picks the way round)
 function viaPoint(a, b, cam, side) {
@@ -205,9 +214,9 @@ function landKnots(B, T, R, lead, side) {
 // that stays camKeep clear of the camera (a raven never flies through the lens)
 function landPath(B, T) {
   let best = null;
-  for (const side of [0, 1, -1]) { if (side && best && camGap(best.P, B.cam) >= RCFG.camKeep) break;
+  for (const side of [0, 1, -1]) { if (side && best && camGap(drawnPath(best.P, B.cam, best.m), B.cam) >= RCFG.camKeep - 0.05) break;
     for (const R of [RCFG.turnR, RCFG.turnR * 1.4, RCFG.turnR * 0.75]) for (const lead of [2, 3.5]) {
-      const c = landKnots(B, T, R, lead, side), P = makePath(c.k, false), w = pathBend(P, 0.3) + P.len * 0.01 + camPen(P, B.cam); if (!best || w < best.w) best = { w, P, head: c.head }; } }
+      const c = landKnots(B, T, R, lead, side), P = makePath(c.k, false), D = drawnPath(P, B.cam, "toPerch"), w = pathBend(D, 0.3) + P.len * 0.01 + camPen(D, B.cam); if (!best || w < best.w) best = { w, P, head: c.head, m: "toPerch" }; } }
   T.head = best.head; return best.P;
 }
 function climbPath(B, E, head) {
@@ -217,12 +226,12 @@ function climbPath(B, E, head) {
     if (cd < 16 && Math.abs(off) < 1.1) h2 = wrap(head + Math.sign(off || 1) * (1.1 - Math.abs(off))); }
   const gx = Math.cos(h2), gy = Math.sin(h2);
   let best = null;
-  for (const side of [0, 1, -1]) { if (side && best && camGap(best.P, B.cam) >= RCFG.camKeep) break;
+  for (const side of [0, 1, -1]) { if (side && best && camGap(drawnPath(best.P, B.cam, best.m), B.cam) >= RCFG.camKeep - 0.05) break;
   for (let i = 0; i < 24; i++) { // join the loop where the climb-out bends least (the loop runs one way only)
     const s = B.loop.len * i / 24, Q = B.loop.at(s), q = Q.p, tq = Math.hypot(Q.t[0], Q.t[1]) || 1, qb = [q[0] - Q.t[0] / tq * 2, q[1] - Q.t[1] / tq * 2, q[2]];
     const p2 = [e1[0] + gx * 1.8, e1[1] + gy * 1.8, Math.max(E[2] + 1.6, q[2] - 0.5)], vias = side && B.cam ? [viaPoint(p2, qb, B.cam, side)] : [], A = arcVia(p2[0], p2[1], p2[2], h2, vias, qb[0], qb[1], qb[2], RCFG.turnR);
-    const s2 = s + 1.5, q2 = B.loop.at(s2).p, P = makePath([E, e1, p2, ...A.k, qb, q, q2], false), w = pathBend(P) + P.len * 0.08 + camPen(P, B.cam); // short climb-outs win unless they hairpin
-    if (!best || w < best.w) best = { w, P, s2 }; } }
+    const s2 = s + 1.5, q2 = B.loop.at(s2).p, P = makePath([E, e1, p2, ...A.k, qb, q, q2], false), D = drawnPath(P, B.cam, "climb"), w = pathBend(D) + P.len * 0.08 + camPen(D, B.cam); // short climb-outs win unless they hairpin
+    if (!best || w < best.w) best = { w, P, s2, m: "climb" }; } }
   B.joinS = best.s2 % B.loop.len; return best.P;
 }
 function startTakeoff(B) { B.tgt = Object.assign({}, B.tgt || {}, { x: B.pos[0], y: B.pos[1], z: B.pos[2], head: B.head }); B.mode = "takeoff"; B.tk = 0; B.b.noBelow = false; play(B, "takeoff", true, 0); B.b.rate = 1; }
@@ -253,7 +262,12 @@ function tickBird(F, B, dt, cam, leaving) {
   const path = B.mode === "loop" ? B.loop : B.path;
   if (B.mode === "toPerch") { const rem = path.len - B.s; v = Math.max(RCFG.landV, Math.min(v, Math.sqrt(RCFG.landV * RCFG.landV + 2 * RCFG.landDecel * rem))); }
   if (B.mode === "climb") { B.climbV = Math.min(v, (B.climbV || v) + dt * 3.2); v = B.climbV; }
-  B.s += v * dt; const A = path.at(B.s); pos = A.p; tan = A.t;
+  const kwOf = (d = B.s) => keepW(B.mode, path.len, d);
+  B.s += v * dt / (B.str || 1); const A = path.at(B.s); pos = A.p; tan = A.t;
+  { B.str = 1; // inside the keep-out warp: tangent + arc-length stretch of the drawn (warped) path
+    if (kwOf() > 0 && cam && Math.hypot(pos[0] - cam.x, pos[1] - cam.y, pos[2] - (cam.z || 0)) < Math.max(RCFG.camKeepR, 2 * RCFG.camKeep) + 1) {
+      const a = path.at(B.s - 0.3).p, c = path.at(B.s + 0.3).p, wa = camEase(a, cam, kwOf(B.s - 0.3)), wc = camEase(c, cam, kwOf(B.s + 0.3)), l0 = Math.hypot(c[0] - a[0], c[1] - a[1], c[2] - a[2]);
+      const t2 = [wc[0] - wa[0], wc[1] - wa[1], wc[2] - wa[2]], l1 = Math.hypot(...t2); if (l0 > 0.05 && l1 > 1e-4) { tan = t2; B.str = clamp(l1 / l0, 0.5, 3); } } }
   const th = Math.hypot(tan[0], tan[1]) || 1e-6, head = Math.atan2(tan[1], tan[0]);
   if (!B.headInit) { B.headInit = true; B.head = head; }
   const dh = clamp(wrap(head - B.head), -RCFG.maxYaw * dt, RCFG.maxYaw * dt); // safety net: no snap turns even on a kinked path
@@ -269,8 +283,8 @@ function tickBird(F, B, dt, cam, leaving) {
   if (leaving) { pos = [pos[0], pos[1], pos[2] + (B.lift = (B.lift || 0) + dt * 3.5)]; if (B.mode === "toPerch") { B.mode = "loop"; B.s = B.loop.nearest(pos); if (B.perch) F.used.delete(B.perch); B.perch = null; } }
   B.pos = pos;
   // soft camera keep-out for free flight (chest loop included): the drawn bird is eased away from the player's camera;
-  // faded out over the last / first 4 m of an approach / climb-out so landing and takeoff stay pinned to the perch
-  const kw = B.mode === "loop" ? 1 : B.mode === "toPerch" ? clamp((B.path.len - B.s) / 4, 0, 1) : B.mode === "climb" ? clamp(B.s / 4, 0, 1) : 0;
+  // faded out (keepW) over the last / first keepFade m of an approach / climb-out so landing and takeoff stay pinned to the perch
+  const kw = keepW(B.mode, (B.mode === "loop" ? B.loop : B.path || B.loop).len, B.s);
   finish(B, kw > 0 ? camEase(pos, cam, kw) : pos, cam);
 }
 // flap / glide / bank clip choice with hysteresis, switching only on matching frames
