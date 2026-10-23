@@ -7405,6 +7405,65 @@
    "thumb": "thumb.webp",
    "style": "painted 2.5D (concept sheet, buildings_v3)",
    "kind": "bell_tower"
+  },
+  "fx/loot_beam": {
+   "category": "fx",
+   "name": "loot_beam",
+   "dir": "fx/loot_beam/",
+   "frames": "frames.json",
+   "clips": [
+    "beam"
+   ],
+   "additive": true,
+   "height_m": 3.0,
+   "kb": 2.5,
+   "thumb": "thumb.webp",
+   "note": "greyscale additive; tint by rarity; glint_band.webp + glint_strip.webp(+json)"
+  },
+  "fx/loot_pop": {
+   "category": "fx",
+   "name": "loot_pop",
+   "dir": "fx/loot_pop/",
+   "frames": "frames.json",
+   "clips": [
+    "coin",
+    "gem",
+    "rune",
+    "bone"
+   ],
+   "additive": false,
+   "height_m": 0.3,
+   "kb": 18.0,
+   "thumb": "thumb.webp",
+   "note": "32px icons; also single coin/gem/rune/bone .png/.webp"
+  },
+  "fx/area_banner": {
+   "category": "fx",
+   "name": "area_banner",
+   "dir": "fx/area_banner/",
+   "frames": "frames.json",
+   "clips": [
+    "ornament"
+   ],
+   "additive": false,
+   "height_m": 0.0,
+   "kb": 67.1,
+   "thumb": "thumb.webp",
+   "note": "DOM .lc-jb banner ornament 512x64 (+@2x)"
+  },
+  "ravens/raven_circle": {
+   "category": "ravens",
+   "name": "raven_circle",
+   "dir": "ravens/raven_circle/",
+   "frames": "frames.json",
+   "clips": [
+    "circle"
+   ],
+   "additive": false,
+   "height_m": 1.2,
+   "kb": 11.0,
+   "thumb": "thumb.webp",
+   "view_note": "seen from below, 8-frame orbit"
   }
  },
  "lords": {

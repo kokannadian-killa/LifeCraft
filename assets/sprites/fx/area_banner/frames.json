@@ -1,0 +1,31 @@
+{
+ "cell": [
+  512,
+  64
+ ],
+ "cols": 1,
+ "rows": 1,
+ "atlas": [
+  512,
+  64
+ ],
+ "pivot_px": [
+  256,
+  32
+ ],
+ "clips": {
+  "ornament": {
+   "start": 0,
+   "count": 1,
+   "fps": 1,
+   "loop": false
+  }
+ },
+ "maps": {
+  "albedo": "ornament.webp"
+ },
+ "additive": false,
+ "height_m": 0.0,
+ "faces": "front",
+ "notes": "v63 DOM banner ornament for .lc-jb 'You enter ...' (CSS background, not a world sprite). Transparent, exact L/R mirror, tinted #dccba4 to match the banner text; ornament@2x 1024x128 for DPR2. Free GenerateImage (gen 0030de26609b6bc3), arms stretched horizontally, medallion kept at aspect."
+}

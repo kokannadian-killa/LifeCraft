@@ -1,0 +1,40 @@
+{
+ "clips": {
+  "beam": {
+   "start": 0,
+   "count": 1,
+   "fps": 1,
+   "loop": true
+  }
+ },
+ "cell": [
+  64,
+  256
+ ],
+ "cols": 1,
+ "rows": 1,
+ "atlas": [
+  64,
+  256
+ ],
+ "pivot_px": [
+  32,
+  255.5
+ ],
+ "maps": {
+  "albedo": "beam.webp"
+ },
+ "additive": true,
+ "height_m": 3.0,
+ "thumb_clip": "beam",
+ "notes": "procedural v63 (artbot_tmp/v63/fx.py). Greyscale on black: draw ADDITIVE and multiply by rarity tint (common #9c9890 rare #2f6bff epic #9b4dff legendary #ffb020). beam.webp = pillar (pivot bottom-centre); glint_band.webp 64x64 = bright band to scroll up the beam (UV.y offset); glint_strip.webp = 8x32px star twinkle (see glint_strip.json).",
+ "faces": "front",
+ "glint_band": "glint_band.webp",
+ "glint_strip": "glint_strip.webp",
+ "tints": {
+  "common": "#9c9890",
+  "rare": "#2f6bff",
+  "epic": "#9b4dff",
+  "legendary": "#ffb020"
+ }
+}
