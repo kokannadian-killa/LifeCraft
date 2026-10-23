@@ -98,7 +98,7 @@ def hop(u):
     return P
 # --------------------------------------------------------------------------- transitions (non-loop)
 NT=8    # takeoff: frames 0..NT-1 crouch + wings open along wing_path; NT.. flap cycle
-def takeoff(i,n=22):
+def takeoff(i,n=27):   # v65c: 27 frames (stroke 19 instead of 14) - the 34-view downstroke step now matches flap's
     P0=perch_idle(0.)
     if i==0: return P0,(0.,0.,H_PERCH)
     if i<NT:
@@ -142,7 +142,7 @@ def land(i,n=16):
     return P,root
 LOOPS={'flap':(16,flap,12),'glide':(8,glide,8),'bank_left':(8,bank_left,8),'bank_right':(8,bank_right,8),
        'perch_idle':(12,perch_idle,6),'hop':(10,hop,12),'caw':(8,caw,9)}
-ONCE={'takeoff':(22,takeoff,14),'land':(16,land,12)}
+ONCE={'takeoff':(27,takeoff,14),'land':(16,land,12)}
 ORDER=['flap','glide','bank_left','bank_right','takeoff','land','perch_idle','hop','caw']
 LIGHT_ROLL={'bank_left':-32.,'bank_right':32.}   # body roll of the banks (raven_scene.set_view rolls the light rig with it)
 FLIGHT={'flap','glide','bank_left','bank_right','takeoff','land'}

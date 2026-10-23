@@ -13,8 +13,8 @@ FACES_NOTE=('side/34 art faces image-LEFT (mirror x for the other side: mir = fa
   'back = tail to camera (no mirror); below = seen from directly beneath, head toward image-UP, the bird\'s left wing on image-LEFT... '
   'see view_rule')
 VIEW_RULE=('flight: camera elevation >60deg below the bird -> below; else angle = camera direction relative to the raven heading: |a|<=30 front, 30-70 34, '
-  '70-115 side (side art is rendered from 15deg above the horizon so the far wing and the tail plane read), 115-150 34 seen from behind is not rendered (use side), >150 back. Mirror x for the other side. Perched: same, below not used.')
-PIVOT_RULE=(f'v65b: 192px cells, ortho camera, nothing cropped. Flight clips (flap, glide, bank_left, bank_right, takeoff, land) share one {ORTHO:.2f} m cell, '
+  '70-115 side (v65c: side art is rendered from 22deg above the horizon and 12deg from behind the beam so the far wing and the tail plane read), 115-150 34 seen from behind is not rendered (use side), >150 back. Mirror x for the other side. Perched: same, below not used.')
+PIVOT_RULE=(f'v65c: 192px cells, ortho camera, nothing cropped. Flight clips (flap, glide, bank_left, bank_right, takeoff, land) share one {ORTHO:.2f} m cell, '
   'pivot = BODY CENTRE (= cell centre). Perched clips (perch_idle, hop, caw) are framed TIGHTER so the bird fills the cell: each clip has its own '
   'clips[c].cell_m (= height_m, metres per cell edge, same for every view) and scale_vs_flight = cell_m / flight cell_m - draw the cell at '
   'cell_m * pixels_per_metre so the raven keeps one world size across clips. Perched pivot = FEET (perch contact point, clips[c].pivot_px per view; '
@@ -73,7 +73,7 @@ root['maps']={k:'views/34/'+x for k,x in root['maps'].items()}
 root['views']={v:{'dir':f'views/{v}/','cell':[CELL,CELL],'mirror_of':None,'faces':FACES[v],'pivot_feet_px':[round(x,2) for x in info[v]['feet_px']]} for v in info}
 root['phone']={'note':'views/<v>/phone/ has the same frames.json/maps with 96 px cells (50%); load dir+view.dir+"phone/"'}
 root['thumb_clip']='perch_idle'; root['figure_height_m']=0.62; root['wingspan_m']=1.2
-root['anim']={'v65b':'v65b: near-black glossy plumage (blue/violet only in the specular), feathered underwing with coverts, slotted primaries, rounder head + heavy bill, wedge tail fanned in flight, upright perch (~40deg) in tight per-clip framing, smoother takeoff (22 frames)','v65':'v65 full 3D redo: Blender 4.2 Cycles, 88-bone rig, rigid feather cards (10 fingered primaries, 10 secondaries, 3 tertials, 12 tail), '
+root['anim']={'v65c':'v65c: folded wings hug the body (fold shape keys; no squared shoulders), primaries cross over the tail, rounded side-pocket shoulder cover, scalloped scapular rows, shaggy throat + breast, small anisotropic gloss streaks instead of a broad chest sheen; side view 22deg up / 12deg behind (both wings read through the flap); bank light rig rolls with the bank (left/right within ~11% luma); takeoff 27 frames','v65b':'v65b: near-black glossy plumage (blue/violet only in the specular), feathered underwing with coverts, slotted primaries, rounder head + heavy bill, wedge tail fanned in flight, upright perch (~40deg) in tight per-clip framing, smoother takeoff (22 frames)','v65':'v65 full 3D redo: Blender 4.2 Cycles, 88-bone rig, rigid feather cards (10 fingered primaries, 10 secondaries, 3 tertials, 12 tail), '
   'IK legs; loops are pure periodic functions of phase (seamless); see assets/template3d/raven/'}
 root.pop('view',None)
 json.dump(root,open(f'{dst}/frames.json','w'),indent=1)
