@@ -129,7 +129,7 @@ function rootEnd(B, key, last) { const n = clipOf(B.b, key), d = B.b.def, sh = (
 
 function pickPerch(F, B) {
   const free = F.perches.filter((p) => !F.used.has(p)); if (!free.length) return null;
-  if (RCFG.perchPick) { const p = RCFG.perchPick(free, B); if (p) return p; } // test / shot hook
+  if (RCFG.perchPick) { const p = RCFG.perchPick(free, B); if (p === false) return null; if (p) return p; } // test / shot hook (false = not now, keep circling)
   free.sort((a, b) => Math.hypot(a.x - B.pos[0], a.y - B.pos[1]) - Math.hypot(b.x - B.pos[0], b.y - B.pos[1]));
   return free[Math.floor(B.r() * Math.min(3, free.length))];
 }

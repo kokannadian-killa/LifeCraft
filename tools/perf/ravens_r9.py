@@ -71,7 +71,10 @@ PICK = """(async (args)=>{const [allowPlaced]=args; const m=await import('./real
  good.sort((a,b)=>a.sc-b.sc); const info=cands.map(c=>[c.p.kind,c.placed?'placed':'flock',+c.p.x.toFixed(1),+c.p.y.toFixed(1),+c.p.z.toFixed(1),c.v.n,c.v.front,c.v.frac,c.ok]);
  window.__pickInfo=info; if(!good.length) return {chosen:null, n:cands.length, info, centreNdc:(()=>{const cn=par.localToWorld(new T.Vector3(F.centre.x,F.centre.y,1.5)).project(R.camera);return [+cn.x.toFixed(2),+cn.y.toFixed(2)]})()};
  const ch=good[0].p; if(good[0].placed) F.perches.push(ch); const okSet=new Set(good.filter(c=>!c.placed||c.p===ch).map(c=>c.p));
- rv.RCFG.perchPick=(free,B)=>{ if(B===F.birds[0]&&free.includes(ch)) return ch; const o=free.filter(p=>okSet.has(p)&&p!==ch); return o.length?o[Math.floor(B.r()*o.length)]:(free.includes(ch)?ch:null); };
+ // only commit to a perch that is roughly ahead (|bearing| < 50 deg): a perch behind the bird forces a wide U-turn that left the
+ // in-game view and swept past the camera; the timer is short in the shoot so the next ahead moment comes within ~0.5 s
+ const ahead=(p,B)=>Math.abs(Math.atan2(Math.sin(Math.atan2(p.y-B.pos[1],p.x-B.pos[0])-B.head),Math.cos(Math.atan2(p.y-B.pos[1],p.x-B.pos[0])-B.head)))<0.87;
+ rv.RCFG.perchPick=(free,B)=>{ if(B===F.birds[0]) return free.includes(ch)&&ahead(ch,B)?ch:false; const o=free.filter(p=>okSet.has(p)&&p!==ch&&ahead(p,B)); return o.length?o[Math.floor(B.r()*o.length)]:false; };
  const cn=par.localToWorld(new T.Vector3(F.centre.x,F.centre.y,1.5)).project(R.camera);
  return {centreNdc:[+cn.x.toFixed(2),+cn.y.toFixed(2)], chosen:[ch.kind,good[0].placed?'placed':'flock',+ch.x.toFixed(2),+ch.y.toFixed(2),+ch.z.toFixed(2),good[0].v], usable:okSet.size, n:cands.length, info};})"""
 CHASE = """(async (args)=>{const m=await import('./realm3d.js'),R=m.api().R,T=m.api().THREE,C=__lcJuice.circ; if(!C||!C.flock) return null;
@@ -129,7 +132,7 @@ def run(port):
             print('perchPick zoom', zz, 'chest ndc', pk and pk.get('centreNdc'), 'chosen', pk and pk['chosen'], 'usable', pk and pk.get('usable'), 'of', pk and pk['n'], 'onscreen', pk and [i for i in pk['info'] if i[6] and abs(i[5][0]) < 1 and abs(i[5][1]) < 1][:12], flush=True)
             if pk and pk['chosen']: break
         # release the held perch timers now that the pick hook is in: bird 0's first landing is already on the chosen perch
-        pg.evaluate("import('./ravens3d.js').then(m=>{m.RCFG.perchAfter=[2.5,3.5]; __lcJuice.circ.flock.birds.forEach((B,i)=>{ if(B.mode==='loop') B.perchAt=1.5+i*2.5; })})")
+        pg.evaluate("import('./ravens3d.js').then(m=>{m.RCFG.perchAfter=[0.4,0.6]; __lcJuice.circ.flock.birds.forEach((B,i)=>{ if(B.mode==='loop') B.perchAt=1.0+i*2.5; })})")
         ok('a pixel-visible perch exists for the shoot', bool(pk and pk['chosen']), pk and pk['info'][:20])
         s0 = pg.evaluate(SAMPLE)
         ok('raven v65 flock is flying', bool(s0 and s0['birds']), s0 or pg.evaluate("(async()=>{const s=await import('./sprites25d.js');const d=s.peek('ravens','raven_v65');return {d:d===null?'null':d?'ok':'undef', j:gl3d.stats.juice}})()"))
