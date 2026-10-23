@@ -296,10 +296,11 @@ with sync_playwright() as p:
     def mir(r): seen['mirror'] += 1; r.abort()
     c = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, geolocation={'latitude': 53.46739, 'longitude': -113.44159}, permissions=['geolocation'])
     c.route('**/api/osm*', osm); c.route('**/api/interpreter', mir)
+    c.route('**/assets/osm/**', lambda r: r.abort())  # Lily perf: bundled cells now go first (instant); the proxy is first among network sources
     pg = c.new_page(); pg.on('pageerror', lambda e: ERR.append(str(e)))
     boot(pg); pg.wait_for_timeout(4000)
     ps = pg.evaluate("[realm.source, document.getElementById('world').classList.contains('realm-on')]")
-    ok('proxy: /api/osm used first, same-origin, bbox param', ps == ['proxy', True] and seen['osm'] and '/api/osm?bbox=' in seen['osm'][0] and seen['osm'][0].startswith(URL), (ps, seen['osm'][:1]))
+    ok('proxy: /api/osm used first (cell not bundled), same-origin, bbox param', ps == ['proxy', True] and seen['osm'] and '/api/osm?bbox=' in seen['osm'][0] and seen['osm'][0].startswith(URL), (ps, seen['osm'][:1]))
     ok('proxy: direct mirrors not called when proxy works', seen['mirror'] == 0, seen['mirror'])
     c.close()
     # Chase camera (headless renders slowly, so wait for the camera animation to settle rather than a fixed time)
