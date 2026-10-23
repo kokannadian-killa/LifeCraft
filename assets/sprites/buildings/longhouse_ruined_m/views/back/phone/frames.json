@@ -29,7 +29,9 @@
  "notes": "pre-rendered (Blender Cycles), camera elev 35deg yaw 45deg ortho; normal = camera space (+X right,+Y up,+Z to camera); mirror x for the opposite side",
  "view": "back",
  "m_per_px": 0.07850571443637212,
- "source": "v13 real back view: New TaskBot GenerateImage paint-over of the Blender back render (art-drop/building-backs), packed by Artbot2",
+ "source": "v14 real back view: art-drop/_artbot2/v14/longhouse_ruined_m_back_thatch.png (GenerateImage paint-over of the Blender back render, fitted to it), packed by Artbot2",
  "painted": true,
- "author": "Artbot2"
+ "author": "Artbot2",
+ "faces": "right",
+ "faces_note": "Artbot2 build25d camera: 34/side art faces image-RIGHT (model front -Y; side view turns it to camera-right). Show un-mirrored when the camera sees the object moving/facing screen-right."
 }

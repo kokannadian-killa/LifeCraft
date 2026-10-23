@@ -30,5 +30,7 @@
  "view": "front",
  "m_per_px": 0.02583893444389105,
  "painted": true,
- "author": "Artbot2"
+ "author": "Artbot2",
+ "faces": "right",
+ "faces_note": "Artbot2 build25d camera: 34/side art faces image-RIGHT (model front -Y; side view turns it to camera-right). Show un-mirrored when the camera sees the object moving/facing screen-right."
 }

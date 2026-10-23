@@ -77,5 +77,7 @@
  "author": "Artbot2",
  "phone": {
   "note": "views/<v>/phone/ = 50% atlases"
- }
+ },
+ "faces": "right",
+ "faces_note": "Artbot2 build25d camera: 34/side art faces image-RIGHT (model front -Y; side view turns it to camera-right). Show un-mirrored when the camera sees the object moving/facing screen-right."
 }

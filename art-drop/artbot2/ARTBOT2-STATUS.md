@@ -219,3 +219,12 @@ props_v7.png, props_v7_detail.png, props_v6_vs_v7.png (v6 and v7 side by side, 3
 - Tool: src/anim_v13_ab2.py + anim_v13_landmarks.json (cut-out rig over ArtBot's sprite/normal/emissive, fitted to idle frame 0). Atlas bytes are within about 3% of ArtBot's.
 - Building backs: all 24 views/back now use New TaskBot's real painted backs (x0.88, relief(-1,1), black emissive); tool src/pack_backs_v13.py.
 - Validator 0/0; scene check (scene_v13_*) 0 errors. Sheets: _contact/anims_v13_walk.png, anims_v13_attack.png, buildings_v13_backs.png. Notes: art-drop/_artbot2/v13/README.md.
+
+## v14 — 2026-10-19 (walk fixes, sorcerer lift, croft window, longhouse thatch, back swaps, faces, merge_manifest)
+- Necromancer/sorcerer M+F walk tiles 6-13 re-rigged (src/anim_v14_ab2.py). Side overlap vs frame 0: 0.582 / 0.589 / 0.573 / 0.570 (target 0.6 or less).
+- Sorcerer M+F midtone lift on the walk and attack tiles.
+- croft_collapsed_n/m/w: one faint amber window. longhouse_ruined_n/m/w: sagging, broken thatch on all 4 views, including a new fitted back.
+- Backs swapped: cottage_burned_out_w and cottage_stone_gutted_w use _work/*_v1_refit.png; farmhouse_burned_m uses _back_v2.png (src/pack_backs_v14.py).
+- Faces: 'right' is confirmed for 34/side. Faces is set on every Artbot2 frames.json (tools/artbot2/add_faces.py).
+- merge_manifest.py: merges by key with author ownership and takes --side.
+- Validator 0/0; scene check (scene_v14_*) 0 errors. Sheets: _contact/anims_v14_walk.png, _contact/<char>_walk_v14.gif, _contact/buildings_v14.png. Notes: art-drop/_artbot2/v14/README.md.

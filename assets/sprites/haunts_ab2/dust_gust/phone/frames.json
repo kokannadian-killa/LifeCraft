@@ -30,5 +30,6 @@
  "author": "Artbot2",
  "version": "v3",
  "notes": "additive: black = transparent; alpha = max(rgb).",
- "height_m": 3.999
+ "height_m": 3.999,
+ "faces": "front"
 }
