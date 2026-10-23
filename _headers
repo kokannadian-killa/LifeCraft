@@ -42,6 +42,12 @@
 /engine.js
   Cache-Control: no-cache
 
+/features.css
+  Cache-Control: no-cache
+
+/gearui.js
+  Cache-Control: no-cache
+
 /hauntloot.js
   Cache-Control: no-cache
 
@@ -58,6 +64,9 @@
   Cache-Control: no-cache
 
 /overlay3d.js
+  Cache-Control: no-cache
+
+/questguide.js
   Cache-Control: no-cache
 
 /realm3d.js
