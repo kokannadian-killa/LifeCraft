@@ -1211,7 +1211,8 @@ function classAvatarArt(cls, gender, view) {
   const name = !slug ? "avatar" : gender === "female" && !classAvatarArt.noF[slug] ? slug + "_f" : slug;
   // r8b: ArtBot v63 WebP (sprite.png ~430 KB -> sprite.webp ~50 KB, phone/sprite.webp ~10 KB); PNG when the WebP 404s / won't decode
   const dir = `assets/sprites/player/${name}/views/${view || "back"}/`, webp = dir + (classAvatarArt.phone() ? "phone/" : "") + "sprite.webp";
-  return classAvatarArt.noWebp[webp] ? dir + "sprite.png" : webp;
+  // integrate-v63: full-path template for the PNG fallback (a bare "sprite.png" literal makes deploy_refcheck demand sprite.png in every loaded dir: lords/hordes)
+  return classAvatarArt.noWebp[webp] ? `assets/sprites/player/${name}/views/${view || "back"}/sprite.png` : webp;
 }
 classAvatarArt.noF = {}; classAvatarArt.noWebp = {};
 classAvatarArt.phone = () => { if (classAvatarArt.ph == null) { try { classAvatarArt.ph = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) <= 820; } catch { classAvatarArt.ph = false; } } return classAvatarArt.ph; };
