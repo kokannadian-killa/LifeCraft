@@ -2,13 +2,14 @@
 // LifeCraft dev3 level tool: set the player level (1..100), +/- one level, add XP, reset XP, for testing only.
 // Loaded ONLY by the guarded line at the end of index.html, and only when build-dev3.sh has flipped
 // `window.LC_DEV3 = false` to true in the built index.html. A normal/prod build never loads this file.
-// Second guard: it refuses to run on the live host (lifecraft.world / www.lifecraft.world).
+// Second guard: host allowlist — runs only on dev3.lifecraft.world, *.lifecraft-dev3.pages.dev, localhost, 127.0.0.1.
 // Removal before launch: delete this file (dev/levelTool.js + dev/REMOVE-BEFORE-LAUNCH.md) and the one
 // "DEV-ONLY" <script> line at the end of index.html. Nothing else in the game references it.
 (function () { // DEV-ONLY: remove before launch
   "use strict";
   if (!window.LC_DEV3) return; // DEV-ONLY: build flag (build-dev3.sh)
-  if (/^(www\.)?lifecraft\.world$/i.test(location.hostname)) { console.warn("[dev level tool] disabled on the live host"); return; }
+  // DEV-ONLY: host allowlist (not a live denylist): the same zip is uploaded to lifecraft.world, *.lifecraft.pages.dev etc.
+  if (!/^(dev3\.lifecraft\.world|([a-z0-9-]+\.)?lifecraft-dev3\.pages\.dev|localhost|127\.0\.0\.1)$/i.test(location.hostname)) { console.warn("[dev level tool] disabled on this host (dev3 / localhost only)"); return; }
   if (window.lcDevLevel) return;
 
   var MAX = 100, MIN = 1;

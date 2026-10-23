@@ -80,5 +80,22 @@ with sync_playwright() as p:
     ctx.route('http://lifecraft.world/**', lambda r: r.fulfill(status=200, content_type='text/html', body=open('/tmp/lc-dev3-devtools/index.html').read().split('<script src="intro.js')[0]+'<script>window.LC_DEV3=true;</script><script src="http://lifecraft.world/dev/levelTool.js"></script>') if r.request.url.endswith('/') else r.fulfill(status=200, content_type='application/javascript', body=open('/tmp/lc-dev3-devtools/dev/levelTool.js').read()))
     pg.goto('http://lifecraft.world/'); pg.wait_for_timeout(500)
     ok('host guard: inert on lifecraft.world even with the flag on', pg.evaluate("typeof window.lcDevLevel")=='undefined')
-    ctx.close(); b.close()
+    ctx.close()
+    # ---- the SAME dev3 build (flag on) served from each host: only dev3 hosts may load the tool (index.html gate + levelTool.js gate) ----
+    import mimetypes, os, urllib.parse
+    DEV3 = os.environ.get('LC_DEV3_DIR', '/tmp/lc-dev3-devtools')
+    def serve(r):
+        path = urllib.parse.urlparse(r.request.url).path.lstrip('/') or 'index.html'; f = os.path.join(DEV3, path)
+        if path.startswith('api/'): return r.fulfill(status=200, content_type='application/json', body='{"elements":[],"f":[]}')
+        if not os.path.isfile(f): return r.fulfill(status=404, body='')
+        r.fulfill(status=200, content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream', body=open(f, 'rb').read())
+    for host, want in (('lifecraft.world', False), ('www.lifecraft.world', False), ('6b0e57c9.lifecraft.pages.dev', False), ('lifecraft.pages.dev', False),
+                       ('dev3.lifecraft.world', True), ('6b0e57c9.lifecraft-dev3.pages.dev', True)):
+        ctx = b.new_context(); hreq = []; ctx.route(f'https://{host}/**', serve); pg = ctx.new_page(); pg.on('request', lambda q: hreq.append(q.url))
+        ctx.add_init_script("if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');localStorage.setItem('lifecraft.v1.sanctum',"+json.dumps(json.dumps(SEED))+");}")
+        pg.goto(f'https://{host}/?dev=1'); pg.wait_for_timeout(1500)
+        got = pg.evaluate("typeof window.lcDevLevel") != 'undefined'; asked = any('levelTool' in u for u in hreq)
+        ok(f'host gate {host}: tool {"on" if want else "off"} (flag-on build)', got == want and asked == want, (got, asked))
+        ctx.close()
+    b.close()
 print(sum(c for _,c in res),'/',len(res),'passed')
