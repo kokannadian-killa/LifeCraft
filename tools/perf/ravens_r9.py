@@ -14,15 +14,18 @@ WEB = Path(__file__).resolve().parents[2]
 SHOTS = Path('/workspace/lifecraft/shots'); SHOTS.mkdir(exist_ok=True)
 MODE = sys.argv[1] if len(sys.argv) > 1 else 'probe'; NF = int(sys.argv[2]) if len(sys.argv) > 2 else (24 if MODE == 'probe' else 300)
 ZOOM = float(sys.argv[3]) if len(sys.argv) > 3 else 20.2
+# chest 1.5 m E / 12 m N of the player: at (4.5, 12) it projected to ndc x 0.72 at zoom 20.2, so the circling loop left the
+# in-game view; at 1.5 E it sits near the middle and the dead tree (flock perch) at ndc x -0.87 is still within perchR
+CHEST = sys.argv[4] if len(sys.argv) > 4 else '1.5,12'
 P = F = 0
 def ok(name, cond, info=''):
     global P, F
     if cond: P += 1; print('PASS', name)
     else: F += 1; print('FAIL', name, json.dumps(info, default=str)[:900])
 PROPS = """(()=>{const me=stand(),k=1/111320,kl=1/(111320*Math.cos(me.lat*Math.PI/180));
-  const at=(dx,dy)=>({lat:me.lat+dy*k,lng:me.lng+dx*kl});
-  window.__testProps={chests:[{id:'rv-leg',rarity:'legendary',...at(4.5,12)}], caches:[], hordes:[], ravens:[]};
-  LifeCraftMap.mapProps=()=>window.__testProps; setZoom(%s)})()""" % ZOOM
+  const CHEST=[%s];const at=(dx,dy)=>({lat:me.lat+dy*k,lng:me.lng+dx*kl});
+  window.__testProps={chests:[{id:'rv-leg',rarity:'legendary',...at(CHEST[0],CHEST[1])}], caches:[], hordes:[], ravens:[]};
+  LifeCraftMap.mapProps=()=>window.__testProps; setZoom(%s)})()""" % (CHEST, ZOOM)
 STREETS = "gl3d.full && gl3d.stats && (gl3d.stats.roads>=1 || gl3d.stats.prairie>0) && !geo.raf"
 SAMPLE = """(async()=>{const m=await import('./realm3d.js'),R=m.api().R,T=m.api().THREE,C=__lcJuice.circ; if(!C||!C.flock) return null;
   const v=new T.Vector3(), W=innerWidth, H=innerHeight;
@@ -52,19 +55,19 @@ VISDEF = """(async()=>{const m=await import('./realm3d.js'),R=m.api().R,T=m.api(
    par.remove(S.m); hid.forEach(([n,v])=>n.visible=v); r.setRenderTarget(prev); return out; };
  return true;})()"""
 # perch choice: every flock perch (and, if allowed, any roof within 24 m of the chest as a shoot-only placed perch) is probed at
-# its landed point; usable = in front of the camera, |ndc| < 0.8, >= 60 % of the probe visible. Bird 0 takes the best one,
+# its landed point; usable = in front of the camera, |ndc x| < 0.9, |ndc y| < 0.85, >= 60 % of the probe visible. Bird 0 takes the best one,
 # the others only land on usable perches.
 PICK = """(async (args)=>{const [allowPlaced]=args; const m=await import('./realm3d.js'),R=m.api().R,T=m.api().THREE,rv=await import('./ravens3d.js'),C=__lcJuice.circ; if(!C||!C.flock) return null;
  const F=C.flock, par=F.birds[0].node.parent; par.updateMatrixWorld(true); R.camera.updateMatrixWorld(true);
  const cw=par.worldToLocal(R.camera.getWorldPosition(new T.Vector3()));
  const land=(p)=>{let x=p.x,y=p.y; if(p.cam){const a=Math.atan2(cw.y-y,cw.x-x); x+=Math.cos(a)*p.cam; y+=Math.sin(a)*p.cam;} return [x,y,p.z];};
  const cands=F.perches.map(p=>({p,placed:false}));
- if(allowPlaced) for(const o of R.occ||[]){ const px=o.tx!=null?o.tx:o.cx, py=o.ty!=null?o.ty:o.cy, dc=Math.hypot(px-F.centre.x,py-F.centre.y);
-   if(!o.top||o.top>=14||dc>24||dc<3||F.perches.some(q=>Math.hypot(q.x-px,q.y-py)<0.5)) continue; cands.push({p:{x:px,y:py,z:o.top,kind:'roof',hop:0.6,cam:0.45,shot:true},placed:true}); }
- // the zoomed-in map camera only sees ~12 m around the player: also offer ground spots on rings around the chest (shoot-only)
- if(allowPlaced) for(const rr of [2.2,3.2,4.4]) for(let k=0;k<16;k++){ const a=k*Math.PI/8; cands.push({p:{x:F.centre.x+Math.cos(a)*rr,y:F.centre.y+Math.sin(a)*rr,z:0,kind:'ground',hop:0.6,shot:true},placed:true,pen:0.5}); }
+ // shoot-only placed perches: every real perch (roof / fence / dead tree) within 40 m of the chest that the flock does not have
+ // (the flock's own list is built once at spawn and can miss trees whose sprite was not loaded yet); ground spots by the chest last
+ if(allowPlaced){ for(const p of rv.perchesNear(R,F.centre.x,F.centre.y,40)) if(!F.perches.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<0.5)) cands.push({p:{...p,shot:true},placed:true});
+   for(const rr of [2.2,3.2,4.4]) for(let k=0;k<16;k++){ const a=k*Math.PI/8; cands.push({p:{x:F.centre.x+Math.cos(a)*rr,y:F.centre.y+Math.sin(a)*rr,z:0,kind:'ground',hop:0.6,shot:true},placed:true,pen:3}); } }
  const v=window.__vis(cands.map(c=>land(c.p))); const good=[];
- cands.forEach((c,i)=>{ c.v=v[i]; c.ok=v[i].front&&Math.abs(v[i].n[0])<0.8&&Math.abs(v[i].n[1])<0.8&&v[i].frac>=0.6; c.sc=Math.hypot(...v[i].n)+(c.placed?1:0)+(c.pen||0)+Math.hypot(c.p.x-F.centre.x,c.p.y-F.centre.y)/30; if(c.ok) good.push(c); });
+ cands.forEach((c,i)=>{ c.v=v[i]; c.ok=v[i].front&&Math.abs(v[i].n[0])<0.9&&Math.abs(v[i].n[1])<0.85&&v[i].frac>=0.6; c.sc=Math.hypot(...v[i].n)+(c.placed?1:0)+(c.pen||0)+Math.hypot(c.p.x-F.centre.x,c.p.y-F.centre.y)/30; if(c.ok) good.push(c); });
  good.sort((a,b)=>a.sc-b.sc); const info=cands.map(c=>[c.p.kind,c.placed?'placed':'flock',+c.p.x.toFixed(1),+c.p.y.toFixed(1),+c.p.z.toFixed(1),c.v.n,c.v.front,c.v.frac,c.ok]);
  window.__pickInfo=info; if(!good.length) return {chosen:null, n:cands.length, info, centreNdc:(()=>{const cn=par.localToWorld(new T.Vector3(F.centre.x,F.centre.y,1.5)).project(R.camera);return [+cn.x.toFixed(2),+cn.y.toFixed(2)]})()};
  const ch=good[0].p; if(good[0].placed) F.perches.push(ch); const okSet=new Set(good.filter(c=>!c.placed||c.p===ch).map(c=>c.p));

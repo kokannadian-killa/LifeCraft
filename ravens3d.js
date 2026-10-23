@@ -80,7 +80,7 @@ export function perchesNear(R, x, y, r = RCFG.perchR) {
 
 // ---- the flock ----
 export function makeFlock(R, world, centre, n, def, seed = 1, mk = makeBillboard) { // mk: injectable for tools/perf/ravens_sim.mjs
-  const F = { birds: [], centre, perches: perchesNear(R, centre.x, centre.y), t: 0, used: new Set(), mk };
+  const F = { birds: [], centre, perches: perchesNear(R, centre.x, centre.y), t: 0, used: new Set(), mk, R };
   for (let i = 0; i < n; i++) F.birds.push(makeBird(F, def, i, seed * 31 + i * 7.3, world));
   return F;
 }
@@ -306,5 +306,10 @@ function finish(B, pos, cam) {
     const roll = B.mode === "perched" ? 0 : RCFG.screenRollSign * (-(B.bank - bankFace) * Math.cos(rel) * RCFG.rollGain + B.pitch * Math.sin(rel));
     b.tilt.rotation.y = roll; b.tilt.position.set(0, 0, 0); B.roll = roll; B.rel = rel; }
 }
-export function tickFlock(F, dt, cam, leaving) { F.t += dt; for (const B of F.birds) { B._dt = dt; tickBird(F, B, dt, cam, leaving); } }
+export function tickFlock(F, dt, cam, leaving) { F.t += dt;
+  // perches are listed at spawn, when dead-tree sprites (their height) or nearby building tiles may not be loaded yet: re-scan for
+  // the first 30 s and add the late ones (existing perch objects keep their identity, so F.used / B.perch stay valid)
+  if (F.R && F.t < 30 && (F.rescan = (F.rescan == null ? 2 : F.rescan) - dt) <= 0) { F.rescan = 2;
+    for (const p of perchesNear(F.R, F.centre.x, F.centre.y)) if (!F.perches.some((q) => Math.abs(q.x - p.x) + Math.abs(q.y - p.y) < 0.3)) F.perches.push(p); }
+  for (const B of F.birds) { B._dt = dt; tickBird(F, B, dt, cam, leaving); } }
 export function releaseFlock(F) { for (const B of F.birds) B.release(); F.birds.length = 0; }
