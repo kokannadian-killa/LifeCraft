@@ -35,7 +35,7 @@ CHASE = """(async (args)=>{const m=await import('./realm3d.js'),R=m.api().R,T=m.
  const [bi, W, H, sm] = args; const B=C.flock.birds[bi]; if(!B) return null;
  let S=window.__chase; if(!S){ const rt=new T.WebGLRenderTarget(W,H,{samples:4}); rt.texture.colorSpace=T.SRGBColorSpace;
    const cv=document.createElement('canvas'); cv.width=W; cv.height=H; S=window.__chase={rt,cv,cx:cv.getContext('2d'),cam:new T.PerspectiveCamera(10,W/H,1,10),buf:new Uint8Array(W*H*4),aim:null,fov:null}; }
- const perched=B.mode==='perched'||B.mode==='land', lift=perched?0.18:0.0, span=perched?2.0:4.0;
+ const perched=B.mode==='perched'||B.mode==='land', lift=perched?0.18:0.0, span=3.0; // one framing for flight and perch: a mode-based zoom read as a fake size jump on land / takeoff
  B.node.updateMatrixWorld(true); const tgt=B.node.localToWorld(new T.Vector3(0,0,lift)), up1=B.node.localToWorld(new T.Vector3(0,0,lift+1));
  R.camera.updateMatrixWorld(true); const cp=new T.Vector3(); R.camera.getWorldPosition(cp); const d=cp.distanceTo(tgt), u=tgt.distanceTo(up1);
  const fov=2*Math.atan(span*u/2/d)*180/Math.PI;
