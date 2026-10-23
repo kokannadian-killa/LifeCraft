@@ -1,6 +1,6 @@
 """Map Bot round 8: dopamine FX checks + shots (render only; no event / loot logic involved).
 Run (through the guard): python3 tools/diag/e2e_guard.py <web> --out r8-fx --suite tools/perf/r8fx.py --retries 1
-Shots: /workspace/lifecraft/shots/round8-{load-flat-first,chest-beam-far,chest-open-burst,avatar-trail,level-aura,area-vignette}.png"""
+Shots: /workspace/lifecraft/shots/{round8|$R8FX_PREFIX}-{load-flat-first,chest-beam-far,chest-open-burst,avatar-trail,level-aura,area-vignette}.png"""
 import sys, json, time
 from pathlib import Path
 sys.path.insert(0, '/workspace/lifecraft/tools/geo-harness')
@@ -9,6 +9,7 @@ from harness import GeoGame, serve, SPOTS, ROOT
 harness.FIXTURE_DIRS.insert(0, ROOT / 'fixtures/mapbot')
 WEB = Path(__file__).resolve().parents[2]
 SHOTS = Path('/workspace/lifecraft/shots'); SHOTS.mkdir(exist_ok=True)
+PFX = __import__('os').environ.get('R8FX_PREFIX', 'round8')  # r8b re-shoots: R8FX_PREFIX=round8b
 P = F = 0
 def ok(name, cond, info=''):
     global P, F
@@ -34,7 +35,7 @@ def city(port):
         pg.reload()
         try: pg.wait_for_function("[...document.querySelectorAll('#world img.tile')].some(i=>i.complete&&i.naturalWidth>0)", timeout=30000, polling=50)
         except Exception: pass
-        pg.screenshot(path=str(SHOTS / 'round8-load-flat-first.png'))
+        pg.screenshot(path=str(SHOTS / f'{PFX}-load-flat-first.png'))
         t_flat = pg.evaluate("performance.now()")
         pg.evaluate("document.getElementById('modal').hidden=true;const k=document.getElementById('coach');if(k)k.hidden=true; if (typeof startGps==='function') startGps(); if (typeof HORDE_CONFIG!=='undefined') HORDE_CONFIG.triggerRange=-1")
         g.wait_data(120000)
@@ -60,7 +61,7 @@ def city(port):
         pj = pg.evaluate("({ping:!!__lcFx.ping, j:gl3d.stats.juice})")
         ok('radar ping ring runs (worldfx sees F.ping)', pr and pj['ping'] and pj['j']['pings'] >= 1, pj)
         pg.evaluate("geo.bearing=0; applyCamera()"); time.sleep(1.2)
-        pg.screenshot(path=str(SHOTS / 'round8-chest-beam-far.png'))
+        pg.screenshot(path=str(SHOTS / f'{PFX}-chest-beam-far.png'))
         # ravens circling the nearest rare+ chest
         try: pg.wait_for_function("gl3d.stats.juice.live.circling>=1", timeout=25000, polling=400)
         except Exception: pass
@@ -74,7 +75,7 @@ def city(port):
         pg.evaluate("import('./worldfx.js').then(m=>m.openById('b-near'))")
         try: pg.wait_for_function("__seen.toast.length>0", timeout=20000, polling=50)
         except Exception: pass
-        pg.screenshot(path=str(SHOTS / 'round8-chest-open-burst.png'))
+        pg.screenshot(path=str(SHOTS / f'{PFX}-chest-open-burst.png'))
         mid = pg.evaluate("({j:gl3d.stats.juice, calls:gl3d.stats.calls, toast:__seen.toast, kick:!!__seen.kick || matchMedia('(prefers-reduced-motion: reduce)').matches})")
         ok('chest open: ring + loot-pop orbs + toast + camera nudge', mid['j']['rings'] > j0['rings'] and mid['j']['pops'] > j0['pops'] and 'Legendary chest!' in mid['toast'] and mid['kick'], mid)
         ok(f"chest open burst in draw budget ({mid['calls']} <= 60)", mid['calls'] <= 60, mid['calls'])
@@ -85,7 +86,7 @@ def city(port):
         pg.evaluate("__seen.trail=0; geo.keys={e:true}; if (typeof geoKick==='function') geoKick()")
         try: pg.wait_for_function("__seen.trail", timeout=8000, polling=50)
         except Exception: pass
-        pg.screenshot(path=str(SHOTS / 'round8-avatar-trail.png'))
+        pg.screenshot(path=str(SHOTS / f'{PFX}-avatar-trail.png'))
         tr = pg.evaluate("!!__seen.trail")
         pg.evaluate("geo.keys={}")
         ok('avatar glow trail shows while walking', tr, pg.evaluate("gl3d.stats.juice"))
@@ -94,7 +95,7 @@ def city(port):
         pg.evaluate("__seen.big=0;__seen.aura=0;import('./juice3d.js').then(m=>m.levelUp(state.level+1))")
         try: pg.wait_for_function("__seen.big && __seen.aura", timeout=10000, polling=50)
         except Exception: pass
-        pg.screenshot(path=str(SHOTS / 'round8-level-aura.png'))
+        pg.screenshot(path=str(SHOTS / f'{PFX}-level-aura.png'))
         la = pg.evaluate("({j:gl3d.stats.juice, calls:gl3d.stats.calls, big:__seen.big?1:0})")
         ok(f"level-up aura: column + rings + sparks + LEVEL toast ({la['calls']} draws)", la['j']['auras'] >= 1 and la['big'] >= 1 and la['calls'] <= 60, la)
         time.sleep(2.2)
@@ -108,7 +109,7 @@ def city(port):
         try: pg.wait_for_function("__seen.banner", timeout=8000, polling=50)
         except Exception: pass
         pg.wait_for_timeout(700)
-        pg.screenshot(path=str(SHOTS / 'round8-area-vignette.png'))
+        pg.screenshot(path=str(SHOTS / f'{PFX}-area-vignette.png'))
         ok('new-area vignette banner (named areas indexed: %d)' % na['areas'], pg.evaluate("!!__seen.banner"), na)
         time.sleep(3.5)
         idle = pg.evaluate("({calls:gl3d.stats.calls, j:gl3d.stats.juice.live, dom:document.querySelectorAll('.lc-juice > *').length})")

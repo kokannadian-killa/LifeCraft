@@ -68,14 +68,35 @@ function glowMat(c) { const S = shared(); return S.glow[c] || (S.glow[c] = S.add
 // Loot beam (r8): additive gradient pillar + a bright glint band that climbs it (speed per rarity), unfogged so a
 // beam reads through the night fog from far off. One shared time uniform; one material per rarity colour.
 const GLINT = { value: 0 };
+// r8b: ArtBot v63 fx/loot_beam. beam.webp (greyscale additive, pivot bottom-centre) replaces the canvas gradient, its
+// glint_band.webp is the band that climbs it, frames.json "tints" set the rarity colours and glint_strip.webp (8-frame
+// twinkle) becomes the spark sprite. Until they decode (or if they 404) the procedural pillar/glint/sparks stay.
+const BEAM = { tried: false, tex: null, strip: null };
+const UART = { uArt: { value: 0 }, uGB: { value: null } };
+function beamArt() {
+  if (BEAM.tried) return; BEAM.tried = true;
+  const dir = "assets/sprites/fx/loot_beam/", L = new THREE.TextureLoader();
+  const ld = (f) => new Promise((ok) => L.load(dir + f, (t) => { t.colorSpace = THREE.SRGBColorSpace; ok(t); }, undefined, () => ok(null)));
+  fetch(dir + "frames.json").then((r) => (r.ok ? r.json() : null)).then((fj) => {
+    if (!fj) return null;
+    return Promise.all([ld((fj.maps && fj.maps.albedo) || "beam.webp"), ld((typeof fj.glint_band === "string" && fj.glint_band) || "glint_band.webp"), ld((typeof fj.glint_strip === "string" && fj.glint_strip) || "glint_strip.webp")]).then(([b, g, st]) => {
+      if (fj.tints) for (const k in fj.tints) { const v = parseInt(String(fj.tints[k]).replace("#", ""), 16); if (CFG.rarity[k] != null && v === v) CFG.rarity[k] = v; }
+      if (st) { st.repeat.set(1 / 8, 1); BEAM.strip = st; } // sparks cycle its 8 twinkle frames at 16 fps (glint_strip.json)
+      if (!b || !g) return; BEAM.tex = b; UART.uGB.value = g; UART.uArt.value = 1;
+      for (const k in shared().pillar) { const m = shared().pillar[k]; m.map = b; m.needsUpdate = true; }
+    });
+  }).catch(() => {});
+}
 function pillarMat(c, sp = 0.3) {
-  const S = shared(), key = c + ":" + sp;
+  const S = shared(), key = c + ":" + sp; beamArt();
   if (!S.pillar[key]) {
-    const m = S.add(c, 0.55); m.map = S.pillarTex; m.side = THREE.DoubleSide; m.fog = false; const U = { uGT: GLINT, uGS: { value: sp } };
+    const m = S.add(c, 0.55); m.map = BEAM.tex || S.pillarTex; m.side = THREE.DoubleSide; m.fog = false; const U = { uGT: GLINT, uGS: { value: sp }, uArt: UART.uArt, uGB: UART.uGB };
     m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U);
-      sh.fragmentShader = "uniform float uGT, uGS;\n" + sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+      sh.fragmentShader = "uniform float uGT, uGS, uArt;\nuniform sampler2D uGB;\n" + sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
   #ifdef USE_MAP
-  { float gy = fract(uGT * uGS); float gl = smoothstep(0.075, 0.0, abs(vMapUv.y - gy)) * (1.0 - gy * 0.6);
+  { float gy = fract(uGT * uGS); float gl;
+    if (uArt > 0.5) { float by = (vMapUv.y - gy) / 0.24 + 0.5; gl = (by > 0.0 && by < 1.0) ? texture2D(uGB, vec2(vMapUv.x, by)).r * min(1.0, sampledDiffuseColor.r * 2.5) : 0.0; gl *= 1.0 - gy * 0.6; }
+    else gl = smoothstep(0.075, 0.0, abs(vMapUv.y - gy)) * (1.0 - gy * 0.6);
     float a = sampledDiffuseColor.a; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), gl * 0.7); diffuseColor.a = min(1.0, diffuseColor.a + gl * a * 0.9); }
   #endif`); };
     m.customProgramCacheKey = () => "lootGlint"; S.pillar[key] = m;
@@ -206,7 +227,7 @@ function burst(x, y, z, col, n) {
   const p = new THREE.Points(g, m); F.R.world.add(p); const b = { p, vel, t0: performance.now(), life: 1400 }; bursts.push(b); return b;
 }
 // r8 sparks: fast, upward, bright embers on top of the gold burst (same Points path, shorter life)
-function sparks(x, y, col, n) { const b = burst(x, y, 0.5, col, n); b.life = 900; b.vel.forEach((v) => { v[0] *= 0.6; v[1] *= 0.6; v[2] = 5 + Math.random() * 5; }); b.p.material.size = 0.14; return b; }
+function sparks(x, y, col, n) { const b = burst(x, y, 0.5, col, n); b.life = 900; b.vel.forEach((v) => { v[0] *= 0.6; v[1] *= 0.6; v[2] = 5 + Math.random() * 5; }); b.p.material.size = 0.14; if (BEAM.strip) { b.p.material.map = BEAM.strip; b.p.material.size = 0.3; } return b; }
 function tickBursts(dt) {
   for (let i = bursts.length - 1; i >= 0; i--) {
     const b = bursts[i], k = (performance.now() - b.t0) / b.life, a = b.p.geometry.attributes.position;
@@ -597,7 +618,7 @@ export function update(R, s, dt) {
   syncHordes(props.hordes);
   syncRavens(props.ravens);
   if (F.stage) stageTick(F.stage);
-  GLINT.value = F.t; tickBursts(dt); tickFx(dt); tickFlash();
+  GLINT.value = F.t; if (BEAM.strip) BEAM.strip.offset.x = (Math.floor(F.t * 16) % 8) / 8; tickBursts(dt); tickFx(dt); tickFlash();
   if (!F.tapAt || performance.now() - F.tapAt > 90) { F.tapAt = performance.now(); if (occFn) paintTaps(occFn); }
   R.stats.fx = { chests: F.chests.size, caches: F.caches.size, hordes: F.hordes.size, ravens: F.ravens.size, revealed: F.revealed.size, staged: !!F.stage, art: art.ready, failed: art.failed.length, sprites: { defs: sprites.defs.size, tex: sprites.tex.size, phone: sprites.phone, disposed: sprites.disposed, chests: [...F.chests.values(), ...F.caches.values()].filter((o) => o.v.sp).length, ravens: [...F.ravens.values()].filter((o) => o.m.sp).length, hordes: [...F.hordes.values()].filter((o) => o.crs.some((c) => c.sprite)).length, hero: !!(F.stage && F.stage.heroSp) } };
   R.stats.fxOwned = [...F.owned];
