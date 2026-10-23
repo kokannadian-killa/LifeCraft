@@ -229,10 +229,16 @@ function tickFlashes() {
 // ---------- ravens circling the nearest rare+ chest ----------
 const RARE = { rare: 1, epic: 2, legendary: 3 };
 const RVW = { st: 0, t0: 0, cb: (d) => { RVW.st = d ? 1 : 2; } };
+// the map camera's projection x view x the flock group's world matrix (one Float array, reused): ravens3d.ndcOf projects
+// world-group metres straight to in-game ndc (the view is offset so the player sits low on screen: not the look point)
+const CAMP = { m: null };
+function camP(C) { const g = C && C.flock && C.flock.birds[0] && C.flock.birds[0].node.parent, cam = J.R.camera; if (!g || !cam) return null;
+  if (!CAMP.m) CAMP.m = new THREE.Matrix4();
+  cam.updateMatrixWorld(); return CAMP.m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(g.matrixWorld).elements; }
 function tickCircle(F, dt) {
   const me = J.R.me; let best = null, bd = JCFG.circleRange;
   if (F && !F.stage) for (const o of F.chests.values()) { if (!RARE[o.rarity] || F.opening.has(o.id)) continue; const d = Math.hypot(o.x - me[0], o.y - me[1]); if (d < bd) { bd = d; best = o; } }
-  const C = J.circ, cw = J.R.camW ? { x: J.R.camW[0], y: J.R.camW[1], z: J.R.camW[2], me: J.R.me } : null; // me: the map camera's look point (view centre) for perch picks
+  const C = J.circ, cw = J.R.camW ? { x: J.R.camW[0], y: J.R.camW[1], z: J.R.camW[2], me: J.R.me, P: camP(J.circ) } : null; // me: player (perch-pick fallback); P: projection for the on-screen terms
   if (C && (!best || best.id !== C.id)) { C.leave = C.leave || now(); }
   if (C && C.leave && (now() - C.leave) / 1200 >= 1) { if (C.flock) RV.releaseFlock(C.flock); else C.birds.forEach((b) => b.release()); J.circ = null; }
   // r8b: the raven flock (ravens3d.js: Catmull-Rom loops, banking, flap/glide, perches). v63 raven_circle is only the

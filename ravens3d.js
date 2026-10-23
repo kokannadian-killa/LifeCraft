@@ -25,7 +25,7 @@ export const RCFG = {
   refFly: 4.0, refGlide: 4.0, perchR: 30, perchAfter: [7, 16], perchFor: [4, 8], landDecel: 2.2, landV: 1.1, touchV: 0.7,
   artRoll: 0.585, trueRoll: [0.3, 1.4], rim: 0.22, rimCol: [0.32, 0.38, 0.55], rimFlat: 0.08, perchDistM: 8, perchOffW: 3, perchTop: 2, artRollV: { front: { bank_left: 0.576, bank_right: -0.579 }, "34": { bank_left: 0.558, bank_right: -0.924 }, back: { bank_left: -0.594, bank_right: 0.594 } }, anchorCam: 0.3, bankArtMirrored: true, bankOn: 0.34, bankOff: 0.24, rollGain: 1, screenRollSign: 1, heightScale: 1.25,
   hopDist: [0.12, 0.3], hopTurn: 0.9, belowEl: [1.05, 0.92], actPlan: null, perchPick: null, camKeep: 6, camKeepR: 12, perchCamMin: 7, keepFade: 8, keepFloor: 1.2,
-  occR: 45, occPad: 0.3, occTop: 6, occW: 2.5, climbBend: 0.6, climbBendW: 1.5, acrossD: 5, acrossW: 1.5, bendMax: 0.9
+  occR: 45, occPad: 0.3, occTop: 6, occW: 2.5, climbBend: 0.6, climbBendW: 1.5, acrossD: 5, acrossW: 1.5, bendMax: 0.9, offW: 0.5, scrX: 0.85, scrY: 0.8
 };
 // v65 view bands (|angle| between heading and camera): front <= 30, 34 30-70, side 70-150, back > 150 deg
 export const BANDS = [["front", 0.52], ["34", 1.22], ["side", 2.62], ["back", 9]];
@@ -181,7 +181,9 @@ function pickPerch(F, B) {
   // off the view centre (3D, camera -> perch vs camera -> look point); random among the best perchTop.
   const C = B.cam, M = C && C.me, ray = (x, y, z) => { const dx = x - C.x, dy = y - C.y, dz = z - C.z, l = Math.hypot(dx, dy, dz) || 1; return [dx / l, dy / l, dz / l]; };
   const v0 = M ? ray(M[0], M[1], M[2] || 0) : null, off = (p) => { if (!v0) return 0; const v = ray(p.x, p.y, p.z); return Math.acos(Math.max(-1, Math.min(1, v[0] * v0[0] + v[1] * v0[1] + v[2] * v0[2]))); };
-  const sc = (p) => Math.hypot(p.x - B.pos[0], p.y - B.pos[1]) / RCFG.perchDistM + RCFG.perchOffW * off(p);
+  // with the real projection: |ndc| (the player is not at the screen centre - realm3d setViewOffset), ~0.6 rad per unit
+  const offN = (p) => { const n = ndcOf(C, p.x, p.y, p.z); return n ? Math.hypot(n[0], n[1] * 0.8) * 0.6 : 2; };
+  const sc = (p) => Math.hypot(p.x - B.pos[0], p.y - B.pos[1]) / RCFG.perchDistM + RCFG.perchOffW * (C && C.P ? offN(p) : off(p));
   free.sort((a, b) => sc(a) - sc(b));
   return free[Math.floor(B.r() * Math.min(v0 ? RCFG.perchTop : 3, free.length))];
 }
@@ -244,9 +246,19 @@ export function behindCard(p, cam, C, pad = RCFG.occPad) {
 function occLen(P, cam, cards) { if (!cam || !cards.length) return 0; let n = 0;
   for (let d = 0; d <= P.len; d += 0.5) { const p = P.at(d).p; for (const C of cards) if (behindCard(p, cam, C)) { n++; break; } } return n * 0.5; }
 // keep the smoothest candidate; the best few are re-scored with the occlusion penalty (cheap: only those get the card test)
-function pickBest(cands, cam, F) { cands.sort((a, b) => a.w - b.w); const cards = cardsFor(F, cam); if (!cards.length) return cands[0];
+// in-game screen position: cam.P = the map camera's projection x view x world-group matrix (16, column-major, juice3d) ->
+// [ndc x, ndc y] or null behind the camera. No matrix -> null (callers skip the screen terms)
+export function ndcOf(cam, x, y, z) { const P = cam && cam.P; if (!P) return null; const w = P[3] * x + P[7] * y + P[11] * z + P[15]; if (w <= 1e-6) return null;
+  return [(P[0] * x + P[4] * y + P[8] * z + P[12]) / w, (P[1] * x + P[5] * y + P[9] * z + P[13]) / w]; }
+const offScreen = (cam, p) => { const n = ndcOf(cam, p[0], p[1], p[2]); return !n || Math.abs(n[0]) > RCFG.scrX || Math.abs(n[1]) > RCFG.scrY; };
+// metres of a (drawn) path outside the in-game view (inset scrX / scrY: the HUD and the edge), sampled every 0.5 m
+function offLen(P, cam) { if (!cam || !cam.P) return 0; let n = 0; for (let d = 0; d <= P.len; d += 0.5) if (offScreen(cam, P.at(d).p)) n++; return n * 0.5; }
+// keep the smoothest candidate: every one is re-scored by metres off the in-game screen (cheap), the best few of each start
+// variant then also by metres hidden behind tree / house cards
+function pickBest(cands, cam, F) { const scr = !!(cam && cam.P); if (scr) for (const c of cands) { c.off = offLen(c.D, cam); c.w1 = c.w + c.off * RCFG.offW; } else for (const c of cands) c.w1 = c.w;
+  cands.sort((a, b) => a.w1 - b.w1); const cards = cardsFor(F, cam); if (!cards.length) return cands[0];
   const top = [], per = new Map(); for (const c of cands) { const k = c.g || 0, n = per.get(k) || 0; if (n < RCFG.occTop) { per.set(k, n + 1); top.push(c); } } // the best few of each start variant
-  let best = null; for (const c of top) { c.occ = occLen(c.D, cam, cards); c.w2 = c.w + c.occ * RCFG.occW; if (!best || c.w2 < best.w2) best = c; } return best; }
+  let best = null; for (const c of top) { c.occ = occLen(c.D, cam, cards); c.w2 = c.w1 + c.occ * RCFG.occW; if (!best || c.w2 < best.w2) best = c; } return best; }
 // detour knot: the point of segment a->b nearest the camera, pushed out sideways to camKeep + 2 m (side picks the way round)
 function viaPoint(a, b, cam, side) {
   const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((cam.x - a[0]) * dx + (cam.y - a[1]) * dy) / L2));
@@ -278,7 +290,7 @@ function landPath(B, T, F) {
       // + depth: landing (and so the takeoff, same heading) along the line of sight hides the root motion behind / in front of the card
       const dep = B.cam ? Math.abs(Math.cos(c.head - Math.atan2(T.y - B.cam.y, T.x - B.cam.x))) * RCFG.acrossW : 0;
       const bend = pathBend(D, 0.3), w = bend + Math.max(0, bend - RCFG.bendMax) * 6 + P.len * 0.01 + camPen(D, B.cam) + dep; /* a turn sharper than maxYaw at landing speed slips */ cands.push({ w, P, D, head: c.head, g: acr == null ? 2 : acr, gap: camGap(D, B.cam) }); } }
-  const best = pickBest(cands, B.cam, F); B.occ = best.occ || 0; T.head = best.head; return best.P;
+  const best = pickBest(cands, B.cam, F); B.occ = best.occ || 0; B.off = best.off || 0; T.head = best.head; return best.P;
 }
 function climbPath(B, E, head, F) {
   const fx = Math.cos(head), fy = Math.sin(head), e1 = [E[0] + fx * 1.4, E[1] + fy * 1.4, E[2] + 0.7];
@@ -292,9 +304,9 @@ function climbPath(B, E, head, F) {
   for (let i = 0; i < 24; i++) { // join the loop where the climb-out bends least (the loop runs one way only)
     const s = B.loop.len * i / 24, Q = B.loop.at(s), q = Q.p, tq = Math.hypot(Q.t[0], Q.t[1]) || 1, qb = [q[0] - Q.t[0] / tq * 2, q[1] - Q.t[1] / tq * 2, q[2]];
     const hm = wrap(h0 + hb / 2), p2 = [e1[0] + Math.cos(hm) * 1.8, e1[1] + Math.sin(hm) * 1.8, Math.max(E[2] + 1.6, q[2] - 0.5)], vias = side && B.cam ? [viaPoint(p2, qb, B.cam, side)] : [], A = arcVia(p2[0], p2[1], p2[2], h2, vias, qb[0], qb[1], qb[2], RCFG.turnR);
-    const s2 = s + 1.5, q2 = B.loop.at(s2).p, P = makePath([E, e1, p2, ...A.k, qb, q, q2], false), D = drawnPath(P, B.cam, "climb"), w = pathBend(D) + P.len * 0.08 + camPen(D, B.cam) + (hb ? RCFG.climbBendW : 0); // short climb-outs win unless they hairpin; bent starts only to dodge a card
+    const s2 = s + 1.5, q2 = B.loop.at(s2).p, P = makePath([E, e1, p2, ...A.k, qb, q, q2], false), D = drawnPath(P, B.cam, "climb"), bd = pathBend(D), w = bd + Math.max(0, bd - RCFG.bendMax) * 6 + P.len * 0.08 + camPen(D, B.cam) + (hb ? RCFG.climbBendW : 0); // short climb-outs win unless they hairpin; bent starts only to dodge a card
     cands.push({ w, P, D, s2, hb, g: hb, gap: camGap(D, B.cam) }); } } }
-  const best = pickBest(cands, B.cam, F); B.occ = best.occ || 0; B.joinS = best.s2 % B.loop.len; return best.P;
+  const best = pickBest(cands, B.cam, F); B.occ = best.occ || 0; B.off = best.off || 0; B.joinS = best.s2 % B.loop.len; return best.P;
 }
 function startTakeoff(B) { B.tgt = Object.assign({}, B.tgt || {}, { x: B.pos[0], y: B.pos[1], z: B.pos[2], head: B.head }); B.mode = "takeoff"; B.tk = 0; B.b.noBelow = false; play(B, "takeoff", true, 0); B.b.rate = 1; }
 
