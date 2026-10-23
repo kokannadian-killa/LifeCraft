@@ -2,7 +2,7 @@
 through flight, banking, landing, perch idle / hop / caw and takeoff; also a flock-wide crop, an MP4 and close-up stills.
 Run (through the guard): python3 tools/diag/e2e_guard.py <web> --out r9-ravens --suite tools/perf/ravens_r9.py -- [probe|full] [frames]
 Out: /workspace/lifecraft/shots/round9-ravens-*.gif / .mp4 / .png (+ round9-ravens.json per-frame log)."""
-import sys, json, time, io, subprocess, base64
+import shutil, sys, json, time, io, subprocess, base64
 from pathlib import Path
 sys.path.insert(0, '/workspace/lifecraft/tools/geo-harness')
 import harness
@@ -102,12 +102,13 @@ def run(port):
         d = [int(STEP)] * len(follow)
         gf = [f.resize((640, 480), Image.LANCZOS) for f in follow]; gf[0].save(SHOTS / f'{pre}-follow.gif', save_all=True, append_images=gf[1:], duration=d, loop=0, optimize=True)
         flock[0].save(SHOTS / f'{pre}-ingame.gif', save_all=True, append_images=flock[1:], duration=d, loop=0, optimize=True)
+        shutil.copyfile(SHOTS / f'{pre}-follow.gif', SHOTS / f'{pre}.gif')  # the headline gif = the chase-lens follow
         fd = SHOTS / f'{pre}-frames'; fd.mkdir(exist_ok=True)
         for i, f in enumerate(follow): f.save(fd / f'{i:04d}.png')
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '12', '-i', str(fd / '%04d.png'), '-vf', 'scale=960:720,format=yuv420p', '-c:v', 'libx264', '-crf', '17', '-r', '24', str(SHOTS / f'{pre}.mp4')], check=False)
         if best_perch:
             ch_, im, x, y, b = best_perch; ch_.save(SHOTS / f'{pre}-perched-closeup.png')
-            im.crop((int(max(0, x - 110)), int(max(0, y - 110)), int(max(0, x - 110)) + 220, int(max(0, y - 110)) + 165)).resize((880, 660), Image.LANCZOS).save(SHOTS / f'{pre}-perched-ingame.png')
+            if 0 <= x < im.size[0] and 0 <= y < im.size[1]: im.crop((int(max(0, x - 110)), int(max(0, y - 110)), int(max(0, x - 110)) + 220, int(max(0, y - 110)) + 165)).resize((880, 660), Image.LANCZOS).save(SHOTS / f'{pre}-perched-ingame.png')
         (SHOTS / f'{pre}.json').write_text(json.dumps(log))
         modes = {b['mode'] for l in log for b in l['birds']}; clips = {b['clip'] for l in log for b in l['birds']}; views = {b['view'] for l in log for b in l['birds']}
         print('modes', sorted(modes), 'clips', sorted(clips), 'views', sorted(views))
