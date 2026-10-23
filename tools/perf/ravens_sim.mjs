@@ -19,9 +19,10 @@ RV.RCFG.perchAfter = [2, 5]; RV.RCFG.perchFor = [4, 7];
 const log = {}, SW = {}; let slip = 0, slipN = 0, bad = 0, maxJump = 0, jumpAt = "", maxYaw = 0, yawAt = "", slide = 0, bankWrong = 0, seamBad = 0;
 const prev = F.birds.map((B) => ({ c: B.b.curAnim, p: B.pos.slice(), f: 0, h: B.head }));
 const dt = 1 / 60;
-const CAM = process.env.CAM ? (([x, y, z]) => ({ x, y, z }))(process.env.CAM.split(',').map(Number)) : { x: -20, y: -20, z: 15 }; const camMin = {};
+const CAM = process.env.CAM ? (([x, y, z]) => ({ x, y, z }))(process.env.CAM.split(',').map(Number)) : { x: -20, y: -20, z: 15 }; const camMin = {}; let rJump = 0, rJumpAt = '';
 for (let i = 0; i < 60 * 240; i++) { RV.tickFlock(F, dt, CAM, false);
-  F.birds.forEach((B, k) => { if (B.mode !== 'perched') { const g = Math.hypot(B.pos[0] - CAM.x, B.pos[1] - CAM.y, B.pos[2] - CAM.z); camMin[B.mode] = Math.min(camMin[B.mode] ?? Infinity, g); }
+  F.birds.forEach((B, k) => { const np = B.b.node.position; if (B._rp) { const j = Math.hypot(np.x - B._rp[0], np.y - B._rp[1], np.z - B._rp[2]); if (j > rJump) { rJump = j; rJumpAt = (B._rm || '') + '>' + B.mode; } } B._rp = [np.x, np.y, np.z]; B._rm = B.mode;
+    if (B.mode !== 'perched') { const g = Math.hypot(np.x - CAM.x, np.y - CAM.y, np.z - CAM.z); camMin[B.mode] = Math.min(camMin[B.mode] ?? Infinity, g); }
     const b = B.b, P = prev[k], c = b.curAnim, f = b.index() - b.clip.start;
     log[B.mode + ":" + c] = (log[B.mode + ":" + c] || 0) + 1; if (B.pos.some((v) => !isFinite(v))) bad++;
     const j = Math.hypot(B.pos[0] - P.p[0], B.pos[1] - P.p[1], B.pos[2] - P.p[2]); if (j > maxJump) { maxJump = j; jumpAt = P.c + ">" + c + " " + B.mode; }
@@ -33,6 +34,6 @@ for (let i = 0; i < 60 * 240; i++) { RV.tickFlock(F, dt, CAM, false);
     if (c !== P.c) { const kk = P.c + "(" + P.f + ")>" + c + "(" + f + ")"; SW[kk] = (SW[kk] || 0) + 1;
       if ((P.c === "flap" && c === "glide") && ![3, 4, 13, 14].includes(P.f)) seamBad++; }
     P.c = c; P.p = B.pos.slice(); P.f = f; P.h = B.head; P.m = B.mode; }); }
-console.log(JSON.stringify(log)); console.log("NaN", bad, "maxJump/tick m", maxJump.toFixed(3), jumpAt, "hopSlide", slide, "bankWrong", bankWrong, "flap>glide off-seam", seamBad, "maxYaw rad/s (flight)", maxYaw.toFixed(2), yawAt, "sideslip>0.25 ticks", slipN, "max", slip.toFixed(2), "camMin m", JSON.stringify(Object.fromEntries(Object.entries(camMin).map(([k, v]) => [k, +v.toFixed(2)]))));
+console.log(JSON.stringify(log)); console.log("NaN", bad, "maxJump/tick m", maxJump.toFixed(3), jumpAt, "hopSlide", slide, "bankWrong", bankWrong, "flap>glide off-seam", seamBad, "maxYaw rad/s (flight)", maxYaw.toFixed(2), yawAt, "sideslip>0.25 ticks", slipN, "max", slip.toFixed(2), "drawnJump/tick m", rJump.toFixed(3), rJumpAt, "camMin m (drawn)", JSON.stringify(Object.fromEntries(Object.entries(camMin).map(([k, v]) => [k, +v.toFixed(2)]))));
 const top = Object.entries(SW).sort((a, b) => b[1] - a[1]); console.log(top.slice(0, 40).map(([k, v]) => k + " x" + v).join("\n"));
 process.exit(bad || slide || bankWrong || seamBad ? 1 : 0);
