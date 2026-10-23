@@ -224,8 +224,10 @@ with sync_playwright() as p:
     uids = pg.evaluate(GIVE, [24, [['head', 'Rare', 20, 0], ['chest', 'Epic', 22, 0], ['weapon', 'Legendary', 24, 0], ['head', 'Mythic', 24, 0], ['chest', 'Common', 5, 0], ['hands', 'Rare', 20, 0]]])
     open_inv(pg)
     bagkey = pg.evaluate("(()=>{const c=[...document.querySelectorAll('.gi-cell[data-gi]')].find(x=>!x.classList.contains('too-high')&&LCGear.find(x.dataset.gi).kind==='armor'&&LCGear.wornIn(LCGear.find(x.dataset.gi).slot)); return c&&c.dataset.gi})()")
+    pg.evaluate("window.__ev=[]; ['pointerdown','pointerup','pointercancel','click'].forEach(t=>document.addEventListener(t,e=>{if(window.__ev.length<30) window.__ev.push(t+':'+(e.pointerType||'')+':'+Math.round(e.timeStamp)+':'+String(e.target.className||e.target.id||e.target.tagName).slice(0,24))},true))")
     pg.locator(f'.gi-cell[data-gi="{bagkey}"]').tap(); pg.wait_for_timeout(450)
-    ok('phone: tap opens the item sheet', pg.evaluate("document.getElementById('gi-tip').classList.contains('sheet') && !document.getElementById('gi-tip').hidden"))
+    ok('phone: tap opens the item sheet', pg.evaluate("document.getElementById('gi-tip').classList.contains('sheet') && !document.getElementById('gi-tip').hidden"),
+       pg.evaluate("JSON.stringify({key:" + json.dumps(bagkey) + ", ev:window.__ev, tip:(t=>t&&[t.hidden,t.className])(document.getElementById('gi-tip')), drag:document.body.classList.contains('gi-dragging'), mq:matchMedia('(max-width: 980px)').matches})"))
     shot(pg, 'feat-compare-tooltip-phone.png')
     pg.locator('#gi-tip [data-gi-equip]').tap(); pg.wait_for_timeout(300)
     ok('phone: Equip in the sheet wears it', pg.evaluate(f"LCGear.find({json.dumps(bagkey)}).worn"))
