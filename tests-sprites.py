@@ -41,9 +41,14 @@ def city(port):
             const ok=!!(d && d.sheet && d.sheet.maps.albedo && d.sheet.maps.albedo.e.t.image && d.sheet.maps.albedo.e.t.image.width>0);
             out[k]=ok; if(!ok) bad.push(k); if (d) (Object.keys(d.views||{}).length ? withV.push(k) : noV.push(k));
             if (d && !!d.additive !== !!E[k].additive) bad.push(k+':additive');
-            if (['hordes','player','npcs'].includes(E[k].category) && d && Object.keys(d.views).length<3) bad.push(k+':views'); }
+            if (['hordes','player','npcs'].includes(E[k].category) && d && Object.keys(d.views).length+Object.keys(d.lazy||{}).length<3) bad.push(k+':views'); }
           return {n:Object.keys(E).length, bad, withViews:withV.length, noViews:noV.length, cats:[...new Set(Object.values(E).map(e=>e.category))]}})()""")
         ok(f"manifest: all {r['n']} entries load (frames.json + atlases), additive flag respected", r['n'] >= 60 and not r['bad'], r)
+        # Lily perf: billboard-only categories load the front view up front and the rest on demand (def.want)
+        lz = pg.evaluate("""(async()=>{const m=await import('./sprites25d.js'); const E=m.entries(); const k=Object.keys(E).find(k=>E[k].category==='hordes'); const [c,...n]=k.split('/');
+          const d=await m.spriteFor(c,n.join('/')); const lazy0=Object.keys(d.lazy||{}); const v=lazy0[0]; if (v) d.want(v);
+          for (let i=0;i<100 && v && !d.views[v];i++) await new Promise(r=>setTimeout(r,100)); return {k, front:!!d.views.front, lazy0, got:v?!!d.views[v]:null}})()""")
+        ok("lazy views: horde loads front first, want() pulls a lazy view in", lz['front'] and lz['lazy0'] and lz['got'], lz)
         ok(f"manifest: entries load with views ({r['withViews']}) and without views ({r['noViews']})", r['withViews'] >= 30 and r['noViews'] >= 20 and r['withViews'] + r['noViews'] == r['n'], r)
         ok('manifest: categories hordes/ravens/chests/fx/haunts/player/npcs/props', set(['hordes','ravens','chests','fx','haunts','player','npcs','props']) <= set(r['cats']), r['cats'])
         # 2. map features drawn with sprites
