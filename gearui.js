@@ -22,7 +22,9 @@
   ];
   const SLOT_LABEL = Object.fromEntries(DOLL.map((d) => [d.slot, d.label]));
   const KIND_OF = (slot) => (slot === "ring" || slot === "necklace" ? "jewel" : slot === "weapon" ? "weapon" : String(slot).startsWith("rune") ? "rune" : "armor");
-  const ui = { filter: "all", sort: "new", sel: null, tip: null, lastTap: { key: "", t: 0 } };
+  const ui = { filter: "all", sort: "new", sel: null, tip: null, catOpen: false, lastTap: { key: "", t: 0 } };
+  // Lily: the catalog keeps its open/closed state across re-renders (wearing a look from it used to collapse it under the finger)
+  document.addEventListener("toggle", (e) => { const d = e.target; if (d && d.classList && d.classList.contains("gi-catalog")) ui.catOpen = d.open; }, true);
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const h = (s) => (typeof esc === "function" ? esc(s) : String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])));
   const rc = (r) => (typeof rarityCls === "function" ? rarityCls(r) : "lc-rarity lc-rarity-" + String(r || "common").toLowerCase());
@@ -246,7 +248,7 @@
         <div class="gi-legend"><span class="up">▲ upgrade</span><span class="down">▼ weaker</span><span>E worn</span><span class="req-bad">red = above your level</span></div>
       </div>
       <aside class="panel gi-stats-panel">${statsHtml()}</aside>
-      <details class="panel gi-catalog"><summary>Every look · all class sets and runes</summary>${legacy}</details>
+      <details class="panel gi-catalog"${ui.catOpen ? " open" : ""}><summary>Every look · all class sets and runes</summary>${legacy}</details>
       ${qi ? `<div class="panel"><div class="eyebrow">QUEST ITEMS</div>${qi}</div>` : ""}
     </section>`;
   }
