@@ -281,7 +281,7 @@
   }
   function onDown(e) {
     const c = root(e) && e.target.closest("[data-gi]"); if (!c || e.button > 0) return;
-    press = { key: c.dataset.gi, el: c, x: e.clientX, y: e.clientY, id: e.pointerId, touch: e.pointerType !== "mouse", t: performance.now(), timer: 0, long: false };
+    press = { key: c.dataset.gi, el: c, x: e.clientX, y: e.clientY, id: e.pointerId, touch: e.pointerType !== "mouse", t: performance.now(), ts: e.timeStamp, timer: 0, long: false };
     if (press.touch) press.timer = setTimeout(() => { if (!press) return; press.long = true; startDrag(e.clientX, e.clientY); try { navigator.vibrate && navigator.vibrate(12); } catch (x) {} }, 380);
   }
   function startDrag(x, y) {
@@ -312,6 +312,9 @@
     if (!press) return;
     clearTimeout(press.timer);
     const p = press; press = null;
+    // A busy frame (the 3D world rendering behind the sheet) can run the long-press timer before a quick tap's
+    // pointerup is dispatched. The event timestamps say when the finger really lifted: short and still => a tap.
+    if (drag && p.long && e.timeStamp - p.ts < 380 && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 10) { endDrag(); p.long = false; }
     if (drag) {
       const over = document.elementFromPoint(e.clientX, e.clientY), s = over && over.closest(".gi-slot"), bag = over && over.closest("[data-gi-bag]");
       const d = drag; endDrag();

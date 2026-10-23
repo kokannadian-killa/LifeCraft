@@ -128,7 +128,9 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelector('.gi-doll').scrollIntoView({block:'start'})"); pg.wait_for_timeout(100)
     rect = lambda sel: pg.evaluate(f"(()=>{{const r=document.querySelector({json.dumps(sel)}).getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}})()")
     tx, ty = rect(f'.gi-slot[data-slot="{slot3}"]'); x, y = rect(f'.gi-cell[data-gi="{k3}"]')
-    pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x + 20, y + 5, steps=3); pg.mouse.move(tx, ty, steps=8); pg.wait_for_timeout(200); pg.mouse.move(tx + 1, ty + 1)
+    pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x + 20, y + 5, steps=3); pg.mouse.move((x + tx) / 2, (y + ty) / 2, steps=4); pg.wait_for_timeout(300)
+    tx, ty = rect(f'.gi-slot[data-slot="{slot3}"]')  # the sheet may have auto-scrolled while dragging (cell near an edge): aim where the slot is now
+    pg.mouse.move(tx, ty, steps=6); pg.wait_for_timeout(200); pg.mouse.move(tx + 1, ty + 1)
     ok('drag highlights the fitting slot', pg.evaluate(f"document.querySelector('.gi-slot[data-slot=\"{slot3}\"]').classList.contains('gi-over')"))
     pg.mouse.up(); pg.wait_for_timeout(300)
     ok('drag onto the doll equips', pg.evaluate(f"LCGear.find({json.dumps(k3)}).worn"), slot3)
