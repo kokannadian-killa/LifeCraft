@@ -98,15 +98,18 @@ function baseTex(url, srgb) {
     if (srgb) e.t.colorSpace = THREE.SRGBColorSpace; e.t.anisotropy = 4; S.tex.set(url, e);
     const ent = e;
     // the slot covers fetch + decode, so a decoded image never waits behind the network queue
-    const job = BMP ? () => loadBitmap(url).catch(() => loadImg(url)) : () => loadImg(url).then((img) => (img && img.decode ? img.decode().then(() => img, () => img) : img));
+    // ImageBitmap decode (off-thread, but non-purgeable memory) only for what draws as soon as it lands: the player's front
+    // sheets and the town atlases (houses / trees / props bind every view). Only the player's sheets are pre-uploaded
+    // (paced, 2-4 per frame) so the first textured avatar frame has no upload hitch; everything else uploads on first draw.
+    // NPC / horde / chest / fx / haunt sheets and back / 3/4 / side views stay <img> (purgeable decode cache).
+    const town = /\/(buildings|trees|props)\//.test(url), pre = /\/player\//.test(url) && !/\/views\/(?!front\/)/.test(url);
+    const job = BMP && (pre || town) ? () => loadBitmap(url).catch(() => loadImg(url)) : () => loadImg(url).then((img) => (img && img.decode ? img.decode().then(() => img, () => img) : img));
     schedule(url, job).then(async (img) => {
       if (!img) { ent.failed = true; ok(false); return; }
       ent.t.image = img; if (typeof ImageBitmap !== "undefined" && img instanceof ImageBitmap) ent.t.flipY = false;
       ent.t.needsUpdate = true; S.loads++;
       if (!(typeof ImageBitmap !== "undefined" && img instanceof ImageBitmap)) { const p = capImage(ent.t); if (p) await p; }
-      // pre-upload (spread over frames) only what draws at once: front/default views and atlases bound in full (houses,
-      // trees, props bind every view); a figure's back / 3/4 / side sheets upload lazily when first turned to (GPU memory).
-      if (/\/views\/(?!front\/)/.test(url) && !/\/(buildings|trees|props)\//.test(url)) ok(true); else lqUpload(ent.t, () => ok(true));
+      if (pre) lqUpload(ent.t, () => ok(true)); else ok(true);
     });
   }
   return e;

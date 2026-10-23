@@ -737,7 +737,7 @@ export function frame(s) {
     // 210 m build follows on the next frame, after that one has been drawn.
     const first = !R.built && !R.firstDone; R.firstDone = true;
     const bt0 = performance.now(); build(s, me[0], me[1], inside, first ? 90 : 0); (R.buildMs = R.buildMs || []).push(why + ":" + Math.round(performance.now() - bt0)); if (R.buildMs.length > 40) R.buildMs.shift(); // debug: last builds
-    if (!R.terK && R.renderer.compileAsync) { try { R.renderer.compileAsync(R.scene, R.camera).catch(() => {}); } catch (e) {} } // r8: link the remaining programs off the frame (KHR_parallel_shader_compile)
+    if (!R.terK && R.renderer.compileAsync && R.renderer.extensions.has("KHR_parallel_shader_compile")) { try { R.renderer.compileAsync(R.scene, R.camera).catch(() => {}); } catch (e) {} } // r8: link the remaining programs off the frame, only where KHR_parallel_shader_compile exists (without it compileAsync blocks, and crashed SwiftShader in tests)
     if (!R.terK) { R.terK = 1; TER.init(!!(window.__lcSprites && window.__lcSprites.lowGPU)).then((ok) => { if (ok && TER.apply(R.M) && R.built) R.built.ver = "terrain"; }); } // ArtBot terrain after the first build
     const jump = R.built && (why === "origin" || Math.hypot(me[0] - R.built.x, me[1] - R.built.y) > 1000);
     R.built = { ver: s.ver, key, x: me[0], y: me[1], skip: inside, partial: first };
