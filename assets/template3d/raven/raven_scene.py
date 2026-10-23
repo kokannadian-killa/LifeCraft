@@ -64,13 +64,20 @@ def keyframe(f,arm=None):
     for n in GLOSS_OBJ:
         o=D.objects.get(n)
         if o and 'slim' in o: o.keyframe_insert('["slim"]',frame=f)
-def cam_basis(view):
+# v65h: perched clips are rendered from a LEVEL camera (elev 0) in side/34/front/back. From an elevated ortho camera the 48deg-pitched
+# perched body is foreshortened in front (screen-up leans toward the bird) and stretched in back, so the same bird read 0.31 m (front)
+# vs 0.53 m (back) at one cell_m; at elev 0 screen-up == world-up and the body+head height is identical in every view (mask-measured).
+# takeoff/land ease the elevation between the perched and the flight value so the perch hand-off frames still match exactly.
+PERCH_ELEV={v:float(os.environ.get('RAVEN_PERCH_ELEV',0.)) for v in ('side','34','front','back')}
+def cam_basis(view,elev=None):
     if view=='below': F=Vector((0,0,-1)); U=Vector((1,0,0))
     else:
-        e,y=R(VIEWS[view][0]),R(VIEWS[view][1]); F=Vector((math.cos(e)*math.cos(y),math.cos(e)*math.sin(y),math.sin(e))); U=Vector((0,0,1))
+        e,y=R(VIEWS[view][0] if elev is None else elev),R(VIEWS[view][1]); F=Vector((math.cos(e)*math.cos(y),math.cos(e)*math.sin(y),math.sin(e))); U=Vector((0,0,1))
         U=(U-F*F.dot(U)).normalized()
     Rt=U.cross(F).normalized(); return F,U,Rt   # F: origin->camera, U up, Rt screen right
 RIMW={'back':.1}; KEY={'back':2.4}
+# v65h night readability: stronger, slightly bluer rim (body rim + wing rim) -> blue-black sheen on the silhouette edges
+RIM_E=float(os.environ.get('RAVEN_RIM',2.6)); RIMW_GAIN=float(os.environ.get('RAVEN_RIMW_GAIN',1.)); RIM_COL=tuple(float(x) for x in os.environ.get('RAVEN_RIM_COL','.62,.72,1.').split(','))
 BOUNCE=float(os.environ.get('RAVEN_BOUNCE',2.0))
 def setup(res=384,samples=48,ortho=1.24):
     sc=bpy.context.scene; sc.render.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.samples=samples
@@ -101,15 +108,16 @@ def setup(res=384,samples=48,ortho=1.24):
 LIGHT_ROLL_K=-1.5   # v65c: banked clips - the light rig rolls about the bird's forward axis by K x the clip's bank (empirical, measured)
 BANK_GAIN={'back':2.2,'below':2.4}   # v65d: banked clips seen from behind/below show the wings edge-on/away from the rig -> whole light rig x gain (light energy, not pack exposure)
 _E0={}
-def set_view(view,target=(0,0,0),roll=0.):
+def set_view(view,target=(0,0,0),roll=0.,elev=None):
     # target = world point at the cell centre (v65b: perched clips use their own tighter framing)
-    F,U,Rt=cam_basis(view); o=D.objects['cam']; o.location=Vector(target)+F*5.
+    F,U,Rt=cam_basis(view,elev); o=D.objects['cam']; o.location=Vector(target)+F*5.
     o.rotation_euler=(-F).to_track_quat('-Z','Y').to_euler() if view!='below' else Euler((math.pi,0,-math.pi/2))
     if view=='below':   # camera looks +Z, screen-up = +X (bird head up), screen-right = +Y
         from mathutils import Matrix
         M=Matrix((Rt,U,F)).transposed(); o.rotation_euler=M.to_euler()
     # v65b: the wing rim comes from beyond the bird; seen from the back it mirrors straight off the banked wing planes (silver wings) -> almost off there
-    D.objects['rimw'].data.energy=RIMW.get(view,.7); D.objects['key'].data.energy=KEY.get(view,3.2)   # back: broad mantle faces the key -> a bit less
+    D.objects['rimw'].data.energy=RIMW.get(view,.7)*RIMW_GAIN; D.objects['rim'].data.energy=RIM_E
+    D.objects['rim'].data.color=RIM_COL; D.objects['rimw'].data.color=RIM_COL; D.objects['key'].data.energy=KEY.get(view,3.2)   # back: broad mantle faces the key -> a bit less
     for n,p in (('key',.45*Rt+.7*U+.55*F),('fill',-.65*Rt+.05*U+.75*F),('rim',-.35*Rt+.55*U-.75*F),('rimw',-.35*Rt+.55*U-.75*F),('ember',.75*Rt-.25*U-.6*F),('bounce',-.2*Rt-.8*U+.55*F)):
         if roll:
             from mathutils import Matrix
@@ -118,17 +126,17 @@ def set_view(view,target=(0,0,0),roll=0.):
     g=BANK_GAIN.get(view,1.) if roll else 1.
     for n in ('key','fill','rim','rimw','ember','bounce'):
         e=D.objects[n].data
-        if n in ('key','rimw'): _E0[n]=e.energy          # just set above from KEY/RIMW
+        if n in ('key','rimw','rim'): _E0[n]=e.energy          # just set above from KEY/RIMW
         else: _E0.setdefault(n,e.energy)
         e.energy=_E0[n]*g
     return F,U,Rt
-def project(view,p,res,ortho,target=(0,0,0)):
-    F,U,Rt=cam_basis(view); p=Vector(p)-Vector(target); s=res/ortho; return [res/2+p.dot(Rt)*s, res/2-p.dot(U)*s]
+def project(view,p,res,ortho,target=(0,0,0),elev=None):
+    F,U,Rt=cam_basis(view,elev); p=Vector(p)-Vector(target); s=res/ortho; return [res/2+p.dot(Rt)*s, res/2-p.dot(U)*s]
 def _load(p):
     im=D.images.load(p); w,h=im.size; a=np.array(im.pixels[:],dtype=np.float32).reshape(h,w,4)[::-1]; D.images.remove(im); return a
-def render_to(fo,tmp,outnpz,view):
+def render_to(fo,tmp,outnpz,view,elev=None):
     sc=bpy.context.scene; f=sc.frame_current; fo.base_path=tmp; bpy.ops.render.render(write_still=False)
     I=_load(f'{tmp}/Image{f:04d}.exr'); N=_load(f'{tmp}/Normal{f:04d}.exr'); E=_load(f'{tmp}/Emit{f:04d}.exr')
     for g in ('Image','Normal','Emit'): os.remove(f'{tmp}/{g}{f:04d}.exr')
-    F,U,Rt=cam_basis(view); M=np.array([Rt,U,F],np.float32).T   # world normal -> camera (x right,y up,z to cam)
+    F,U,Rt=cam_basis(view,elev); M=np.array([Rt,U,F],np.float32).T   # world normal -> camera (x right,y up,z to cam)
     n=N[...,:3]@M; np.savez_compressed(outnpz,img=I.astype(np.float16),nrm=n.astype(np.float16),emi=E[...,:3].astype(np.float16))
