@@ -855,6 +855,10 @@ body, button, input, select, textarea, label, small, strong, h2, h3, p, span {
     radial-gradient(ellipse at 50% 40%, transparent 4%, rgba(0, 0, 0, 0.35) 40%, rgba(0, 0, 0, 0.86) 100%),
     linear-gradient(180deg, rgba(8, 4, 3, 0.22), rgba(0, 0, 0, 0.55)),
     url("assets/land-cracks.jpg") center / 680px repeat;
+  background:
+    radial-gradient(ellipse at 50% 40%, transparent 4%, rgba(0, 0, 0, 0.35) 40%, rgba(0, 0, 0, 0.86) 100%),
+    linear-gradient(180deg, rgba(8, 4, 3, 0.22), rgba(0, 0, 0, 0.55)),
+    image-set(url("assets/land-cracks.webp") type("image/webp"), url("assets/land-cracks.jpg") type("image/jpeg")) center / 680px repeat; /* jpg above = fallback */
   mix-blend-mode: multiply;
   opacity: 0.72;
 }
@@ -1752,6 +1756,8 @@ body { overflow: hidden; overscroll-behavior: none; }
   position: absolute; pointer-events: none; z-index: 1;
   background-image: url("assets/land-cracks.jpg"), url("assets/sanctuary-mask.jpg"),
     linear-gradient(108deg, transparent 47%, rgba(255, 84, 24, 0.22) 50%, transparent 53%);
+  background-image: image-set(url("assets/land-cracks.webp") type("image/webp"), url("assets/land-cracks.jpg") type("image/jpeg")), url("assets/sanctuary-mask.jpg"),
+    linear-gradient(108deg, transparent 47%, rgba(255, 84, 24, 0.22) 50%, transparent 53%); /* WebP where image-set type() works, jpg above otherwise */
   background-repeat: repeat, repeat, repeat;
   mix-blend-mode: multiply; opacity: 0.42;
 }
