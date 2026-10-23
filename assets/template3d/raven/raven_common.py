@@ -33,15 +33,36 @@ def over(rgba,bg):
 # normal + alpha: weight = silhouette band (distance to the alpha edge <= RIM_PX render px, soft) x fresnel (1-n.z) x up-bias (top edges
 # lit, bottom edges ~0.15, like a cool sky rim) -> the outline reads on dark night ground; the inside of the plumage stays glossy black.
 import os as _os
-RIM_K=float(_os.environ.get('RAVEN_RIM_K',.10)); RIM_PX=float(_os.environ.get('RAVEN_RIM_PX',5.)); RIM_COL=np.array([.30,.42,.85],np.float32)
+# v65i: rim halved (RIM_K .10 -> .05) and TOP edges only (up = smoothstep of n.y from RIM_UP0 to RIM_UP1, 0 under the wings / belly)
+RIM_K=float(_os.environ.get('RAVEN_RIM_K',.05)); RIM_PX=float(_os.environ.get('RAVEN_RIM_PX',5.)); RIM_COL=np.array([.30,.42,.85],np.float32)
+# per view k (<= half of v65h's .10) so the 2 px edge band stays <= ~1.22x the interior luminance (halo_fast.py on the renders; the back view's
+# Cycles rim light alone already gives 1.19x, so its baked rim is nearly off)
+RIM_K_V={'front':.05,'side':.05,'below':.03,'34':.022,'34s':.03,'back':.005}
+def rim_k(view): return RIM_K_V.get(view,RIM_K)*float(_os.environ.get('RAVEN_RIM_SCALE',1.))
+RIM_UP0=float(_os.environ.get('RAVEN_RIM_UP0',.1)); RIM_UP1=float(_os.environ.get('RAVEN_RIM_UP1',.7))
 def rim_sheen(I,N,k=None):
     from scipy.ndimage import distance_transform_edt
     k=RIM_K if k is None else k
     if k<=0: return I
     I=I.astype(np.float32).copy(); a=np.clip(I[...,3],0,1); d=distance_transform_edt(a>.5)
     band=np.clip(1-(d-1)/RIM_PX,0,1)**1.5
-    n=N.astype(np.float32); fres=np.clip(1-np.abs(n[...,2]),0,1)**1.2; up=.15+.85*np.clip(n[...,1]+.25,0,1)
+    n=N.astype(np.float32); fres=np.clip(1-np.abs(n[...,2]),0,1)**1.2; u=np.clip((n[...,1]-RIM_UP0)/(RIM_UP1-RIM_UP0),0,1); up=u*u*(3-2*u)
     w=band*fres*up*a; I[...,:3]+=w[...,None]*RIM_COL*k; return I
+# v65i: straight-alpha RGB bleed: every texel with alpha < BLEED_A (semi-alpha edge AND fully transparent) gets the colour diffused out of
+# the opaque interior (normalised gaussian fill, finest scale that reaches it) -> no light matte fringe / halo under bilinear+mip filtering
+BLEED_A=float(_os.environ.get('RAVEN_BLEED_A',.95))
+def bleed(I):
+    from scipy.ndimage import gaussian_filter
+    I=I.astype(np.float32).copy(); a=I[...,3]; w=(a>=BLEED_A).astype(np.float32)
+    if w.sum()==0 or BLEED_A<=0: return I
+    out=I[...,:3].copy(); todo=w<1
+    for sg in (.7,1.5,3,6,12,24,48):
+        den=gaussian_filter(w,sg,mode='constant'); ok=todo&(den>1e-3)
+        if ok.any():
+            for q in range(3): out[...,q][ok]=gaussian_filter(I[...,q]*w,sg,mode='constant')[ok]/den[ok]
+            todo&=~ok
+        if not todo.any(): break
+    I[...,:3]=out; return I
 # v65h: ember eye a little stronger: the core is already saturated, so add a soft halo (gaussian, EYE_HALO_PX render px) to the emissive map
 EYE_GAIN=float(_os.environ.get('RAVEN_EYE_GAIN',.9)); EYE_HALO=float(_os.environ.get('RAVEN_EYE_HALO',.3)); EYE_HALO_PX=2.5
 def eye_emit(E):

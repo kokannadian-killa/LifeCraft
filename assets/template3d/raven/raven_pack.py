@@ -7,13 +7,13 @@ from raven_common import *
 import raven_clips as RC
 src,dst=sys.argv[1],sys.argv[2]; meta=json.load(open(f'{src}/meta.json'))
 CELL=192; PH=96; COLS=8; RES=meta['res']; ORTHO=meta['ortho']; K=CELL/RES
-VIEWS=['side','34','front','back','below']; ORDER=[c for c in RC.ORDER if c in meta['clips']]
-FACES={'side':'left','34':'left','front':'front','back':'back','below':'up'}
-FACES_NOTE=('side/34 art faces image-LEFT (mirror x for the other side: mir = faces==="left" ? rel>0 : rel<0); front = bird flying/looking at the camera, '
+VIEWS=['side','34','34s','front','back','below']; ORDER=[c for c in RC.ORDER if c in meta['clips']]
+FACES={'side':'left','34':'left','34s':'left','front':'front','back':'back','below':'up'}
+FACES_NOTE=('side/34/34s art faces image-LEFT (mirror x for the other side: mir = faces==="left" ? rel>0 : rel<0); front = bird flying/looking at the camera, '
   'back = tail to camera (no mirror); below = seen from directly beneath, head toward image-UP, the bird\'s left wing on image-LEFT... '
   'see view_rule')
-VIEW_RULE=('flight: camera elevation >60deg below the bird -> below; else angle = camera direction relative to the raven heading: |a|<=30 front, 30-70 34, '
-  '70-115 side (v65c: side art is rendered from 22deg above the horizon and 12deg from behind the beam so the far wing and the tail plane read), 115-150 34 seen from behind is not rendered (use side), >150 back. Mirror x for the other side. Perched: same, below not used.')
+VIEW_RULE=('flight: camera elevation >60deg below the bird -> below; else angle = camera direction relative to the raven heading: |a|<=30 front, 30-52 34, 52-70 34s '
+  '(v65i: 34s = "3/4 near side", rendered from 62deg off the nose at 15deg elevation, every clip incl. perched; 34 stays at 45deg; old rule 30-70 34 still works), 70-115 side (v65c: side art is rendered from 22deg above the horizon and 12deg from behind the beam so the far wing and the tail plane read), 115-150 34 seen from behind is not rendered (use side), >150 back. Mirror x for the other side. Perched: same, below not used.')
 PIVOT_RULE=(f'v65e-v65h: 192px cells, ortho camera, nothing cropped. Flight clips (flap, glide, bank_left, bank_right, takeoff, land) share one {ORTHO:.2f} m cell, '
   'pivot = BODY CENTRE (= cell centre). Perched clips (perch_idle, hop, caw) are framed TIGHTER so the bird fills the cell: each clip has its own '
   'clips[c].cell_m (= height_m, metres per cell edge; v65e: ONE value per clip, identical in every view/frames.json file, so the bird keeps its size when views blend) and scale_vs_flight = cell_m / flight cell_m - draw the cell at '
@@ -29,7 +29,7 @@ def clipdict(scale):
         m=meta['clips'][c]; d[c]={'start':s,'count':m['count'],'fps':m['fps'],'loop':m['loop']}; s+=m['count']
     return d
 def save(im,path,lossless=False):
-    os.makedirs(os.path.dirname(path),exist_ok=True); Image.fromarray(im).save(path,'WEBP',quality=92,method=6,lossless=lossless)
+    os.makedirs(os.path.dirname(path),exist_ok=True); Image.fromarray(im).save(path,'WEBP',quality=92,method=6,lossless=lossless,exact=True)   # v65i: exact = keep the bled RGB under alpha 0
 info={}
 for v in VIEWS:
     if not os.path.isdir(f'{src}/{v}'): continue
@@ -37,11 +37,11 @@ for v in VIEWS:
     k=0
     for c in ORDER:
         for i in range(meta['clips'][c]['count']):
-            d=np.load(f'{src}/{v}/{c}_{i:02d}.npz'); img=tone(rim_sheen(d['img'],d['nrm']),exposure_for(v,c)); a=img[...,3:4]   # v65h: + silhouette rim sheen
+            d=np.load(f'{src}/{v}/{c}_{i:02d}.npz'); img=bleed(tone(rim_sheen(d['img'],d['nrm'],k=rim_k(v)),exposure_for(v,c))); a=img[...,3:4]   # v65h: + silhouette rim sheen; v65i: halved/top-only rim + RGB bleed
             nrm=normal_rgba(d['nrm'],a); emi=emissive(eye_emit(d['emi']))   # v65h: stronger ember eye (gain .9 + soft halo)
             r,cc=divmod(k,COLS)
             for j,(m,sz) in enumerate([(img,CELL),(nrm,CELL),(emi,CELL),(img,PH),(nrm,PH),(emi,PH)]):
-                t=resize_premul(m,(sz,sz)) if j in (0,3) else np.array([np.array(Image.fromarray(m[...,q].astype(np.float32),'F').resize((sz,sz),Image.LANCZOS)) for q in range(4)]).transpose(1,2,0)
+                t=bleed(resize_premul(m,(sz,sz))) if j in (0,3) else np.array([np.array(Image.fromarray(m[...,q].astype(np.float32),'F').resize((sz,sz),Image.LANCZOS)) for q in range(4)]).transpose(1,2,0)
                 if j in (1,4): t[...,3]=resize_premul(img,(sz,sz))[...,3]
                 A[j][r*sz:(r+1)*sz,cc*sz:(cc+1)*sz]=to8(t)
             k+=1
@@ -62,6 +62,10 @@ for v in VIEWS:
             if not m['loop'] and m['root_offset_m'][0] is not None: cl[c]['root_offset_m']=m['root_offset_m']
             ev=m.get('elev_deg',{}).get(v)   # v65h: informational - camera elevation the cell was rendered from (perched: 0 = level; takeoff/land: per frame)
             if ev and ev[0] is not None: cl[c]['cam_elev_deg']=ev[0] if c in PERCH else ev
+            tl=m.get('tail_lift_deg',{}).get(v)   # v65i: informational - perched tail lift in this view (back only)
+            if tl: cl[c]['tail_lift_deg']=tl
+            rd=m.get('roll_deg',{}).get(v)   # v65i: per-view physical bank roll (deg) that gives the symmetric on-screen wing-line tilt
+            if rd is not None: cl[c]['bank_roll_deg']=rd
         fj={'cell':[sz,sz],'cols':COLS,'rows':ROWS,'atlas':[COLS*sz,ROWS*sz],'pivot_px':[round(x*f,2) for x in cen],'clips':cl,
             'maps':{'albedo':'atlas_albedo.webp','normal':'atlas_normal.webp','emissive':'atlas_emissive.webp'},
             'notes':'normal is camera-space +Y up (OpenGL); alpha is in albedo; emissive = ember eye glint only',
@@ -80,7 +84,7 @@ root['anim']={'v65h':'v65h: perched clips (perch_idle, hop, caw) rendered from a
 root.pop('view',None)
 json.dump(root,open(f'{dst}/frames.json','w'),indent=1)
 # thumb: perch_idle frame 0, 34 view, cropped to the bird
-d=np.load(f'{src}/34/perch_idle_00.npz'); t=tone(rim_sheen(d['img'],d['nrm'])); ys,xs=np.where(t[...,3]>.02)
+d=np.load(f'{src}/34/perch_idle_00.npz'); t=bleed(tone(rim_sheen(d['img'],d['nrm'],k=rim_k('34')))); ys,xs=np.where(t[...,3]>.02)
 cy,cx=(ys.min()+ys.max())//2,(xs.min()+xs.max())//2; h=int(max(ys.max()-ys.min(),xs.max()-xs.min())*1.15)//2
 p=np.pad(t,((h,h),(h,h),(0,0))); cr=p[cy:cy+2*h,cx:cx+2*h]
 save(to8(resize_premul(cr,(128,128))),f'{dst}/thumb.webp')

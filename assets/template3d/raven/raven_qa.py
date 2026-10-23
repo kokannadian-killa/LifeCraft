@@ -7,7 +7,7 @@ import sys, os, json, numpy as np
 from PIL import Image
 sp,pv,scr=sys.argv[1:4]; os.makedirs(pv,exist_ok=True); os.makedirs(scr,exist_ok=True)
 MAXN=27
-VIEWS=['side','34','front','back','below']; BG=np.array([58,60,70],np.float32)
+VIEWS=['side','34','34s','front','back','below']; BG=np.array([58,60,70],np.float32)
 def frames(v):
     fj=json.load(open(f'{sp}/views/{v}/frames.json')); A=np.array(Image.open(f'{sp}/_png/{v}/atlas_albedo.png').convert('RGBA'),np.float32)/255
     E=np.array(Image.open(f'{sp}/_png/{v}/atlas_emissive.png').convert('RGBA'),np.float32)/255

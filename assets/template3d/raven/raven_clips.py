@@ -80,11 +80,13 @@ def perch_idle(u):
     rt=rl if TL_LAG else r
     P['tail']=[6+TL_A*5*rt,0,TL_A*2.5*rt*sin(p*1),.06+TL_A*.22*rt]   # v65f: tail ruffle a bit larger (TL_A) so the ruffle reads while the primaries move less
     return P
+CAW_ANT=float(os.environ.get('RAVEN_CAW_ANT',1.))
 def caw(u):
     P=base_perch(); p=TAU*u
     a=vm(u,.5,1.4)                     # whole-body pump (lean forward, neck out); wide so the loop never stalls
     o=vm(u,.5,4.)                      # beak open
-    P['body']=[BP-18*a,0,0]; P['neck']=[NP+24*a,9*sin(p)]; P['head']=[HP-4*a+10*o,16*sin(p),3*sin(p+.6)]; P['bx']=.012*a
+    b=CAW_ANT*vm(u,.1,8.)              # v65i: anticipation - head/neck pull back + body a touch more upright over frames 0-1 (peak f1), gone by f2
+    P['body']=[BP-18*a+4*b,0,0]; P['neck']=[NP+24*a-12*b,9*sin(p)]; P['head']=[HP-4*a+10*o+5*b,16*sin(p),3*sin(p+.6)]; P['bx']=.012*a-.008*b
     # the sin(p) head sweep keeps moving through frame 0 so the loop seam never stalls on the rest pose
     P['jaw']=40*o; P['hackle']=.35+.65*a**.7
     P['tail']=[6+16*o-4*a,0,-5*sin(p),.06+.15*a]   # v65e: less fan (tail tips no longer stick out sideways in the front view)
@@ -158,6 +160,14 @@ LOOPS={'flap':(16,flap,12),'glide':(8,glide,8),'bank_left':(8,bank_left,8),'bank
 ONCE={'takeoff':(27,takeoff,14),'land':(16,land,12)}
 ORDER=['flap','glide','bank_left','bank_right','takeoff','land','perch_idle','hop','caw']
 LIGHT_ROLL={'bank_left':-32.,'bank_right':32.}   # body roll of the banks (raven_scene.set_view rolls the light rig with it)
+# v65i: per-view bank roll (deg) so the on-screen wing-line tilt is a symmetric pair in the elevated 3/4 views (Map Bot artroll metric:
+# bank minus glide principal axis); the elevated camera makes a symmetric physical roll read asymmetric. Other views keep LIGHT_ROLL.
+BANK_ROLL_V={'34':{'bank_left':-48.,'bank_right':27.},'34s':{'bank_left':-58.,'bank_right':29.6}}   # tuned with the artroll metric: 34 -> +-47, 34s -> +-56
+for _t in os.environ.get('RAVEN_BANK_V','').split(';'):
+    if _t: _v,_l,_r=_t.split(':'); BANK_ROLL_V[_v]={'bank_left':float(_l),'bank_right':float(_r)}
+def bank_roll(c,v): return BANK_ROLL_V.get(v,{}).get(c,LIGHT_ROLL.get(c,0.))
+def bank_frames(c,v):
+    n,_,_=LOOPS[c]; r=bank_roll(c,v); return [(glide(i/n,roll=r),None) for i in range(n)]
 FLIGHT={'flap','glide','bank_left','bank_right','takeoff','land'}
 def frames(name):
     if name in LOOPS:

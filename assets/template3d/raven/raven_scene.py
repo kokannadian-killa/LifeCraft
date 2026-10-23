@@ -3,7 +3,7 @@ import bpy, math, os, numpy as np
 from mathutils import Vector, Euler
 D=bpy.data; R=math.radians
 PRIM_A=[74,65,56,47,38,29,21,14,7,1]; SEC_A=[86+1.6*i for i in range(10)]; TERT_A=[103,108,113]
-VIEWS={'side':(22,102),'34':(15,45),'front':(15,0),'back':(15,180),'below':None}   # (elev, yaw from bird-forward toward its left)
+VIEWS={'side':(22,102),'34':(15,45),'34s':(15,62),'front':(15,0),'back':(15,180),'below':None}   # (elev, yaw from bird-forward toward its left)
 ELEV=15
 def ss01(x): x=min(1.,max(0.,x)); return x*x*(3-2*x)
 def _rot(pb,x=0,y=0,z=0): pb.rotation_euler=(R(x),R(y),R(z))
@@ -18,7 +18,13 @@ def apply_pose(P,arm=None):
     _rot(pb['neck'],P['neck'][0],0,P['neck'][1]); _rot(pb['head'],*P['head']); _rot(pb['jaw'],-g('jaw',0))
     fl=g('hackle',0)
     for i in range(13): _rot(pb[f'hk{i}'],38*fl*(0.7+0.3*((i*5)%3)/2), 0, 0)
-    tp,tt,ty,ts=P['tail']; _rot(pb['tail'],tp,tt,ty)
+    tp,tt,ty,ts=P['tail']
+    if TAIL_LIFT:   # v65i: perched tail lift (per view, slim-weighted: perched 1, eased through takeoff/land, flight 0). The tail's world raise
+        # (tail pitch - body pitch) is held at rest+TAIL_LIFT with only TAIL_K of the clip's own swing, so caw/hop/ruffle never swing it
+        # through edge-on (flat 'shelf') or up out of sight behind the rump
+        import raven_clips as _RC
+        r0=6.-_RC.BP; dev=(tp-P['body'][0])-r0; tgt=r0+TAIL_LIFT+TAIL_K*dev+P['body'][0]; tp=tp+g('slim',0)*(tgt-tp)
+    _rot(pb['tail'],tp,tt,ty)
     for i in range(12): k=i-5.5; _rot(pb[f'r{i}'],0,0,-(ts-.5)*k*4.6)
     for S,s in (('L',1),('R',-1)):
         w=P['wing'+S]; wg=w.get
@@ -68,7 +74,14 @@ def keyframe(f,arm=None):
 # perched body is foreshortened in front (screen-up leans toward the bird) and stretched in back, so the same bird read 0.31 m (front)
 # vs 0.53 m (back) at one cell_m; at elev 0 screen-up == world-up and the body+head height is identical in every view (mask-measured).
 # takeoff/land ease the elevation between the perched and the flight value so the perch hand-off frames still match exactly.
-PERCH_ELEV={v:float(os.environ.get('RAVEN_PERCH_ELEV',0.)) for v in ('side','34','front','back')}
+PERCH_ELEV={v:float(os.environ.get('RAVEN_PERCH_ELEV_'+v.upper(),os.environ.get('RAVEN_PERCH_ELEV',0.))) for v in ('side','34','34s','front','back')}
+TAIL_LIFT=float(os.environ.get('RAVEN_TAIL_LIFT',0.))
+# v65i: per-view perched tail lift (deg, tail bone pitch x pose 'slim'): seen from behind the folded tail hangs over the branch and hides the
+# toes at a level camera; lifting it only in the back view (where it is foreshortened toward the camera) opens a toe/branch-grip gap
+TAIL_K=float(os.environ.get('RAVEN_TAIL_K',.3))
+TAIL_LIFT_V={'back':33.}   # 33 deg (+ TAIL_K .3): back perch_idle toe gap ~3.5-6 px at 192, rest frame ~4 (toe_vis.py, v65i)
+for _t in os.environ.get('RAVEN_TAIL_LIFT_V','').split(','):
+    if _t: _v,_l=_t.split(':'); TAIL_LIFT_V[_v]=float(_l)
 def cam_basis(view,elev=None):
     if view=='below': F=Vector((0,0,-1)); U=Vector((1,0,0))
     else:

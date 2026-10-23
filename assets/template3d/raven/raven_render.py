@@ -16,8 +16,16 @@ for c in clips:
     fr,fps,loop=RC.frames(c); meta['clips'][c]={'count':len(fr),'fps':fps,'loop':loop,'flight':c in RC.FLIGHT,
         'root_offset_m':[None if r is None else [round(r[0]-FEET[0],4),round(r[1],4),round(r[2],4)] for _,r in fr]}
     for i,(P,_) in enumerate(fr): plan.append((c,i,P,f)); f+=1
+# v65i: per-view bank variants (RC.BANK_ROLL_V) get their own keyed timeline frames
+VAR={}
+for v in views:
+    for c in clips:
+        if c in RC.LIGHT_ROLL and RC.bank_roll(c,v)!=RC.LIGHT_ROLL[c]:
+            VAR[(c,v)]=[]
+            for P,_ in RC.bank_frames(c,v): VAR[(c,v)].append((P,f)); f+=1
+            meta['clips'][c].setdefault('roll_deg',{})[v]=RC.bank_roll(c,v)
 # keyframe the whole timeline (template .blend keeps the animation)
-for c,i,P,fn in plan: RS.apply_pose(P); RS.keyframe(fn)
+for c,i,P,fn in plan+[(None,None,P,fn) for L in VAR.values() for P,fn in L]: RS.apply_pose(P); RS.keyframe(fn)
 sc.frame_start=1; sc.frame_end=f-1
 if 'save_blend' in a: bpy.ops.wm.save_as_mainfile(filepath=a['save_blend'],copy=True)
 from mathutils import Vector
@@ -88,12 +96,18 @@ for v in [x for x in views if x in RV]:
     for c in PERCH:
         meta['clips'][c].setdefault('feet_px',{})[v]=vis_contact(BAND0,v,c)
         meta['clips'][c].setdefault('contact_px',{})[v]=[None if b is None else vis_contact(b,v,c) for b in BAND[c]]
+    tl=RS.TAIL_LIFT_V.get(v,0.)   # v65i: per-view perched tail lift -> re-key the timeline (Cycles renders the keyed pose)
+    if tl!=RS.TAIL_LIFT:
+        RS.TAIL_LIFT=tl
+        for c,i,P,fn in plan+[(None,None,P,fn) for L in VAR.values() for P,fn in L]: RS.apply_pose(P); RS.keyframe(fn)
+    for c in PERCH: meta['clips'][c].setdefault('tail_lift_deg',{})[v]=tl
     cur=None
     for c,i,P,fn in plan:
+        if (c,v) in VAR: P,fn=VAR[(c,v)][i]
         want=c if c in PERCH else None; e=elev_for(c,i,v)
         meta['clips'][c].setdefault('elev_deg',{}).setdefault(v,[]).append(None if e is None else round(e,3))
         if (want,e,c)!=cur or i==0:
-            cur=(want,e,c); RS.set_view(v,pframe[(c,v)] if want else (0,0,0),roll=RC.LIGHT_ROLL.get(c,0.),elev=e); bpy.data.objects['cam'].data.ortho_scale=portho[(c,v)] if want else ortho
+            cur=(want,e,c); RS.set_view(v,pframe[(c,v)] if want else (0,0,0),roll=RC.bank_roll(c,v),elev=e); bpy.data.objects['cam'].data.ortho_scale=portho[(c,v)] if want else ortho
         p=f'{out}/{v}/{c}_{i:02d}.npz'
         if os.path.exists(p) or ('only' in a and i not in [int(x) for x in a['only'].split(':')]): continue   # v65h: only=0:4 renders a frame subset (tests)
         sc.frame_set(fn); RS.apply_pose(P)   # explicit pose == keyed pose
