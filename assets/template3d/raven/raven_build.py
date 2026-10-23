@@ -1,0 +1,328 @@
+# v65 Common raven (Corvus corax) - procedural sculpt + armature rig.  ArtBot template.
+# blender -b -P raven_build.py -- out.blend
+# World: bird faces +X, up +Z, left wing +Y. Body centre at origin (root pivot).
+import bpy, bmesh, math, sys, os
+from mathutils import Vector, Matrix
+D=bpy.data
+def smoothstep(a,b,x):
+    t=min(1,max(0,(x-a)/(b-a))); return t*t*(3-2*t)
+bpy.ops.wm.read_factory_settings(use_empty=True)
+sc=bpy.context.scene
+
+# ---------------------------------------------------------------- materials
+def principled(name,base,rough=.4,film=0.,film_ior=1.5,coat=0.,sheen=0.,sheen_tint=(.4,.5,.9),emit=None,es=0.,spec=.5):
+    m=D.materials.new(name); m.use_nodes=True; nt=m.node_tree; b=nt.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value=(*base,1); b.inputs['Roughness'].default_value=rough
+    b.inputs['Specular IOR Level'].default_value=spec
+    if film:   # raven iridescence: specular tint shifts blue-green (facing) -> violet (grazing); thin-film node gave orange leaks in shadow
+        N=nt.nodes; lw=N.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value=.45
+        cr=N.new('ShaderNodeValToRGB'); e=cr.color_ramp.elements; e[0].position=.0; e[0].color=(.35,.62,1.,1); e[1].position=.75; e[1].color=(.70,.42,1.,1)
+        nt.links.new(lw.outputs['Facing'],cr.inputs[0]); nt.links.new(cr.outputs[0],b.inputs['Specular Tint'])
+    if coat: b.inputs['Coat Weight'].default_value=coat; b.inputs['Coat Roughness'].default_value=.18
+    if sheen: b.inputs['Sheen Weight'].default_value=sheen; b.inputs['Sheen Tint'].default_value=(*sheen_tint,1); b.inputs['Sheen Roughness'].default_value=.35
+    if emit: b.inputs['Emission Color'].default_value=(*emit,1); b.inputs['Emission Strength'].default_value=es
+    return m,nt,b
+def feather_mat(name,base,film,sheen,flight=False):
+    m,nt,b=principled(name,base,rough=.40 if not flight else .55,film=film,film_ior=1.6,coat=.18 if not flight else .06,sheen=sheen,spec=.38 if not flight else .30)
+    N=nt.nodes; L=nt.links
+    if flight:   # rachis + barb ridges from card UVs (u across 0..1, v along 0..1)
+        uv=N.new('ShaderNodeUVMap'); sep=N.new('ShaderNodeSeparateXYZ'); L.new(uv.outputs[0],sep.inputs[0])
+        m1=N.new('ShaderNodeMath'); m1.operation='SUBTRACT'; m1.inputs[1].default_value=.5; L.new(sep.outputs[0],m1.inputs[0])
+        ab=N.new('ShaderNodeMath'); ab.operation='ABSOLUTE'; L.new(m1.outputs[0],ab.inputs[0])
+        r=N.new('ShaderNodeMapRange'); r.inputs[1].default_value=0.; r.inputs[2].default_value=.05; r.inputs[3].default_value=1.; r.inputs[4].default_value=0.; L.new(ab.outputs[0],r.inputs[0])
+        mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'
+        cA=[i for i in mx.inputs if i.name=='A' and i.type=='RGBA'][0]; cB=[i for i in mx.inputs if i.name=='B' and i.type=='RGBA'][0]
+        cA.default_value=(*base,1); cB.default_value=(base[0]*2.2,base[1]*2.2,base[2]*2.4,1)
+        cR=[o for o in mx.outputs if o.name=='Result' and o.type=='RGBA'][0]
+        L.new(r.outputs[0],mx.inputs['Factor']); L.new(cR,b.inputs['Base Color'])
+        # barbs: fine angled ridges
+        a2=N.new('ShaderNodeMath'); a2.operation='MULTIPLY_ADD'; a2.inputs[1].default_value=.7; L.new(ab.outputs[0],a2.inputs[0]); L.new(sep.outputs[1],a2.inputs[2])
+        w=N.new('ShaderNodeMath'); w.operation='SINE'; m3=N.new('ShaderNodeMath'); m3.operation='MULTIPLY'; m3.inputs[1].default_value=260.
+        L.new(a2.outputs[0],m3.inputs[0]); L.new(m3.outputs[0],w.inputs[0])
+        bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.12; bp.inputs['Distance'].default_value=.0004; L.new(w.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],b.inputs['Normal'])
+    else:        # body: small overlapping-feather scallops via voronoi
+        tc=N.new('ShaderNodeTexCoord'); mp=N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(70,120,120); L.new(tc.outputs['Object'],mp.inputs[0])
+        v=N.new('ShaderNodeTexVoronoi'); v.feature='F1'; v.inputs['Scale'].default_value=1.; L.new(mp.outputs[0],v.inputs['Vector'])
+        n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=60.; n.inputs['Detail'].default_value=4.; L.new(tc.outputs['Object'],n.inputs['Vector'])
+        ad=N.new('ShaderNodeMath'); ad.operation='MULTIPLY_ADD'; ad.inputs[1].default_value=.5; L.new(n.outputs['Fac'],ad.inputs[0]); L.new(v.outputs['Distance'],ad.inputs[2])
+        bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.35; bp.inputs['Distance'].default_value=.002; L.new(ad.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],b.inputs['Normal'])
+        cr=N.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color=(base[0]*.7,base[1]*.7,base[2]*.75,1); cr.color_ramp.elements[1].color=(base[0]*1.5,base[1]*1.55,base[2]*1.7,1)
+        L.new(n.outputs['Fac'],cr.inputs[0]); L.new(cr.outputs[0],b.inputs['Base Color'])
+    return m
+M_BODY=feather_mat('raven_body',(.0156,.0162,.0216),film=320.,sheen=.10)
+M_FLIGHT=feather_mat('raven_flight',(.018,.0186,.024),film=290.,sheen=.08,flight=True)
+M_COVERT=feather_mat('raven_covert',(.0156,.0162,.0216),film=320.,sheen=.10,flight=True)
+M_BEAK,_,_=principled('raven_beak',(.022,.022,.026),rough=.3,coat=.6,spec=.6)
+M_LEG,_,_=principled('raven_leg',(.03,.03,.034),rough=.45,coat=.3)
+M_EYE,_,_=principled('raven_eye',(.004,.004,.005),rough=.06,coat=1.,spec=1.)
+M_IRIS,_,_=principled('raven_iris',(.45,.03,.01),rough=.15,emit=(1.,.09,.02),es=7.)
+
+# ---------------------------------------------------------------- armature
+arm_d=D.armatures.new('raven_rig'); ARM=D.objects.new('raven_rig',arm_d); sc.collection.objects.link(ARM)
+bpy.context.view_layer.objects.active=ARM; bpy.ops.object.mode_set(mode='EDIT'); EB=arm_d.edit_bones
+def bone(name,h,t,parent=None,roll=(0,0,1),connect=False):
+    b=EB.new(name); b.head=Vector(h); b.tail=Vector(t); b.align_roll(Vector(roll))
+    if parent: b.parent=EB[parent]; b.use_connect=connect
+    return b
+bone('body',(0,0,0),(.09,0,.02))
+bone('neck',(.09,0,.02),(.15,0,.05),'body')
+bone('head',(.15,0,.05),(.23,0,.06),'neck')
+bone('jaw',(.222,0,.046),(.29,0,.036),'head')
+bone('tail',(-.115,0,.005),(-.16,0,.0),'body')
+WZ=.05   # wing plane height
+WING={}  # per side lists for mesh build
+def ang_dir(a,s): a=math.radians(a); return Vector((-math.sin(a),s*math.cos(a),0))
+PRIM=[ # P1..P10: hand t, rest angle (deg from outward toward back), length, fingered
+ (.08,74,.200,0),(.17,65,.212,0),(.26,56,.228,0),(.36,47,.245,0),(.46,38,.262,0),(.56,29,.278,1),(.66,21,.285,1),(.76,14,.280,1),(.86,7,.262,1),(.95,1,.205,1)]
+SEC=[(i, 86+1.6*i, .176-.0012*i) for i in range(10)]   # along forearm wrist->elbow
+TERT=[(0,103,.150),(1,108,.135),(2,113,.118)]
+for s,S in ((1,'L'),(-1,'R')):
+    sh=(.045,s*.045,WZ); el=(.036,s*.132,WZ); wr=(.028,s*.24,WZ); tp=(.02,s*.335,WZ)
+    bone('sh.'+S,sh,el,'body'); bone('fa.'+S,el,wr,'sh.'+S,connect=True); bone('hd.'+S,wr,tp,'fa.'+S,connect=True)
+    for i,(t,a,L,f) in enumerate(PRIM):
+        b=Vector(wr).lerp(Vector(tp),t); d=ang_dir(a,s); bone(f'p{i+1}.{S}',b,b+d*L,'hd.'+S)
+    for i,a,L in SEC:
+        b=Vector(wr).lerp(Vector(el),(i+.5)/10); d=ang_dir(a,s); bone(f's{i+1}.{S}',b,b+d*L,'fa.'+S)
+    for i,a,L in TERT:
+        b=Vector(el).lerp(Vector(sh),(i+.6)/4); d=ang_dir(a,s); bone(f't{i+1}.{S}',b,b+d*L,'sh.'+S)
+    # legs: hip -> ankle (tibia, hidden in trousers) -> foot (tarsus) -> toes
+    bone('tib.'+S,(.012,s*.03,-.03),(-.018,s*.032,-.083),'body',roll=(1,0,0))
+    bone('tar.'+S,(-.018,s*.032,-.083),(.0,s*.034,-.14),'tib.'+S,roll=(1,0,0),connect=True)
+    bone('foot.'+S,(.0,s*.034,-.14),(.04,s*.034,-.14),'tar.'+S,roll=(0,0,1))
+TAILF=[]
+for i in range(12):
+    k=i-5.5; L=.245-.0045*abs(k)-.0035*abs(k)**1.6; a=math.radians(k*3.2)
+    b=Vector((-.115,k*.0035,.006)); d=Vector((-math.cos(a),math.sin(a),0)); bone(f'r{i}',b,b+d*L,'tail'); TAILF.append((b,d,L,k))
+HACK=[]
+for i in range(13):
+    u=i/12; x=.112+.06*u; side=(-1)**i*(.25+.75*((i*7)%5)/4)*(.02-.008*u)
+    b=Vector((x,side,.006+.042*u**1.1)); d=Vector((-.38,side*4,-1)).normalized(); L=.042-.012*u
+    bone(f'hk{i}',b,b+d*L,'neck' if u<.55 else 'head',roll=(1,0,0)); HACK.append((b,d,L))
+bpy.ops.object.mode_set(mode='OBJECT')
+for pb in ARM.pose.bones: pb.rotation_mode='XYZ'
+
+# ---------------------------------------------------------------- mesh helpers
+def mk_obj(name,verts,faces,mat,groups,uvs=None,solid=0.,sub=0,smooth=True):
+    me=D.meshes.new(name); me.from_pydata(verts,[],faces); me.update()
+    o=D.objects.new(name,me); sc.collection.objects.link(o); o.data.materials.append(mat)
+    if smooth:
+        for p in me.polygons: p.use_smooth=True
+    if uvs is not None:
+        ul=me.uv_layers.new(name='UVMap')
+        for p in me.polygons:
+            for li,vi in zip(p.loop_indices,p.vertices): ul.data[li].uv=uvs[vi]
+    vg={}
+    for vi,gw in enumerate(groups):
+        for g,w in gw:
+            if w<=0: continue
+            if g not in vg: vg[g]=o.vertex_groups.new(name=g)
+            vg[g].add([vi],w,'REPLACE')
+    if solid: md=o.modifiers.new('solid','SOLIDIFY'); md.thickness=solid; md.offset=0
+    if sub: md=o.modifiers.new('sub','SUBSURF'); md.levels=1; md.render_levels=sub
+    md=o.modifiers.new('arm','ARMATURE'); md.object=ARM
+    # armature first
+    while o.modifiers[0].name!='arm': bpy.context.view_layer.objects.active=o; bpy.ops.object.modifier_move_up(modifier='arm')
+    o.parent=ARM; return o
+def loft(stations,n=18,ex=2.3,wfn=None,flat_bottom=0.):
+    V=[];F=[];G=[]
+    for si,(x,zc,ry,rz) in enumerate(stations):
+        for j in range(n):
+            a=2*math.pi*j/n; c,s=math.cos(a),math.sin(a)
+            y=ry*math.copysign(abs(s)**(2/ex),s); z=rz*math.copysign(abs(c)**(2/ex),c)
+            if flat_bottom and z<0: z*=1-flat_bottom
+            V.append((x,y,zc+z)); G.append(wfn(x,y,zc+z) if wfn else [])
+    for si in range(len(stations)-1):
+        for j in range(n): a=si*n+j; b=si*n+(j+1)%n; F.append((a,b,b+n,a+n))
+    for si,rev in ((0,True),(len(stations)-1,False)):   # caps -> fan to a centre vertex
+        x,zc,_,_=stations[si]; ci=len(V); V.append((x+(-.004 if rev else .004),0,zc)); G.append(wfn(x,0,zc) if wfn else [])
+        for j in range(n):
+            a=si*n+j; b=si*n+(j+1)%n; F.append((b,a,ci) if not rev else (a,b,ci))
+    return V,F,G
+def card(base,d,L,W,lift,s,group,fing=0,asym=.5,nseg=9,bow=.035,tipr=.25,lanceolate=False):
+    """feather card in world rest coords; d unit dir; lift = local up vector; returns verts,faces,groups,uvs"""
+    d=Vector(d).normalized(); up=Vector(lift).normalized(); lead=d.cross(up).normalized()
+    if s<0: lead=-lead
+    V=[];UV=[]
+    for k in range(nseg+1):
+        t=k/nseg
+        if lanceolate: w=W*math.sin(math.pi*min(1,t*1.15))**.8*(1-.85*t)
+        else:
+            w=W*(.35+.65*smoothstep(0,.18,t))
+            if t>1-tipr: w*=math.sqrt(max(0,1-((t-(1-tipr))/tipr)**2))
+            if fing: w*=1-.52*smoothstep(.42,.6,t)
+        z=bow*L*math.sin(math.pi*t*.95)
+        c=Vector(base)+d*(L*t)+up*z
+        V+= [c+lead*(w*asym), c+up*(.0012+.004*W), c-lead*(w*(1-asym))]; UV+=[(0,t),(.5,t),(1,t)]
+    F=[]
+    for k in range(nseg):
+        a=3*k; F+= [(a,a+1,a+4,a+3),(a+1,a+2,a+5,a+4)]
+    return V,F,[[(group,1.)]]*len(V),UV
+def merge(parts):
+    V=[];F=[];G=[];UV=[]
+    for v,f,g,uv in parts:
+        o=len(V); V+=[tuple(x) for x in v]; F+=[tuple(i+o for i in ff) for ff in f]; G+=g; UV+=uv
+    return V,F,G,UV
+
+# ---------------------------------------------------------------- body + head (one skinned sculpt)
+def body_w(x,y,z):
+    wh=smoothstep(.135,.175,x); wn=smoothstep(.065,.115,x)-wh; wt=.7*smoothstep(-.095,-.13,x)
+    wb=max(0,1-wh-wn-wt); return [('body',wb),('neck',wn),('head',wh),('tail',wt)]
+ST=[(-.138,.010,.018,.015),(-.120,.006,.036,.032),(-.090,.001,.053,.050),(-.050,-.004,.064,.063),(0.,-.003,.069,.069),
+    (.040,.005,.066,.067),(.074,.017,.056,.059),(.104,.029,.043,.049),(.132,.040,.036,.043),(.158,.050,.033,.040),
+    (.182,.058,.031,.037),(.203,.062,.029,.033),(.219,.060,.024,.027),(.230,.057,.016,.019)]
+V,F,G=loft(ST,n=20,ex=2.2,wfn=body_w)
+BODY=mk_obj('raven_body',V,F,M_BODY,G,sub=2)
+# contour-feather coat: overlapping cards scattered over the sculpt, flowing tail-ward
+def surf(x,a,ex=2.2):
+    for k in range(len(ST)-1):
+        if ST[k][0]<=x<=ST[k+1][0]: t=(x-ST[k][0])/(ST[k+1][0]-ST[k][0]); x0,zc,ry,rz=[ST[k][j]+(ST[k+1][j]-ST[k][j])*t for j in range(4)]; break
+    else: return None
+    c,sn=math.cos(a),math.sin(a); y=ry*math.copysign(abs(sn)**(2/ex),sn); z=rz*math.copysign(abs(c)**(2/ex),c)
+    return Vector((x,y,zc+z))
+import random; random.seed(65); parts=[]
+x=.205
+while x>-.128:
+    nring=22 if x>-.09 else 14; off=random.random()
+    for j in range(nring):
+        a=2*math.pi*(j+off)/nring; P0=surf(x,a); P1=surf(x-.01,a); P2=surf(x,a+.05)
+        if P0 is None or P1 is None: continue
+        d=(P1-P0).normalized(); tn=(P2-P0).normalized(); nrm=tn.cross(d).normalized()
+        if nrm.dot(P0-Vector((P0.x,0,surf(x,0).z*.5+surf(x,math.pi).z*.5)))<0: nrm=-nrm
+        head=x>.15; L=(.022 if head else .046+.014*random.random())*(1.15 if a>2.2 and a<4.1 else 1.)
+        W=(.016 if head else .036)
+        dd=(d+nrm*.035+tn*(random.random()-.5)*.25).normalized()
+        parts.append(card(P0-nrm*.003,dd,L,W,nrm,1,'body',asym=.5,bow=.015,tipr=.55,nseg=4))
+        g=body_w(*P0); v,f,_,uv=parts[-1]; parts[-1]=(v,f,[g]*len(v),uv)
+    x-=.011 if x>.15 else .016
+V,F,G,UV=merge(parts); mk_obj('raven_coat',V,F,M_COVERT,G,uvs=UV,solid=.0012)
+print('coat cards',len(parts))
+# beak (heavy arched culmen, hooked tip) + lower mandible on jaw
+UP=[(.224,.058,.0135,.0165),(.244,.059,.0115,.0148),(.262,.057,.0090,.0122),(.278,.052,.0065,.0096),(.290,.045,.0040,.0070),(.297,.037,.0022,.0045),(.2995,.031,.0010,.0020)]
+LO=[(.224,.044,.0120,.0070),(.250,.043,.0090,.0055),(.272,.041,.0055,.0040),(.288,.037,.0025,.0025),(.292,.035,.0010,.0010)]
+V,F,G=loft(UP,n=14,ex=2.0,wfn=lambda x,y,z:[('head',1.)]); mk_obj('raven_beak',V,F,M_BEAK,G,sub=1)
+V,F,G=loft(LO,n=12,ex=2.0,wfn=lambda x,y,z:[('jaw',1.)]); mk_obj('raven_jaw',V,F,M_BEAK,G,sub=1)
+# eyes (black glossy) + ember iris glint (emissive)
+def sphere(c,r,group,n=10):
+    V=[];F=[]
+    for i in range(n+1):
+        th=math.pi*i/n
+        for j in range(2*n): ph=math.pi*j/n; V.append((c[0]+r*math.sin(th)*math.cos(ph),c[1]+r*math.sin(th)*math.sin(ph),c[2]+r*math.cos(th)))
+    for i in range(n):
+        for j in range(2*n): a=i*2*n+j; b=i*2*n+(j+1)%(2*n); F.append((a,b,b+2*n,a+2*n))
+    return V,F,[[(group,1.)]]*len(V),[(0,0)]*len(V)
+eyes=[];iris=[]
+for s in (1,-1):
+    eyes.append(sphere((.204,s*.0245,.068),.0068,'head')); iris.append(sphere((.2075,s*.0298,.0685),.0036,'head',n=8))
+V,F,G,_=merge(eyes); mk_obj('raven_eyes',V,F,M_EYE,G)
+V,F,G,_=merge(iris); mk_obj('raven_iris',V,F,M_IRIS,G)
+# nasal bristles (forward over the beak base) + shaggy throat hackles (own bones, flare)
+parts=[]
+for i in range(7):
+    y=(i-3)*.0045; parts.append(card((.214,y,.068+.004*(1-abs(i-3)/3)),(1,y*2,-.18),.034,.011,(0,0,1),1,'head',bow=.05,lanceolate=True))
+V,F,G,UV=merge(parts); mk_obj('raven_bristles',V,F,M_COVERT,G,uvs=UV,solid=.0015)
+parts=[]
+for i,(b,d,L) in enumerate(HACK):
+    lift=Vector((0,b.y,0)).normalized() if abs(b.y)>1e-5 else Vector((0,1,0)); lift=(lift*.6+Vector((0,0,-.2))+Vector((1,0,0))*.0).normalized()
+    side=lift.cross(d).normalized(); parts.append(card(b,d,L,.014,side.cross(d) if side.length>0 else (1,0,0),1,f'hk{i}',bow=.08,lanceolate=True))
+    parts.append(card(b+Vector((0,0,.004)),d,L*.8,.012,(1,0,0),1,f'hk{i}',bow=.08,lanceolate=True))
+V,F,G,UV=merge(parts); mk_obj('raven_hackles',V,F,M_COVERT,G,uvs=UV,solid=.0018)
+# scapulars + back/flank contour cover over the wing roots (on body)
+parts=[]
+for s in (1,-1):
+    for i in range(6):
+        x=.07-.03*i; parts.append(card((x,s*(.035+.004*i),.064-.004*i),(-1,s*.12,-.08),.075,.032,(0,0,1),s,'body',bow=.03,tipr=.4))
+    for i in range(4):   # flank cover tucks the folded wing edge
+        x=.03-.035*i; parts.append(card((x,s*.066,.0-.004*i),(-1,s*.05,-.25),.06,.03,(0,s,0),s,'body',bow=.03,tipr=.4))
+V,F,G,UV=merge(parts); mk_obj('raven_scapulars',V,F,M_COVERT,G,uvs=UV,solid=.002)
+
+# ---------------------------------------------------------------- wings
+def wing_parts(s,S):
+    eb=ARM.data.bones; parts=[]; up=Vector((0,0,1))
+    def B(n): b=eb[n]; return b.head_local.copy(),(b.tail_local-b.head_local).normalized(),b.length
+    for i in range(10):   # primaries (P1 high in the stack)
+        h,d,L=B(f'p{i+1}.{S}'); f=PRIM[i][3]
+        parts.append(card(h+Vector((0,0,.0016*(10-i))),d,L,.040,up,s,f'p{i+1}.{S}',fing=f,asym=.36,bow=.03))
+        parts.append(card(h+Vector((0,0,.0016*(10-i)+.007))-d*.01,d,.085,.036,up,s,f'p{i+1}.{S}',asym=.4,bow=.05,tipr=.4))  # primary covert
+    for i in range(10):   # secondaries + greater/median coverts
+        h,d,L=B(f's{i+1}.{S}')
+        parts.append(card(h+Vector((0,0,.0012*i)),d,L,.046,up,s,f's{i+1}.{S}',asym=.42,bow=.025,tipr=.35))
+        parts.append(card(h+Vector((0,0,.011+.0008*i))-d*.008,d,.088,.042,up,s,f's{i+1}.{S}',asym=.45,bow=.05,tipr=.45))
+        parts.append(card(h+Vector((0,0,.016+.0006*i))-d*.012,d,.052,.040,up,s,f's{i+1}.{S}',asym=.45,bow=.06,tipr=.5))
+    for i in range(3):
+        h,d,L=B(f't{i+1}.{S}'); parts.append(card(h+Vector((0,0,.013+.002*i)),d,L,.05,up,s,f't{i+1}.{S}',asym=.5,bow=.03,tipr=.4))
+        parts.append(card(h+Vector((0,0,.02+.002*i)),d,.07,.045,up,s,f't{i+1}.{S}',asym=.5,bow=.05,tipr=.45))
+    return parts
+def arm_tube(s,S):   # leading-edge marginal coverts / patagium, skinned along sh-fa-hd
+    pts=[(.05,s*.03,WZ,.018,.024,'sh.'+S),(.044,s*.085,WZ,.014,.022,'sh.'+S),(.038,s*.135,WZ,.011,.02,'fa.'+S),(.033,s*.19,WZ,.009,.017,'fa.'+S),(.028,s*.243,WZ,.008,.014,'hd.'+S),(.024,s*.29,WZ,.006,.011,'hd.'+S),(.02,s*.335,WZ,.003,.004,'hd.'+S)]
+    n=12;V=[];F=[];G=[]
+    for k,(x,y,z,rz,rx,g) in enumerate(pts):
+        # blend weights at joints
+        prev=pts[k-1][5] if k>0 else g; gw=[(g,1.)]
+        if k in (2,4): gw=[(g,.6),(prev,.4)]
+        for j in range(n):
+            a=2*math.pi*j/n; V.append((x-.012+rx*math.cos(a),y,z+rz*math.sin(a)*(.9 if math.sin(a)>0 else .45))); G.append(gw)
+    for k in range(len(pts)-1):
+        for j in range(n): a=k*n+j; b=k*n+(j+1)%n; F.append((a,b,b+n,a+n) if s>0 else (a,a+n,b+n,b))
+    return V,F,G
+def lesser(s,S):
+    eb=ARM.data.bones; parts=[]; up=Vector((0,0,1))
+    for bn,n in (('sh.',5),('fa.',7),('hd.',5)):
+        b=eb[bn+S]; h=b.head_local; t=b.tail_local
+        for i in range(n):
+            for row,(L,dx,dz) in enumerate(((.040,-.004,.020),(.030,.008,.023))):
+                p=h.lerp(t,(i+.3+.4*row)/n)+Vector((dx,0,dz)); d=Vector((-1,s*.12,-.08))
+                parts.append(card(p,d,L*(1-.25*(bn=='hd.')),.026,up,s,bn+S,asym=.5,bow=.06,tipr=.5))
+    return parts
+for s,S in ((1,'L'),(-1,'R')):
+    V,F,G,UV=merge(lesser(s,S)); mk_obj('raven_lesser.'+S,V,F,M_COVERT,G,uvs=UV,solid=.0016)
+for s,S in ((1,'L'),(-1,'R')):
+    V,F,G,UV=merge(wing_parts(s,S)); mk_obj('raven_wing.'+S,V,F,M_FLIGHT,G,uvs=UV,solid=.0022)
+    V,F,G=arm_tube(s,S); mk_obj('raven_wingarm.'+S,V,F,M_COVERT,G,sub=1)
+# tail + upper/under tail coverts
+parts=[]
+for i,(b,d,L,k) in enumerate(TAILF):
+    parts.append(card(b+Vector((0,0,.0016*(5.5-abs(k)))),d,L,.050,(0,0,1),1,f'r{i}',asym=.5,bow=.02,tipr=.3))
+for i in range(6):
+    y=(i-2.5)*.008; parts.append(card((-.10,y,.03-.002*abs(i-2.5)),(-1,y*1.5,-.12),.10,.04,(0,0,1),1,'tail',bow=.04,tipr=.45))
+    parts.append(card((-.10,y,-.018),(-1,y*1.5,.05),.09,.04,(0,0,1),1,'tail',bow=-.03,tipr=.45))
+V,F,G,UV=merge(parts); mk_obj('raven_tail',V,F,M_FLIGHT,G,uvs=UV,solid=.0022)
+# legs: feathered trousers on tibia, scaled tarsus, 3+1 toes with claws
+for s,S in ((1,'L'),(-1,'R')):
+    eb=ARM.data.bones; th=eb['tib.'+S].head_local; tt=eb['tib.'+S].tail_local; fh=eb['foot.'+S].head_local
+    # trouser
+    V,F,G=loft([(0,0,.024,.020),(.5,0,.022,.020),(1,0,.012,.012)],n=10)
+    V=[tuple(th.lerp(tt,v[0])+Vector((0,v[1],v[2]))) for v in V]; mk_obj('raven_trouser.'+S,V,F,M_BODY,[[('tib.'+S,1.)]]*len(V),sub=1)
+    V,F,G=loft([(0,0,.0065,.0065),(1,0,.0055,.0055)],n=8)
+    V=[tuple(tt.lerp(fh,v[0])+Vector((v[2]-tt.lerp(fh,v[0]).z if False else 0,v[1],0))+Vector((0,0,0))) for v in V]
+    # rebuild tarsus properly as cylinder around the segment
+    ax=(fh-tt).normalized(); p1=ax.orthogonal().normalized(); p2=ax.cross(p1)
+    V=[];F=[]
+    for k,(t,r) in enumerate(((0,.0062),(.5,.0056),(1,.0058))):
+        c=tt.lerp(fh,t)
+        for j in range(8): a=2*math.pi*j/8; V.append(tuple(c+(p1*math.cos(a)+p2*math.sin(a))*r))
+    for k in range(2):
+        for j in range(8): a=k*8+j; b=k*8+(j+1)%8; F.append((a,b,b+8,a+8))
+    mk_obj('raven_tarsus.'+S,V,F,M_LEG,[[('tar.'+S,1.)]]*len(V))
+    parts=[]
+    for a,L in ((-24,.040),(0,.047),(24,.038),(180,.030)):
+        r=math.radians(a); d=Vector((math.cos(r),s*math.sin(r),0))
+        V=[];F=[]
+        seg=6
+        for k in range(seg+1):
+            t=k/seg; c=fh+d*(L*t)+Vector((0,0,-.003-.006*t**3)); rr=.0045*(1-.75*t)
+            for j in range(6): an=2*math.pi*j/6; V.append(tuple(c+Vector((0,0,1))*rr*math.cos(an)+d.cross(Vector((0,0,1))).normalized()*rr*math.sin(an)))
+        for k in range(seg):
+            for j in range(6): a2=k*6+j; b2=k*6+(j+1)%6; F.append((a2,b2,b2+6,a2+6))
+        parts.append((V,F,[[('foot.'+S,1.)]]*len(V),[(0,0)]*len(V)))
+    V,F,G,_=merge(parts); mk_obj('raven_toes.'+S,V,F,M_LEG,G)
+
+# IK helpers (feet planted on the perch); influence animated per frame
+for S,s in (('L',1),('R',-1)):
+    for nm in ('ik','pole'):
+        e=D.objects.new(f'{nm}.{S}',None); sc.collection.objects.link(e); e.empty_display_size=.02
+    D.objects['ik.'+S].location=(.02,s*.034,-.115); D.objects['pole.'+S].location=(-.4,s*.04,-.05)
+    c=ARM.pose.bones['tar.'+S].constraints.new('IK'); c.target=D.objects['ik.'+S]; c.pole_target=D.objects['pole.'+S]; c.pole_angle=math.radians(-90); c.chain_count=2; c.influence=0
+    c=ARM.pose.bones['foot.'+S].constraints.new('COPY_ROTATION'); c.target=D.objects['ik.'+S]; c.influence=0
+out=sys.argv[sys.argv.index('--')+1]
+bpy.ops.wm.save_as_mainfile(filepath=out)
+print('BUILD OK', len(ARM.data.bones),'bones')

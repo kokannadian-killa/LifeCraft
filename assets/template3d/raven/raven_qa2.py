@@ -1,0 +1,54 @@
+# v65 raven QA pass 2 (independent of pass 1): decodes the SHIPPED WebP atlases (full + phone) using only frames.json,
+# re-renders the preview GIFs + contact sheet from them, re-measures with different metrics:
+#   luminance RMS of the composite over a game-like background (seam / step), alpha>0.25 silhouette IoU,
+#   bbox-area jump, feet-planting check for perched clips, and phone vs full consistency.
+# python3 raven_qa2.py <sprite_dir> <preview_dir> <scratch_dir>
+import sys, os, json, numpy as np
+from PIL import Image
+sp,pv,scr=sys.argv[1:4]; os.makedirs(scr,exist_ok=True)
+VIEWS=['side','34','front','back','below']; BG=np.array([46,44,52],np.float32)   # warmer/darker than pass 1
+def load(v,sub=''):
+    fj=json.load(open(f'{sp}/views/{v}/{sub}frames.json'))
+    A=np.array(Image.open(f'{sp}/views/{v}/{sub}'+fj['maps']['albedo']).convert('RGBA'),np.float32)/255
+    E=np.array(Image.open(f'{sp}/views/{v}/{sub}'+fj['maps']['emissive']).convert('RGBA'),np.float32)/255
+    cw,ch=fj['cell']; cut=lambda M,k:M[(k//fj['cols'])*ch:(k//fj['cols']+1)*ch,(k%fj['cols'])*cw:(k%fj['cols']+1)*cw]
+    return fj,{c:([(cut(A,k),cut(E,k)) for k in range(m['start'],m['start']+m['count'])],m) for c,m in fj['clips'].items()}
+def comp(a,e): return np.clip(a[...,:3]*a[...,3:]*255+BG*(1-a[...,3:])+e[...,:3]*e[...,3:]*150,0,255)
+def lum(x): return x@np.array([.2126,.7152,.0722],np.float32)
+def rms(x,y): return float(np.sqrt(((lum(x)-lum(y))**2).mean()))
+def sil(a): return a[...,3]>.25
+def iou(a,b): return float((a&b).sum()/max(1,(a|b).sum()))
+def bba(a):
+    ys,xs=np.nonzero(a); return (np.ptp(xs)+1)*(np.ptp(ys)+1) if len(xs) else 0
+R={}; sheet=[]
+for v in VIEWS:
+    fj,cl=load(v); fjp,clp=load(v,'phone/')
+    for c,(fr,m) in cl.items():
+        n=len(fr); C=[comp(a,e) for a,e in fr]; S=[sil(a) for a,_ in fr]
+        idx=list(range(n-1))+([n-1] if m['loop'] else []); nx=lambda i:(i+1)%n
+        st=[rms(C[i],C[nx(i)]) for i in idx]; io=[iou(S[i],S[nx(i)]) for i in idx]; ba=[bba(s) for s in S]
+        bj=[abs(ba[nx(i)]-ba[i])/max(1,(ba[i]+ba[nx(i)])/2) for i in idx]
+        r=dict(n=n,loop=m['loop'],fps=m['fps'],mean_rms=round(float(np.mean(st)),3),max_rms_ratio=round(max(st)/np.mean(st),2),
+               min_iou=round(min(io),3),max_bbox_jump=round(max(bj),3))
+        if m['loop']: r.update(seam_rms=round(st[-1],3),seam_ratio=round(st[-1]/np.mean(st),3),seam_iou=round(io[-1],3))
+        if c in ('perch_idle','caw','hop'):        # feet planted at pivot: lowest opaque row under the pivot column band
+            px,py=m['pivot_px']; low=[]
+            for a,_ in fr:
+                band=a[:,int(px)-14:int(px)+14,3]>.5; rows=np.nonzero(band.any(1))[0]; low.append(int(rows.max()) if len(rows) else -1)
+            r['feet_row']=low; r['pivot_y']=py
+        # phone vs full: downsampled full alpha vs phone alpha
+        ph=clp[c][0]; r['phone_alpha_err']=round(float(np.mean([np.abs(np.array(Image.fromarray((a[...,3]*255).astype(np.uint8)).resize(p[0].shape[1::-1],Image.BILINEAR),np.float32)/255-p[0][...,3]).mean() for (a,_),p in zip(fr,ph)])),4)
+        R[f'{c}/{v}']=r
+        ims=[Image.fromarray(x.astype(np.uint8)) for x in C]; d=int(1000/m['fps']); durs=[d]*n
+        if not m['loop']: durs[-1]=d*6
+        ims[0].save(f'{pv}/v65_raven_{c}_{v}.gif',save_all=True,append_images=ims[1:],duration=durs,loop=0,optimize=True)
+        sheet.append(np.hstack([np.array(im.resize((96,96),Image.LANCZOS)) for im in ims]+[np.full((96,96*(16-n),3),20,np.uint8)]))
+        for gs in (64,128):   # game size strips straight from the phone atlas (64) and full atlas (128)
+            src=[comp(p[0],p[1]) for p in ph] if gs==64 else C
+            Image.fromarray(np.hstack([np.array(Image.fromarray(x.astype(np.uint8)).resize((gs,gs),Image.LANCZOS)) for x in src])).save(f'{scr}/g{gs}_{v}_{c}.png')
+Image.fromarray(np.vstack(sheet)).save(f'{pv}/v65_raven_sheet.jpg',quality=88)
+json.dump(R,open(f'{scr}/qa2.json','w'),indent=1)
+print(f"{'clip/view':20s} n  mean_rms seam_ratio max/mean minIoU bboxjump phoneErr feet")
+for k,r in R.items():
+    ft='' if 'feet_row' not in r else f"rows {min(r['feet_row'])}-{max(r['feet_row'])} pivot_y {r['pivot_y']}"
+    print(f"{k:20s} {r['n']:2d} {r['mean_rms']:7.2f} {str(r.get('seam_ratio','-')):>8s} {r['max_rms_ratio']:6.2f} {r['min_iou']:6.2f} {r['max_bbox_jump']:6.2f} {r['phone_alpha_err']:7.4f} {ft}")
