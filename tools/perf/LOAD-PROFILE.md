@@ -58,6 +58,35 @@ Milestones are ms after navigation. `playable` means the 3D map is up and the te
 3. **Texture upload of 1024² terrain normals on desktop**: 70–117 ms per upload on the main thread. KTX2 / Basis (UASTC normals, ETC1S albedo) would upload with no decode and use about 4–8x less VRAM. There are no `toktx`/`basisu` tools on the box, so this is an ArtBot request.
 4. **The phone back-view player sheet** (`player/sorcerer/views/back/sprite.png`, 420 KB PNG) is fetched in the first 4 s. A phone WebP variant would be much smaller.
 
+## r8b: after the ArtBot v63 merge (WebP avatar, FX art, raven flock)
+
+- **r8b:** `2afcfdc4b`, in `results/load-r8b-phone-20261022-223745/` and `results/load-r8b-desktop-20261022-223715/`.
+- Not valid, so not used: `load-r8b-phone-20261022-221622` (no GL frame, timed out) and `load-r8b-desktop-20261022-222051` (ran alongside another guard run).
+
+| metric | phone r8 | phone r8b | desktop r8 | desktop r8b |
+|---|---|---|---|---|
+| first contentful paint | 1104 | 1340 | 424 | 448 |
+| first OSM raster tile | 1740 | 1985 | 597 | 630 |
+| 3D module ready / first GL frame | 4861 | 5314 | 1561 | 1624 |
+| player sprite sheets loaded | 10131 | 12360 | 1810 | 2086 |
+| **playable** | **15598** | **20253** | **6071** | **7923** |
+| dataReady | 12128 | 15103 | 3538 | 4094 |
+| long tasks before playable (ms) | 10116 | 15577 | 3812 | 5567 |
+| requests | 200 | 204 | 679 | 478 |
+| KB on wire | 6974 | 8203 | 25819 | 25326 |
+| KB on wire without art3d (like for like) | 6972 | 6770 | 23403 | 22910 |
+| texture memory (MB) | 18.1 | 16.7 | 124.9 | 133 |
+| draw calls (settled) | 36 | 35 | 41 | 44 |
+
+**Bytes.** The changes go the right way on both profiles:
+- player sheets are down 352 KB on phone and 312 KB on desktop (v63 `sprite.webp` and `phone/sprite.webp` replace the 420 KB back-view PNG);
+- other sprites are down 87 KB on phone and 227 KB on desktop (v63 WebP twins);
+- the new FX art (loot_beam, loot_pop, area_banner ornament and raven_circle, plus `ravens3d.js`) costs +61 KB on phone and +37 KB on desktop.
+
+The phone total looks 1.2 MB larger only because of the measurement window. The run stops at playable + settle. In the r8 run, the deferred art3d pack (1.43 MB) had not started yet. In r8b it had (it starts once the avatar is up or 12 s after init). Like for like, the phone total drops by 202 KB.
+
+**Timings.** Every milestone is 5–30% later on both profiles, including FCP and the first raster tile, which r8b did not touch. Long tasks before playable grew by about the same ratio. The box load average was about 19 during both r8b runs, with Lily's e2e runs queued, compared with 12–30 for r8. Each figure is one run. I read most of this as box noise, not as a regression, but it is not proven. The one plausible real cost on phone: `spr_player` landed at 12.4 s, after the 12 s art3d deadline. That means the 1.4 MB art3d download competed with the avatar's first draw on Fast 4G. The next round should re-run both profiles on a quiet box. If phone playable is still above 17 s, gate art3d on `avatar3d` only, with no 12 s timeout, on phone.
+
 ## Research sources
 - three.js `WebGLRenderer.compileAsync` / `initTexture`: https://threejs.org/docs/#api/en/renderers/WebGLRenderer
 - KHR_parallel_shader_compile: https://registry.khronos.org/webgl/extensions/KHR_parallel_shader_compile/
