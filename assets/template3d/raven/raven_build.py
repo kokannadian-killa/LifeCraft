@@ -57,6 +57,23 @@ def feather_mat(name,base,film,sheen,flight=False,rough=None,aniso=0.,barb=.06,s
     return m
 M_BODY=feather_mat('raven_body',(.0058,.0060,.0076),film=320.,sheen=0.)
 M_FLIGHT=feather_mat('raven_flight',(.0068,.0070,.0088),film=290.,sheen=0.,flight=True)
+# v65f: perched-only softer gloss on the flight feathers: an Object attribute 'slim' (custom property on raven_wing.L/R + raven_tail,
+# keyed per frame = the pose's slim value, 0 in flight) raises roughness / lowers specular + coat, so the crossed primary tips over
+# the tail stop sparkling frame to frame in perch_idle; flight frames (slim 0) are unchanged
+FL_DR,FL_SPEC,FL_COAT,FL_BARB=[float(x) for x in os.environ.get('RAVEN_FLG','.36,.8,1.,1.').split(',')]
+def slim_gloss(m):
+    nt=m.node_tree; N=nt.nodes; L=nt.links; b=N['Principled BSDF']; at=N.new('ShaderNodeAttribute'); at.attribute_type='OBJECT'; at.attribute_name='slim'
+    for inp,op,k in (('Roughness','MULTIPLY_ADD',FL_DR),('Specular IOR Level','MULTIPLY',None),('Coat Weight','MULTIPLY',None)):
+        v0=b.inputs[inp].default_value
+        if inp=='Roughness': mth=N.new('ShaderNodeMath'); mth.operation='MULTIPLY_ADD'; L.new(at.outputs['Fac'],mth.inputs[0]); mth.inputs[1].default_value=k; mth.inputs[2].default_value=v0
+        else:
+            f=FL_SPEC if inp.startswith('Spec') else FL_COAT
+            mth=N.new('ShaderNodeMath'); mth.operation='MULTIPLY_ADD'; L.new(at.outputs['Fac'],mth.inputs[0]); mth.inputs[1].default_value=-f*v0; mth.inputs[2].default_value=v0
+        if not b.inputs[inp].is_linked: L.new(mth.outputs[0],b.inputs[inp])
+    for bp in [n for n in N if n.type=='BUMP']:   # barb ridges fade too (they alias into moving streaks at 64 px)
+        v0=bp.inputs['Strength'].default_value; mth=N.new('ShaderNodeMath'); mth.operation='MULTIPLY_ADD'; L.new(at.outputs['Fac'],mth.inputs[0])
+        mth.inputs[1].default_value=-FL_BARB*v0; mth.inputs[2].default_value=v0; L.new(mth.outputs[0],bp.inputs['Strength'])
+slim_gloss(M_FLIGHT)
 M_COVERT=feather_mat('raven_covert',(.0058,.0060,.0076),film=320.,sheen=0.,flight=True)
 M_COAT=feather_mat('raven_coatm',(.0058,.0060,.0076),film=320.,sheen=0.,flight=True,rough=.30,aniso=.55,barb=.16,spec=.36,coat=.05)   # v65d: rougher/softer than v65c (.2/.75/.42/.07) - glints no longer pop at 64 px   # v65c body contour feathers
 M_BEAK,_,_=principled('raven_beak',(.012,.012,.014),rough=.28,coat=.6,spec=.6)
@@ -398,6 +415,11 @@ def wingcov():
         def top(x,r=.012):
             c=[(p.z,p.y*s,g) for p,g in W if abs(p.x-x)<r and p.y*s>.03]
             return max(c) if c else (None,None,None)
+        # v65f: envelope of the folded wing itself (body space; the body is slimmed later so it is not used, |y| on this side) - covert cards are pressed so no tip stands
+        # more than WC_ENV proud of it (the 1-2 px tips at the shoulders / lower wing edge in the front view)
+        EP=[(p.x,p.z,p.y*s) for p,g in W]
+        def env(x,z): return max([e for a,b,e in EP if abs(a-x)<.02 and abs(b-z)<.008]+[0.])
+        npress=0
         parts=[]
         for r,x in enumerate(WC_X):
             zt,yt,g0=top(x)
@@ -411,16 +433,21 @@ def wingcov():
                 d=Vector((-1,-s*.06,-.12-.15*f)).normalized(); L=WC_L*(1-.25*r/len(WC_X))
                 h=math.sin(r*12.9898+j*78.233)*43758.5453; h-=math.floor(h)   # per-card jitter (size/angle) breaks the regular scale pattern
                 d=(d+Vector((0,0,(h-.5)*.25))).normalized(); v,fc,_,uv=card(base,d,L*(.85+.3*h),WC_W*(.9+.2*h),lift,s,g,bow=.04,tipr=.75)
+                v=[Vector(q) for q in v]; ex=max(q.y*s-env(q.x,q.z) for q in v)
+                if ex>WC_ENV:   # press the card toward the midline by the excess, and shorten it if it stood well proud
+                    npress+=1; b0=sum(v[:5],Vector())/5; k=.75 if ex>.004 else 1.
+                    v=[b0+(q-b0)*k for q in v]; ex=max(q.y*s-env(q.x,q.z) for q in v); v=[q-Vector((0,s*max(0,ex-WC_ENV),0)) for q in v]
                 rest=[]
                 bn=ARM.pose.bones[g]; Mi=(ARM.matrix_world@bn.matrix@bn.bone.matrix_local.inverted()).inverted()
                 for q in v: rest.append(tuple(Mi@(Mb@Vector(q))))
                 parts.append((rest,fc,[[(g,1.)]]*len(rest),uv))
-        V,F,G,UV=merge(parts); mk_obj('raven_wingcov.'+S,V,F,M_COVERT,G,uvs=UV,solid=.0014); print('WINGCOV',S,len(parts),'cards')
+        V,F,G,UV=merge(parts); mk_obj('raven_wingcov.'+S,V,F,M_COVERT,G,uvs=UV,solid=.0014); print('WINGCOV',S,len(parts),'cards',npress,'pressed')
     for b in ARM.pose.bones:
         b.rotation_euler=(0,0,0); b.location=(0,0,0)
         for c in b.constraints: c.influence=0
     for S,s in (('L',1),('R',-1)): D.objects['ik.'+S].location=(.02,s*.034,-.115)
     bpy.context.view_layer.update()
+WC_ENV=.0012
 WC_X=[.04,.02,0.,-.02,-.04,-.06,-.08,-.10,-.12,-.14]; WC_F=[0.,.4,.8]; WC_DROP=.03; WC_A0=35.; WC_OFF=.0015; WC_L=.046; WC_W=.022
 wingcov()
 # v65c: 'fold' shape keys (value = wing fold, set per frame by raven_scene.apply_pose). The folded wing hugs the body:

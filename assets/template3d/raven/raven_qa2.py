@@ -60,6 +60,7 @@ for v in VIEWS:
             for a,_,_ in fr:
                 band=a[:,int(px)-14:int(px)+14,3]>.5; rows=np.nonzero(band.any(1))[0]; low.append(int(rows.max()) if len(rows) else -1)
             r['feet_row']=low; r['pivot_y']=py
+            r['feet_gap_px']=[round(x+1-py,2) for x in low]   # v65f: bottom EDGE of the lowest opaque row (row index+1) minus pivot_y (pivot is an edge coordinate)
         if c in ('perch_idle','hop','caw'): r['flicker64']=flicker(fr)
         # phone vs full: downsampled full alpha vs phone alpha
         ph=clp[c][0]; r['phone_alpha_err']=round(float(np.mean([np.abs(np.array(Image.fromarray((a[...,3]*255).astype(np.uint8)).resize(p[0].shape[1::-1],Image.BILINEAR),np.float32)/255-p[0][...,3]).mean() for (a,_,_),p in zip(fr,ph)])),4)
@@ -75,6 +76,6 @@ Image.fromarray(np.vstack(sheet)).save(f'{pv}/v65_raven_sheet.jpg',quality=88)
 json.dump(R,open(f'{scr}/qa2.json','w'),indent=1)
 print(f"{'clip/view':20s} n  mean_rms seam_ratio max/mean minIoU bboxjump phoneErr feet")
 for k,r in R.items():
-    ft='' if 'feet_row' not in r else f"rows {min(r['feet_row'])}-{max(r['feet_row'])} pivot_y {r['pivot_y']}"
+    ft='' if 'feet_row' not in r else f"rows {min(r['feet_row'])}-{max(r['feet_row'])} pivot_y {r['pivot_y']} edge-gap {r['feet_gap_px'][0]:+.2f} (|max| {max(abs(g) for g in r['feet_gap_px']):.2f})"
     fl='' if not r.get('flicker64') else ' flicker64 d1 %(d1).4f d2p99 %(d2p99).4f pops %(pops_pct).2f%% static_px %(static_px)d'%r['flicker64']
     print(f"{k:20s} {r['n']:2d} {r['mean_rms']:7.2f} {str(r.get('seam_ratio','-')):>8s} {r['max_rms_ratio']:6.2f} {r['min_iou']:6.2f} {r['max_bbox_jump']:6.2f} {r['phone_alpha_err']:7.4f} {ft}{fl}")
