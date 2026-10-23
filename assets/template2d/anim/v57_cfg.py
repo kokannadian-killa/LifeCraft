@@ -152,3 +152,16 @@ CFG['sorcerer']={
    'back':{'walk':[('bb2',1,1,-1,0),('ba2',1,1,-1,0),('ba1',1,1,0,2),('bb4',1,1,1,2),('bb2m',1,1,1,0),('ba2m',1,1,1,0),('ba4',1,1,0,2),('bb3',1,1,-1,2)],
            'run':run6k(['bb2','ba2','bb4','bb2m','ba2m','bb3'],0)}},
   'note':'v62: walk+run rebuilt (ArtBot) as an upright book-reading glide with a swaying coat from 8 GenerateImage key poses per view (2 side, 4 front, 2 back, 2 34 strips; v16 frames + turnarounds as refs); the gens favour one leading boot in front/back so the other leg half is a lower-body mirror (v62_mirlow: coat+boots below 58% mirrored, book hand untouched); v58_bghole + v62_defringe; colour-matched to the kept Artbot2 v16 idle; idle/attack/hurt/victory/death = Artbot2 v16'}
+CFG['sorcerer_f']={
+  'scale':{'side':142/500,'front':142/557,'34':142/546,'back':142/552},
+  'kmul':{'side_a1':1.04,'side_a2':1.04,'side_b2':1.04,'side_b3':1.03,'side_c1':1.07,'side_c2':1.04,'front_fb2':1.05,'front_fb2m':1.05,'back_bb1':1.04,'back_bb2':1.04,'back_bb3':1.04,'back_bb4':1.04},'tone_ref':'idle',
+  'plan':{
+   'side':{'walk':[('a4',1,1,0,2),('b4',1,1,0,1),('b2',1,1,-1,0),('c1',1,1,1,0),('b3',1,1,0,2),('c2',1,1,0,1),('a1',1,1,-1,0),('a2',1,1,1,0)],
+           'run':run6k(['b4','b2','c1','b3','a1','a2'],3)},
+   'front':{'walk':[('fb2',1,1,-1,2),('fa1m',1,1,-2,0),('fa2m',1,1,-1,0),('fa3m',1,1,0,2),('fb2m',1,1,1,2),('fa1',1,1,2,0),('fa2',1,1,1,0),('fa3',1,1,0,2)],
+            'run':run6k(['fb2','fa1m','fa2m','fb2m','fa1','fa2'],0)},
+   '34':{'walk':[('ta1',1,1,1,0),('ta2',1,1,1,0),('ta3',1,1,0,2),('ta4',1,1,0,1),('td2',1,1,1,0),('tc2',1,1,1,0),('tc3',1,1,0,2),('td3',1,1,0,1)],
+         'run':run6k(['ta1','ta2','ta3','td2','tc2','tc3'],3)},
+   'back':{'walk':[('ba4',1,1,0,2),('bb4',1,1,1,1),('ba2',1,1,1,0),('bb2',1,1,1,0),('ba3',1,1,0,2),('bb1',1,1,-1,1),('ba1',1,1,-1,0),('bb3',1,1,-1,0)],
+           'run':run6k(['bb4','ba2','bb2','ba3','bb1','ba1'],0)}},
+  'note':'v62: walk+run rebuilt (ArtBot) as an upright book-reading glide with a swaying coat from GenerateImage key poses (3 side, 2 front, 2 back, 3 34 strips; v16 frames + turnarounds as refs); front other-leg half via v62_mirlow lower-body mirror; 34 uses 3 strips to avoid near-twin gens; side stride keys scaled +4% (c1 +7%) so the glide keeps its height; v58_bghole + v62_defringe; colour-matched to the kept Artbot2 v16 idle; idle/attack/hurt/victory/death = Artbot2 v16'}
