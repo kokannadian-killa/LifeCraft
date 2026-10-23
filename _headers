@@ -57,6 +57,9 @@
 /intro.js
   Cache-Control: no-cache
 
+/juice3d.js
+  Cache-Control: no-cache
+
 /mapsprites.js
   Cache-Control: no-cache
 
