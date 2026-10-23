@@ -330,11 +330,12 @@ export function makeBillboard(def, opts = {}) {
   const sheetT = new Map([[curKey, { T, mat }]]);
   const clipOf = (n) => (cur.meta.clips || {})[n] || null;
   // r9 (ravens): opts.xfade (s) - a view / mirror / clip switch dissolves the outgoing frame out over xfade instead of
-  // snapping: a ghost card (same plane, alphaHash dissolve, frozen on the last drawn frame + its scale / mirror) under tilt.
+  // snapping: a ghost card (same plane, alpha-blended over the new pose in the transparent pass, frozen on the last drawn frame +
+  // its scale / mirror) under tilt (a hashed dissolve read as sparkle in the probe).
   // One extra draw call per billboard only while a fade runs; the ghost textures are clones (shared GPU image, no upload).
   let gh = null;
   const snap = () => { if (!opts.xfade || opts.flat || add || !cr || cr.gk < 1) return;
-    if (!gh) { const gm = prep(new THREE.MeshLambertMaterial({ alphaHash: true, side: THREE.DoubleSide, emissive: 0xffffff }), T); gh = { m: new THREE.Mesh(PLANE, gm), t: 0 }; gh.m.renderOrder = mesh.renderOrder; }
+    if (!gh) { const gm = prep(new THREE.MeshLambertMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, emissive: 0xffffff }), T); gh = { m: new THREE.Mesh(PLANE, gm), t: 0 }; gh.m.renderOrder = mesh.renderOrder; }
     const gm = gh.m.material; for (const k of ["map", "normalMap", "emissiveMap"]) { if (gm[k]) gm[k].dispose(); gm[k] = T[k] ? T[k].clone() : null; }
     gm.emissive.setHex(T.emissiveMap ? 0xffffff : 0x120202); gm.needsUpdate = true;
     gh.m.scale.copy(mesh.scale); gh.m.position.copy(mesh.position); gh.t = opts.xfade; gm.opacity = 1; if (!gh.m.parent) tilt.add(gh.m); };
