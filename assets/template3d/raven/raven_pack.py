@@ -35,7 +35,7 @@ for v in VIEWS:
     k=0
     for c in ORDER:
         for i in range(meta['clips'][c]['count']):
-            d=np.load(f'{src}/{v}/{c}_{i:02d}.npz'); img=tone(d['img'],VIEW_EXPOSURE.get(v,EXPOSURE)); a=img[...,3:4]
+            d=np.load(f'{src}/{v}/{c}_{i:02d}.npz'); img=tone(d['img'],exposure_for(v,c)); a=img[...,3:4]
             nrm=normal_rgba(d['nrm'],a); emi=emissive(d['emi'])
             r,cc=divmod(k,COLS)
             for j,(m,sz) in enumerate([(img,CELL),(nrm,CELL),(emi,CELL),(img,PH),(nrm,PH),(emi,PH)]):
