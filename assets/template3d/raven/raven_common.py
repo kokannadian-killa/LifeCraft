@@ -2,6 +2,9 @@
 import numpy as np
 from PIL import Image
 EXPOSURE=1.70
+# per-view exposure: the back view sees the broad key-lit mantle + folded wing tops and read ~1.4x brighter
+# (grey 'statue') than side/34/front; pack-time gain brings its mean luminance in line (~0.21 vs 0.18-0.20)
+VIEW_EXPOSURE={'back':1.00}
 def tone(I,exp=EXPOSURE):
     """Cycles linear premultiplied RGBA -> straight sRGB RGBA float (soft shoulder; slightly brightened grim look)"""
     a=I[...,3:4].astype(np.float32); c=I[...,:3].astype(np.float32)/np.maximum(a,1e-4)*exp
