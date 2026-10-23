@@ -47,7 +47,7 @@ for (let i = 0; i < 60 * 240; i++) { RV.tickFlock(F, dt, CAM, false);
     // front bank_left shows +0.585 rad, back bank_left -0.585, 34 like its nearer pole (sign flipped when mirrored); side: no in-plane roll.
     // V = node roll + art roll must be continuous (rollStep) and the art must lean the same way as the physical bank (bankWrong).
     if (B.rel != null && B.mode !== "perched") { const cr = Math.cos(B.rel), sc = /^bank_/.test(c) ? (c === "bank_left" ? 1 : -1) : 0;
-      const D = b.view === "side" || !sc ? 0 : sc * ART * Math.abs(cr) * (cr > 0 ? 1 : -1) * (b.mir ? -1 : 1), V = (B.roll || 0) + D;
+      const AV = RV.RCFG.artRollV[b.view], D = b.view === "side" || !sc || !AV ? 0 : (AV[c] || 0) * (b.mir ? -1 : 1), V = (B.roll || 0) + D; // measured per-view art roll (raven_artroll.py)
       if (sc && b.view !== "side" && Math.abs(B.bank) > 0.05 && Math.sign(D) !== Math.sign(-B.bank * cr)) bankWrong++;
       if (P.V != null && P.m === B.mode && P.view === b.view + b.mir) { const st = Math.abs(V - P.V); if (process.env.ROLLDBG && st > 0.15) console.log("rstep", st.toFixed(3), P.c, ">", c, b.view, b.mir, "roll", (B.roll||0).toFixed(3), "D", D.toFixed(3), "bank", B.bank.toFixed(3), "side", B.bankSide, "cr", cr.toFixed(2)); if (st > rollStep) { rollStep = st; rollAt = P.c + ">" + c + " " + b.view + (b.mir ? "m" : ""); } }
       P.V = V; P.view = b.view + b.mir; } else P.V = null;

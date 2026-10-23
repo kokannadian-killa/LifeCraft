@@ -23,7 +23,7 @@ export const RCFG = {
   max: 3, speed: [3.3, 4.4], wobble: 0.12, rad: [2.4, 4.2], alt: [2.8, 5.0], knots: 7, hyst: 0.14,
   bankGain: 1.5, bankMax: 0.62, bankEase: 5, pitchGain: 0.55, pitchMax: 0.2, turnR: 2.6, maxYaw: 4.5, colorLift: 1.7, climbOn: 0.35, sinkOn: -0.3, flapEvery: [2.6, 5.5], flapFor: [0.9, 1.6],
   refFly: 4.0, refGlide: 4.0, perchR: 30, perchAfter: [7, 16], perchFor: [4, 8], landDecel: 2.2, landV: 1.1, touchV: 0.7,
-  artRoll: 0.585, anchorCam: 0.3, bankArtMirrored: true, bankOn: 0.34, bankOff: 0.24, rollGain: 1, screenRollSign: 1, heightScale: 1.25,
+  artRoll: 0.585, trueRoll: [0.3, 1.4], artRollV: { front: { bank_left: 0.576, bank_right: -0.579 }, "34": { bank_left: 0.558, bank_right: -0.924 }, back: { bank_left: -0.594, bank_right: 0.594 } }, anchorCam: 0.3, bankArtMirrored: true, bankOn: 0.34, bankOff: 0.24, rollGain: 1, screenRollSign: 1, heightScale: 1.25,
   hopDist: [0.12, 0.3], hopTurn: 0.9, belowEl: [1.05, 0.92], actPlan: null, perchPick: null, camKeep: 6, camKeepR: 12, perchCamMin: 7, keepFade: 8, keepFloor: 1.2,
   occR: 45, occPad: 0.3, occTop: 6, occW: 2.5, climbBend: 0.6, climbBendW: 1.5, acrossD: 5, acrossW: 1.5, bendMax: 0.9
 };
@@ -388,8 +388,20 @@ function finish(B, pos, cam) {
   if (cam) { const rel = wrap(B.head - Math.atan2(cam.y - pos[1], cam.x - pos[0]));
     // the front / back / 34 bank art leans the body RCFG.artRoll the physical way (measured 33-35 deg); the side bank art shows the
     // bank as a wing pose with the body level, so there the whole bank stays on the screen roll (no pop at the switch)
-    const bankFace = /^bank_/.test(B.clipName) && B.bankSide && b.view !== "side" ? Math.sign(B.bankSide) * RCFG.artRoll : 0;
-    const roll = B.mode === "perched" ? 0 : RCFG.screenRollSign * (-(B.bank - bankFace) * Math.cos(rel) * RCFG.rollGain + B.pitch * Math.sin(rel));
+    // r9: the roll each bank clip shows on screen, MEASURED per view from the v65h atlases (tools/perf/raven_artroll.py: alpha-mask
+    // principal axis of bank_* vs glide, same frame; roll units, + = the sim's display sign, negated when the view is mirrored).
+    // front / back match the old artRoll*cos(rel) model; 34 does not (bank_right 0.92, bank_left 0.56 vs ~0.36 modelled ->
+    // the ~0.42 rad pop at bank <-> flap in the 34 view, r9 full2 frames 13-14). The node adds only the remainder.
+    const AV = /^bank_/.test(B.clipName) && B.bankSide && b.view !== "side" && RCFG.artRollV[b.view], art = AV ? (AV[B.clipName] || 0) * (b.isMirrored && b.isMirrored() ? -1 : 1) : 0;
+    // displayed bank = screen roll of the wing line. A bank b seen rel off the nose rolls the silhouette atan(tan b / cos rel)
+    // (wing axis foreshortened by cos rel) - matching the art (front 0.58 at the rendered 32 deg; 34 at ~50 deg 0.56 / 0.92,
+    // mean 0.74 vs 0.77 predicted). The old b*cos(rel) halved it in 34, so 34 bank art popped against glide / flap (full2 f13-14).
+    // Toward side the wing line goes edge-on and the side art shows bank as a wing pose with a level body, so between
+    // trueRoll[0] and trueRoll[1] (17-80 deg) it eases back to b*cos(rel), continuous into side / back. The node adds only
+    // (shown - measured art): continuous across bank clip switches AND view switches (sim: <=0.09 rad).
+    const tr = -Math.atan2(Math.sin(B.bank), Math.cos(B.bank) * Math.cos(rel)), cm = -B.bank * Math.cos(rel), ar = Math.abs(rel);
+    const st = ar <= RCFG.trueRoll[0] ? 1 : ar >= RCFG.trueRoll[1] ? 0 : smooth((RCFG.trueRoll[1] - ar) / (RCFG.trueRoll[1] - RCFG.trueRoll[0])), shown = cm + (tr - cm) * st;
+    const roll = B.mode === "perched" ? 0 : RCFG.screenRollSign * (shown * RCFG.rollGain + B.pitch * Math.sin(rel)) - art;
     b.tilt.rotation.y = roll; b.tilt.position.set(0, 0, 0); B.roll = roll; B.rel = rel; }
 }
 export function tickFlock(F, dt, cam, leaving) { F.t += dt;
