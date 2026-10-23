@@ -79,6 +79,7 @@ if __name__=='__main__':
         ib=AL.crop((0,0,cw,ch)).getchannel('A').point(lambda v:255 if v>60 else 0).getbbox(); kk=(ib[3]-ib[1])/spr.height
         P.REF[0]=spr.resize((max(1,int(spr.width*kk)),max(1,int(spr.height*kk))),Image.LANCZOS)
         idle=np.array(AL.crop((0,0,cw,ch)))[...,3]/255.; ihip=P.hipx(np.kron(idle,np.ones((2,2))))/2
+        if C.get('tone_ref')=='idle': P.REF[0]=AL.crop((0,0,cw,ch))   # v62: colour-match the new tiles to the kept (Artbot2 v16) idle tile
         keys={'ready':(spr,kk)}
         for clip,seq in clips.items():
             c=meta['clips'][clip]; assert c['count']==len(seq),(view,clip)
