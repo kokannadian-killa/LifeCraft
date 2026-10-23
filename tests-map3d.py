@@ -120,10 +120,12 @@ with serve(WEB) as port:
         # avatar: idle vs walking + facing
         pg.wait_for_timeout(2500)
         idle = pg.evaluate("document.querySelector('#world .hero3d')?.classList.contains('moving')")
-        me = g.stand(); pts = [me, {'lat': me['lat'], 'lng': me['lng'] + 0.0006}]
+        me = g.stand(); pts = [me, {'lat': me['lat'], 'lng': me['lng'] + 0.0012}]  # ~80 m east
         from harness import interpolate
         moving = []
-        for f in interpolate(pts, 1.4, 1.0)[:12]:
+        # 7 m per fix: app.js walkTo only turns geo.moveHeading for a GPS move > 6 m (jitter guard), so 1.4 m fixes left the
+        # heading to chance (it passed only when a busy main thread coalesced fixes into a bigger jump)
+        for f in interpolate(pts, 7.0, 1.0)[:12]:
             g.set_position(f['lat'], f['lng']); pg.wait_for_timeout(450)
             moving.append(pg.evaluate("(()=>{const h=document.querySelector('#world .hero3d');return h?[h.classList.contains('moving'),h.dataset.face,geo.moveHeading]:null})()"))
         ok('avatar: idle when standing still', idle is False, idle)
