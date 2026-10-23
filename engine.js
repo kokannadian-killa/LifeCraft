@@ -304,12 +304,22 @@ const LifeCraftEngine = (() => {
     return { success: true, updatedUser: next, message: talent.name + " unlocked." };
   }
 
+  // Diablo-style wear rule (Ko, 2026-10-22: "make sure it's easier to wear"): only the item level gates a piece.
+  // The old extra gate (skill unlocks on every level-30+ piece) blocked most armour a player had already won,
+  // even at the right level. A piece's skills are now what it grants, not what it needs.
   function canWear(user, gear) {
-    if (user.level < gear.level) return "Level " + gear.level + " required. The piece stays yours.";
-    const missing = (gear.skills || []).find((skill) => !(user.skills || []).includes(skill));
-    if (missing) return "Needs the " + missing + " skill. Level is not enough.";
+    if (!gear) return "Item cannot be equipped.";
+    if ((user.level || 0) < (gear.level || 0)) return "Level " + gear.level + " required. The piece stays in your backpack.";
     if (user.owned && !user.owned.includes(gear.id)) return "That piece is not in the armory yet.";
     return "";
+  }
+  // Take a piece off: it goes back to the backpack (nothing is lost). Runes: lift from the socket.
+  function unequip(user, slot) {
+    const next = clone(user);
+    if (String(slot).startsWith("rune:")) { const id = String(slot).slice(5); next.runes = (next.runes || []).filter((r) => r !== id); }
+    else if (next.equipped) delete next.equipped[slot];
+    if (next.gearEquip) delete next.gearEquip[slot];
+    return { success: true, updatedUser: next };
   }
 
   function socketRune(user, gear) {
@@ -376,13 +386,13 @@ const LifeCraftEngine = (() => {
     return { success: true, updatedUser: next };
   }
 
-  function claimGear(user, gearId) {
+  function claimGear(user, gearId, opts) {
     const gear = GEAR.find((item) => item.id === gearId);
     if (!gear) return { success: false, error: "That cache has no gear." };
     const next = clone(user);
     next.owned = next.owned || [];
     if (!next.owned.includes(gear.id)) next.owned.push(gear.id);
-    if (next.level >= gear.level && !(gear.skills || []).some((skill) => !(next.skills || []).includes(skill))) {
+    if (!(opts && opts.noEquip) && next.level >= gear.level) {
       if (gear.kind === "rune") {
         next.runes = next.runes || [];
         if (!next.runes.includes(gear.id) && next.runes.length < 3) next.runes.push(gear.id);
@@ -391,6 +401,6 @@ const LifeCraftEngine = (() => {
     return { success: true, updatedUser: next, gear };
   }
 
-  return { xpToNext, completeQuest, onComplete, spendTalent, equip, openChest, generateLoot, offerStarts, choose, setAside, claimGear, totals, GEAR, CLASSES, RUNES };
+  return { xpToNext, completeQuest, onComplete, spendTalent, equip, unequip, canWear, openChest, generateLoot, offerStarts, choose, setAside, claimGear, totals, GEAR, CLASSES, RUNES };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = LifeCraftEngine;

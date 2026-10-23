@@ -82,6 +82,7 @@ with sync_playwright() as p:
     # armory
     pg.click('[data-act=view][data-id=armory] >> nth=0'); pg.wait_for_timeout(500)
     pg.screenshot(path=S+'07-armory-desktop.png', full_page=True)
+    pg.evaluate("document.querySelectorAll('details.gi-catalog').forEach(d=>d.open=true)"); pg.wait_for_timeout(200)  # class looks now live in the collapsible catalog under the Diablo-style backpack
     wear=pg.query_selector_all('[data-act=wear]')
     ok('armory has wearable gear', len(wear)>0, f'{len(wear)} wear buttons')
     eq=None

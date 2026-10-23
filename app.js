@@ -2504,8 +2504,8 @@ function viewArmory() {
       const items = GEAR.filter((item) => item.class === name && item.slot === slot).map((item) => {
         const owned = (state.owned || []).includes(item.id);
         const on = state.equipped[item.slot] === item.id;
-        const ready = state.level >= item.level && !(item.skills || []).some((skill) => !state.skills.includes(skill));
-        const lock = !owned ? "In a cache" : !ready ? "Lvl " + item.level + (item.skill ? " · " + item.skill : "") : item.buff;
+        const ready = state.level >= item.level; // level is the only wear gate (engine canWear)
+        const lock = !owned ? "In a cache" : !ready ? "Lvl " + item.level : item.buff;
         return `<button class="ward ${on ? "on" : ""} ${ready && owned ? "" : "locked"}" data-act="wear" data-id="${item.id}"><img src="${item.img}" alt=""><small>${item.name}</small><em>${lock}</em></button>`;
       }).join("");
       return `<div class="slot-row"><i>${slot}</i>${items}</div>`;
@@ -2515,7 +2515,7 @@ function viewArmory() {
   const runes = GEAR.filter((item) => item.kind === "rune").map((item) => {
     const owned = (state.owned || []).includes(item.id);
     const on = (state.runes || []).includes(item.id);
-    const ready = state.level >= item.level && !(item.skills || []).some((skill) => !state.skills.includes(skill));
+    const ready = state.level >= item.level; // level is the only wear gate (engine canWear)
     const lock = !owned ? "In a cache" : !ready ? "Lvl " + item.level : item.buff;
     return `<button class="ward ${on ? "on" : ""} ${ready && owned ? "" : "locked"}" data-act="wear" data-id="${item.id}"><img src="${item.img}" alt=""><small>${item.name}</small><em>${on ? "Set · " + item.buff : lock}</em></button>`;
   }).join("");
@@ -2617,7 +2617,8 @@ function keepDrop(drop) {
   state.owned = state.owned || [];
   if (drop.kind === "necklace" || drop.kind === "ring") {
     state.trinkets.unshift(drop);
-    state.equipped[drop.slot] = drop.id || drop.baseItemID;
+    // Diablo-style: a new jewel lands in the backpack and is only worn straight away into an empty slot or as an upgrade.
+    if (!state.equipped[drop.slot] || !window.LCGear || LCGear.powerDelta("j:" + (drop.id || drop.baseItemID)) > 0) state.equipped[drop.slot] = drop.id || drop.baseItemID;
     return;
   }
   if (drop.kind === "quest-item") {
@@ -2635,10 +2636,14 @@ function keepDrop(drop) {
   state.gearItems = state.gearItems || {}; state.gearEquip = state.gearEquip || {};
   if (drop.uniqueItemID) state.gearItems[drop.uniqueItemID] = { uniqueItemID: drop.uniqueItemID, baseItemID: drop.baseItemID, name: drop.name, slot: gear.slot, kind: gear.kind, img: drop.img || gear.img, rarity: drop.rarity || gear.rarity || "Common", ilvl: drop.ilvl || gear.level, rolls: drop.rolls || [], lines: drop.lines || [], at: Date.now() };
   if (state.gearRolls) delete state.gearRolls[drop.baseItemID]; // superseded by the copy
-  const result = LifeCraftEngine.claimGear(state, gear.id);
+  // Auto-wear only into an empty slot / free rune socket, or when the new copy is an upgrade (LCGear power check);
+  // otherwise it waits in the backpack with its comparison tooltip instead of silently replacing a better piece.
+  const filled = gear.kind === "rune" ? (state.runes || []).length >= 3 : !!(state.equipped || {})[gear.slot];
+  const auto = !filled || !window.LCGear || !drop.uniqueItemID || LCGear.powerDelta("g:" + drop.uniqueItemID) > 0;
+  const result = LifeCraftEngine.claimGear(state, gear.id, { noEquip: !auto });
   if (result.success) {
     state = { ...state, ...result.updatedUser };
-    if (drop.uniqueItemID) wearCopySlot(drop.uniqueItemID);
+    if (drop.uniqueItemID && auto) wearCopySlot(drop.uniqueItemID);
   }
 }
 // The equipped copy per slot (runes: "rune:<id>"); the engine still equips by baseItemID.
