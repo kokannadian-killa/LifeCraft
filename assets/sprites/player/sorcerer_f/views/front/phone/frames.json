@@ -68,6 +68,7 @@
  "anim": {
   "artbot2_v16": "v16 GenerateImage key poses via tools/artbot2/anim_template.py",
   "v57": "v62: walk+run rebuilt (ArtBot) as an upright book-reading glide with a swaying coat from GenerateImage key poses (3 side, 2 front, 2 back, 3 34 strips; v16 frames + turnarounds as refs); front other-leg half via v62_mirlow lower-body mirror; 34 uses 3 strips to avoid near-twin gens; side stride keys scaled +4% (c1 +7%) so the glide keeps its height; v58_bghole + v62_defringe; colour-matched to the kept Artbot2 v16 idle; idle/attack/hurt/victory/death = Artbot2 v16",
-  "v66": "v66 (Artbot3): front walk stride pass on the v62 tiles - lower-body casting (each tile keeps its upper body/props, takes the coat hem+boots of the v62 tile, or its hip-centre mirror, that best fits a clean alternating 4-phase stride; seam cross-faded) + stride warp (heel lift, step-out, hem swing, sway)"
+  "v66": "v66 (Artbot3): front walk stride pass on the v62 tiles - lower-body casting (each tile keeps its upper body/props, takes the coat hem+boots of the v62 tile, or its hip-centre mirror, that best fits a clean alternating 4-phase stride; seam cross-faded) + stride warp (heel lift, step-out, hem swing, sway)",
+  "v68": "v68 (Artbot3): walk bob flattened to a 2-beat hood bob (range ~4-8 px, side ~6-10 px; phase kept) by translating the upper body over crossfaded row splices with the feet planted on the v66 sole row - no per-frame scaling (1.00x); lower body/hem alpha and detail firmed to the v62 tiles"
  }
 }
