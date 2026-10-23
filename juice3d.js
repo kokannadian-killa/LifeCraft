@@ -7,6 +7,7 @@
 // radar ping (worldfx flares a beam when the ring passes it). prefers-reduced-motion: no camera nudge / vignette pulse.
 import * as THREE from "./vendor/three.module.min.js";
 import { peek, makeBillboard } from "./sprites25d.js";
+import * as RV from "./ravens3d.js";
 
 const RM = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const JCFG = {
@@ -230,15 +231,21 @@ const RARE = { rare: 1, epic: 2, legendary: 3 };
 function tickCircle(F, dt) {
   const me = J.R.me; let best = null, bd = JCFG.circleRange;
   if (F && !F.stage) for (const o of F.chests.values()) { if (!RARE[o.rarity] || F.opening.has(o.id)) continue; const d = Math.hypot(o.x - me[0], o.y - me[1]); if (d < bd) { bd = d; best = o; } }
-  const C = J.circ;
+  const C = J.circ, cw = J.R.camW ? { x: J.R.camW[0], y: J.R.camW[1], z: J.R.camW[2] } : null;
   if (C && (!best || best.id !== C.id)) { C.leave = C.leave || now(); }
-  if (C && C.leave) { const k = (now() - C.leave) / 1200; C.birds.forEach((b) => { b.node.position.z += dt * 4; b.r += dt * 6; }); if (k >= 1) { C.birds.forEach((b) => b.release()); J.circ = null; } }
-  if (!J.circ && best && ART.raven) { const birds = [0, 1].slice(0, RARE[best.rarity] >= 2 ? 2 : 1).map((i) => { const b = circleBird(i); b.r = 2.6 + i * 0.5; J.R.world.add(b.node); return b; }); J.circ = { id: best.id, o: best, birds, t: Math.random() * 6, art: true }; }
-  if (!J.circ && best) { const def = peek("ravens", "raven"); if (def && !def.disposed) { const birds = [0, 1].slice(0, RARE[best.rarity] >= 2 ? 2 : 1).map((i) => { const b = makeBillboard(def, { i: i + 3, heightScale: 1.7, shadow: false, clip: "glide", puppet: { bob: 0, lean: 0 } }); b.play(b.has("glide") ? "glide" : "fly"); b.r = 2.6 + i * 0.5; J.R.world.add(b.node); return b; }); J.circ = { id: best.id, o: best, birds, t: Math.random() * 6 }; } }
+  if (C && C.leave && (now() - C.leave) / 1200 >= 1) { if (C.flock) RV.releaseFlock(C.flock); else C.birds.forEach((b) => b.release()); J.circ = null; }
+  // r8b: the raven flock (ravens3d.js: Catmull-Rom loops, banking, flap/glide, perches). v63 raven_circle is only the
+  // fallback for when the raven sheet is missing (ArtBot is redrawing the ravens with full flight clips + views).
+  if (!J.circ && best) { const def = peek("ravens", "raven");
+    if (def && !def.disposed) { const flock = RV.makeFlock(J.R, J.R.world, { x: best.x, y: best.y }, Math.min(RV.RCFG.max, RARE[best.rarity]), def, hashS(best.id)); J.circ = { id: best.id, o: best, flock, birds: flock.birds, t: 0 }; }
+    else if (def === null && ART.raven) { const birds = [0, 1].slice(0, RARE[best.rarity] >= 2 ? 2 : 1).map((i) => { const b = circleBird(i); b.r = 2.6 + i * 0.5; J.R.world.add(b.node); return b; }); J.circ = { id: best.id, o: best, birds, t: Math.random() * 6, art: true }; } }
   const D = J.circ; if (!D) return;
-  D.t += dt; const cw = J.R.camW ? { x: J.R.camW[0], y: J.R.camW[1] } : null;
+  D.t += dt;
+  if (D.flock) { RV.tickFlock(D.flock, dt, cw, !!D.leave); return; }
+  if (D.leave) D.birds.forEach((b) => { b.node.position.z += dt * 4; b.r += dt * 6; });
   D.birds.forEach((b, i) => { const a = D.t * (0.75 + i * 0.12) + i * Math.PI; if (!D.leave) b.node.position.set(D.o.x + Math.cos(a) * b.r, D.o.y + Math.sin(a) * b.r, 3.4 + 0.35 * Math.sin(D.t * 1.3 + i)); else { b.node.position.x = D.o.x + Math.cos(a) * b.r; b.node.position.y = D.o.y + Math.sin(a) * b.r; } b.face = a + Math.PI / 2; b.update(dt, cw); });
 }
+const hashS = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 100003; return h / 100003 + 0.01; };
 
 // ---------- new-area vignette (named parks / woods / graveyards / waters from the realm features) ----------
 const KIND = { wood: "The Wood", grave: "Graveyard", field: "Fields", park: "Grounds", area: "Still Waters", garden: "Grounds" };

@@ -1996,7 +1996,7 @@ const gl3d = { mod: null, loading: false, failed: false, full: false, stats: nul
 // map is up and the main thread is idle, so the import resolves from memory when the camera tilts.
 (function preload3d() {
   const go = () => { try {
-    const mods = ["realm3d.js", "vendor/three.module.min.js", "overlay3d.js", "worldfx.js", "rural3d.js", "haunts.js", "mapsprites.js", "ambient3d.js", "sprites25d.js", "buildings25d.js", "terrain3d.js", "backdrop3d.js", "art3d.js", "juice3d.js", "vendor/BufferGeometryUtils.js"];
+    const mods = ["realm3d.js", "vendor/three.module.min.js", "overlay3d.js", "worldfx.js", "rural3d.js", "haunts.js", "mapsprites.js", "ambient3d.js", "sprites25d.js", "buildings25d.js", "terrain3d.js", "backdrop3d.js", "art3d.js", "juice3d.js", "ravens3d.js", "vendor/BufferGeometryUtils.js"];
     for (const m of mods) { const l = document.createElement("link"); l.rel = "modulepreload"; l.href = m; document.head.appendChild(l); }
     const j = document.createElement("link"); j.rel = "preload"; j.as = "fetch"; j.crossOrigin = "anonymous"; j.href = "assets/sprites/manifest.json"; document.head.appendChild(j);
   } catch {} };
