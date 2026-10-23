@@ -277,6 +277,8 @@ export const mirrorFor = (faces, rel) => (faces === "left" ? rel > 0 : faces ===
 // Visible feet-to-head (v48): labels, hit areas and HP-bar anchors use this; the billboard itself draws at height_m (cell).
 export const figureHeightOf = (def) => (def && (def.figureHeight || def.height)) || 1.75;
 if (typeof window !== 'undefined' && window.__lcSprites) window.__lcSprites.figureHeightOf = figureHeightOf;
+// view bands in |rel| (0 = facing the camera), for opts.viewHyst
+const VB = { front: [[0, 1.05]], "34": [[1.05, 2.1]], back: [[2.1, Math.PI]] }, VB_SIDE = { front: [[0, 0.5]], "34": [[0.5, 1.2], [1.95, 2.6]], side: [[1.2, 1.95]], back: [[2.6, Math.PI]] };
 export function makeBillboard(def, opts = {}) {
   if (!PLANE) { PLANE = new THREE.PlaneGeometry(1, 1).rotateX(Math.PI / 2); FLAT = new THREE.PlaneGeometry(1, 1); PLANE.userData.keep = FLAT.userData.keep = true; } // shared by every billboard: realm3d's group teardown must not dispose them
   const add = !!def.additive, rec = def.rec; if (rec) { rec.refs++; rec.last = performance.now(); }
@@ -346,10 +348,16 @@ export function makeBillboard(def, opts = {}) {
           mir = !!def.mirror[d8]; swap(src, sh); cr.dir = d8;
         } else if (Object.keys(def.views).length > 1) { // front / 34 / back; 34 mirrored when facing screen-left
           const ad = Math.abs(rel), sd = !!def.views.side; // with a side view (v38 class avatars): front / 34 / side / 34 / back bands
-          const v = sd ? (ad <= 0.5 ? "front" : ad < 1.2 ? "34" : ad <= 1.95 ? "side" : ad < 2.6 ? "34" : "back") : ad <= 1.05 ? "front" : ad >= 2.1 ? "back" : "34", k = def.views[v] ? v : "front";
+          let v = sd ? (ad <= 0.5 ? "front" : ad < 1.2 ? "34" : ad <= 1.95 ? "side" : ad < 2.6 ? "34" : "back") : ad <= 1.05 ? "front" : ad >= 2.1 ? "back" : "34";
+          // r8b (ravens): opts.viewHyst keeps the current view until |rel| leaves its band by that many radians, so a bird
+          // weaving along a heading on a band edge never flickers between views; opts.below picks a "below" view when the
+          // camera is under the sprite (camPos.z given) by more than ~12 deg.
+          if (opts.viewHyst && cr.view && cr.view !== v && def.views[cr.view]) { const e = opts.viewHyst, B = sd ? VB_SIDE : VB, bb = B[cr.view]; if (bb && bb.some(([lo, hi]) => ad >= lo - e && ad <= hi + e)) v = cr.view; }
+          if (def.views.below && camPos.z != null) { const dz = V.z - camPos.z, dh = Math.hypot(camPos.x - V.x, camPos.y - V.y), el = Math.atan2(dz, dh), was = cr.view === "below"; if (el > (was ? 0.14 : 0.21)) v = "below"; else if (was && el > 0.14) v = "below"; }
+          const k = def.views[v] ? v : "front";
           swap(k, def.views[k] || def.sheet); if (k === "34" || k === "side") mir = mirrorFor(facesOf(cur), rel); cr.view = k;
           cr.dir = k === "front" ? (ad < 0.4 ? "S" : rel > 0 ? "SE" : "SW") : k === "back" ? (ad > 2.75 ? "N" : rel > 0 ? "NE" : "NW") : rel > 0 ? "E" : "W";
-        } else if (opts.faceMirror) mir = rel < 0;
+        } else if (opts.faceMirror) { const e = opts.viewHyst || 0, ad = Math.abs(rel); mir = e && (ad < e || ad > Math.PI - e) ? mirrored : e ? mirrorFor(facesOf(cur), rel) : rel < 0; }
         if (mir !== mirrored) { mirrored = mir; fit(cur); }
         node.rotation.z = a + Math.PI / 2 - (node.parent ? node.parent.rotation.z : 0);
       }

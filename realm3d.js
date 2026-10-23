@@ -225,7 +225,7 @@ function house(walls, lit, roofs, ring, h, seed, far) {
   const base = roofs.p.length / 3; top.forEach((p) => roofs.v(p[0], p[1], h + rh, p[0] / 3, p[1] / 3, rt, rt, rt));
   tris.forEach((t) => roofs.tri(base + t[0], base + t[1], base + t[2]));
   walls.hc = lit.hc = roofs.hc = NO_HC;
-  return { ring, h: h + rh * 0.6, cx, cy, rad, x0: Math.min(...ring.map((p) => p[0])), x1: Math.max(...ring.map((p) => p[0])), y0: Math.min(...ring.map((p) => p[1])), y1: Math.max(...ring.map((p) => p[1])) };
+  return { ring, h: h + rh * 0.6, top: h + rh, tx: cx + jx + lean, ty: cy + jy + lean * 0.5, cx, cy, rad, x0: Math.min(...ring.map((p) => p[0])), x1: Math.max(...ring.map((p) => p[0])), y0: Math.min(...ring.map((p) => p[1])), y1: Math.max(...ring.map((p) => p[1])) };
 }
 function wallStrip(batch, pts, height, uvW, tint) {
   let run = 0;
@@ -520,7 +520,7 @@ function build(s, cx, cy, skip, rad) {
   let B = Q[0];
   const walkways = []; // sidewalk segments for ambient wanderers
   const toM = s.toM, R2 = (rad || RADIUS) * (rad || RADIUS);
-  const trees = [], spots = { lamp: [], grave: [], stall: [], barrel: [], cart: [], well: [] };
+  const trees = [], fences = [], spots = { lamp: [], grave: [], stall: [], barrel: [], cart: [], well: [] };
   let houses = 0, roads = 0, nearHouses = [];
   const near = (pts) => { // any vertex, or any segment (long 2-point roads: survey grid, placeholder village, motorways) within the radius
     for (const p of pts) if ((p[0] - cx) ** 2 + (p[1] - cy) ** 2 < R2) return true;
@@ -606,7 +606,7 @@ function build(s, cx, cy, skip, rad) {
     } else if (f.t === "x") {
       if (f.k === "hedge") hedgeBox(B.hedge, pts, 0.9, 1.3);
       else if (f.k === "wall") wallStrip(B.stone, pts, 1.8, 3, [1, 1, 1]);
-      else wallStrip(B.fence, pts, 1.5, 2, [1, 1, 1]);
+      else { wallStrip(B.fence, pts, 1.5, 2, [1, 1, 1]); if (fences.length < 400) fences.push(pts); } // r8b: raven perches
     } else if (f.t === "t") trees.push([pts[0][0], pts[0][1], hashStr(id)]);
     else if (f.t === "p" && (pts[0][0] - cx) ** 2 + (pts[0][1] - cy) ** 2 < PROP_R2) {
       const r = hashStr(id), q = [pts[0][0], pts[0][1], r * 6.28];
@@ -638,7 +638,7 @@ function build(s, cx, cy, skip, rad) {
     const bg = BB25.buildHouses(R, bbList, cutMat); if (bg) group.add(bg); R.bbHouses = bg;
   } else R.bbHouses = null;
   R.biome = BD.biome(s.me.lat, s.me.lng, bio); R.bio = bio;
-  R.nearList = nearList; R.occ = occ; R.walkways = walkways; R.wanderers = [];
+  R.nearList = nearList; R.occ = occ; R.fences = fences; R.walkways = walkways; R.wanderers = [];
   const A = R.art && R.art.ready ? R.art.models : null;
   let propCount = 0;
   const instance = (parts, list, scaleOf, name) => {
