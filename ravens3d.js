@@ -23,7 +23,7 @@ export const RCFG = {
   max: 3, speed: [3.3, 4.4], wobble: 0.12, rad: [2.4, 4.2], alt: [2.8, 5.0], knots: 7, hyst: 0.14,
   bankGain: 1.5, bankMax: 0.62, bankEase: 5, pitchGain: 0.55, pitchMax: 0.2, turnR: 2.6, maxYaw: 4.5, colorLift: 1.7, climbOn: 0.35, sinkOn: -0.3, flapEvery: [2.6, 5.5], flapFor: [0.9, 1.6],
   refFly: 4.0, refGlide: 4.0, perchR: 30, perchAfter: [7, 16], perchFor: [4, 8], landDecel: 2.2, landV: 1.1, touchV: 0.7,
-  artRoll: 0.56, bankOn: 0.34, bankOff: 0.24, rollGain: 1, screenRollSign: 1, heightScale: 1.25,
+  artRoll: 0.585, bankArtMirrored: true, bankOn: 0.34, bankOff: 0.24, rollGain: 1, screenRollSign: 1, heightScale: 1.25,
   hopDist: [0.12, 0.3], hopTurn: 0.9, belowEl: [1.05, 0.92], actPlan: null, perchPick: null, camKeep: 6
 };
 // v65 view bands (|angle| between heading and camera): front <= 30, 34 30-70, side 70-150, back > 150 deg
@@ -267,7 +267,7 @@ function wings(B, dt, v) {
   } else if (wantFlap && B.hold <= 0) { B.wing = "flap"; B.hold = 0.7; play(B, "flap", false, (F_IN[vk] || F_IN.side)[gl ? k % 8 : 0]); }
   if (B.wing === "glide") { // bank clips: phase-locked to glide (same 8 frames @ 8 fps); swapped when the side / 34 view is mirrored
     const a = Math.abs(B.bank), side = B.bankSide ? (a > RCFG.bankOff ? Math.sign(B.bank) : 0) : (a > RCFG.bankOn ? Math.sign(B.bank) : 0);
-    const mir = (b.view === "side" || b.view === "34") && b.isMirrored && b.isMirrored(), want = side === 0 ? "glide" : (side > 0) !== !!mir ? "bankL" : "bankR";
+    const want = side === 0 ? "glide" : bankKey(b, side);
     B.bankSide = side; const n = clipOf(b, want) || clipOf(b, "glide");
     if (n !== B.clipName) play(B, want === "glide" || !clipOf(b, want) ? "glide" : want, false, frameOf(B) % 8);
     b.rate = Math.max(0.6, Math.min(1.4, v / refSpeed(B, "glide", RCFG.refGlide)));
@@ -294,15 +294,22 @@ function tickPerched(F, B, dt) {
     B.act = "hop"; play(B, "hop", true, 0); b.rate = 1;
   } else if (u < 0.58 && clipOf(b, "caw") === "caw") { B.act = "caw"; play(B, "caw", true, 0); b.rate = 1; }
 }
+// bank clip for a physical bank side (+ = turning toward +heading). The billboard draws the atlas mirrored (and mirrors side / 34
+// again when the bird faces the other way), so the clip whose art leans the physical way is bank_right for a + bank unless
+// mirrored. Measured r9: the old mapping (bank_left for +) showed the art leaning against the screen roll -> a ~1.1 rad roll
+// flip at every glide/flap <-> bank switch in front / back / 34 views (ravens_sim rollStep / bankWrong).
+function bankKey(b, side) { const mir = (b.view === "side" || b.view === "34") && b.isMirrored && b.isMirrored(); return ((side > 0) !== !!mir) !== RCFG.bankArtMirrored ? "bankL" : "bankR"; }
 function finish(B, pos, cam) {
   const b = B.b; b.node.position.set(pos[0], pos[1], pos[2]); b.face = B.head; b.update(B._dt || 0, cam); B._dt = 0;
   // the view / mirror is only known after update: a bank clip picked against last frame's mirror is swapped (same phase) now
-  if (B.bankSide && /^bank_/.test(B.clipName)) { const mir = (b.view === "side" || b.view === "34") && b.isMirrored && b.isMirrored(), want = (B.bankSide > 0) !== !!mir ? "bankL" : "bankR";
+  if (B.bankSide && /^bank_/.test(B.clipName)) { const want = bankKey(b, B.bankSide);
     if (clipOf(b, want) !== B.clipName) { play(B, want, false, frameOf(B) % 8); b.update(0, cam); } }
   // screen roll: bank reads as a roll seen from behind / ahead (cos rel), climb as a pitch side-on (sin rel). A bank clip already
   // shows RCFG.artRoll of roll in the art, so only the remainder is added -> continuous across the glide <-> bank switch.
-  if (cam) { const rel = wrap(B.head - Math.atan2(cam.y - pos[1], cam.x - pos[0])), art = /^bank_left/.test(B.clipName) ? RCFG.artRoll : /^bank_right/.test(B.clipName) ? -RCFG.artRoll : 0;
-    const bankFace = b.isMirrored && b.isMirrored() && (b.view === "side" || b.view === "34") ? -art : art; // mirrored art shows the opposite roll
+  if (cam) { const rel = wrap(B.head - Math.atan2(cam.y - pos[1], cam.x - pos[0]));
+    // the front / back / 34 bank art leans the body RCFG.artRoll the physical way (measured 33-35 deg); the side bank art shows the
+    // bank as a wing pose with the body level, so there the whole bank stays on the screen roll (no pop at the switch)
+    const bankFace = /^bank_/.test(B.clipName) && B.bankSide && b.view !== "side" ? Math.sign(B.bankSide) * RCFG.artRoll : 0;
     const roll = B.mode === "perched" ? 0 : RCFG.screenRollSign * (-(B.bank - bankFace) * Math.cos(rel) * RCFG.rollGain + B.pitch * Math.sin(rel));
     b.tilt.rotation.y = roll; b.tilt.position.set(0, 0, 0); B.roll = roll; B.rel = rel; }
 }

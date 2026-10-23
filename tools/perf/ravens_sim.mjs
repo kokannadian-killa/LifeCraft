@@ -16,7 +16,7 @@ const fakeBB = () => { const b = { t: 0, clip: null, view: "side", mir: false, r
 const R = { occ: [{ top: 6, tx: 10, ty: 4, cx: 10, cy: 4 }], fences: [[[-10, -8], [10, -8]]], bbTrees: null };
 const F = RV.makeFlock(R, { add() {} }, { x: 0, y: 0 }, 3, {}, 0.37, () => fakeBB());
 RV.RCFG.perchAfter = [2, 5]; RV.RCFG.perchFor = [4, 7];
-const log = {}, SW = {}; let slip = 0, slipN = 0, bad = 0, maxJump = 0, jumpAt = "", maxYaw = 0, yawAt = "", slide = 0, bankWrong = 0, seamBad = 0;
+const log = {}, SW = {}; const ART = 0.585; let rollStep = 0, rollAt = '', sideBank = 0; let slip = 0, slipN = 0, bad = 0, maxJump = 0, jumpAt = "", maxYaw = 0, yawAt = "", slide = 0, bankWrong = 0, seamBad = 0;
 const prev = F.birds.map((B) => ({ c: B.b.curAnim, p: B.pos.slice(), f: 0, h: B.head }));
 const dt = 1 / 60;
 const CAM = process.env.CAM ? (([x, y, z]) => ({ x, y, z }))(process.env.CAM.split(',').map(Number)) : { x: -20, y: -20, z: 15 }; const camMin = {}; let rJump = 0, rJumpAt = '';
@@ -30,10 +30,18 @@ for (let i = 0; i < 60 * 240; i++) { RV.tickFlock(F, dt, CAM, false);
     if (i > 2 && B.mode !== "perched" && y > maxYaw) { maxYaw = y; yawAt = P.c + ">" + c + " " + B.mode; } }
     if (/loop|toPerch|climb/.test(B.mode) && P.m === B.mode) { const mv = Math.hypot(B.pos[0] - P.p[0], B.pos[1] - P.p[1]); if (mv > 1e-3) { const e = Math.abs(Math.atan2(Math.sin(Math.atan2(B.pos[1] - P.p[1], B.pos[0] - P.p[0]) - B.head), Math.cos(Math.atan2(B.pos[1] - P.p[1], B.pos[0] - P.p[0]) - B.head))); if (e > 0.25) { slipN++; if (process.env.SLIPDBG && e > 0.25) console.log("slip", e.toFixed(2), B.mode, (B.s||0).toFixed(2), (B.mode==="loop"?B.loop:B.path).len.toFixed(2)); } slip = Math.max(slip, e); } }
     if (c === "hop" && (f < 3 || f > 8) && Math.hypot(B.pos[0] - P.p[0], B.pos[1] - P.p[1]) > 1e-4 && P.c === "hop") slide++;
-    if (/bank/.test(c)) { const left = (c === "bank_left") !== b.mir; if ((B.bank > 0) !== left) bankWrong++; }
+    // displayed roll model (measured from the v65 atlases + chase frames, + = CCW on screen, the billboard draws the art mirrored):
+    // front bank_left shows +0.585 rad, back bank_left -0.585, 34 like its nearer pole (sign flipped when mirrored); side: no in-plane roll.
+    // V = node roll + art roll must be continuous (rollStep) and the art must lean the same way as the physical bank (bankWrong).
+    if (B.rel != null && B.mode !== "perched") { const cr = Math.cos(B.rel), sc = /^bank_/.test(c) ? (c === "bank_left" ? 1 : -1) : 0;
+      const D = b.view === "side" || !sc ? 0 : sc * ART * Math.abs(cr) * (cr > 0 ? 1 : -1) * (b.mir ? -1 : 1), V = (B.roll || 0) + D;
+      if (sc && b.view !== "side" && Math.abs(B.bank) > 0.05 && Math.sign(D) !== Math.sign(-B.bank * cr)) bankWrong++;
+      if (P.V != null && P.m === B.mode && P.view === b.view + b.mir) { const st = Math.abs(V - P.V); if (process.env.ROLLDBG && st > 0.15) console.log("rstep", st.toFixed(3), P.c, ">", c, b.view, b.mir, "roll", (B.roll||0).toFixed(3), "D", D.toFixed(3), "bank", B.bank.toFixed(3), "side", B.bankSide, "cr", cr.toFixed(2)); if (st > rollStep) { rollStep = st; rollAt = P.c + ">" + c + " " + b.view + (b.mir ? "m" : ""); } }
+      P.V = V; P.view = b.view + b.mir; } else P.V = null;
+    if (/bank/.test(c) && b.view === "side") { const left = (c === "bank_left") !== b.mir; if ((B.bank > 0) === left) sideBank++; }
     if (c !== P.c) { const kk = P.c + "(" + P.f + ")>" + c + "(" + f + ")"; SW[kk] = (SW[kk] || 0) + 1;
       if ((P.c === "flap" && c === "glide") && ![3, 4, 13, 14].includes(P.f)) seamBad++; }
     P.c = c; P.p = B.pos.slice(); P.f = f; P.h = B.head; P.m = B.mode; }); }
-console.log(JSON.stringify(log)); console.log("NaN", bad, "maxJump/tick m", maxJump.toFixed(3), jumpAt, "hopSlide", slide, "bankWrong", bankWrong, "flap>glide off-seam", seamBad, "maxYaw rad/s (flight)", maxYaw.toFixed(2), yawAt, "sideslip>0.25 ticks", slipN, "max", slip.toFixed(2), "drawnJump/tick m", rJump.toFixed(3), rJumpAt, "camMin m (drawn)", JSON.stringify(Object.fromEntries(Object.entries(camMin).map(([k, v]) => [k, +v.toFixed(2)]))));
+console.log(JSON.stringify(log)); console.log("NaN", bad, "maxJump/tick m", maxJump.toFixed(3), jumpAt, "hopSlide", slide, "bankWrong", bankWrong, "flap>glide off-seam", seamBad, "maxYaw rad/s (flight)", maxYaw.toFixed(2), yawAt, "sideslip>0.25 ticks", slipN, "max", slip.toFixed(2), "rollStep rad/tick", rollStep.toFixed(3), rollAt, "drawnJump/tick m", rJump.toFixed(3), rJumpAt, "camMin m (drawn)", JSON.stringify(Object.fromEntries(Object.entries(camMin).map(([k, v]) => [k, +v.toFixed(2)]))));
 const top = Object.entries(SW).sort((a, b) => b[1] - a[1]); console.log(top.slice(0, 40).map(([k, v]) => k + " x" + v).join("\n"));
 process.exit(bad || slide || bankWrong || seamBad ? 1 : 0);
