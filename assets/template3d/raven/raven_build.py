@@ -24,10 +24,13 @@ def principled(name,base,rough=.4,film=0.,film_ior=1.5,coat=0.,sheen=0.,sheen_ti
     if sheen: b.inputs['Sheen Weight'].default_value=sheen; b.inputs['Sheen Tint'].default_value=(*sheen_tint,1); b.inputs['Sheen Roughness'].default_value=.35
     if emit: b.inputs['Emission Color'].default_value=(*emit,1); b.inputs['Emission Strength'].default_value=es
     return m,nt,b
-def feather_mat(name,base,film,sheen,flight=False):
+def feather_mat(name,base,film,sheen,flight=False,rough=None,aniso=0.,barb=.06,spec=None,coat=None):
     # v65b: deep glossy black - diffuse ~.006, the blue/violet iridescence lives only in the specular tint + a glossy coat
-    m,nt,b=principled(name,base,rough=.30 if not flight else .34,film=film,film_ior=1.6,coat=.12 if not flight else .08,sheen=sheen,spec=.55 if not flight else .50)
+    m,nt,b=principled(name,base,rough=rough or (.30 if not flight else .42),film=film,film_ior=1.6,coat=coat if coat is not None else (.12 if not flight else .08),sheen=sheen,spec=spec or (.55 if not flight else .38))
     N=nt.nodes; L=nt.links
+    if aniso:   # v65c: highlights stretch along each feather (UV v = shaft) -> small glossy streaks instead of one broad sheen
+        b.inputs['Anisotropic'].default_value=aniso; tg=N.new('ShaderNodeTangent'); tg.direction_type='UV_MAP'; tg.uv_map='UVMap'; L.new(tg.outputs[0],b.inputs['Tangent'])
+        b.inputs['Coat Roughness'].default_value=.14
     if flight:   # rachis + barb ridges from card UVs (u across 0..1, v along 0..1)
         uv=N.new('ShaderNodeUVMap'); sep=N.new('ShaderNodeSeparateXYZ'); L.new(uv.outputs[0],sep.inputs[0])
         m1=N.new('ShaderNodeMath'); m1.operation='SUBTRACT'; m1.inputs[1].default_value=.5; L.new(sep.outputs[0],m1.inputs[0])
@@ -42,7 +45,7 @@ def feather_mat(name,base,film,sheen,flight=False):
         a2=N.new('ShaderNodeMath'); a2.operation='MULTIPLY_ADD'; a2.inputs[1].default_value=.7; L.new(ab.outputs[0],a2.inputs[0]); L.new(sep.outputs[1],a2.inputs[2])
         w=N.new('ShaderNodeMath'); w.operation='SINE'; m3=N.new('ShaderNodeMath'); m3.operation='MULTIPLY'; m3.inputs[1].default_value=260.
         L.new(a2.outputs[0],m3.inputs[0]); L.new(m3.outputs[0],w.inputs[0])
-        bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.06; bp.inputs['Distance'].default_value=.0004; L.new(w.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],b.inputs['Normal'])
+        bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=barb; bp.inputs['Distance'].default_value=.0004; L.new(w.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],b.inputs['Normal'])
     else:        # body: small overlapping-feather scallops via voronoi
         tc=N.new('ShaderNodeTexCoord'); mp=N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(70,120,120); L.new(tc.outputs['Object'],mp.inputs[0])
         v=N.new('ShaderNodeTexVoronoi'); v.feature='F1'; v.inputs['Scale'].default_value=1.; L.new(mp.outputs[0],v.inputs['Vector'])
@@ -55,6 +58,7 @@ def feather_mat(name,base,film,sheen,flight=False):
 M_BODY=feather_mat('raven_body',(.0058,.0060,.0076),film=320.,sheen=0.)
 M_FLIGHT=feather_mat('raven_flight',(.0068,.0070,.0088),film=290.,sheen=0.,flight=True)
 M_COVERT=feather_mat('raven_covert',(.0058,.0060,.0076),film=320.,sheen=0.,flight=True)
+M_COAT=feather_mat('raven_coatm',(.0058,.0060,.0076),film=320.,sheen=0.,flight=True,rough=.2,aniso=.75,barb=.16,spec=.42,coat=.07)   # v65c body contour feathers
 M_BEAK,_,_=principled('raven_beak',(.012,.012,.014),rough=.28,coat=.6,spec=.6)
 M_LEG,_,_=principled('raven_leg',(.016,.016,.018),rough=.4,coat=.35)
 M_EYE,_,_=principled('raven_eye',(.004,.004,.005),rough=.06,coat=1.,spec=1.)
@@ -171,8 +175,8 @@ def merge(parts):
 def body_w(x,y,z):
     wh=smoothstep(.135,.175,x); wn=smoothstep(.065,.115,x)-wh; wt=.7*smoothstep(-.095,-.13,x)
     wb=max(0,1-wh-wn-wt); return [('body',wb),('neck',wn),('head',wh),('tail',wt)]
-ST=[(-.138,.010,.018,.015),(-.120,.006,.036,.032),(-.090,.001,.053,.050),(-.050,-.004,.064,.063),(0.,-.003,.069,.069),
-    (.040,.005,.066,.067),(.074,.017,.056,.059),(.104,.029,.043,.049),(.132,.040,.036,.043),(.158,.050,.035,.041),
+ST=[(-.138,.010,.018,.015),(-.120,.006,.036,.032),(-.090,.001,.056,.050),(-.050,-.004,.070,.064),(0.,-.003,.076,.070),
+    (.040,.005,.073,.068),(.074,.017,.061,.060),(.104,.029,.043,.049),(.132,.040,.036,.043),(.158,.050,.035,.041),
     (.182,.059,.037,.040),(.203,.062,.036,.037),(.219,.060,.029,.030),(.228,.057,.021,.022)]
 V,F,G=loft(ST,n=20,ex=2.2,wfn=body_w)
 BODY=mk_obj('raven_body',V,F,M_BODY,G,sub=2)
@@ -195,11 +199,23 @@ while x>-.128:
         head=x>.15; L=(.022 if head else .046+.014*random.random())*(1.15 if a>2.2 and a<4.1 else 1.)
         W=(.016 if head else .036)
         dd=(d+nrm*.035+tn*(random.random()-.5)*.25).normalized()
-        parts.append(card(P0-nrm*.003,dd,L,W,nrm,1,'body',asym=.5,bow=.008,tipr=.6,nseg=4))
+        lf=(nrm+tn*(random.random()-.5)*.5+d*(random.random()-.5)*.3).normalized()   # v65c: per-card tilt breaks the broad chest sheen into glints
+        parts.append(card(P0-nrm*.003,dd,L,W,lf,1,'body',asym=.5,bow=.008+.01*random.random(),tipr=.6,nseg=4))
         g=body_w(*P0); v,f,_,uv=parts[-1]; parts[-1]=(v,f,[g]*len(v),uv)
     x-=.011 if x>.15 else .016
-V,F,G,UV=merge(parts); mk_obj('raven_coat',V,F,M_COVERT,G,uvs=UV,solid=.0012)
+V,F,G,UV=merge(parts); mk_obj('raven_coat',V,F,M_COAT,G,uvs=UV,solid=.0012)
 print('coat cards',len(parts))
+# v65c: shaggy throat/breast - loose lanceolate feathers whose tips lift off and break the front silhouette
+random.seed(651); parts=[]
+for k in range(44):
+    x=.05+.085*random.random(); a=math.pi+(random.random()*2-1)*(1.3 if x>.08 else .9)
+    P0=surf(x,a); P1=surf(x-.01,a); P2=surf(x,a+.05)
+    d=(P1-P0).normalized(); tn=(P2-P0).normalized(); nrm=tn.cross(d).normalized()
+    if nrm.dot(P0-Vector((P0.x,0,surf(x,0).z*.5+surf(x,math.pi).z*.5)))<0: nrm=-nrm
+    L=.032+.024*random.random(); dd=(d+nrm*(.12+.18*random.random())+tn*(random.random()-.5)*.4).normalized()
+    parts.append(card(P0-nrm*.002,dd,L,.011+.005*random.random(),nrm,1,'body',bow=.10,lanceolate=True,nseg=6))
+    g=body_w(*P0); v,f,_,uv=parts[-1]; parts[-1]=(v,f,[g]*len(v),uv)
+V,F,G,UV=merge(parts); mk_obj('raven_breast',V,F,M_COAT,G,uvs=UV,solid=.0012)
 # beak (heavy arched culmen, hooked tip) + lower mandible on jaw
 UP=[(.204,.059,.0215,.0200),(.222,.058,.0200,.0190),(.242,.059,.0165,.0168),(.261,.057,.0125,.0138),(.277,.052,.0088,.0106),(.289,.045,.0048,.0076),(.296,.037,.0026,.0048),(.2990,.031,.0012,.0022)]
 LO=[(.204,.045,.0200,.0092),(.222,.044,.0185,.0084),(.248,.043,.0135,.0064),(.270,.041,.0080,.0046),(.286,.037,.0030,.0028),(.291,.035,.0012,.0012)]
@@ -229,15 +245,25 @@ for i,(b,d,L) in enumerate(HACK):
     lift=Vector((0,b.y,0)).normalized() if abs(b.y)>1e-5 else Vector((0,1,0)); lift=(lift*.6+Vector((0,0,-.2))+Vector((1,0,0))*.0).normalized()
     side=lift.cross(d).normalized(); parts.append(card(b,d,L,.014,side.cross(d) if side.length>0 else (1,0,0),1,f'hk{i}',bow=.08,lanceolate=True))
     parts.append(card(b+Vector((0,0,.004)),d,L*.8,.012,(1,0,0),1,f'hk{i}',bow=.08,lanceolate=True))
+    parts.append(card(b+Vector((-.004,(-1)**i*.004,-.002)),(d+Vector(((-1)**i*.0,(-1)**i*.25,-.1))).normalized(),L*1.2,.010,(1,0,0),1,f'hk{i}',bow=.12,lanceolate=True))   # v65c shag
 V,F,G,UV=merge(parts); mk_obj('raven_hackles',V,F,M_COVERT,G,uvs=UV,solid=.0018)
 # scapulars + back/flank contour cover over the wing roots (on body)
 parts=[]
 for s in (1,-1):
-    for i in range(6):
-        x=.07-.03*i; parts.append(card((x,s*(.035+.004*i),.064-.004*i),(-1,s*.12,-.08),.075,.032,(0,0,1),s,'body',bow=.03,tipr=.4))
+    for r in range(3):   # v65c: 3 staggered rows of small round-tipped scapulars (scalloped, not panels)
+        for i in range(5):
+            x=.075-.03*i-.012*r; parts.append(card((x,s*(.024+.015*r+.003*i),.068-.006*r-.004*i),(-1,s*(.08+.09*r),-.10-.06*r),.050+.006*r,.028,(0,s*.15*r,1),s,'body',bow=.06,tipr=.75))
     for i in range(4):   # flank cover tucks the folded wing edge
         x=.03-.035*i; parts.append(card((x,s*.066,.0-.004*i),(-1,s*.05,-.25),.06,.03,(0,s,0),s,'body',bow=.03,tipr=.4))
 V,F,G,UV=merge(parts); mk_obj('raven_scapulars',V,F,M_COVERT,G,uvs=UV,solid=.002)
+# v65c: 'side pocket' - rounded contour feathers that wrap over the folded wrist/shoulder (only exist when folded: fold shape key)
+for s,S in ((1,'L'),(-1,'R')):
+    parts=[]
+    for k,(x,y,z,L,W) in enumerate(((.10,.050,.050,.060,.034),(.09,.064,.030,.060,.034),(.085,.070,.006,.058,.032),(.075,.068,-.018,.055,.032),
+                                  (.065,.060,.062,.055,.032),(.06,.076,.040,.056,.032),(.055,.079,.016,.054,.032),(.045,.074,-.008,.05,.03))):
+        d=Vector((-1,s*.10,-.10-.35*(z<.02))).normalized(); up=Vector((0,s*.85,.45+.3*(z>.04))).normalized()
+        parts.append(card((x,s*y,z),d,L,W,up,s,'body',bow=.05,tipr=.7))
+    V,F,G,UV=merge(parts); mk_obj('raven_shoulder.'+S,V,F,M_COAT,G,uvs=UV,solid=.0014)
 
 # ---------------------------------------------------------------- wings
 def wing_parts(s,S):
@@ -285,7 +311,7 @@ def lesser(s,S):
         for i in range(n):
             for row,(L,dx,dz) in enumerate(((.040,-.004,.020),(.030,.008,.023))):
                 p=h.lerp(t,(i+.3+.4*row)/n)+Vector((dx,0,dz)); d=Vector((-1,s*.12,-.08))
-                parts.append(card(p,d,L*(1-.25*(bn=='hd.')),.026,up,s,bn+S,asym=.5,bow=.025,tipr=.55))
+                parts.append(card(p,d,L*(1-.25*(bn=='hd.')),.026,up,s,bn+S,asym=.5,bow=.012,tipr=.6))
     return parts
 for s,S in ((1,'L'),(-1,'R')):
     V,F,G,UV=merge(lesser(s,S)); mk_obj('raven_lesser.'+S,V,F,M_COVERT,G,uvs=UV,solid=.0016)
@@ -337,6 +363,34 @@ for S,s in (('L',1),('R',-1)):
     D.objects['ik.'+S].location=(.02,s*.034,-.115); D.objects['pole.'+S].location=(-.4,s*.04,-.05)
     c=ARM.pose.bones['tar.'+S].constraints.new('IK'); c.target=D.objects['ik.'+S]; c.pole_target=D.objects['pole.'+S]; c.pole_angle=math.radians(-90); c.chain_count=2; c.influence=0
     c=ARM.pose.bones['foot.'+S].constraints.new('COPY_ROTATION'); c.target=D.objects['ik.'+S]; c.influence=0
+# v65c: 'fold' shape keys (value = wing fold, set per frame by raven_scene.apply_pose). The folded wing hugs the body:
+# covert stacks above/below the wing plane (which faces sideways once folded) are pressed toward it - that stack was the
+# squared 'epaulet' from the front/back; lesser coverts on hand/forearm shrink (the primary coverts + the side-pocket
+# feathers cover the wrist); the patagium tube thins; the side-pocket feathers only exist when folded.
+FK={'raven_lesser':.3,'raven_wingarm':.5,'raven_wing':.75}; LS={'sh':.4,'fa':.25,'hd':.1}; TUBE=.45
+def _cards(n,per):
+    for a in range(0,n,per): yield a
+for o in list(D.objects):
+    base=o.name.split('.')[0]
+    if o.type!='MESH' or base not in FK and base!='raven_shoulder': continue
+    o.shape_key_add(name='Basis'); k=o.shape_key_add(name='fold',from_mix=False); vs=o.data.vertices; gi={g.index:g.name for g in o.vertex_groups}
+    if base=='raven_shoulder':   # basis = each card collapsed to its root, fold = full card
+        kb=o.data.shape_keys.key_blocks['Basis']
+        for a in _cards(len(vs),50):
+            b=sum((vs[a+j].co for j in range(5)),Vector())/5
+            for j in range(50): c=b+(vs[a+j].co-b)*.03; kb.data[a+j].co=c; vs[a+j].co=c
+        continue
+    f=FK[base]
+    for i,v in enumerate(vs): c=v.co.copy(); c.z=WZ+(c.z-WZ)*f; k.data[i].co=c
+    if base=='raven_wingarm':
+        for a in _cards(len(vs),12):
+            b=sum((vs[a+j].co for j in range(12)),Vector())/12
+            for j in range(12): k.data[a+j].co=b+(vs[a+j].co-b)*TUBE
+    if base=='raven_lesser':
+        for a in _cards(len(vs),50):
+            sc=LS[gi[max(vs[a].groups,key=lambda x:x.weight).group].split('.')[0]]
+            b=sum((k.data[a+j].co for j in range(5)),Vector())/5
+            for j in range(50): k.data[a+j].co=b+(k.data[a+j].co-b)*sc
 out=sys.argv[sys.argv.index('--')+1]
 bpy.ops.wm.save_as_mainfile(filepath=out)
 print('BUILD OK', len(ARM.data.bones),'bones')

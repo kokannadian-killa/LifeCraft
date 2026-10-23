@@ -50,7 +50,7 @@ for v in views:
     for c,i,P,fn in plan:
         want=c if c in PERCH else None
         if want!=cur or i==0:
-            cur=want; RS.set_view(v,pframe[(c,v)] if want else (0,0,0)); bpy.data.objects['cam'].data.ortho_scale=portho[c] if want else ortho
+            cur=want; RS.set_view(v,pframe[(c,v)] if want else (0,0,0),roll=RC.LIGHT_ROLL.get(c,0.)); bpy.data.objects['cam'].data.ortho_scale=portho[c] if want else ortho
         p=f'{out}/{v}/{c}_{i:02d}.npz'
         if os.path.exists(p): continue
         sc.frame_set(fn); RS.apply_pose(P)   # explicit pose == keyed pose

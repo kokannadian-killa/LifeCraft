@@ -4,6 +4,7 @@
 import sys, os, json, numpy as np
 from PIL import Image
 sp,pv,scr=sys.argv[1:4]; os.makedirs(pv,exist_ok=True); os.makedirs(scr,exist_ok=True)
+MAXN=27
 VIEWS=['side','34','front','back','below']; BG=np.array([58,60,70],np.float32)
 def frames(v):
     fj=json.load(open(f'{sp}/views/{v}/frames.json')); A=np.array(Image.open(f'{sp}/_png/{v}/atlas_albedo.png').convert('RGBA'),np.float32)/255
@@ -53,7 +54,7 @@ for v in VIEWS:
         dur=int(1000/m['fps']); durs=[dur]*n
         if not m['loop']: durs[-1]=dur*6
         ims[0].save(f'{pv}/v65_raven_{c}_{v}.gif',save_all=True,append_images=ims[1:],duration=durs,loop=0,optimize=True)
-        sheet.append(np.hstack([np.array(im.resize((96,96),Image.LANCZOS)) for im in ims]+[np.full((96,96*(16-n),3),20,np.uint8)]))
+        sheet.append(np.hstack([np.array(im.resize((96,96),Image.LANCZOS)) for im in ims]+[np.full((96,96*(MAXN-n),3),20,np.uint8)]))
         # game-size strips 64 + 128
         for gs in (64,128):
             st_=np.hstack([np.array(im.resize((gs,gs),Image.LANCZOS)) for im in ims]); Image.fromarray(st_).save(f'{scr}/g{gs}_{v}_{c}.png')

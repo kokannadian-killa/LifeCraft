@@ -3,9 +3,10 @@ import bpy, math, os, numpy as np
 from mathutils import Vector, Euler
 D=bpy.data; R=math.radians
 PRIM_A=[74,65,56,47,38,29,21,14,7,1]; SEC_A=[86+1.6*i for i in range(10)]; TERT_A=[103,108,113]
-VIEWS={'side':(15,90),'34':(15,45),'front':(15,0),'back':(15,180),'below':None}   # (elev, yaw from bird-forward toward its left)
+VIEWS={'side':(22,102),'34':(15,45),'front':(15,0),'back':(15,180),'below':None}   # (elev, yaw from bird-forward toward its left)
 ELEV=15
 def _rot(pb,x=0,y=0,z=0): pb.rotation_euler=(R(x),R(y),R(z))
+FOLD_OBJ=('raven_lesser','raven_wingarm','raven_wing','raven_shoulder')
 def apply_pose(P,arm=None):
     A=arm or D.objects['raven_rig']; pb=A.pose.bones; g=P.get
     _rot(pb['body'],*P['body']); pb['body'].location=(-g('by',0),g('bx',0)*1.0,g('bz',0))
@@ -24,6 +25,8 @@ def apply_pose(P,arm=None):
             _rot(pb[f'p{i+1}.{S}'],wg('curl',0)*(.25+.085*i)+fl[i]*(.4+.07*i), s*wg('ftwist',0)*(.4+.07*i), s*close*(1-fan))
         for i in range(10): _rot(pb[f's{i+1}.{S}'],wg('sec_curl',0), s*wg('ftwist',0)*.25, s*fold*(176-SEC_A[i]-1.2*i))
         for i in range(3): _rot(pb[f't{i+1}.{S}'],0,0,-s*fold*(TERT_A[i]-28+6*i))
+        for o in (D.objects.get(f'{b}.{S}') for b in FOLD_OBJ):   # v65c fold shape keys
+            if o and o.data.shape_keys: o.data.shape_keys.key_blocks['fold'].value=fold
     for S,s in (('L',1),('R',-1)):
         L=P['leg'+S]; _rot(pb['tib.'+S],L['tib']); _rot(pb['tar.'+S],L['tar']); _rot(pb['foot.'+S],L['foot'])
         for c in pb['tar.'+S].constraints: c.influence=L['ik']
@@ -35,13 +38,17 @@ def keyframe(f,arm=None):
     for b in A.pose.bones:
         b.keyframe_insert('rotation_euler',frame=f); b.keyframe_insert('location',frame=f)
         for c in b.constraints: c.keyframe_insert('influence',frame=f)
-    for S in 'LR': D.objects['ik.'+S].keyframe_insert('location',frame=f)
+    for S in 'LR':
+        D.objects['ik.'+S].keyframe_insert('location',frame=f)
+        for o in (D.objects.get(f'{b}.{S}') for b in FOLD_OBJ):
+            if o and o.data.shape_keys: o.data.shape_keys.key_blocks['fold'].keyframe_insert('value',frame=f)
 def cam_basis(view):
     if view=='below': F=Vector((0,0,-1)); U=Vector((1,0,0))
     else:
         e,y=R(VIEWS[view][0]),R(VIEWS[view][1]); F=Vector((math.cos(e)*math.cos(y),math.cos(e)*math.sin(y),math.sin(e))); U=Vector((0,0,1))
         U=(U-F*F.dot(U)).normalized()
     Rt=U.cross(F).normalized(); return F,U,Rt   # F: origin->camera, U up, Rt screen right
+RIMW={'back':.1}; KEY={'back':2.4}
 BOUNCE=float(os.environ.get('RAVEN_BOUNCE',2.0))
 def setup(res=384,samples=48,ortho=1.24):
     sc=bpy.context.scene; sc.render.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.samples=samples
@@ -69,14 +76,20 @@ def setup(res=384,samples=48,ortho=1.24):
     fo.format.file_format='OPEN_EXR'; fo.format.color_depth='32'; fo.file_slots.clear()
     for n in ('Image','Normal','Emit'): fo.file_slots.new(n); nt.links.new(rl.outputs[n],fo.inputs[n])
     return fo
-def set_view(view,target=(0,0,0)):
+LIGHT_ROLL_K=-1.5   # v65c: banked clips - the light rig rolls about the bird's forward axis by K x the clip's bank (empirical, measured)
+def set_view(view,target=(0,0,0),roll=0.):
     # target = world point at the cell centre (v65b: perched clips use their own tighter framing)
     F,U,Rt=cam_basis(view); o=D.objects['cam']; o.location=Vector(target)+F*5.
     o.rotation_euler=(-F).to_track_quat('-Z','Y').to_euler() if view!='below' else Euler((math.pi,0,-math.pi/2))
     if view=='below':   # camera looks +Z, screen-up = +X (bird head up), screen-right = +Y
         from mathutils import Matrix
         M=Matrix((Rt,U,F)).transposed(); o.rotation_euler=M.to_euler()
+    # v65b: the wing rim comes from beyond the bird; seen from the back it mirrors straight off the banked wing planes (silver wings) -> almost off there
+    D.objects['rimw'].data.energy=RIMW.get(view,.7); D.objects['key'].data.energy=KEY.get(view,3.2)   # back: broad mantle faces the key -> a bit less
     for n,p in (('key',.45*Rt+.7*U+.55*F),('fill',-.65*Rt+.05*U+.75*F),('rim',-.35*Rt+.55*U-.75*F),('rimw',-.35*Rt+.55*U-.75*F),('ember',.75*Rt-.25*U-.6*F),('bounce',-.2*Rt-.8*U+.55*F)):
+        if roll:
+            from mathutils import Matrix
+            p=Matrix.Rotation(R(LIGHT_ROLL_K*roll),3,'X')@p
         D.objects[n].rotation_euler=p.normalized().to_track_quat('Z','Y').to_euler()
     return F,U,Rt
 def project(view,p,res,ortho,target=(0,0,0)):
