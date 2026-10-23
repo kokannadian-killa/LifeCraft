@@ -31,6 +31,16 @@ SAMPLE = """(async()=>{const m=await import('./realm3d.js'),R=m.api().R,T=m.api(
       roll:+(B.roll||0).toFixed(3), bank:+B.bank.toFixed(3), vz:+B.vz.toFixed(2), v:+B.v.toFixed(2), pos:B.pos.map(x=>+x.toFixed(3)), head:+B.head.toFixed(3), sc:[+B.b.mesh.scale.x.toFixed(3),+B.b.mesh.scale.z.toFixed(3)], mp:[+B.b.mesh.position.x.toFixed(3),+B.b.mesh.position.z.toFixed(3)], perch:B.perch&&B.perch.kind}});
   return {t:performance.now(), birds, calls:gl3d.stats.calls, tex:(window.__lcGLStats?__lcGLStats().texMB:null), perches:C.flock.perches.length, kinds:[...new Set(C.flock.perches.map(p=>p.kind))]};})()"""
 
+PICK = """(async()=>{const m=await import('./realm3d.js'),R=m.api().R,T=m.api().THREE,rv=await import('./ravens3d.js'),C=__lcJuice.circ;
+ const rc=new T.Raycaster(); let info=[];
+ rv.RCFG.perchPick=(free,B)=>{ const par=B.node.parent; if(!par) return null; par.updateMatrixWorld(true); R.camera.updateMatrixWorld(true);
+   const cp=new T.Vector3(); R.camera.getWorldPosition(cp); let best=null; info=[];
+   for(const p of free){ const w=par.localToWorld(new T.Vector3(p.x,p.y,p.z+0.25)), n=w.clone().project(R.camera); const off=(Math.abs(n.x)>0.7||Math.abs(n.y)>0.75||n.z>1)?2:0;
+     const dir=w.clone().sub(cp), d=dir.length(); rc.set(cp, dir.normalize()); rc.near=R.camera.near; rc.far=d*0.97;
+     const hit=rc.intersectObjects(R.scene.children,true).find(h=>h.object.visible&&h.object.isMesh&&!(C.flock.birds.some(b=>{let o=h.object;while(o){if(o===b.node)return true;o=o.parent}return false}))&&!(h.object.material&&h.object.material.transparent&&h.object.material.depthWrite===false));
+     const sc=Math.hypot(n.x,n.y)+off+(hit?3:0); info.push([p.kind,+n.x.toFixed(2),+n.y.toFixed(2),!!hit,+sc.toFixed(2)]); if(!best||sc<best.sc) best={p,sc}; }
+   window.__pickInfo=info; return best&&best.p; };
+ return {perches:C&&C.flock?C.flock.perches.length:0};})()"""
 CHASE = """(async (args)=>{const m=await import('./realm3d.js'),R=m.api().R,T=m.api().THREE,C=__lcJuice.circ; if(!C||!C.flock) return null;
  const [bi, W, H, sm] = args; const B=C.flock.birds[bi]; if(!B) return null;
  let S=window.__chase; if(!S){ const rt=new T.WebGLRenderTarget(W,H,{samples:4}); rt.texture.colorSpace=T.SRGBColorSpace;
@@ -70,6 +80,8 @@ def run(port):
         try: pg.wait_for_function("gl3d.stats.juice.live.circling>=1 && __lcJuice.circ.flock", timeout=60000, polling=400)
         except Exception: pass
         pg.evaluate("geo.bearing=0; applyCamera()"); time.sleep(1.0)
+        # shot framing: perch on the map's visible part, nearest the centre, with nothing between the map camera and the perch
+        print('perchPick', pg.evaluate(PICK), flush=True)
         s0 = pg.evaluate(SAMPLE)
         ok('raven v65 flock is flying', bool(s0 and s0['birds']), s0 or pg.evaluate("(async()=>{const s=await import('./sprites25d.js');const d=s.peek('ravens','raven_v65');return {d:d===null?'null':d?'ok':'undef', j:gl3d.stats.juice}})()"))
         if not s0: return
@@ -115,6 +127,7 @@ def run(port):
             if 0 <= x < im.size[0] and 0 <= y < im.size[1]: im.crop((int(max(0, x - 110)), int(max(0, y - 110)), int(max(0, x - 110)) + 220, int(max(0, y - 110)) + 165)).resize((880, 660), Image.LANCZOS).save(SHOTS / f'{pre}-perched-ingame.png')
         (SHOTS / f'{pre}.json').write_text(json.dumps(log))
         modes = {b['mode'] for l in log for b in l['birds']}; clips = {b['clip'] for l in log for b in l['birds']}; views = {b['view'] for l in log for b in l['birds']}
+        print('pickInfo', pg.evaluate('window.__pickInfo||null'))
         print('modes', sorted(modes), 'clips', sorted(clips), 'views', sorted(views))
         mx = max(l['calls'] for l in log); ok(f'draw calls with flock <= 60 ({mx})', mx <= 60, mx)
         ok('no page errors', not g.errors, g.errors[:5])
