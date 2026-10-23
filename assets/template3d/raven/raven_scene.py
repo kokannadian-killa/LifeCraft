@@ -104,7 +104,48 @@ def setup(res=384,samples=48,ortho=1.24):
     sc.use_nodes=True; nt=sc.node_tree; nt.nodes.clear(); rl=nt.nodes.new('CompositorNodeRLayers'); fo=nt.nodes.new('CompositorNodeOutputFile')
     fo.format.file_format='OPEN_EXR'; fo.format.color_depth='32'; fo.file_slots.clear()
     for n in ('Image','Normal','Emit'): fo.file_slots.new(n); nt.links.new(rl.outputs[n],fo.inputs[n])
+    crown_gloss_setup()
     return fo
+# v65h: perched-only crown gloss damping. Seen from a level camera (perched clips) the crown/nape highlight slides across a few
+# 64 px pixels while the head turns (flicker64 back .041 -> .052). Only where the 'head' vertex-group weight is > 0 (raven_body +
+# head contour cards; read by an Attribute node) and only while crown_d > 0: roughness +CR_R*d, specular x(1-CR_S*d), coat x(1-CR_C*d).
+# crown_d is a Value node set per frame by raven_render (perched 1, takeoff/land eased with the camera elevation, flight 0 = exact v65g shading).
+CROWN_D=float(os.environ.get('RAVEN_CROWN_D',0.))
+CR_R,CR_S,CR_C=[float(x) for x in os.environ.get('RAVEN_CROWN','.45,.75,.9').split(',')]
+# material=weight spec ('group*k+group2*k' = vertex-group weights, '@k' = constant, e.g. the flight feathers crossed over the tail)
+CROWN_SPEC=os.environ.get('RAVEN_CROWN_SPEC','raven_body=head+neck*.5;raven_coatm=head+neck*.5')
+def _crown_mats(): return [tuple(x.split('=',1)) for x in CROWN_SPEC.split(';') if x]
+def crown_gloss_setup():
+    for mn,spec in _crown_mats():
+        m=D.materials.get(mn)
+        if m is None or 'crown_d' in m.node_tree.nodes: continue
+        nt=m.node_tree; N=nt.nodes; L=nt.links; b=N['Principled BSDF']
+        vd=N.new('ShaderNodeValue'); vd.name='crown_d'; vd.outputs[0].default_value=0.
+        w=None
+        for g in spec.split('+'):
+            if g.startswith('@'): t=N.new('ShaderNodeValue'); t.outputs[0].default_value=float(g[1:])
+            else:
+                gn,_,k=g.partition('*'); at=N.new('ShaderNodeAttribute'); at.attribute_type='GEOMETRY'; at.attribute_name=gn
+                t=N.new('ShaderNodeMath'); t.operation='MULTIPLY'; L.new(at.outputs['Fac'],t.inputs[0]); t.inputs[1].default_value=float(k or 1)
+            if w is None: w=t
+            else: a2=N.new('ShaderNodeMath'); a2.operation='ADD'; L.new(w.outputs[0],a2.inputs[0]); L.new(t.outputs[0],a2.inputs[1]); w=a2
+        f=N.new('ShaderNodeMath'); f.operation='MULTIPLY'; f.use_clamp=True; L.new(w.outputs[0],f.inputs[0]); L.new(vd.outputs[0],f.inputs[1])
+        for inp,k,add in (('Roughness',CR_R,True),('Specular IOR Level',CR_S,False),('Coat Weight',CR_C,False)):
+            si=b.inputs[inp]; src=si.links[0].from_socket if si.is_linked else None; v0=si.default_value
+            if add:
+                mth=N.new('ShaderNodeMath'); mth.operation='MULTIPLY_ADD'; L.new(f.outputs[0],mth.inputs[0]); mth.inputs[1].default_value=k
+                if src is not None: L.new(src,mth.inputs[2])
+                else: mth.inputs[2].default_value=v0
+            else:
+                g1=N.new('ShaderNodeMath'); g1.operation='MULTIPLY_ADD'; L.new(f.outputs[0],g1.inputs[0]); g1.inputs[1].default_value=-k; g1.inputs[2].default_value=1.
+                mth=N.new('ShaderNodeMath'); mth.operation='MULTIPLY'; L.new(g1.outputs[0],mth.inputs[1])
+                if src is not None: L.new(src,mth.inputs[0])
+                else: mth.inputs[0].default_value=v0
+            L.new(mth.outputs[0],si)
+def set_crown(d):
+    for mn,_ in _crown_mats():
+        m=D.materials.get(mn)
+        if m is not None and 'crown_d' in m.node_tree.nodes: m.node_tree.nodes['crown_d'].outputs[0].default_value=d
 LIGHT_ROLL_K=-1.5   # v65c: banked clips - the light rig rolls about the bird's forward axis by K x the clip's bank (empirical, measured)
 BANK_GAIN={'back':2.2,'below':2.4}   # v65d: banked clips seen from behind/below show the wings edge-on/away from the rig -> whole light rig x gain (light energy, not pack exposure)
 _E0={}

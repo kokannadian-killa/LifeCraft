@@ -81,7 +81,8 @@ if FEET0 is not None:
         ro=meta['clips'][c]['root_offset_m']; fr,_,_=RC.frames(c)
         meta['clips'][c]['root_offset_m']=[None if r is None else [round(r[0]-FEET[0],4),round(r[1]-FEET[1],4),round(r[2]-RC.H_PERCH-FEET[2],4)] for _,r in fr]
 meta['feet_m']=list(FEET)
-for v in views:
+RV=a.get('rviews',','.join(views)).split(',')   # v65h: rviews= renders a subset of views with the framing of all views (tests)
+for v in [x for x in views if x in RV]:
     os.makedirs(f'{out}/{v}',exist_ok=True)
     meta['views'][v]={'feet_px':RS.project(v,FEET,res,ortho),'centre_px':RS.project(v,(0,0,0),res,ortho)}
     for c in PERCH:
@@ -96,6 +97,7 @@ for v in views:
         p=f'{out}/{v}/{c}_{i:02d}.npz'
         if os.path.exists(p) or ('only' in a and i not in [int(x) for x in a['only'].split(':')]): continue   # v65h: only=0:4 renders a frame subset (tests)
         sc.frame_set(fn); RS.apply_pose(P)   # explicit pose == keyed pose
+        RS.set_crown(0. if e is None else RS.CROWN_D*(1.-e/RS.VIEWS[v][0]))   # v65h: perched crown gloss damping, eased with the camera elevation
         RS.render_to(fo,f'/tmp/rv_{os.getpid()}',p,v,e)
     print('VIEW DONE',v,flush=True)
 json.dump(meta,open(f'{out}/meta.json','w'),indent=1)
