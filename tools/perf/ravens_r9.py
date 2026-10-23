@@ -123,8 +123,9 @@ def run(port):
         pg.reload(); pg.wait_for_timeout(500)
         pg.evaluate("document.getElementById('modal').hidden=true;const k=document.getElementById('coach');if(k)k.hidden=true; if (typeof startGps==='function') startGps(); if (typeof HORDE_CONFIG!=='undefined') HORDE_CONFIG.triggerRange=-1")
         g.wait_data(120000)
-        # bird 0: perches early and runs a fixed act list so one clip shows landing, idle, caw, hop, hop, takeoff
-        pg.evaluate("import('./ravens3d.js').then(m=>{m.RCFG.perchAfter=[999,999];m.RCFG.perchFor=[9,10];m.RCFG.actPlan={0:['caw','hop','idle','hop','caw'],1:['hop','caw'],2:['caw','hop']}})")
+        # bird 0: perches early and runs a short fixed act list (caw, hop; a settle hop first if it lands facing into / out of the
+        # view) and leaves after ~3.4 s, so ONE continuous ~10 s take (ravens_highlight.py take) holds bank, landing, caw, takeoff
+        pg.evaluate("import('./ravens3d.js').then(m=>{m.RCFG.perchAfter=[999,999];m.RCFG.perchFor=[3.2,3.6];m.RCFG.actPlan={0:['caw','hop'],1:['hop','caw'],2:['caw','hop']}})")
         pg.evaluate(PROPS)
         pg.wait_for_function(STREETS + " && gl3d.stats.fx && gl3d.stats.fx.chests>=1", timeout=150000, polling=500)
         try: pg.wait_for_function("gl3d.stats.juice.live.circling>=1 && __lcJuice.circ.flock", timeout=60000, polling=400)
