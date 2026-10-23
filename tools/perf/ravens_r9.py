@@ -1,7 +1,8 @@
 """Map Bot r9: raven v65 shoot. Follows one raven of the flock around a legendary chest (crop tracks the bird, EMA-smoothed)
 through flight, banking, landing, perch idle / hop / caw and takeoff; also a flock-wide crop, an MP4 and close-up stills.
 Run (through the guard): python3 tools/diag/e2e_guard.py <web> --out r9-ravens --suite tools/perf/ravens_r9.py -- [probe|full] [frames]
-Out: /workspace/lifecraft/shots/round9-ravens-*.gif / .mp4 / .png (+ round9-ravens.json per-frame log)."""
+Out: /workspace/lifecraft/shots/round9-ravens-runs/<stamp>-<mode>/ (gif / mp4 / png / json / sanity.json); a full run is copied
+to /workspace/lifecraft/shots/round9-ravens.* only when its sanity check passes, so a bad run never overwrites a good one."""
 import shutil, sys, json, time, io, subprocess, base64
 from pathlib import Path
 sys.path.insert(0, '/workspace/lifecraft/tools/geo-harness')
@@ -31,16 +32,45 @@ SAMPLE = """(async()=>{const m=await import('./realm3d.js'),R=m.api().R,T=m.api(
       roll:+(B.roll||0).toFixed(3), bank:+B.bank.toFixed(3), vz:+B.vz.toFixed(2), v:+B.v.toFixed(2), pos:B.pos.map(x=>+x.toFixed(3)), head:+B.head.toFixed(3), sc:[+B.b.mesh.scale.x.toFixed(3),+B.b.mesh.scale.z.toFixed(3)], mp:[+B.b.mesh.position.x.toFixed(3),+B.b.mesh.position.z.toFixed(3)], perch:B.perch&&B.perch.kind}});
   return {t:performance.now(), birds, calls:gl3d.stats.calls, tex:(window.__lcGLStats?__lcGLStats().texMB:null), perches:C.flock.perches.length, kinds:[...new Set(C.flock.perches.map(p=>p.kind))]};})()"""
 
-PICK = """(async()=>{const m=await import('./realm3d.js'),R=m.api().R,T=m.api().THREE,rv=await import('./ravens3d.js'),C=__lcJuice.circ;
- const rc=new T.Raycaster(); let info=[];
- rv.RCFG.perchPick=(free,B)=>{ const par=B.node.parent; if(!par) return null; par.updateMatrixWorld(true); R.camera.updateMatrixWorld(true);
-   const cp=new T.Vector3(); R.camera.getWorldPosition(cp); let best=null; info=[];
-   for(const p of free){ const w=par.localToWorld(new T.Vector3(p.x,p.y,p.z+0.25)), n=w.clone().project(R.camera); const off=(Math.abs(n.x)>0.7||Math.abs(n.y)>0.75||n.z>1)?2:0;
-     const dir=w.clone().sub(cp), d=dir.length(); rc.set(cp, dir.normalize()); rc.near=R.camera.near; rc.far=d*0.97;
-     const hit=rc.intersectObjects(R.scene.children,true).find(h=>h.object.visible&&h.object.isMesh&&!(C.flock.birds.some(b=>{let o=h.object;while(o){if(o===b.node)return true;o=o.parent}return false}))&&!(h.object.material&&h.object.material.transparent&&h.object.material.depthWrite===false));
-     const sc=Math.hypot(n.x,n.y)+off+(hit?3:0); info.push([p.kind,+n.x.toFixed(2),+n.y.toFixed(2),!!hit,+sc.toFixed(2)]); if(!best||sc<best.sc) best={p,sc}; }
-   window.__pickInfo=info; return best&&best.p; };
- return {perches:C&&C.flock?C.flock.perches.length:0};})()"""
+# Pixel visibility probe (replaces the raycast LOS, which missed: buildings are camera-facing shader billboard cards whose CPU
+# geometry is not what is drawn, the depth-only footprint proxies are invisible to "visible mesh" filters, Points particles
+# swamp the hit list, and the NDC test ignored the behind-camera sign flip). A small magenta sphere is drawn at the landed
+# perch (the exact landTarget point, +0.2 m) with the real map camera into a render target; changed pixels / its expected
+# projected area = the fraction of the bird spot actually visible in game.
+VISDEF = """(async()=>{const m=await import('./realm3d.js'),R=m.api().R,T=m.api().THREE,C=__lcJuice.circ;
+ window.__vis=(pts)=>{ const F=C.flock, par=F.birds[0].node.parent, W=270, H=480; let S=window.__visS; if(!S){ S=window.__visS={rt:new T.WebGLRenderTarget(W,H), a:new Uint8Array(W*H*4), b:new Uint8Array(W*H*4),
+     m:new T.Mesh(new T.SphereGeometry(1,16,10), new T.MeshBasicMaterial({color:0xff00ff}))}; }
+   const r=R.renderer, prev=r.getRenderTarget(), hid=F.birds.map(B=>[B.node,B.node.visible]); hid.forEach(([n])=>n.visible=false);
+   R.camera.updateMatrixWorld(true); par.updateMatrixWorld(true); const cp=R.camera.getWorldPosition(new T.Vector3()), right=new T.Vector3().setFromMatrixColumn(R.camera.matrixWorld,0).normalize();
+   const rd=(buf)=>{ r.setRenderTarget(S.rt); r.clear(); r.render(R.scene,R.camera); r.readRenderTargetPixels(S.rt,0,0,W,H,buf); };
+   rd(S.a); par.add(S.m); S.m.scale.setScalar(0.2); const out=[];
+   for(const q of pts){ S.m.position.set(q[0],q[1],q[2]+0.2); S.m.updateMatrixWorld(true); const w=S.m.getWorldPosition(new T.Vector3()), rw=par.localToWorld(new T.Vector3(q[0]+0.2,q[1],q[2]+0.2)).distanceTo(w);
+     const vz=w.clone().applyMatrix4(R.camera.matrixWorldInverse).z, n=w.clone().project(R.camera), e=w.clone().addScaledVector(right,rw).project(R.camera);
+     const rp=Math.hypot((e.x-n.x)*W/2,(e.y-n.y)*H/2), exp=Math.max(1,Math.PI*rp*rp); let dif=0;
+     if(vz<0){ rd(S.b); for(let i=0;i<S.a.length;i+=4) if(Math.abs(S.a[i]-S.b[i])+Math.abs(S.a[i+1]-S.b[i+1])+Math.abs(S.a[i+2]-S.b[i+2])>40) dif++; }
+     out.push({n:[+n.x.toFixed(3),+n.y.toFixed(3)], front:vz<0, frac:+Math.min(1,dif/exp).toFixed(3), px:dif, exp:Math.round(exp), dist:+cp.distanceTo(w).toFixed(2)}); }
+   par.remove(S.m); hid.forEach(([n,v])=>n.visible=v); r.setRenderTarget(prev); return out; };
+ return true;})()"""
+# perch choice: every flock perch (and, if allowed, any roof within 24 m of the chest as a shoot-only placed perch) is probed at
+# its landed point; usable = in front of the camera, |ndc| < 0.8, >= 60 % of the probe visible. Bird 0 takes the best one,
+# the others only land on usable perches.
+PICK = """(async (args)=>{const [allowPlaced]=args; const m=await import('./realm3d.js'),R=m.api().R,T=m.api().THREE,rv=await import('./ravens3d.js'),C=__lcJuice.circ; if(!C||!C.flock) return null;
+ const F=C.flock, par=F.birds[0].node.parent; par.updateMatrixWorld(true); R.camera.updateMatrixWorld(true);
+ const cw=par.worldToLocal(R.camera.getWorldPosition(new T.Vector3()));
+ const land=(p)=>{let x=p.x,y=p.y; if(p.cam){const a=Math.atan2(cw.y-y,cw.x-x); x+=Math.cos(a)*p.cam; y+=Math.sin(a)*p.cam;} return [x,y,p.z];};
+ const cands=F.perches.map(p=>({p,placed:false}));
+ if(allowPlaced) for(const o of R.occ||[]){ const px=o.tx!=null?o.tx:o.cx, py=o.ty!=null?o.ty:o.cy, dc=Math.hypot(px-F.centre.x,py-F.centre.y);
+   if(!o.top||o.top>=14||dc>24||dc<3||F.perches.some(q=>Math.hypot(q.x-px,q.y-py)<0.5)) continue; cands.push({p:{x:px,y:py,z:o.top,kind:'roof',hop:0.6,cam:0.45,shot:true},placed:true}); }
+ // the zoomed-in map camera only sees ~12 m around the player: also offer ground spots on rings around the chest (shoot-only)
+ if(allowPlaced) for(const rr of [2.2,3.2,4.4]) for(let k=0;k<16;k++){ const a=k*Math.PI/8; cands.push({p:{x:F.centre.x+Math.cos(a)*rr,y:F.centre.y+Math.sin(a)*rr,z:0,kind:'ground',hop:0.6,shot:true},placed:true,pen:0.5}); }
+ const v=window.__vis(cands.map(c=>land(c.p))); const good=[];
+ cands.forEach((c,i)=>{ c.v=v[i]; c.ok=v[i].front&&Math.abs(v[i].n[0])<0.8&&Math.abs(v[i].n[1])<0.8&&v[i].frac>=0.6; c.sc=Math.hypot(...v[i].n)+(c.placed?1:0)+(c.pen||0)+Math.hypot(c.p.x-F.centre.x,c.p.y-F.centre.y)/30; if(c.ok) good.push(c); });
+ good.sort((a,b)=>a.sc-b.sc); const info=cands.map(c=>[c.p.kind,c.placed?'placed':'flock',+c.p.x.toFixed(1),+c.p.y.toFixed(1),+c.p.z.toFixed(1),c.v.n,c.v.front,c.v.frac,c.ok]);
+ window.__pickInfo=info; if(!good.length) return {chosen:null, n:cands.length, info, centreNdc:(()=>{const cn=par.localToWorld(new T.Vector3(F.centre.x,F.centre.y,1.5)).project(R.camera);return [+cn.x.toFixed(2),+cn.y.toFixed(2)]})()};
+ const ch=good[0].p; if(good[0].placed) F.perches.push(ch); const okSet=new Set(good.filter(c=>!c.placed||c.p===ch).map(c=>c.p));
+ rv.RCFG.perchPick=(free,B)=>{ if(B===F.birds[0]&&free.includes(ch)) return ch; const o=free.filter(p=>okSet.has(p)&&p!==ch); return o.length?o[Math.floor(B.r()*o.length)]:(free.includes(ch)?ch:null); };
+ const cn=par.localToWorld(new T.Vector3(F.centre.x,F.centre.y,1.5)).project(R.camera);
+ return {centreNdc:[+cn.x.toFixed(2),+cn.y.toFixed(2)], chosen:[ch.kind,good[0].placed?'placed':'flock',+ch.x.toFixed(2),+ch.y.toFixed(2),+ch.z.toFixed(2),good[0].v], usable:okSet.size, n:cands.length, info};})"""
 CHASE = """(async (args)=>{const m=await import('./realm3d.js'),R=m.api().R,T=m.api().THREE,C=__lcJuice.circ; if(!C||!C.flock) return null;
  const [bi, W, H, sm] = args; const B=C.flock.birds[bi]; if(!B) return null;
  let S=window.__chase; if(!S){ const rt=new T.WebGLRenderTarget(W,H,{samples:4}); rt.texture.colorSpace=T.SRGBColorSpace;
@@ -57,9 +87,17 @@ CHASE = """(async (args)=>{const m=await import('./realm3d.js'),R=m.api().R,T=m.
  const fullH=H*Math.tan(R.camera.fov*Math.PI/360)/cam.zoom/Math.tan(S.fov*Math.PI/360), fullW=fullH*W/H, nd=S.aim.clone().project(cam);
  cam.setViewOffset(fullW, fullH, (nd.x+1)/2*fullW-W/2, (1-nd.y)/2*fullH-H/2, W, H); cam.updateProjectionMatrix();
  const av=window.__lcMapSprites&&__lcMapSprites.avatar&&__lcMapSprites.avatar.node, avv=av&&av.visible; if(av) av.visible=false;
- const r=R.renderer, prev=r.getRenderTarget(); r.setRenderTarget(S.rt); r.clear(); r.render(R.scene,cam); r.readRenderTargetPixels(S.rt,0,0,W,H,S.buf); r.setRenderTarget(prev); if(av) av.visible=avv;
+ const r=R.renderer, prev=r.getRenderTarget(), rd=(buf)=>{ r.setRenderTarget(S.rt); r.clear(); r.render(R.scene,cam); r.readRenderTargetPixels(S.rt,0,0,W,H,buf); };
+ rd(S.buf); let vis=null;
+ if(args[4]){ // occlusion: visible bird pixels (scene vs scene without the bird) / its silhouette drawn over everything
+   S.b2=S.b2||new Uint8Array(W*H*4); S.b3=S.b3||new Uint8Array(W*H*4); const mt=B.b.mesh.material, dt=mt.depthTest, ro=B.b.mesh.renderOrder;
+   S.b1=S.b1||new Uint8Array(W*H*4); const oth=C.flock.birds.filter(o=>o!==B).map(o=>[o.node,o.node.visible]); oth.forEach(([n])=>n.visible=false); // other ravens may share the material
+   rd(S.b1); B.node.visible=false; rd(S.b2); B.node.visible=true; mt.depthTest=false; B.b.mesh.renderOrder=9999; rd(S.b3); mt.depthTest=dt; B.b.mesh.renderOrder=ro; oth.forEach(([n,v])=>n.visible=v);
+   let sv=0, sa=0; const df=(x,y,i)=>Math.abs(x[i]-y[i])+Math.abs(x[i+1]-y[i+1])+Math.abs(x[i+2]-y[i+2])>30;
+   for(let i=0;i<S.buf.length;i+=4){ if(df(S.b1,S.b2,i)) sv++; if(df(S.b3,S.b2,i)) sa++; } vis={vis:sv, all:sa}; }
+ r.setRenderTarget(prev); if(av) av.visible=avv;
  const id=S.cx.createImageData(W,H); for(let y=0;y<H;y++) id.data.set(S.buf.subarray((H-1-y)*W*4,(H-y)*W*4), y*W*4);
- S.cx.putImageData(id,0,0); return S.cv.toDataURL('image/png');})"""
+ S.cx.putImageData(id,0,0); return {url:S.cv.toDataURL('image/png'), vis};})"""
 CW, CH = 960, 720
 
 def run(port):
@@ -74,14 +112,22 @@ def run(port):
         pg.evaluate("document.getElementById('modal').hidden=true;const k=document.getElementById('coach');if(k)k.hidden=true; if (typeof startGps==='function') startGps(); if (typeof HORDE_CONFIG!=='undefined') HORDE_CONFIG.triggerRange=-1")
         g.wait_data(120000)
         # bird 0: perches early and runs a fixed act list so one clip shows landing, idle, caw, hop, hop, takeoff
-        pg.evaluate("import('./ravens3d.js').then(m=>{m.RCFG.perchAfter=[2.5,3.5];m.RCFG.perchFor=[9,10];m.RCFG.actPlan={0:['caw','hop','idle','hop','caw'],1:['hop','caw'],2:['caw','hop']}})")
+        pg.evaluate("import('./ravens3d.js').then(m=>{m.RCFG.perchAfter=[999,999];m.RCFG.perchFor=[9,10];m.RCFG.actPlan={0:['caw','hop','idle','hop','caw'],1:['hop','caw'],2:['caw','hop']}})")
         pg.evaluate(PROPS)
         pg.wait_for_function(STREETS + " && gl3d.stats.fx && gl3d.stats.fx.chests>=1", timeout=150000, polling=500)
         try: pg.wait_for_function("gl3d.stats.juice.live.circling>=1 && __lcJuice.circ.flock", timeout=60000, polling=400)
         except Exception: pass
         pg.evaluate("geo.bearing=0; applyCamera()"); time.sleep(1.0)
         # shot framing: perch on the map's visible part, nearest the centre, with nothing between the map camera and the perch
-        print('perchPick', pg.evaluate(PICK), flush=True)
+        pg.evaluate(VISDEF); pk = None
+        for zi, zz in enumerate([ZOOM, ZOOM - 0.6, ZOOM - 1.2, ZOOM]):  # 1) a flock perch visible at this camera spot (a few zooms); 2) else a placed shoot-only one
+            if zi: pg.evaluate('setZoom(%s)' % zz); time.sleep(2.0)
+            pk = pg.evaluate(PICK, [zi == 3])
+            print('perchPick zoom', zz, 'chest ndc', pk and pk.get('centreNdc'), 'chosen', pk and pk['chosen'], 'usable', pk and pk.get('usable'), 'of', pk and pk['n'], 'onscreen', pk and [i for i in pk['info'] if i[6] and abs(i[5][0]) < 1 and abs(i[5][1]) < 1][:12], flush=True)
+            if pk and pk['chosen']: break
+        # release the held perch timers now that the pick hook is in: bird 0's first landing is already on the chosen perch
+        pg.evaluate("import('./ravens3d.js').then(m=>{m.RCFG.perchAfter=[2.5,3.5]; __lcJuice.circ.flock.birds.forEach((B,i)=>{ if(B.mode==='loop') B.perchAt=1.5+i*2.5; })})")
+        ok('a pixel-visible perch exists for the shoot', bool(pk and pk['chosen']), pk and pk['info'][:20])
         s0 = pg.evaluate(SAMPLE)
         ok('raven v65 flock is flying', bool(s0 and s0['birds']), s0 or pg.evaluate("(async()=>{const s=await import('./sprites25d.js');const d=s.peek('ravens','raven_v65');return {d:d===null?'null':d?'ok':'undef', j:gl3d.stats.juice}})()"))
         if not s0: return
@@ -102,8 +148,8 @@ def run(port):
             if png is None and last_im is None: print('screenshot gave up at frame', len(log), flush=True); break
             im = Image.open(io.BytesIO(png)).convert('RGB') if png else last_im; last_im = im; W, H = im.size
             b0 = smp['birds'][0]; x, y = b0['sx']
-            du = pg.evaluate(CHASE, [0, CW, CH, 1 if not follow else 0.6])
-            follow.append(Image.open(io.BytesIO(base64.b64decode(du.split(',')[1]))).convert('RGB'))
+            du = pg.evaluate(CHASE, [0, CW, CH, 1 if not follow else 0.6, 1])
+            follow.append(Image.open(io.BytesIO(base64.b64decode(du['url'].split(',')[1]))).convert('RGB')); smp['chaseVis'] = du['vis']
             fc = [x, y] if fc is None else [fc[0] * 0.75 + x * 0.25, fc[1] * 0.75 + y * 0.25]
             pts = [b['sx'] for b in smp['birds'] if b['vis'] and 0 <= b['sx'][0] < W and 0 <= b['sx'][1] < H] or [[x, y]]
             mx, my = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
@@ -114,18 +160,38 @@ def run(port):
             log.append(smp)
             if MODE == 'probe' or len(log) % 30 == 0:
                 print(len(log), 'b0', b0['mode'], b0['clip'], b0['f'], b0['view'], 'mir', b0['mir'], 'roll', b0['roll'], 'bank', b0['bank'], 'ppm %.0f' % b0['ppm'], 'calls', smp['calls'], 'real s', int(time.time() - t0), flush=True)
-        pre = 'round9-ravens' if MODE == 'full' else 'round9-probe'
+        RUN = SHOTS / 'round9-ravens-runs' / (time.strftime('%Y%m%d-%H%M%S') + '-' + MODE); RUN.mkdir(parents=True, exist_ok=True); pre = 'round9-ravens'
         d = [int(STEP)] * len(follow)
-        gf = [f.resize((640, 480), Image.LANCZOS) for f in follow]; gf[0].save(SHOTS / f'{pre}-follow.gif', save_all=True, append_images=gf[1:], duration=d, loop=0, optimize=True)
-        flock[0].save(SHOTS / f'{pre}-ingame.gif', save_all=True, append_images=flock[1:], duration=d, loop=0, optimize=True)
-        shutil.copyfile(SHOTS / f'{pre}-follow.gif', SHOTS / f'{pre}.gif')  # the headline gif = the chase-lens follow
-        fd = SHOTS / f'{pre}-frames'; fd.mkdir(exist_ok=True)
+        gf = [f.resize((640, 480), Image.LANCZOS) for f in follow]; gf[0].save(RUN / f'{pre}-follow.gif', save_all=True, append_images=gf[1:], duration=d, loop=0, optimize=True)
+        flock[0].save(RUN / f'{pre}-ingame.gif', save_all=True, append_images=flock[1:], duration=d, loop=0, optimize=True)
+        shutil.copyfile(RUN / f'{pre}-follow.gif', RUN / f'{pre}.gif')  # the headline gif = the chase-lens follow
+        fd = RUN / f'{pre}-frames'; fd.mkdir(exist_ok=True)
         for i, f in enumerate(follow): f.save(fd / f'{i:04d}.png')
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '12', '-i', str(fd / '%04d.png'), '-vf', 'scale=960:720,format=yuv420p', '-c:v', 'libx264', '-crf', '17', '-r', '24', str(SHOTS / f'{pre}.mp4')], check=False)
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '12', '-i', str(fd / '%04d.png'), '-vf', 'scale=960:720,format=yuv420p', '-c:v', 'libx264', '-crf', '17', '-r', '24', str(RUN / f'{pre}.mp4')], check=False)
         if best_perch:
-            ch_, im, x, y, b = best_perch; ch_.save(SHOTS / f'{pre}-perched-closeup.png')
-            if 0 <= x < im.size[0] and 0 <= y < im.size[1]: im.crop((int(max(0, x - 110)), int(max(0, y - 110)), int(max(0, x - 110)) + 220, int(max(0, y - 110)) + 165)).resize((880, 660), Image.LANCZOS).save(SHOTS / f'{pre}-perched-ingame.png')
-        (SHOTS / f'{pre}.json').write_text(json.dumps(log))
+            ch_, im, x, y, b = best_perch; ch_.save(RUN / f'{pre}-perched-closeup.png')
+            if 0 <= x < im.size[0] and 0 <= y < im.size[1]: im.crop((int(max(0, x - 110)), int(max(0, y - 110)), int(max(0, x - 110)) + 220, int(max(0, y - 110)) + 165)).resize((880, 660), Image.LANCZOS).save(RUN / f'{pre}-perched-ingame.png')
+        (RUN / f'{pre}.json').write_text(json.dumps(log))
+        # sanity: every chase frame shows the bird (silhouette >= 300 px) and none is mostly occluded (< 50 % of it visible);
+        # bird 0 inside the in-game viewport in >= 85 % of frames and in all perched frames; no near-camera pass (ppm <= 3x median)
+        Wv, Hv = 540, 960; bad_occ, bad_off, ingame_off, perch_off = [], [], 0, 0
+        for i, l in enumerate(log):
+            cv = l.get('chaseVis') or {}; b0 = l['birds'][0]; on = 0 <= b0['sx'][0] < Wv and 0 <= b0['sx'][1] < Hv
+            if cv.get('all', 0) < 300: bad_off.append(i)
+            elif cv['vis'] < 0.5 * cv['all']: bad_occ.append(i)
+            if not on: ingame_off += 1; perch_off += b0['mode'] == 'perched'
+        ppms = sorted(l['birds'][0]['ppm'] for l in log); med = ppms[len(ppms) // 2] if ppms else 0; near = [i for i, l in enumerate(log) if med and l['birds'][0]['ppm'] > 3 * med]
+        san = {'frames': len(log), 'occluded': bad_occ[:40], 'bird_missing': bad_off[:40], 'ingame_off': ingame_off, 'perched_off': perch_off, 'near_cam': near[:40], 'ppm_med': round(med, 1), 'ppm_max': round(ppms[-1], 1) if ppms else 0}
+        sane = bool(log) and not bad_occ and not bad_off and ingame_off <= 0.15 * len(log) and perch_off == 0 and not near
+        (RUN / 'sanity.json').write_text(json.dumps({'pass': sane, **san, 'pick': pk and pk['chosen']}))
+        print('SANITY', 'PASS' if sane else 'FAIL', json.dumps(san), 'run dir', RUN, flush=True)
+        if MODE == 'full' and sane:  # only a sane full run replaces the published round9-ravens.* set
+            for f in RUN.iterdir():
+                if f.is_dir(): shutil.rmtree(SHOTS / f.name, ignore_errors=True); shutil.copytree(f, SHOTS / f.name)
+                elif f.name.startswith(pre): shutil.copyfile(f, SHOTS / f.name)
+            print('published to', SHOTS / f'{pre}.*', flush=True)
+        else: print('NOT published (', 'probe mode' if MODE != 'full' else 'sanity failed', '); previous round9-ravens.* left untouched', flush=True)
+        ok('shoot sanity (bird on screen, never mostly occluded, no near-camera pass)', sane or MODE != 'full', san)
         modes = {b['mode'] for l in log for b in l['birds']}; clips = {b['clip'] for l in log for b in l['birds']}; views = {b['view'] for l in log for b in l['birds']}
         print('pickInfo', pg.evaluate('window.__pickInfo||null'))
         print('modes', sorted(modes), 'clips', sorted(clips), 'views', sorted(views))
