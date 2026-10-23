@@ -1,0 +1,377 @@
+{
+ "cell": [
+  96,
+  96
+ ],
+ "cols": 8,
+ "rows": 15,
+ "atlas": [
+  768,
+  1440
+ ],
+ "pivot_px": [
+  48.0,
+  48.0
+ ],
+ "clips": {
+  "flap": {
+   "start": 0,
+   "count": 16,
+   "fps": 12,
+   "loop": true,
+   "pivot": "body",
+   "cell_m": 1.24,
+   "height_m": 1.24,
+   "scale_vs_flight": 1.0,
+   "pivot_px": [
+    48.0,
+    48.0
+   ]
+  },
+  "glide": {
+   "start": 16,
+   "count": 8,
+   "fps": 8,
+   "loop": true,
+   "pivot": "body",
+   "cell_m": 1.24,
+   "height_m": 1.24,
+   "scale_vs_flight": 1.0,
+   "pivot_px": [
+    48.0,
+    48.0
+   ]
+  },
+  "bank_left": {
+   "start": 24,
+   "count": 8,
+   "fps": 8,
+   "loop": true,
+   "pivot": "body",
+   "cell_m": 1.24,
+   "height_m": 1.24,
+   "scale_vs_flight": 1.0,
+   "pivot_px": [
+    48.0,
+    48.0
+   ]
+  },
+  "bank_right": {
+   "start": 32,
+   "count": 8,
+   "fps": 8,
+   "loop": true,
+   "pivot": "body",
+   "cell_m": 1.24,
+   "height_m": 1.24,
+   "scale_vs_flight": 1.0,
+   "pivot_px": [
+    48.0,
+    48.0
+   ]
+  },
+  "takeoff": {
+   "start": 40,
+   "count": 27,
+   "fps": 14,
+   "loop": false,
+   "pivot": "body",
+   "cell_m": 1.24,
+   "height_m": 1.24,
+   "scale_vs_flight": 1.0,
+   "pivot_px": [
+    48.0,
+    48.0
+   ],
+   "root_offset_m": [
+    [
+     -0.02,
+     -0.0129,
+     0.1223
+    ],
+    [
+     -0.02,
+     -0.0129,
+     0.1126
+    ],
+    [
+     -0.02,
+     -0.0129,
+     0.1045
+    ],
+    [
+     -0.02,
+     -0.0129,
+     0.0995
+    ],
+    [
+     -0.02,
+     -0.0129,
+     0.0985
+    ],
+    [
+     -0.02,
+     -0.0129,
+     0.1016
+    ],
+    [
+     -0.02,
+     -0.0129,
+     0.1082
+    ],
+    [
+     -0.02,
+     -0.0129,
+     0.1174
+    ],
+    [
+     -0.0109,
+     -0.0129,
+     0.135
+    ],
+    [
+     0.0056,
+     -0.0129,
+     0.1523
+    ],
+    [
+     0.0271,
+     -0.0129,
+     0.1721
+    ],
+    [
+     0.0524,
+     -0.0129,
+     0.1937
+    ],
+    [
+     0.0812,
+     -0.0129,
+     0.2166
+    ],
+    [
+     0.1131,
+     -0.0129,
+     0.2407
+    ],
+    [
+     0.1477,
+     -0.0129,
+     0.2659
+    ],
+    [
+     0.1849,
+     -0.0129,
+     0.2919
+    ],
+    [
+     0.2245,
+     -0.0129,
+     0.3188
+    ],
+    [
+     0.2664,
+     -0.0129,
+     0.3465
+    ],
+    [
+     0.3104,
+     -0.0129,
+     0.3749
+    ],
+    [
+     0.3564,
+     -0.0129,
+     0.4039
+    ],
+    [
+     0.4045,
+     -0.0129,
+     0.4335
+    ],
+    [
+     0.4544,
+     -0.0129,
+     0.4637
+    ],
+    [
+     0.5061,
+     -0.0129,
+     0.4944
+    ],
+    [
+     0.5596,
+     -0.0129,
+     0.5257
+    ],
+    [
+     0.6148,
+     -0.0129,
+     0.5574
+    ],
+    [
+     0.6716,
+     -0.0129,
+     0.5897
+    ],
+    [
+     0.73,
+     -0.0129,
+     0.6223
+    ]
+   ]
+  },
+  "land": {
+   "start": 67,
+   "count": 16,
+   "fps": 12,
+   "loop": false,
+   "pivot": "body",
+   "cell_m": 1.24,
+   "height_m": 1.24,
+   "scale_vs_flight": 1.0,
+   "pivot_px": [
+    48.0,
+    48.0
+   ],
+   "root_offset_m": [
+    [
+     -0.82,
+     -0.0129,
+     0.5023
+    ],
+    [
+     -0.7756,
+     -0.0129,
+     0.4797
+    ],
+    [
+     -0.6615,
+     -0.0129,
+     0.4219
+    ],
+    [
+     -0.5079,
+     -0.0129,
+     0.3454
+    ],
+    [
+     -0.3449,
+     -0.0129,
+     0.2663
+    ],
+    [
+     -0.1992,
+     -0.0129,
+     0.1982
+    ],
+    [
+     -0.0916,
+     -0.0129,
+     0.1506
+    ],
+    [
+     -0.0334,
+     -0.0129,
+     0.127
+    ],
+    [
+     -0.02,
+     -0.0129,
+     0.1223
+    ],
+    [
+     -0.02,
+     -0.0129,
+     0.1092
+    ],
+    [
+     -0.02,
+     -0.0129,
+     0.1025
+    ],
+    [
+     -0.02,
+     -0.0129,
+     0.1057
+    ],
+    [
+     -0.02,
+     -0.0129,
+     0.117
+    ],
+    [
+     -0.02,
+     -0.0129,
+     0.1223
+    ],
+    [
+     -0.02,
+     -0.0129,
+     0.1223
+    ],
+    [
+     -0.02,
+     -0.0129,
+     0.1223
+    ]
+   ]
+  },
+  "perch_idle": {
+   "start": 83,
+   "count": 12,
+   "fps": 6,
+   "loop": true,
+   "pivot": "feet",
+   "cell_m": 0.58,
+   "height_m": 0.58,
+   "scale_vs_flight": 0.4677,
+   "pivot_px": [
+    49.75,
+    42.74
+   ]
+  },
+  "hop": {
+   "start": 95,
+   "count": 10,
+   "fps": 12,
+   "loop": true,
+   "pivot": "feet",
+   "cell_m": 0.8,
+   "height_m": 0.8,
+   "scale_vs_flight": 0.6452,
+   "pivot_px": [
+    49.51,
+    45.32
+   ]
+  },
+  "caw": {
+   "start": 105,
+   "count": 8,
+   "fps": 9,
+   "loop": true,
+   "pivot": "feet",
+   "cell_m": 0.66,
+   "height_m": 0.66,
+   "scale_vs_flight": 0.5323,
+   "pivot_px": [
+    49.47,
+    41.91
+   ]
+  }
+ },
+ "maps": {
+  "albedo": "atlas_albedo.webp",
+  "normal": "atlas_normal.webp",
+  "emissive": "atlas_emissive.webp"
+ },
+ "notes": "normal is camera-space +Y up (OpenGL); alpha is in albedo; emissive = ember eye glint only",
+ "pivot_rule": "v65e-v65g: 192px cells, ortho camera, nothing cropped. Flight clips (flap, glide, bank_left, bank_right, takeoff, land) share one 1.24 m cell, pivot = BODY CENTRE (= cell centre). Perched clips (perch_idle, hop, caw) are framed TIGHTER so the bird fills the cell: each clip has its own clips[c].cell_m (= height_m, metres per cell edge; v65e: ONE value per clip, identical in every view/frames.json file, so the bird keeps its size when views blend) and scale_vs_flight = cell_m / flight cell_m - draw the cell at cell_m * pixels_per_metre so the raven keeps one world size across clips. Perched pivot = FEET (v65d: the MEASURED perch contact = centroid of toe/tarsus vertices within 6 mm of the lowest one in perch_idle frame 0, clips[c].pivot_px per view; the near foot can sit a few px below it in elevated views; hop leaves the feet pivot fixed and the bird rises in the sprite). takeoff/land are body-centred and carry root_offset_m[frame] = [forward, side, up] metres of the body centre relative to the perch contact point, so the runtime can move the sprite along the real flight path: takeoff starts on the perch (frame 0 == perch_idle frame 0) and its last frame chains into flap frame 0; land starts from glide frame 0 and ends on perch_idle frame 0.",
+ "faces": "up",
+ "faces_note": "side/34 art faces image-LEFT (mirror x for the other side: mir = faces===\"left\" ? rel>0 : rel<0); front = bird flying/looking at the camera, back = tail to camera (no mirror); below = seen from directly beneath, head toward image-UP, the bird's left wing on image-LEFT... see view_rule",
+ "view": "below",
+ "view_rule": "flight: camera elevation >60deg below the bird -> below; else angle = camera direction relative to the raven heading: |a|<=30 front, 30-70 34, 70-115 side (v65c: side art is rendered from 22deg above the horizon and 12deg from behind the beam so the far wing and the tail plane read), 115-150 34 seen from behind is not rendered (use side), >150 back. Mirror x for the other side. Perched: same, below not used.",
+ "cell_m": 1.24,
+ "height_m": 1.24,
+ "cell_m_note": "top-level cell_m/height_m = flight clips; perched clips override with clips[c].cell_m"
+}
