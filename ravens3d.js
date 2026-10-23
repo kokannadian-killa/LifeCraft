@@ -24,7 +24,7 @@ export const RCFG = {
   bankGain: 1.5, bankMax: 0.62, bankEase: 5, pitchGain: 0.55, pitchMax: 0.2, turnR: 2.6, maxYaw: 4.5, colorLift: 1.7, climbOn: 0.35, sinkOn: -0.3, flapEvery: [2.6, 5.5], flapFor: [0.9, 1.6],
   refFly: 4.0, refGlide: 4.0, perchR: 30, perchAfter: [7, 16], perchFor: [4, 8], landDecel: 2.2, landV: 1.1, touchV: 0.7,
   artRoll: 0.56, bankOn: 0.34, bankOff: 0.24, rollGain: 1, screenRollSign: 1, heightScale: 1.25,
-  hopDist: [0.12, 0.3], hopTurn: 0.9, belowEl: [1.05, 0.92], actPlan: null
+  hopDist: [0.12, 0.3], hopTurn: 0.9, belowEl: [1.05, 0.92], actPlan: null, perchPick: null
 };
 // v65 view bands (|angle| between heading and camera): front <= 30, 34 30-70, side 70-150, back > 150 deg
 export const BANDS = [["front", 0.52], ["34", 1.22], ["side", 2.62], ["back", 9]];
@@ -129,6 +129,7 @@ function rootEnd(B, key, last) { const n = clipOf(B.b, key), d = B.b.def, sh = (
 
 function pickPerch(F, B) {
   const free = F.perches.filter((p) => !F.used.has(p)); if (!free.length) return null;
+  if (RCFG.perchPick) { const p = RCFG.perchPick(free, B); if (p) return p; } // test / shot hook
   free.sort((a, b) => Math.hypot(a.x - B.pos[0], a.y - B.pos[1]) - Math.hypot(b.x - B.pos[0], b.y - B.pos[1]));
   return free[Math.floor(B.r() * Math.min(3, free.length))];
 }
@@ -174,9 +175,9 @@ function climbPath(B, E, head) {
   const fx = Math.cos(head), fy = Math.sin(head), e1 = [E[0] + fx * 1.4, E[1] + fy * 1.4, E[2] + 0.7];
   let best = null;
   for (let i = 0; i < 24; i++) { // join the loop where the climb-out bends least (the loop runs one way only)
-    const s = B.loop.len * i / 24, Q = B.loop.at(s), q = Q.p, tq = Math.hypot(Q.t[0], Q.t[1]) || 1, qb = [q[0] - Q.t[0] / tq * 3, q[1] - Q.t[1] / tq * 3, q[2]];
-    const p2 = [E[0] + fx * 3.6, E[1] + fy * 3.6, Math.max(E[2] + 1.6, q[2] - 0.5)], A = arcTo(p2[0], p2[1], p2[2], head, qb[0], qb[1], qb[2], RCFG.turnR);
-    const s2 = s + 2, q2 = B.loop.at(s2).p, P = makePath([E, e1, p2, ...A.k, qb, q, q2], false), w = pathBend(P) + P.len * 0.01;
+    const s = B.loop.len * i / 24, Q = B.loop.at(s), q = Q.p, tq = Math.hypot(Q.t[0], Q.t[1]) || 1, qb = [q[0] - Q.t[0] / tq * 2, q[1] - Q.t[1] / tq * 2, q[2]];
+    const p2 = [E[0] + fx * 3.0, E[1] + fy * 3.0, Math.max(E[2] + 1.6, q[2] - 0.5)], A = arcTo(p2[0], p2[1], p2[2], head, qb[0], qb[1], qb[2], RCFG.turnR);
+    const s2 = s + 1.5, q2 = B.loop.at(s2).p, P = makePath([E, e1, p2, ...A.k, qb, q, q2], false), w = pathBend(P) + P.len * 0.08; // short climb-outs win unless they hairpin
     if (!best || w < best.w) best = { w, P, s2 }; }
   B.joinS = best.s2 % B.loop.len; return best.P;
 }
@@ -203,7 +204,7 @@ function tickBird(F, B, dt, cam, leaving) {
   }
   const path = B.mode === "loop" ? B.loop : B.path;
   if (B.mode === "toPerch") { const rem = path.len - B.s; v = Math.max(RCFG.landV, Math.min(v, Math.sqrt(RCFG.landV * RCFG.landV + 2 * RCFG.landDecel * rem))); }
-  if (B.mode === "climb") { B.climbV = Math.min(v, (B.climbV || v) + dt * 2.2); v = B.climbV; }
+  if (B.mode === "climb") { B.climbV = Math.min(v, (B.climbV || v) + dt * 3.2); v = B.climbV; }
   B.s += v * dt; const A = path.at(B.s); pos = A.p; tan = A.t;
   const th = Math.hypot(tan[0], tan[1]) || 1e-6, head = Math.atan2(tan[1], tan[0]);
   if (!B.headInit) { B.headInit = true; B.head = head; }
