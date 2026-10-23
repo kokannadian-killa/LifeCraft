@@ -498,3 +498,13 @@ Preview: assets/previews/v53_pivots.jpg.
 - ONE cell_m per perched clip in all views (max of the per-view extents): perch_idle .58, hop .80, caw .66. Front perched bird now fills ~52% of its cell height (was ~100% at .30) - the price of a constant size across view blends.
 - QA2 perch_idle flicker64 d2p99 side .0498 / 34 .0187 / front .0201 / back .0634 (v65d .0405/.0244/.0224/.0453); mantle band back .039, side .047. Back regression is at the crossed wing tips over the tail during the ruffle. Feet row vs pivot ~1.0-1.2 px.
 - Full re-render (all clips; the leg material change touches flight frames too). Previews: v65e_raven_review.jpg, v65e_perched_closeup.jpg.
+
+## v65f raven (Oct 23 2026, branch raven-v65, worktree web-raven) — perched polish
+- perch_idle ruffle: hand/primaries move less (flap 10->9, twist 6->4, wrist/sweep/elbow halved); tail ruffle a bit larger so the ruffle still reads. A smooth phase lag of the primaries behind the body was tried (RAVEN_RL_LAG .03/.10) and MEASURED WORSE in back view (lagging primary edges slide over the tail) -> lag 0.
+- perched-only gloss damping on M_FLIGHT (wing + tail feathers): Attribute node reads object prop 'slim' (keyed per frame; wings only while folded, ramp fold .6->1) -> +.36 roughness, specular/coat/barb-bump x0 at full slim. Flight frames bit-identical to v65e.
+- head look swing 24->18 deg yaw, tanh k 1.5->2 (nape gloss popped in side view on the swing).
+- shoulder covert tips: wingcov cards pressed onto the folded-wing envelope (<=1.2 mm proud, 28/27 of 28 cards pressed) -> no 1-2 px tips at the shoulders.
+- hop: half-open wings get fan .9, curl +10, sec_curl +4, hand bend/ftwist + per-feather flutter -> cambered, fanned, separated primaries (no planks).
+- QA (shipped atlas, QA2 flicker64 d2p99): perch_idle back .0634(v65e)->.0410, side .0498->.0383 (targets .045/.041); independent flick.py back .0834->.0571, side .1027->.0563. Metric noise ~±.003 (WebP).
+- feet: QA1 geometric contact vs pivot 0.00 px (perch_idle/caw), hop <=0.23 px; QA2 now also prints the silhouette bottom-EDGE gap (row index+1 - pivot_y; the pivot is an edge coordinate, the old row-index print read ~1 px high by convention): side/34 <=0.10 px, caw/34 0.68 px; front/back/below not measurable by silhouette (tail hangs below the toes / feet hidden).
+- previews: v65f_raven_review.jpg, v65f_perched_closeup.jpg. Scratch /workspace/artbot_tmp/v65f.

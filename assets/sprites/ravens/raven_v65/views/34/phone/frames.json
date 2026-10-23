@@ -327,7 +327,7 @@
    "height_m": 0.58,
    "scale_vs_flight": 0.4677,
    "pivot_px": [
-    45.98,
+    45.75,
     68.55
    ]
   },
@@ -341,7 +341,7 @@
    "height_m": 0.8,
    "scale_vs_flight": 0.6452,
    "pivot_px": [
-    31.89,
+    32.7,
     67.39
    ]
   },
@@ -366,7 +366,7 @@
   "emissive": "atlas_emissive.webp"
  },
  "notes": "normal is camera-space +Y up (OpenGL); alpha is in albedo; emissive = ember eye glint only",
- "pivot_rule": "v65e: 192px cells, ortho camera, nothing cropped. Flight clips (flap, glide, bank_left, bank_right, takeoff, land) share one 1.24 m cell, pivot = BODY CENTRE (= cell centre). Perched clips (perch_idle, hop, caw) are framed TIGHTER so the bird fills the cell: each clip has its own clips[c].cell_m (= height_m, metres per cell edge; v65e: ONE value per clip, identical in every view/frames.json file, so the bird keeps its size when views blend) and scale_vs_flight = cell_m / flight cell_m - draw the cell at cell_m * pixels_per_metre so the raven keeps one world size across clips. Perched pivot = FEET (v65d: the MEASURED perch contact = centroid of toe/tarsus vertices within 6 mm of the lowest one in perch_idle frame 0, clips[c].pivot_px per view; the near foot can sit a few px below it in elevated views; hop leaves the feet pivot fixed and the bird rises in the sprite). takeoff/land are body-centred and carry root_offset_m[frame] = [forward, side, up] metres of the body centre relative to the perch contact point, so the runtime can move the sprite along the real flight path: takeoff starts on the perch (frame 0 == perch_idle frame 0) and its last frame chains into flap frame 0; land starts from glide frame 0 and ends on perch_idle frame 0.",
+ "pivot_rule": "v65e/v65f: 192px cells, ortho camera, nothing cropped. Flight clips (flap, glide, bank_left, bank_right, takeoff, land) share one 1.24 m cell, pivot = BODY CENTRE (= cell centre). Perched clips (perch_idle, hop, caw) are framed TIGHTER so the bird fills the cell: each clip has its own clips[c].cell_m (= height_m, metres per cell edge; v65e: ONE value per clip, identical in every view/frames.json file, so the bird keeps its size when views blend) and scale_vs_flight = cell_m / flight cell_m - draw the cell at cell_m * pixels_per_metre so the raven keeps one world size across clips. Perched pivot = FEET (v65d: the MEASURED perch contact = centroid of toe/tarsus vertices within 6 mm of the lowest one in perch_idle frame 0, clips[c].pivot_px per view; the near foot can sit a few px below it in elevated views; hop leaves the feet pivot fixed and the bird rises in the sprite). takeoff/land are body-centred and carry root_offset_m[frame] = [forward, side, up] metres of the body centre relative to the perch contact point, so the runtime can move the sprite along the real flight path: takeoff starts on the perch (frame 0 == perch_idle frame 0) and its last frame chains into flap frame 0; land starts from glide frame 0 and ends on perch_idle frame 0.",
  "faces": "left",
  "faces_note": "side/34 art faces image-LEFT (mirror x for the other side: mir = faces===\"left\" ? rel>0 : rel<0); front = bird flying/looking at the camera, back = tail to camera (no mirror); below = seen from directly beneath, head toward image-UP, the bird's left wing on image-LEFT... see view_rule",
  "view": "34",

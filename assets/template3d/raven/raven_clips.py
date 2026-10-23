@@ -63,12 +63,12 @@ def glide(u,roll=0.,trim=1.):
 def bank_left(u): return glide(u,roll=-32)
 def bank_right(u): return glide(u,roll=32)
 # --------------------------------------------------------------------------- perched
-RL_LAG=float(os.environ.get('RAVEN_RL_LAG',0.)); RL_P=float(os.environ.get('RAVEN_RL_P',.5)); RL_K=float(os.environ.get('RAVEN_RL_K',1.5)); TL_A=float(os.environ.get('RAVEN_TL_A',1.)); TL_LAG=int(os.environ.get('RAVEN_TL_LAG',0)); RL_F=float(os.environ.get('RAVEN_RL_F',9))
+RL_LAG=float(os.environ.get('RAVEN_RL_LAG',0.)); RL_P=float(os.environ.get('RAVEN_RL_P',.5)); RL_K=float(os.environ.get('RAVEN_RL_K',1.5)); TL_A=float(os.environ.get('RAVEN_TL_A',1.)); TL_LAG=int(os.environ.get('RAVEN_TL_LAG',0)); RL_F=float(os.environ.get('RAVEN_RL_F',9)); RH=float(os.environ.get('RAVEN_RH',6)); LK=float(os.environ.get('RAVEN_LK',2.)); LY=float(os.environ.get('RAVEN_LY',18))
 def perch_idle(u):
     P=base_perch(); p=TAU*u
-    look=math.tanh(1.5*sin(p))/math.tanh(1.5)          # holds at each side, smooth swing between (v65d: 2.4->1.5, no snap)
+    look=math.tanh(LK*sin(p))/math.tanh(LK)          # holds at each side, smooth swing between (v65d: 2.4->1.5, no snap; v65f: k 2, yaw 24->18 deg: the nape gloss no longer pops in side view)
     r=vm(u,.62,1.8)                                       # ruffle bump (v65d: k 5->1.8 = eased in/out over ~3-4 frames each way)
-    P['neck'][1]=14*look; P['head']=[HP+4*sin(2*p)-6*r,24*look,3*sin(p+.5)]
+    P['neck'][1]=14*look*LY/24; P['head']=[HP+4*sin(2*p)-RH*r,LY*look,3*sin(p+.5)]
     P['body']=[BP+1.2*sin(p)-2*r,0,0]
     P['hackle']=.35+.6*r
     # v65f: the hand/primaries move less (flap 10->9, twist 6->4, wrist/sweep/elbow amplitudes halved, RL_P) so the crossed primary tips over
@@ -78,7 +78,7 @@ def perch_idle(u):
     for S,s in (('L',1),('R',-1)):
         w=wing_fold(S); w['flap']+=RL_F*rl; w['twist']+=4*rl; w['sweep']-=RL_P*4*rl; w['wrist']-=RL_P*10*rl; w['elbow']-=RL_P*6*rl; P['wing'+S]=w
     rt=rl if TL_LAG else r
-    P['tail']=[6+TL_A*5*rt,0,TL_A*2.5*rt*sin(p*1),.06+TL_A*.22*rt]   # v65f: the tail moves with the (lagged) wings, so the crossed primary edges don't slide over it
+    P['tail']=[6+TL_A*5*rt,0,TL_A*2.5*rt*sin(p*1),.06+TL_A*.22*rt]   # v65f: tail ruffle a bit larger (TL_A) so the ruffle reads while the primaries move less
     return P
 def caw(u):
     P=base_perch(); p=TAU*u
