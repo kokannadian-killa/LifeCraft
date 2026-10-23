@@ -32,7 +32,7 @@ def perch_points(clip):
             oe=o.evaluated_get(dg); me=oe.to_mesh(); M=o.matrix_world
             pts+= [M@me.vertices[k].co for k in range(0,len(me.vertices),3)]; oe.to_mesh_clear()
     return pts
-# v65d: per perched clip AND view: ortho = that view's union bbox over the clip's frames (8% margin, 0.02 m steps) so the
+# v65d: per perched clip AND view: ortho = that view's union bbox (v65e: then the max over views is used for every view) over the clip's frames (8% margin, 0.02 m steps) so the
 # narrow front/back silhouettes fill their cells too (frames.json clips[c].cell_m is per view); target = bbox centre
 pframe={}; portho={}
 def contact(fn):
@@ -48,6 +48,10 @@ for c in PERCH:
         F,U,Rt=RS.cam_basis(v); xs=[p.dot(Rt) for p in pts]; ys=[p.dot(U) for p in pts]
         cx,cy=(min(xs)+max(xs))/2,(min(ys)+max(ys))/2; pframe[(c,v)]=list(Rt*cx+U*cy)
         portho[(c,v)]=math.ceil(max(max(xs)-min(xs),max(ys)-min(ys))*1.08/.02)*.02
+    # v65e: ONE ortho (cell_m) per clip across all views (max of the per-view extents) so the bird never changes size when the
+    # game blends views; per-view target (bbox centre) only shifts the bird inside its cell, the feet pivot is still per view
+    om=max(portho[(c,v)] for v in views)
+    for v in views: portho[(c,v)]=om
     meta['clips'][c]['ortho']={v:round(portho[(c,v)],4) for v in views}; meta['clips'][c]['target']={v:[round(x,5) for x in pframe[(c,v)]] for v in views}
     print('PERCH ortho',c,meta['clips'][c]['ortho'],flush=True)
 # v65d: perched pivot = measured perch contact (perch_idle frame 0), not the IK target guess; per-frame contact kept for QA

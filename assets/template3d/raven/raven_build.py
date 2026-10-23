@@ -60,7 +60,13 @@ M_FLIGHT=feather_mat('raven_flight',(.0068,.0070,.0088),film=290.,sheen=0.,fligh
 M_COVERT=feather_mat('raven_covert',(.0058,.0060,.0076),film=320.,sheen=0.,flight=True)
 M_COAT=feather_mat('raven_coatm',(.0058,.0060,.0076),film=320.,sheen=0.,flight=True,rough=.30,aniso=.55,barb=.16,spec=.36,coat=.05)   # v65d: rougher/softer than v65c (.2/.75/.42/.07) - glints no longer pop at 64 px   # v65c body contour feathers
 M_BEAK,_,_=principled('raven_beak',(.012,.012,.014),rough=.28,coat=.6,spec=.6)
-M_LEG,_,_=principled('raven_leg',(.016,.016,.018),rough=.4,coat=.35)
+M_LEG,_,_=principled('raven_leg',(.020,.020,.022),rough=.4,coat=.35)
+# v65e: scaly legs/toes - voronoi scute pattern (object space, ~3 mm scutes) as bump + darker seams, so the tarsus/toes read scaled, not as smooth tubes
+_n=M_LEG.node_tree; _N=_n.nodes; _b=_N['Principled BSDF']; _tc=_N.new('ShaderNodeTexCoord'); _vo=_N.new('ShaderNodeTexVoronoi'); _vo.feature='DISTANCE_TO_EDGE'; _vo.inputs['Scale'].default_value=330.
+_n.links.new(_tc.outputs['Object'],_vo.inputs['Vector']); _bu=_N.new('ShaderNodeBump'); _bu.inputs['Strength'].default_value=.55; _bu.inputs['Distance'].default_value=.0006
+_n.links.new(_vo.outputs['Distance'],_bu.inputs['Height']); _n.links.new(_bu.outputs['Normal'],_b.inputs['Normal'])
+_mr=_N.new('ShaderNodeMapRange'); _mr.inputs['From Max'].default_value=.12; _mr.inputs['To Min'].default_value=.004; _mr.inputs['To Max'].default_value=.030
+_n.links.new(_vo.outputs['Distance'],_mr.inputs['Value']); _n.links.new(_mr.outputs['Result'],_b.inputs['Base Color'])
 M_EYE,_,_=principled('raven_eye',(.004,.004,.005),rough=.06,coat=1.,spec=1.)
 M_IRIS,_,_=principled('raven_iris',(.45,.03,.01),rough=.15,emit=(1.,.09,.02),es=7.)
 
@@ -327,6 +333,7 @@ for i in range(6):
     y=(i-2.5)*.008; parts.append(card((-.10,y,.03-.002*abs(i-2.5)),(-1,y*1.5,-.12),.10,.04,(0,0,1),1,'tail',bow=.04,tipr=.45))
     parts.append(card((-.10,y,-.018),(-1,y*1.5,.05),.09,.04,(0,0,1),1,'tail',bow=-.03,tipr=.45))
 V,F,G,UV=merge(parts); mk_obj('raven_tail',V,F,M_FLIGHT,G,uvs=UV,solid=.0022)
+LF_N,LF_L,LF_W=9,.036,.012
 # legs: feathered trousers on tibia, scaled tarsus, 3+1 toes with claws
 for s,S in ((1,'L'),(-1,'R')):
     eb=ARM.data.bones; th=eb['tib.'+S].head_local; tt=eb['tib.'+S].tail_local; fh=eb['foot.'+S].head_local
@@ -356,6 +363,13 @@ for s,S in ((1,'L'),(-1,'R')):
             for j in range(6): a2=k*6+j; b2=k*6+(j+1)%6; F.append((a2,b2,b2+6,a2+6))
         parts.append((V,F,[[('foot.'+S,1.)]]*len(V),[(0,0)]*len(V)))
     V,F,G,_=merge(parts); mk_obj('raven_toes.'+S,V,F,M_LEG,G)
+    # v65e: feathered 'thigh' skirt over the top of the tarsus (perched only: slim key; basis = collapsed cards)
+    parts=[]; ax=(fh-tt).normalized(); p1=ax.orthogonal().normalized(); p2=ax.cross(p1)
+    for j in range(LF_N):
+        a=2*math.pi*(j+.5*(j%2))/LF_N; rad=p1*math.cos(a)+p2*math.sin(a); h=math.sin(j*12.9898+(s>0)*4.1)*43758.5453; h-=math.floor(h)
+        base=tt-ax*.006+rad*.009; d=(ax+rad*.28).normalized()
+        parts.append(card(base,d,LF_L*(.8+.4*h),LF_W,rad,1,'tar.'+S,bow=.10,lanceolate=True,nseg=5))
+    V,F,G,UV=merge(parts); mk_obj('raven_legfeath.'+S,V,F,M_COVERT,G,uvs=UV,solid=.0014)
 
 # IK helpers (feet planted on the perch); influence animated per frame
 for S,s in (('L',1),('R',-1)):
@@ -437,6 +451,82 @@ for o in list(D.objects):
             sc=LS[gi[max(vs[a].groups,key=lambda x:x.weight).group].split('.')[0]]
             b=sum((k.data[a+j].co for j in range(5)),Vector())/5
             for j in range(50): k.data[a+j].co=b+(k.data[a+j].co-b)*sc
+
+# ---------------------------------------------------------------- v65e perched body shape ('slim' shape key, value = pose 'slim')
+# Perched ravens read slim and upright from the front (folded wings flush with the flanks, chest fullest, belly narrower,
+# head narrower than the shoulders with a flat crown, eyes on the sides, a massive wedge bill, feathered thighs, stout legs).
+# Flight keeps the v65d shape (slim=0); perched clips slim=1; takeoff/land ease between. Lateral factor KY(x) along the rest body axis.
+KY=[(-.30,.70),(-.09,.68),(-.04,.71),(.02,.78),(.06,.80),(.10,.80),(.13,.84),(.40,.84)]
+def _pl(T,x):
+    if x<=T[0][0]: return T[0][1]
+    for (a,u),(b,w) in zip(T,T[1:]):
+        if x<=b: return u+(w-u)*(x-a)/(b-a)
+    return T[-1][1]
+def _zc(x): return _pl([(st[0],st[1]) for st in ST],x)
+CROWN=float(os.environ.get('RAVEN_CROWN',.80)); BEAK_W=1.34; BEAK_D=1.12; HK_L=1.4; LEG_R=1.45; TR_R=1.3
+EYE_C=Vector((.203,.0235,.067)); IRIS_O=Vector((.0018,.0028,.0004))   # eye sphere flush with the head side (|y| .0303 vs head .0302); iris faces sideways -> only a sliver from the front
+def T_body(c):
+    c=c.copy(); k=_pl(KY,c.x); c.y*=k
+    if c.x>.14:
+        zc=_zc(min(c.x,.228)); f=smoothstep(.14,.16,c.x)
+        if c.z>zc: c.z=zc+(c.z-zc)*(1-(1-CROWN)*f)
+    return c
+def T_beak(c,UPL):
+    c=c.copy(); t=min(1,max(0,(c.x-.204)/.095)); zc=_pl([(u[0],u[1]) for u in UPL],c.x)
+    c.y*=BEAK_W-(BEAK_W-1)*t; c.z=zc+(c.z-zc)*(BEAK_D-(BEAK_D-1)*t); return c
+def _rings(vs,n,f,key=None):
+    co=[v.co for v in vs] if key is None else [d.co for d in key.data]
+    out=[]
+    for a in range(0,len(co),n):
+        b=sum((co[a+j] for j in range(n)),Vector())/n
+        out+=[b+(co[a+j]-b)*f for j in range(n)]
+    return out
+for o in list(D.objects):
+    if o.type!='MESH' or not o.name.startswith('raven'): continue
+    base=o.name.split('.')[0]; vs=o.data.vertices
+    kinds={'raven_body':'body','raven_coat':'body','raven_breast':'body','raven_scapulars':'body','raven_shoulder':'body','raven_hackles':'hack',
+           'raven_bristles':'brist','raven_eyes':'eye','raven_iris':'iris','raven_beak':'beak','raven_jaw':'jaw','raven_trouser':'trouser',
+           'raven_tarsus':'ring8','raven_toes':'ring6','raven_legfeath':'lf'}
+    kd=kinds.get(base)
+    if kd is None: continue
+    if not o.data.shape_keys: o.shape_key_add(name='Basis')
+    kb=o.data.shape_keys.key_blocks; src=kb['fold'] if 'fold' in kb else kb['Basis']; k=o.shape_key_add(name='slim',from_mix=False)
+    S0=[d.co.copy() for d in src.data]; B0=[d.co.copy() for d in kb['Basis'].data]
+    if kd=='body': new=[T_body(c) for c in S0]
+    elif kd=='beak': new=[T_beak(c,UP) for c in S0]
+    elif kd=='jaw': new=[T_beak(c,LO) for c in S0]
+    elif kd=='brist':   # 7 cards: lifted ~7 deg tip-up and fanned out so they read as a bristle tuft at the bill base from the front
+        n=len(S0)//7; new=[]; ca,sa=math.cos(math.radians(7)),math.sin(math.radians(7))
+        for kk in range(7):
+            cs=S0[kk*n:(kk+1)*n]; b=min(cs,key=lambda c:c.x)
+            for c in cs:
+                dx,dz=c.x-b.x,c.z-b.z; new.append(Vector((b.x+dx*ca-dz*sa,c.y*BEAK_W*1.12,b.z+dx*sa+dz*ca+.0015)))
+    elif kd in ('eye','iris'):
+        new=[]
+        for c in S0:
+            sgn=1 if c.y>0 else -1; old=Vector((.204,sgn*.0245,.068))+(Vector((.0035,sgn*.0053,.0005)) if kd=='iris' else Vector())
+            nc=Vector((EYE_C.x,sgn*EYE_C.y,EYE_C.z))+(Vector((IRIS_O.x,sgn*IRIS_O.y,IRIS_O.z)) if kd=='iris' else Vector()); new.append(c-old+nc)
+    elif kd=='hack':
+        gi={g.index:g.name for g in o.vertex_groups}; new=[]
+        for i,c in enumerate(S0):
+            bn=gi[max(vs[i].groups,key=lambda x:x.weight).group]; b=ARM.data.bones[bn].head_local
+            q=b+(c-b)*HK_L; q.y*=1.15; new.append(q)
+    elif kd=='trouser':
+        bn=o.vertex_groups[0].name; b=ARM.data.bones[bn]; h=b.head_local; ax=(b.tail_local-h).normalized(); new=[]
+        for c in S0:
+            p=h+ax*(c-h).dot(ax); r=c-p; q=p+r*TR_R; q+=ax*.006*smoothstep(.3,1.,(c-h).dot(ax)/b.length); new.append(q)   # fuller, reaching a bit further down
+    elif kd=='ring8': new=_rings(vs,8,LEG_R,src)
+    elif kd=='ring6': new=_rings(vs,6,LEG_R,src)
+    elif kd=='lf':   # basis = collapsed card, slim = full card
+        new=S0[:]
+        for a in range(0,len(vs),30):
+            b=sum((S0[a+j] for j in range(5)),Vector())/5
+            for j in range(30):
+                c=b+(S0[a+j]-b)*.03; kb['Basis'].data[a+j].co=c; vs[a+j].co=c
+        B0=[d.co.copy() for d in kb['Basis'].data]
+    # key = basis + (T(src) - src): with fold keys present the slim delta rides on top of the folded shape
+    for i in range(len(vs)): k.data[i].co=B0[i]+(new[i]-S0[i]) if kd!='lf' else new[i]
+    print('SLIM key',o.name,kd,len(vs))
 out=sys.argv[sys.argv.index('--')+1]
 bpy.ops.wm.save_as_mainfile(filepath=out)
 print('BUILD OK', len(ARM.data.bones),'bones')

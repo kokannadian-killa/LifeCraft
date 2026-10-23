@@ -7,6 +7,9 @@ VIEWS={'side':(22,102),'34':(15,45),'front':(15,0),'back':(15,180),'below':None}
 ELEV=15
 def ss01(x): x=min(1.,max(0.,x)); return x*x*(3-2*x)
 def _rot(pb,x=0,y=0,z=0): pb.rotation_euler=(R(x),R(y),R(z))
+SH_IN=float(os.environ.get('RAVEN_SH_IN',.032))   # v65e: perched (slim) folded wings sit this much closer to the body midline (follows the slimmed body)
+def slim_objs():
+    return [o for o in D.objects if o.type=='MESH' and o.data.shape_keys and 'slim' in o.data.shape_keys.key_blocks]
 FOLD_OBJ=('raven_lesser','raven_wingarm','raven_wing','raven_shoulder','raven_wingcov')
 def apply_pose(P,arm=None):
     A=arm or D.objects['raven_rig']; pb=A.pose.bones; g=P.get
@@ -28,6 +31,10 @@ def apply_pose(P,arm=None):
         for i in range(3): _rot(pb[f't{i+1}.{S}'],0,0,-s*fold*(TERT_A[i]-28+6*i))
         for o in (D.objects.get(f'{b}.{S}') for b in FOLD_OBJ):   # v65c fold shape keys
             if o and o.data.shape_keys: o.data.shape_keys.key_blocks['fold'].value=fold if not o.name.startswith('raven_wingcov') else ss01((fold-.75)/.25)   # v65d edge coverts vanish as soon as the wing lifts
+    sl=g('slim',0.)
+    for o in slim_objs(): o.data.shape_keys.key_blocks['slim'].value=sl   # v65e perched body shape key
+    for S,s in (('L',1),('R',-1)):
+        b=pb['sh.'+S].bone; pb['sh.'+S].location=b.matrix_local.to_3x3().inverted()@Vector((0,-s*SH_IN*sl*P['wing'+S].get('fold',0),0))
     for S,s in (('L',1),('R',-1)):
         L=P['leg'+S]; _rot(pb['tib.'+S],L['tib']); _rot(pb['tar.'+S],L['tar']); _rot(pb['foot.'+S],L['foot'])
         for c in pb['tar.'+S].constraints: c.influence=L['ik']
@@ -43,6 +50,7 @@ def keyframe(f,arm=None):
         D.objects['ik.'+S].keyframe_insert('location',frame=f)
         for o in (D.objects.get(f'{b}.{S}') for b in FOLD_OBJ):
             if o and o.data.shape_keys: o.data.shape_keys.key_blocks['fold'].keyframe_insert('value',frame=f)
+    for o in slim_objs(): o.data.shape_keys.key_blocks['slim'].keyframe_insert('value',frame=f)
 def cam_basis(view):
     if view=='below': F=Vector((0,0,-1)); U=Vector((1,0,0))
     else:

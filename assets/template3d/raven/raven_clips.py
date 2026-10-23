@@ -1,6 +1,6 @@
 # v65 raven clip definitions: pure python -> pose dicts per frame. Every looping clip is a function of
 # phase u=i/N built only from periodic terms (sin/cos/von-Mises bumps of 2*pi*u), so frame N == frame 0 exactly.
-import math, copy
+import math, copy, os
 TAU=2*math.pi; sin=math.sin; cos=math.cos
 def vm(u,c,k=6.): return math.exp(k*(cos(TAU*(u-c))-1))          # periodic bump, peak 1 at u=c
 def ss(x): x=min(1,max(0,x)); return x*x*(3-2*x)
@@ -11,7 +11,8 @@ def lerp(a,b,t):
 LEG_TUCK=dict(tib=-62,tar=-38,foot=-55,ik=0.,fx=.02,gz=-.115)
 LEG_PERCH=dict(tib=0,tar=0,foot=0,ik=1.,fx=.02,gz=-.115)
 H_PERCH=.115  # body-centre height above the perch (feet) in the perch pose, metres
-BP,NP,HP=40,-16,-24   # v65b perched posture: body pitched ~40 deg (ravens perch fairly upright), neck+head bring the head back level
+BP,NP,HP=[float(x) for x in os.environ.get('RAVEN_PERCH','48,-20,-16').split(',')]   # v65b perched posture: body pitched ~40 deg (ravens perch fairly upright), neck+head bring the head back level
+# v65e: perched pose via RAVEN_PERCH (default set below after tuning); head raised so the bill axis points forward, only slightly down
 def wing_fold(S='R'):
     # v65c: sweep 68.7->78 + wrist 175.7->179 lays the folded wings onto the back so the primaries cross over the tail;
     # the left hand sits a touch higher (wrist/hd_bend) so the crossing tips layer instead of intersecting
@@ -19,10 +20,10 @@ def wing_fold(S='R'):
 def wing_open(**k):
     w=dict(flap=4,twist=0,sweep=0,elbow=0,el_bend=0,fa_twist=0,wrist=0,hd_bend=0,hd_twist=0,fan=1.,curl=6,ftwist=0,fold=0.,sec_curl=0,flutter=[0]*10); w.update(k); return w
 def base_perch():
-    return dict(body=[BP,0,0],bx=0,bz=0,by=0,neck=[NP,0],head=[HP,0,0],jaw=0,hackle=.35,tail=[6,0,0,.15],
+    return dict(body=[BP,0,0],bx=0,bz=0,by=0,neck=[NP,0],head=[HP,0,0],jaw=0,hackle=.35,tail=[6,0,0,.06],slim=1.,
                 wingL=wing_fold('L'),wingR=wing_fold('R'),legL=dict(LEG_PERCH),legR=dict(LEG_PERCH))
 def base_flight():
-    return dict(body=[4,0,0],bx=0,bz=0,by=0,neck=[-2,0],head=[-3,0,0],jaw=0,hackle=0,tail=[0,0,0,.45],
+    return dict(body=[4,0,0],bx=0,bz=0,by=0,neck=[-2,0],head=[-3,0,0],jaw=0,hackle=0,tail=[0,0,0,.45],slim=0.,
                 wingL=wing_open(),wingR=wing_open(),legL=dict(LEG_TUCK),legR=dict(LEG_TUCK))
 def both(P,**k):
     for S in 'LR': P['wing'+S].update(copy.deepcopy(k))
@@ -71,7 +72,7 @@ def perch_idle(u):
     P['hackle']=.35+.6*r
     for S,s in (('L',1),('R',-1)):
         w=wing_fold(S); w['flap']+=10*r; w['twist']+=6*r; w['sweep']-=4*r; w['wrist']-=10*r; w['elbow']-=6*r; P['wing'+S]=w
-    P['tail']=[6+5*r,0,4*r*sin(p*1),.15+.35*r]
+    P['tail']=[6+5*r,0,4*r*sin(p*1),.06+.35*r]
     return P
 def caw(u):
     P=base_perch(); p=TAU*u
@@ -80,9 +81,9 @@ def caw(u):
     P['body']=[BP-18*a,0,0]; P['neck']=[NP+24*a,9*sin(p)]; P['head']=[HP-4*a+10*o,16*sin(p),3*sin(p+.6)]; P['bx']=.012*a
     # the sin(p) head sweep keeps moving through frame 0 so the loop seam never stalls on the rest pose
     P['jaw']=40*o; P['hackle']=.35+.65*a**.7
-    P['tail']=[6+16*o-4*a,0,-5*sin(p),.15+.4*a]
+    P['tail']=[6+16*o-4*a,0,-5*sin(p),.06+.15*a]   # v65e: less fan (tail tips no longer stick out sideways in the front view)
     for S in 'LR':
-        w=wing_fold(S); w['flap']+=9*a; w['twist']+=6*a; w['wrist']-=8*a; w['sweep']-=4*a; P['wing'+S]=w
+        w=wing_fold(S); w['flap']+=4*a; w['twist']+=6*a; w['wrist']-=8*a; w['sweep']-=4*a; P['wing'+S]=w
     return P
 def hop(u):
     P=base_perch(); p=TAU*u
@@ -93,7 +94,7 @@ def hop(u):
         P['leg'+S]['gz']=-H_PERCH+.045*air**1.5
         P['wing'+S]=wing_path(.55*vm(u,.5,2.),S=S)
     P['body']=[BP-12*crouch+5*air,0,0]; P['neck']=[NP+6*crouch-2*air,0]; P['head']=[HP+6*crouch-5*air,0,0]
-    P['tail']=[6+12*air-6*crouch,0,-4*sin(p),.15+.35*air]; P['hackle']=.35+.2*air
+    P['tail']=[6+12*air-6*crouch,0,-4*sin(p),.06+.35*air]; P['hackle']=.35+.2*air
     P['neck'][1]=6*sin(p); P['head'][1]=9*sin(p)      # look-around sweep through the loop (no stall at the seam)
     return P
 # --------------------------------------------------------------------------- transitions (non-loop)
@@ -107,6 +108,7 @@ def takeoff(i,n=27):   # v65c: 27 frames (stroke 19 instead of 14) - the 34-view
         c=sin(math.pi*min(1,i/(NT-.5)))   # crouch dip
         P['body']=[BP-14*t-6*c,0,0]; P['neck']=[NP+4*c+8*t,0]; P['head']=[HP+10*t,0,0]
         P['tail']=lerp(P0['tail'],[-4,0,0,.6],ss(t)); P['hackle']=.35-.25*t
+        P['slim']=1-ss(t)   # v65e perched body shape (slim key + tucked wings) eases back to the flight shape as the wings open
         for S in 'LR': P['leg'+S]['gz']=-H_PERCH+.024*c
         return P,(0.,0.,H_PERCH-.024*c)
     # flap cycle from the top of the stroke (u=0) to u=15/16 so the next frame is flap frame 0
