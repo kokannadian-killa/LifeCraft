@@ -86,138 +86,138 @@
    "root_offset_m": [
     [
      -0.02,
-     0.0,
-     0.115
+     -0.0131,
+     0.1217
     ],
     [
      -0.02,
-     0.0,
-     0.1052
+     -0.0131,
+     0.1119
     ],
     [
      -0.02,
-     0.0,
-     0.0972
+     -0.0131,
+     0.1038
     ],
     [
      -0.02,
-     0.0,
-     0.0922
+     -0.0131,
+     0.0988
     ],
     [
      -0.02,
-     0.0,
-     0.0911
+     -0.0131,
+     0.0978
     ],
     [
      -0.02,
-     0.0,
-     0.0942
-    ],
-    [
-     -0.02,
-     0.0,
+     -0.0131,
      0.1009
     ],
     [
      -0.02,
-     0.0,
-     0.11
+     -0.0131,
+     0.1076
+    ],
+    [
+     -0.02,
+     -0.0131,
+     0.1167
     ],
     [
      -0.0109,
-     0.0,
-     0.1276
+     -0.0131,
+     0.1343
     ],
     [
      0.0056,
-     0.0,
-     0.145
+     -0.0131,
+     0.1516
     ],
     [
      0.0271,
-     0.0,
-     0.1648
+     -0.0131,
+     0.1714
     ],
     [
      0.0524,
-     0.0,
-     0.1863
+     -0.0131,
+     0.193
     ],
     [
      0.0812,
-     0.0,
-     0.2092
+     -0.0131,
+     0.2159
     ],
     [
      0.1131,
-     0.0,
-     0.2334
+     -0.0131,
+     0.24
     ],
     [
      0.1477,
-     0.0,
-     0.2585
+     -0.0131,
+     0.2652
     ],
     [
      0.1849,
-     0.0,
-     0.2846
+     -0.0131,
+     0.2912
     ],
     [
      0.2245,
-     0.0,
-     0.3115
+     -0.0131,
+     0.3181
     ],
     [
      0.2664,
-     0.0,
-     0.3391
+     -0.0131,
+     0.3458
     ],
     [
      0.3104,
-     0.0,
-     0.3675
+     -0.0131,
+     0.3742
     ],
     [
      0.3564,
-     0.0,
-     0.3965
+     -0.0131,
+     0.4032
     ],
     [
      0.4045,
-     0.0,
-     0.4261
+     -0.0131,
+     0.4328
     ],
     [
      0.4544,
-     0.0,
-     0.4563
+     -0.0131,
+     0.463
     ],
     [
      0.5061,
-     0.0,
-     0.4871
+     -0.0131,
+     0.4937
     ],
     [
      0.5596,
-     0.0,
-     0.5183
+     -0.0131,
+     0.525
     ],
     [
      0.6148,
-     0.0,
-     0.5501
+     -0.0131,
+     0.5568
     ],
     [
      0.6716,
-     0.0,
-     0.5823
+     -0.0131,
+     0.589
     ],
     [
      0.73,
-     0.0,
-     0.615
+     -0.0131,
+     0.6217
     ]
    ]
   },
@@ -237,83 +237,83 @@
    "root_offset_m": [
     [
      -0.82,
-     0.0,
-     0.495
+     -0.0131,
+     0.5017
     ],
     [
      -0.7756,
-     0.0,
-     0.4723
+     -0.0131,
+     0.479
     ],
     [
      -0.6615,
-     0.0,
-     0.4146
+     -0.0131,
+     0.4212
     ],
     [
      -0.5079,
-     0.0,
-     0.3381
+     -0.0131,
+     0.3448
     ],
     [
      -0.3449,
-     0.0,
-     0.259
+     -0.0131,
+     0.2657
     ],
     [
      -0.1992,
-     0.0,
-     0.1909
+     -0.0131,
+     0.1975
     ],
     [
      -0.0916,
-     0.0,
-     0.1433
+     -0.0131,
+     0.1499
     ],
     [
      -0.0334,
-     0.0,
-     0.1196
+     -0.0131,
+     0.1263
     ],
     [
      -0.02,
-     0.0,
-     0.115
+     -0.0131,
+     0.1217
     ],
     [
      -0.02,
-     0.0,
+     -0.0131,
+     0.1085
+    ],
+    [
+     -0.02,
+     -0.0131,
      0.1018
     ],
     [
      -0.02,
-     0.0,
-     0.0952
+     -0.0131,
+     0.105
     ],
     [
      -0.02,
-     0.0,
-     0.0983
+     -0.0131,
+     0.1163
     ],
     [
      -0.02,
-     0.0,
-     0.1097
+     -0.0131,
+     0.1217
     ],
     [
      -0.02,
-     0.0,
-     0.115
+     -0.0131,
+     0.1217
     ],
     [
      -0.02,
-     0.0,
-     0.115
-    ],
-    [
-     -0.02,
-     0.0,
-     0.115
+     -0.0131,
+     0.1217
     ]
    ]
   },
@@ -323,12 +323,12 @@
    "fps": 6,
    "loop": true,
    "pivot": "feet",
-   "cell_m": 0.62,
-   "height_m": 0.62,
-   "scale_vs_flight": 0.5,
+   "cell_m": 0.5,
+   "height_m": 0.5,
+   "scale_vs_flight": 0.4032,
    "pivot_px": [
-    44.12,
-    65.62
+    44.62,
+    74.9
    ]
   },
   "hop": {
@@ -337,12 +337,12 @@
    "fps": 12,
    "loop": true,
    "pivot": "feet",
-   "cell_m": 0.84,
-   "height_m": 0.84,
-   "scale_vs_flight": 0.6774,
+   "cell_m": 0.7,
+   "height_m": 0.7,
+   "scale_vs_flight": 0.5645,
    "pivot_px": [
-    31.79,
-    67.44
+    29.82,
+    74.85
    ]
   },
   "caw": {
@@ -351,12 +351,12 @@
    "fps": 9,
    "loop": true,
    "pivot": "feet",
-   "cell_m": 0.68,
-   "height_m": 0.68,
-   "scale_vs_flight": 0.5484,
+   "cell_m": 0.52,
+   "height_m": 0.52,
+   "scale_vs_flight": 0.4194,
    "pivot_px": [
-    43.39,
-    64.64
+    43.67,
+    74.51
    ]
   }
  },
@@ -366,7 +366,7 @@
   "emissive": "atlas_emissive.webp"
  },
  "notes": "normal is camera-space +Y up (OpenGL); alpha is in albedo; emissive = ember eye glint only",
- "pivot_rule": "v65c: 192px cells, ortho camera, nothing cropped. Flight clips (flap, glide, bank_left, bank_right, takeoff, land) share one 1.24 m cell, pivot = BODY CENTRE (= cell centre). Perched clips (perch_idle, hop, caw) are framed TIGHTER so the bird fills the cell: each clip has its own clips[c].cell_m (= height_m, metres per cell edge, same for every view) and scale_vs_flight = cell_m / flight cell_m - draw the cell at cell_m * pixels_per_metre so the raven keeps one world size across clips. Perched pivot = FEET (perch contact point, clips[c].pivot_px per view; hop leaves the feet pivot fixed and the bird rises in the sprite). takeoff/land are body-centred and carry root_offset_m[frame] = [forward, side, up] metres of the body centre relative to the perch contact point, so the runtime can move the sprite along the real flight path: takeoff starts on the perch (frame 0 == perch_idle frame 0) and its last frame chains into flap frame 0; land starts from glide frame 0 and ends on perch_idle frame 0.",
+ "pivot_rule": "v65d: 192px cells, ortho camera, nothing cropped. Flight clips (flap, glide, bank_left, bank_right, takeoff, land) share one 1.24 m cell, pivot = BODY CENTRE (= cell centre). Perched clips (perch_idle, hop, caw) are framed TIGHTER so the bird fills the cell: each clip has its own clips[c].cell_m (= height_m, metres per cell edge; v65d: PER VIEW, so it differs between views/frames.json files - the perched front is framed tightest) and scale_vs_flight = cell_m / flight cell_m - draw the cell at cell_m * pixels_per_metre so the raven keeps one world size across clips. Perched pivot = FEET (v65d: the MEASURED perch contact = centroid of toe/tarsus vertices within 6 mm of the lowest one in perch_idle frame 0, clips[c].pivot_px per view; the near foot can sit a few px below it in elevated views; hop leaves the feet pivot fixed and the bird rises in the sprite). takeoff/land are body-centred and carry root_offset_m[frame] = [forward, side, up] metres of the body centre relative to the perch contact point, so the runtime can move the sprite along the real flight path: takeoff starts on the perch (frame 0 == perch_idle frame 0) and its last frame chains into flap frame 0; land starts from glide frame 0 and ends on perch_idle frame 0.",
  "faces": "left",
  "faces_note": "side/34 art faces image-LEFT (mirror x for the other side: mir = faces===\"left\" ? rel>0 : rel<0); front = bird flying/looking at the camera, back = tail to camera (no mirror); below = seen from directly beneath, head toward image-UP, the bird's left wing on image-LEFT... see view_rule",
  "view": "34",

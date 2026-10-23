@@ -7497,10 +7497,10 @@
    "additive": false,
    "height_m": 1.24,
    "figure_height_m": 0.62,
-   "kb": 6169.6,
+   "kb": 6889.9,
    "thumb": "thumb.webp",
-   "view_note": "v65c full 3D raven (Blender): 5 views side/34/front/back/below, 192px cells (phone 96px); side/34 face left (mirror x), side seen from 22deg above and 12deg behind the beam (far wing readable); bank lighting rolls with the bird; below = head up",
-   "height_note": "height_m = flight billboard (cell) size in metres (square cell, 1.24 m); perched clips (perch_idle/hop/caw) are framed tighter: clips[c].cell_m / height_m / scale_vs_flight in frames.json (0.62 / 0.84 / 0.68 m) - draw cell at cell_m*px_per_m. pivot_px per clip: body centre for flight, feet for perched; takeoff/land carry root_offset_m",
+   "view_note": "v65d full 3D raven (Blender): 5 views side/34/front/back/below, 192px cells (phone 96px); side/34 face left (mirror x), side seen from 22deg above and 12deg behind the beam (far wing readable); bank lighting rolls with the bird (back/below banks lifted to glide brightness); below = head up",
+   "height_note": "height_m = flight billboard (cell) size in metres (square cell, 1.24 m); perched clips (perch_idle/hop/caw) are framed PER VIEW: views/<v>/frames.json clips[c].cell_m / height_m / scale_vs_flight (perch_idle side .62, 34 .50, front .30, back .54, below .62; hop .66-.84; caw .30-.68 m) - draw cell at cell_m*px_per_m. pivot_px per clip: body centre for flight; perched = measured perch contact (feet bottom row, within 1 px in every view); takeoff/land carry root_offset_m",
    "supersedes": [
     "ravens/raven",
     "ravens/raven_circle"

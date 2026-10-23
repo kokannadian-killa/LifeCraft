@@ -41,7 +41,7 @@ def contact(fn):
     for S in 'LR':
         for n in ('raven_toes.'+S,'raven_tarsus.'+S):
             o=bpy.data.objects[n]; oe=o.evaluated_get(dg); me=oe.to_mesh(); pts+=[o.matrix_world@v.co for v in me.vertices]; oe.to_mesh_clear()
-    z0=min(p.z for p in pts); con=[p for p in pts if p.z<z0+.006]; return sum(con,Vector())/len(con),z0
+    z0=min(p.z for p in pts); con=[p for p in pts if p.z<z0+.006]; return sum(con,Vector())/len(con),z0,con
 for c in PERCH:
     pts=perch_points(c)
     for v in views:
@@ -51,11 +51,17 @@ for c in PERCH:
     meta['clips'][c]['ortho']={v:round(portho[(c,v)],4) for v in views}; meta['clips'][c]['target']={v:[round(x,5) for x in pframe[(c,v)]] for v in views}
     print('PERCH ortho',c,meta['clips'][c]['ortho'],flush=True)
 # v65d: perched pivot = measured perch contact (perch_idle frame 0), not the IK target guess; per-frame contact kept for QA
-FEET0=None
+FEET0=None; BAND={}; BAND0=None
+# v65d(b): the pivot in each VIEW is the visually lowest point of that contact band (x = band centroid, y = lowest projected
+# band vertex), so the feet's bottom pixel row sits on the pivot row in every view (the near foot is lower than the 3D centroid in elevated views)
+def vis_contact(band,v,c):
+    q=[RS.project(v,b,res,portho[(c,v)],pframe[(c,v)]) for b in band]; cen=RS.project(v,sum(band,Vector())/len(band),res,portho[(c,v)],pframe[(c,v)])
+    return [cen[0],max(y for _,y in q)]
 for c in PERCH:
     fns=[fn for cc,i,P,fn in plan if cc==c]; cons=[contact(fn) for fn in fns]; ref=cons[0]
-    if FEET0 is None: FEET0=ref[0]
-    meta['clips'][c]['contact_m']=[[round(p.x,5),round(p.y,5),round(p.z,5)] if z0<ref[1]+.003 else None for p,z0 in cons]
+    if FEET0 is None: FEET0=ref[0]; BAND0=ref[2]
+    meta['clips'][c]['contact_m']=[[round(p.x,5),round(p.y,5),round(p.z,5)] if z0<ref[1]+.003 else None for p,z0,_ in cons]
+    BAND[c]=[b if z0<ref[1]+.003 else None for _,z0,b in cons]
 if FEET0 is not None:
     FEET=(FEET0.x,FEET0.y,FEET0.z); print('FEET contact',[round(x,4) for x in FEET],flush=True)
     for c in meta['clips']:   # root offsets relative to the measured contact point
@@ -66,8 +72,8 @@ for v in views:
     os.makedirs(f'{out}/{v}',exist_ok=True)
     meta['views'][v]={'feet_px':RS.project(v,FEET,res,ortho),'centre_px':RS.project(v,(0,0,0),res,ortho)}
     for c in PERCH:
-        meta['clips'][c].setdefault('feet_px',{})[v]=RS.project(v,FEET,res,portho[(c,v)],pframe[(c,v)])
-        meta['clips'][c].setdefault('contact_px',{})[v]=[None if q is None else RS.project(v,q,res,portho[(c,v)],pframe[(c,v)]) for q in meta['clips'][c]['contact_m']]
+        meta['clips'][c].setdefault('feet_px',{})[v]=vis_contact(BAND0,v,c)
+        meta['clips'][c].setdefault('contact_px',{})[v]=[None if b is None else vis_contact(b,v,c) for b in BAND[c]]
     cur=None
     for c,i,P,fn in plan:
         want=c if c in PERCH else None
