@@ -28,3 +28,4 @@ Git: branch artbot in /workspace/lifecraft/web-art (assets/art3d) holds v3 (11bc
 - v58 holy_knight_f: side overhead cape notch filled (v58_patch.py) + back walk/run backdrop sliver beside the leg cleared (v58_bghole.py); side walk IoU<=0.595; phone re-derived; previews/v58_holy_knight_f_anim.gif/.jpg
 - v58 holy_knight: side idle + attack ready bookends + hurt/victory/death rebuilt from the shield-forward composite (v58_shield.py hn0/hnrecover + v57_pack opt-in tile fx), no shield pop; phone + v58 preview rebuilt
 - v59 merge: origin/artbot2 f0663052 (Artbot2 v14) merged; necro/sorcerer M+F atlases from artbot2 on our frames.json pivots; manifest key/author merge 0 lost; previews/v59_all_classes_walk.gif
+- v61 merge: origin/artbot2 88b5d2e6 (Artbot2 v16 necro/sorc M+F key-pose anims) merged on our pivots; side walk IoU 0.885-0.94 (>0.65, ours <=0.6); previews/v61_necro_sorc_anim.gif, previews/v61_all_classes_walk.gif
