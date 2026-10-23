@@ -12,7 +12,7 @@ import * as RV from "./ravens3d.js";
 const RM = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const JCFG = {
   trailCol: 0x9db0ff, auraCol: 0xffc24a, hauntCol: 0x7a4dff, pingCol: 0xd8cbb0,
-  pingEvery: 9000, pingRange: 110, pingMs: 2000, circleRange: 80, kickPx: 7, trailMs: 900, toastMs: 1600
+  pingEvery: 9000, pingRange: 110, pingMs: 2000, circleRange: 80, kickPx: 7, trailMs: 900, toastMs: 1600, drawBudget: 60
 };
 const J = { R: null, s: null, rings: [], pops: [], toasts: [], flashes: [], kick: null, trail: null, aura: null, level: null,
   areas: null, areaKey: "", seen: new Set(), areaAt: 0, bannerAt: 0, pingAt: 0, circ: null, layer: null, inited: false, glowT: 0, stats: { rings: 0, pops: 0, toasts: 0, pings: 0, areas: 0, auras: 0, flashes: 0 } };
@@ -237,7 +237,8 @@ function tickCircle(F, dt) {
   // r8b: the raven flock (ravens3d.js: Catmull-Rom loops, banking, flap/glide, perches). v63 raven_circle is only the
   // fallback for when the raven sheet is missing (ArtBot is redrawing the ravens with full flight clips + views).
   if (!J.circ && best) { const def = peek("ravens", "raven");
-    if (def && !def.disposed) { const flock = RV.makeFlock(J.R, J.R.world, { x: best.x, y: best.y }, Math.min(RV.RCFG.max, RARE[best.rarity]), def, hashS(best.id)); J.circ = { id: best.id, o: best, flock, birds: flock.birds, t: 0 }; }
+    if (def && !def.disposed) { const calls = (J.R.renderer && J.R.renderer.info.render.calls) || 0, room = Math.max(1, JCFG.drawBudget - 2 - calls); // one draw per bird; 2 held back for the walk trail + a burst
+      const flock = RV.makeFlock(J.R, J.R.world, { x: best.x, y: best.y }, Math.min(RV.RCFG.max, RARE[best.rarity], room), def, hashS(best.id)); J.circ = { id: best.id, o: best, flock, birds: flock.birds, t: 0 }; }
     else if (def === null && ART.raven) { const birds = [0, 1].slice(0, RARE[best.rarity] >= 2 ? 2 : 1).map((i) => { const b = circleBird(i); b.r = 2.6 + i * 0.5; J.R.world.add(b.node); return b; }); J.circ = { id: best.id, o: best, birds, t: Math.random() * 6, art: true }; } }
   const D = J.circ; if (!D) return;
   D.t += dt;
