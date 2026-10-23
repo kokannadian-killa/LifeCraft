@@ -253,3 +253,202 @@ chest_common/rare/epic (closed,opening,open,loot_burst), mimic (idle,snap_open,c
 - v46 (2026-10-19 ~06:20 MDT): QA-v44 fix pass (tasbot). H1: "faces" on EVERY frames.json (root, views/*, phone/): "left" = painted-sheet 34/side art faces image-left (players, hordes, lords, Stalkers, NPCs, buildings_v2/v3, clutter); "right" = Blender-rendered 3/4 (build25d/build25d_props YAW 45->90: v28+ buildings + Artbot2 buildings/props); "front" = no 34/side art. Runtime: mir = faces==='left' ? rel>0 : rel<0 (and the reverse for 'right'). H2/H3/M1-3/M6/M11/L5/L6/L13: template2d/repack.py gives every view of an entity ONE shared cell (w x h) and one base-centre pivot derived from the art (feet line = lowest solid idle row; x = lower-body median, leg-spread midpoint for quadrupeds), with >=8 px margin around every non-death frame; views rendered at a smaller cell_h are resampled to the front's px/m. make_enemy.py now renders on a generous canvas (lossless intermediate) and calls repack.unify at the end, builders no longer render 34/side/back at cell_h 128, and stale view dirs are deleted -> it sticks. Re-rendered (cuts): ash grunt/skirm/elite, iron grunt/caster/skirm, velvet grunt/skirm, fly skirm/elite, moss caster/skirm, bone caster, dt caster/elite, ice_cream_man, scarecrow_tom, the_quiet_kid, mister_tally, sister_hush, holy_knight; everything else repacked from its atlases (80 entities total, 0 views with differing cells). M4: dropped dt caster/elite + sister_hush 'side' (were 3/4s), velvet skirmisher back to its old 34 (34_v3 was a profile). M10: fly_court elite back to old 34 (flaming sword only in 34_v2). M12: moss skirmisher side dropped. M5: Belial defringed (post46.py: soft-edge RGB from nearest solid pixel). L2: butcher_hollow 34 colour-matched to the front. M7/M8: buildings_v2 size_m = opaque art width (front) x h x art width (side) (real sizes kept in real_size_m), glow detection relaxed per view + peak normalised (emax >=0.87 every view). M9: portrait.webp (bust crop from the front sprite) + .portrait for the 11 player entries and 3 NPCs. L8: 26 stale building entries removed. L10: trees/ravens frames.json views made explicit dicts. Not done: L1 (Lucifer side halo), L3 (shallow turns, need new sheets), L4 (side stride), L14 (identity drift needs sheets), haunts .portrait (L9/M9 haunts), atlas/deploy trims (L12, advice only). Preview: previews/v46_qa_fixes.jpg (v45 vs v46, all views drawn at the runtime front aspect). Old views: art/sprites/_archive/v45_views/, v45_buildings_v2/.
 - v47 (2026-10-19 ~06:35 MDT): 6 landmarks from New TaskBot buildings_v3 (ruined_gatehouse, collapsed_church, tithe_barn, gallows_square, bell_tower, burned_manor) -> sprites/buildings/<id>_m (single variant), via build_bldg_v2.py --set buildings_v3 --scale .5 --variants m (*_v2 sheets preferred: gatehouse front_v2 + 34_v2, church 34_v2, bell_tower 34_v2). Canonical frames.json: front/34/side + back = mirrored front, one 320 cell for every view (consistent aspect), base-centre pivot, faces "left", amber emissive in every view, phone/ 50%, thumb. Game scale 0.5x of the MAPPING real sizes: height_m = 0.5 x real h; frames.json + manifest carry real_size_m (MAPPING w x h x d), game_scale 0.5 and size_m = opaque art width (front) x game h x art width (side) (the bell tower's rubble mound makes its art ~11.6 m wide). Preview: previews/v47_landmarks.jpg.
 - v50 (2026-10-19 ~08:05 MDT): bell_tower n/m/w rebuilt from New TaskBot buildings_v3 front + 34_v3 + side_v3 (stair on the RIGHT face in all three; MAPPING updated). build_bldg_v2 prefers *_v3 > *_v2 > base. Game scale 0.5 (height_m 11.0, real 22 m). faces per view (checked by eye): front/34/side/phone = left (front amber window on image-left in 34/side; stair on the right). Root faces=left. Back = mirror of front (unchanged). Phone atlases + manifest entries for _n/_m/_w. Preview: assets/previews/v50_bell_tower.jpg. FACES table: bell_tower removed from the right list.
+- v51 (2026-10-19 ~08:55 MDT): QA-v50-delta pivot fix (N-a / L5 / N-d). stance.py rewritten: foot blobs labelled as 2-D connected components on the bottom-band alpha (not a column projection), so tails/capes/weapon tips no longer merge with feet; drop the 35% area cutoff — pick the two lowest-reaching leg-like blobs, reject thin tips and very-wide horizontal strips (cape hem / tail / blade); foot-weighted blob centres; body-mass fallback when mid is far from the torso (25–70% height). View pivot = median of locomotion clips only (idle/walk/run); injured/hurt/attack get their own per-clip median and are re-centred onto the view pivot in repack. Thresholds use figure opaque width (Fw), not cell width (translation-invariant across repack). All 80 characters re-unified + phone atlases re-derived per-tile from full. bell_tower mirrored-view stair (known Low) left alone — needs a runtime change, not art.
+
+Targets (body / IoU silhouette shift):
+- Leviathan 34↔side: bodyΔ −0.004 m, IoU 34>side +0.06 m (was ~0.67 m; side was not re-centred).
+- Belial 34↔back: bodyΔ −0.001 m, IoU 34>back +0.00 m (was ~0.8 m body; pivot was on the cape hem).
+- Belial/Leviathan all views body_off ≈0; Beelzebub kept ≤0.08 m IoU.
+- necro_f 34 run: em15 −0.043 / em10 −0.062 (raised foot still widens the 10% band; IoU run max +0.04).
+- bone skirmisher back: em15 −0.109, em10 +0.359 (10% still catches one hind foot — pose limit; IoU 34>back −0.02).
+- ash elite 34 injured stance +0.008 (was −0.19); fly elite front injured stance −0.006 (was −0.17).
+
+Preview: assets/previews/v51_pivots.jpg (before v49 / after, Leviathan + Belial + necro_f + ash/fly elite injured).
+- v52 (2026-10-19 ~09:20 MDT): QA-v51-delta N-f / N-g. stance.py prefers the 2-D foot mid whenever ≥2 clean leg-like blobs remain (bipeds + quadrupeds); torso fallback only on cape/tail/blade merges (wide strips); when feet and torso disagree by >0.08·Fw (~0.15 m) blend toward feet (0.75/0.25), or body-heavy (0.30/0.70) when a wide merge was seen. Injured still uses its own per-clip median and is re-centred onto the locomotion pivot. All 80 characters re-unified + phone atlases re-derived from full. N-g: iron_shades skirmisher + bone_file elite front got a lower-body midtone lift + cool rim (legs readable on dark ground; L≥40 figure height = 100% of figure_height_m).
+
+Before → after (v51 c1867058 → v52):
+- feet>0.15 m rows (em15 AND both-feet, same side): loco 44→18, injured 29→25 (remaining mostly lords cape/tail/blade + drowned hem; real foot slides fixed below).
+- Leviathan 34↔side bodyΔ −0.004, IoU 34>side +0.06 (v51 body win kept).
+- Belial 34↔back bodyΔ −0.028, IoU 34>back +0.02 (v51 body win kept); 34↔side bodyΔ −0.059 / IoU +0.24.
+- bone skirmisher back: em15 +0.013 / em10 +0.48 (15% clears ≤0.1; 10% still one hind foot).
+- ash elite side injured: em15/bf +0.10 (was +0.27).
+- the_long_man 34: body +0.096, em15/bf ≈0 (was body~0 / em15 regress under v51 torso).
+- Beelzebub atlas IoU max 0.10 kept.
+
+Preview: assets/previews/v52_pivots.jpg.
+- v53 (2026-10-19 ~09:50 MDT): QA-v52-delta M6 / N-d. Keep v52 foot-mid for idle/walk/run. Collapsed clips (injured/hurt/hit) and chain_lady use the v51-style torso centre; collapsed frames are re-centred onto the loco pivot by torso. Cross-view body-jump guard: if feet pivots would make pairwise body_off jump >0.15 m (0.10 m for Leviathan and bone_file skirmisher), that view falls back to torso. All 80 characters re-unified + phone from full. Belial 34↔side left alone (lean in the art).
+
+Rendered-style body jump (4 cm grid IoU, v52 → v53):
+- ash elite injured: 0.44 → 0.08; 34 injured body offset ≈0 (was +0.26)
+- fly elite injured: 0.44 → 0.08
+- bone skirm injured: 0.96 → 0.16; idle: 0.48 → 0.24
+- bone elite injured: 0.32 → 0.12
+- ash caster / fly caster injured: 0.16 → 0.08 / 0.04
+- chain_lady idle: 0.24 → 0.12
+- Leviathan worst: 0.20 → 0.12
+- velvet elite / fly elite back injured stance on torso ≈0
+- Belial 34↔side still 0.24 (art lean)
+
+Preview: assets/previews/v53_pivots.jpg.
+
+- v54 (2026-10-19 ~10:15 MDT): QA-v53 final pivot pass (N-f / N-i / N-h). Replaced the hard feet→torso locomotion guard with a per-entity 9-step minimax along the feet↔torso segment for bone_file skirmisher / caster / elite: pick the combo that minimises em15 feet jump subject to body-centre jump ≤0.15 m and silhouette IoU body jump ≤ all-torso (incl. mirrored qa_iou pairs). chain_lady stays torso; injured/hurt re-centre unchanged (v53). All characters re-unified + phone atlases re-derived. N-h: iron_shades grunt front got the same lower-body midtone lift + cool rim as v52 N-g (bot40 L≈65, pct>40=1.0; atlas figure height reads 1.8 m). Atlas IoU body (4 cm): bone skirm idle holds 0.24, inj 0.16; bone elite idle 0.24→0.08; bone caster idle 0.12→0.16; every other v53 body win holds (≤0.20 except Belial 0.24). Atlas loco feet>0.15 rows 9→3 (bone skirm/caster cleared). Preview: assets/previews/v54_pivots.jpg.
+
+- v55 (2026-10-19 ~10:45 MDT): QA-v54 pivot close-out. Adopted tasbot's rendered metric (offline copy of qa-tasbot.html RGB>|bg|+18 masks + qa_rmask turn pairs) as the minimax objective (assets/template2d/rendered_metric.py); body ≤0.20 hard cap, feet/em15 second. Bone skirmisher: minimax could not beat v53 under the body cap → **kept v53 pivots** (idle/walk rendered body back to 0.20 from v54's 0.32/0.36). Bone elite: cannot reach ≤0.16 (34↔side art lean stays 0.20) → **kept v53**. Bone caster: **kept v54** (feet rows 4→0). Reverted fly_court caster + iron_shades skirmisher to v53 (v54 reunify noise). iron_shades grunt **side** got the same leg lift as the front (both ~1.81 m on dark-ground threshold). Preview: assets/previews/v55_pivots.jpg. **Pivot work is closing.** Residuals: N-f loco feet rows still ~35 (chain_lady 5 by design; drowned/velvet elite 4; Belial 6; Leviathan 6; ferryman 2; widow_web 4); bone elite 34↔side body 0.20 (art); bone caster walk body 0.16→0.20 trade for feet win; N-e phone stance noise; open Lows L1/L3/L4/L7/L9–L12/L14/I2/N-c.
+
+- v56 (2026-10-19 ~12:20 MDT): NEW WORKSTREAM, player walk/attack animation. Split: ArtBot does assassin, barbarian, holy_knight (+ _f). Artbot2 does necromancer and sorcerer on the same schema.
+  - **Diagnosis.** Player walk and attack frames came from the 3-layer puppet (lower / upper+weapon / head) moved as rigid pieces. There were no leg, arm or weapon layers, so there was no stride, no arm swing and no axe arc. Walk frame 4 was identical to frame 0, and every frame was a small translate/squash (barbarian side walk IoU vs f0 was ≥0.71, attack ≥0.66). The attack was a lean/bob with the axe locked vertical.
+  - **Runtime on master is fine.** mapsprites.js avatar() plays walk (run when spd>2.6) at 10 fps × clamp(spd/1.4, 0.6, 1.6). worldfx.js fires the attack one-shot at 14 fps on stage open (:421) and on each hit (:465). sprites25d.js uses frame = floor(t·fps) % count, with puppet bob/lean only for missing clips. So the fix is art-side only.
+  - **Sample: barbarian (male), side + front, walk + attack.** Key poses are 15 GenerateImage keys from the turnaround refs (turnaround/out/barbarian/side.png, modelsheets front.png). They were taken from the store attachments by mtime and each one was checked by eye.
+    - Two wide keys (side impact/recover) went past the 148 px cell and were regenerated compact.
+    - Two keys (side contact-B v2, front passing-B) came back as duplicates and were unused.
+  - **Processing.** rembg isnet matte → LAB match to the view's sprite.png → one scale per view (side 140/655, front 130/663 crown-to-sole) → hip-locked x, sole on pivot row 165.
+  - **In-betweens.**
+    - down/up = feet-anchored squash/stretch.
+    - Front passing B = part-rig leg mirror below the belt, right of the haft, with a cross-faded seam.
+    - Side contact B = axe layer rotated 28° about the grip so it stays in the cell (hip nudge ≤0.5 px).
+    - Attack ready frames = the crisp sprite.png idle pose.
+  - **Clips.**
+    - walk(8) = contact A, down, passing A, up, contact B, down, passing B, up, with opposite arm swing and the axe swinging forward/back.
+    - attack(8) = ready, wind-up (axe cocked behind the head, two hands), coil, over-the-top, impact (axe to the ground at the front foot), follow-through settle, recover (axe hauled to the shoulder), ready.
+  - **Kept.** Cell 148x168, pivot [74,165], clip names / start / count / fps, maps. frames.json gains only an "anim" note key.
+  - **Maps and phone.** Normal/emissive regenerated per frame (make_enemy.maps + readability.rim_emissive). Phone atlases re-derived per tile (113x128, pivot [56.5,125.714]).
+  - **Silhouette IoU vs f0 after.** side walk min 0.36, side attack 0.41, front attack 0.46, front walk 0.73 (front stride is toward the camera; it reads via knee lift, bob and axe sway).
+  - **Scripts.** template2d/anim/v56_keys.py, v56_pack.py, v56_phone.py, v56_preview.py. Previews: assets/previews/v56_barbarian_anim.gif and v56_barbarian_anim.jpg.
+  - **Known items.**
+    - (1) The existing packed idle/run/hurt/victory/death tiles are soft and low-contrast next to the new frames. idle→walk shows a crispness step, so re-render idle/run from the same keys next.
+    - (2) The 34 and back views are still puppet-rigid.
+    - (3) barbarian_f, assassin and holy_knight are not started. Waiting for Ko's OK on this sample.
+
+## v57 — player walk/attack rollout (2026-10-22, resumed after Ko's pause)
+- **Resume state check.** HEAD was 21fbacf (v56); no v57 commits, previews or atlas writes existed. The web-art worktree had 53 tracked files deleted outside ArtBot (template2d/turnaround/out/* refs and 3d-archive/v4-v6_template/template/out/bone_file_grunt*), and art/template2d/turnaround/out was gone too. Restored them from HEAD (git checkout HEAD -- those paths; list in /workspace/artbot_tmp/v57_restored_list.txt) and copied turnaround/out back into art/. Nothing was discarded. Pre-v57 player views are backed up in /workspace/artbot_tmp/v57/backup/players_pre_v57.tar.
+- **Method (same as v56).** Free GenerateImage key poses, no Pollen, every key and every sheet checked by eye. New in v57: 4-pose strips (one gen, 4 figures on flat grey) cut apart by component (template2d/anim/v57_keys.py). Refs are grey-bg turnaround/modelsheet images only, because the alpha sprite.png refs went off-model.
+- **Packer.** template2d/anim/v57_pack.py with per-class config v57_cfg.py. Previews by v57_preview.py; phone by v56_phone.py.
+  - idle(6) = crisp sprite.png pose with feet-anchored breathing, so idle/walk/run/attack share one sharpness.
+  - run(6) = walk keys with forward lean (side/34 +5-6°) and lift/bob.
+  - Auto-fit: a raised weapon that would leave the cell top shrinks that frame just enough.
+### barbarian (male)
+- **side walk.** 8 keys c1 d1 p1 u1 c2 d2 p2 u2:
+  - c1/p1/c2(tucked) from v56; d1/u1 are a new strip; p2/u2 are new single gens.
+  - d2 = c2 down squash (the d2 gen repeated c1's legs).
+  - The old thin/turned frames 6-7 are replaced by on-model p2 (sx 1.08) and u2, with the same facing as 0-5.
+  - IoU vs f0 = [1, .49, .48, .40, .52, .51, .56, .44], max 0.56 ≤ 0.6.
+- **34 and back.** New walk + attack from 4-pose strips (34 ref turnaround/out/barbarian/34.png; back ref modelsheet back.png). 34 faces left like the sprite.
+- **Front.** front walk/attack and side attack keep the v56 keys.
+- **IoU vs f0.** 34 walk min .68, attack .40; back walk .86 (stride toward camera reads via legs and bob), attack .51; side run .37-.53.
+- **Unchanged.** Cell, pivot, clip names, maps and schema are unchanged; frames.json gains anim.v57. Phone was re-derived (113x128).
+- **Preview.** assets/previews/v57_barbarian_anim.jpg/.gif.
+- **Known.** Back walk is subtle; back idle (sprite.png) is slightly warmer than the strip keys. hurt/victory/death tiles are untouched (still soft).
+
+### barbarian_f
+- **side walk.** 8 keys c1 d1 p1 u1 c2s d2(c2s squash) p2n u2 from GenerateImage strips (eadb1b76 c/p, 899325c6 d/u, 1f46fef8 p1n/p2n, e21d0992 c2s = axe carried on the shoulder). The first c2 strip repeated c1 (IoU .88/.92); the axe-swung-back c2n forced a ~9 px hip nudge and a tuck rotation left a ghost blade, so it was replaced by the shoulder-carry c2s (no nudge). IoU vs f0 = [1, .48, .47, .565, .42, .44, .48, .588], max 0.588 <= 0.6.
+- **attack.** Side strip d4c1b81b (IoU min .35). 34 strip 215e782a (cut at x985; 34 recover re-uses mid because the gen switched hands). Front 69228aaa, back dd714738.
+- **34/front/back walk.** Strips 8175ed86 / 7ad1ac3a / 711d877f. 34 faces left. Front/back walks are subtle (IoU ~.8-.9), and read through legs and bob.
+- **Idle and run.** Rebuilt crisp from sprite.png and the walk keys. Same cell 144x168, pivot [72,165], schema and maps. Phone re-derived (110x128).
+- **Preview.** assets/previews/v57_barbarian_f_anim.jpg/.gif.
+
+### assassin (male)
+- **Prowl walk/run (side).** 8 distinct keys rd1 ru1 q1 q2 rd2(-4° lean) ru2 q3 q4, from strips a77d53c8 (low crouch down/up) and 749c6d1c (crouched passing). Knees deep, torso hunched, arms tucked with the daggers close. The first upright-ish strip b3179de1 was rejected because its keys were too alike (IoU .67-.77); only its standing pose is used, as the scale reference (std = 530 px). IoU vs f0 = [1, .57, .49, .48, .56, .51, .49, .49], max 0.566 <= 0.6. Run = the same keys with an 8° lean and a 4-7 px lift.
+- **Cross-slash (all views).** Wind-up with the daggers crossed over the hood, a sweep through the X, arms flung out at impact, then recover. Strips: side 6624476f (its 4th figure came out as a back view, so recover reuses q1), 34 7a84250c (cuts 644/955; a stray dagger fragment from the neighbour was dropped from 34_mid with v57_fix_drop.py), front f38c8d34, back c00e869c. Impact frames are drawn at sx .80-.86 so the outstretched blades fit the 96 px cell (new width auto-fit in v57_pack.tile shrinks only what is still too wide).
+- **34/front/back prowl.** Strips efb8d6aa (34, crouched and facing left), f5ccfa31 (front, hunched with the arms tucked) and ea768a8b (back, hunched with the soles lifting). Walk IoU is subtle off-side (.68-.92).
+- **Unchanged.** Same cell 96x168, pivot [48,164], clips, maps and schema. Phone re-derived.
+- **Preview.** assets/previews/v57_assassin_anim.jpg/.gif.
+- **Rejected gens.** 83372afb (cross-slash turned to front/right), 66756e47 and a0f6bb66 (upright, not prowling), and 4d2e7458 (34 copied the side profile).
+
+### assassin_f
+- **Prowl walk/run (side).** 8 keys rd1, ru1 (+6° lean), q1, q2 (-3°), rd2 (sx 1.1, +4°), ru2, q3, q4 (-3°). Sources: strip 381eaa2c (standing scale ref, std = 465 px, plus low down/up) and strip 6829c967 (crouched passing). The female gens were less varied than the male's, so small lean/stride offsets bring each frame under the limit. IoU vs f0 = [1, .55, .56, .53, .59, .59, .54, .54], max 0.592 <= 0.6. 90d9adca (upright high-knee poses) was rejected as off the crouch.
+- **Cross-slash.** Strips 6818dea6 (side, recover in profile), 069cee8c (34, faces left), aa91d21b (front) and eb40f136 (back). Side attack keys at kmul .9 to match the walk scale. Impacts at sx .80-.86 to fit the 96 px cell.
+- **Prowl, other views.**
+  - 34: strip 38a0f0f0, crouched and facing left.
+  - Front: strip cbad8ae8, a hands-together sneak with the daggers held at the chest, which reads differently from the male's tucked arms.
+  - Back: strip cb0b82b8, which is upright. Gens 64a52f9e and c735caf6 were rejected because they copied the male body.
+- **Unchanged.** Same cell 96x168, pivot [48,164], clips, maps and schema. Phone re-derived.
+- **Preview.** assets/previews/v57_assassin_f_anim.jpg/.gif.
+
+### holy_knight
+- **Side walk.** An upright heavy armoured march with 8 keys: s1 (long stride, +3°), c1, p1, k1 (knee raised, sx 1.1, -3°), c2 (-3°), a squashed c2 (-5°), p2 and u2. They come from 2 GenerateImage strips:
+  - 649ad369: standing scale ref plus contact/passing.
+  - d8903ee5: long-stride / knee-up march.
+  - IoU vs f0 = [1, .56, .55, .52, .58, .60, .55, .57], max 0.596 ≤ 0.6.
+- **Rejected walk keys.**
+  - 61390747 (d/u strip): every key sat at IoU ≥ .64.
+  - The deep crouch "cr" read wrong for an upright knight.
+- **Shield.** It stays on the near arm, as in the side turnaround and sprite. Every gen asked to push it "in front" but still drew it on the near arm, so it is kept on-model. In the 34 and front views the shield is held forward across the body.
+- **Shield-braced longsword attack.** Shield up, sword wound high, overhead, a diagonal slash down to the left, then a guard with the sword upright behind the shield. Strips:
+  - 997ced79 (side; cuts [575], the neighbour's scabbard tip and boot fragment removed)
+  - 52b98835 (34, faces left)
+  - 9d40810b (front)
+  - 2270e4d5 (back): mirrored with the new v57_keys `flip` option so the shield sits on the on-model arm, cuts [270]. Its 4th figure had turned to the front and is skipped; recover = mid.
+- **Size match.** Per-strip kmul is set from the halo-ring diameter.
+- **Halo fix.** The gens paint the halo as a filled warm glow disc. The new v57_keys `halo_hollow` and `keep_bg_holes` options clear the glow inside each ring ellipse, keeping the ring and the helmet, so it matches the hollow on-model halo. Both options are opt-in, so older classes are unchanged.
+- **Unchanged.** Cell 112x176, pivot [56,165], clips, maps and schema. Phone re-derived.
+- **Preview.** assets/previews/v57_holy_knight_anim.jpg/.gif.
+
+### holy_knight_f
+- **Side walk.** An upright armoured march (bare-headed, hair swinging, shield carried forward) with 8 keys: s1 (long stride, +4°), c1, p1 (-2°), k1 (knee raised, sx 1.1, -4°), c2, a squashed c2 (-3°), p2 and k2 (sx 1.1, +8°). They come from 2 GenerateImage strips:
+  - 97c5e6d1: standing scale ref plus contact/passing.
+  - 4f452396: long-stride / knee-up march.
+  - IoU vs f0 = [1, .586, .53, .595, .584, .59, .544, .564], max 0.595 ≤ 0.6.
+  - s2 was dropped: it scored IoU ≥ .61 at every lean/stretch variant. Run = s1 k1 p1 c2 k2 p2 at lean 5 with lift.
+- **Shield-braced longsword attack.** Shield up, sword wound high, overhead, a diagonal lunge slash, then a guard with the sword upright. Strips:
+  - e10b509c (side, cuts [600])
+  - 29be7399 (34, cuts [600])
+  - ff9a86ff (front)
+  - 9ee4ce18 (back)
+  - Walk strips for 34/front/back: 2eadff21, e004462b, ab273193.
+  - Blade tips that overlapped a neighbour were erased with fix_blade: side_mid (530 460 605 525) and 34_mid (545 415 605 475). This leaves a tiny notch in the side_mid cape.
+- **Impact fit.** With its outstretched blade, the impact lunge was wider than the 96px cell, so pack's width-fit shrank it to 63% height. The side and back impact blades are now rotated toward the ground about the grip with the existing `tuck` op (side +32°, back -20°). Front uses isx .9 and back isx .95. The impact lunge is now 111–126 px tall, a natural crouch at matching head/halo size.
+- **Size match.** Per-key kmul is set from the halo-ring diameter against the view's walk strip. All strips use the `halo_hollow` and `keep_bg_holes` options, so the halo is the on-model hollow ring.
+- **Unchanged.** Cell 96x172, pivot [48,168], clips, maps and schema. Phone re-derived.
+- **Preview.** assets/previews/v57_holy_knight_f_anim.jpg/.gif.
+
+## v58 — holy knight polish
+### holy_knight
+- **Shield now carried forward in the side view (walk, run, attack), to match the 34/front views.** The generator again drew the shield on the near arm, even with references and an explicit prompt (c6901eb0, rejected). So the side view is now composited:
+  - Shield-less GenerateImage side keys with the near forearm raised forward and the fist closed: 361c58f2 (walk), 9984cf80 (long stride / knee-up) and 0fa68207 (one-handed sword attack). 82e17967 was rejected because the sword was held two-handed.
+  - New v58_shield.py cuts the on-model kite shield from the v57 side_std key and places it in front of the torso on each key.
+  - The shield is foreshortened to 0.6 width so it reads as turned forward, with a darker trailing rim for thickness. Its grip sits on the fist, with a small per-key tilt.
+  - The forearm goes in behind the shield. On impact the sword blade is pasted back in front of the shield, so the slash crosses the body.
+- **Side walk.** 8 keys: hns1 (+5°), hnb, hnk1 (knee up), hnd, hna, hnk2 (+3°), hnc, hn0.
+  - IoU vs f0 = [1, .526, .577, .535, .549, .534, .562, .512], max 0.577 ≤ 0.6.
+  - Run = hns1, hnk1, hnd, hna, hnk2, hnc at lean 4–6 with lift.
+- **Side attack.** ready → wind-up (shield forward, sword high) → overhead → impact (lunge slash in front of the braced shield) → recover (sword upright behind the shield rim) → ready.
+- **Idle.** The idle (and the attack's ready bookends) stays the on-model sprite.png pose, with the shield resting on the near arm like the 34/front idle. The shield is raised forward as he sets off or braces.
+- **Unchanged.** Front/34/back; cell 112x176, pivot [56,165], clips, maps and schema. Phone re-derived.
+- **Preview.** assets/previews/v58_holy_knight_anim.jpg/.gif. The preview header now reads its version from the output filename.
+
+### holy_knight_f (v58)
+- **Cape notch fixed.** The notch in the side overhead ("mid") frame came from the v57 blade-tip erase. It is now filled with cape texture cloned from 10–13 px to the left, using the new v58_patch.py with polygons in side_mid key coords.
+- **Back walk sliver removed.** The thin light "sliver" beside the leg in back walk frames 2–5 (and the back run) was the flat grey gen backdrop seen between the sword arm and the body, which the matte had kept opaque. The new v58_bghole.py clears flat, low-chroma, backdrop-coloured enclosed holes: back_p1 lost 1 hole (879 px) and back_c2 lost 2 holes (1125 px). back_c1 and back_p2 were already clean.
+- **Unchanged otherwise.** Side walk IoU is still max 0.595. Cell 96x172, pivot [48,168], clips, maps and schema. Phone re-derived.
+- **Preview.** assets/previews/v58_holy_knight_f_anim.jpg/.gif.
+
+- v58b holy_knight (Oct 22): side-view shield pop removed. Side idle (BREATH squash) and the attack start/end 'ready' frames now use the v58_shield.py shield-forward composite key hn0 instead of sprite.png (which carries the shield on the near arm), so idle -> walk/attack no longer pops. hurt/victory/death side clips (previously old soft v38 tiles with the near-arm shield) were rebuilt from the same composite keys via new opt-in per-tile fx in v57_pack.py (6th plan element dict: tint flash, gold sparks, ember noise dissolve): hurt = white flash + red recoil (hn0, lean back), victory = hn0 -> hnrecover sword-up salute with gentle gold glow + sparks, death = red hit, sag/lean back, ember dissolve top-down to gold sparks (ends empty like before). Other views and the side walk/run/attack frames are unchanged (side walk IoU vs f0 max 0.577). Phone atlases (all 4 views) + previews/v58_holy_knight_anim.jpg/.gif rebuilt. Backups: artbot_tmp/v58/v57_pack_pre_fx.py, players_pre_v58.tar. Known: the hurt/victory/death tiles are procedural fx on composite keys (no new generations); preview header still says "idle from on-model sprite.png" (true for front/34/back only); _f holy knight unchanged.
+
+- v59 (Oct 22): merged origin/artbot2 @ f0663052 (Artbot2 v13+v14; merge-base f308612f0) into artbot, no push. Conflicts: (a) 506 Artbot2-owned building/prop/haunt frames.json (add-faces on both sides; theirs adds faces_note, v13 building back source strings, ghost_wagon faces right vs our v46 front) -> took artbot2's (author ownership; ours had no keys they lacked). (b) 96 player atlases necromancer/necromancer_f/sorcerer/sorcerer_f (albedo/normal/emissive full+phone) -> took artbot2's per Artbot2; OUR frames.json (pivots/pivot_rule/faces, unchanged by them) kept. Verified: all non-walk/attack tiles alpha-IoU>0.97 vs ours (built on our atlases); only tiles 6-13 + 20-27 changed; feet sit on our pivots (lowest px within ~1-5 px of pivot_y; exceptions: sorcerer + sorcerer_f side walk tile 12 floats ~11 px (forward-pitched stride), necromancer_f attack tile 27 dips ~4 px below in 34/side/back). (c) manifest.json -> tools/artbot2/merge_manifest.py --side artbot, identical to our merge_manifest_artbotside.py: 274 entries, 0 of ours lost (hordes 32, player 11, lords 4, stalkers 30), only the 24 Artbot2 building entries changed. barbarian/assassin/holy_knight (+_f) untouched. Preview assets/previews/v59_all_classes_walk.gif (10 classes, side+front walk, feet-aligned). Looks off: necromancer(+_f) and sorcerer(+_f) side walk mid-stride frames pitch the whole body ~25-30 deg forward (rigid tilt, reads as toppling); those 4 classes read murkier/greener than the other 6; Artbot2 committed two __pycache__ .pyc files (assets/sprites/src/__pycache__). art/ tree: 4 classes' atlases synced from web-art (backup artbot_tmp/v59/players_pre_v59.tar).
+
+- v61 (Oct 22): merged origin/artbot2 @ 88b5d2e6 (Artbot2 v16 necro/sorc M+F rebuilt with an ArtBot-style key-pose template, tools/artbot2/anim_template.py) into artbot, no push; no conflicts, 0 deletes. Only necromancer/_f, sorcerer/_f (idle/walk/run/attack tiles 0-27, full+phone) + 4 tools/artbot2 files changed; frames.json only gained an "anim.artbot2_v16" note (cell/pivot_px/pivot_rule/faces/clips identical to ours); other 6 classes byte-identical. Feet: idle/walk/attack tiles bottom at pivot_y-1; run tiles 15/16/18/19 lifted 5/8 px (airborne, intended). Side walk alpha-IoU vs f0 (ours <=0.6, holy_knight max 0.577): necromancer max 0.906 (mean f1-7 0.815), necromancer_f 0.885 (0.80), sorcerer 0.911 (0.82), sorcerer_f 0.94 (0.82) -> ALL >0.65; the walk is 4 key poses each held 2 frames (f1~f0, f5~f4), legs mostly hidden by robes. Front walks IoU 0.73-0.96 (barely move); back 0.83-0.95. Eye check at 2x: v16 is far better than v15 (crisp, on-model faces/staff/skull lantern/book glow, no smear or blur, no whole-body toppling); attacks read well (staff raise + green skull burst; book cast with blue bolt). Weak: choppy 4-pose side stride, near-static front/back walks, light staff/backdrop sliver beside the leg on necromancer(+_f) side walk frames 2-3/6-7. Previews: previews/v61_necro_sorc_anim.gif (4 classes side walk/front walk/side attack, 1078x865, 1.40 MB), previews/v61_all_classes_walk.gif (10 classes side walk, 1970x280, 0.86 MB). art/ tree synced (backup artbot_tmp/v61/players_pre_v61.tar).
+
+- v62 (Oct 22): necromancer, necromancer_f, sorcerer, sorcerer_f walk + run (all 4 views) rebuilt by ArtBot to the v57 standard. Artbot2 v16 idle/attack/hurt/victory/death tiles kept (only re-encoded by the pack, ~1 premultiplied level). Each view's 8 walk frames come from distinct GenerateImage key poses (free; v16 frames + turnarounds as refs; no Pollen), cut with v57_keys.py, cleaned with v58_bghole + new v62_defringe.py (tones down the light cream hem/halo edge band), colour-matched to the v16 idle (v57_pack tone_ref 'idle'), feet on our pivots, normal/emissive + phone atlases rebuilt. New tools in template2d/anim: v62_eval.py (key IoU matrix + sheet), v62_fit.py (lean/scale search under an IoU target), v62_defringe.py, v62_mirlow.py (mirrors the coat+boots below 58% height about the boots' centre so the other leg leads in front/back keys without moving the book hand; union cross-fade at the seam). Walk alpha-IoU vs f0 (f1..f7):
+  necromancer (c3c11a72d): side max .598 [.577 .566 .568 .588 .598 .591 .578]; front .66-.78; 34 .70-.82; back .60-.78. Staff-crutch shamble (lean <=6 deg on tiles), staff plants, lantern swing; the side-walk light sliver is gone (new keys + bghole).
+  necromancer_f (ebe4d08a5): side max .591; front .59-.73; 34 .64-.84; back .53-.76. front fa1/fa3 are near-twin gens (IoU .94) told apart only by shoulder tilt.
+  sorcerer (6a3fb499d): side max .595 [.595 .566 .567 .559 .543 .556 .575]; front .61-.85 (fb2->fb3 .85); 34 .70-.87; back .59-.79. Front 4 strips, other-leg half via v62_mirlow; upright glide, leans <=4.
+  sorcerer_f (772ce8eea): side max .586 [.566 .514 .445 .416 .586 .567 .5]; front .65-.78; 34 .66-.81; back .53-.71. 3 side + 3 34 strips (a 34 strip with near-twin poses was replaced); side stride keys +4% (c1 +7%) so the glide keeps its height; side f0 is the feet-together passing pose.
+  Runs: run6k (6 keys, lift 0/5/9). Previews (4424fa481): previews/v62_necro_sorc_walk.gif (4 classes x side/front/back, 0.60 MB), previews/v62_all_classes_walk.gif (10 classes side walk, 0.50 MB). Backups: artbot_tmp/v62/players_pre_v62.tar, v57_cfg_pre_v62.py, v57_pack_pre_v62.py, keys_raw/. Honest vs v57: side walks meet <=0.6 and read as real 8-pose strides; front/34 IoU stays high (.6-.87) because long robes hide most of the leg silhouette, so front/back motion comes from hem swing, boot alternation, head bob and shoulder tilt rather than big silhouette change; v62_mirlow halves can show a faint seam at the coat flare; tile tone is matched by mean but gens are slightly crisper/browner than the v16 idle.
+
+## v63 (2026-10-22 ~21:50 MDT): Map Bot speed + FX (ref mapbot 8e190314d). build-dev3.sh untouched.
+- Speed 1 (8ea655267): <name>.webp + <name>.avif next to tatter.png / land-cracks.jpg / npc-*.png (Pillow 12.3; webp q86 a95, land-cracks q80; avif q70).
+  tatter 453925 -> webp 144664 / avif 129004 (PSNR 37.9/38.1, alpha max diff 0/9). land-cracks 213790 -> 161960 / 175461 (36.6/41.7).
+  npc-* 1566099 total -> webp 291868 / avif 209202 (PSNR 33.9-37.6; webp alpha max diff 1). Eye-checked (artbot_tmp/v63/parity.jpg).
+- Speed 2 (913e811bf): the "player view sheet without phone" = views/<v>/sprite.png (classAvatarArt DOM hero). Added views/<v>/sprite.webp (full, q88) + views/<v>/phone/sprite.webp (256 px tall; hero shows at ~61-120 css px) for all 10 classes + avatar x side/front/34/back (avatar has no side) = 43 views.
+  43 sprite.png 20.08 MB -> sprite.webp 2.75 MB, phone/sprite.webp 0.52 MB (back e.g. sorcerer 429599 -> 61684 / 10.7K). Min visible PSNR 37.8. Phone atlas_*.webp already existed for every view. sheet.png (class roots) not used by Map Bot; left as is.
+- Speed 3 (bba42f6f5): KTX2 via toktx 4.4.2 (KTX-Software release binary, /workspace/tools/ktx). atlas_albedo/emissive -> ETC1S (clevel 2, qlevel 192), atlas_normal -> UASTC q2 RDO 1.0 + zstd 19, linear OETF.
+  Player atlases full + phone (258 files, no mips: frame bleed); terrain from mapbot 8e190314d assets/terrain/** (52 files, --genmipmap) written to artbot assets/terrain/<same path>.ktx2 (no manifest edits; webp/jpg/manifest stay on mapbot).
+  Download bytes webp -> ktx2: player albedo full 4.32 -> 6.41 MB, phone 3.86 -> 4.51; emissive 0.21 -> 0.78 / 0.12 -> 0.49; normal 0.43 -> 2.88 / 0.22 -> 1.85; terrain albedo 2.61 -> 2.32 / 0.69 -> 0.76; terrain normal 15.81 -> 16.79 / 4.00 -> 4.25. Total 32.28 -> 41.03 MB.
+  GPU memory is the win: RGBA8 ~566 MB -> ~146 MB for the full set (1 B/px transcoded vs 4 B/px, terrain + mips). Decoded parity (ktx extract): albedo 35.4 dB, normal 40.5, terrain 39.2. Map Bot needs KTX2Loader + basis transcoder (not in vendor yet).
+- FX (e82e1f77b), under assets/sprites/fx (Map Bot's sprites25d paths) + manifest entries:
+  fx/loot_beam: beam 64x256 greyscale on black (additive, tint by rarity; pivot bottom-centre), glint_band 64x64 (scroll up the beam), glint_strip 8x32px star twinkle + glint_strip.json. Procedural.
+  fx/loot_pop: coin/gem/rune/bone 32px .png/.webp (1px dark outline, contrast lift), 4-cell atlas + frames.json, rune emissive, 128 masters in _src. Free GenerateImage dd8728d3af30e4ca.
+  ravens/raven_circle: 8 frames 128 cells, seen from below, one CCW orbit r=26 px with 2 wingbeats (span foreshortening), pivot = orbit centre; flat normal. GenerateImage 618a301682d859c6 + procedural orbit.
+  fx/area_banner: ornament 512x64 + @2x 1024x128, transparent, exact mirror (max diff 0), tinted #dccba4 (banner text). GenerateImage 0030de26609b6bc3; arms stretched about 2.3x horizontally to fit 8:1.
+  Preview: previews/v63_mapbot_fx.jpg. Tools: artbot_tmp/v63/{speed1,speed2,ktx,fx,prev}.py. manifest backup artbot_tmp/v63/manifest.json.bak.
+- v63 correction: GPU RGBA8 total for the KTX2 set is ~582 MB (base levels, no mips), not ~566; transcoded ~146 MB.

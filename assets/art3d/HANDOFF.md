@@ -137,3 +137,58 @@ chest_common/rare/epic (closed,opening,open,loot_burst), mimic (idle,snap_open,c
 - v48 (2026-10-19 ~07:10 MDT): QA-v47-delta fix pass (tasbot). N1: per-view "faces" on painted buildings, set by eye per sheet: 34 = "right" (full + phone + root) for collapsed_chapel n/m/w, collapsed_church_m, burned_manor_m, ruined_gatehouse_m, plus (checked the same way) plague_house n/m/w, burned_tavern n/m/w, tithe_barn_m, gallows_square_m, bell_tower_m, sagging_watchtower n/m/w (the tower is near-symmetric: low confidence). rotted_mill 34 stays "left"; every side view stays "left". This sticks: build_bldg_v2.py FACES table. Pivots: repack.py pivot x = stance centre = median over the idle frames of the mid of the solid (alpha >= 0.4) bottom-6% band (the qa_scan foot_cx definition), same rule in every view, so a mirrored view swaps symmetrically about the feet. All re-packed template2d characters (players, NPCs, hordes, lords, Stalkers) were re-unified. Idle/walk foot offset by qa_metrics: was 18 entity/res over 0.15 m (bone skirmisher 0.42, Belial 0.43, Leviathan 0.25, long_man 0.26), now 4, all <= 0.18 m. Leftovers: run-clip stride lean (necro_f/sorc_f) and 2 phone 34 idles where a staggered far foot drops out of the 6% band at 128 px. N3: hit-flash sparks now count in the repack extents (only 1-5 px specks are dropped), so qa_cuts went from 6 to 0. N2: phone_atlas.py scales each full-size tile (no re-crop, no whole-atlas resample), with the pivot scaled by the exact per-axis factor, so normalised pivots are identical to full (checked: 0.0000 diff). Regenerated every character phone atlas; building/clutter phones are an exact 50% per tile already. Player height: the runtime draws height_m == front cell height, so fit_heights.py now writes manifest/frames/info height_m = billboard (cell) height and figure_height_m = spec (visible feet to head). Players are now 1.75 (were 1.45-1.50), NPCs 1.7/1.8, enemies, lords and Stalkers likewise (80 entries). All builders call it at the end. Fly_court elite: already on its old 34 (no flaming sword) since v46; verified by eye. Haunt portraits: portrait_haunt.py (most visible frame on the dark portrait bg) -> sprites/haunts/*/portrait.webp + manifest .portrait (11). Old views: the previous atlases are in git at a039105b (not duplicated into _archive this time: re-pack only, art unchanged). Preview: previews/v48_pivots.jpg.
 - v49 (2026-10-19 ~07:55 MDT): QA-v48-delta fix pass (tasbot). sagging_watchtower n/m/w 34 faces restored to "left" (full + phone + root); build_bldg_v2.py FACES table updated (watchtower removed from the right list). Pivots: new shared stance.py — robust both-feet centre = bottom 15% band, mid of the outer edges of the largest contact blobs (area >= 35% of the biggest, so a cape tip / flaming sword tip / lone hind foot does not own the pivot), median over each clip's frames, then median across all non-death clips → one pivot per view. repack.py uses it; phone atlases still derived per-tile from full. All 80 characters re-unified + fit_heights. Both-feet offs on the listed targets (Belial back, bone skirmisher back + injured, drowned_tide elite 34, necro_f/sorc_f run, long_man 34, fly_court caster 34 injured): all ≤0.05 m idle/walk/run/injured. Extent-mid footband at 10–15% (tasbot qa_footband/qa_atlaspops) also clears bone back, long_man 34, drowned elite 34, necro run, fly caster injured; Belial/Leviathan/Beelzebub still read 0.3–0.4 m on extent-mid because a weapon tip sits in the band — both-feet and the visible body stay centred. Leftover: bone_file skirmisher front/34/side injured (−0.27 to −0.70 m) — collapsed pose puts the lowered head in the foot band as the dominant blob; back injured is fine. bell_tower_m stair (N-c): not a clean flip — mirroring 34/side puts the stair on the right flank (matches front) but moves the lit window (the faces=right cue) to the left; needs a repaint, noted only. Cuts still 0. Preview: previews/v49_pivots.jpg.
 - v50 (2026-10-19 ~08:05 MDT): bell_tower n/m/w rebuilt from New TaskBot buildings_v3 front + 34_v3 + side_v3 (stair on the RIGHT face in all three; MAPPING updated). build_bldg_v2 prefers *_v3 > *_v2 > base. Game scale 0.5 (height_m 11.0, real 22 m). faces per view (checked by eye): front/34/side/phone = left (front amber window on image-left in 34/side; stair on the right). Root faces=left. Back = mirror of front (unchanged). Phone atlases + manifest entries for _n/_m/_w. Preview: assets/previews/v50_bell_tower.jpg. FACES table: bell_tower removed from the right list.
+- v51 (2026-10-19 ~08:55 MDT): QA-v50-delta pivot fix (N-a / L5 / N-d). stance.py rewritten: foot blobs labelled as 2-D connected components on the bottom-band alpha (not a column projection), so tails/capes/weapon tips no longer merge with feet; drop the 35% area cutoff — pick the two lowest-reaching leg-like blobs, reject thin tips and very-wide horizontal strips (cape hem / tail / blade); foot-weighted blob centres; body-mass fallback when mid is far from the torso (25–70% height). View pivot = median of locomotion clips only (idle/walk/run); injured/hurt/attack get their own per-clip median and are re-centred onto the view pivot in repack. Thresholds use figure opaque width (Fw), not cell width (translation-invariant across repack). All 80 characters re-unified + phone atlases re-derived per-tile from full. bell_tower mirrored-view stair (known Low) left alone — needs a runtime change, not art.
+
+Targets (body / IoU silhouette shift):
+- Leviathan 34↔side: bodyΔ −0.004 m, IoU 34>side +0.06 m (was ~0.67 m; side was not re-centred).
+- Belial 34↔back: bodyΔ −0.001 m, IoU 34>back +0.00 m (was ~0.8 m body; pivot was on the cape hem).
+- Belial/Leviathan all views body_off ≈0; Beelzebub kept ≤0.08 m IoU.
+- necro_f 34 run: em15 −0.043 / em10 −0.062 (raised foot still widens the 10% band; IoU run max +0.04).
+- bone skirmisher back: em15 −0.109, em10 +0.359 (10% still catches one hind foot — pose limit; IoU 34>back −0.02).
+- ash elite 34 injured stance +0.008 (was −0.19); fly elite front injured stance −0.006 (was −0.17).
+
+Preview: assets/previews/v51_pivots.jpg (before v49 / after, Leviathan + Belial + necro_f + ash/fly elite injured).
+- v52 (2026-10-19 ~09:20 MDT): QA-v51-delta N-f / N-g. stance.py prefers the 2-D foot mid whenever ≥2 clean leg-like blobs remain (bipeds + quadrupeds); torso fallback only on cape/tail/blade merges (wide strips); when feet and torso disagree by >0.08·Fw (~0.15 m) blend toward feet (0.75/0.25), or body-heavy (0.30/0.70) when a wide merge was seen. Injured still uses its own per-clip median and is re-centred onto the locomotion pivot. All 80 characters re-unified + phone atlases re-derived from full. N-g: iron_shades skirmisher + bone_file elite front got a lower-body midtone lift + cool rim (legs readable on dark ground; L≥40 figure height = 100% of figure_height_m).
+
+Before → after (v51 c1867058 → v52):
+- feet>0.15 m rows (em15 AND both-feet, same side): loco 44→18, injured 29→25 (remaining mostly lords cape/tail/blade + drowned hem; real foot slides fixed below).
+- Leviathan 34↔side bodyΔ −0.004, IoU 34>side +0.06 (v51 body win kept).
+- Belial 34↔back bodyΔ −0.028, IoU 34>back +0.02 (v51 body win kept); 34↔side bodyΔ −0.059 / IoU +0.24.
+- bone skirmisher back: em15 +0.013 / em10 +0.48 (15% clears ≤0.1; 10% still one hind foot).
+- ash elite side injured: em15/bf +0.10 (was +0.27).
+- the_long_man 34: body +0.096, em15/bf ≈0 (was body~0 / em15 regress under v51 torso).
+- Beelzebub atlas IoU max 0.10 kept.
+
+Preview: assets/previews/v52_pivots.jpg.
+- v53 (2026-10-19 ~09:50 MDT): QA-v52-delta M6 / N-d. Keep v52 foot-mid for idle/walk/run. Collapsed clips (injured/hurt/hit) and chain_lady use the v51-style torso centre; collapsed frames are re-centred onto the loco pivot by torso. Cross-view body-jump guard: if feet pivots would make pairwise body_off jump >0.15 m (0.10 m for Leviathan and bone_file skirmisher), that view falls back to torso. All 80 characters re-unified + phone from full. Belial 34↔side left alone (lean in the art).
+
+Rendered-style body jump (4 cm grid IoU, v52 → v53):
+- ash elite injured: 0.44 → 0.08; 34 injured body offset ≈0 (was +0.26)
+- fly elite injured: 0.44 → 0.08
+- bone skirm injured: 0.96 → 0.16; idle: 0.48 → 0.24
+- bone elite injured: 0.32 → 0.12
+- ash caster / fly caster injured: 0.16 → 0.08 / 0.04
+- chain_lady idle: 0.24 → 0.12
+- Leviathan worst: 0.20 → 0.12
+- velvet elite / fly elite back injured stance on torso ≈0
+- Belial 34↔side still 0.24 (art lean)
+
+Preview: assets/previews/v53_pivots.jpg.
+
+---
+# Handoff Note (v54)
+- **Bot:** ArtBot
+- **Task:** v54 QA-v53 final pivot pass — bone_file minimax feet↔torso; iron grunt leg lift
+- **Branch / worktree:** artbot (/workspace/lifecraft/web-art)
+- **What changed:** template2d/stance.py minimax_view_pivots (9-step feet↔torso, IoU+em15, body≤0.15 m); repack.py wires it for bone_file skirmisher/caster/elite; chain_lady torso; injured=v53; iron_shades grunt front leg midtone+rim lift; all chars re-unified + phone; preview v54_pivots.jpg.
+- **Body (4 cm atlas IoU):** bone skirm idle 0.24 / inj 0.16; bone elite idle 0.08; bone caster idle 0.16; Belial 0.24; rest ≤0.20 as v53.
+- **Ready to merge?** no — do not push; parent/user pushes after review.
+
+---
+# Handoff Note (v55)
+- **Bot:** ArtBot
+- **Task:** v55 QA-v54 pivot close-out — rendered metric; revert skirm/elite to v53; keep caster v54; grunt side lift
+- **Branch / worktree:** artbot (/workspace/lifecraft/web-art)
+- **What changed:** template2d/rendered_metric.py (tasbot harness copy); stance/repack minimax uses rendered body≤0.20; bone skirm+elite kept v53; caster kept v54; fly caster + iron skirm reverted to v53; iron grunt side leg lift; phone re-derived for touched ents; preview v55_pivots.jpg.
+- **Pivot work closing.** Residuals: loco feet rows ~35 (excl. chain_lady still >26); bone elite 0.20 art lean; caster walk body +1 cell vs v53; open Lows listed in NOTES.
+- **Ready to merge?** no — do not push.

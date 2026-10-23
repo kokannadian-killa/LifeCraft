@@ -7,6 +7,7 @@
 // radar ping (worldfx flares a beam when the ring passes it). prefers-reduced-motion: no camera nudge / vignette pulse.
 import * as THREE from "./vendor/three.module.min.js";
 import { peek, makeBillboard } from "./sprites25d.js";
+import * as RV from "./ravens3d.js";
 
 const RM = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const JCFG = {
@@ -31,6 +32,42 @@ function tex() {
 }
 const addMat = (map, color, op = 1, side = THREE.DoubleSide) => new THREE.MeshBasicMaterial({ map, color, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending, fog: true, side });
 const ptsMat = (color, size) => new THREE.PointsMaterial({ size, map: tex().glow, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: true, vertexColors: false });
+// r8b: ArtBot v63 FX art: loot_pop icons, ravens/raven_circle, fx/area_banner ornament. Each loads once; until it decodes
+// (or if it 404s) the procedural version is used, so a missing asset never blanks an effect. Draw calls are unchanged.
+const ART = { pop: null, raven: null, tried: false };
+function art() {
+  if (ART.tried) return ART; ART.tried = true;
+  const L = new THREE.TextureLoader(), ld = (u, cb) => L.load(u, (t) => { t.colorSpace = THREE.SRGBColorSpace; cb(t); }, undefined, () => {});
+  ld("assets/sprites/fx/loot_pop/atlas_albedo.webp", (t) => { ART.pop = t; });
+  ld("assets/sprites/ravens/raven_circle/atlas_albedo.webp", (t) => { t.repeat.set(1 / 8, 1); ART.raven = t; });
+  // banner ornament: CSS image-set picks @2x on high DPR; preload the one it will pick so the first banner never shows a gap
+  const im = new Image(); im.onload = () => { ART.orn = true; }; im.src = "assets/sprites/fx/area_banner/ornament" + ((window.devicePixelRatio || 1) > 1.5 ? "@2x" : "") + ".webp";
+  return ART;
+}
+// loot_pop atlas: 4 x 32 px cells (coin, gem, rune, bone); per-point cell via attribute aF, one shared program.
+const ICON = { coin: 0, gem: 1, rune: 2, bone: 3 };
+function iconMat(size) {
+  const m = new THREE.PointsMaterial({ size, map: ART.pop, transparent: true, depthWrite: false, alphaTest: 0.08, fog: true });
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = "attribute float aF;\nvarying float vF;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n  vF = aF;");
+    sh.fragmentShader = "varying float vF;\n" + sh.fragmentShader.replace("#include <map_particle_fragment>", "#ifdef USE_MAP\n  diffuseColor *= texture2D(map, vec2((gl_PointCoord.x + vF) * 0.25, 1.0 - gl_PointCoord.y));\n#endif");
+  };
+  m.customProgramCacheKey = () => "lcPopIcon"; return m;
+}
+// raven_circle: 8 x 128 px cells of one raven seen from below (faces up), cell k = bird at angle k*45deg on a 26 px orbit
+// around the cell centre, flying counter-clockwise. One flat quad per bird: pick the cell for the bird's orbit angle, rotate
+// by the remainder, and shift the quad back by the baked offset so the bird sits exactly on our world orbit.
+const RC = { size: 3.2, off: 26 / 128 };
+function circleBird(i) {
+  const t = ART.raven.clone(); t.needsUpdate = true;
+  const mat = new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.05, depthWrite: false, side: THREE.DoubleSide, fog: true });
+  const node = new THREE.Group(), q = new THREE.Mesh(tex().disc, mat); q.scale.setScalar(RC.size); q.renderOrder = 4; node.add(q);
+  const b = { node, q, art: true, face: 0, i,
+    update() { const a = b.face - Math.PI / 2, s = Math.PI / 4, f = Math.round(a / s), d = RC.size * RC.off;
+      t.offset.x = (((f % 8) + 8) % 8) / 8; q.rotation.z = a - f * s; q.position.set(-Math.cos(a) * d, -Math.sin(a) * d, 0); },
+    release() { if (node.parent) node.parent.remove(node); mat.dispose(); t.dispose(); } };
+  return b;
+}
 function drop(o) { if (!o) return; if (o.parent) o.parent.remove(o); if (o.geometry && o.geometry !== TX.disc && o.geometry !== TX.cyl) o.geometry.dispose(); if (o.material) o.material.dispose(); }
 
 // ---------- rings (ground shockwave / radar ping) ----------
@@ -51,10 +88,11 @@ function tickRings() {
 }
 
 // ---------- loot-pop orbs: burst up from the chest, then home into the avatar ----------
-export function pop(x, y, col, n = 3) {
+export function pop(x, y, col, n = 3, icons) {
   if (!J.R) return; n = Math.max(1, Math.min(8, n));
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
-  const p = new THREE.Points(g, ptsMat(col, 0.7)); p.frustumCulled = false; p.renderOrder = 4; J.R.world.add(p);
+  const ic = ART.pop && icons && icons.length; if (ic) g.setAttribute("aF", new THREE.BufferAttribute(Float32Array.from({ length: n }, (_, i) => ICON[icons[i % icons.length]] || 0), 1));
+  const p = new THREE.Points(g, ic ? iconMat(0.85) : ptsMat(col, 0.7)); p.frustumCulled = false; p.renderOrder = 4; J.R.world.add(p);
   const orbs = []; for (let i = 0; i < n; i++) { const a = (i / n) * 6.28 + Math.random() * 0.6; orbs.push({ d: i * 80, ax: x + Math.cos(a) * (0.8 + Math.random()), ay: y + Math.sin(a) * (0.8 + Math.random()), az: 2.4 + Math.random() * 1.1, hit: false }); }
   J.pops.push({ p, x, y, col, orbs, t0: now(), ms: 1150 }); J.stats.pops++;
 }
@@ -89,6 +127,8 @@ const STYLE = `
 .lc-jb{position:absolute;left:50%;top:22%;transform:translate(-50%,0);text-align:center;color:#dccba4;opacity:0;transition:opacity .7s ease,letter-spacing 2.4s ease;letter-spacing:.08em;font:600 22px/1.2 Georgia,"Times New Roman",serif;text-shadow:0 0 8px #000,0 0 22px rgba(140,90,40,.6)}
 .lc-jb small{display:block;font-size:11px;letter-spacing:.42em;text-transform:uppercase;color:#9d8f78;margin-bottom:6px}
 .lc-jb i{display:block;font-style:normal;font-size:12px;color:#7d6a50;letter-spacing:.3em;margin-top:6px}
+.lc-jb em{display:block;height:28px;margin:6px auto 2px;width:min(400px,84vw);background:url(assets/sprites/fx/area_banner/ornament.webp) center/contain no-repeat;background-image:-webkit-image-set(url(assets/sprites/fx/area_banner/ornament.webp) 1x,url(assets/sprites/fx/area_banner/ornament@2x.webp) 2x);background-image:image-set(url(assets/sprites/fx/area_banner/ornament.webp) 1x,url(assets/sprites/fx/area_banner/ornament@2x.webp) 2x);filter:drop-shadow(0 0 5px #000)}
+.lc-jb.orn i{margin-top:0}
 .lc-jb.on{opacity:1;letter-spacing:.16em}
 `;
 function layer() {
@@ -191,14 +231,21 @@ const RARE = { rare: 1, epic: 2, legendary: 3 };
 function tickCircle(F, dt) {
   const me = J.R.me; let best = null, bd = JCFG.circleRange;
   if (F && !F.stage) for (const o of F.chests.values()) { if (!RARE[o.rarity] || F.opening.has(o.id)) continue; const d = Math.hypot(o.x - me[0], o.y - me[1]); if (d < bd) { bd = d; best = o; } }
-  const C = J.circ;
+  const C = J.circ, cw = J.R.camW ? { x: J.R.camW[0], y: J.R.camW[1], z: J.R.camW[2] } : null;
   if (C && (!best || best.id !== C.id)) { C.leave = C.leave || now(); }
-  if (C && C.leave) { const k = (now() - C.leave) / 1200; C.birds.forEach((b) => { b.node.position.z += dt * 4; b.r += dt * 6; }); if (k >= 1) { C.birds.forEach((b) => b.release()); J.circ = null; } }
-  if (!J.circ && best) { const def = peek("ravens", "raven"); if (def && !def.disposed) { const birds = [0, 1].slice(0, RARE[best.rarity] >= 2 ? 2 : 1).map((i) => { const b = makeBillboard(def, { i: i + 3, heightScale: 1.7, shadow: false, clip: "glide", puppet: { bob: 0, lean: 0 } }); b.play(b.has("glide") ? "glide" : "fly"); b.r = 2.6 + i * 0.5; J.R.world.add(b.node); return b; }); J.circ = { id: best.id, o: best, birds, t: Math.random() * 6 }; } }
+  if (C && C.leave && (now() - C.leave) / 1200 >= 1) { if (C.flock) RV.releaseFlock(C.flock); else C.birds.forEach((b) => b.release()); J.circ = null; }
+  // r8b: the raven flock (ravens3d.js: Catmull-Rom loops, banking, flap/glide, perches). v63 raven_circle is only the
+  // fallback for when the raven sheet is missing (ArtBot is redrawing the ravens with full flight clips + views).
+  if (!J.circ && best) { const def = peek("ravens", "raven");
+    if (def && !def.disposed) { const flock = RV.makeFlock(J.R, J.R.world, { x: best.x, y: best.y }, Math.min(RV.RCFG.max, RARE[best.rarity]), def, hashS(best.id)); J.circ = { id: best.id, o: best, flock, birds: flock.birds, t: 0 }; }
+    else if (def === null && ART.raven) { const birds = [0, 1].slice(0, RARE[best.rarity] >= 2 ? 2 : 1).map((i) => { const b = circleBird(i); b.r = 2.6 + i * 0.5; J.R.world.add(b.node); return b; }); J.circ = { id: best.id, o: best, birds, t: Math.random() * 6, art: true }; } }
   const D = J.circ; if (!D) return;
-  D.t += dt; const cw = J.R.camW ? { x: J.R.camW[0], y: J.R.camW[1] } : null;
+  D.t += dt;
+  if (D.flock) { RV.tickFlock(D.flock, dt, cw, !!D.leave); return; }
+  if (D.leave) D.birds.forEach((b) => { b.node.position.z += dt * 4; b.r += dt * 6; });
   D.birds.forEach((b, i) => { const a = D.t * (0.75 + i * 0.12) + i * Math.PI; if (!D.leave) b.node.position.set(D.o.x + Math.cos(a) * b.r, D.o.y + Math.sin(a) * b.r, 3.4 + 0.35 * Math.sin(D.t * 1.3 + i)); else { b.node.position.x = D.o.x + Math.cos(a) * b.r; b.node.position.y = D.o.y + Math.sin(a) * b.r; } b.face = a + Math.PI / 2; b.update(dt, cw); });
 }
+const hashS = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 100003; return h / 100003 + 0.01; };
 
 // ---------- new-area vignette (named parks / woods / graveyards / waters from the realm features) ----------
 const KIND = { wood: "The Wood", grave: "Graveyard", field: "Fields", park: "Grounds", area: "Still Waters", garden: "Grounds" };
@@ -221,7 +268,8 @@ function vignette(kind, ms) {
 export function areaBanner(name, kind) {
   const L = layer(); if (!L) return; J.bannerAt = now(); J.stats.areas++;
   vignette("", 2600);
-  const b = document.createElement("div"); b.className = "lc-jb"; b.innerHTML = `<small>You enter</small><span></span><i>— ✦ ${KIND[kind] || ""} ✦ —</i>`; b.querySelector("span").textContent = name; L.appendChild(b);
+  const b = document.createElement("div"); b.className = ART.orn ? "lc-jb orn" : "lc-jb";
+  b.innerHTML = ART.orn ? `<small>You enter</small><span></span><em></em><i>${KIND[kind] || ""}</i>` : `<small>You enter</small><span></span><i>— ✦ ${KIND[kind] || ""} ✦ —</i>`; b.querySelector("span").textContent = name; L.appendChild(b);
   requestAnimationFrame(() => b.classList.add("on")); setTimeout(() => b.classList.remove("on"), 2700); setTimeout(() => b.remove(), 3600);
 }
 function tickArea(s, me) {
@@ -243,9 +291,9 @@ export function ping(force) {
 
 // ---------- events ----------
 function init() {
-  if (J.inited) return; J.inited = true;
+  if (J.inited) return; J.inited = true; art();
   window.addEventListener("lifecraft:haunt", (e) => { try { const d = e.detail || {}; if (!d.pos || !J.s || !J.s.toM) return; const [x, y] = J.s.toM(d.pos.lat, d.pos.lng); hauntFlash(x, y, !!d.big); } catch {} });
-  window.addEventListener("lifecraft:hauntclaimed", (e) => { try { const d = e.detail || {}; if (!d.pos || !J.s || !J.s.toM) return; const [x, y] = J.s.toM(d.pos.lat, d.pos.lng); ring(x, y, 0xcfc4ff, { r0: 0.3, r1: 5, ms: 800, op: 0.8 }); pop(x, y, 0xb59cff, 3); toast(x, y, 1.8, "Banished", "", JCFG.hauntCol); } catch {} });
+  window.addEventListener("lifecraft:hauntclaimed", (e) => { try { const d = e.detail || {}; if (!d.pos || !J.s || !J.s.toM) return; const [x, y] = J.s.toM(d.pos.lat, d.pos.lng); ring(x, y, 0xcfc4ff, { r0: 0.3, r1: 5, ms: 800, op: 0.8 }); pop(x, y, 0xb59cff, 3, ["bone"]); toast(x, y, 1.8, "Banished", "", JCFG.hauntCol); } catch {} });
 }
 // Chest / cache opening (called by worldfx at the burst moment; render only)
 const RWORD = { common: "Chest opened", uncommon: "Chest opened", rare: "Rare chest!", epic: "Epic chest!", legendary: "Legendary chest!" };
@@ -253,7 +301,7 @@ export function chestBurst(o, col) {
   const cache = o.kind === "cache", r = RARE[o.rarity] || 0;
   ring(o.x, o.y, col, { r0: 0.4, r1: cache ? 3.5 : 4 + r * 1.5, ms: 650, op: 0.95 });
   if (r >= 2) ring(o.x, o.y, 0xffffff, { r0: 0.3, r1: 2.5 + r, ms: 500, op: 0.5, delay: 90 });
-  pop(o.x, o.y, col, cache ? 2 : 1 + r + (r >= 3 ? 2 : 0));
+  pop(o.x, o.y, col, cache ? 2 : 1 + r + (r >= 3 ? 2 : 0), cache ? ["rune", "coin"] : r >= 2 ? ["gem", "coin", "coin"] : ["coin"]);
   toast(o.x, o.y, 1.7, cache ? "Cache unearthed" : RWORD[o.rarity] || RWORD.common, cache ? "" : "r-" + o.rarity, col);
   kick(JCFG.kickPx * (cache ? 0.7 : 1 + r * 0.35));
 }

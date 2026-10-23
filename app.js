@@ -1209,9 +1209,13 @@ window.lcPlayerLook = playerLook; // live source of truth for mapsprites.js (the
 function classAvatarArt(cls, gender, view) {
   const slug = AVATAR_SLUG[cls];
   const name = !slug ? "avatar" : gender === "female" && !classAvatarArt.noF[slug] ? slug + "_f" : slug;
-  return `assets/sprites/player/${name}/views/${view || "back"}/sprite.png`;
+  // r8b: ArtBot v63 WebP (sprite.png ~430 KB -> sprite.webp ~50 KB, phone/sprite.webp ~10 KB); PNG when the WebP 404s / won't decode
+  const dir = `assets/sprites/player/${name}/views/${view || "back"}/`, webp = dir + (classAvatarArt.phone() ? "phone/" : "") + "sprite.webp";
+  // integrate-v63: full-path template for the PNG fallback (a bare "sprite.png" literal makes deploy_refcheck demand sprite.png in every loaded dir: lords/hordes)
+  return classAvatarArt.noWebp[webp] ? `assets/sprites/player/${name}/views/${view || "back"}/sprite.png` : webp;
 }
-classAvatarArt.noF = {};
+classAvatarArt.noF = {}; classAvatarArt.noWebp = {};
+classAvatarArt.phone = () => { if (classAvatarArt.ph == null) { try { classAvatarArt.ph = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) <= 820; } catch { classAvatarArt.ph = false; } } return classAvatarArt.ph; };
 function charArt(cls, level, gender) {
   // Pick the highest art tier the level has reached; every key in the map is a real file (10..80, 100 = top art).
   const pick = Math.max(10, Number(level) || 0);
@@ -2005,7 +2009,7 @@ const gl3d = { mod: null, loading: false, failed: false, full: false, stats: nul
 (function preload3d() {
   const cs = document.currentScript, q = cs && cs.src ? new URL(cs.src).search : "", v = /^\?v=[0-9a-f]{7,}$/i.test(q) ? q : "";
   const go = () => { try {
-    const mods = ["realm3d.js", "vendor/three.module.min.js", "overlay3d.js", "worldfx.js", "rural3d.js", "haunts.js", "mapsprites.js", "ambient3d.js", "sprites25d.js", "buildings25d.js", "terrain3d.js", "backdrop3d.js", "art3d.js", "juice3d.js", "vendor/BufferGeometryUtils.js"]
+    const mods = ["realm3d.js", "vendor/three.module.min.js", "overlay3d.js", "worldfx.js", "rural3d.js", "haunts.js", "mapsprites.js", "ambient3d.js", "sprites25d.js", "buildings25d.js", "terrain3d.js", "backdrop3d.js", "art3d.js", "juice3d.js", "ravens3d.js", "vendor/BufferGeometryUtils.js"]
       .map((m) => (m.startsWith("vendor/") ? m : m + v));
     for (const m of mods) { const l = document.createElement("link"); l.rel = "modulepreload"; l.href = m; document.head.appendChild(l); }
     const j = document.createElement("link"); j.rel = "preload"; j.as = "fetch"; j.crossOrigin = "anonymous"; j.href = "assets/sprites/manifest.json"; document.head.appendChild(j);
@@ -2194,7 +2198,7 @@ function applyCamera() {
     const face = !moving || Math.abs(rel) < 35 ? "away" : Math.abs(rel) > 145 ? "toward" : rel < 0 ? "left" : "right";
     const view = face === "away" ? "back" : face === "toward" ? "front" : "side", look = playerLook();
     const src = classAvatarArt(look.cls, look.gender, view);
-    if (!img.onerror) img.onerror = () => { const m = /player\/(\w+)_f\//.exec(img.dataset.want || ""); if (m) { classAvatarArt.noF[m[1]] = true; img.dataset.want = ""; } };
+    if (!img.onerror) img.onerror = () => { const w = img.dataset.want || ""; if (/\.webp$/.test(w)) { classAvatarArt.noWebp[w] = true; img.dataset.want = ""; return; } const m = /player\/(\w+)_f\//.exec(w); if (m) { classAvatarArt.noF[m[1]] = true; img.dataset.want = ""; } };
     if (img.dataset.want !== src) { img.dataset.want = src; img.setAttribute("src", src); }
     hero.dataset.view = view;
     hero.dataset.face = face;
