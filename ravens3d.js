@@ -23,9 +23,9 @@ export const RCFG = {
   max: 3, speed: [3.3, 4.4], wobble: 0.12, rad: [2.4, 4.2], alt: [2.8, 5.0], knots: 7, hyst: 0.14,
   bankGain: 1.5, bankMax: 0.62, bankEase: 5, pitchGain: 0.55, pitchMax: 0.2, turnR: 2.6, maxYaw: 4.5, colorLift: 1.7, climbOn: 0.35, sinkOn: -0.3, flapEvery: [2.6, 5.5], flapFor: [0.9, 1.6],
   refFly: 4.0, refGlide: 4.0, perchR: 30, perchAfter: [7, 16], perchFor: [4, 8], landDecel: 2.2, landV: 1.1, touchV: 0.7,
-  artRoll: 0.585, anchorCam: 0.15, bankArtMirrored: true, bankOn: 0.34, bankOff: 0.24, rollGain: 1, screenRollSign: 1, heightScale: 1.25,
+  artRoll: 0.585, anchorCam: 0.3, bankArtMirrored: true, bankOn: 0.34, bankOff: 0.24, rollGain: 1, screenRollSign: 1, heightScale: 1.25,
   hopDist: [0.12, 0.3], hopTurn: 0.9, belowEl: [1.05, 0.92], actPlan: null, perchPick: null, camKeep: 6, camKeepR: 12, perchCamMin: 7, keepFade: 8, keepFloor: 1.2,
-  occR: 45, occPad: 0.3, occTop: 6, occW: 2.5, climbBend: 0.6, climbBendW: 1.5
+  occR: 45, occPad: 0.3, occTop: 6, occW: 2.5, climbBend: 0.6, climbBendW: 1.5, acrossD: 5, acrossW: 1.5, bendMax: 0.9
 };
 // v65 view bands (|angle| between heading and camera): front <= 30, 34 30-70, side 70-150, back > 150 deg
 export const BANDS = [["front", 0.52], ["34", 1.22], ["side", 2.62], ["back", 9]];
@@ -80,8 +80,8 @@ export function anchorFor(P, cam, x, y, z, ai, key) {
   const A = f(c.it, cam.x, cam.y); if (!A) return null; const pts = A.pts; if (!pts.length) return { none: true, key: A.key };
   let i = ai != null && key === A.key && ai < pts.length ? ai : -1;
   if (i < 0) { let bd = Infinity; pts.forEach((q, k) => { const d = (q[0] - x) ** 2 + (q[1] - y) ** 2 + (q[2] - z) ** 2; if (d < bd) { bd = d; i = k; } }); }
-  const q = pts[i], a = Math.atan2(cam.y - q[1], cam.x - q[0]);
-  return { x: q[0] + Math.cos(a) * RCFG.anchorCam, y: q[1] + Math.sin(a) * RCFG.anchorCam, z: q[2], ai: i, key: A.key };
+  const q = pts[i], dx = cam.x - q[0], dy = cam.y - q[1], dz = (cam.z || 0) - q[2], L = Math.hypot(dx, dy, dz) || 1, k = RCFG.anchorCam / L; // along the camera ray: the feet stay exactly on the painted branch on screen
+  return { x: q[0] + dx * k, y: q[1] + dy * k, z: q[2] + dz * k, ai: i, key: A.key };
 }
 // where a bird actually stands on perch P (shoot tools probe exactly this point)
 export function perchContact(P, cam) { const T = landTarget({ pos: [P.x, P.y, P.z] }, P, cam); return [T.x, T.y, T.z]; }
@@ -142,6 +142,13 @@ function rootAt(B, t) {
   return o;
 }
 const offsetAt = (P, head, o) => [P.x + Math.cos(head) * o[0] - Math.sin(head) * o[1], P.y + Math.sin(head) * o[0] + Math.cos(head) * o[1], P.z + o[2]];
+// takeoff / land root motion never carries the bird deeper (away from the camera) than its perch contact, which sits
+// anchorCam in front of its card: the part of the offset along the camera's line of sight is dropped (that part barely moves
+// the bird on screen, only ~1-7 % in size), so the art never slides behind its own tree / roof card (r9 full2 takeoff 72-80 %).
+function frontOf(p, T, cam) { if (!cam || !T) return p; const dx = T.x - cam.x, dy = T.y - cam.y, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, k = (p[0] - T.x) * ux + (p[1] - T.y) * uy;
+  return k > 0 ? [p[0] - ux * k, p[1] - uy * k, p[2]] : p; }
+// the two headings across the camera's line of sight at (x, y): a perched / landing / departing raven moving across the view
+const across = (cam, x, y) => { const a = Math.atan2(y - cam.y, x - cam.x); return [wrap(a + Math.PI / 2), wrap(a - Math.PI / 2)]; };
 // first / last root_offset of a clip (any view: they are identical in every view)
 function rootEnd(B, key, last) { const n = clipOf(B.b, key), d = B.b.def, sh = (d.views && (d.views.side || d.views.front)) || d.sheet, c = n && sh.meta.clips[n], ro = c && c.root_offset_m; return ro && ro.length ? ro[last ? ro.length - 1 : 0] : null; }
 
@@ -228,12 +235,13 @@ function arcVia(x, y, z, h, vias, tx, ty, tz, R) {
   const k = []; for (const v of vias) { const A = arcTo(x, y, z, h, v[0], v[1], v[2], R); k.push(...A.k); const l = A.k.length ? A.k[A.k.length - 1] : [x, y, z]; h = Math.atan2(v[1] - l[1], v[0] - l[0]); k.push(v); [x, y, z] = v; }
   const A = arcTo(x, y, z, h, tx, ty, tz, R); k.push(...A.k); return { k, x: A.x, y: A.y, z: A.z, h: A.h };
 }
-function landKnots(B, T, R, lead, side) {
+function landKnots(B, T, R, lead, side, acr) {
   const [x, y, z] = B.pos, hx = Math.cos(B.head), hy = Math.sin(B.head), p1 = [x + hx * lead, y + hy * lead, z - 0.1];
   const vias = side && B.cam ? [viaPoint(p1, [T.x, T.y, T.z + 1.2], B.cam, side)] : [];
+  if (acr != null && B.cam) { const h = across(B.cam, T.x, T.y)[acr], d = RCFG.acrossD; vias.push([T.x - Math.cos(h) * d, T.y - Math.sin(h) * d, T.z + 1.6]); } // final leg across the view
   const A = arcVia(p1[0], p1[1], p1[2], B.head, vias, T.x, T.y, T.z + 1.2, R), c = A.k.length ? A.k[A.k.length - 1] : p1;
   // fly straight in from the end of the turn (fences / ridges too: a raven lands across a rail; hops then run along it)
-  const head = Math.atan2(T.y - c[1], T.x - c[0]), o0 = rootEnd(B, "land", false) || [-0.8, 0, 0.5], S = offsetAt(T, head, o0), fx = Math.cos(head), fy = Math.sin(head);
+  const head = Math.atan2(T.y - c[1], T.x - c[0]), o0 = rootEnd(B, "land", false) || [-0.8, 0, 0.5], S = frontOf(offsetAt(T, head, o0), T, B.cam), fx = Math.cos(head), fy = Math.sin(head);
   const D = Math.hypot(S[0] - c[0], S[1] - c[1]), a1 = Math.min(5, D * 0.6), a2 = Math.min(1.8, D * 0.3);
   return { head, k: [[x, y, z], p1, ...A.k, [S[0] - fx * a1, S[1] - fy * a1, S[2] + 1.1 * a1 / 5], [S[0] - fx * a2, S[1] - fy * a2, S[2] + 0.35 * a2 / 1.8], S] };
 }
@@ -242,8 +250,11 @@ function landKnots(B, T, R, lead, side) {
 function landPath(B, T, F) {
   const cands = [];
   for (const side of [0, 1, -1]) { if (side && cands.length && cands.some((c) => c.gap >= RCFG.camKeep - 0.05)) break;
-    for (const R of [RCFG.turnR, RCFG.turnR * 1.4, RCFG.turnR * 0.75]) for (const lead of [2, 3.5]) {
-      const c = landKnots(B, T, R, lead, side), P = makePath(c.k, false), D = drawnPath(P, B.cam, "toPerch"), w = pathBend(D, 0.3) + P.len * 0.01 + camPen(D, B.cam); cands.push({ w, P, D, head: c.head, gap: camGap(D, B.cam) }); } }
+    for (const acr of [null, 0, 1]) for (const R of [RCFG.turnR, RCFG.turnR * 1.4, RCFG.turnR * 0.75]) for (const lead of [2, 3.5]) {
+      const c = landKnots(B, T, R, lead, side, acr), P = makePath(c.k, false), D = drawnPath(P, B.cam, "toPerch");
+      // + depth: landing (and so the takeoff, same heading) along the line of sight hides the root motion behind / in front of the card
+      const dep = B.cam ? Math.abs(Math.cos(c.head - Math.atan2(T.y - B.cam.y, T.x - B.cam.x))) * RCFG.acrossW : 0;
+      const bend = pathBend(D, 0.3), w = bend + Math.max(0, bend - RCFG.bendMax) * 6 + P.len * 0.01 + camPen(D, B.cam) + dep; /* a turn sharper than maxYaw at landing speed slips */ cands.push({ w, P, D, head: c.head, g: acr == null ? 2 : acr, gap: camGap(D, B.cam) }); } }
   const best = pickBest(cands, B.cam, F); B.occ = best.occ || 0; T.head = best.head; return best.P;
 }
 function climbPath(B, E, head, F) {
@@ -277,7 +288,7 @@ function tickBird(F, B, dt, cam, leaving) {
   if (B.mode === "land" || B.mode === "takeoff") { // clip-driven: the art's own root motion, at clip speed
     const T = B.tgt, t = b.t, o = rootAt(B, t);
     if (T.ai != null && B.perch && (B.mode === "land" || !leaving)) { const A = anchorFor(B.perch, cam, T.x, T.y, T.z, T.ai, T.akey); if (A && !A.none) { T.x = A.x; T.y = A.y; T.z = A.z; T.ai = A.ai; T.akey = A.key; } }
-    const was = B.pos; pos = o ? offsetAt(T, T.head, o) : [T.x, T.y, T.z];
+    const was = B.pos; pos = o ? frontOf(offsetAt(T, T.head, o), T, cam) : [T.x, T.y, T.z];
     const ddt = Math.max(dt, 1e-3); B.v = Math.hypot(pos[0] - was[0], pos[1] - was[1]) / ddt; B.vz = (pos[2] - was[2]) / ddt;
     B.head = T.head; B.yawR = lerp(B.yawR, 0, Math.min(1, dt * 8)); B.bank = lerp(B.bank, 0, Math.min(1, dt * 7)); B.pitch = lerp(B.pitch, 0, Math.min(1, dt * 6));
     if (b.done) {
@@ -354,7 +365,11 @@ function tickPerched(F, B, dt) {
     const along = T.dir != null ? T.dir : B.head, back = Math.hypot(B.pos[0] - T.x, B.pos[1] - T.y) > 0.25, d = T.hop ? rng(B.r, RCFG.hopDist) * (T.hop > 0.55 ? 1.2 : 1) : 0;
     const sgn = back ? (Math.cos(along) * (T.x - B.pos[0]) + Math.sin(along) * (T.y - B.pos[1]) > 0 ? 1 : -1) : (B.r() < 0.5 ? 1 : -1);
     B.hop0 = [B.pos[0], B.pos[1]]; B.hop1 = [B.pos[0] + Math.cos(along) * d * sgn, B.pos[1] + Math.sin(along) * d * sgn];
-    B.hopH0 = B.head; B.hopH1 = d > 0 ? wrap(along + (sgn < 0 ? Math.PI : 0) + (B.r() - 0.5) * 0.5) : wrap(B.head + (B.r() - 0.5) * 2 * RCFG.hopTurn);
+    // turning hop on the spot: toward the nearer heading across the camera's view (+- a little), so the takeoff (same heading)
+    // leaves sideways instead of into / out of the card; without a camera the old random turn
+    const ac = B.cam ? across(B.cam, B.pos[0], B.pos[1]) : null, tgtH = ac ? (Math.abs(wrap(ac[0] - B.head)) < Math.abs(wrap(ac[1] - B.head)) ? ac[0] : ac[1]) : null;
+    const turn = tgtH != null ? clamp(wrap(tgtH - B.head) + (B.r() - 0.5) * 0.5, -RCFG.hopTurn, RCFG.hopTurn) : (B.r() - 0.5) * 2 * RCFG.hopTurn;
+    B.hopH0 = B.head; B.hopH1 = d > 0 ? wrap(along + (sgn < 0 ? Math.PI : 0) + (B.r() - 0.5) * 0.5) : wrap(B.head + turn);
     B.act = "hop"; play(B, "hop", true, 0); b.rate = 1;
   } else if (u < 0.58 && clipOf(b, "caw") === "caw") { B.act = "caw"; play(B, "caw", true, 0); b.rate = 1; }
 }
