@@ -129,23 +129,26 @@ def run(port):
         # 1) a flock perch visible at this camera spot: try a few zooms and keep the one whose chosen perch sits nearest the screen
         #    centre (|ndc| + 0.25 per zoom step out) - the first zoom with any pick left the perched raven near the edge / under the
         #    HUD (full 115130: ingame_off 14); 2) else a placed shoot-only one at ZOOM
-        def pick(zz, placed):
-            pg.evaluate('setZoom(%s)' % zz); time.sleep(2.0)
+        def pick(zz, placed, br=0):
+            pg.evaluate('geo.bearing=%s; applyCamera(); setZoom(%s)' % (br, zz)); time.sleep(2.0)
             r = pg.evaluate(PICK, [placed])
-            print('perchPick zoom', zz, 'chest ndc', r and r.get('centreNdc'), 'chosen', r and r['chosen'], 'usable', r and r.get('usable'), 'of', r and r['n'], 'onscreen', r and [i for i in r['info'] if i[6] and abs(i[5][0]) < 1 and abs(i[5][1]) < 1][:12], flush=True)
+            print('perchPick zoom', zz, 'bearing', br, 'chest ndc', r and r.get('centreNdc'), 'chosen', r and r['chosen'], 'usable', r and r.get('usable'), 'of', r and r['n'], 'onscreen', r and [i for i in r['info'] if i[6] and abs(i[5][0]) < 1 and abs(i[5][1]) < 1][:12], flush=True)
             return r
-        zs = []
+        zs = []  # bearing stays 0: app.js eases geo.bearing back to the chase heading every frame, so it is not a free shot knob
         for zi, zz in enumerate([ZOOM, ZOOM - 0.6, ZOOM - 1.2]):
-            pk = pick(zz, False)
-            if pk and pk['chosen']: zs.append((math.hypot(*pk['chosen'][5]['n']) + 0.25 * zi, zz))
+            for br in (0,):
+                pk = pick(zz, False, br)
+                if pk and pk['chosen']: zs.append((math.hypot(*pk['chosen'][5]['n']) + 0.25 * zi + (0.1 if br else 0), zz, br))
         if zs:
-            sc, zb = min(zs); print('perchPick best zoom', zb, 'score %.2f' % sc, 'of', zs, flush=True)
-            if zb != ZOOM - 1.2 or not (pk and pk['chosen']): pk = pick(zb, False)  # re-pick at the best zoom: installs its perchPick hook
-            if sc > 0.75:  # still near the edge (probe 120953: the only flock tree at ndc x -0.82): allow the real map perches the flock's
-                pp = pick(zb, True)  # spawn-time list missed (roof / fence / dead tree, +1 penalty) - PICK keeps the flock one if it still wins
+            sc, zb, bb = min(zs); print('perchPick best zoom', zb, 'bearing', bb, 'score %.2f' % sc, 'of', zs, flush=True)
+            pk = pick(zb, False, bb)  # re-pick at the best spot: installs its perchPick hook
+            if sc > 0.75:  # still near the edge: allow the real map perches the flock's spawn-time list missed (roof / fence / dead tree)
+                pp = pick(zb, True, bb)
                 if pp and pp['chosen'] and pp['chosen'][0] != 'ground' and pp['chosen'][5]['frac'] >= 0.8: pk = pp  # a branch / roof, fully visible
-                else: pk = pick(zb, False)  # keep the flock perch (re-installs its hook); probe 121856 got a half-hidden ground spot
-        if not (pk and pk['chosen']): pk = pick(ZOOM, True)
+                else:  # keep the flock perch: drop the shoot-only perch PICK pushed, re-install the flock hook (full 123x picked a half-hidden ground spot)
+                    pg.evaluate("(()=>{const P=__lcJuice.circ.flock.perches; for(let i=P.length-1;i>=0;i--) if(P[i].shot) P.splice(i,1);})()")
+                    pk = pick(zb, False, bb)
+        if not (pk and pk['chosen']): pk = pick(ZOOM, True, 0)
         # release the held perch timers now that the pick hook is in: bird 0's first landing is already on the chosen perch
         pg.evaluate("import('./ravens3d.js').then(m=>{m.RCFG.perchAfter=[0.4,0.6]; __lcJuice.circ.flock.birds.forEach((B,i)=>{ if(B.mode==='loop') B.perchAt=1.0+i*2.5; })})")
         ok('a pixel-visible perch exists for the shoot', bool(pk and pk['chosen']), pk and pk['info'][:20])
