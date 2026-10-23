@@ -13,9 +13,11 @@ FACES_NOTE=('side/34 art faces image-LEFT (mirror x for the other side: mir = fa
   'back = tail to camera (no mirror); below = seen from directly beneath, head toward image-UP, the bird\'s left wing on image-LEFT... '
   'see view_rule')
 VIEW_RULE=('flight: camera elevation >60deg below the bird -> below; else angle = camera direction relative to the raven heading: |a|<=30 front, 30-70 34, '
-  '70-115 side, 115-150 34 seen from behind is not rendered (use side), >150 back. Mirror x for the other side. Perched: same, below not used.')
-PIVOT_RULE=(f'v65: one shared 192px cell ({ORTHO:.2f} m square, ortho camera, nothing cropped) for every clip/view. Flight clips (flap, glide, bank_left, bank_right, '
-  'takeoff, land) pivot = BODY CENTRE (= cell centre). Perched clips (perch_idle, hop, caw) pivot = FEET (the perch contact point, projected per view; '
+  '70-115 side (side art is rendered from 15deg above the horizon so the far wing and the tail plane read), 115-150 34 seen from behind is not rendered (use side), >150 back. Mirror x for the other side. Perched: same, below not used.')
+PIVOT_RULE=(f'v65b: 192px cells, ortho camera, nothing cropped. Flight clips (flap, glide, bank_left, bank_right, takeoff, land) share one {ORTHO:.2f} m cell, '
+  'pivot = BODY CENTRE (= cell centre). Perched clips (perch_idle, hop, caw) are framed TIGHTER so the bird fills the cell: each clip has its own '
+  'clips[c].cell_m (= height_m, metres per cell edge, same for every view) and scale_vs_flight = cell_m / flight cell_m - draw the cell at '
+  'cell_m * pixels_per_metre so the raven keeps one world size across clips. Perched pivot = FEET (perch contact point, clips[c].pivot_px per view; '
   'hop leaves the feet pivot fixed and the bird rises in the sprite). takeoff/land are body-centred and carry root_offset_m[frame] = [forward, side, up] '
   'metres of the body centre relative to the perch contact point, so the runtime can move the sprite along the real flight path: '
   'takeoff starts on the perch (frame 0 == perch_idle frame 0) and its last frame chains into flap frame 0; land starts from glide frame 0 and ends on perch_idle frame 0.')
@@ -55,21 +57,23 @@ for v in VIEWS:
         for c in ORDER:
             m=meta['clips'][c]
             cl[c]['pivot']='feet' if c in PERCH else 'body'
-            cl[c]['pivot_px']=[round(x*f,2) for x in (feet if c in PERCH else cen)]
+            cm=m.get('ortho',ORTHO); cl[c]['cell_m']=cm; cl[c]['height_m']=cm; cl[c]['scale_vs_flight']=round(cm/ORTHO,4)
+            cl[c]['pivot_px']=[round(x*K*f,2) for x in m['feet_px'][v]] if c in PERCH and 'feet_px' in m else [round(x*f,2) for x in (feet if c in PERCH else cen)]
             if not m['loop'] and m['root_offset_m'][0] is not None: cl[c]['root_offset_m']=m['root_offset_m']
         fj={'cell':[sz,sz],'cols':COLS,'rows':ROWS,'atlas':[COLS*sz,ROWS*sz],'pivot_px':[round(x*f,2) for x in cen],'clips':cl,
             'maps':{'albedo':'atlas_albedo.webp','normal':'atlas_normal.webp','emissive':'atlas_emissive.webp'},
             'notes':'normal is camera-space +Y up (OpenGL); alpha is in albedo; emissive = ember eye glint only',
-            'pivot_rule':PIVOT_RULE,'faces':FACES[v],'faces_note':FACES_NOTE,'view':v,'view_rule':VIEW_RULE,'cell_m':ORTHO,'height_m':ORTHO}
+            'pivot_rule':PIVOT_RULE,'faces':FACES[v],'faces_note':FACES_NOTE,'view':v,'view_rule':VIEW_RULE,'cell_m':ORTHO,'height_m':ORTHO,
+            'cell_m_note':'top-level cell_m/height_m = flight clips; perched clips override with clips[c].cell_m'}
         json.dump(fj,open(f'{vd}/{sub}frames.json','w'),indent=1)
-    info[v]={'feet_px':feet,'centre_px':cen}
+    pm=meta['clips'].get('perch_idle',{}); info[v]={'feet_px':[x*K for x in pm['feet_px'][v]] if 'feet_px' in pm else feet,'centre_px':cen}
 # root frames.json (player/horde style: maps point at the 34 view, views{} lists every view)
 root=json.load(open(f'{dst}/views/34/frames.json'))
 root['maps']={k:'views/34/'+x for k,x in root['maps'].items()}
 root['views']={v:{'dir':f'views/{v}/','cell':[CELL,CELL],'mirror_of':None,'faces':FACES[v],'pivot_feet_px':[round(x,2) for x in info[v]['feet_px']]} for v in info}
 root['phone']={'note':'views/<v>/phone/ has the same frames.json/maps with 96 px cells (50%); load dir+view.dir+"phone/"'}
 root['thumb_clip']='perch_idle'; root['figure_height_m']=0.62; root['wingspan_m']=1.2
-root['anim']={'v65':'v65 full 3D redo: Blender 4.2 Cycles, 88-bone rig, rigid feather cards (10 fingered primaries, 10 secondaries, 3 tertials, 12 tail), '
+root['anim']={'v65b':'v65b: near-black glossy plumage (blue/violet only in the specular), feathered underwing with coverts, slotted primaries, rounder head + heavy bill, wedge tail fanned in flight, upright perch (~40deg) in tight per-clip framing, smoother takeoff (22 frames)','v65':'v65 full 3D redo: Blender 4.2 Cycles, 88-bone rig, rigid feather cards (10 fingered primaries, 10 secondaries, 3 tertials, 12 tail), '
   'IK legs; loops are pure periodic functions of phase (seamless); see assets/template3d/raven/'}
 root.pop('view',None)
 json.dump(root,open(f'{dst}/frames.json','w'),indent=1)

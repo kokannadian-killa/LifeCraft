@@ -4,11 +4,11 @@ from PIL import Image
 EXPOSURE=1.70
 # per-view exposure: the back view sees the broad key-lit mantle + folded wing tops and read ~1.4x brighter
 # (grey 'statue') than side/34/front; pack-time gain brings its mean luminance in line (~0.21 vs 0.18-0.20)
-VIEW_EXPOSURE={'back':1.00}
+VIEW_EXPOSURE={}   # v65b: removed (near-black albedo + spec-only gloss keeps the back view in range)
 # per clip+view exposure (pack-time, constant over the whole clip so no in-clip flicker): the camera-fixed key light
 # hits the banked wing tops full-on in side/34 bank_left (wings read silver-grey, mean luma .27 vs glide .14) and
 # misses them in bank_right (.11); these gains keep every clip of a view inside ~.13-.22 mean luma
-CLIP_EXPOSURE={('side','bank_left'):0.80,('side','bank_right'):2.30,('34','bank_right'):2.00,('34','bank_left'):1.10}
+CLIP_EXPOSURE={}   # v65b: removed (see v65 notes for the old bank gains)
 def exposure_for(view,clip): return CLIP_EXPOSURE.get((view,clip),VIEW_EXPOSURE.get(view,EXPOSURE))
 def tone(I,exp=EXPOSURE):
     """Cycles linear premultiplied RGBA -> straight sRGB RGBA float (soft shoulder; slightly brightened grim look)"""

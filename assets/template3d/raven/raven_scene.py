@@ -3,7 +3,7 @@ import bpy, math, os, numpy as np
 from mathutils import Vector, Euler
 D=bpy.data; R=math.radians
 PRIM_A=[74,65,56,47,38,29,21,14,7,1]; SEC_A=[86+1.6*i for i in range(10)]; TERT_A=[103,108,113]
-VIEWS={'side':(0,90),'34':(15,45),'front':(15,0),'back':(15,180),'below':None}   # (elev, yaw from bird-forward toward its left)
+VIEWS={'side':(15,90),'34':(15,45),'front':(15,0),'back':(15,180),'below':None}   # (elev, yaw from bird-forward toward its left)
 ELEV=15
 def _rot(pb,x=0,y=0,z=0): pb.rotation_euler=(R(x),R(y),R(z))
 def apply_pose(P,arm=None):
@@ -42,13 +42,14 @@ def cam_basis(view):
         e,y=R(VIEWS[view][0]),R(VIEWS[view][1]); F=Vector((math.cos(e)*math.cos(y),math.cos(e)*math.sin(y),math.sin(e))); U=Vector((0,0,1))
         U=(U-F*F.dot(U)).normalized()
     Rt=U.cross(F).normalized(); return F,U,Rt   # F: origin->camera, U up, Rt screen right
+BOUNCE=float(os.environ.get('RAVEN_BOUNCE',2.0))
 def setup(res=384,samples=48,ortho=1.24):
     sc=bpy.context.scene; sc.render.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.samples=samples
     sc.cycles.use_denoising=True; sc.cycles.denoiser='OPENIMAGEDENOISE'; sc.cycles.seed=7; sc.cycles.use_animated_seed=False
     sc.cycles.max_bounces=4; sc.cycles.transparent_max_bounces=8; sc.render.film_transparent=True
     sc.render.resolution_x=sc.render.resolution_y=res; sc.render.resolution_percentage=100
     sc.view_settings.view_transform='Standard'; sc.view_settings.look='None'
-    w=D.worlds.get('w') or D.worlds.new('w'); sc.world=w; w.use_nodes=True; bg=w.node_tree.nodes['Background']; bg.inputs[0].default_value=(.035,.04,.055,1); bg.inputs[1].default_value=1.0
+    w=D.worlds.get('w') or D.worlds.new('w'); sc.world=w; w.use_nodes=True; bg=w.node_tree.nodes['Background']; bg.inputs[0].default_value=(.006,.007,.010,1); bg.inputs[1].default_value=1.0
     if 'cam' not in D.objects:
         c=D.cameras.new('cam'); c.type='ORTHO'; o=D.objects.new('cam',c); sc.collection.objects.link(o); sc.camera=o
         for n,e,col in (('key',3.2,(.93,.95,1.)),('fill',.9,(.55,.62,.92)),('rim',2.6,(.62,.72,1.)),('ember',0.,(1.,.5,.3))):
@@ -60,23 +61,26 @@ def setup(res=384,samples=48,ortho=1.24):
         for o in D.objects:
             if o.type=='MESH': (cw if o.name.startswith(('raven_wing.','raven_tail')) else cb).objects.link(o)
         D.objects['rim'].light_linking.receiver_collection=cb; D.objects['rimw'].light_linking.receiver_collection=cw
+    if 'bounce' not in D.objects:   # v65b: soft cool ground/sky bounce from below-front - wing undersides (bank_right, below) stay readable without pack-time gain
+        d=D.lights.new('bounce','SUN'); d.energy=BOUNCE; d.color=(.55,.62,.85); d.angle=R(30); lo=D.objects.new('bounce',d); sc.collection.objects.link(lo)
     D.objects['cam'].data.ortho_scale=ortho
     vl=sc.view_layers[0]; vl.use_pass_normal=True; vl.use_pass_emit=True
     sc.use_nodes=True; nt=sc.node_tree; nt.nodes.clear(); rl=nt.nodes.new('CompositorNodeRLayers'); fo=nt.nodes.new('CompositorNodeOutputFile')
     fo.format.file_format='OPEN_EXR'; fo.format.color_depth='32'; fo.file_slots.clear()
     for n in ('Image','Normal','Emit'): fo.file_slots.new(n); nt.links.new(rl.outputs[n],fo.inputs[n])
     return fo
-def set_view(view):
-    F,U,Rt=cam_basis(view); o=D.objects['cam']; o.location=F*5.
+def set_view(view,target=(0,0,0)):
+    # target = world point at the cell centre (v65b: perched clips use their own tighter framing)
+    F,U,Rt=cam_basis(view); o=D.objects['cam']; o.location=Vector(target)+F*5.
     o.rotation_euler=(-F).to_track_quat('-Z','Y').to_euler() if view!='below' else Euler((math.pi,0,-math.pi/2))
     if view=='below':   # camera looks +Z, screen-up = +X (bird head up), screen-right = +Y
         from mathutils import Matrix
         M=Matrix((Rt,U,F)).transposed(); o.rotation_euler=M.to_euler()
-    for n,p in (('key',.45*Rt+.7*U+.55*F),('fill',-.65*Rt+.05*U+.75*F),('rim',-.35*Rt+.55*U-.75*F),('rimw',-.35*Rt+.55*U-.75*F),('ember',.75*Rt-.25*U-.6*F)):
+    for n,p in (('key',.45*Rt+.7*U+.55*F),('fill',-.65*Rt+.05*U+.75*F),('rim',-.35*Rt+.55*U-.75*F),('rimw',-.35*Rt+.55*U-.75*F),('ember',.75*Rt-.25*U-.6*F),('bounce',-.2*Rt-.8*U+.55*F)):
         D.objects[n].rotation_euler=p.normalized().to_track_quat('Z','Y').to_euler()
     return F,U,Rt
-def project(view,p,res,ortho):
-    F,U,Rt=cam_basis(view); p=Vector(p); s=res/ortho; return [res/2+p.dot(Rt)*s, res/2-p.dot(U)*s]
+def project(view,p,res,ortho,target=(0,0,0)):
+    F,U,Rt=cam_basis(view); p=Vector(p)-Vector(target); s=res/ortho; return [res/2+p.dot(Rt)*s, res/2-p.dot(U)*s]
 def _load(p):
     im=D.images.load(p); w,h=im.size; a=np.array(im.pixels[:],dtype=np.float32).reshape(h,w,4)[::-1]; D.images.remove(im); return a
 def render_to(fo,tmp,outnpz,view):

@@ -11,12 +11,13 @@ def lerp(a,b,t):
 LEG_TUCK=dict(tib=-62,tar=-38,foot=-55,ik=0.,fx=.02,gz=-.115)
 LEG_PERCH=dict(tib=0,tar=0,foot=0,ik=1.,fx=.02,gz=-.115)
 H_PERCH=.115  # body-centre height above the perch (feet) in the perch pose, metres
+BP,NP,HP=40,-16,-24   # v65b perched posture: body pitched ~40 deg (ravens perch fairly upright), neck+head bring the head back level
 def wing_fold():
     return dict(flap=-14.9,twist=36.6,sweep=68.7,elbow=159.6,el_bend=4.8,fa_twist=16.6,wrist=175.7,hd_bend=2.1,hd_twist=-45.1,fan=0.,curl=0,ftwist=0,fold=1.,sec_curl=0,flutter=[0]*10)  # fitted by fold_opt.py
 def wing_open(**k):
     w=dict(flap=4,twist=0,sweep=0,elbow=0,el_bend=0,fa_twist=0,wrist=0,hd_bend=0,hd_twist=0,fan=1.,curl=6,ftwist=0,fold=0.,sec_curl=0,flutter=[0]*10); w.update(k); return w
 def base_perch():
-    return dict(body=[26,0,0],bx=0,bz=0,by=0,neck=[-12,0],head=[-14,0,0],jaw=0,hackle=.1,tail=[10,0,0,.12],
+    return dict(body=[BP,0,0],bx=0,bz=0,by=0,neck=[NP,0],head=[HP,0,0],jaw=0,hackle=.35,tail=[6,0,0,.15],
                 wingL=wing_fold(),wingR=wing_fold(),legL=dict(LEG_PERCH),legR=dict(LEG_PERCH))
 def base_flight():
     return dict(body=[4,0,0],bx=0,bz=0,by=0,neck=[-2,0],head=[-3,0,0],jaw=0,hackle=0,tail=[0,0,0,.45],
@@ -43,7 +44,7 @@ def flap_wing(u,amp=1.):
 def flap(u):
     P=base_flight(); w,ps,up=flap_wing(u); P['wingL']=w; P['wingR']=copy.deepcopy(w)
     P['bz']=-.016*cos(ps); P['body']=[4+2.5*sin(ps),0,0]; P['neck']=[-2-2.5*sin(ps),0]; P['head']=[-3-1.0*sin(ps),0,0]
-    P['tail']=[2*sin(ps+.8),0,0,.42+.08*cos(ps)]; return P
+    P['tail']=[2*sin(ps+.8),0,0,.55+.08*cos(ps)]; return P
 def glide(u,roll=0.,trim=1.):
     P=base_flight(); p=TAU*u
     for S,s in (('L',1),('R',-1)):
@@ -54,7 +55,7 @@ def glide(u,roll=0.,trim=1.):
             hd_bend=3+1.5*sin(p+s*.6), curl=8+2*sin(2*p), fan=.97, flutter=fl, ftwist=-2*sin(2*p))
     P['body']=[3+.8*sin(p),roll+1.2*sin(p),-.25*roll+.8*sin(p+1)]; P['bz']=.004*sin(p)
     P['head']=[-2,(-.55*roll),.0]; P['neck']=[-1,.2*roll]; P['head']=[-2,.2*roll,-.6*roll]
-    P['tail']=[1.5*sin(p+.4),3.5*sin(p)+.3*roll,1.5*sin(p+1.2)-.1*roll,.55+.1*sin(p+2)]
+    P['tail']=[1.5*sin(p+.4),3.5*sin(p)+.3*roll,1.5*sin(p+1.2)-.1*roll,.78+.06*sin(p+2)]
     return P
 def bank_left(u): return glide(u,roll=-32)
 def bank_right(u): return glide(u,roll=32)
@@ -63,21 +64,21 @@ def perch_idle(u):
     P=base_perch(); p=TAU*u
     look=math.tanh(2.4*sin(p))/math.tanh(2.4)          # holds at each side, smooth swing between
     r=vm(u,.62,5.)                                        # ruffle bump
-    P['neck'][1]=14*look; P['head']=[-14+4*sin(2*p)-6*r,24*look,3*sin(p+.5)+5*r*sin(4*p)*0]
-    P['body']=[26+1.2*sin(p)-2*r,0,0]
-    P['hackle']=.1+.85*r
+    P['neck'][1]=14*look; P['head']=[HP+4*sin(2*p)-6*r,24*look,3*sin(p+.5)]
+    P['body']=[BP+1.2*sin(p)-2*r,0,0]
+    P['hackle']=.35+.6*r
     for S,s in (('L',1),('R',-1)):
         w=wing_fold(); w['flap']+=10*r; w['twist']+=6*r; w['sweep']-=4*r; w['wrist']-=10*r; w['elbow']-=6*r; P['wing'+S]=w
-    P['tail']=[10+5*r,0,4*r*sin(p*1),.12+.35*r]
+    P['tail']=[6+5*r,0,4*r*sin(p*1),.15+.35*r]
     return P
 def caw(u):
     P=base_perch(); p=TAU*u
     a=vm(u,.5,1.4)                     # whole-body pump (lean forward, neck out); wide so the loop never stalls
     o=vm(u,.5,4.)                      # beak open
-    P['body']=[26-16*a,0,0]; P['neck']=[-12+24*a,9*sin(p)]; P['head']=[-14-6*a+10*o,16*sin(p),3*sin(p+.6)]; P['bx']=.012*a
+    P['body']=[BP-18*a,0,0]; P['neck']=[NP+24*a,9*sin(p)]; P['head']=[HP-4*a+10*o,16*sin(p),3*sin(p+.6)]; P['bx']=.012*a
     # the sin(p) head sweep keeps moving through frame 0 so the loop seam never stalls on the rest pose
-    P['jaw']=40*o; P['hackle']=.1+.9*a**.7
-    P['tail']=[10+16*o-4*a,0,-5*sin(p),.12+.4*a]
+    P['jaw']=40*o; P['hackle']=.35+.65*a**.7
+    P['tail']=[6+16*o-4*a,0,-5*sin(p),.15+.4*a]
     for S in 'LR':
         w=wing_fold(); w['flap']+=9*a; w['twist']+=6*a; w['wrist']-=8*a; w['sweep']-=4*a; P['wing'+S]=w
     return P
@@ -90,29 +91,29 @@ def hop(u):
     for S in 'LR':
         P['leg'+S]['gz']=-H_PERCH+.045*air**1.5
         P['wing'+S]=copy.deepcopy(w)
-    P['body']=[26-12*crouch+5*air,0,0]; P['neck']=[-12+6*crouch-2*air,0]; P['head']=[-14+6*crouch-5*air,0,0]
-    P['tail']=[10+12*air-6*crouch,0,-4*sin(p),.12+.35*air]; P['hackle']=.1+.2*air
+    P['body']=[BP-12*crouch+5*air,0,0]; P['neck']=[NP+6*crouch-2*air,0]; P['head']=[HP+6*crouch-5*air,0,0]
+    P['tail']=[6+12*air-6*crouch,0,-4*sin(p),.15+.35*air]; P['hackle']=.35+.2*air
     P['neck'][1]=6*sin(p); P['head'][1]=9*sin(p)      # look-around sweep through the loop (no stall at the seam)
     return P
 # --------------------------------------------------------------------------- transitions (non-loop)
-NT=7    # takeoff: frames 0..NT-1 crouch + wings open along wing_path; NT.. flap cycle
-def takeoff(i,n=16):
+NT=8    # takeoff: frames 0..NT-1 crouch + wings open along wing_path; NT.. flap cycle
+def takeoff(i,n=22):
     P0=perch_idle(0.)
     if i==0: return P0,(0.,0.,H_PERCH)
     if i<NT:
         t=i/(NT-1); P=copy.deepcopy(P0); F=flap(0.)
         for S in 'LR': P['wing'+S]=wing_path(ss(t)*.6+t*.4)
         c=sin(math.pi*min(1,i/(NT-.5)))   # crouch dip
-        P['body']=[26-6*t-6*c,0,0]; P['neck']=[-12+4*c+6*t,0]; P['head']=[-14+4*t,0,0]
-        P['tail']=lerp(P0['tail'],[-4,0,0,.6],ss(t)); P['hackle']=.1
+        P['body']=[BP-14*t-6*c,0,0]; P['neck']=[NP+4*c+8*t,0]; P['head']=[HP+10*t,0,0]
+        P['tail']=lerp(P0['tail'],[-4,0,0,.6],ss(t)); P['hackle']=.35-.25*t
         for S in 'LR': P['leg'+S]['gz']=-H_PERCH+.024*c
         return P,(0.,0.,H_PERCH-.024*c)
     # flap cycle from the top of the stroke (u=0) to u=15/16 so the next frame is flap frame 0
     j=i-(NT-1); m=n-NT; u=j/m*15/16; P=flap(u)
     for S in 'LR':
         P['leg'+S]=lerp(dict(LEG_PERCH,gz=-H_PERCH),dict(LEG_TUCK),ss(j/5.))
-    e=1-ss(j/7.)
-    P['body'][0]+=12*e; P['tail'][3]=.45+.15*e; P['tail'][0]-=6*e
+    e=1-ss(j/9.)
+    P['body'][0]+=(BP-18)*e; P['tail'][3]=.45+.15*e; P['tail'][0]-=6*e
     k=j/m; root=(.75*k**1.5,0.,H_PERCH+.5*k**1.25)
     return P,root
 NL=9    # land: 0..NL-1 approach + flare, NL.. fold & settle
@@ -125,8 +126,8 @@ def land(i,n=16):
             P['wing'+S]=wing_open(flap=5+38*ss(t*1.4)-40*br, sweep=-16*ss(t*1.4), twist=-12*ss(t*1.3), elbow=6*s1+10*br,
                                   wrist=6*s1+8*br, fan=1., curl=6+10*s1, ftwist=-4*br, hd_bend=-6*s1)
             P['leg'+S]=lerp(dict(LEG_TUCK),dict(tib=34,tar=8,foot=12,ik=0.,fx=.02,gz=-H_PERCH),ss(t*1.5))
-        P['body']=[3+44*s1,0,0]; P['neck']=[-1-12*s1,0]; P['head']=[-2-20*s1,0,0]
-        P['tail']=[-24*ss(t*1.4),0,0,.55+.45*ss(t*1.4)]
+        P['body']=[3+(BP+4)*s1,0,0]; P['neck']=[-1+(NP+1)*s1,0]; P['head']=[-2+(HP-6)*s1,0,0]
+        P['tail']=[-24*ss(t*1.4),0,0,.78+.22*ss(t*1.4)]
         root=(-.8*(1-s1)**1.3,0.,H_PERCH+.38*(1-s1)**1.4)
         if i==NL-1:
             for S in 'LR': P['leg'+S]=dict(LEG_PERCH,ik=.9)
@@ -141,7 +142,7 @@ def land(i,n=16):
     return P,root
 LOOPS={'flap':(16,flap,12),'glide':(8,glide,8),'bank_left':(8,bank_left,8),'bank_right':(8,bank_right,8),
        'perch_idle':(12,perch_idle,6),'hop':(10,hop,12),'caw':(8,caw,9)}
-ONCE={'takeoff':(16,takeoff,14),'land':(16,land,12)}
+ONCE={'takeoff':(22,takeoff,14),'land':(16,land,12)}
 ORDER=['flap','glide','bank_left','bank_right','takeoff','land','perch_idle','hop','caw']
 FLIGHT={'flap','glide','bank_left','bank_right','takeoff','land'}
 def frames(name):
