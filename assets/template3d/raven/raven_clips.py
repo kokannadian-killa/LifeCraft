@@ -80,7 +80,7 @@ def perch_idle(u):
     rt=rl if TL_LAG else r
     P['tail']=[6+TL_A*5*rt,0,TL_A*2.5*rt*sin(p*1),.06+TL_A*.22*rt]   # v65f: tail ruffle a bit larger (TL_A) so the ruffle reads while the primaries move less
     return P
-CAW_ANT=float(os.environ.get('RAVEN_CAW_ANT',1.))
+CAW_ANT=float(os.environ.get('RAVEN_CAW_ANT',0.))   # v65i: anticipation tested and OFF by default - ANT 1/.5 raised caw flicker64 in every view (34s d2p99 .031 -> .047), see notes
 def caw(u):
     P=base_perch(); p=TAU*u
     a=vm(u,.5,1.4)                     # whole-body pump (lean forward, neck out); wide so the loop never stalls
