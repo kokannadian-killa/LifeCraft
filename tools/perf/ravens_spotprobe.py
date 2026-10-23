@@ -1,7 +1,8 @@
 """Map Bot r9: short probe for the raven shoot spot (no frames). Loads the r9 Lee Ridge Rd scene once, then for every perch
 within 60 m of the player (flock list + perchesNear) projects its landed contact point with the REAL map camera for a grid of
 player (camera) shifts d (the map camera follows the player, so a shift d moves every point by -d in camera terms) at a few
-zooms, and ranks (shift, zoom, perch) by |ndc| of the perch (y weighted 0.8) + 0.02 / m of shift; the unshifted top picks
+zooms, and ranks (shift, zoom, perch) within 28 m of the (shifted) player by |ndc| of the perch (y weighted 0.8) + 0.02 / m of
+shift + 0.01 / m of distance + 0.3 for a non-tree (branch perches show the feet; roofs hide them); the unshifted top picks
 also get the pixel visibility probe. Prints the ranking and a lat / lng for the best spot (feed it to ravens_r9.py via
 RAVENS_SPOT=lat,lng and the chest via argv[4]).
 Run: python3 tools/diag/e2e_guard.py <web> --out r9-spotprobe --suite tools/perf/ravens_spotprobe.py"""
@@ -20,7 +21,8 @@ ANALYSE = """(async (zooms)=>{const m=await import('./realm3d.js'),R=m.api().R,T
    const cw=par.worldToLocal(R.camera.getWorldPosition(new T.Vector3()));
    for(const {p,src} of per){ const q=rv.perchContact(p,cw);
      for(let dx=-16;dx<=16;dx+=4) for(let dy=-16;dy<=16;dy+=4){ const n=par.localToWorld(new T.Vector3(q[0]-dx,q[1]-dy,q[2])).project(R.camera);
-       if(n.z>1||Math.abs(n.x)>0.9||Math.abs(n.y)>0.85) continue; out.push([z,dx,dy,p.kind,src,+p.x.toFixed(1),+p.y.toFixed(1),+p.z.toFixed(1),+n.x.toFixed(2),+n.y.toFixed(2),+(Math.hypot(n.x,n.y*0.8)+0.02*Math.hypot(dx,dy)).toFixed(3)]); } } }
+       const hd=Math.hypot(q[0]-dx-me[0],q[1]-dy-me[1]); if(hd>28) continue; // the bird must stay big enough on a phone (r9 full: ppm 38 at ~25 m)
+       if(!(n.z<1)||!isFinite(n.x)||Math.abs(n.x)>0.9||Math.abs(n.y)>0.85) continue; out.push([z,dx,dy,p.kind,src,+p.x.toFixed(1),+p.y.toFixed(1),+(+p.z||0).toFixed(1),+n.x.toFixed(2),+n.y.toFixed(2),+(Math.hypot(n.x,n.y*0.8)+0.02*Math.hypot(dx,dy)+(p.kind==='tree'?0:0.3)+hd/100).toFixed(3),+hd.toFixed(1)]); } } }
  out.sort((a,b)=>a[10]-b[10]); return {me:[...me].map(v=>+(+v).toFixed(2)), centre:[F.centre.x,F.centre.y], n:per.length, kinds:[...new Set(per.map(x=>x.p.kind))], top:out.slice(0,40)};})"""
 def run(port):
     s = SPOTS['lee_ridge']
@@ -37,7 +39,7 @@ def run(port):
         pg.wait_for_function(G['STREETS'] + " && gl3d.stats.fx && gl3d.stats.fx.chests>=1", timeout=150000, polling=500)
         pg.wait_for_function("gl3d.stats.juice.live.circling>=1 && __lcJuice.circ.flock", timeout=60000, polling=400)
         pg.evaluate("geo.bearing=0; applyCamera()"); time.sleep(1.0)
-        r = pg.evaluate(ANALYSE, [[20.2, 19.6, 20.8]])
+        r = pg.evaluate(ANALYSE, [20.2, 19.6, 20.8])
         print('SPOTPROBE', json.dumps({k: r[k] for k in ('me', 'centre', 'n', 'kinds')}))
         for t in r['top'][:30]: print('SPOT', t)
         # chest offset (east, north m) in the PROPS frame -> local metres: calibrates the local axes for the lat / lng of a shift

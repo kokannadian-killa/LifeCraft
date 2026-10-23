@@ -3,7 +3,7 @@ through flight, banking, landing, perch idle / hop / caw and takeoff; also a flo
 Run (through the guard): python3 tools/diag/e2e_guard.py <web> --out r9-ravens --suite tools/perf/ravens_r9.py -- [probe|full] [frames]
 Out: /workspace/lifecraft/shots/round9-ravens-runs/<stamp>-<mode>/ (gif / mp4 / png / json / sanity.json); a full run is copied
 to /workspace/lifecraft/shots/round9-ravens.* only when its sanity check passes, so a bad run never overwrites a good one."""
-import math, shutil, sys, json, time, io, subprocess, base64
+import math, os, shutil, sys, json, time, io, subprocess, base64
 from pathlib import Path
 sys.path.insert(0, '/workspace/lifecraft/tools/geo-harness')
 import harness
@@ -107,7 +107,10 @@ CHASE = """(async (args)=>{const m=await import('./realm3d.js'),R=m.api().R,T=m.
 CW, CH = 960, 720
 
 def run(port):
-    s = SPOTS['lee_ridge']
+    s = dict(SPOTS['lee_ridge'])
+    # RAVENS_SPOT=lat,lng moves the player (= the map camera) for the shoot only; ravens_spotprobe.py ranks candidate spots
+    if os.environ.get('RAVENS_SPOT'): s['lat'], s['lng'] = (float(v) for v in os.environ['RAVENS_SPOT'].split(','))
+    print('spot', s['lat'], s['lng'], 'zoom', ZOOM, 'chest', CHEST, flush=True)
     with GeoGame(port, s['lat'], s['lng'], web_root=WEB, viewport=(540, 960)) as g:
         pg = g.page
         pg.goto(f'http://127.0.0.1:{port}/'); pg.wait_for_timeout(300)
