@@ -228,6 +228,7 @@ function tickFlashes() {
 
 // ---------- ravens circling the nearest rare+ chest ----------
 const RARE = { rare: 1, epic: 2, legendary: 3 };
+const RVW = { st: 0, t0: 0, cb: (d) => { RVW.st = d ? 1 : 2; } };
 function tickCircle(F, dt) {
   const me = J.R.me; let best = null, bd = JCFG.circleRange;
   if (F && !F.stage) for (const o of F.chests.values()) { if (!RARE[o.rarity] || F.opening.has(o.id)) continue; const d = Math.hypot(o.x - me[0], o.y - me[1]); if (d < bd) { bd = d; best = o; } }
@@ -236,15 +237,28 @@ function tickCircle(F, dt) {
   if (C && C.leave && (now() - C.leave) / 1200 >= 1) { if (C.flock) RV.releaseFlock(C.flock); else C.birds.forEach((b) => b.release()); J.circ = null; }
   // r8b: the raven flock (ravens3d.js: Catmull-Rom loops, banking, flap/glide, perches). v63 raven_circle is only the
   // fallback for when the raven sheet is missing (ArtBot is redrawing the ravens with full flight clips + views).
-  if (!J.circ && best) { const def = peek("ravens", "raven");
-    if (def && !def.disposed) { const calls = (J.R.renderer && J.R.renderer.info.render.calls) || 0, room = Math.max(1, JCFG.drawBudget - 2 - calls); // one draw per bird; 2 held back for the walk trail + a burst
+  // peek() answers null both while the sheet loads and when it is missing: the onReady callback tells them apart
+  // (null = missing); a 4 s timeout covers a sheet someone else already resolved to null.
+  const def = best ? peek("ravens", "raven", RVW.cb) : null; if (best && !RVW.t0) RVW.t0 = now();
+  const ravenOk = def && !def.disposed, ravenMissing = !def && (RVW.st === 2 || now() - RVW.t0 > 4000);
+  if (J.circ && J.circ.art && ravenOk && !J.circ.leave) { J.circ.birds.forEach((b) => b.release()); J.circ = null; } // sheet arrived: upgrade fallback to the flock
+  if (!J.circ && best) {
+    if (ravenOk) { const calls = (J.R.renderer && J.R.renderer.info.render.calls) || 0, room = Math.max(1, JCFG.drawBudget - 2 - calls); // one draw per bird; 2 held back for the walk trail + a burst
       const flock = RV.makeFlock(J.R, J.R.world, { x: best.x, y: best.y }, Math.min(RV.RCFG.max, RARE[best.rarity], room), def, hashS(best.id)); J.circ = { id: best.id, o: best, flock, birds: flock.birds, t: 0 }; }
-    else if (def === null && ART.raven) { const birds = [0, 1].slice(0, RARE[best.rarity] >= 2 ? 2 : 1).map((i) => { const b = circleBird(i); b.r = 2.6 + i * 0.5; J.R.world.add(b.node); return b; }); J.circ = { id: best.id, o: best, birds, t: Math.random() * 6, art: true }; } }
+    else if (ravenMissing && ART.raven) { const birds = [0, 1].slice(0, RARE[best.rarity] >= 2 ? 2 : 1).map((i) => { const b = circleBird(i); b.r = 2.6 + i * 0.5; J.R.world.add(b.node); return b; }); J.circ = { id: best.id, o: best, birds, t: Math.random() * 6, art: true }; } }
   const D = J.circ; if (!D) return;
-  D.t += dt;
+  D.t += dt; govern(D);
   if (D.flock) { RV.tickFlock(D.flock, dt, cw, !!D.leave); return; }
   if (D.leave) D.birds.forEach((b) => { b.node.position.z += dt * 4; b.r += dt * 6; });
   D.birds.forEach((b, i) => { const a = D.t * (0.75 + i * 0.12) + i * Math.PI; if (!D.leave) b.node.position.set(D.o.x + Math.cos(a) * b.r, D.o.y + Math.sin(a) * b.r, 3.4 + 0.35 * Math.sin(D.t * 1.3 + i)); else { b.node.position.x = D.o.x + Math.cos(a) * b.r; b.node.position.y = D.o.y + Math.sin(a) * b.r; } b.face = a + Math.PI / 2; b.update(dt, cw); });
+}
+// live draw-budget governor: the scene keeps streaming in after the flock spawns, so shed / restore one bird at a time
+// against last frame's draw count (each bird = 1 draw). Shed fast (0.35 s), restore slowly (1.5 s) with 2 draws of headroom.
+function govern(D) {
+  const calls = (J.R.renderer && J.R.renderer.info.render.calls) || 0, t = now(); if (!calls || t < (D.gov || 0)) return;
+  const on = D.birds.filter((b) => b.node.visible), off = D.birds.filter((b) => !b.node.visible);
+  if (calls > JCFG.drawBudget && on.length) { on[on.length - 1].node.visible = false; D.gov = t + 350; D.shed = (D.shed || 0) + 1; }
+  else if (off.length && calls + 1 <= JCFG.drawBudget - 2) { off[0].node.visible = true; D.gov = t + 1500; }
 }
 const hashS = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 100003; return h / 100003 + 0.01; };
 

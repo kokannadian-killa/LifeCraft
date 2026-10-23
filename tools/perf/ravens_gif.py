@@ -46,20 +46,30 @@ def run(port):
         except Exception: pass
         pg.evaluate("geo.bearing=0; applyCamera()"); time.sleep(1.0)
         s0 = pg.evaluate(SAMPLE)
+        if not s0:
+            dbg = pg.evaluate("""(async()=>{const s=await import('./sprites25d.js'),C=__lcJuice.circ,F=__lcFx;return {circ:C?Object.keys(C):null, art:!!(C&&C.art), def:(()=>{const d=s.peek('ravens','raven');return d===null?'null':d?'ok':'undef'})(), chests:F?[...F.chests.values()].map(o=>[o.id,o.rarity,Math.round(o.x),Math.round(o.y)]):null, me:gl3d&&gl3d.stats&&gl3d.stats.juice}})()""")
+            print('DEBUG', json.dumps(dbg)); print('errors', g.errors[:5])
         ok('raven flock is flying (ravens3d)', bool(s0 and s0['birds']), s0)
         if not s0: return
         print('perches near chest:', s0['perches'], s0['kinds']); print('draws by object:', json.dumps(pg.evaluate(CALLS)))
         frames, log, wide = [], [], []
-        t_end = time.time() + 16
-        while time.time() < t_end and len(frames) < 90:
+        # stepped virtual clock (creeps 0.02 ms per read so time-sliced loops still exit): software GL renders this zoom at well under 1 fps, so freeze performance.now and advance
+        # it 1/12 s per captured frame -> the GIF plays at true flight speed no matter how slow the box renders.
+        STEP = 1000 / 12
+        pg.evaluate("(()=>{const rn=performance.now.bind(performance); window.__vt=rn(); performance.now=()=>(window.__vt+=0.02);})()")
+        t_real = time.time() + 900
+        while time.time() < t_real and len(frames) < 168:
+            pg.evaluate("new Promise(r=>{__vt+=%f; requestAnimationFrame(()=>requestAnimationFrame(()=>r()))})" % STEP)
             smp = pg.evaluate(SAMPLE)
-            png = pg.screenshot(type='png')
+            if not smp: break
+            png = pg.screenshot(type='png', animations='allow')
             im = Image.open(io.BytesIO(png)).convert('RGB'); W, H = im.size
             cx, cy = int(smp['cx']), int(smp['cy']); cw, ch = 360, 270
             x0 = max(0, min(W - cw, cx - cw // 2)); y0 = max(0, min(H - ch, cy - ch // 2 - 30))
             frames.append(im.crop((x0, y0, x0 + cw, y0 + ch)).resize((540, 405), Image.LANCZOS)); wide.append(im.resize((W // 2, H // 2)))
             log.append(smp)
-        ts = [l['t'] for l in log]; durs = [max(40, int(ts[i + 1] - ts[i])) for i in range(len(ts) - 1)] + [120]
+            if len(frames) % 24 == 0: print('captured', len(frames), 'frames, real s', int(time.time() - t_real + 900), flush=True)
+        ts = [l['t'] for l in log]; durs = [int(STEP)] * len(ts)
         frames[0].save(SHOTS / 'round8b-ravens.gif', save_all=True, append_images=frames[1:], duration=durs, loop=0, optimize=True)
         wide[0].save(SHOTS / 'round8b-ravens-wide.gif', save_all=True, append_images=wide[1:], duration=durs, loop=0, optimize=True)
         (SHOTS / 'round8b-ravens.json').write_text(json.dumps(log, indent=0))
