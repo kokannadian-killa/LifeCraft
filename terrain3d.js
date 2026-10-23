@@ -15,18 +15,20 @@ function load(url, srgb) { return new Promise((res) => { L.load(url, (t) => { t.
 // Load every texture the scene uses (all ten are small: ~1.4 MB hi / ~0.4 MB phone). Resolves true when usable.
 export function init(phone) {
   if (T.p) return T.p; T.phone = !!phone;
+  // Lily perf: normal maps at 512 px everywhere unless hi detail is pinned (?sprites=hi) - the 1024 px normals were ~6 MB of a cold load for a detail the tiled ground hides
+  const pn = phone || !(window.__lcSprites && window.__lcSprites.force === "hi");
   T.p = (async () => {
     try { const r = await fetch("assets/terrain/manifest.json"); if (!r.ok) return false; T.man = await r.json(); } catch { return false; }
     const want = new Set(Object.values(KIND_TEX)); T.snowOn = season() === "snow";
     await Promise.all((T.man.textures || []).map(async (e) => {
       if (!want.has(e.name) && !(e.name === "snow_dusting" && T.snowOn)) return;
-      const f = e.files, a = await load("assets/terrain/" + (phone && f.phone_albedo ? f.phone_albedo : f.albedo), true), n = e.alpha ? null : await load("assets/terrain/" + (phone && f.phone_normal ? f.phone_normal : f.normal), false);
+      const f = e.files, a = await load("assets/terrain/" + (phone && f.phone_albedo ? f.phone_albedo : f.albedo), true), n = e.alpha ? null : await load("assets/terrain/" + (pn && f.phone_normal ? f.phone_normal : f.normal), false);
       if (a) T.tex.set(e.name, { a, n, tile: e.tile_m || 4, alpha: !!e.alpha });
     }));
     try { // Artbot2 terrain-extra: dead hedge + dead bark (fence_weathered has no alpha; the fence strips keep their cut-out slats)
       const xm = await (await fetch("assets/terrain/extra/manifest.json")).json();
       await Promise.all(["hedge_dead", "bark_dead"].map(async (n) => { const e = xm.textures && xm.textures[n]; if (!e) return; const src = phone && e.phone ? e.phone : e;
-        const a = await load("assets/terrain/extra/" + src.albedo, true), nn = await load("assets/terrain/extra/" + src.normal, false); if (a) T.tex.set(n, { a, n: nn, tile: (e.tile_m || [2])[0], extra: true }); }));
+        const a = await load("assets/terrain/extra/" + src.albedo, true), nn = await load("assets/terrain/extra/" + (pn && e.phone ? e.phone : src).normal, false); if (a) T.tex.set(n, { a, n: nn, tile: (e.tile_m || [2])[0], extra: true }); }));
     } catch (_) {}
     T.snow = T.snowOn ? T.tex.get("snow_dusting") || null : null;
     T.ready = [...want].every((n) => T.tex.has(n)) || T.tex.size >= 6; return T.ready;
