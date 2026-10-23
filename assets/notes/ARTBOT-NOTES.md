@@ -415,3 +415,9 @@ Preview: assets/previews/v53_pivots.jpg.
 - **Idle.** The idle (and the attack's ready bookends) stays the on-model sprite.png pose, with the shield resting on the near arm like the 34/front idle. The shield is raised forward as he sets off or braces.
 - **Unchanged.** Front/34/back; cell 112x176, pivot [56,165], clips, maps and schema. Phone re-derived.
 - **Preview.** assets/previews/v58_holy_knight_anim.jpg/.gif. The preview header now reads its version from the output filename.
+
+### holy_knight_f (v58)
+- **Cape notch fixed.** The notch in the side overhead ("mid") frame came from the v57 blade-tip erase. It is now filled with cape texture cloned from 10–13 px to the left, using the new v58_patch.py with polygons in side_mid key coords.
+- **Back walk sliver removed.** The thin light "sliver" beside the leg in back walk frames 2–5 (and the back run) was the flat grey gen backdrop seen between the sword arm and the body, which the matte had kept opaque. The new v58_bghole.py clears flat, low-chroma, backdrop-coloured enclosed holes: back_p1 lost 1 hole (879 px) and back_c2 lost 2 holes (1125 px). back_c1 and back_p2 were already clean.
+- **Unchanged otherwise.** Side walk IoU is still max 0.595. Cell 96x172, pivot [48,168], clips, maps and schema. Phone re-derived.
+- **Preview.** assets/previews/v58_holy_knight_f_anim.jpg/.gif.
