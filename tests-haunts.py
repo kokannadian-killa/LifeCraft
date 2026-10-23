@@ -38,9 +38,10 @@ with serve(WEB) as port:
         got = {}
         for t in ['face', 'ravens', 'hands', 'eyes', 'whisper', 'rider', 'elevator', 'pumpjack']:
             got[t] = pg.evaluate(f"LifeCraftMap.debugHaunt('{t}')"); pg.wait_for_timeout(300)
+            if t == 'whisper': wh = pg.evaluate("!!document.querySelector('.haunt-whisper')")  # lives 4 s; slow SwiftShader evaluates of the next haunts can outlast it
         ok('city haunts trigger (face/ravens/hands/eyes/whisper)', all(got[t].get('type') == t for t in ['ravens', 'hands', 'eyes', 'whisper']) and (got['face'].get('type') == 'face' or 'unavailable' in got['face']), got)
         ok('rural-only haunts report unavailable in the city (no error)', all(got[t].get('type') == t or 'unavailable' in got[t] for t in ['rider', 'elevator', 'pumpjack']), {t: got[t] for t in ['rider', 'elevator', 'pumpjack']})
-        ok('whisper shows at the screen edge', pg.evaluate("!!document.querySelector('.haunt-whisper')"))
+        ok('whisper shows at the screen edge', wh)
         # loot: lantern (tap within 25 m) -> hauntclaimed; second claim refused
         ln = pg.evaluate("LifeCraftMap.debugHaunt('lantern')")
         ok('lantern is lootable', ln.get('lootable') is True, ln)
