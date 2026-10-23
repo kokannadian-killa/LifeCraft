@@ -488,3 +488,13 @@ Preview: assets/previews/v53_pivots.jpg.
 - Side flap mid-downstroke far wing hidden behind the body: accepted (anatomically occluded at 22deg/102deg view).
 - Previews: previews/v65d_raven_review.jpg, previews/v65d_perched_closeup.jpg. Scratch /workspace/artbot_tmp/v65d (render/, qa1/, qa2/, flick.py, mantle.py, popmap.py).
 - Weak spots: perched front silhouette is broad/owl-like (wide shoulders, round belly, spindly legs) now that it is framed large; caw back pump shows small mantle pops (motion); front banks ~15% darker than glide.
+
+## v65e raven - perched front fix (Oct 23 2026, ArtBot)
+- Refs compared (Wikimedia Commons, saved in artbot_tmp/v65e/ref): C. c. clarionensis perched frontal (body width ~0.55 of height, folded wings flush forming the sloping sides, narrower belly, short tarsus under feathered thighs, stout grey toes, small head narrower than the shoulders); 'Raven portrait' frontal head (flat broad crown, eyes on the sides, bill = short thick triangular wedge at the camera with pale sheen edges, nasal bristles over the base, shaggy hackle beard).
+- Mechanism: perched-only 'slim' shape key (raven_build.py, body-family objects ride on top of the fold key) + sh bone tuck RAVEN_SH_IN .032 x slim x fold (raven_scene.py); pose param slim = 1 perched, 0 flight, eased in takeoff/land. Flight geometry unchanged.
+- Shape: lateral taper table KY (pear: full chest, narrower belly), crown flattened (.80), bill base x1.34 wide / x1.12 deep, bristle tuft fanned + lifted 7deg, eyes flush with head sides (iris faces sideways), hackles x1.4 longer, trousers x1.3, tarsus/toes x1.45, 9 thigh-feather cards per leg, voronoi scute bump on leg material.
+- Pose: perch BP/NP/HP 48/-20/-16 (env RAVEN_PERCH) - more upright, bill axis ~6deg below horizontal so from the front it is a short wedge; perch tail spread .06; caw tail fan/wing lift reduced.
+- Measured front perch_idle: width/body height ~0.60-0.64 (incl. small covert tips), was ~1.3.
+- ONE cell_m per perched clip in all views (max of the per-view extents): perch_idle .58, hop .80, caw .66. Front perched bird now fills ~52% of its cell height (was ~100% at .30) - the price of a constant size across view blends.
+- QA2 perch_idle flicker64 d2p99 side .0498 / 34 .0187 / front .0201 / back .0634 (v65d .0405/.0244/.0224/.0453); mantle band back .039, side .047. Back regression is at the crossed wing tips over the tail during the ruffle. Feet row vs pivot ~1.0-1.2 px.
+- Full re-render (all clips; the leg material change touches flight frames too). Previews: v65e_raven_review.jpg, v65e_perched_closeup.jpg.
