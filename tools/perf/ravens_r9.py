@@ -109,7 +109,10 @@ CW, CH = 960, 720
 def run(port):
     s = dict(SPOTS['lee_ridge'])
     # RAVENS_SPOT=lat,lng moves the player (= the map camera) for the shoot only; ravens_spotprobe.py ranks candidate spots
-    if os.environ.get('RAVENS_SPOT'): s['lat'], s['lng'] = (float(v) for v in os.environ['RAVENS_SPOT'].split(','))
+    # default (r9g spot probe 13:54 MDT): the player 8 m west of the lee_ridge spot puts the dead tree perch at ndc (-0.07, 0.33)
+    # at zoom 19.6, 100 % pixel-visible (was ndc x -0.81 from the spot itself); RAVENS_SPOT=orig keeps the old spot
+    sp = os.environ.get('RAVENS_SPOT', '53.46739,-113.4417107')
+    if sp != 'orig': s['lat'], s['lng'] = (float(v) for v in sp.split(','))
     print('spot', s['lat'], s['lng'], 'zoom', ZOOM, 'chest', CHEST, flush=True)
     with GeoGame(port, s['lat'], s['lng'], web_root=WEB, viewport=(540, 960)) as g:
         pg = g.page
