@@ -55,6 +55,7 @@ with serve(WEB) as port:
         except Exception: pass
         ok('mimic snaps when you get close', pg.evaluate(f"__hev.some(e=>e[0]==='haunt'&&e[1].id==='{mm['id']}'&&e[1].phase==='snap')"), pg.evaluate("LifeCraftMap.hauntState().live"))
         ok('mimic loot after the snap', pg.evaluate(f"LifeCraftMap.claimHaunt('{mm['id']}')"))
+        pg.evaluate("document.getElementById('modal').hidden=true")  # the mimic claim opens its info card too
         # wisp trail leads to (and reveals) a hidden cache
         wp = pg.evaluate("LifeCraftMap.debugHaunt('wisp')")
         ok('wisp trail -> hidden cache revealed', wp.get('cacheId') == 'hc1' and pg.evaluate("__lcFx.revealed.has('hc1')"), wp)
