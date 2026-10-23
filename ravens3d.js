@@ -24,7 +24,7 @@ export const RCFG = {
   bankGain: 1.5, bankMax: 0.62, bankEase: 5, pitchGain: 0.55, pitchMax: 0.2, turnR: 2.6, maxYaw: 4.5, colorLift: 1.7, climbOn: 0.35, sinkOn: -0.3, flapEvery: [2.6, 5.5], flapFor: [0.9, 1.6],
   refFly: 4.0, refGlide: 4.0, perchR: 30, perchAfter: [7, 16], perchFor: [4, 8], landDecel: 2.2, landV: 1.1, touchV: 0.7,
   artRoll: 0.585, anchorCam: 0.15, bankArtMirrored: true, bankOn: 0.34, bankOff: 0.24, rollGain: 1, screenRollSign: 1, heightScale: 1.25,
-  hopDist: [0.12, 0.3], hopTurn: 0.9, belowEl: [1.05, 0.92], actPlan: null, perchPick: null, camKeep: 6, camKeepR: 12, keepFade: 8, keepFloor: 1.2
+  hopDist: [0.12, 0.3], hopTurn: 0.9, belowEl: [1.05, 0.92], actPlan: null, perchPick: null, camKeep: 6, camKeepR: 12, perchCamMin: 7, keepFade: 8, keepFloor: 1.2
 };
 // v65 view bands (|angle| between heading and camera): front <= 30, 34 30-70, side 70-150, back > 150 deg
 export const BANDS = [["front", 0.52], ["34", 1.22], ["side", 2.62], ["back", 9]];
@@ -71,15 +71,16 @@ export function makePath(knots, closed) {
 // the billboard card a perch belongs to (for optional perch_px anchors): nearest building item to the footprint centre
 function cardOf(g, items, x, y, r) { if (!g || !items) return null; let best = null, bd = r * r;
   for (const it of items) { const d = (it.x - x) ** 2 + (it.y - y) ** 2; if (d < bd) { bd = d; best = it; } } return best ? { g, it: best } : null; }
-// anchor snap: the card's perch_px anchors for the view the camera sees now, nearest to the default contact (x, y, z), pulled
-// RCFG.anchorCam toward the camera so the bird sorts in front of its own card. null = no anchors (art without perch_px).
-export function anchorFor(P, cam, x, y, z, ai) {
+// anchor snap: the card's perch_px anchors for the view the camera sees now, pulled RCFG.anchorCam toward the camera so the
+// bird sorts in front of its own card. ai (+ key): keep that anchor while the card shows the same view; else the anchor
+// nearest (x, y, z). Returns null when the art has no perch_px (fallback contact), { none: true } when this view lists [].
+export function anchorFor(P, cam, x, y, z, ai, key) {
   const c = P && P.card, f = c && c.g && c.g.userData && c.g.userData.anchorsOf; if (!f || !cam) return null;
-  const pts = f(c.it, cam.x, cam.y); if (!pts || !pts.length) return null;
-  let i = ai != null && ai < pts.length ? ai : 0;
-  if (ai == null) { let bd = Infinity; pts.forEach((q, k) => { const d = (q[0] - x) ** 2 + (q[1] - y) ** 2 + (q[2] - z) ** 2; if (d < bd) { bd = d; i = k; } }); }
+  const A = f(c.it, cam.x, cam.y); if (!A) return null; const pts = A.pts; if (!pts.length) return { none: true, key: A.key };
+  let i = ai != null && key === A.key && ai < pts.length ? ai : -1;
+  if (i < 0) { let bd = Infinity; pts.forEach((q, k) => { const d = (q[0] - x) ** 2 + (q[1] - y) ** 2 + (q[2] - z) ** 2; if (d < bd) { bd = d; i = k; } }); }
   const q = pts[i], a = Math.atan2(cam.y - q[1], cam.x - q[0]);
-  return { x: q[0] + Math.cos(a) * RCFG.anchorCam, y: q[1] + Math.sin(a) * RCFG.anchorCam, z: q[2], ai: i };
+  return { x: q[0] + Math.cos(a) * RCFG.anchorCam, y: q[1] + Math.sin(a) * RCFG.anchorCam, z: q[2], ai: i, key: A.key };
 }
 // where a bird actually stands on perch P (shoot tools probe exactly this point)
 export function perchContact(P, cam) { const T = landTarget({ pos: [P.x, P.y, P.z] }, P, cam); return [T.x, T.y, T.z]; }
@@ -143,8 +144,11 @@ const offsetAt = (P, head, o) => [P.x + Math.cos(head) * o[0] - Math.sin(head) *
 // first / last root_offset of a clip (any view: they are identical in every view)
 function rootEnd(B, key, last) { const n = clipOf(B.b, key), d = B.b.def, sh = (d.views && (d.views.side || d.views.front)) || d.sheet, c = n && sh.meta.clips[n], ro = c && c.root_offset_m; return ro && ro.length ? ro[last ? ro.length - 1 : 0] : null; }
 
+function perchOk(P, cam) { if (!cam) return true; // never land within camKeep of the player's camera; skip views whose art lists no perch
+  const c = perchContact(P, cam); if (Math.hypot(c[0] - cam.x, c[1] - cam.y, c[2] - (cam.z || 0)) < RCFG.perchCamMin) return false;
+  const A = anchorFor(P, cam, c[0], c[1], c[2]); return !(A && A.none); }
 function pickPerch(F, B) {
-  const free = F.perches.filter((p) => !F.used.has(p)); if (!free.length) return null;
+  const free = F.perches.filter((p) => !F.used.has(p) && perchOk(p, B.cam)); if (!free.length) return null;
   if (RCFG.perchPick) { const p = RCFG.perchPick(free, B); if (p === false) return null; if (p) return p; } // test / shot hook (false = not now, keep circling)
   free.sort((a, b) => Math.hypot(a.x - B.pos[0], a.y - B.pos[1]) - Math.hypot(b.x - B.pos[0], b.y - B.pos[1]));
   return free[Math.floor(B.r() * Math.min(3, free.length))];
@@ -152,10 +156,10 @@ function pickPerch(F, B) {
 // landing target: the perch contact (pushed toward the camera in front of a tree billboard, once) + the landing heading
 function landTarget(B, P, cam) {
   let x = P.x, y = P.y, z = P.z; if (P.cam && cam) { const a = Math.atan2(cam.y - y, cam.x - x); x += Math.cos(a) * P.cam; y += Math.sin(a) * P.cam; }
-  const A = anchorFor(P, cam, x, y, z); if (A) { x = A.x; y = A.y; z = A.z; } // art anchor (perch_px) on the visible view wins
+  let A = anchorFor(P, cam, x, y, z); if (A && A.none) A = null; else if (A) { x = A.x; y = A.y; z = A.z; } // art anchor (perch_px) on the visible view wins
   let h = Math.atan2(y - B.pos[1], x - B.pos[0]); // fly straight in
   if (P.dir != null) { const d = P.dir, e = wrap(h - d) > Math.PI / 2 || wrap(h - d) < -Math.PI / 2 ? d + Math.PI : d; h = wrap(e); } // land along the fence line
-  return { x, y, z, head: h, dir: P.dir, hop: A ? 0 : P.hop, kind: P.kind, ai: A ? A.ai : null };
+  return { x, y, z, head: h, dir: P.dir, hop: A ? 0 : P.hop, kind: P.kind, ai: A ? A.ai : null, akey: A ? A.key : null };
 }
 // knots that turn from heading h toward (tx, ty) on arcs of radius R (<= 0.7 rad per knot): no hairpin / instant 180 when
 // the goal is behind the bird. Returns the knots and the exit point / heading.
@@ -242,11 +246,13 @@ function tickBird(F, B, dt, cam, leaving) {
   const b = B.b; let pos, tan, v = B.v0 * (1 + RCFG.wobble * Math.sin(F.t * 0.37 + B.wob) + 0.05 * Math.sin(F.t * 1.3 + B.wob * 2));
   if (leaving && B.mode === "perched") startTakeoff(B);
   if (B.mode === "perched") { tickPerched(F, B, dt);
-    if (B.tgt && B.tgt.ai != null) { const A = anchorFor(B.perch, cam, B.pos[0], B.pos[1], B.pos[2], B.tgt.ai); // the card faces the camera: its anchor moves with it
-      if (A) { const k = Math.min(1, dt * 8); B.pos = [lerp(B.pos[0], A.x, k), lerp(B.pos[1], A.y, k), lerp(B.pos[2], A.z, k)]; B.tgt.x = A.x; B.tgt.y = A.y; B.tgt.z = A.z; } }
+    const T = B.tgt; if (T && T.ai != null) { // the card faces the camera and sways: the feet follow the anchor exactly (steps with the art)
+      const A = anchorFor(B.perch, cam, B.pos[0], B.pos[1], B.pos[2], T.ai, T.akey); // view change -> nearest anchor of the new view
+      if (A && !A.none) { B.pos = [A.x, A.y, A.z]; T.x = A.x; T.y = A.y; T.z = A.z; T.ai = A.ai; T.akey = A.key; } }
     finish(B, B.pos, cam); return; }
   if (B.mode === "land" || B.mode === "takeoff") { // clip-driven: the art's own root motion, at clip speed
     const T = B.tgt, t = b.t, o = rootAt(B, t);
+    if (T.ai != null && B.perch && (B.mode === "land" || !leaving)) { const A = anchorFor(B.perch, cam, T.x, T.y, T.z, T.ai, T.akey); if (A && !A.none) { T.x = A.x; T.y = A.y; T.z = A.z; T.ai = A.ai; T.akey = A.key; } }
     const was = B.pos; pos = o ? offsetAt(T, T.head, o) : [T.x, T.y, T.z];
     const ddt = Math.max(dt, 1e-3); B.v = Math.hypot(pos[0] - was[0], pos[1] - was[1]) / ddt; B.vz = (pos[2] - was[2]) / ddt;
     B.head = T.head; B.yawR = lerp(B.yawR, 0, Math.min(1, dt * 8)); B.bank = lerp(B.bank, 0, Math.min(1, dt * 7)); B.pitch = lerp(B.pitch, 0, Math.min(1, dt * 6));

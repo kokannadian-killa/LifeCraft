@@ -128,17 +128,22 @@ function pickVariant(type, w, f) {
 function sizeOf(def) { const m = def.root || def.meta || {}; return m.real_size_m || m.size_m || [8, m.height_m || 8, 10]; }
 const heightOf = (def) => (def.root && def.root.height_m) || sizeOf(def)[1];
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-// r9 ravens: optional perch anchors per view in a tree / building frames.json ("perch_px": [[x, y], ...] in that sheet's cell
-// pixels, e.g. a branch tip or a ridge point). Mapped with exactly place()'s card transform for the view / mirror the camera
-// at (cx, cy) currently sees -> world-group metres [x, y, z] on the card plane; null when the sheet has none (callers fall back).
+// r9 ravens: perch anchors per view in a tree / building frames.json ("perch_px": [[x, y], ...] in that sheet's cell pixels,
+// feet contact on a branch / ridge, phone sheets pre-scaled; trees also "perch_px_frames"[f][i] per sway frame). Mapped with
+// exactly place()'s card transform for the view / mirror the camera at (cx, cy) currently sees (mirror = x' = cell_w - x about
+// the pivot) -> { pts: [[x, y, z], ...] world-group metres, key: view id (anchors are not matched across views: re-pick when it
+// changes) }. pts [] = this view has no valid perch; null = the art has no perch_px at all (callers use their fallback).
 function anchorsOf(grp, it, cx, cy) {
-  const a = Math.atan2(cy - it.y, cx - it.x), b = grp.userData.by.get(it.name); if (!b) return null; let sh, mir, sx, sy;
-  if (grp.userData.kind === "trees") { sh = b.shs[b.names.indexOf(it.name)]; mir = it.mir; sx = sy = it.s || 1; }
-  else { const rel = wrap(it.face - a), ad = Math.abs(rel), v = ad <= 0.52 ? "front" : ad <= 1.22 ? "34" : ad <= 1.92 ? "side" : "back", ni = b.names.indexOf(it.name);
+  const a = Math.atan2(cy - it.y, cx - it.x), b = grp.userData.by.get(it.name); if (!b) return null; let sh, mir, sx, sy, v = "front", f = 0;
+  if (grp.userData.kind === "trees") { sh = b.shs[b.names.indexOf(it.name)]; mir = it.mir; sx = sy = it.s || 1;
+    const c = sh && sh.meta.clips && (sh.meta.clips.sway || sh.meta.clips.idle), U = b.im.material.userData.treeU; // the shader's sway frame
+    if (c && U) f = ((Math.floor(U.uTime.value * (c.fps || 5) + (it.phase || 0) * 3) % (c.count || 1)) + (c.count || 1)) % (c.count || 1); }
+  else { const rel = wrap(it.face - a), ad = Math.abs(rel), ni = b.names.indexOf(it.name); v = ad <= 0.52 ? "front" : ad <= 1.22 ? "34" : ad <= 1.92 ? "side" : "back";
     sh = b.im.userData.shs[ni * 4 + VIEWS.indexOf(v)]; const fc = sh && (sh.meta.faces || b.faces[ni]); mir = (v === "34" || v === "side") && mirrorFor(fc, rel); sx = it.sx; sy = it.sy; }
-  const m = sh && sh.meta, P = m && m.perch_px; if (!P || !P.length) return null;
+  const m = sh && sh.meta; if (!m || !Array.isArray(m.perch_px)) return null;
+  const P = (m.perch_px_frames && m.perch_px_frames[f]) || m.perch_px, key = v + (mir ? "m" : "");
   const mpp = m.m_per_px || 0.05, piv = m.pivot_px || [m.cell[0] / 2, m.cell[1]], ux = -Math.sin(a), uy = Math.cos(a); // card x axis = RZ(a + pi/2)
-  return P.map((q) => { const lx = (mir ? -1 : 1) * (q[0] - piv[0]) * mpp * sx, z = (piv[1] - q[1]) * mpp * sy; return [it.x + ux * lx, it.y + uy * lx, z]; });
+  return { key, pts: P.map((q) => { const lx = (mir ? -1 : 1) * (q[0] - piv[0]) * mpp * sx, z = (piv[1] - q[1]) * mpp * sy; return [it.x + ux * lx, it.y + uy * lx, z]; }) };
 }
 export { anchorsOf };
 
