@@ -21,7 +21,7 @@ import { peek, makeBillboard, sprites } from "./sprites25d.js";
 
 export const RCFG = {
   max: 3, speed: [3.3, 4.4], wobble: 0.12, rad: [2.4, 4.2], alt: [2.8, 5.0], knots: 7, hyst: 0.14,
-  bankGain: 1.5, bankMax: 0.62, bankEase: 5, pitchGain: 0.55, pitchMax: 0.2, colorLift: 1.7, climbOn: 0.35, sinkOn: -0.3, flapEvery: [2.6, 5.5], flapFor: [0.9, 1.6],
+  bankGain: 1.5, bankMax: 0.62, bankEase: 5, pitchGain: 0.55, pitchMax: 0.2, turnR: 2.6, maxYaw: 4.5, colorLift: 1.7, climbOn: 0.35, sinkOn: -0.3, flapEvery: [2.6, 5.5], flapFor: [0.9, 1.6],
   refFly: 4.0, refGlide: 4.0, perchR: 30, perchAfter: [7, 16], perchFor: [4, 8], landDecel: 2.2, landV: 1.1, touchV: 0.7,
   artRoll: 0.56, bankOn: 0.34, bankOff: 0.24, rollGain: 1, screenRollSign: 1, heightScale: 1.25,
   hopDist: [0.12, 0.3], hopTurn: 0.9, belowEl: [1.05, 0.92], actPlan: null
@@ -86,7 +86,9 @@ export function makeFlock(R, world, centre, n, def, seed = 1, mk = makeBillboard
 }
 function loopPath(F, r, dir) {
   const k = [], n = RCFG.knots, a0 = r() * TAU, rr = () => rng(r, RCFG.rad), zz = () => rng(r, RCFG.alt);
-  for (let i = 0; i < n; i++) { const a = a0 + dir * (i / n) * TAU + (r() - 0.5) * 0.45, rad = rr(); k.push([F.centre.x + Math.cos(a) * rad, F.centre.y + Math.sin(a) * rad, zz()]); }
+  // r9: radius varies smoothly round the loop (a random radius per knot made sub-metre kinks -> yaw spikes / bank flicker)
+  const [r0, r1] = RCFG.rad, rm = (r0 + r1) / 2, ra = (r1 - r0) / 2 * (0.5 + 0.5 * r()), ph = r() * TAU, [z0, z1] = RCFG.alt, zm = (z0 + z1) / 2, za = (z1 - z0) / 2, zph = r() * TAU;
+  for (let i = 0; i < n; i++) { const u = i / n, a = a0 + dir * u * TAU + (r() - 0.5) * 0.12, rad = rm + ra * Math.sin(2 * u * TAU + ph); k.push([F.centre.x + Math.cos(a) * rad, F.centre.y + Math.sin(a) * rad, zm + za * Math.sin(u * TAU + zph)]); }
   return makePath(k, true);
 }
 function makeBird(F, def, i, seed, world) {
@@ -97,6 +99,7 @@ function makeBird(F, def, i, seed, world) {
     flapT: rng(r, RCFG.flapEvery), flapLeft: 0, hold: 0, wing: "glide", bankSide: 0, clipName: "", perchAt: rng(r, RCFG.perchAfter) + i * 2.5, perch: null, perchLeft: 0,
     pos: [0, 0, 0], vz: 0, v: 0, i, cyc: 0, act: null };
   B.s = r() * B.loop.len; const p = B.loop.at(B.s).p; B.pos = p; b.node.position.set(p[0], p[1], p[2]); world.add(b.node);
+  { const t0 = B.loop.at(0).t; B.head = Math.atan2(t0[1], t0[0]); } // start facing along the loop
   B.release = () => { if (B.perch) F.used.delete(B.perch); b.release(); };
   return B;
 }
@@ -136,16 +139,46 @@ function landTarget(B, P, cam) {
   if (P.dir != null) { const d = P.dir, e = wrap(h - d) > Math.PI / 2 || wrap(h - d) < -Math.PI / 2 ? d + Math.PI : d; h = wrap(e); } // land along the fence line
   return { x, y, z: P.z, head: h, dir: P.dir, hop: P.hop, kind: P.kind };
 }
+// knots that turn from heading h toward (tx, ty) on arcs of radius R (<= 0.7 rad per knot): no hairpin / instant 180 when
+// the goal is behind the bird. Returns the knots and the exit point / heading.
+function arcTo(x, y, z, h, tx, ty, tz, R) {
+  const k = [];
+  for (let i = 0; i < 12; i++) { const d = wrap(Math.atan2(ty - y, tx - x) - h), D = Math.hypot(tx - x, ty - y); if (Math.abs(d) < 0.35) break;
+    if (D < 2.2 * R) { if (i > 8) break; x += Math.cos(h) * R; y += Math.sin(h) * R; k.push([x, y, z]); continue; } // goal inside the turn circle: fly on first
+    const st = Math.sign(d) * Math.min(Math.abs(d), 0.7), hm = h + st / 2, L = 2 * R * Math.sin(Math.abs(st) / 2);
+    x += Math.cos(hm) * L; y += Math.sin(hm) * L; h = wrap(h + st); z += (tz - z) * 0.2; k.push([x, y, z]); }
+  return { k, x, y, z, h };
+}
+// worst horizontal turn rate of a path (rad per metre, sampled every 0.25 m; the last `skip` metres ignored)
+function pathBend(P, skip = 0) {
+  let w = 0, ph = null; for (let d = 0; d <= P.len - skip; d += 0.25) { const t = P.at(d).t, l = Math.hypot(t[0], t[1]); if (l < 1e-4) continue; const h = Math.atan2(t[1], t[0]);
+    if (ph != null) w = Math.max(w, Math.abs(wrap(h - ph)) / 0.25); ph = h; }
+  return w;
+}
+function landKnots(B, T, R, lead) {
+  const [x, y, z] = B.pos, hx = Math.cos(B.head), hy = Math.sin(B.head), p1 = [x + hx * lead, y + hy * lead, z - 0.1];
+  const A = arcTo(p1[0], p1[1], p1[2], B.head, T.x, T.y, T.z + 1.2, R), c = A.k.length ? A.k[A.k.length - 1] : p1;
+  // fly straight in from the end of the turn (fences / ridges too: a raven lands across a rail; hops then run along it)
+  const head = Math.atan2(T.y - c[1], T.x - c[0]), o0 = rootEnd(B, "land", false) || [-0.8, 0, 0.5], S = offsetAt(T, head, o0), fx = Math.cos(head), fy = Math.sin(head);
+  const D = Math.hypot(S[0] - c[0], S[1] - c[1]), a1 = Math.min(5, D * 0.6), a2 = Math.min(1.8, D * 0.3);
+  return { head, k: [[x, y, z], p1, ...A.k, [S[0] - fx * a1, S[1] - fy * a1, S[2] + 1.1 * a1 / 5], [S[0] - fx * a2, S[1] - fy * a2, S[2] + 0.35 * a2 / 1.8], S] };
+}
+// approach: a few turn radii / lead-ins, keep the smoothest (no hairpins, no reversing on a kink)
 function landPath(B, T) {
-  const o0 = rootEnd(B, "land", false) || [-0.8, 0, 0.5], S = offsetAt(T, T.head, o0), fx = Math.cos(T.head), fy = Math.sin(T.head);
-  const [x, y, z] = B.pos, hx = Math.cos(B.head), hy = Math.sin(B.head);
-  const k = [[x, y, z], [x + hx * 2.5, y + hy * 2.5, z - 0.15], [S[0] - fx * 5, S[1] - fy * 5, S[2] + 1.1], [S[0] - fx * 1.8, S[1] - fy * 1.8, S[2] + 0.35], S];
-  return makePath(k, false);
+  let best = null;
+  for (const R of [RCFG.turnR, RCFG.turnR * 1.4, RCFG.turnR * 0.75]) for (const lead of [2, 3.5]) {
+    const c = landKnots(B, T, R, lead), P = makePath(c.k, false), w = pathBend(P, 0.3) + P.len * 0.01; if (!best || w < best.w) best = { w, P, head: c.head }; }
+  T.head = best.head; return best.P;
 }
 function climbPath(B, E, head) {
-  const s = B.loop.nearest([E[0] + Math.cos(head) * 7, E[1] + Math.sin(head) * 7]) + 3, q = B.loop.at(s).p, fx = Math.cos(head), fy = Math.sin(head);
-  const k = [E, [E[0] + fx * 1.4, E[1] + fy * 1.4, E[2] + 0.7], [E[0] + fx * 3.6, E[1] + fy * 3.6, Math.max(E[2] + 1.6, q[2] - 0.5)], q];
-  B.joinS = s; return makePath(k, false);
+  const fx = Math.cos(head), fy = Math.sin(head), e1 = [E[0] + fx * 1.4, E[1] + fy * 1.4, E[2] + 0.7];
+  let best = null;
+  for (let i = 0; i < 24; i++) { // join the loop where the climb-out bends least (the loop runs one way only)
+    const s = B.loop.len * i / 24, Q = B.loop.at(s), q = Q.p, tq = Math.hypot(Q.t[0], Q.t[1]) || 1, qb = [q[0] - Q.t[0] / tq * 3, q[1] - Q.t[1] / tq * 3, q[2]];
+    const p2 = [E[0] + fx * 3.6, E[1] + fy * 3.6, Math.max(E[2] + 1.6, q[2] - 0.5)], A = arcTo(p2[0], p2[1], p2[2], head, qb[0], qb[1], qb[2], RCFG.turnR);
+    const s2 = s + 2, q2 = B.loop.at(s2).p, P = makePath([E, e1, p2, ...A.k, qb, q, q2], false), w = pathBend(P) + P.len * 0.01;
+    if (!best || w < best.w) best = { w, P, s2 }; }
+  B.joinS = best.s2 % B.loop.len; return best.P;
 }
 function startTakeoff(B) { B.tgt = Object.assign({}, B.tgt || {}, { x: B.pos[0], y: B.pos[1], z: B.pos[2], head: B.head }); B.mode = "takeoff"; B.tk = 0; B.b.noBelow = false; play(B, "takeoff", true, 0); B.b.rate = 1; }
 
@@ -173,13 +206,15 @@ function tickBird(F, B, dt, cam, leaving) {
   if (B.mode === "climb") { B.climbV = Math.min(v, (B.climbV || v) + dt * 2.2); v = B.climbV; }
   B.s += v * dt; const A = path.at(B.s); pos = A.p; tan = A.t;
   const th = Math.hypot(tan[0], tan[1]) || 1e-6, head = Math.atan2(tan[1], tan[0]);
-  const yr = wrap(head - B.head) / Math.max(dt, 1e-3); B.yawR = lerp(B.yawR, yr, Math.min(1, dt * 8)); B.head = head;
+  if (!B.headInit) { B.headInit = true; B.head = head; }
+  const dh = clamp(wrap(head - B.head), -RCFG.maxYaw * dt, RCFG.maxYaw * dt); // safety net: no snap turns even on a kinked path
+  const yr = dh / Math.max(dt, 1e-3); B.yawR = lerp(B.yawR, yr, Math.min(1, dt * 8)); B.head = wrap(B.head + dh);
   const vz = v * tan[2] / Math.hypot(th, tan[2]); B.vz = lerp(B.vz, vz, Math.min(1, dt * 6)); B.v = v;
   const bankT = Math.max(-RCFG.bankMax, Math.min(RCFG.bankMax, Math.atan(v * B.yawR / 9.81) * RCFG.bankGain));
   B.bank = lerp(B.bank, bankT, Math.min(1, dt * RCFG.bankEase)); B.pitch = lerp(B.pitch, clamp(Math.atan2(B.vz, Math.max(v, 2.5)) * RCFG.pitchGain, -RCFG.pitchMax, RCFG.pitchMax), Math.min(1, dt * 4));
   wings(B, dt, v);
   // transitions
-  if (B.mode === "loop" && !leaving) { B.perchAt -= dt; if (B.perchAt <= 0) { const P = pickPerch(F, B); B.perchAt = rng(B.r, RCFG.perchAfter); if (P) { F.used.add(P); B.perch = P; B.tgt = landTarget(B, P, cam); B.path = landPath(B, B.tgt); B.s = 0; B.mode = "toPerch"; } } }
+  if (B.mode === "loop" && !leaving) { B.perchAt -= dt; if (B.perchAt <= 0) { B.pos = pos; const P = pickPerch(F, B); B.perchAt = rng(B.r, RCFG.perchAfter); if (P) { F.used.add(P); B.perch = P; B.tgt = landTarget(B, P, cam); B.path = landPath(B, B.tgt); B.s = 0; B.mode = "toPerch"; } } }
   if (B.mode === "toPerch" && B.s >= path.len - 1e-3) { B.mode = "land"; play(B, "land", true, 0); b.rate = 1; B.bankSide = 0; pos = path.at(path.len).p; }
   if (B.mode === "climb" && B.s >= path.len - 1e-3) { B.mode = "loop"; B.s = B.joinS; }
   if (leaving) { pos = [pos[0], pos[1], pos[2] + (B.lift = (B.lift || 0) + dt * 3.5)]; if (B.mode === "toPerch") { B.mode = "loop"; B.s = B.loop.nearest(pos); if (B.perch) F.used.delete(B.perch); B.perch = null; } }

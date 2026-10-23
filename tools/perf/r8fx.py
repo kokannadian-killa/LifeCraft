@@ -113,7 +113,9 @@ def city(port):
         pg.wait_for_timeout(700)
         pg.screenshot(path=str(SHOTS / f'{PFX}-area-vignette.png'))
         ok('new-area vignette banner (named areas indexed: %d)' % na['areas'], pg.evaluate("!!__seen.banner"), na)
-        time.sleep(3.5)
+        # FX lifetimes (rings ~1.6 s, toasts ~2.6 s, area banner ~4 s) run on rAF time, which stalls under load: poll instead of a fixed sleep
+        try: pg.wait_for_function("(()=>{const j=gl3d.stats.juice.live;return j.rings===0&&j.pops===0&&j.toasts===0&&document.querySelectorAll('.lc-juice > *').length===0})()", timeout=15000, polling=250)
+        except Exception: pass
         idle = pg.evaluate("({calls:gl3d.stats.calls, j:gl3d.stats.juice.live, dom:document.querySelectorAll('.lc-juice > *').length})")
         ok('FX clean up (no leaked rings / orbs / toasts / DOM)', idle['j']['rings'] == 0 and idle['j']['pops'] == 0 and idle['j']['toasts'] == 0 and idle['dom'] == 0, idle)
         ok('no page errors', not g.errors, g.errors[:5])

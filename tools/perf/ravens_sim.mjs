@@ -16,18 +16,21 @@ const fakeBB = () => { const b = { t: 0, clip: null, view: "side", mir: false, r
 const R = { occ: [{ top: 6, tx: 10, ty: 4, cx: 10, cy: 4 }], fences: [[[-10, -8], [10, -8]]], bbTrees: null };
 const F = RV.makeFlock(R, { add() {} }, { x: 0, y: 0 }, 3, {}, 0.37, () => fakeBB());
 RV.RCFG.perchAfter = [2, 5]; RV.RCFG.perchFor = [4, 7];
-const log = {}, SW = {}; let bad = 0, maxJump = 0, jumpAt = "", slide = 0, bankWrong = 0, seamBad = 0;
-const prev = F.birds.map((B) => ({ c: B.b.curAnim, p: B.pos.slice(), f: 0 }));
+const log = {}, SW = {}; let slip = 0, slipN = 0, bad = 0, maxJump = 0, jumpAt = "", maxYaw = 0, yawAt = "", slide = 0, bankWrong = 0, seamBad = 0;
+const prev = F.birds.map((B) => ({ c: B.b.curAnim, p: B.pos.slice(), f: 0, h: B.head }));
 const dt = 1 / 60;
 for (let i = 0; i < 60 * 240; i++) { RV.tickFlock(F, dt, { x: -20, y: -20, z: 15 }, false);
   F.birds.forEach((B, k) => { const b = B.b, P = prev[k], c = b.curAnim, f = b.index() - b.clip.start;
     log[B.mode + ":" + c] = (log[B.mode + ":" + c] || 0) + 1; if (B.pos.some((v) => !isFinite(v))) bad++;
     const j = Math.hypot(B.pos[0] - P.p[0], B.pos[1] - P.p[1], B.pos[2] - P.p[2]); if (j > maxJump) { maxJump = j; jumpAt = P.c + ">" + c + " " + B.mode; }
+    { const y = Math.abs(Math.atan2(Math.sin(B.head - P.h), Math.cos(B.head - P.h))) / dt; if (process.env.YAWDBG && i > 2 && B.mode !== "perched" && y > 4) console.log("yaw", y.toFixed(1), (P.m||"") + ">" + B.mode, c, (B.s||0).toFixed(2), B.path ? B.path.len.toFixed(2) : "-", B.pos.map((v) => v.toFixed(2)).join(","));
+    if (i > 2 && B.mode !== "perched" && y > maxYaw) { maxYaw = y; yawAt = P.c + ">" + c + " " + B.mode; } }
+    if (/loop|toPerch|climb/.test(B.mode) && P.m === B.mode) { const mv = Math.hypot(B.pos[0] - P.p[0], B.pos[1] - P.p[1]); if (mv > 1e-3) { const e = Math.abs(Math.atan2(Math.sin(Math.atan2(B.pos[1] - P.p[1], B.pos[0] - P.p[0]) - B.head), Math.cos(Math.atan2(B.pos[1] - P.p[1], B.pos[0] - P.p[0]) - B.head))); if (e > 0.25) { slipN++; if (process.env.SLIPDBG && e > 0.25) console.log("slip", e.toFixed(2), B.mode, (B.s||0).toFixed(2), (B.mode==="loop"?B.loop:B.path).len.toFixed(2)); } slip = Math.max(slip, e); } }
     if (c === "hop" && (f < 3 || f > 8) && Math.hypot(B.pos[0] - P.p[0], B.pos[1] - P.p[1]) > 1e-4 && P.c === "hop") slide++;
     if (/bank/.test(c)) { const left = (c === "bank_left") !== b.mir; if ((B.bank > 0) !== left) bankWrong++; }
     if (c !== P.c) { const kk = P.c + "(" + P.f + ")>" + c + "(" + f + ")"; SW[kk] = (SW[kk] || 0) + 1;
       if ((P.c === "flap" && c === "glide") && ![3, 4, 13, 14].includes(P.f)) seamBad++; }
-    P.c = c; P.p = B.pos.slice(); P.f = f; }); }
-console.log(JSON.stringify(log)); console.log("NaN", bad, "maxJump/tick m", maxJump.toFixed(3), jumpAt, "hopSlide", slide, "bankWrong", bankWrong, "flap>glide off-seam", seamBad);
+    P.c = c; P.p = B.pos.slice(); P.f = f; P.h = B.head; P.m = B.mode; }); }
+console.log(JSON.stringify(log)); console.log("NaN", bad, "maxJump/tick m", maxJump.toFixed(3), jumpAt, "hopSlide", slide, "bankWrong", bankWrong, "flap>glide off-seam", seamBad, "maxYaw rad/s (flight)", maxYaw.toFixed(2), yawAt, "sideslip>0.25 ticks", slipN, "max", slip.toFixed(2));
 const top = Object.entries(SW).sort((a, b) => b[1] - a[1]); console.log(top.slice(0, 40).map(([k, v]) => k + " x" + v).join("\n"));
 process.exit(bad || slide || bankWrong || seamBad ? 1 : 0);
