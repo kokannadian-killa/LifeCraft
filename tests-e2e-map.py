@@ -86,7 +86,7 @@ with sync_playwright() as p:
     print('   overlay', bg)
     # GPS mode, no ?dev=1: tap-to-move walks the figure (it used to only mark a target); the movement pad and keys work too
     before = pg.evaluate('stand()')
-    pg.evaluate("LifeCraftSpawns.off(); FIELD.hordes.length=0; paintWorld()")  # tap geometry only: world spawns (tests-spawns.py) would catch taps
+    pg.evaluate("document.head.insertAdjacentHTML('beforeend','<style>.qg-tracker,.qg-mini{display:none!important}</style>'); LifeCraftSpawns.off(); FIELD.hordes.length=0; paintWorld()")  # tap geometry only: world spawns (tests-spawns.py) would catch taps; quest tracker/minimap (tests-features.py) hidden too
     print("   tap hit", pg.evaluate("(()=>{const e=document.elementFromPoint(195,260);return e?e.tagName+'.'+e.className+'#'+e.id:null})()")); pg.touchscreen.tap(195, 260); pg.wait_for_timeout(600); clear_modal(pg)
     settle(pg)
     after = pg.evaluate('stand()')
@@ -177,7 +177,7 @@ with sync_playwright() as p:
     note = pg.evaluate("document.querySelector('[data-geo-note]').textContent")
     ok('denied: fallback note shown', ('Mill Woods' in note or 'last known' in note), note)
     ok('denied: free mode', pg.evaluate('geoMode()') == 'free')
-    pg.evaluate("LifeCraftSpawns.off(); paintWorld()")  # tap geometry only (spawns covered by tests-spawns.py)
+    pg.evaluate("document.head.insertAdjacentHTML('beforeend','<style>.qg-tracker,.qg-mini{display:none!important}</style>'); LifeCraftSpawns.off(); paintWorld()")  # tap geometry only (spawns covered by tests-spawns.py); quest tracker/minimap hidden (tests-features.py)
     mpp = pg.evaluate('156543.03392*Math.cos(stand().lat*Math.PI/180)/Math.pow(2,world.zoom)')
     good = 0; ui = []; pts = [(x, y) for x in (70, 150, 240, 320) for y in (200, 330, 470, 600)]
     for (x, y) in pts:

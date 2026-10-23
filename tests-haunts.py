@@ -47,6 +47,7 @@ with serve(WEB) as port:
         c1 = pg.evaluate(f"LifeCraftMap.claimHaunt('{ln['id']}')"); c2 = pg.evaluate(f"LifeCraftMap.claimHaunt('{ln['id']}')")
         ok('lantern claim fires lifecraft:hauntclaimed once', c1 and not c2 and pg.evaluate(f"__hev.filter(e=>e[0]==='hauntclaimed'&&e[1].id==='{ln['id']}').length") == 1, [c1, c2])
         # mimic: cannot loot before it snaps; walk up -> snap -> claim
+        pg.evaluate("document.getElementById('modal').hidden=true")  # the lantern claim opens its haunt info card (46ed3293); close it like a player would
         mm = pg.evaluate("LifeCraftMap.debugHaunt('mimic')")
         ok('mimic: no loot before it snaps', mm.get('lootable') and not pg.evaluate(f"LifeCraftMap.claimHaunt('{mm['id']}')"), mm)
         g.set_position(mm['pos']['lat'], mm['pos']['lng'])
