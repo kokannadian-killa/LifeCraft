@@ -279,11 +279,13 @@ export const figureHeightOf = (def) => (def && (def.figureHeight || def.height))
 if (typeof window !== 'undefined' && window.__lcSprites) window.__lcSprites.figureHeightOf = figureHeightOf;
 // view bands in |rel| (0 = facing the camera), for opts.viewHyst
 const VB = { front: [[0, 1.05]], "34": [[1.05, 2.1]], back: [[2.1, Math.PI]] }, VB_SIDE = { front: [[0, 0.5]], "34": [[0.5, 1.2], [1.95, 2.6]], side: [[1.2, 1.95]], back: [[2.6, Math.PI]] };
+const BANDS = new WeakMap(); // opts.viewBands -> { view: [[lo, hi], ...] } for the hysteresis test
+function bandsOf(L) { let o = BANDS.get(L); if (!o) { o = {}; let lo = 0; for (const [v, hi] of L) { (o[v] = o[v] || []).push([lo, Math.min(hi, Math.PI)]); lo = hi; } BANDS.set(L, o); } return o; }
 export function makeBillboard(def, opts = {}) {
   if (!PLANE) { PLANE = new THREE.PlaneGeometry(1, 1).rotateX(Math.PI / 2); FLAT = new THREE.PlaneGeometry(1, 1); PLANE.userData.keep = FLAT.userData.keep = true; } // shared by every billboard: realm3d's group teardown must not dispose them
   const add = !!def.additive, rec = def.rec; if (rec) { rec.refs++; rec.last = performance.now(); }
   const touch = (sh) => { for (const m of Object.values(sh.maps)) if (m && m.e && !m.counted) { m.counted = true; m.e.refs++; } };
-  const tex = (sh) => { touch(sh); const own = (m, srgb) => { if (!m) return null; const c = m.e.t.clone(); c.repeat.set(1 / sh.meta.cols, 1 / sh.meta.rows); c.needsUpdate = true; return c; }; return { map: own(sh.maps.albedo), normalMap: add ? null : own(sh.maps.normal), emissiveMap: add ? null : own(sh.maps.emissive) }; };
+  const tex = (sh) => { touch(sh); const own = (m, srgb) => { if (!m) return null; const c = m.e.t.clone(); c.repeat.set(1 / sh.meta.cols, 1 / sh.meta.rows); c.needsUpdate = true; return c; }; return { map: own(sh.maps.albedo), normalMap: add || opts.noNormal ? null : own(sh.maps.normal), emissiveMap: add ? null : own(sh.maps.emissive) }; };
   const mkMat = (T) => add
     ? new THREE.MeshBasicMaterial({ map: T.map, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: true })
     : new THREE.MeshLambertMaterial({ map: T.map, alphaTest: 0.4, side: THREE.DoubleSide, normalMap: T.normalMap || null, emissiveMap: T.emissiveMap || null, emissive: T.emissiveMap ? 0xffffff : 0x120202 });
@@ -298,8 +300,12 @@ export function makeBillboard(def, opts = {}) {
   // Each view is sized by its OWN cell aspect / pivot (and m_per_px when both sheets carry one), never the front's:
   // ArtBot packs 34 / side / back cells at different widths, and stretching them to the front aspect distorted 57
   // entities by >15 % (QA-v44 H2). Height stays h (cells are cropped to the figure, so heights already match).
-  const fit = (sh) => { if (opts.flat) return; const [vw, vh] = sh.meta.cell, vp = sh.meta.pivot_px || [vw / 2, vh], mv = sh.meta.m_per_px, m0 = meta0.m_per_px;
-    const hv = mv && m0 ? h * (vh * mv) / (ch * m0) : h, wv = hv * vw / vh, sg = mirrored ? -1 : 1;
+  // r9 (raven v65): opts.clipFit sizes / pivots the cell per CLIP when the clip carries cell_m (+ pivot_px): perched clips are
+  // framed tighter than flight clips, so drawing every cell at clip.cell_m keeps one world size across clips.
+  let crRef = null;
+  const fit = (sh) => { if (opts.flat) return; const cc = opts.clipFit && crRef && crRef.clip && crRef.clip.cell_m ? crRef.clip : null;
+    const [vw, vh] = sh.meta.cell, vp = (cc && cc.pivot_px) || sh.meta.pivot_px || [vw / 2, vh], mv = sh.meta.m_per_px, m0 = meta0.m_per_px;
+    const hv = cc ? cc.cell_m * (opts.heightScale || 1) : mv && m0 ? h * (vh * mv) / (ch * m0) : h, wv = hv * vw / vh, sg = mirrored ? -1 : 1;
     mesh.scale.set(wv * sg, 1, hv); mesh.position.set((0.5 - vp[0] / vw) * wv * sg, 0, hv / 2 - (vh - vp[1]) / vh * hv); };
   mesh.renderOrder = add ? 3 : mesh.renderOrder;
   const tilt = new THREE.Group(); tilt.add(mesh);
@@ -325,12 +331,13 @@ export function makeBillboard(def, opts = {}) {
     curKey = k; cur = sh; T = s.T; mesh.material = s.mat; cr.mat = s.mat; cr.clip = clipOf(cr.curAnim) || clipOf("idle") || cr.clip; fit(sh);
   };
   const cr = { node, shadow, sprite: true, mixer: null, mat, mesh, tilt, def, figureHeight: def.figureHeight || def.height, injured: false, curAnim: "idle", clip: null, t: seed, once: false, done: false, face: 0, view: curKey, released: false,
-    has: (n) => !!clipOf(n),
+    has: (n) => !!clipOf(n), isMirrored: () => mirrored,
     play(name, once) {
       if (name === "idle" && cr.injured && clipOf("injured")) name = "injured";
       const first = Object.keys(cur.meta.clips || {})[0];
       cr.curAnim = name; cr.clip = clipOf(name) || clipOf("idle") || (first && cur.meta.clips[first]); cr.t = 0; cr.done = false;
       cr.once = once != null ? !!once : !!(cr.clip && cr.clip.loop === false);
+      if (opts.clipFit) fit(cur);
       return !!clipOf(name) || name === "idle";
     },
     index() { const c = cr.clip || { start: 0, count: 1, fps: 1 }; let k = Math.floor(cr.t * (c.fps || 8)); if (cr.once || c.loop === false) { if (k >= c.count) { k = c.count - 1; cr.done = true; } } else k %= c.count; return c.start + k; },
@@ -349,11 +356,13 @@ export function makeBillboard(def, opts = {}) {
         } else if (Object.keys(def.views).length > 1) { // front / 34 / back; 34 mirrored when facing screen-left
           const ad = Math.abs(rel), sd = !!def.views.side; // with a side view (v38 class avatars): front / 34 / side / 34 / back bands
           let v = sd ? (ad <= 0.5 ? "front" : ad < 1.2 ? "34" : ad <= 1.95 ? "side" : ad < 2.6 ? "34" : "back") : ad <= 1.05 ? "front" : ad >= 2.1 ? "back" : "34";
+          // r9: opts.viewBands [[view, upper |rel|], ...] replaces the default bands (raven v65: no rear 3/4 art, 115-150 deg uses side)
+          const VBo = opts.viewBands ? bandsOf(opts.viewBands) : null; if (VBo) v = opts.viewBands.find(([, hi]) => ad < hi)[0];
           // r8b (ravens): opts.viewHyst keeps the current view until |rel| leaves its band by that many radians, so a bird
           // weaving along a heading on a band edge never flickers between views; opts.below picks a "below" view when the
           // camera is under the sprite (camPos.z given) by more than ~12 deg.
-          if (opts.viewHyst && cr.view && cr.view !== v && def.views[cr.view]) { const e = opts.viewHyst, B = sd ? VB_SIDE : VB, bb = B[cr.view]; if (bb && bb.some(([lo, hi]) => ad >= lo - e && ad <= hi + e)) v = cr.view; }
-          if (def.views.below && camPos.z != null) { const dz = V.z - camPos.z, dh = Math.hypot(camPos.x - V.x, camPos.y - V.y), el = Math.atan2(dz, dh), was = cr.view === "below"; if (el > (was ? 0.14 : 0.21)) v = "below"; else if (was && el > 0.14) v = "below"; }
+          if (opts.viewHyst && cr.view && cr.view !== v && def.views[cr.view]) { const e = opts.viewHyst, B = VBo || (sd ? VB_SIDE : VB), bb = B[cr.view]; if (bb && bb.some(([lo, hi]) => ad >= lo - e && ad <= hi + e)) v = cr.view; }
+          if (def.views.below && camPos.z != null && !cr.noBelow) { const [on, off] = opts.belowEl || [0.21, 0.14], dz = V.z - camPos.z, dh = Math.hypot(camPos.x - V.x, camPos.y - V.y), el = Math.atan2(dz, dh), was = cr.view === "below"; if (el > (was ? off : on)) v = "below"; }
           const k = def.views[v] ? v : "front";
           swap(k, def.views[k] || def.sheet); if (k === "34" || k === "side") mir = mirrorFor(facesOf(cur), rel); cr.view = k;
           cr.dir = k === "front" ? (ad < 0.4 ? "S" : rel > 0 ? "SE" : "SW") : k === "back" ? (ad > 2.75 ? "N" : rel > 0 ? "NE" : "NW") : rel > 0 ? "E" : "W";
@@ -384,7 +393,7 @@ export function makeBillboard(def, opts = {}) {
       if (rec) { rec.refs--; rec.last = performance.now(); }
     }
   };
-  cr.gs = 1; cr.gk = opts.flat || add || opts.grow === false || S.noGrow ? 1 : 0;
+  crRef = cr; cr.gs = 1; cr.gk = opts.flat || add || opts.grow === false || S.noGrow ? 1 : 0;
   cr.play(opts.clip || "idle");
   return cr;
 }

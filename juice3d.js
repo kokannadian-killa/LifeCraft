@@ -239,7 +239,7 @@ function tickCircle(F, dt) {
   // fallback for when the raven sheet is missing (ArtBot is redrawing the ravens with full flight clips + views).
   // peek() answers null both while the sheet loads and when it is missing: the onReady callback tells them apart
   // (null = missing); a 4 s timeout covers a sheet someone else already resolved to null.
-  const def = best ? peek("ravens", "raven", RVW.cb) : null; if (best && !RVW.t0) RVW.t0 = now();
+  const def = best ? peek("ravens", "raven_v65", RVW.cb) : null; // r9: ArtBot v65g raven (5 views, 9 clips) if (best && !RVW.t0) RVW.t0 = now();
   const ravenOk = def && !def.disposed, ravenMissing = !def && (RVW.st === 2 || now() - RVW.t0 > 4000);
   if (J.circ && J.circ.art && ravenOk && !J.circ.leave) { J.circ.birds.forEach((b) => b.release()); J.circ = null; } // sheet arrived: upgrade fallback to the flock
   if (!J.circ && best) {

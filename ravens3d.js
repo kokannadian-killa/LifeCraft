@@ -1,28 +1,44 @@
-// LifeCraft map ravens (r8b): the flock that haunts the nearest rare+ chest. RENDER ONLY (no events, no loot logic).
+// LifeCraft map ravens (r9: ArtBot raven v65g). The flock that haunts the nearest rare+ chest. RENDER ONLY (no events, no loot logic).
 // Flight: every bird flies its own closed centripetal Catmull-Rom loop (7 knots, varied radius + height) by arc length,
 // at its own speed with a slow per-bird speed wobble, so a flock never syncs. Heading comes from the curve tangent;
-// bank (roll) follows the turn rate (atan(v*omega/g), eased), pitch follows climb. Clips: flap while climbing or slow,
-// glide while descending (hysteresis on vertical speed, plus short flap bursts on the level), bank_left / bank_right
-// when the art has them and the bank is steep. Clip playback rate is tied to real speed (clip.speed_mps when frames.json
-// gives one), so wingbeats / hops never slide. The view (front / 34 / side / back / below) is picked from the
-// camera-relative heading with hysteresis (sprites25d opts.viewHyst). Birds take off from and land on perches near the
-// chest: roof ridges (realm3d R.occ top), fence lines (R.fences) and dead trees (R.bbTrees); on a perch they idle, hop
-// and caw. Clip names are aliased so ArtBot's coming set (flap, glide, bank_left, bank_right, takeoff, land, perch_idle,
-// hop, caw) and the current raven atlas (fly, glide, take_off, land, perch_idle, peck) both work.
+// bank (roll) follows the turn rate (atan(v*omega/g), eased), pitch follows climb.
+// v65 art (assets/sprites/ravens/raven_v65, spec docs/handoffs/artbot-2026-10-23-raven-v65.md):
+//  - every clip is drawn at its own clips[c].cell_m (flight 1.24 m, perch_idle .58, hop .80, caw .66) with its own per-view
+//    pivot_px (body centre in flight, the measured perch contact when perched): sprites25d opts.clipFit, so no size jumps;
+//  - views front / 34 / side / back (+ below only when the camera is > 60 deg under a flying bird), with hysteresis;
+//    115-150 deg uses side (there is no rear 3/4 art); side / 34 art faces left and is mirrored for the other side;
+//  - bank_left / bank_right (32 deg rendered roll) when the bank is steep (hysteresis), phase-locked to glide (same 8@8),
+//    and swapped when the view is mirrored (a mirrored left bank reads as a right bank). Screen roll tops the art up to the
+//    simulated bank (bank - art roll), so roll is continuous across the glide <-> bank switch;
+//  - flap <-> glide only on matching frames (wings level: flap 3 / 13 <-> the closest glide frame per view, measured offline);
+//  - takeoff / land move the sprite along clips[c].root_offset_m (body centre relative to the perch contact, interpolated),
+//    at clip speed (rate 1), so the art and the path never slide: land starts from the end of the approach path, ends on
+//    perch_idle frame 0; takeoff starts on perch_idle frame 0 and chains into flap frame 0 on the climb-out path;
+//  - on a perch: perch_idle loops; caw / hop / takeoff start only on the idle loop seam (frame 0); hop moves (and turns)
+//    the bird only while its feet are off the perch (hop frames 3-7), so the feet never slide.
 // Budget: one billboard draw per bird (no shadow), at most RCFG.max birds.
-import { peek, makeBillboard } from "./sprites25d.js";
+import { peek, makeBillboard, sprites } from "./sprites25d.js";
 
 export const RCFG = {
-  max: 3, speed: [3.3, 4.4], wobble: 0.12, rad: [2.1, 3.9], alt: [2.6, 4.8], knots: 7, hyst: 0.16,
-  bankGain: 1.5, bankMax: 0.62, bankEase: 5, pitchGain: 0.55, climbOn: 0.35, sinkOn: -0.3, flapEvery: [2.6, 5.5], flapFor: [0.7, 1.4],
-  refFly: 4.0, refGlide: 4.0, refHop: 0.7, perchR: 30, perchAfter: [7, 16], perchFor: [3.5, 7.5], landDecel: 2.6, touchV: 0.7,
-  screenRollSign: 1, heightScale: 1.7
+  max: 3, speed: [3.3, 4.4], wobble: 0.12, rad: [2.4, 4.2], alt: [2.8, 5.0], knots: 7, hyst: 0.14,
+  bankGain: 1.5, bankMax: 0.62, bankEase: 5, pitchGain: 0.55, climbOn: 0.35, sinkOn: -0.3, flapEvery: [2.6, 5.5], flapFor: [0.9, 1.6],
+  refFly: 4.0, refGlide: 4.0, perchR: 30, perchAfter: [7, 16], perchFor: [4, 8], landDecel: 2.2, landV: 1.1, touchV: 0.7,
+  artRoll: 0.56, bankOn: 0.34, bankOff: 0.24, rollGain: 1, screenRollSign: 1, heightScale: 1.25,
+  hopDist: [0.12, 0.3], hopTurn: 0.9, belowEl: [1.05, 0.92]
 };
+// v65 view bands (|angle| between heading and camera): front <= 30, 34 30-70, side 70-150, back > 150 deg
+export const BANDS = [["front", 0.52], ["34", 1.22], ["side", 2.62], ["back", 9]];
+// flap <-> glide seams (offline alpha-IoU of tools/perf/ravens_seams.py): exit flap on frame 3 / 13 into the glide frame
+// that matches best in that view; enter flap from glide frame g on F_IN[view][g].
+const F_OUT = { side: { 3: 4, 4: 4, 13: 7, 14: 6 }, "34": { 3: 1, 13: 5 }, front: { 3: 1, 13: 5 }, back: { 3: 3, 4: 7, 13: 7 }, below: { 3: 5, 4: 5, 13: 5, 14: 5 } };
+const F_IN = { side: [14, 14, 14, 14, 14, 14, 14, 14], "34": [3, 3, 3, 3, 3, 13, 13, 13], front: [13, 3, 3, 13, 13, 13, 13, 13], back: [13, 13, 13, 13, 13, 4, 4, 4], below: [3, 3, 3, 3, 3, 3, 3, 3] };
+const HOP_AIR = [3, 8]; // hop frames whose feet leave the perch (measured: contact lifts on 3, peaks on 5, back down on 8)
 const CLIP = { flap: ["flap", "fly"], glide: ["glide", "fly"], takeoff: ["takeoff", "take_off", "flap", "fly"], land: ["land", "glide"],
   perch: ["perch_idle", "idle"], hop: ["hop", "peck", "perch_idle"], caw: ["caw", "perch_idle"], bankL: ["bank_left"], bankR: ["bank_right"] };
 const TAU = Math.PI * 2, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), lerp = (a, b, k) => a + (b - a) * k;
 const rnd = (seed) => { let s = (seed * 2654435761) >>> 0 || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 100000) / 100000; }; };
 const rng = (r, [a, b]) => a + (b - a) * r();
+const smooth = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 
 // ---- centripetal Catmull-Rom (alpha 0.5), closed or open, sampled into an arc-length table ----
 function crPoint(p0, p1, p2, p3, t) {
@@ -75,91 +91,151 @@ function loopPath(F, r, dir) {
 }
 function makeBird(F, def, i, seed, world) {
   const r = rnd(Math.floor(seed * 1000) + 17), dir = r() < 0.75 ? 1 : -1;
-  const b = F.mk(def, { i: i + 3, heightScale: RCFG.heightScale, shadow: false, clip: "glide", faceMirror: true, viewHyst: RCFG.hyst, puppet: { bob: 0, lean: 0 } });
+  const b = F.mk(def, { i: i + 3, heightScale: RCFG.heightScale, shadow: false, clip: "glide", faceMirror: true, viewHyst: RCFG.hyst, viewBands: BANDS,
+    belowEl: RCFG.belowEl, clipFit: true, noNormal: !!(sprites && sprites.lowGPU), puppet: { bob: 0, lean: 0 } });
   const B = { b, node: b.node, r, dir, loop: loopPath(F, r, dir), v0: rng(r, RCFG.speed), wob: r() * TAU, s: 0, mode: "loop", path: null, head: 0, yawR: 0, bank: 0, pitch: 0,
-    flapT: rng(r, RCFG.flapEvery), flapLeft: 0, hold: 0, wing: "glide", clipName: "", perchAt: rng(r, RCFG.perchAfter) + i * 2.5, perch: null, perchLeft: 0, act: 0, pos: [0, 0, 0], vz: 0, v: 0, i };
+    flapT: rng(r, RCFG.flapEvery), flapLeft: 0, hold: 0, wing: "glide", bankSide: 0, clipName: "", perchAt: rng(r, RCFG.perchAfter) + i * 2.5, perch: null, perchLeft: 0,
+    pos: [0, 0, 0], vz: 0, v: 0, i, cyc: 0, act: null };
   B.s = r() * B.loop.len; const p = B.loop.at(B.s).p; B.pos = p; b.node.position.set(p[0], p[1], p[2]); world.add(b.node);
   B.release = () => { if (B.perch) F.used.delete(B.perch); b.release(); };
   return B;
 }
 const clipOf = (b, k) => { for (const n of CLIP[k] || [k]) if (b.has(n)) return n; return null; };
-function play(B, key, once) { const n = clipOf(B.b, key); if (!n) return false; if (B.clipName !== n) { B.b.play(n, once); B.clipName = n; } return true; }
-const refSpeed = (B, key, dflt) => { const n = clipOf(B.b, key), c = n && B.b.def.meta.clips && B.b.def.meta.clips[n]; return (c && c.speed_mps) || dflt; };
+const clipMeta = (B, n) => (n && B.b.clip && B.b.def && (cv(B).clips || {})[n]) || null;
+const cv = (B) => { const d = B.b.def, v = B.b.view, s = (d.views && d.views[v]) || d.sheet; return s.meta; };
+// play a clip; frame: start on that frame (keeps phase when switching between same-length loops)
+function play(B, key, once, frame) {
+  const n = clipOf(B.b, key); if (!n) return false;
+  if (B.clipName !== n || frame != null) { B.b.play(n, once); B.clipName = n; const c = B.b.clip; if (frame != null && c) B.b.t = (frame + 0.001) / (c.fps || 8); }
+  return true;
+}
+const frameOf = (B) => { const c = B.b.clip; return c ? B.b.index() - c.start : 0; };
+const vkey = (B) => (B.b.view && F_IN[B.b.view] ? B.b.view : "side");
+const refSpeed = (B, key, dflt) => { const n = clipOf(B.b, key), c = clipMeta(B, n); return (c && c.speed_mps) || dflt; };
+// root_offset_m of takeoff / land at clip time t (Catmull-Rom between frames: smooth, still passes every rendered frame)
+function rootAt(B, t) {
+  const c = B.b.clip, ro = c && c.root_offset_m; if (!ro || !ro.length) return null;
+  const f = Math.max(0, Math.min(ro.length - 1, t * (c.fps || 12))), i = Math.floor(f), u = f - i, P = (k) => ro[Math.max(0, Math.min(ro.length - 1, k))];
+  const p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2), o = [0, 0, 0];
+  for (let k = 0; k < 3; k++) o[k] = 0.5 * (2 * p1[k] + (-p0[k] + p2[k]) * u + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * u * u + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * u * u * u);
+  return o;
+}
+const offsetAt = (P, head, o) => [P.x + Math.cos(head) * o[0] - Math.sin(head) * o[1], P.y + Math.sin(head) * o[0] + Math.cos(head) * o[1], P.z + o[2]];
+// first / last root_offset of a clip (any view: they are identical in every view)
+function rootEnd(B, key, last) { const n = clipOf(B.b, key), d = B.b.def, sh = (d.views && (d.views.side || d.views.front)) || d.sheet, c = n && sh.meta.clips[n], ro = c && c.root_offset_m; return ro && ro.length ? ro[last ? ro.length - 1 : 0] : null; }
 
 function pickPerch(F, B) {
   const free = F.perches.filter((p) => !F.used.has(p)); if (!free.length) return null;
   free.sort((a, b) => Math.hypot(a.x - B.pos[0], a.y - B.pos[1]) - Math.hypot(b.x - B.pos[0], b.y - B.pos[1]));
   return free[Math.floor(B.r() * Math.min(3, free.length))];
 }
-function landPath(B, P, head) {
-  const [x, y, z] = B.pos, fx = Math.cos(head), fy = Math.sin(head), ax = Math.atan2(y - P.y, x - P.x); // approach from the bird's side
-  const k = [[x, y, z], [x + fx * 3, y + fy * 3, z - 0.2], [P.x + Math.cos(ax) * 3.2, P.y + Math.sin(ax) * 3.2, P.z + 1.4], [P.x + Math.cos(ax) * 0.9, P.y + Math.sin(ax) * 0.9, P.z + 0.35], [P.x, P.y, P.z]];
+// landing target: the perch contact (pushed toward the camera in front of a tree billboard, once) + the landing heading
+function landTarget(B, P, cam) {
+  let x = P.x, y = P.y; if (P.cam && cam) { const a = Math.atan2(cam.y - y, cam.x - x); x += Math.cos(a) * P.cam; y += Math.sin(a) * P.cam; }
+  let h = Math.atan2(y - B.pos[1], x - B.pos[0]); // fly straight in
+  if (P.dir != null) { const d = P.dir, e = wrap(h - d) > Math.PI / 2 || wrap(h - d) < -Math.PI / 2 ? d + Math.PI : d; h = wrap(e); } // land along the fence line
+  return { x, y, z: P.z, head: h, dir: P.dir, hop: P.hop, kind: P.kind };
+}
+function landPath(B, T) {
+  const o0 = rootEnd(B, "land", false) || [-0.8, 0, 0.5], S = offsetAt(T, T.head, o0), fx = Math.cos(T.head), fy = Math.sin(T.head);
+  const [x, y, z] = B.pos, hx = Math.cos(B.head), hy = Math.sin(B.head);
+  const k = [[x, y, z], [x + hx * 2.5, y + hy * 2.5, z - 0.15], [S[0] - fx * 5, S[1] - fy * 5, S[2] + 1.1], [S[0] - fx * 1.8, S[1] - fy * 1.8, S[2] + 0.35], S];
   return makePath(k, false);
 }
-function takeoffPath(B, P) {
-  const away = B.head, s = B.loop.nearest([P.x + Math.cos(away) * 6, P.y + Math.sin(away) * 6]) + 3, q = B.loop.at(s).p;
-  const k = [[P.x, P.y, P.z], [P.x + Math.cos(away) * 0.8, P.y + Math.sin(away) * 0.8, P.z + 0.7], [P.x + Math.cos(away) * 3, P.y + Math.sin(away) * 3, Math.max(P.z + 1.8, q[2] - 0.6)], q];
+function climbPath(B, E, head) {
+  const s = B.loop.nearest([E[0] + Math.cos(head) * 7, E[1] + Math.sin(head) * 7]) + 3, q = B.loop.at(s).p, fx = Math.cos(head), fy = Math.sin(head);
+  const k = [E, [E[0] + fx * 1.4, E[1] + fy * 1.4, E[2] + 0.7], [E[0] + fx * 3.6, E[1] + fy * 3.6, Math.max(E[2] + 1.6, q[2] - 0.5)], q];
   B.joinS = s; return makePath(k, false);
 }
+function startTakeoff(B) { B.tgt = Object.assign({}, B.tgt || {}, { x: B.pos[0], y: B.pos[1], z: B.pos[2], head: B.head }); B.mode = "takeoff"; B.tk = 0; B.b.noBelow = false; play(B, "takeoff", true, 0); B.b.rate = 1; }
 
 // advance one bird. cam = {x, y, z} world metres
 function tickBird(F, B, dt, cam, leaving) {
   const b = B.b; let pos, tan, v = B.v0 * (1 + RCFG.wobble * Math.sin(F.t * 0.37 + B.wob) + 0.05 * Math.sin(F.t * 1.3 + B.wob * 2));
-  if (leaving && B.mode === "perched") { B.mode = "takeoff"; B.path = takeoffPath(B, B.perch); B.s = 0; play(B, "takeoff", true); }
-  if (B.mode === "perched") {
-    B.perchLeft -= dt; B.act -= dt; pos = B.pos;
-    if (B.hopTo) { // hop along the ridge / fence: ground speed drives the hop clip rate
-      const hx = B.hopTo[0] - pos[0], hy = B.hopTo[1] - pos[1], d = Math.hypot(hx, hy), hv = RCFG.refHop * 0.9;
-      if (d < 0.02) { B.hopTo = null; play(B, "perch"); b.rate = 1; } else { const st = Math.min(d, hv * dt); pos[0] += hx / d * st; pos[1] += hy / d * st; B.head = Math.atan2(hy, hx); b.rate = hv / refSpeed(B, "hop", RCFG.refHop); pos[2] = B.perch.z + Math.sin(Math.min(1, 1 - d / (B.hopD || 1)) * Math.PI) * 0.08; }
-    } else if (B.act <= 0) { const u = B.r(); B.act = 1.2 + B.r() * 2.2;
-      if (u < 0.3 && B.perch.hop) { const a = (B.perch.dir != null ? B.perch.dir : B.r() * TAU) + (B.r() < 0.5 ? 0 : Math.PI), d = 0.2 + B.r() * B.perch.hop * 0.5; B.hopTo = [B.perch.x + Math.cos(a) * d, B.perch.y + Math.sin(a) * d]; B.hopD = Math.hypot(B.hopTo[0] - pos[0], B.hopTo[1] - pos[1]) || 1; play(B, "hop"); }
-      else if (u < 0.55) { play(B, "caw", true); B.clipName = ""; b.rate = 1; }
-      else { B.head += (B.r() - 0.5) * 1.6; play(B, "perch"); b.rate = 1; } }
-    if (B.clipName === "" && b.done) play(B, "perch");
-    if (B.perchLeft <= 0) { B.mode = "takeoff"; B.path = takeoffPath(B, B.perch); B.s = 0; play(B, "takeoff", true); b.rate = 1; }
-    B.bank = lerp(B.bank, 0, Math.min(1, dt * 6)); B.pitch = 0; B.v = 0; B.vz = 0;
-    finish(B, pos, cam, dt); return;
+  if (leaving && B.mode === "perched") startTakeoff(B);
+  if (B.mode === "perched") { tickPerched(F, B, dt); finish(B, B.pos, cam); return; }
+  if (B.mode === "land" || B.mode === "takeoff") { // clip-driven: the art's own root motion, at clip speed
+    const T = B.tgt, t = b.t, o = rootAt(B, t);
+    const was = B.pos; pos = o ? offsetAt(T, T.head, o) : [T.x, T.y, T.z];
+    const ddt = Math.max(dt, 1e-3); B.v = Math.hypot(pos[0] - was[0], pos[1] - was[1]) / ddt; B.vz = (pos[2] - was[2]) / ddt;
+    B.head = T.head; B.yawR = lerp(B.yawR, 0, Math.min(1, dt * 8)); B.bank = lerp(B.bank, 0, Math.min(1, dt * 7)); B.pitch = lerp(B.pitch, 0, Math.min(1, dt * 6));
+    if (b.done) {
+      if (B.mode === "land") { B.mode = "perched"; B.pos = [T.x, T.y, T.z]; B.perchLeft = rng(B.r, RCFG.perchFor); B.cyc = 0; B.act = null; b.noBelow = true; play(B, "perch", false, 0); b.rate = 1; finish(B, B.pos, cam); return; }
+      // takeoff done: last frame chains into flap frame 0 on the climb-out path (starts where the clip left the bird)
+      const E = pos; B.mode = "climb"; B.path = climbPath(B, E, T.head); B.s = 0; B.wing = "flap"; B.hold = 1.0; B.climbV = Math.max(0.9, B.v);
+      play(B, "flap", false, 0); F.used.delete(B.perch); B.perch = null;
+    }
+    if (leaving) pos = [pos[0], pos[1], pos[2] + (B.lift = (B.lift || 0) + dt * 3.5)];
+    B.pos = pos; finish(B, pos, cam); return;
   }
   const path = B.mode === "loop" ? B.loop : B.path;
-  if (B.mode === "land") { const rem = path.len - B.s; v = Math.max(RCFG.touchV, Math.min(v, Math.sqrt(2 * RCFG.landDecel * rem))); }
-  if (B.mode === "takeoff") v *= Math.min(1, 0.45 + B.s / 3);
+  if (B.mode === "toPerch") { const rem = path.len - B.s; v = Math.max(RCFG.landV, Math.min(v, Math.sqrt(RCFG.landV * RCFG.landV + 2 * RCFG.landDecel * rem))); }
+  if (B.mode === "climb") { B.climbV = Math.min(v, (B.climbV || v) + dt * 2.2); v = B.climbV; }
   B.s += v * dt; const A = path.at(B.s); pos = A.p; tan = A.t;
   const th = Math.hypot(tan[0], tan[1]) || 1e-6, head = Math.atan2(tan[1], tan[0]);
   const yr = wrap(head - B.head) / Math.max(dt, 1e-3); B.yawR = lerp(B.yawR, yr, Math.min(1, dt * 8)); B.head = head;
   const vz = v * tan[2] / Math.hypot(th, tan[2]); B.vz = lerp(B.vz, vz, Math.min(1, dt * 6)); B.v = v;
   const bankT = Math.max(-RCFG.bankMax, Math.min(RCFG.bankMax, Math.atan(v * B.yawR / 9.81) * RCFG.bankGain));
   B.bank = lerp(B.bank, bankT, Math.min(1, dt * RCFG.bankEase)); B.pitch = lerp(B.pitch, Math.atan2(B.vz, v) * RCFG.pitchGain, Math.min(1, dt * 4));
-  // clip: flap climbing / slow, glide descending, bursts on the level; bank clips when steep (if drawn)
-  if (B.mode === "loop" || B.mode === "toPerch") {
-    B.flapT -= dt; if (B.flapT <= 0 && B.flapLeft <= 0) { B.flapLeft = rng(B.r, RCFG.flapFor); B.flapT = rng(B.r, RCFG.flapEvery); }
-    B.flapLeft -= dt;
-    // hysteresis: glide -> flap when climbing (vz > climbOn), slow or in a burst; flap -> glide only once level-or-sinking
-    // (vz < 0.05), up to speed, the burst over, after a 0.6 s dwell and at the end of a wingbeat (no half-beat pop)
-    B.hold -= dt; const wantFlap = B.vz > RCFG.climbOn || v < 2.4 || B.flapLeft > 0, canGlide = B.vz < 0.05 && v >= 2.6 && B.flapLeft <= 0;
-    if (B.wing !== "flap" && wantFlap && B.hold <= 0) { B.wing = "flap"; B.hold = 0.6; }
-    else if (B.wing === "flap" && canGlide && B.hold <= 0 && endOfBeat(b)) { B.wing = "glide"; B.hold = 0.6; }
-    else if (B.wing !== "flap" && B.vz < RCFG.sinkOn) B.wing = "glide";
-    const steep = Math.abs(B.bank) > 0.36 && B.wing === "glide" && clipOf(b, B.bank > 0 ? "bankL" : "bankR");
-    if (steep) play(B, B.bank > 0 ? "bankL" : "bankR"); else play(B, B.wing);
-    b.rate = B.wing === "flap" ? Math.max(0.6, Math.min(1.7, (0.55 + 0.45 * v / refSpeed(B, "flap", RCFG.refFly)) * (1 + Math.max(0, B.vz) * 0.25))) : Math.max(0.5, Math.min(1.5, v / refSpeed(B, "glide", RCFG.refGlide)));
-  } else b.rate = Math.max(0.7, Math.min(1.5, v / refSpeed(B, B.mode === "land" ? "land" : "takeoff", RCFG.refFly)));
+  wings(B, dt, v);
   // transitions
-  if (B.mode === "loop" && !leaving) { B.perchAt -= dt; if (B.perchAt <= 0) { const P = pickPerch(F, B); B.perchAt = rng(B.r, RCFG.perchAfter); if (P) { F.used.add(P); B.perch = P; B.path = landPath(B, P, head); B.s = 0; B.mode = "toPerch"; } } }
-  if (B.mode === "toPerch") { const rem = path.len - B.s, landT = clipDur(B, "land"); if (rem < Math.max(1.2, landT * Math.max(RCFG.touchV, v) * 0.75)) { B.mode = "land"; play(B, "land", true); } }
-  if ((B.mode === "land" || B.mode === "toPerch") && B.s >= path.len - 1e-3) { B.mode = "perched"; B.pos = [B.perch.x, B.perch.y, B.perch.z]; B.perchLeft = rng(B.r, RCFG.perchFor); B.act = 0.6; B.clipName = ""; play(B, "perch"); b.rate = 1; finish(B, B.pos, cam, dt); return; }
-  if (B.mode === "takeoff" && B.s >= path.len - 1e-3) { F.used.delete(B.perch); B.perch = null; B.mode = "loop"; B.s = B.joinS; }
-  if (leaving) { pos = [pos[0], pos[1], pos[2] + (B.lift = (B.lift || 0) + dt * 3.5)]; }
-  B.pos = pos; finish(B, pos, cam, dt);
+  if (B.mode === "loop" && !leaving) { B.perchAt -= dt; if (B.perchAt <= 0) { const P = pickPerch(F, B); B.perchAt = rng(B.r, RCFG.perchAfter); if (P) { F.used.add(P); B.perch = P; B.tgt = landTarget(B, P, cam); B.path = landPath(B, B.tgt); B.s = 0; B.mode = "toPerch"; } } }
+  if (B.mode === "toPerch" && B.s >= path.len - 1e-3) { B.mode = "land"; play(B, "land", true, 0); b.rate = 1; B.bankSide = 0; pos = path.at(path.len).p; }
+  if (B.mode === "climb" && B.s >= path.len - 1e-3) { B.mode = "loop"; B.s = B.joinS; }
+  if (leaving) { pos = [pos[0], pos[1], pos[2] + (B.lift = (B.lift || 0) + dt * 3.5)]; if (B.mode === "toPerch") { B.mode = "loop"; B.s = B.loop.nearest(pos); if (B.perch) F.used.delete(B.perch); B.perch = null; } }
+  B.pos = pos; finish(B, pos, cam);
 }
-const endOfBeat = (b) => { const c = b.clip; return !c || c.count < 2 || b.index() - c.start >= c.count - 1; };
-const clipDur = (B, k) => { const n = clipOf(B.b, k), c = n && B.b.def.meta.clips[n]; return c ? c.count / (c.fps || 8) : 0.6; };
-function finish(B, pos, cam, dt) {
-  const b = B.b; let x = pos[0], y = pos[1];
-  if (B.mode === "perched" && B.perch && B.perch.cam && cam) { const a = Math.atan2(cam.y - y, cam.x - x); x += Math.cos(a) * B.perch.cam; y += Math.sin(a) * B.perch.cam; } // in front of a tree billboard
-  b.node.position.set(x, y, pos[2]); b.face = B.head; b.update(dt, cam);
-  // screen roll: bank reads as a roll when seen from behind / ahead (cos rel), climb as a pitch when seen side-on (sin rel)
-  if (cam) { const rel = wrap(B.head - Math.atan2(cam.y - y, cam.x - x)); const roll = RCFG.screenRollSign * (-B.bank * Math.cos(rel) * (clipOf(b, B.bank > 0 ? "bankL" : "bankR") ? 0.4 : 1) + B.pitch * Math.sin(rel));
-    const hc = (b.figureHeight || 0.45) * RCFG.heightScale * 0.45; b.tilt.rotation.y = roll; b.tilt.position.set(-hc * Math.sin(roll), 0, hc - hc * Math.cos(roll)); B.roll = roll; B.rel = rel; }
+// flap / glide / bank clip choice with hysteresis, switching only on matching frames
+function wings(B, dt, v) {
+  const b = B.b, vk = vkey(B);
+  B.flapT -= dt; if (B.flapT <= 0 && B.flapLeft <= 0) { B.flapLeft = rng(B.r, RCFG.flapFor); B.flapT = rng(B.r, RCFG.flapEvery); }
+  B.flapLeft -= dt; B.hold -= dt;
+  const slow = B.mode === "toPerch" ? false : v < 2.4, wantFlap = B.vz > RCFG.climbOn || slow || B.flapLeft > 0 || B.mode === "climb";
+  const canGlide = (B.vz < 0.05 || B.mode === "toPerch") && !slow && B.flapLeft <= 0 && B.mode !== "climb";
+  const k = frameOf(B), gl = B.clipName && !/^flap|^fly/.test(B.clipName);
+  if (B.wing === "flap") {
+    const out = F_OUT[vk] && F_OUT[vk][k]; // leave the wingbeat only where the wings pass level
+    if (canGlide && B.hold <= 0 && out != null && B.clipName === clipOf(b, "flap")) { B.wing = "glide"; B.hold = 0.6; B.bankSide = 0; play(B, "glide", false, out); }
+  } else if (wantFlap && B.hold <= 0) { B.wing = "flap"; B.hold = 0.7; play(B, "flap", false, (F_IN[vk] || F_IN.side)[gl ? k % 8 : 0]); }
+  if (B.wing === "glide") { // bank clips: phase-locked to glide (same 8 frames @ 8 fps); swapped when the side / 34 view is mirrored
+    const a = Math.abs(B.bank), side = B.bankSide ? (a > RCFG.bankOff ? Math.sign(B.bank) : 0) : (a > RCFG.bankOn ? Math.sign(B.bank) : 0);
+    const mir = (b.view === "side" || b.view === "34") && b.isMirrored && b.isMirrored(), want = side === 0 ? "glide" : (side > 0) !== !!mir ? "bankL" : "bankR";
+    B.bankSide = side; const n = clipOf(b, want) || clipOf(b, "glide");
+    if (n !== B.clipName) play(B, want === "glide" || !clipOf(b, want) ? "glide" : want, false, frameOf(B) % 8);
+    b.rate = Math.max(0.6, Math.min(1.4, v / refSpeed(B, "glide", RCFG.refGlide)));
+  } else b.rate = Math.max(0.7, Math.min(1.6, (0.55 + 0.45 * v / refSpeed(B, "flap", RCFG.refFly)) * (1 + Math.max(0, B.vz) * 0.25)));
 }
-export function tickFlock(F, dt, cam, leaving) { F.t += dt; for (const B of F.birds) tickBird(F, B, dt, cam, leaving); }
+// on a perch: idle loop; actions only on the loop seam; hop moves / turns only while airborne
+function tickPerched(F, B, dt) {
+  const b = B.b, c = b.clip; B.perchLeft -= dt; B.bank = lerp(B.bank, 0, Math.min(1, dt * 6)); B.pitch = 0; B.v = 0; B.vz = 0;
+  if (B.act === "hop" && c) {
+    const f = b.t * (c.fps || 12), u = smooth((f - HOP_AIR[0]) / (HOP_AIR[1] - HOP_AIR[0]));
+    B.pos = [lerp(B.hop0[0], B.hop1[0], u), lerp(B.hop0[1], B.hop1[1], u), B.pos[2]]; B.head = B.hopH0 + wrap(B.hopH1 - B.hopH0) * u;
+  }
+  if (B.act && b.done) { if (B.act === "hop") { B.pos = [B.hop1[0], B.hop1[1], B.pos[2]]; B.head = B.hopH1; } B.act = null; play(B, "perch", false, 0); B.cyc = 0; return; }
+  if (B.act) return;
+  const cyc = c ? Math.floor(b.t * (c.fps || 6) / (c.count || 1)) : 0; if (cyc === B.cyc) return; B.cyc = cyc; // the idle loop just wrapped to frame 0
+  if (B.perchLeft <= 0) { startTakeoff(B); return; }
+  const u = B.r(), T = B.tgt;
+  if (u < 0.34 && clipOf(b, "hop") === "hop") {
+    const along = T.dir != null ? T.dir : B.head, back = Math.hypot(B.pos[0] - T.x, B.pos[1] - T.y) > 0.25, d = T.hop ? rng(B.r, RCFG.hopDist) * (T.hop > 0.55 ? 1.2 : 1) : 0;
+    const sgn = back ? (Math.cos(along) * (T.x - B.pos[0]) + Math.sin(along) * (T.y - B.pos[1]) > 0 ? 1 : -1) : (B.r() < 0.5 ? 1 : -1);
+    B.hop0 = [B.pos[0], B.pos[1]]; B.hop1 = [B.pos[0] + Math.cos(along) * d * sgn, B.pos[1] + Math.sin(along) * d * sgn];
+    B.hopH0 = B.head; B.hopH1 = d > 0 ? wrap(along + (sgn < 0 ? Math.PI : 0) + (B.r() - 0.5) * 0.5) : wrap(B.head + (B.r() - 0.5) * 2 * RCFG.hopTurn);
+    B.act = "hop"; play(B, "hop", true, 0); b.rate = 1;
+  } else if (u < 0.58 && clipOf(b, "caw") === "caw") { B.act = "caw"; play(B, "caw", true, 0); b.rate = 1; }
+}
+function finish(B, pos, cam) {
+  const b = B.b; b.node.position.set(pos[0], pos[1], pos[2]); b.face = B.head; b.update(B._dt || 0, cam); B._dt = 0;
+  // the view / mirror is only known after update: a bank clip picked against last frame's mirror is swapped (same phase) now
+  if (B.bankSide && /^bank_/.test(B.clipName)) { const mir = (b.view === "side" || b.view === "34") && b.isMirrored && b.isMirrored(), want = (B.bankSide > 0) !== !!mir ? "bankL" : "bankR";
+    if (clipOf(b, want) !== B.clipName) { play(B, want, false, frameOf(B) % 8); b.update(0, cam); } }
+  // screen roll: bank reads as a roll seen from behind / ahead (cos rel), climb as a pitch side-on (sin rel). A bank clip already
+  // shows RCFG.artRoll of roll in the art, so only the remainder is added -> continuous across the glide <-> bank switch.
+  if (cam) { const rel = wrap(B.head - Math.atan2(cam.y - pos[1], cam.x - pos[0])), art = /^bank_left/.test(B.clipName) ? RCFG.artRoll : /^bank_right/.test(B.clipName) ? -RCFG.artRoll : 0;
+    const bankFace = b.isMirrored && b.isMirrored() && (b.view === "side" || b.view === "34") ? -art : art; // mirrored art shows the opposite roll
+    const roll = B.mode === "perched" ? 0 : RCFG.screenRollSign * (-(B.bank - bankFace) * Math.cos(rel) * RCFG.rollGain + B.pitch * Math.sin(rel));
+    b.tilt.rotation.y = roll; b.tilt.position.set(0, 0, 0); B.roll = roll; B.rel = rel; }
+}
+export function tickFlock(F, dt, cam, leaving) { F.t += dt; for (const B of F.birds) { B._dt = dt; tickBird(F, B, dt, cam, leaving); } }
 export function releaseFlock(F) { for (const B of F.birds) B.release(); F.birds.length = 0; }

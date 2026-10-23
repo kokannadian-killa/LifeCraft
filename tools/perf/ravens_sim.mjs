@@ -1,17 +1,33 @@
-// Map Bot r8b: headless flock sanity sim (node tools/perf/ravens_sim.mjs): modes, clip switches, NaN, roll and rate ranges.
+// Map Bot r9: headless flock sim against the real raven_v65 frames.json (node tools/perf/ravens_sim.mjs).
+// Checks: modes / clips reached, NaN, max per-tick position jump, takeoff/land root-motion continuity, flap<->glide seams,
+// hop feet sliding (horizontal motion while hop feet are on the perch), bank clip vs bank sign.
+import fs from "node:fs";
 globalThis.window = globalThis; globalThis.document = { createElement: () => ({ getContext: () => null }) }; globalThis.matchMedia = () => ({ matches: false });
 const RV = await import("/workspace/lifecraft/web-mapbot/ravens3d.js");
-const clips = { fly: { start: 0, count: 8, fps: 14 }, glide: { start: 8, count: 6, fps: 8 }, land: { start: 14, count: 8, fps: 12, loop: false }, perch_idle: { start: 22, count: 8, fps: 6 }, peck: { start: 30, count: 6, fps: 10 }, take_off: { start: 36, count: 8, fps: 14, loop: false } };
-const fakeBB = () => { const b = { t: 0, clip: null, index() { return this.clip ? this.clip.start + Math.floor(this.t * this.clip.fps) % this.clip.count : 0; }, node: { position: { set(x, y, z) { this.x = x; this.y = y; this.z = z; } } }, tilt: { rotation: {}, position: { set() {} } }, def: { meta: { clips } }, figureHeight: 0.45, done: false, cur: "", has: (n) => !!clips[n], play(n) { b.cur = n; b.done = false; b.clip = clips[n]; b.t = 0; }, update(dt) { b.t += dt * (b.rate || 1); }, release() {} }; return b; };
-// monkeypatch makeBillboard via a fake def path: makeFlock calls makeBillboard(def...) from sprites25d - so test internals by injecting
-const R = { occ: [{ top: 6, tx: 10, ty: 4, cx: 10, cy: 4 }], fences: [[[ -10, -8], [10, -8]]], bbTrees: null };
-const world = { add() {} };
-// replace makeBillboard by stubbing module? use exported helpers
-const P = RV.makePath([[0,0,3],[3,0,4],[3,3,3],[0,3,4.5]], true); console.log("len", P.len.toFixed(2), P.at(1).p.map(v=>v.toFixed(2)));
-console.log("perches", RV.perchesNear(R, 0, 0).map(p => p.kind + "@" + p.x.toFixed(1) + "," + p.y.toFixed(1) + "," + p.z));
-const F = RV.makeFlock(R, world, { x: 0, y: 0 }, 3, {}, 0.37, () => fakeBB());
-const log = {}; let bad = 0, maxRoll = 0, maxRate = 0, minRate = 9, switches = 0, prev = F.birds.map(b => b.b.cur);
-for (let i = 0; i < 60 * 90; i++) { RV.tickFlock(F, 1 / 60, { x: -20, y: -20, z: 15 }, false);
-  F.birds.forEach((B, k) => { log[B.mode + ":" + B.b.cur] = (log[B.mode + ":" + B.b.cur] || 0) + 1; if (B.pos.some(v => !isFinite(v))) bad++; maxRoll = Math.max(maxRoll, Math.abs(B.roll || 0)); if (B.b.rate) { maxRate = Math.max(maxRate, B.b.rate); minRate = Math.min(minRate, B.b.rate); } if (B.b.cur !== prev[k]) { switches++; const kk = prev[k] + ">" + B.b.cur; (globalThis.SW ||= {})[kk] = (SW[kk] || 0) + 1; prev[k] = B.b.cur; } }); }
-console.log(JSON.stringify(log), "bad", bad, "roll", maxRoll.toFixed(2), "rate", minRate.toFixed(2), maxRate.toFixed(2), "clipSwitches/90s", switches);
-console.log(JSON.stringify(globalThis.SW)); process.exit(0);
+const dir = "/workspace/lifecraft/web-mapbot/assets/sprites/ravens/raven_v65/views/";
+const views = Object.fromEntries(["side", "34", "front", "back", "below"].map((v) => [v, { meta: JSON.parse(fs.readFileSync(dir + v + "/frames.json")) }]));
+const fakeBB = () => { const b = { t: 0, clip: null, view: "side", mir: false, rate: 1, curAnim: "", done: false, once: false,
+  index() { const c = this.clip; let k = Math.floor(this.t * c.fps); if (this.once) { if (k >= c.count) { k = c.count - 1; this.done = true; } } else k %= c.count; return c.start + k; },
+  node: { position: { set(x, y, z) { this.x = x; this.y = y; this.z = z; } } }, tilt: { rotation: {}, position: { set() {} } },
+  def: { views, sheet: views.side, meta: views.side.meta }, figureHeight: 0.62, has: (n) => !!views.side.meta.clips[n], isMirrored() { return this.mir; },
+  play(n, once) { b.curAnim = n; b.done = false; b.clip = views[b.view].meta.clips[n]; b.t = 0; b.once = once != null ? !!once : b.clip.loop === false; },
+  update(dt, cam) { b.t += dt * (b.rate || 1); if (cam) { const rel = Math.atan2(Math.sin(b.face - Math.atan2(cam.y - b.node.position.y, cam.x - b.node.position.x)), Math.cos(b.face - Math.atan2(cam.y - b.node.position.y, cam.x - b.node.position.x))), ad = Math.abs(rel);
+    b.view = RV.BANDS.find(([, hi]) => ad < hi)[0]; b.mir = (b.view === "side" || b.view === "34") && rel > 0; } this.index(); }, release() {} }; return b; };
+const R = { occ: [{ top: 6, tx: 10, ty: 4, cx: 10, cy: 4 }], fences: [[[-10, -8], [10, -8]]], bbTrees: null };
+const F = RV.makeFlock(R, { add() {} }, { x: 0, y: 0 }, 3, {}, 0.37, () => fakeBB());
+RV.RCFG.perchAfter = [2, 5]; RV.RCFG.perchFor = [4, 7];
+const log = {}, SW = {}; let bad = 0, maxJump = 0, jumpAt = "", slide = 0, bankWrong = 0, seamBad = 0;
+const prev = F.birds.map((B) => ({ c: B.b.curAnim, p: B.pos.slice(), f: 0 }));
+const dt = 1 / 60;
+for (let i = 0; i < 60 * 240; i++) { RV.tickFlock(F, dt, { x: -20, y: -20, z: 15 }, false);
+  F.birds.forEach((B, k) => { const b = B.b, P = prev[k], c = b.curAnim, f = b.index() - b.clip.start;
+    log[B.mode + ":" + c] = (log[B.mode + ":" + c] || 0) + 1; if (B.pos.some((v) => !isFinite(v))) bad++;
+    const j = Math.hypot(B.pos[0] - P.p[0], B.pos[1] - P.p[1], B.pos[2] - P.p[2]); if (j > maxJump) { maxJump = j; jumpAt = P.c + ">" + c + " " + B.mode; }
+    if (c === "hop" && (f < 3 || f > 8) && Math.hypot(B.pos[0] - P.p[0], B.pos[1] - P.p[1]) > 1e-4 && P.c === "hop") slide++;
+    if (/bank/.test(c)) { const left = (c === "bank_left") !== b.mir; if ((B.bank > 0) !== left) bankWrong++; }
+    if (c !== P.c) { const kk = P.c + "(" + P.f + ")>" + c + "(" + f + ")"; SW[kk] = (SW[kk] || 0) + 1;
+      if ((P.c === "flap" && c === "glide") && ![3, 4, 13, 14].includes(P.f)) seamBad++; }
+    P.c = c; P.p = B.pos.slice(); P.f = f; }); }
+console.log(JSON.stringify(log)); console.log("NaN", bad, "maxJump/tick m", maxJump.toFixed(3), jumpAt, "hopSlide", slide, "bankWrong", bankWrong, "flap>glide off-seam", seamBad);
+const top = Object.entries(SW).sort((a, b) => b[1] - a[1]); console.log(top.slice(0, 40).map(([k, v]) => k + " x" + v).join("\n"));
+process.exit(bad || slide || bankWrong || seamBad ? 1 : 0);
