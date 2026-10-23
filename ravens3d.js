@@ -79,7 +79,7 @@ export function anchorFor(P, cam, x, y, z, ai, key) {
   const c = P && P.card, f = c && c.g && c.g.userData && c.g.userData.anchorsOf; if (!f || !cam) return null;
   const A = f(c.it, cam.x, cam.y); if (!A) return null; const pts = A.pts; if (!pts.length) return { none: true, key: A.key };
   let i = ai != null && key === A.key && ai < pts.length ? ai : -1;
-  if (i < 0) { let bd = Infinity; pts.forEach((q, k) => { const d = (q[0] - x) ** 2 + (q[1] - y) ** 2 + (q[2] - z) ** 2; if (d < bd) { bd = d; i = k; } }); }
+  if (i < 0) { let bd = Infinity; pts.forEach((q, k) => { const d = (q[0] - x) ** 2 + (q[1] - y) ** 2 + (q[2] - z) ** 2; if (d < bd) { bd = d; i = k; } }); if (i < 0) i = 0; } // NaN start point (no z): first anchor
   const q = pts[i], dx = cam.x - q[0], dy = cam.y - q[1], dz = (cam.z || 0) - q[2], L = Math.hypot(dx, dy, dz) || 1, k = RCFG.anchorCam / L; // along the camera ray: the feet stay exactly on the painted branch on screen
   return { x: q[0] + dx * k, y: q[1] + dy * k, z: q[2] + dz * k, ai: i, key: A.key };
 }
