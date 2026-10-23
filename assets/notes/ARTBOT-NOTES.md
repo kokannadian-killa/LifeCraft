@@ -452,3 +452,7 @@ Preview: assets/previews/v53_pivots.jpg.
   fx/area_banner: ornament 512x64 + @2x 1024x128, transparent, exact mirror (max diff 0), tinted #dccba4 (banner text). GenerateImage 0030de26609b6bc3; arms stretched about 2.3x horizontally to fit 8:1.
   Preview: previews/v63_mapbot_fx.jpg. Tools: artbot_tmp/v63/{speed1,speed2,ktx,fx,prev}.py. manifest backup artbot_tmp/v63/manifest.json.bak.
 - v63 correction: GPU RGBA8 total for the KTX2 set is ~582 MB (base levels, no mips), not ~566; transcoded ~146 MB.
+
+## 2026-10-22 ~22:30 MDT: integrate-v63
+- Branch integrate-v63 @ 9728b614c, pushed. Base: origin/master 46ed32934. Merged origin/mapbot (contains artbot v63) through becb322ef, plus cherry-picks of Lily's npc/land-cracks/tatter WebP commits (her blobs win). Also a classAvatarArt full-path PNG fallback (refcheck fix). Built with a copy of build-dev3 (missing 0). tools/perf/integrate_v63.py: 24/24.
+- Handoff: /workspace/lifecraft/handoffs/artbot-2026-10-22-integrate-v63.md (it includes the 2-hunk resolution for merging into Lily's master after Map Bot's ravens commit). KTX2 skipped: no loader on the box.
