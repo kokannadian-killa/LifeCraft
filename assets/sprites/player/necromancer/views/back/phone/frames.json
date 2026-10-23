@@ -68,6 +68,6 @@
  "anim": {
   "artbot2_v16": "v16 GenerateImage key poses via tools/artbot2/anim_template.py",
   "v57": "v62: walk+run rebuilt (ArtBot) as a hunched staff-crutch shamble from 8 distinct GenerateImage key poses per view (2 side, 2 front, 2 back, 3 34 strips; v16 frames + turnarounds as refs); v58_bghole cleared backdrop holes (staff ring / arm gaps); colour-matched to the kept Artbot2 v16 idle; idle/attack/hurt/victory/death = Artbot2 v16",
-  "v68": "v68 (Artbot3): walk bob flattened to a 2-beat hood bob (range ~4-8 px, side ~6-10 px; phase kept) by translating the upper body over crossfaded row splices with the feet planted on the v66 sole row - no per-frame scaling (1.00x); lower body/hem alpha and detail firmed to the v62 tiles"
+  "v68": "v68 (Artbot3): walk bob flattened to a 2-beat hood bob (range ~4-8 px, side ~6-10 px; phase kept) by translating the upper body over crossfaded row splices with the feet planted on the v66 sole row - no per-frame scaling (1.00x); detail (sharpness) restored toward the v62 tiles only - hem alpha not changed (alpha firm-up is front/34 only); non-walk cells restored from the v66 atlases (one lossy re-encode at the v66 settings, closed-loop matched to the v66 decode)"
  }
 }
