@@ -1,17 +1,3 @@
-// Lily perf: while the intro plays, warm the 3D module chain (realm3d + its static imports + three.js) with modulepreload
-// so the first pitch into third person does not wait on ~1.5 MB of serial module fetches. URLs mirror the build's stamping
-// (root modules ?v=<HEAD>, vendor unstamped) so the preloaded entries are the exact ones import() resolves.
-(function lcWarm3d() {
-  try {
-    const cs = document.currentScript, q = cs && cs.src ? new URL(cs.src).search : "", v = /^\?v=[0-9a-f]{7,}$/i.test(q) ? q : "";
-    const mods = ["realm3d", "overlay3d", "worldfx", "rural3d", "haunts", "mapsprites", "ambient3d", "sprites25d", "buildings25d", "terrain3d", "backdrop3d", "art3d"].map((m) => "./" + m + ".js" + v)
-      .concat(["three.module.min", "BufferGeometryUtils", "GLTFLoader", "DRACOLoader", "SkeletonUtils"].map((m) => "./vendor/" + m + ".js"));
-    const go = () => { if (!document.head || !("supports" in DOMTokenList.prototype)) return; const t = document.createElement("link"); if (t.relList && !t.relList.supports("modulepreload")) return;
-      for (const h of mods) { const l = document.createElement("link"); l.rel = "modulepreload"; l.href = h; document.head.appendChild(l); } };
-    const later = () => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 3000 }) : go()), 1200);
-    if (document.readyState === "complete") later(); else addEventListener("load", later, { once: true });
-  } catch (_) {}
-})();
 const KEY = "lifecraft.v1.sanctum";
 const PILLARS = ["Mind", "Body", "Skills", "Connect"];
 const SUGGESTED = [
@@ -1820,10 +1806,7 @@ function placeSprites(el, cam, me) {
 const REALM_Z = 15, REALM_TTL = 7 * 864e5, REALM_KEY = "lifecraft.realm2.";
 // Fallback mirrors for Canadian players: reliable public instances first; maps.mail.ru dropped (RU-hosted).
 const REALM_ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
-// Lily perf: up to REALM_PAR cells in flight at once (nearest first). One at a time with a ~25 s cold proxy made the
-// 9-cell spawn radius take minutes; realm.busy now means "no free slot".
-const REALM_PAR = 3;
-const realm = { cells: new Map(), busy: false, inflight: new Set(), last: 0, failUntil: 0, ver: 0, drawKey: "", failed: false, names: true };
+const realm = { cells: new Map(), busy: false, last: 0, failUntil: 0, ver: 0, drawKey: "", failed: false, names: true };
 try { realm.names = localStorage.getItem("lifecraft.streetNames") !== "0"; } catch {}
 function realmCellOf(lat, lng) { const P = project(lat, lng, REALM_Z); return [Math.floor(P.x / 256), Math.floor(P.y / 256)]; }
 function realmCellBox(cx, cy) {
@@ -1900,7 +1883,7 @@ function realmStore(key, feats) {
   }
 }
 async function realmFetch(key, cx, cy) {
-  realm.inflight.add(key); realm.busy = realm.inflight.size >= REALM_PAR; realm.last = Date.now();
+  realm.inflight = (realm.inflight || 0) + 1; realm.busy = true; realm.last = Date.now();
   const prev = realm.cells.get(key);
   if (!(prev && prev.synthetic)) realm.cells.set(key, { status: "loading", feats: [] }); // a placeholder stays visible while retrying
   const bb = realmCellBox(cx, cy);
@@ -1913,7 +1896,7 @@ async function realmFetch(key, cx, cy) {
     const c = realm.cells.get(key); if (!c || c.status !== "loading") return;
     const feats = window.LifeCraftMap && LifeCraftMap.syntheticCell ? LifeCraftMap.syntheticCell(cx, cy) : [];
     realm.cells.set(key, { status: "ok", feats, synthetic: true, tries: 0, retryAt: Date.now() + 30000, stalled: true }); realm.stalled = (realm.stalled || 0) + 1;
-    realm.inflight.delete(key); realm.busy = realm.inflight.size >= REALM_PAR; realm.ver++; try { window.dispatchEvent(new CustomEvent("lifecraft:mapdata", { detail: { cell: key, real: false, stalled: true, ver: realm.ver } })); } catch {} geoKick();
+    realm.inflight = Math.max(0, (realm.inflight || 1) - 1); realm.busy = realm.inflight > 0; realm.ver++; try { window.dispatchEvent(new CustomEvent("lifecraft:mapdata", { detail: { cell: key, real: false, stalled: true, ver: realm.ver } })); } catch {} geoKick();
   }, 60000);
   let ok = false;
   try {
@@ -1971,7 +1954,7 @@ async function realmFetch(key, cx, cy) {
     realm.cells.set(key, { status: "ok", feats, synthetic: true, tries: n, retryAt: Date.now() + 20000 * 2 ** Math.min(3, n) });
     realm.failed = true; realm.source = realm.source || "synthetic";
   } else { realm.failed = false; realm.warming = false; }
-  realm.inflight.delete(key); realm.busy = realm.inflight.size >= REALM_PAR; realm.ver++;
+  realm.inflight = Math.max(0, (realm.inflight || 1) - 1); realm.busy = realm.inflight > 0; realm.ver++;
   // Other modules (battle spawns) listen for this: fired whenever OSM data loads or changes; LifeCraftMap.dataReady
   // is true once every cell covering the 650 m spawn radius has resolved (LifeCraftMap.coverage()).
   try { window.dispatchEvent(new CustomEvent("lifecraft:mapdata", { detail: { cell: key, real: !!ok, ver: realm.ver, ready: !!(window.LifeCraftMap && LifeCraftMap.dataReady) } })); } catch {}
@@ -1982,8 +1965,8 @@ async function realmFetch(key, cx, cy) {
   const cov = window.LifeCraftMap && LifeCraftMap.coverage ? LifeCraftMap.coverage() : null; // spawn radius not covered yet: fetch faster
   clearTimeout(realm.next); realm.next = setTimeout(() => { realm.drawKey = ""; geoKick(); }, cov && cov.loading ? 250 : 1600);
 }
-// Ask for the cells around the player (3x3, plus any the spawn coverage needs). Up to REALM_PAR requests in flight, nearest first;
-// 1.5 s apart once the spawn radius is covered (back-to-back while it is still loading), back off after a failure.
+// Ask for the cells around the player (3x3, plus any the spawn coverage needs). Up to 3 requests in flight while the spawn
+// radius loads (r8), else one at a time 1.5 s apart; back off after a failure. Bundled cells are tried before the proxy (Lily).
 function realmWant() {
   const p = stand();
   const holdForFix = geo.waiting && !geo.gps; const [cx, cy] = realmCellOf(p.lat, p.lng);
@@ -2000,7 +1983,10 @@ function realmWant() {
     keys.push(k);
     const have = realmLoadCell(k);
     if (have && !(have.synthetic && Date.now() > have.retryAt)) continue;
-    if (!holdForFix && !realm.busy && Date.now() > realm.failUntil && Date.now() - realm.last > (cov0 && cov0.loading ? 120 : 1500)) realmFetch(k, cx + dx, cy + dy);
+    // r8 (tools/perf/LOAD-PROFILE.md): while the spawn radius is still loading and the proxy is answering, up to 3 cells
+    // in flight with no gap (the 9 start cells took ~19 s one by one on a phone); otherwise one at a time, 1.5 s apart
+    const fast = (!realm.source || realm.source === "proxy" || realm.source === "bundled") && !realm.noProxy && !realm.proxyDegraded && !realm.warming && cov0 && cov0.loading > 0;
+    if (!holdForFix && (realm.inflight || 0) < (fast ? 3 : 1) && Date.now() > realm.failUntil && (fast || Date.now() - realm.last > 1500)) realmFetch(k, cx + dx, cy + dy);
     else if (!realm.busy) { const cov = window.LifeCraftMap && LifeCraftMap.coverage ? LifeCraftMap.coverage() : null; // spawn radius not covered yet: fetch faster
   clearTimeout(realm.next); realm.next = setTimeout(() => { realm.drawKey = ""; geoKick(); }, cov && cov.loading ? 250 : 1600); }
   }
@@ -2009,6 +1995,21 @@ function realmWant() {
 // Close-view WebGL realm (realm3d.js, three.js bundled in vendor/). Loaded on first use; any failure
 // (no WebGL, import error) leaves the CSS tiles + SVG realm in place.
 const gl3d = { mod: null, loading: false, failed: false, full: false, stats: null };
+// r8 (tools/perf/LOAD-PROFILE.md): the 3D module graph was a request waterfall (realm3d.js, then its 13 imports, then
+// theirs: ~3 s on a phone before three.js even started). Preload the whole graph plus the sprite index once the flat
+// map is up and the main thread is idle, so the import resolves from memory when the camera tilts.
+// Lily: URLs match the build's stamping (root modules ?v=<HEAD> like app.js itself, vendor/ unstamped), else the
+// stamped import() would miss the preloaded entries and fetch everything twice.
+(function preload3d() {
+  const cs = document.currentScript, q = cs && cs.src ? new URL(cs.src).search : "", v = /^\?v=[0-9a-f]{7,}$/i.test(q) ? q : "";
+  const go = () => { try {
+    const mods = ["realm3d.js", "vendor/three.module.min.js", "overlay3d.js", "worldfx.js", "rural3d.js", "haunts.js", "mapsprites.js", "ambient3d.js", "sprites25d.js", "buildings25d.js", "terrain3d.js", "backdrop3d.js", "art3d.js", "juice3d.js", "vendor/BufferGeometryUtils.js"]
+      .map((m) => (m.startsWith("vendor/") ? m : m + v));
+    for (const m of mods) { const l = document.createElement("link"); l.rel = "modulepreload"; l.href = m; document.head.appendChild(l); }
+    const j = document.createElement("link"); j.rel = "preload"; j.as = "fetch"; j.crossOrigin = "anonymous"; j.href = "assets/sprites/manifest.json"; document.head.appendChild(j);
+  } catch {} };
+  if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1200 }); else setTimeout(go, 600);
+})();
 function glFrame(el, cam) {
   const cv = el.querySelector(".gl3d");
   if (!cv || gl3d.failed || geo.pitch <= 1 || el.dataset.gl === "off") {

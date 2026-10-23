@@ -4,6 +4,7 @@
 // Demon overlays (ArtBot2, art-drop/overlays/<demon>/ -> assets/overlays/<demon>/): setOverlay() hook, by level band.
 import * as THREE from "./vendor/three.module.min.js";
 import { season } from "./ambient3d.js";
+import { schedule } from "./sprites25d.js";
 
 // realm3d batch kind -> ArtBot texture (OSM tags decide the batch: see realm3d build())
 export const KIND_TEX = { cobble: "cobblestone", gravel: "gravel_range_road", dirt: "cracked_asphalt_sidewalk", sidewalk: "cracked_asphalt_sidewalk",
@@ -11,7 +12,8 @@ export const KIND_TEX = { cobble: "cobblestone", gravel: "gravel_range_road", di
 const T = { man: null, tex: new Map(), ready: false, p: null, snow: null, snowOn: false, overlay: null, phone: false };
 window.__lcTerrain = T;
 const L = new THREE.TextureLoader();
-function load(url, srgb) { return new Promise((res) => { L.load(url, (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; res(t); }, undefined, () => res(null)); }); }
+function load(url, srgb) { return schedule(url, () => loadNow(url, srgb), 2); } // r8: sprites25d's queue, after the player / NPC atlases
+function loadNow(url, srgb) { return new Promise((res) => { L.load(url, (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; res(t); }, undefined, () => res(null)); }); }
 // Load every texture the scene uses (all ten are small: ~1.4 MB hi / ~0.4 MB phone). Resolves true when usable.
 export function init(phone) {
   if (T.p) return T.p; T.phone = !!phone;

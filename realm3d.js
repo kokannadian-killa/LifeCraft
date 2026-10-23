@@ -13,6 +13,7 @@ import { peek as peekSprite, flushShadows, setDetail, _sweepNow, sweepUnused, sp
 import * as BB25 from "./buildings25d.js";
 import * as TER from "./terrain3d.js";
 import * as BD from "./backdrop3d.js";
+import * as JU from "./juice3d.js";
 window.__lcRuralMats = RURAL.ruralMats;
 
 const RADIUS = 210;          // metres of world built around the player (fog hides everything past ~150 m)
@@ -497,13 +498,17 @@ function init(canvas) {
   // Debug / perf harness: read-only three.js renderer stats (draw calls, triangles, live textures/geometries, programs).
   window.__lcGLStats = () => { const i = renderer.info; return { calls: i.render.calls, triangles: i.render.triangles, points: i.render.points, lines: i.render.lines, frame: i.render.frame, textures: i.memory.textures, geometries: i.memory.geometries, programs: (i.programs || []).length, texMB: +(GLT.bytes / 1048576).toFixed(1), texN: GLT.map.size, rbMB: +(GLT.rb / 1048576).toFixed(1), texPeakMB: +(GLT.peak / 1048576).toFixed(1), texNear: !!R.texNear, pxm: R.pxm && +R.pxm.toFixed(1), suspends: R.suspends || 0, jumps: R.jumps || 0, swept: R.swept || 0, budgetSweeps: R.budgetSweeps || 0, dpr: R && R.dpr, sprites: window.__lcSprites ? { defs: __lcSprites.defs.size, tex: __lcSprites.tex.size, phone: __lcSprites.phone, disposed: __lcSprites.disposed, capped: __lcSprites.capped, cap: __lcSprites.cap, near: __lcSprites.near } : null }; };
   FX.setOccluder(occludedAt); FX.setBlocker && FX.setBlocker(blocked);
-  import("./art3d.js").then((m) => { R.mergedParts = m.mergedParts; R.art = m.art; m.loadArt(R); }).catch(() => {});
+  // r8: art3d (GLB props + legacy textures, ~1.4 MB on a phone) loads once the avatar is up or after 12 s, not at init:
+  // it competed with the player's atlases for the first seconds (tools/perf/LOAD-PROFILE.md)
+  R.initAt = performance.now(); SPRS.renderer = renderer; // sprites25d spreads atlas uploads over frames with it
+  R.loadArt3d = () => { if (R.artK === 1) return; R.artK = 1; import("./art3d.js").then((m) => { R.mergedParts = m.mergedParts; R.art = m.art; m.loadArt(R); }).catch(() => {}); };
   return R;
 }
 
 function build(s, cx, cy, skip, rad) {
   // cx,cy: build centre in metres. Features from every loaded cell, culled to RADIUS.
   if (R.group) dropGroup();
+  try { BB25.resetCounts && BB25.resetCounts(); } catch (e) {} // B.tc = this build's type counts
   // Batches per material and per quadrant around the build centre: still few draw calls, but the
   // quadrants behind the camera are frustum-culled.
   const KINDS = ["grass", "stubble", "forest", "parking", "marsh", "dirt", "gravel", "cobble", "path", "sidewalk", "mud", "wall", "lit", "roof", "fence", "stone", "hedge"];
@@ -732,6 +737,7 @@ export function frame(s) {
     // 210 m build follows on the next frame, after that one has been drawn.
     const first = !R.built && !R.firstDone; R.firstDone = true;
     const bt0 = performance.now(); build(s, me[0], me[1], inside, first ? 90 : 0); (R.buildMs = R.buildMs || []).push(why + ":" + Math.round(performance.now() - bt0)); if (R.buildMs.length > 40) R.buildMs.shift(); // debug: last builds
+    if (!R.terK && R.renderer.compileAsync && R.renderer.extensions.has("KHR_parallel_shader_compile")) { try { R.renderer.compileAsync(R.scene, R.camera).catch(() => {}); } catch (e) {} } // r8: link the remaining programs off the frame, only where KHR_parallel_shader_compile exists (without it compileAsync blocks, and crashed SwiftShader in tests)
     if (!R.terK) { R.terK = 1; TER.init(!!(window.__lcSprites && window.__lcSprites.lowGPU)).then((ok) => { if (ok && TER.apply(R.M) && R.built) R.built.ver = "terrain"; }); } // ArtBot terrain after the first build
     const jump = R.built && (why === "origin" || Math.hypot(me[0] - R.built.x, me[1] - R.built.y) > 1000);
     R.built = { ver: s.ver, key, x: me[0], y: me[1], skip: inside, partial: first };
@@ -766,7 +772,9 @@ export function frame(s) {
   R.clock = (R.clock || 0) + dtf; try { BB25.update(R, R.bbHouses, R.clock); BB25.update(R, R.bbTrees, R.clock); BB25.update(R, R.bbProps, R.clock); R.stats.bb25 = BB25.stats(); } catch (e) { if (!R.bbErr) { R.bbErr = String(e); console.warn("bb25", e); } }
   try { HAUNT.update(R, s, dtf, FX.camera() || camera); } catch (e) { if (!R.hauntErr) { R.hauntErr = String(e); console.warn("haunts", e); } }
   window.__lcSprites.world = world;
+  if (!R.artK && (R.stats.avatar3d || performance.now() - R.initAt > 12000)) { const go = () => R.loadArt3d(); if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2000 }); else setTimeout(go, 200); R.artK = 0.5; }
   try { R.stats.avatar3d = !FX.staged() && MS.avatar(R, s, dtf, me); if (FX.staged() && MS.avatar && window.__lcMapSprites.avatar) window.__lcMapSprites.avatar.node.visible = false; MS.updateProps(R, dtf); R.stats.sprites = MS.stats(); R.stats.ambient = AMB.update(R, FX.staged() ? { ...s, u: 1 } : s, dtf, me); /* stage renders with an identity world matrix */ } catch (e) { if (!R.msErr) { R.msErr = String(e); console.warn("mapsprites", e); } }
+  try { JU.tick(R, s, dtf, me); R.stats.juice = JU.stats(); } catch (e) { if (!R.juErr) { R.juErr = String(e); console.warn("juice", e); } }
   if (FX.staged()) { R.cutU.uCutOn.value = 0; placeFigures({ ...s, figures: [] }, me, p, b, true); } else placeFigures(s, me, p, b);
   // Labels / tap targets: which standees are hidden behind a house (throttled; the DOM layer reads stats.occluded).
   if (!R.occAt || nowMs - R.occAt > 120) {
@@ -776,6 +784,7 @@ export function frame(s) {
     if (s.heading != null) R.stats.wallAhead = wallAhead(me, s.heading, 18);
   }
   if (!FX.staged()) HAUNT.cameraFx(camera, dtf); else if (camera.zoom !== 1) { camera.zoom = 1; camera.updateProjectionMatrix(); }
+  const jk = !FX.staged() && JU.camOffset(); if (jk) { world.matrix.premultiply(new THREE.Matrix4().makeTranslation(jk[0], jk[1], 0)); world.matrixWorldNeedsUpdate = true; } // r8 chest / level-up camera nudge (px)
   if (!OVL.post(renderer, R.scene, FX.camera() || camera, R.lastFrameMs || 0)) renderer.render(R.scene, FX.camera() || camera);
   R.lastFrameMs = performance.now() - t0; R.stats.lut = OVL.lutActive(); R.stats.overlayDecals = window.__lcOverlay.decalCount || 0;
   adaptResolution(performance.now() - t0);
@@ -845,6 +854,6 @@ function placeFigures(s, me, p, b, quiet) {
   for (const [k, f] of R.figMeshes) if (f.seen !== R.frameNo) { R.world.remove(f.mesh); R.world.remove(f.sh); R.figMeshes.delete(k); }
 }
 // Something is animating that must not be frame-starved (battle stage, chest opening, fx bursts, live haunt).
-export function busy() { try { const h = window.__lcHauntApi; return FX.animating() || !!(h && h.state().live.length); } catch { return false; } }
+export function busy() { try { const h = window.__lcHauntApi; return FX.animating() || JU.busy() || BB25.growing() > 0 || !!(h && h.state().live.length); } catch { return false; } }
 export function api() { return { THREE, R, FX, occludedAt }; }
 export function stats() { return R ? { ...R.stats, calls: R.renderer.info.render.calls, tris: R.renderer.info.render.triangles } : null; }
