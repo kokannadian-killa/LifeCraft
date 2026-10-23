@@ -78,16 +78,22 @@ export function loadBillboard(dir, opts = {}) {
   rec.p = (async () => {
     if ((opts.frames || "").endsWith("directions.json")) return loadDirectional(dir, opts, rec);
     const meta = await getJSON(dir + (opts.frames || "frames.json")); if (!meta || !meta.cell) return null;
-    const info = meta.height_m ? null : await getJSON(dir + "info.json");
-    const views = {};
-    for (const [k, v] of Object.entries(meta.views && typeof meta.views === "object" ? meta.views : {})) {
-      if (!v) continue;
-      if (v.cell && v.maps) { views[k] = sheet(dir, v); continue; } // inline view (legacy)
-      if (!v.dir || v.mirror_of) continue;
-      const vd = dir + v.dir; let vm = S.phone ? await getJSON(vd + "phone/frames.json") : null, base = vm ? vd + "phone/" : vd;
-      if (!vm) vm = await getJSON(vd + "frames.json");
-      if (vm && vm.cell) views[k] = sheet(base, vm);
-    }
+    const phone = S.phone, infoP = meta.height_m ? null : getJSON(dir + "info.json");
+    const views = {}, lazy = {};
+    // Lily perf: view frames.json + atlases load in parallel (they were awaited one by one). Billboard-only defs
+    // (hordes, NPCs, haunts) load just the front view up front; 34 / side / back load the first time a billboard
+    // turns to them (def.want) and show the front until then. The player avatar and everything buildings25d batches
+    // (buildings, props, trees bind all 4 views into one material at build time) stay eager.
+    const eager = opts.eagerViews != null ? !!opts.eagerViews : !LAZY_VIEW_CATS.has(opts.category);
+    const vs = Object.entries(meta.views && typeof meta.views === "object" ? meta.views : {}).filter(([, v]) => v);
+    const hasFront = vs.some(([k, v]) => k === "front" && v.dir && !v.mirror_of);
+    await Promise.all(vs.map(async ([k, v]) => {
+      if (v.cell && v.maps) { views[k] = sheet(dir, v); return; } // inline view (legacy)
+      if (!v.dir || v.mirror_of) return;
+      if (!eager && hasFront && k !== "front") { lazy[k] = dir + v.dir; return; }
+      const sh = await viewSheet(dir + v.dir, phone); if (sh) views[k] = sh;
+    }));
+    const info = infoP ? await infoP : null;
     // single-view roots (trees, some props): no views block, maps point into views/<v>/; phones / desktop-normal-zoom
     // take that view's phone/ (50 %) atlas instead of the full sheet (8 dead trees x 3 maps were 1920x320 on phones)
     let rootSheet = null;
@@ -98,10 +104,25 @@ export function loadBillboard(dir, opts = {}) {
     const figH = opts.figure_height_m || (info && info.figure_height_m) || meta.figure_height_m || h0;
     const def = { dir, key, rec, root: meta, meta: main.meta, sheet: main, views, additive: opts.additive != null ? !!opts.additive : !!meta.additive,
       height: h0, figureHeight: figH, hasHeight: !!(opts.height_m || (info && info.height_m) || meta.height_m), entry: opts };
+    if (Object.keys(lazy).length) { def.lazy = lazy; def.want = (k) => wantView(def, k, phone); }
     rec.def = def; return def;
   })();
   S.defs.set(key, rec);
   return rec.p;
+}
+const LAZY_VIEW_CATS = new Set(["hordes", "npcs", "haunts", "haunts_ab2", "creatures", "lords", "stalkers"]);
+async function viewSheet(vd, phone) { // one view's sheet: its phone/ (50 %) atlas in phone mode, else the full one
+  let vm = phone ? await getJSON(vd + "phone/frames.json") : null; const base = vm ? vd + "phone/" : vd;
+  if (!vm) vm = await getJSON(vd + "frames.json");
+  return vm && vm.cell ? sheet(base, vm) : null;
+}
+function wantView(def, k, phone) { // on-demand view load (see loadBillboard); a def swept meanwhile frees what landed
+  const vd = def.lazy && def.lazy[k]; if (!vd) return; delete def.lazy[k]; S.lazyViews = (S.lazyViews || 0) + 1;
+  viewSheet(vd, phone).then(async (sh) => {
+    if (!sh || !(await settle([sh]))) return;
+    if (def.disposed) { for (const m of Object.values(sh.maps)) if (m && m.e && m.e.refs <= 0 && S.tex.get(m.url) === m.e) { m.e.t.dispose(); S.tex.delete(m.url); } return; }
+    def.views[k] = sh;
+  });
 }
 async function loadDirectional(dir, opts, rec) {
   const dj = await getJSON(dir + "directions.json"); if (!dj || !dj.directions) return null;
@@ -273,9 +294,10 @@ export function makeBillboard(def, opts = {}) {
         if (def.dirs) { // 8 directions from 5 drawn + mirrors: rel 0 = facing the camera (S), +pi/2 = screen right (E)
           const d8 = DIR8[((Math.round(rel / (Math.PI / 4)) % 8) + 8) % 8], src = def.mirror[d8] || d8, sh = def.dirs[src] || def.dirs.S;
           mir = !!def.mirror[d8]; swap(src, sh); cr.dir = d8;
-        } else if (Object.keys(def.views).length > 1) { // front / 34 / back; 34 mirrored when facing screen-left
-          const ad = Math.abs(rel), sd = !!def.views.side; // with a side view (v38 class avatars): front / 34 / side / 34 / back bands
+        } else if (Object.keys(def.views).length > 1 || def.want) { // front / 34 / back; 34 mirrored when facing screen-left
+          const ad = Math.abs(rel), sd = !!(def.views.side || (def.lazy && def.lazy.side)); // with a side view (v38 class avatars): front / 34 / side / 34 / back bands
           const v = sd ? (ad <= 0.5 ? "front" : ad < 1.2 ? "34" : ad <= 1.95 ? "side" : ad < 2.6 ? "34" : "back") : ad <= 1.05 ? "front" : ad >= 2.1 ? "back" : "34", k = def.views[v] ? v : "front";
+          if (k !== v && def.want) def.want(v); // lazy view: load it now, show the front until it lands
           swap(k, def.views[k] || def.sheet); if (k === "34" || k === "side") mir = mirrorFor(facesOf(cur), rel); cr.view = k;
           cr.dir = k === "front" ? (ad < 0.4 ? "S" : rel > 0 ? "SE" : "SW") : k === "back" ? (ad > 2.75 ? "N" : rel > 0 ? "NE" : "NW") : rel > 0 ? "E" : "W";
         } else if (opts.faceMirror) mir = rel < 0;
