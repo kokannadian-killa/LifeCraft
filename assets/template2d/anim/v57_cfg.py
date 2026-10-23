@@ -139,3 +139,16 @@ CFG['necromancer_f']={
    'back':{'walk':[('ba1',1,1,2,0),('bb1',1,1,0,0),('bb2',1,1,-2,2),('ba4',1,1,0,1),('ba2',1,1,-2,0),('bb3',1,1,0,0),('bc2',1,1,2,2),('ba3',1,1,0,1)],
            'run':run6k(['ba1','bb2','ba4','ba2','bb3','bc2'],0)}},
   'note':'v62: walk+run rebuilt (ArtBot) as a hunched staff-crutch shamble from 8 GenerateImage key poses per view (2 side, 2 front, 3 back, 2 34 strips; v16 frames + turnarounds as refs; front fa1/fa3 are near-twin gens told apart by shoulder tilt); v58_bghole + v62_defringe; colour-matched to the kept Artbot2 v16 idle; idle/attack/hurt/victory/death = Artbot2 v16'}
+CFG['sorcerer']={
+  'scale':{'side':142/495,'front':142/534,'34':142/531,'back':142/518},
+  'kmul':{'back_bb2':1.04,'back_bb2m':1.04,'back_bb3':1.03,'back_bb4':1.05},'tone_ref':'idle',
+  'plan':{
+   'side':{'walk':[('b2',1,.9,-3,0),('a1',1,1.1,-4,0),('b1',1,1,0,0),('b3',1,1,2,2),('b4',1,1,0,1),('a4',1,1,0,0),('a2',1,1,2,0),('a3',1,1,3,2)],
+           'run':run6k(['a1','b1','b3','a4','a2','a3'],3)},
+   'front':{'walk':[('fb2',1,1,2,0),('fb3',1,1,2,0),('fa2',1,1,0,2),('fc1m',1,1,-1,2),('fc2m',1,1,-2,0),('fb3m',1,1,-2,0),('fa3',1,1,0,2),('fc1',1,1,1,2)],
+            'run':run6k(['fb2','fb3','fc1m','fc2m','fb3m','fc1'],0)},
+   '34':{'walk':[('ta1',1,1,1,0),('ta2',1,1,1,0),('ta3',1,1,0,2),('tb4',1,1,0,1),('tb3',1,1,1,0),('tb2',1,1,1,0),('ta4',1,1,0,2),('tb1',1,1,0,1)],
+         'run':run6k(['ta1','ta2','tb4','tb3','tb2','tb1'],3)},
+   'back':{'walk':[('bb2',1,1,-1,0),('ba2',1,1,-1,0),('ba1',1,1,0,2),('bb4',1,1,1,2),('bb2m',1,1,1,0),('ba2m',1,1,1,0),('ba4',1,1,0,2),('bb3',1,1,-1,2)],
+           'run':run6k(['bb2','ba2','bb4','bb2m','ba2m','bb3'],0)}},
+  'note':'v62: walk+run rebuilt (ArtBot) as an upright book-reading glide with a swaying coat from 8 GenerateImage key poses per view (2 side, 4 front, 2 back, 2 34 strips; v16 frames + turnarounds as refs); the gens favour one leading boot in front/back so the other leg half is a lower-body mirror (v62_mirlow: coat+boots below 58% mirrored, book hand untouched); v58_bghole + v62_defringe; colour-matched to the kept Artbot2 v16 idle; idle/attack/hurt/victory/death = Artbot2 v16'}
