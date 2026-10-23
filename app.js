@@ -1,3 +1,17 @@
+// Lily perf: while the intro plays, warm the 3D module chain (realm3d + its static imports + three.js) with modulepreload
+// so the first pitch into third person does not wait on ~1.5 MB of serial module fetches. URLs mirror the build's stamping
+// (root modules ?v=<HEAD>, vendor unstamped) so the preloaded entries are the exact ones import() resolves.
+(function lcWarm3d() {
+  try {
+    const cs = document.currentScript, q = cs && cs.src ? new URL(cs.src).search : "", v = /^\?v=[0-9a-f]{7,}$/i.test(q) ? q : "";
+    const mods = ["realm3d", "overlay3d", "worldfx", "rural3d", "haunts", "mapsprites", "ambient3d", "sprites25d", "buildings25d", "terrain3d", "backdrop3d", "art3d"].map((m) => "./" + m + ".js" + v)
+      .concat(["three.module.min", "BufferGeometryUtils", "GLTFLoader", "DRACOLoader", "SkeletonUtils"].map((m) => "./vendor/" + m + ".js"));
+    const go = () => { if (!document.head || !("supports" in DOMTokenList.prototype)) return; const t = document.createElement("link"); if (t.relList && !t.relList.supports("modulepreload")) return;
+      for (const h of mods) { const l = document.createElement("link"); l.rel = "modulepreload"; l.href = h; document.head.appendChild(l); } };
+    const later = () => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 3000 }) : go()), 1200);
+    if (document.readyState === "complete") later(); else addEventListener("load", later, { once: true });
+  } catch (_) {}
+})();
 const KEY = "lifecraft.v1.sanctum";
 const PILLARS = ["Mind", "Body", "Skills", "Connect"];
 const SUGGESTED = [
