@@ -50,14 +50,69 @@ function capImage(t) {
   return createImageBitmap(im, { resizeWidth: w, resizeHeight: h, resizeQuality: "high", imageOrientation: "flipY", premultiplyAlpha: "none" })
     .then((bm) => { t.image = bm; t.flipY = false; t.needsUpdate = true; S.capped++; }).catch(() => {});
 }
-const texL = new THREE.TextureLoader();
+// ---- load scheduler (r8 load profile, tools/perf/LOAD-PROFILE.md): every sprite JSON and atlas goes through one
+// priority queue with a concurrency cap. Before, a cold phone start fired ~1,300 building / prop requests at once and
+// the player's own atlases (requested last, one view at a time) landed after 32-44 s. Priorities: 0 the player,
+// 1 npcs / chests / ravens / fx / hordes, 2 trees / haunts / terrain, 3 buildings / props (FIFO = near-first build order).
+// Decoded atlases reach WebGL a few per frame (renderer.initTexture) instead of all in the first draw that uses them.
+const LQ = { run: 0, max: S.devPhone ? 6 : 12, q: [[], [], [], []], seq: 0, done: 0, peak: 0, waitMs: 0, up: [], upMax: S.devPhone ? 2 : 4, upT: 0, uploaded: 0 };
+S.lq = LQ; S.renderer = null; // realm3d sets the renderer (upload budget); without one textures upload on first draw
+const prioOf = (u) => /\/player\//.test(u) ? 0 : /\/(npcs|chests|ravens|fx|hordes|creatures)\//.test(u) ? 1 : /\/(trees|haunts|haunts_ab2)\/|terrain/.test(u) ? 2 : 3;
+function lqPump() {
+  while (LQ.run < LQ.max) {
+    const q = LQ.q.find((x) => x.length); if (!q) break; const j = q.shift();
+    LQ.run++; LQ.peak = Math.max(LQ.peak, LQ.run); LQ.waitMs += performance.now() - j.t;
+    let fin = false; const end = () => { if (!fin) { fin = true; LQ.run--; LQ.done++; lqPump(); } };
+    Promise.resolve().then(j.fn).then((v) => { end(); j.ok(v); }, () => { end(); j.ok(null); });
+  }
+}
+// queue fn (returns a promise) under url's priority; resolves to its value, or null if it threw
+export function schedule(url, fn, prio) {
+  return new Promise((ok) => { const p = prio != null ? prio : prioOf(url || ""); LQ.q[Math.max(0, Math.min(3, p))].push({ s: LQ.seq++, t: performance.now(), fn, ok }); lqPump(); });
+}
+export function loadIdle() { return LQ.run === 0 && !LQ.q.some((x) => x.length) && !LQ.up.length; }
+// spread GPU uploads: at most upMax textures per animation frame (a 120 ms timer stands in when no frame comes)
+function lqUpload(t, done) {
+  LQ.up.push([t, done]); if (LQ.upT) return;
+  const step = () => { LQ.upT = 0; const n = Math.min(LQ.upMax, LQ.up.length);
+    for (let i = 0; i < n; i++) { const [tt, cb] = LQ.up.shift(); try { if (S.renderer && S.renderer.initTexture && tt.image) { S.renderer.initTexture(tt); LQ.uploaded++; } } catch {} cb(); }
+    if (LQ.up.length) arm(); };
+  const arm = () => { let fired = false; const go = () => { if (!fired) { fired = true; clearTimeout(LQ.upTo); step(); } }; LQ.upT = requestAnimationFrame(go); LQ.upTo = setTimeout(go, 120); };
+  arm();
+}
+// fetch + decode off the main thread (createImageBitmap from the blob, flipped at decode: WebGL ignores UNPACK_FLIP_Y
+// for bitmaps); downscaled to S.cap in the same pass. Falls back to an <img> + decode() where bitmaps are missing.
+const BMP = typeof createImageBitmap === "function" && typeof fetch === "function";
+const BOPT = { premultiplyAlpha: "none", colorSpaceConversion: "none" };
+async function loadBitmap(url) {
+  const r = await fetch(url); if (!r.ok) return null; const blob = await r.blob();
+  let bm = await createImageBitmap(blob, { ...BOPT, imageOrientation: "flipY" }); const big = Math.max(bm.width, bm.height);
+  if (big > S.cap) { const k = S.cap / big; try { const sm = await createImageBitmap(bm, { ...BOPT, resizeWidth: Math.max(1, Math.round(bm.width * k)), resizeHeight: Math.max(1, Math.round(bm.height * k)), resizeQuality: "high" }); bm.close && bm.close(); bm = sm; S.capped++; } catch {} }
+  return bm;
+}
+const loadImg = (url) => new Promise((res) => { const img = new Image(); img.decoding = "async"; img.onload = () => res(img); img.onerror = () => res(null); img.src = url; });
 function baseTex(url, srgb) {
   let e = S.tex.get(url);
-  if (!e) { let ok; e = { t: null, refs: 0, ready: new Promise((r) => (ok = r)) }; e.t = texL.load(url, (t) => { const p = capImage(t); S.loads++; if (p) p.then(() => ok(true)); else ok(true); }, undefined, () => { e.failed = true; ok(false); }); if (srgb) e.t.colorSpace = THREE.SRGBColorSpace; e.t.anisotropy = 4; S.tex.set(url, e); }
+  if (!e) {
+    let ok; e = { t: new THREE.Texture(), refs: 0, ready: new Promise((r) => (ok = r)) };
+    if (srgb) e.t.colorSpace = THREE.SRGBColorSpace; e.t.anisotropy = 4; S.tex.set(url, e);
+    const ent = e;
+    // the slot covers fetch + decode, so a decoded image never waits behind the network queue
+    const job = BMP ? () => loadBitmap(url).catch(() => loadImg(url)) : () => loadImg(url).then((img) => (img && img.decode ? img.decode().then(() => img, () => img) : img));
+    schedule(url, job).then(async (img) => {
+      if (!img) { ent.failed = true; ok(false); return; }
+      ent.t.image = img; if (typeof ImageBitmap !== "undefined" && img instanceof ImageBitmap) ent.t.flipY = false;
+      ent.t.needsUpdate = true; S.loads++;
+      if (!(typeof ImageBitmap !== "undefined" && img instanceof ImageBitmap)) { const p = capImage(ent.t); if (p) await p; }
+      // pre-upload (spread over frames) only what draws at once: front/default views and atlases bound in full (houses,
+      // trees, props bind every view); a figure's back / 3/4 / side sheets upload lazily when first turned to (GPU memory).
+      if (/\/views\/(?!front\/)/.test(url) && !/\/(buildings|trees|props)\//.test(url)) ok(true); else lqUpload(ent.t, () => ok(true));
+    });
+  }
   return e;
 }
 const absU = (dir, f) => (f ? (/^(data:|blob:|\/|https?:)/.test(f) || f.startsWith("assets/") ? f : dir + f) : null);
-async function getJSON(u) { try { const r = await fetch(u); return r.ok ? await r.json() : null; } catch { return null; } }
+function getJSON(u) { return schedule(u, async () => { try { const r = await fetch(u); return r.ok ? await r.json() : null; } catch { return null; } }); }
 async function settle(sheets) { // resolve once atlases decode (clones made before an image exists never upload)
   await Promise.all(sheets.flatMap((sh) => Object.values(sh.maps).filter(Boolean).map((m) => m.e.ready)));
   for (const sh of sheets) for (const k of Object.keys(sh.maps)) if (sh.maps[k] && sh.maps[k].e.failed) sh.maps[k] = null;
@@ -82,17 +137,20 @@ export function loadBillboard(dir, opts = {}) {
   rec.p = (async () => {
     if ((opts.frames || "").endsWith("directions.json")) return loadDirectional(dir, opts, rec);
     const meta = await getJSON(dir + (opts.frames || "frames.json")); if (!meta || !meta.cell) return null;
-    const info = meta.height_m != null ? null : await getJSON(dir + "info.json"); // 0 is a real value (screen overlays), not "missing"
+    const infoP = meta.height_m != null ? null : getJSON(dir + "info.json"); // 0 is a real value (screen overlays), not "missing"
     const ph = S.phone && hasPhone(opts, meta); // QA-MAPBOT-r7: request phone/ only where it is declared (no 404 probing)
     const views = {};
-    for (const [k, v] of Object.entries(meta.views && typeof meta.views === "object" ? meta.views : {})) {
-      if (!v) continue;
-      if (v.cell && v.maps) { views[k] = sheet(dir, v); continue; } // inline view (legacy)
-      if (!v.dir || v.mirror_of) continue;
-      const vd = dir + v.dir; let vm = ph ? await getJSON(vd + "phone/frames.json") : null, base = vm ? vd + "phone/" : vd;
+    // r8: the views' frames.json load in parallel (they were fetched one after another: 3 round trips per character)
+    const vs = await Promise.all(Object.entries(meta.views && typeof meta.views === "object" ? meta.views : {}).map(async ([k, v]) => {
+      if (!v) return null;
+      if (v.cell && v.maps) return [k, sheet(dir, v)]; // inline view (legacy)
+      if (!v.dir || v.mirror_of) return null;
+      const vd = dir + v.dir; let vm = ph ? await getJSON(vd + "phone/frames.json") : null; const base = vm ? vd + "phone/" : vd;
       if (!vm) vm = await getJSON(vd + "frames.json");
-      if (vm && vm.cell) views[k] = sheet(base, vm);
-    }
+      return vm && vm.cell ? [k, sheet(base, vm)] : null;
+    }));
+    for (const kv of vs) if (kv) views[kv[0]] = kv[1]; // manifest order (front, 34, back), not arrival order
+    const info = infoP ? await infoP : null;
     // single-view roots (trees, some props): no views block, maps point into views/<v>/; phones / desktop-normal-zoom
     // take that view's phone/ (50 %) atlas instead of the full sheet (8 dead trees x 3 maps were 1920x320 on phones)
     let rootSheet = null;
@@ -167,7 +225,7 @@ function sweep(force) {
   for (const [k, rec] of S.defs) {
     if (!rec.def || rec.refs > 0 || (!force && now - rec.last < 30000) || rec.def.entry.keep) continue;
     const sheets = [rec.def.sheet, ...Object.values(rec.def.views || {}), ...Object.values(rec.def.dirs || {})];
-    for (const sh of sheets) for (const m of Object.values(sh.maps)) if (m && m.e) { m.e.refs--; if (m.e.refs <= 0) { m.e.t.dispose(); S.tex.delete(m.url); } }
+    for (const sh of sheets) for (const m of Object.values(sh.maps)) if (m && m.e) { m.e.refs--; if (m.e.refs <= 0) { m.e.t.dispose(); const im = m.e.t.image; if (im && im.close) try { im.close(); } catch {} S.tex.delete(m.url); } }
     rec.def.disposed = true; S.defs.delete(k); S.disposed++;
     for (const [rk, r] of ready) if (r.def === rec.def) ready.delete(rk);
   }
@@ -273,6 +331,10 @@ export function makeBillboard(def, opts = {}) {
     index() { const c = cr.clip || { start: 0, count: 1, fps: 1 }; let k = Math.floor(cr.t * (c.fps || 8)); if (cr.once || c.loop === false) { if (k >= c.count) { k = c.count - 1; cr.done = true; } } else k %= c.count; return c.start + k; },
     update(dt, camPos) {
       cr.t += dt * (cr.rate || 1);
+      if (cr.gk < 1) { // r8: streamed-in sprites pop up from the ground (ease-out-back, ~0.32 s) instead of appearing
+        cr.gk = Math.min(1, cr.gk + Math.min(dt, 0.1) / 0.32); const c = cr.gk - 1; cr.gs = cr.gk >= 1 ? 1 : Math.max(0.05, 1 + 2.4 * c * c * c + 1.4 * c * c);
+        if (!pup.bob && !pup.lean) tilt.scale.setScalar(cr.gs);
+      }
       if (camPos && !opts.flat) {
         node.updateWorldMatrix(true, false); node.getWorldPosition(V); if (S.world && S.world.matrixWorld) S.world.worldToLocal(V); /* camPos is in world-group metres */ const a = Math.atan2(camPos.y - V.y, camPos.x - V.x), rel = wrap(cr.face - a);
         let mir = !!opts.mirror;
@@ -298,7 +360,7 @@ export function makeBillboard(def, opts = {}) {
       if (!has && n === "hit") lean = Math.sin(Math.min(1, cr.t / 0.4) * Math.PI) * pup.lean * 2;
       if (!has && n === "death") lean = Math.min(1, cr.t / 0.8) * 1.45;
       if (n === "death") sz = 1;
-      tilt.scale.set(1 / Math.sqrt(sz), 1, sz); tilt.rotation.x = lean;
+      tilt.scale.set(cr.gs / Math.sqrt(sz), cr.gs, cr.gs * sz); tilt.rotation.x = lean;
     },
     hurt() { // under 50% HP: the injured clip if the atlas has one, else a blood tint
       if (cr.injured) return false; cr.injured = true;
@@ -311,6 +373,7 @@ export function makeBillboard(def, opts = {}) {
       if (rec) { rec.refs--; rec.last = performance.now(); }
     }
   };
+  cr.gs = 1; cr.gk = opts.flat || add || opts.grow === false || S.noGrow ? 1 : 0;
   cr.play(opts.clip || "idle");
   return cr;
 }

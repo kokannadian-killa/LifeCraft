@@ -157,16 +157,26 @@ function instFaced(g, items, D, cut, pre, R) { // the 4 view atlases of a varian
   g.userData.items = items; g.userData.by = by; g.userData.groups = groups; g.userData.kind = "faced"; g.userData.camKey = "";
 }
 let BLACK = null;
+// r8 streaming rise-in: every faced/tree material grows out of the ground (base pivot) over ~0.45 s the first time it
+// draws, so art that streams in mid-walk "rises" instead of popping. One float uniform per material, no extra draws.
+const GROW = []; const GROW_MS = 450;
+const growU = () => { const u = { value: 0 }; GROW.push({ u, t0: 0 }); return u; };
+const growVS = (vs) => "uniform float uGrow;\n" + vs.replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed.z *= uGrow; transformed.xy *= mix(0.6, 1.0, clamp(uGrow, 0.0, 1.0));");
+export function tickGrow(now) {
+  for (let i = GROW.length - 1; i >= 0; i--) { const g = GROW[i]; if (!g.t0) g.t0 = now; const k = Math.min(1, (now - g.t0) / GROW_MS), c = k - 1; g.u.value = k >= 1 ? 1 : 1 + 2.4 * c * c * c + 1.4 * c * c; if (k >= 1) GROW.splice(i, 1); }
+  return GROW.length;
+}
+export const growing = () => GROW.length;
 function matV(key, shs, cut) {
   let m = B.mats.get(key); if (m) return m;
   const prop = /^prop-/.test(key), em = (sh) => (sh.maps.emissive && !(prop && !/lamp/.test(key)) ? sh.maps.emissive.e.t : null), anyEm = shs.some(em);
   if (anyEm && !BLACK) { BLACK = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); BLACK.needsUpdate = true; }
   m = new THREE.MeshLambertMaterial({ map: shs[0].maps.albedo.e.t, emissiveMap: anyEm ? em(shs[0]) || BLACK : null, emissive: anyEm ? 0xffffff : 0x000000, alphaTest: 0.4, side: THREE.DoubleSide });
   m = cut ? cut(m) : m; const prev = m.onBeforeCompile, U = {};
-  const NV = shs.length; for (let i = 1; i < NV; i++) { U["uMap" + i] = { value: shs[i].maps.albedo.e.t }; if (anyEm) U["uEm" + i] = { value: em(shs[i]) || BLACK }; }
+  U.uGrow = growU(); const NV = shs.length; for (let i = 1; i < NV; i++) { U["uMap" + i] = { value: shs[i].maps.albedo.e.t }; if (anyEm) U["uEm" + i] = { value: em(shs[i]) || BLACK }; }
   m.onBeforeCompile = (sh, r) => {
     if (prev) prev.call(m, sh, r); Object.assign(sh.uniforms, U);
-    sh.vertexShader = "attribute float aView;\nvarying float vView;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvView = aView;");
+    sh.vertexShader = "attribute float aView;\nvarying float vView;\n" + growVS(sh.vertexShader).replace("#include <begin_vertex>", "#include <begin_vertex>\nvView = aView;");
     const pick = (a, b) => { let e = `texture2D(${a}, vMapUv)`; for (let i = 1; i < NV; i++) e = `(vView < ${i - 0.5} ? ${e} : texture2D(${b}${i}, vMapUv))`; return e; };
     const decl = (b) => "uniform sampler2D " + Array.from({ length: NV - 1 }, (_, i) => b + (i + 1)).join(", ") + ";\n";
     sh.fragmentShader = "varying float vView;\n" + decl("uMap") + (anyEm ? decl("uEm") : "") + sh.fragmentShader
@@ -225,13 +235,13 @@ function treeMat(key, shs, cut) {
   if (m.normalMap) m.normalScale = new THREE.Vector2(1.1, 1.1);
   m = cut ? cut(m) : m; const prev = m.onBeforeCompile;
   const U = { uTime: { value: 0 }, uClip: { value: shs.map((h) => { const c = (h.meta.clips && (h.meta.clips.sway || h.meta.clips.idle)) || { start: 0, count: 1, fps: 1 }; return new THREE.Vector4(c.start || 0, Math.max(1, c.count || 1), c.fps || 5, 0); }) },
-    uGrid: { value: shs.map((h) => new THREE.Vector2(h.meta.cols || 1, h.meta.rows || 1)) } };
+    uGrid: { value: shs.map((h) => new THREE.Vector2(h.meta.cols || 1, h.meta.rows || 1)) }, uGrow: growU() };
   for (let i = 1; i < N; i++) { U["uA" + i] = { value: tx(shs[i], "albedo") }; if (anyN) U["uN" + i] = { value: tx(shs[i], "normal", FLATN) }; if (anyE) U["uE" + i] = { value: tx(shs[i], "emissive", BLACK) }; }
   const pick = (base, pre, uvv) => { let e = `texture2D(${base}, ${uvv})`; for (let i = 1; i < N; i++) e = `(vTex < ${i - 0.5} ? ${e} : texture2D(${pre}${i}, ${uvv}))`; return e; };
   const decl = (pre) => (N > 1 ? "uniform sampler2D " + Array.from({ length: N - 1 }, (_, i) => pre + (i + 1)).join(", ") + ";\n" : "");
   m.onBeforeCompile = (sh, r) => {
     if (prev) prev.call(m, sh, r); Object.assign(sh.uniforms, U);
-    sh.vertexShader = `attribute vec2 aTP;\nuniform float uTime;\nuniform vec4 uClip[${N}];\nuniform vec2 uGrid[${N}];\nvarying float vTex;\nvarying vec2 vTUv;\n` + sh.vertexShader.replace("#include <uv_vertex>", `#include <uv_vertex>
+    sh.vertexShader = `attribute vec2 aTP;\nuniform float uTime;\nuniform vec4 uClip[${N}];\nuniform vec2 uGrid[${N}];\nvarying float vTex;\nvarying vec2 vTUv;\n` + growVS(sh.vertexShader).replace("#include <uv_vertex>", `#include <uv_vertex>
   { int ti = int(aTP.x + 0.5); vec4 c = uClip[0]; vec2 gr = uGrid[0];
     for (int k = 1; k < ${N}; k++) { if (k == ti) { c = uClip[k]; gr = uGrid[k]; } }
     float f = c.x + mod(floor(uTime * c.z + aTP.y * 3.0), c.y), col = mod(f, gr.x), row = floor(f / gr.x);
@@ -255,6 +265,7 @@ function place(im, i, x, y, a, sh, sx, sy, mir) { // plane faces the camera dire
 }
 // Per frame: re-face to the camera and re-bucket by view; skipped while the camera has not moved.
 export function update(R, grp, t) {
+  if (GROW.length) tickGrow(performance.now());
   if (!grp || !R.camW) return;
   const [cx, cy] = R.camW, key = Math.round(cx * 4) + "," + Math.round(cy * 4);
   if (grp.userData.kind === "trees") for (const b of grp.userData.groups) { const U = b.im.material.userData.treeU; if (U) U.uTime.value = t; } // sway frame computed in-shader
