@@ -200,7 +200,7 @@ def track(a0, a1, pt, r=10, search=8):
 TREE_P = dict(min_w_px=6, foot_m=0.10, max_dy_px=3, min_thick=2, clear_h_m=0.40, clear_hw_m=0.18,
               max_box_fill=0.0, min_h_m=0.45, min_sep_px=14, sep_m=0.55, max_n=8)
 BLD_P = dict(min_w_px=6, foot_m=0.10, max_dy_px=1, min_thick=2, clear_h_m=0.9, clear_hw_m=0.25,
-             max_box_fill=0.0, min_h_m=1.5, min_sep_px=14, sep_m=1.2, max_n=6)
+             max_box_fill=0.0, min_h_m=1.5, min_sep_px=14, sep_m=1.2, max_n=5, min_h_frac=0.4)
 
 TREE_P_RELAX = dict(TREE_P, max_dy_px=4, clear_hw_m=0.12, max_box_fill=0.10, sep_m=0.5)
 TREE_P_C = dict(TREE_P, min_w_px=4, foot_m=0.05, max_dy_px=3, clear_h_m=0.30, clear_hw_m=0.08, max_box_fill=0.35, sep_m=0.4)
@@ -268,3 +268,60 @@ def apply(sprite_dir, per_view, front_view='front'):
     top['perch_note'] = PERCH_NOTE + " Top level = the '%s' view (like pivot_px); views.<v>.perch_px for each view." % tv
     _dump(top_p, top); changed.append(top_p)
     return changed
+
+def detect_ridge(a, m_per_px, pivot, P=None):
+    """building roofs: points on the silhouette's upper envelope (topmost opaque pixel per column)
+    where it is near-horizontal (ridges, flat roof edges, chimney caps, beams)."""
+    P = P or BLD_P
+    H, W = a.shape
+    s = a > 0.5
+    ppm = 1.0 / m_per_px
+    win = max(int(P['min_w_px']), int(round(P['foot_m'] * ppm)))
+    anyc = s.any(axis=0)
+    ytop = np.where(anyc, s.argmax(axis=0), H)
+    min_thick = max(P['min_thick'], int(round(P.get('min_thick_m', 0.2) * ppm)))
+    # only the main body (drop floating debris / smoke / detached planks)
+    so = ndi.binary_opening(s, structure=np.ones((3, 3)))   # break 1-px bridges to debris
+    lab, n = ndi.label(so, structure=np.ones((3, 3)))
+    if n:
+        areas = ndi.sum(so, lab, range(1, n + 1))
+        main = np.isin(lab, 1 + np.nonzero(areas >= 0.25 * areas.max())[0])
+        main = ndi.binary_dilation(main, iterations=1) & s
+    else:
+        main = s
+    sil_top = ytop.min() if anyc.any() else 0
+    min_y_frac = P.get('min_h_frac', 0.4)
+    cands = []
+    for x0 in range(0, W - win + 1):
+        seg = ytop[x0:x0 + win]
+        if (seg >= H).any() or seg.max() - seg.min() > P['max_dy_px']:
+            continue
+        xc = x0 + win // 2
+        yc = int(round(np.median(seg)))
+        if pivot[1] - yc < P['min_h_m'] * ppm:
+            continue
+        if pivot[1] - yc < min_y_frac * (pivot[1] - sil_top):
+            continue
+        if not main[min(H - 1, yc + 1), xc]:
+            continue
+        # solid mass under the feet (not a pole/wire/cross arm)
+        if np.mean([s[y:y + min_thick, x].all() for x, y in zip(range(x0, x0 + win), seg)]) < 0.8:
+            continue
+        # how flat around: extend run
+        l = x0; r = x0 + win - 1
+        while l > 0 and ytop[l - 1] < H and abs(int(ytop[l - 1]) - yc) <= P['max_dy_px']: l -= 1
+        while r < W - 1 and ytop[r + 1] < H and abs(int(ytop[r + 1]) - yc) <= P['max_dy_px']: r += 1
+        if (r - l + 1) < max(win, P.get('min_run_m', 0.6) * ppm):
+            continue
+        score = (r - l + 1) + (pivot[1] - yc) / ppm * 0.5
+        cands.append((float(xc), subpix_y(a, xc, yc), score, r - l + 1, 0))
+    cands.sort(key=lambda c: -c[2])
+    sep = max(P['min_sep_px'], P['sep_m'] * ppm)
+    keep = []
+    for c in cands:
+        if all(math.hypot(c[0] - k[0], c[1] - k[1]) >= sep for k in keep):
+            keep.append(c)
+        if len(keep) >= P['max_n']:
+            break
+    keep.sort(key=lambda c: c[1])
+    return keep
