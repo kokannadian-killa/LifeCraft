@@ -219,6 +219,35 @@
      -0.0129,
      0.6223
     ]
+   ],
+   "cam_elev_deg": [
+    0.0,
+    0.065,
+    0.253,
+    0.553,
+    0.956,
+    1.451,
+    2.028,
+    2.676,
+    3.386,
+    4.148,
+    4.95,
+    5.783,
+    6.636,
+    7.5,
+    8.364,
+    9.217,
+    10.05,
+    10.852,
+    11.614,
+    12.324,
+    12.972,
+    13.549,
+    14.044,
+    14.447,
+    14.747,
+    14.935,
+    15.0
    ]
   },
   "land": {
@@ -315,6 +344,24 @@
      -0.0129,
      0.1223
     ]
+   ],
+   "cam_elev_deg": [
+    15.0,
+    14.705,
+    13.889,
+    12.656,
+    11.111,
+    9.358,
+    7.5,
+    5.642,
+    3.889,
+    2.344,
+    1.111,
+    0.295,
+    0.0,
+    0.0,
+    0.0,
+    0.0
    ]
   },
   "perch_idle": {
@@ -328,8 +375,9 @@
    "scale_vs_flight": 0.4677,
    "pivot_px": [
     91.49,
-    137.1
-   ]
+    127.72
+   ],
+   "cam_elev_deg": 0.0
   },
   "hop": {
    "start": 95,
@@ -342,8 +390,9 @@
    "scale_vs_flight": 0.6452,
    "pivot_px": [
     65.4,
-    134.78
-   ]
+    127.52
+   ],
+   "cam_elev_deg": 0.0
   },
   "caw": {
    "start": 105,
@@ -356,8 +405,9 @@
    "scale_vs_flight": 0.5323,
    "pivot_px": [
     88.96,
-    133.68
-   ]
+    125.12
+   ],
+   "cam_elev_deg": 0.0
   }
  },
  "maps": {
@@ -366,7 +416,7 @@
   "emissive": "views/34/atlas_emissive.webp"
  },
  "notes": "normal is camera-space +Y up (OpenGL); alpha is in albedo; emissive = ember eye glint only",
- "pivot_rule": "v65e-v65g: 192px cells, ortho camera, nothing cropped. Flight clips (flap, glide, bank_left, bank_right, takeoff, land) share one 1.24 m cell, pivot = BODY CENTRE (= cell centre). Perched clips (perch_idle, hop, caw) are framed TIGHTER so the bird fills the cell: each clip has its own clips[c].cell_m (= height_m, metres per cell edge; v65e: ONE value per clip, identical in every view/frames.json file, so the bird keeps its size when views blend) and scale_vs_flight = cell_m / flight cell_m - draw the cell at cell_m * pixels_per_metre so the raven keeps one world size across clips. Perched pivot = FEET (v65d: the MEASURED perch contact = centroid of toe/tarsus vertices within 6 mm of the lowest one in perch_idle frame 0, clips[c].pivot_px per view; the near foot can sit a few px below it in elevated views; hop leaves the feet pivot fixed and the bird rises in the sprite). takeoff/land are body-centred and carry root_offset_m[frame] = [forward, side, up] metres of the body centre relative to the perch contact point, so the runtime can move the sprite along the real flight path: takeoff starts on the perch (frame 0 == perch_idle frame 0) and its last frame chains into flap frame 0; land starts from glide frame 0 and ends on perch_idle frame 0.",
+ "pivot_rule": "v65e-v65h: 192px cells, ortho camera, nothing cropped. Flight clips (flap, glide, bank_left, bank_right, takeoff, land) share one 1.24 m cell, pivot = BODY CENTRE (= cell centre). Perched clips (perch_idle, hop, caw) are framed TIGHTER so the bird fills the cell: each clip has its own clips[c].cell_m (= height_m, metres per cell edge; v65e: ONE value per clip, identical in every view/frames.json file, so the bird keeps its size when views blend) and scale_vs_flight = cell_m / flight cell_m - draw the cell at cell_m * pixels_per_metre so the raven keeps one world size across clips. v65h: perched clips (side/34/front/back) are rendered from a LEVEL camera (clips[c].cam_elev_deg = 0) so the body+head reads the same height in every view (mask-measured within 1%); flight clips keep 15deg (side 22deg); takeoff/land ease the elevation per frame (cam_elev_deg list) so their perch frames match perch_idle exactly. No runtime change needed. Perched pivot = FEET (v65d: the MEASURED perch contact = centroid of toe/tarsus vertices within 6 mm of the lowest one in perch_idle frame 0, clips[c].pivot_px per view; the near foot can sit a few px below it in elevated views; hop leaves the feet pivot fixed and the bird rises in the sprite). takeoff/land are body-centred and carry root_offset_m[frame] = [forward, side, up] metres of the body centre relative to the perch contact point, so the runtime can move the sprite along the real flight path: takeoff starts on the perch (frame 0 == perch_idle frame 0) and its last frame chains into flap frame 0; land starts from glide frame 0 and ends on perch_idle frame 0.",
  "faces": "left",
  "faces_note": "side/34 art faces image-LEFT (mirror x for the other side: mir = faces===\"left\" ? rel>0 : rel<0); front = bird flying/looking at the camera, back = tail to camera (no mirror); below = seen from directly beneath, head toward image-UP, the bird's left wing on image-LEFT... see view_rule",
  "view_rule": "flight: camera elevation >60deg below the bird -> below; else angle = camera direction relative to the raven heading: |a|<=30 front, 30-70 34, 70-115 side (v65c: side art is rendered from 22deg above the horizon and 12deg from behind the beam so the far wing and the tail plane read), 115-150 34 seen from behind is not rendered (use side), >150 back. Mirror x for the other side. Perched: same, below not used.",
@@ -384,7 +434,7 @@
    "faces": "left",
    "pivot_feet_px": [
     79.52,
-    132.9
+    127.72
    ]
   },
   "34": {
@@ -397,7 +447,7 @@
    "faces": "left",
    "pivot_feet_px": [
     91.49,
-    137.1
+    127.72
    ]
   },
   "front": {
@@ -410,7 +460,7 @@
    "faces": "front",
    "pivot_feet_px": [
     99.5,
-    136.38
+    127.72
    ]
   },
   "back": {
@@ -423,7 +473,7 @@
    "faces": "back",
    "pivot_feet_px": [
     92.5,
-    121.97
+    127.72
    ]
   },
   "below": {
@@ -447,6 +497,7 @@
  "figure_height_m": 0.62,
  "wingspan_m": 1.2,
  "anim": {
+  "v65h": "v65h: perched clips (perch_idle, hop, caw) rendered from a level camera so the bird keeps one body+head height in every view (v65g: front 0.31 m / side 0.43 / back 0.53 visible height at one cell_m; now equal within 1%); takeoff/land ease the camera elevation between perched and flight; thin up-biased blue-black silhouette rim sheen baked into the albedo + stronger ember eye (soft halo) for night readability; flight loops re-packed only (same renders)",
   "v65g": "v65g: hop half-open wings - upper covert rows (primary, greater, median, tertial coverts) become overlapping, round-tipped, staggered scalloped rows that curve with the wing (hop-only hopcov shape key); no flat covert slabs in the back view; all other clips bit-identical to v65f",
   "v65f": "v65f: perched polish - perch_idle primaries move less during the ruffle + perched-only gloss damping on the folded wing/tail feathers (flicker64 back/side down to v65d levels), shoulder covert tips pressed flush onto the folded wing, hop half-open wings cambered with fanned, separated primaries, QA2 feet check reports the bottom-edge gap to the pivot; flight frames unchanged",
   "v65e": "v65e: perched body slimmed (front width ~0.6 of height, pear taper, folded wings tucked flush - perched-only slim shape key + wing tuck), more upright perch (48deg), flatter crown, head narrower than shoulders, broad deep wedge bill held forward (short wedge from the front) with a nasal-bristle tuft, eyes flush on the head sides, longer shaggy hackle beard, feathered thighs over a shorter visible tarsus, thicker legs/toes; one cell_m per perched clip across all views; flight frames unchanged",

@@ -22,6 +22,15 @@ sc.frame_start=1; sc.frame_end=f-1
 if 'save_blend' in a: bpy.ops.wm.save_as_mainfile(filepath=a['save_blend'],copy=True)
 from mathutils import Vector
 PERCH=[c for c in clips if c in ('perch_idle','hop','caw')]
+# v65h: camera elevation per clip/view/frame: perched = RS.PERCH_ELEV (level, 0 deg) so the bird reads the same height in every view;
+# takeoff eases perched -> flight elevation over the clip (smoothstep), land eases flight -> perched by frame 12 (frames 12-15 = perch pose)
+def elev_for(c,i,v):
+    if v not in RS.PERCH_ELEV: return None
+    pe=RS.PERCH_ELEV[v]; fe=RS.VIEWS[v][0]; n=meta['clips'][c]['count']
+    if c in ('perch_idle','hop','caw'): return pe
+    if c=='takeoff': t=RC.ss(i/(n-1)); return pe+(fe-pe)*t
+    if c=='land': t=RC.ss(min(1.,i/12)); return fe+(pe-fe)*t
+    return None
 def perch_points(clip):
     pts=[]; dg=bpy.context.evaluated_depsgraph_get()
     for c,i,P,fn in plan:
@@ -45,7 +54,7 @@ def contact(fn):
 for c in PERCH:
     pts=perch_points(c)
     for v in views:
-        F,U,Rt=RS.cam_basis(v); xs=[p.dot(Rt) for p in pts]; ys=[p.dot(U) for p in pts]
+        F,U,Rt=RS.cam_basis(v,elev_for(c,0,v)); xs=[p.dot(Rt) for p in pts]; ys=[p.dot(U) for p in pts]
         cx,cy=(min(xs)+max(xs))/2,(min(ys)+max(ys))/2; pframe[(c,v)]=list(Rt*cx+U*cy)
         portho[(c,v)]=math.ceil(max(max(xs)-min(xs),max(ys)-min(ys))*1.08/.02)*.02
     # v65e: ONE ortho (cell_m) per clip across all views (max of the per-view extents) so the bird never changes size when the
@@ -59,7 +68,7 @@ FEET0=None; BAND={}; BAND0=None
 # v65d(b): the pivot in each VIEW is the visually lowest point of that contact band (x = band centroid, y = lowest projected
 # band vertex), so the feet's bottom pixel row sits on the pivot row in every view (the near foot is lower than the 3D centroid in elevated views)
 def vis_contact(band,v,c):
-    q=[RS.project(v,b,res,portho[(c,v)],pframe[(c,v)]) for b in band]; cen=RS.project(v,sum(band,Vector())/len(band),res,portho[(c,v)],pframe[(c,v)])
+    e=elev_for(c,0,v); q=[RS.project(v,b,res,portho[(c,v)],pframe[(c,v)],e) for b in band]; cen=RS.project(v,sum(band,Vector())/len(band),res,portho[(c,v)],pframe[(c,v)],e)
     return [cen[0],max(y for _,y in q)]
 for c in PERCH:
     fns=[fn for cc,i,P,fn in plan if cc==c]; cons=[contact(fn) for fn in fns]; ref=cons[0]
@@ -80,13 +89,14 @@ for v in views:
         meta['clips'][c].setdefault('contact_px',{})[v]=[None if b is None else vis_contact(b,v,c) for b in BAND[c]]
     cur=None
     for c,i,P,fn in plan:
-        want=c if c in PERCH else None
-        if want!=cur or i==0:
-            cur=want; RS.set_view(v,pframe[(c,v)] if want else (0,0,0),roll=RC.LIGHT_ROLL.get(c,0.)); bpy.data.objects['cam'].data.ortho_scale=portho[(c,v)] if want else ortho
+        want=c if c in PERCH else None; e=elev_for(c,i,v)
+        meta['clips'][c].setdefault('elev_deg',{}).setdefault(v,[]).append(None if e is None else round(e,3))
+        if (want,e,c)!=cur or i==0:
+            cur=(want,e,c); RS.set_view(v,pframe[(c,v)] if want else (0,0,0),roll=RC.LIGHT_ROLL.get(c,0.),elev=e); bpy.data.objects['cam'].data.ortho_scale=portho[(c,v)] if want else ortho
         p=f'{out}/{v}/{c}_{i:02d}.npz'
-        if os.path.exists(p): continue
+        if os.path.exists(p) or ('only' in a and i not in [int(x) for x in a['only'].split(':')]): continue   # v65h: only=0:4 renders a frame subset (tests)
         sc.frame_set(fn); RS.apply_pose(P)   # explicit pose == keyed pose
-        RS.render_to(fo,f'/tmp/rv_{os.getpid()}',p,v)
+        RS.render_to(fo,f'/tmp/rv_{os.getpid()}',p,v,e)
     print('VIEW DONE',v,flush=True)
 json.dump(meta,open(f'{out}/meta.json','w'),indent=1)
 print('RENDER DONE')

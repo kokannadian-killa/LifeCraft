@@ -21,7 +21,7 @@ def resize_premul(rgba,size):
     for k in range(4): out.append(np.array(Image.fromarray(pm[...,k].astype(np.float32),'F').resize(size,Image.LANCZOS)))
     o=np.clip(np.dstack(out),0,1); A=o[...,3:4]; return np.dstack([np.where(A>1e-4,o[...,:3]/np.maximum(A,1e-4),0),A])
 def emissive(E):
-    e=np.clip(E.astype(np.float32),0,None)*.6; s=np.clip(e,0,1); s=np.where(s<=.0031308,s*12.92,1.055*np.power(s,1/2.4)-.055)
+    e=np.clip(E.astype(np.float32),0,None)*EYE_GAIN; s=np.clip(e,0,1); s=np.where(s<=.0031308,s*12.92,1.055*np.power(s,1/2.4)-.055)
     return np.dstack([s,np.clip(E.astype(np.float32).max(2,keepdims=True)*2,0,1)])
 def normal_rgba(N,A):
     n=N.astype(np.float32); l=np.linalg.norm(n,axis=2,keepdims=True); n=np.where(l>1e-6,n/np.maximum(l,1e-6),np.array([0,0,1.],np.float32))
@@ -29,3 +29,24 @@ def normal_rgba(N,A):
 def to8(x): return (np.clip(x,0,1)*255+.5).astype(np.uint8)
 def over(rgba,bg):
     a=rgba[...,3:4]; return rgba[...,:3]*a+np.array(bg,np.float32)*(1-a)
+# v65h night readability: thin blue-black rim sheen baked into the albedo at pack time (before tone), from the render's camera-space
+# normal + alpha: weight = silhouette band (distance to the alpha edge <= RIM_PX render px, soft) x fresnel (1-n.z) x up-bias (top edges
+# lit, bottom edges ~0.15, like a cool sky rim) -> the outline reads on dark night ground; the inside of the plumage stays glossy black.
+import os as _os
+RIM_K=float(_os.environ.get('RAVEN_RIM_K',.10)); RIM_PX=float(_os.environ.get('RAVEN_RIM_PX',5.)); RIM_COL=np.array([.30,.42,.85],np.float32)
+def rim_sheen(I,N,k=None):
+    from scipy.ndimage import distance_transform_edt
+    k=RIM_K if k is None else k
+    if k<=0: return I
+    I=I.astype(np.float32).copy(); a=np.clip(I[...,3],0,1); d=distance_transform_edt(a>.5)
+    band=np.clip(1-(d-1)/RIM_PX,0,1)**1.5
+    n=N.astype(np.float32); fres=np.clip(1-np.abs(n[...,2]),0,1)**1.2; up=.15+.85*np.clip(n[...,1]+.25,0,1)
+    w=band*fres*up*a; I[...,:3]+=w[...,None]*RIM_COL*k; return I
+# v65h: ember eye a little stronger: the core is already saturated, so add a soft halo (gaussian, EYE_HALO_PX render px) to the emissive map
+EYE_GAIN=float(_os.environ.get('RAVEN_EYE_GAIN',.9)); EYE_HALO=float(_os.environ.get('RAVEN_EYE_HALO',.3)); EYE_HALO_PX=2.5
+def eye_emit(E):
+    E=np.clip(E.astype(np.float32),0,None)
+    if EYE_HALO>0:
+        from scipy.ndimage import gaussian_filter
+        E=E+EYE_HALO*np.dstack([gaussian_filter(E[...,q],EYE_HALO_PX) for q in range(3)])*EYE_HALO_PX**2
+    return E
