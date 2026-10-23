@@ -1,6 +1,6 @@
 # DEV-ONLY test for dev/levelTool.js (dev3 build vs LC_DEV3=0 build)
 # Usage: build with LC_WEB=<worktree> LC_OUT=/tmp/lc-dev3-devtools ./build-dev3.sh and LC_DEV3=0 into /tmp/lc-prodlike, serve them on :18791 / :18792 (python3 -m http.server), then run this.
-import json
+import json, os
 from playwright.sync_api import sync_playwright
 S='/workspace/lifecraft/shots/devtools-level/'
 res=[]
@@ -77,7 +77,7 @@ with sync_playwright() as p:
     pg.screenshot(path=S+'no-flag-build.png'); ctx.close()
     # ---- dev3 build on the live hostname (host guard) ----
     ctx=b.new_context(); pg=ctx.new_page()
-    ctx.route('http://lifecraft.world/**', lambda r: r.fulfill(status=200, content_type='text/html', body=open('/tmp/lc-dev3-devtools/index.html').read().split('<script src="intro.js')[0]+'<script>window.LC_DEV3=true;</script><script src="http://lifecraft.world/dev/levelTool.js"></script>') if r.request.url.endswith('/') else r.fulfill(status=200, content_type='application/javascript', body=open('/tmp/lc-dev3-devtools/dev/levelTool.js').read()))
+    ctx.route('http://lifecraft.world/**', lambda r: r.fulfill(status=200, content_type='text/html', body=open(os.environ.get('LC_DEV3_DIR', '/tmp/lc-dev3-devtools') + '/index.html').read().split('<script src="intro.js')[0]+'<script>window.LC_DEV3=true;</script><script src="http://lifecraft.world/dev/levelTool.js"></script>') if r.request.url.endswith('/') else r.fulfill(status=200, content_type='application/javascript', body=open(os.environ.get('LC_DEV3_DIR', '/tmp/lc-dev3-devtools') + '/dev/levelTool.js').read()))
     pg.goto('http://lifecraft.world/'); pg.wait_for_timeout(500)
     ok('host guard: inert on lifecraft.world even with the flag on', pg.evaluate("typeof window.lcDevLevel")=='undefined')
     ctx.close()
