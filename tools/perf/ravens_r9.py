@@ -37,11 +37,15 @@ CHASE = """(async (args)=>{const m=await import('./realm3d.js'),R=m.api().R,T=m.
    const cv=document.createElement('canvas'); cv.width=W; cv.height=H; S=window.__chase={rt,cv,cx:cv.getContext('2d'),cam:new T.PerspectiveCamera(10,W/H,1,10),buf:new Uint8Array(W*H*4),aim:null,fov:null}; }
  const perched=B.mode==='perched'||B.mode==='land', lift=perched?0.18:0.0, span=perched?2.0:4.0;
  B.node.updateMatrixWorld(true); const tgt=B.node.localToWorld(new T.Vector3(0,0,lift)), up1=B.node.localToWorld(new T.Vector3(0,0,lift+1));
- const cp=new T.Vector3(); R.camera.getWorldPosition(cp); const d=cp.distanceTo(tgt), u=tgt.distanceTo(up1);
+ R.camera.updateMatrixWorld(true); const cp=new T.Vector3(); R.camera.getWorldPosition(cp); const d=cp.distanceTo(tgt), u=tgt.distanceTo(up1);
  const fov=2*Math.atan(span*u/2/d)*180/Math.PI;
  S.aim=(!S.aim||sm>=1)?tgt.clone():S.aim.lerp(tgt,sm); S.fov=(S.fov==null||sm>=1)?fov:S.fov+(fov-S.fov)*sm*0.6;
- const cam=S.cam; cam.fov=S.fov; cam.aspect=W/H; cam.near=R.camera.near; cam.far=R.camera.far; cam.position.copy(cp);
- cam.up.copy(new T.Vector3(0,1,0).applyQuaternion(R.camera.getWorldQuaternion(new T.Quaternion()))); cam.lookAt(S.aim); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+ // parallel lens: the map camera's own orientation + projection, cropped (view offset) around the raven, so the close-up is
+ // exactly the in-game image magnified (no lookAt re-aim: an off-axis lookAt leans vertical sprites by up to ~15 deg)
+ const cam=S.cam; cam.fov=R.camera.fov; cam.zoom=R.camera.zoom||1; cam.aspect=W/H; cam.near=R.camera.near; cam.far=R.camera.far; R.camera.updateMatrixWorld(true); cam.position.copy(cp);
+ cam.quaternion.copy(R.camera.getWorldQuaternion(new T.Quaternion())); cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+ const fullH=H*Math.tan(R.camera.fov*Math.PI/360)/cam.zoom/Math.tan(S.fov*Math.PI/360), fullW=fullH*W/H, nd=S.aim.clone().project(cam);
+ cam.setViewOffset(fullW, fullH, (nd.x+1)/2*fullW-W/2, (1-nd.y)/2*fullH-H/2, W, H); cam.updateProjectionMatrix();
  const av=window.__lcMapSprites&&__lcMapSprites.avatar&&__lcMapSprites.avatar.node, avv=av&&av.visible; if(av) av.visible=false;
  const r=R.renderer, prev=r.getRenderTarget(); r.setRenderTarget(S.rt); r.clear(); r.render(R.scene,cam); r.readRenderTargetPixels(S.rt,0,0,W,H,S.buf); r.setRenderTarget(prev); if(av) av.visible=avv;
  const id=S.cx.createImageData(W,H); for(let y=0;y<H;y++) id.data.set(S.buf.subarray((H-1-y)*W*4,(H-y)*W*4), y*W*4);
@@ -86,7 +90,7 @@ def run(port):
             if png is None and last_im is None: print('screenshot gave up at frame', len(log), flush=True); break
             im = Image.open(io.BytesIO(png)).convert('RGB') if png else last_im; last_im = im; W, H = im.size
             b0 = smp['birds'][0]; x, y = b0['sx']
-            du = pg.evaluate(CHASE, [0, CW, CH, 1 if not follow else 0.35])
+            du = pg.evaluate(CHASE, [0, CW, CH, 1 if not follow else 0.6])
             follow.append(Image.open(io.BytesIO(base64.b64decode(du.split(',')[1]))).convert('RGB'))
             fc = [x, y] if fc is None else [fc[0] * 0.75 + x * 0.25, fc[1] * 0.75 + y * 0.25]
             pts = [b['sx'] for b in smp['birds'] if b['vis'] and 0 <= b['sx'][0] < W and 0 <= b['sx'][1] < H] or [[x, y]]
