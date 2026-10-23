@@ -1,0 +1,1381 @@
+{
+ "keys_dir": "/workspace/lifecraft/art-drop/_artbot2/v16/keys",
+ "player_root": "/workspace/lifecraft/web-artbot2/assets/sprites/player",
+ "classes": {
+  "necromancer": {
+   "strips": [
+    {
+     "id": "nsA",
+     "file": "gens/necromancer_side_walkA.jpg",
+     "view": "side",
+     "names": [
+      "a1",
+      "a2",
+      "a3",
+      "a4"
+     ]
+    },
+    {
+     "id": "nsB",
+     "file": "gens/necromancer_side_walkB.jpg",
+     "view": "side",
+     "names": [
+      "b1",
+      "b2",
+      "b3",
+      "b4"
+     ]
+    },
+    {
+     "id": "nsAtk",
+     "file": "gens/necromancer_side_attack.jpg",
+     "view": "side",
+     "names": [
+      "windup",
+      "mid",
+      "impact",
+      "recover"
+     ],
+     "scale_from": [
+      "recover"
+     ]
+    },
+    {
+     "id": "n34A",
+     "file": "gens/necromancer_34_walkA.jpg",
+     "view": "34",
+     "names": [
+      "a1",
+      "a2",
+      "a3",
+      "a4"
+     ]
+    },
+    {
+     "id": "n34B",
+     "file": "gens/necromancer_34_walkB.jpg",
+     "view": "34",
+     "names": [
+      "b1",
+      "b2",
+      "b3",
+      "b4"
+     ]
+    },
+    {
+     "id": "n34C",
+     "file": "gens/necromancer_34_walkC.jpg",
+     "view": "34",
+     "names": [
+      "c1",
+      "c2",
+      "c3",
+      "c4"
+     ]
+    },
+    {
+     "id": "n34Atk",
+     "file": "gens/necromancer_34_attack.jpg",
+     "view": "34",
+     "names": [
+      "windup",
+      "mid",
+      "impact",
+      "recover"
+     ],
+     "scale_from": [
+      "recover"
+     ]
+    },
+    {
+     "id": "nfW",
+     "file": "gens/necromancer_front_walk.jpg",
+     "view": "front",
+     "names": [
+      "w1",
+      "w2",
+      "w3",
+      "w4"
+     ]
+    },
+    {
+     "id": "nfAtk",
+     "file": "gens/necromancer_front_attack.jpg",
+     "view": "front",
+     "names": [
+      "windup",
+      "mid",
+      "impact",
+      "recover"
+     ],
+     "scale_from": [
+      "recover"
+     ]
+    },
+    {
+     "id": "nbW",
+     "file": "gens/necromancer_back_walk.jpg",
+     "view": "back",
+     "names": [
+      "w1",
+      "w2",
+      "w3",
+      "w4"
+     ]
+    },
+    {
+     "id": "nbAtk",
+     "file": "gens/necromancer_back_attack.jpg",
+     "view": "back",
+     "names": [
+      "windup",
+      "mid",
+      "impact",
+      "recover"
+     ],
+     "scale_from": [
+      "recover"
+     ]
+    }
+   ],
+   "plan": {
+    "side": {
+     "idle": "@breath6:=sprite",
+     "walk": [
+      [
+       "a1",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "a1",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "b1",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "b2",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "a4",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "a4",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "b3",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "b4",
+       1,
+       1,
+       0,
+       0
+      ]
+     ],
+     "run": "@run6:a1,b2,b1,a4,b4,b3::5",
+     "attack": "@attack8:windup,mid,impact,recover"
+    },
+    "34": {
+     "idle": "@breath6:=sprite",
+     "walk": [
+      [
+       "a1",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "a1",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "c2",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "c1",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "b3",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "b3",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "c4",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "c3",
+       1,
+       1,
+       0,
+       0
+      ]
+     ],
+     "run": "@run6:a1,c1,c2,b3,c3,c4::4",
+     "attack": "@attack8:windup,mid,impact,recover"
+    },
+    "front": {
+     "idle": "@breath6:=sprite",
+     "walk": "@walk4:w1,w2,w3,w4:0.965,1.015",
+     "run": "@run6:w1,w2,w2,w3,w4,w4",
+     "attack": "@attack8f:windup,mid,impact,recover"
+    },
+    "back": {
+     "idle": "@breath6:=sprite",
+     "walk": "@walk4:w1,w2,w3,w4:0.965,1.015",
+     "run": "@run6:w1,w2,w2,w3,w4,w4",
+     "attack": "@attack8f:windup,mid,impact,recover"
+    }
+   }
+  },
+  "necromancer_f": {
+   "strips": [
+    {
+     "id": "frontW",
+     "file": "gens/necromancer_f_front_walk.jpg",
+     "view": "front",
+     "names": [
+      "w1",
+      "w2",
+      "w3",
+      "w4"
+     ]
+    },
+    {
+     "id": "frontAtk",
+     "file": "gens/necromancer_f_front_attack.jpg",
+     "view": "front",
+     "names": [
+      "windup",
+      "mid",
+      "impact",
+      "recover"
+     ],
+     "scale_from": [
+      "recover"
+     ]
+    },
+    {
+     "id": "34W",
+     "file": "gens/necromancer_f_34_walk.jpg",
+     "view": "34",
+     "names": [
+      "w1",
+      "w2",
+      "w3",
+      "w4"
+     ]
+    },
+    {
+     "id": "34Atk",
+     "file": "gens/necromancer_f_34_attack.jpg",
+     "view": "34",
+     "names": [
+      "windup",
+      "mid",
+      "impact",
+      "recover"
+     ],
+     "scale_from": [
+      "recover"
+     ]
+    },
+    {
+     "id": "sideW",
+     "file": "gens/necromancer_f_side_walk.jpg",
+     "view": "side",
+     "names": [
+      "w1",
+      "w2",
+      "w3",
+      "w4"
+     ]
+    },
+    {
+     "id": "sideAtk",
+     "file": "gens/necromancer_f_side_attack.jpg",
+     "view": "side",
+     "names": [
+      "windup",
+      "mid",
+      "impact",
+      "recover"
+     ],
+     "scale_from": [
+      "recover"
+     ]
+    },
+    {
+     "id": "backW",
+     "file": "gens/necromancer_f_back_walk.jpg",
+     "view": "back",
+     "names": [
+      "w1",
+      "w2",
+      "w3",
+      "w4"
+     ]
+    },
+    {
+     "id": "backAtk",
+     "file": "gens/necromancer_f_back_attack.jpg",
+     "view": "back",
+     "names": [
+      "windup",
+      "mid",
+      "impact",
+      "recover"
+     ],
+     "scale_from": [
+      "recover"
+     ]
+    }
+   ],
+   "plan": {
+    "front": {
+     "idle": "@breath6:=sprite",
+     "walk": [
+      [
+       "w2",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w2",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "w3",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w3",
+       1,
+       1.015,
+       0,
+       0
+      ],
+      [
+       "w4",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w4",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "w1",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w1",
+       1,
+       1.015,
+       0,
+       0
+      ]
+     ],
+     "run": "@run6:w2,w3,w3,w4,w1,w1",
+     "attack": "@attack8f:windup,mid,impact,recover"
+    },
+    "34": {
+     "idle": "@breath6:=sprite",
+     "walk": [
+      [
+       "w2",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w2",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "w3",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w3",
+       1,
+       1.015,
+       0,
+       0
+      ],
+      [
+       "w4",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w4",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "w1",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w1",
+       1,
+       1.015,
+       0,
+       0
+      ]
+     ],
+     "run": "@run6:w2,w3,w3,w4,w1,w1",
+     "attack": "@attack8:windup,mid,impact,recover"
+    },
+    "side": {
+     "idle": "@breath6:=sprite",
+     "walk": [
+      [
+       "w1",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w1",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "w2",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w2",
+       1,
+       1.015,
+       0,
+       0
+      ],
+      [
+       "w3",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w3",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "w4",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w4",
+       1,
+       1.015,
+       0,
+       0
+      ]
+     ],
+     "run": "@run6:w1,w2,w2,w3,w4,w4",
+     "attack": "@attack8:windup,mid,impact,recover"
+    },
+    "back": {
+     "idle": "@breath6:=sprite",
+     "walk": [
+      [
+       "w1",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w1",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "w2",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w2",
+       1,
+       1.015,
+       0,
+       0
+      ],
+      [
+       "w3",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w3",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "w4",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w4",
+       1,
+       1.015,
+       0,
+       0
+      ]
+     ],
+     "run": "@run6:w1,w2,w2,w3,w4,w4",
+     "attack": "@attack8f:windup,mid,impact,recover"
+    }
+   }
+  },
+  "sorcerer": {
+   "strips": [
+    {
+     "id": "frontW",
+     "file": "gens/sorcerer_front_walk.jpg",
+     "view": "front",
+     "names": [
+      "w1",
+      "w2",
+      "w3",
+      "w4"
+     ]
+    },
+    {
+     "id": "frontAtk",
+     "file": "gens/sorcerer_front_attack.jpg",
+     "view": "front",
+     "names": [
+      "windup",
+      "mid",
+      "impact",
+      "recover"
+     ],
+     "scale_from": [
+      "recover"
+     ],
+     "cuts": [
+      318,
+      628,
+      972
+     ]
+    },
+    {
+     "id": "34W",
+     "file": "gens/sorcerer_34_walk.jpg",
+     "view": "34",
+     "names": [
+      "w1",
+      "w2",
+      "w3",
+      "w4"
+     ]
+    },
+    {
+     "id": "34Atk",
+     "file": "gens/sorcerer_34_attack.jpg",
+     "view": "34",
+     "names": [
+      "windup",
+      "mid",
+      "impact",
+      "recover"
+     ],
+     "scale_from": [
+      "recover"
+     ]
+    },
+    {
+     "id": "sideW",
+     "file": "gens/sorcerer_side_walk.jpg",
+     "view": "side",
+     "names": [
+      "w1",
+      "w2",
+      "w3",
+      "w4"
+     ]
+    },
+    {
+     "id": "sideAtk",
+     "file": "gens/sorcerer_side_attack.jpg",
+     "view": "side",
+     "names": [
+      "windup",
+      "mid",
+      "impact",
+      "recover"
+     ],
+     "scale_from": [
+      "recover"
+     ]
+    },
+    {
+     "id": "backW",
+     "file": "gens/sorcerer_back_walk.jpg",
+     "view": "back",
+     "names": [
+      "w1",
+      "w2",
+      "w3",
+      "w4"
+     ]
+    },
+    {
+     "id": "backAtk",
+     "file": "gens/sorcerer_back_attack.jpg",
+     "view": "back",
+     "names": [
+      "windup",
+      "mid",
+      "impact",
+      "recover"
+     ],
+     "scale_from": [
+      "recover"
+     ]
+    }
+   ],
+   "plan": {
+    "front": {
+     "idle": "@breath6:=sprite",
+     "walk": [
+      [
+       "w2",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w2",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "w3",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w3",
+       1,
+       1.015,
+       0,
+       0
+      ],
+      [
+       "w4",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w4",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "w1",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w1",
+       1,
+       1.015,
+       0,
+       0
+      ]
+     ],
+     "run": "@run6:w2,w3,w3,w4,w1,w1",
+     "attack": "@attack8f:windup,mid,impact,recover"
+    },
+    "34": {
+     "idle": "@breath6:=sprite",
+     "walk": [
+      [
+       "w2",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w2",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "w3",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w3",
+       1,
+       1.015,
+       0,
+       0
+      ],
+      [
+       "w4",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w4",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "w1",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w1",
+       1,
+       1.015,
+       0,
+       0
+      ]
+     ],
+     "run": "@run6:w2,w3,w3,w4,w1,w1",
+     "attack": "@attack8:windup,mid,impact,recover"
+    },
+    "side": {
+     "idle": "@breath6:=sprite",
+     "walk": [
+      [
+       "w1",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w1",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "w2",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w2",
+       1,
+       1.015,
+       0,
+       0
+      ],
+      [
+       "w3",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w3",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "w4",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w4",
+       1,
+       1.015,
+       0,
+       0
+      ]
+     ],
+     "run": "@run6:w1,w2,w2,w3,w4,w4",
+     "attack": "@attack8:windup,mid,impact,recover"
+    },
+    "back": {
+     "idle": "@breath6:=sprite",
+     "walk": [
+      [
+       "w1",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w1",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "w2",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w2",
+       1,
+       1.015,
+       0,
+       0
+      ],
+      [
+       "w3",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w3",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "w4",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w4",
+       1,
+       1.015,
+       0,
+       0
+      ]
+     ],
+     "run": "@run6:w1,w2,w2,w3,w4,w4",
+     "attack": "@attack8f:windup,mid,impact,recover"
+    }
+   }
+  },
+  "sorcerer_f": {
+   "strips": [
+    {
+     "id": "frontW",
+     "file": "gens/sorcerer_f_front_walk.jpg",
+     "view": "front",
+     "names": [
+      "w1",
+      "w2",
+      "w3",
+      "w4"
+     ]
+    },
+    {
+     "id": "frontAtk",
+     "file": "gens/sorcerer_f_front_attack.jpg",
+     "view": "front",
+     "names": [
+      "windup",
+      "mid",
+      "impact",
+      "recover"
+     ],
+     "scale_from": [
+      "recover"
+     ],
+     "cuts": [
+      357,
+      650,
+      985
+     ],
+     "drop_specks": 0.03
+    },
+    {
+     "id": "34W",
+     "file": "gens/sorcerer_f_34_walk.jpg",
+     "view": "34",
+     "names": [
+      "w1",
+      "w2",
+      "w3",
+      "w4"
+     ]
+    },
+    {
+     "id": "34Atk",
+     "file": "gens/sorcerer_f_34_attack.jpg",
+     "view": "34",
+     "names": [
+      "windup",
+      "mid",
+      "impact",
+      "recover"
+     ],
+     "scale_from": [
+      "recover"
+     ],
+     "cuts": [
+      350,
+      655,
+      1000
+     ],
+     "drop_specks": 0.03
+    },
+    {
+     "id": "sideW",
+     "file": "gens/sorcerer_f_side_walk.jpg",
+     "view": "side",
+     "names": [
+      "w1",
+      "w2",
+      "w3",
+      "w4"
+     ]
+    },
+    {
+     "id": "sideAtk",
+     "file": "gens/sorcerer_f_side_attack.jpg",
+     "view": "side",
+     "names": [
+      "windup",
+      "mid",
+      "impact",
+      "recover"
+     ],
+     "scale_from": [
+      "recover"
+     ]
+    },
+    {
+     "id": "backW",
+     "file": "gens/sorcerer_f_back_walk.jpg",
+     "view": "back",
+     "names": [
+      "w1",
+      "w2",
+      "w3",
+      "w4"
+     ]
+    },
+    {
+     "id": "backAtk",
+     "file": "gens/sorcerer_f_back_attack.jpg",
+     "view": "back",
+     "names": [
+      "windup",
+      "mid",
+      "impact",
+      "recover"
+     ],
+     "scale_from": [
+      "recover"
+     ],
+     "cuts": [
+      325,
+      585,
+      1010
+     ],
+     "drop_specks": 0.03
+    }
+   ],
+   "plan": {
+    "front": {
+     "idle": "@breath6:=sprite",
+     "walk": [
+      [
+       "w2",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w2",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "w3",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w3",
+       1,
+       1.015,
+       0,
+       0
+      ],
+      [
+       "w4",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w4",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "w1",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w1",
+       1,
+       1.015,
+       0,
+       0
+      ]
+     ],
+     "run": "@run6:w2,w3,w3,w4,w1,w1",
+     "attack": "@attack8f:windup,mid,impact,recover"
+    },
+    "34": {
+     "idle": "@breath6:=sprite",
+     "walk": [
+      [
+       "w2",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w2",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "w3",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w3",
+       1,
+       1.015,
+       0,
+       0
+      ],
+      [
+       "w4",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w4",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "w1",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w1",
+       1,
+       1.015,
+       0,
+       0
+      ]
+     ],
+     "run": "@run6:w2,w3,w3,w4,w1,w1",
+     "attack": "@attack8:windup,mid,impact,recover"
+    },
+    "side": {
+     "idle": "@breath6:=sprite",
+     "walk": [
+      [
+       "w1",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w1",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "w2",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w2",
+       1,
+       1.015,
+       0,
+       0
+      ],
+      [
+       "w3",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w3",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "w4",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w4",
+       1,
+       1.015,
+       0,
+       0
+      ]
+     ],
+     "run": "@run6:w1,w2,w2,w3,w4,w4",
+     "attack": "@attack8:windup,mid,impact,recover"
+    },
+    "back": {
+     "idle": "@breath6:=sprite",
+     "walk": [
+      [
+       "w1",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w1",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "w2",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w2",
+       1,
+       1.015,
+       0,
+       0
+      ],
+      [
+       "w3",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w3",
+       0.965,
+       1.01,
+       0,
+       0
+      ],
+      [
+       "w4",
+       1,
+       1,
+       0,
+       0
+      ],
+      [
+       "w4",
+       1,
+       1.015,
+       0,
+       0
+      ]
+     ],
+     "run": "@run6:w1,w2,w2,w3,w4,w4",
+     "attack": "@attack8f:windup,mid,impact,recover"
+    }
+   }
+  }
+ },
+ "ref_idle": "/workspace/lifecraft/art-drop/_artbot2/v16/ref_idle/{cls}_{view}.png"
+}
