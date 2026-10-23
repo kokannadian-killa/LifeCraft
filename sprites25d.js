@@ -333,13 +333,15 @@ export function makeBillboard(def, opts = {}) {
   // snapping: a ghost card (same plane, alpha-blended over the new pose in the transparent pass, frozen on the last drawn frame +
   // its scale / mirror) under tilt (a hashed dissolve read as sparkle in the probe).
   // One extra draw call per billboard only while a fade runs; the ghost textures are clones (shared GPU image, no upload).
-  let gh = null;
+  // r9b: the ghost is depth-offset BEHIND the new pose (the opaque new frame hides it wherever the two overlap, so the new head /
+  // body stay crisp and only the outgoing silhouette's spill fades) and starts at XF0 (a full-opacity first frame was a clean double).
+  let gh = null; const XF0 = 0.75;
   const snap = () => { if (!opts.xfade || opts.flat || add || !cr || cr.gk < 1) return;
-    if (!gh) { const gm = prep(new THREE.MeshLambertMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, emissive: 0xffffff }), T); gh = { m: new THREE.Mesh(PLANE, gm), t: 0 }; gh.m.renderOrder = mesh.renderOrder; }
+    if (!gh) { const gm = prep(new THREE.MeshLambertMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, emissive: 0xffffff, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }), T); gh = { m: new THREE.Mesh(PLANE, gm), t: 0 }; gh.m.renderOrder = mesh.renderOrder; }
     const gm = gh.m.material; for (const k of ["map", "normalMap", "emissiveMap"]) { if (gm[k]) gm[k].dispose(); gm[k] = T[k] ? T[k].clone() : null; }
     gm.emissive.setHex(T.emissiveMap ? 0xffffff : 0x120202); gm.needsUpdate = true;
-    gh.m.scale.copy(mesh.scale); gh.m.position.copy(mesh.position); gh.t = opts.xfade; gm.opacity = 1; if (!gh.m.parent) tilt.add(gh.m); };
-  const fade = (dt) => { if (!gh || !gh.m.parent) return; gh.t -= dt; if (gh.t <= 0) { tilt.remove(gh.m); return; } const k = gh.t / opts.xfade; gh.m.material.opacity = k * k; }; // fast-out: a half-faded double exposure (side vs 3-4 head) reads worse than a short one
+    gh.m.scale.copy(mesh.scale); gh.m.position.copy(mesh.position); gh.t = opts.xfade; gm.opacity = XF0; if (!gh.m.parent) tilt.add(gh.m); };
+  const fade = (dt) => { if (!gh || !gh.m.parent) return; gh.t -= dt; if (gh.t <= 0) { tilt.remove(gh.m); return; } const k = gh.t / opts.xfade; gh.m.material.opacity = XF0 * k * k; }; // fast-out: a half-faded double exposure (side vs 3-4 head) reads worse than a short one
   const swap = (k, sh) => { // switch atlas (view / direction); materials per sheet are built once and kept
     if (k === curKey) return; snap(); let s = sheetT.get(k);
     if (!s) { const T2 = tex(sh), m2 = prep(mkMat(T2), T2); s = { T: T2, mat: m2 }; sheetT.set(k, s); }
