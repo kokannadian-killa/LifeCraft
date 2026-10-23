@@ -1,16 +1,16 @@
 {
  "cell": [
-  100,
+  104,
   168
  ],
  "cols": 8,
  "rows": 7,
  "atlas": [
-  800,
+  832,
   1176
  ],
  "pivot_px": [
-  50,
+  52,
   164
  ],
  "clips": {
@@ -63,6 +63,10 @@
   "emissive": "atlas_emissive.webp"
  },
  "notes": "normal is tangent-space +Y up (OpenGL); alpha is in albedo; pivot = feet (bottom-centre of cell); normal/emissive may be lower-res than albedo (same UV layout)",
- "pivot_rule": "v49 repack: shared cell for all views; pivot = feet line (lowest solid idle row) x robust both-feet stance centre (15% band, largest contact blobs, per-clip then across-clip median; stance.py); >=8 px margin round every non-death frame incl. hit sparks",
- "faces": "left"
+ "pivot_rule": "v54 repack: shared cell; loco=feet (bone_file minimax feet\u2194torso) / guard\u22640.15m / chain_lady torso; collapsed re-centred on torso; \u22658 px margin",
+ "faces": "left",
+ "anim": {
+  "artbot2_v16": "v16 GenerateImage key poses via tools/artbot2/anim_template.py",
+  "v57": "v62: walk+run rebuilt (ArtBot) as an upright book-reading glide with a swaying coat from 8 GenerateImage key poses per view (2 side, 4 front, 2 back, 2 34 strips; v16 frames + turnarounds as refs); the gens favour one leading boot in front/back so the other leg half is a lower-body mirror (v62_mirlow: coat+boots below 58% mirrored, book hand untouched); v58_bghole + v62_defringe; colour-matched to the kept Artbot2 v16 idle; idle/attack/hurt/victory/death = Artbot2 v16"
+ }
 }

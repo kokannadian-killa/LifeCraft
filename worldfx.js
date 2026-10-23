@@ -6,13 +6,17 @@
 import * as BD from "./backdrop3d.js";
 import * as THREE from "./vendor/three.module.min.js";
 import { art, loadGLB, cloneModel } from "./art3d.js";
+import * as JU from "./juice3d.js";
+import { mergeGeometries } from "./vendor/BufferGeometryUtils.js";
 import { manifest as spriteManifest, hordeCreature, makeBillboard, setDemo, sprites, peek, hordeNames, freeTree } from "./sprites25d.js";
 
 export const CFG = {
   chestRange: 25, cacheRange: 18, cacheRevealedRange: 25, ravenFeedRange: 30, ravenScoutRange: 60, scoutRadius: 250,
   cacheSpotRange: 25,  // an unrevealed loot cache stays subtle; inside this range a rune pulse shows
   hordeNear: 110, hordeAnimated: 3, maxCreatures: 3, chestDraw: 140, ravenDraw: 230,
-  rarity: { common: 0x9c9890, uncommon: 0x9c9890, rare: 0x2f6bff, epic: 0xe0482a, legendary: 0xffb020 } // common grey, rare blue, epic red-gold
+  rarity: { common: 0x9c9890, uncommon: 0x9c9890, rare: 0x2f6bff, epic: 0x9b4dff, legendary: 0xffb020 }, // r8 (Ko): grey, blue, purple, gold
+  beamH: { common: 5, uncommon: 5, rare: 8, epic: 11, legendary: 15 }, beamW: { common: 0.9, uncommon: 0.9, rare: 1.1, epic: 1.3, legendary: 1.6 },
+  glintSpeed: { common: 0.28, uncommon: 0.28, rare: 0.4, epic: 0.52, legendary: 0.7 }
 };
 const FACE = Math.PI / 2; // Y-up glTF models face +Z, which is -y in our Z-up scene
 const HORDE_ART = { ash: "ash_walkers", bone: "bone_file", iron: "iron_shades", moss: "moss_court", drowned: "drowned_tide", choir: "fallen_choir", fly: "fly_court", velvet: "velvet_masque" };
@@ -40,7 +44,8 @@ function shared() {
   const add = (color, op) => new THREE.MeshBasicMaterial({ map: glowTex, color, transparent: true, opacity: op == null ? 0.8 : op, depthWrite: false, blending: THREE.AdditiveBlending, fog: true });
   SH = {
     glowTex, pillarTex, disc: new THREE.PlaneGeometry(1, 1), add,
-    pillarGeo: new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0).rotateX(Math.PI / 2),
+    // r8: crossed quads (still one draw per beam) so the loot beam never goes edge-on as the camera orbits
+    pillarGeo: mergeGeometries([new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0).rotateX(Math.PI / 2), new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0).rotateX(Math.PI / 2).rotateZ(Math.PI / 2)]),
     glow: {}, pillar: {},
     spark: new THREE.PointsMaterial({ size: 0.22, map: glowTex, color: 0xff6a20, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: true }),
     // procedural fallback chest: dark iron-banded box + domed lid (hinge on the back edge)
@@ -60,7 +65,44 @@ function shared() {
   return SH;
 }
 function glowMat(c) { const S = shared(); return S.glow[c] || (S.glow[c] = S.add(c, 0.75)); }
-function pillarMat(c) { const S = shared(); if (!S.pillar[c]) { const m = S.add(c, 0.55); m.map = S.pillarTex; m.side = THREE.DoubleSide; S.pillar[c] = m; } return S.pillar[c]; }
+// Loot beam (r8): additive gradient pillar + a bright glint band that climbs it (speed per rarity), unfogged so a
+// beam reads through the night fog from far off. One shared time uniform; one material per rarity colour.
+const GLINT = { value: 0 };
+// r8b: ArtBot v63 fx/loot_beam. beam.webp (greyscale additive, pivot bottom-centre) replaces the canvas gradient, its
+// glint_band.webp is the band that climbs it, frames.json "tints" set the rarity colours and glint_strip.webp (8-frame
+// twinkle) becomes the spark sprite. Until they decode (or if they 404) the procedural pillar/glint/sparks stay.
+const BEAM = { tried: false, tex: null, strip: null };
+const UART = { uArt: { value: 0 }, uGB: { value: null } };
+function beamArt() {
+  if (BEAM.tried) return; BEAM.tried = true;
+  const dir = "assets/sprites/fx/loot_beam/", L = new THREE.TextureLoader();
+  const ld = (f) => new Promise((ok) => L.load(dir + f, (t) => { t.colorSpace = THREE.SRGBColorSpace; ok(t); }, undefined, () => ok(null)));
+  fetch(dir + "frames.json").then((r) => (r.ok ? r.json() : null)).then((fj) => {
+    if (!fj) return null;
+    return Promise.all([ld((fj.maps && fj.maps.albedo) || "beam.webp"), ld((typeof fj.glint_band === "string" && fj.glint_band) || "glint_band.webp"), ld((typeof fj.glint_strip === "string" && fj.glint_strip) || "glint_strip.webp")]).then(([b, g, st]) => {
+      if (fj.tints) for (const k in fj.tints) { const v = parseInt(String(fj.tints[k]).replace("#", ""), 16); if (CFG.rarity[k] != null && v === v) CFG.rarity[k] = v; }
+      if (st) { st.repeat.set(1 / 8, 1); BEAM.strip = st; } // sparks cycle its 8 twinkle frames at 16 fps (glint_strip.json)
+      if (!b || !g) return; BEAM.tex = b; UART.uGB.value = g; UART.uArt.value = 1;
+      for (const k in shared().pillar) { const m = shared().pillar[k]; m.map = b; m.needsUpdate = true; }
+    });
+  }).catch(() => {});
+}
+function pillarMat(c, sp = 0.3) {
+  const S = shared(), key = c + ":" + sp; beamArt();
+  if (!S.pillar[key]) {
+    const m = S.add(c, 0.55); m.map = BEAM.tex || S.pillarTex; m.side = THREE.DoubleSide; m.fog = false; const U = { uGT: GLINT, uGS: { value: sp }, uArt: UART.uArt, uGB: UART.uGB };
+    m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, U);
+      sh.fragmentShader = "uniform float uGT, uGS, uArt;\nuniform sampler2D uGB;\n" + sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+  #ifdef USE_MAP
+  { float gy = fract(uGT * uGS); float gl;
+    if (uArt > 0.5) { float by = (vMapUv.y - gy) / 0.24 + 0.5; gl = (by > 0.0 && by < 1.0) ? texture2D(uGB, vec2(vMapUv.x, by)).r * min(1.0, sampledDiffuseColor.r * 2.5) : 0.0; gl *= 1.0 - gy * 0.6; }
+    else gl = smoothstep(0.075, 0.0, abs(vMapUv.y - gy)) * (1.0 - gy * 0.6);
+    float a = sampledDiffuseColor.a; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), gl * 0.7); diffuseColor.a = min(1.0, diffuseColor.a + gl * a * 0.9); }
+  #endif`); };
+    m.customProgramCacheKey = () => "lootGlint"; S.pillar[key] = m;
+  }
+  return S.pillar[key];
+}
 
 const CW = { x: 0, y: 0 };
 const STAGE_CAM_W = new THREE.Vector3();
@@ -103,7 +145,8 @@ function buildChest(o, cache) {
   }
   const col = cache ? 0x7a0c18 : (CFG.rarity[o.rarity] || CFG.rarity.common);
   const glow = new THREE.Mesh(S.disc, glowMat(col)); glow.scale.setScalar(cache ? 1.4 : 2.4); glow.position.z = 0.04; glow.renderOrder = 2;
-  const pillar = new THREE.Mesh(S.pillarGeo, pillarMat(col)); pillar.scale.set(cache ? 0.7 : 1.1, 1, cache ? 6 : 4 + (o.rarity === "legendary" ? 6 : o.rarity === "epic" ? 3 : 0)); pillar.visible = !cache;
+  const pillar = new THREE.Mesh(S.pillarGeo, pillarMat(col, cache ? 0.3 : CFG.glintSpeed[o.rarity] || 0.3)); pillar.scale.set(cache ? 0.7 : CFG.beamW[o.rarity] || 1.1, cache ? 0.7 : CFG.beamW[o.rarity] || 1.1, cache ? 6 : CFG.beamH[o.rarity] || 5); pillar.visible = !cache; pillar.renderOrder = 2;
+  g.userData.s0 = g.scale.x;
   const root = new THREE.Group(); root.add(g, glow, pillar);
   root.rotation.z = o.seed * Math.PI * 2;
   if (sp) root.rotation.z = 0;
@@ -134,6 +177,7 @@ function syncBoxes(list, map, cache) {
 function hashId(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
 function animateBox(o, cache) {
   const t = F.t, v = o.v, d = distMe(o), op = F.opening.get(o.id);
+  if (op && op.last !== F.t) { op.last = F.t; op.el = (op.el || 0) + Math.min(F.dt || 0.016, 0.1) * 1000; } // r8: opening clock advances <=100 ms per frame, so a hitch frame cannot skip the whole lid / burst beat
   if (cache) {
     const rev = F.revealed.has(o.id);
     v.pillar.visible = rev; v.glow.visible = rev || d < CFG.cacheSpotRange;
@@ -142,22 +186,30 @@ function animateBox(o, cache) {
   } else {
     v.glow.material.opacity = 0.55 + 0.2 * Math.sin(t * 3 + o.seed * 7);
     v.body.position.z = 0.04 * Math.sin(t * 1.6 + o.seed * 5) + 0.04;
+    if (!op) { // r8 beam pulse (heartbeat for epic / legendary) + a flare when the radar ping ring sweeps past
+      const H = CFG.beamH[o.rarity] || 5, W = CFG.beamW[o.rarity] || 1, hb = o.rarity === "legendary" || o.rarity === "epic" ? Math.pow(Math.max(0, Math.sin(t * 2.4 + o.seed * 6)), 12) : 0;
+      const pg = F.ping, fl = pg ? Math.max(0, 1 - Math.abs((performance.now() - pg.t0) / 1000 * pg.v - Math.hypot(o.x - pg.x, o.y - pg.y)) / 6) : 0;
+      v.pillar.scale.set(W * (1 + 0.07 * Math.sin(t * 3.1 + o.seed * 4) + 0.35 * hb + 0.6 * fl), W * (1 + 0.07 * Math.sin(t * 3.1 + o.seed * 4) + 0.35 * hb + 0.6 * fl), H * (1 + 0.05 * Math.sin(t * 2.2 + o.seed * 6) + 0.25 * fl));
+      v.glow.scale.setScalar(2.4 * (1 + 0.25 * hb + 0.5 * fl));
+    }
   }
   if (v.sp) { // sprite chest: clip state machine; glow/pillar as before
     const sp = v.sp, want = op ? null : cache ? (F.revealed.has(o.id) ? (sp.curAnim === "found" && !sp.done ? "found" : sp.curAnim === "hidden" ? "found" : "found_loop") : "hidden") : "closed";
     if (want && sp.curAnim !== want) sp.play(want, want === "found");
-    if (op && !op.sp) { const k0 = (performance.now() - op.t0) / op.ms; sp.node.position.x = Math.sin(k0 * 90) * 0.04 * (k0 < 0.3 ? 1 : 0); if (k0 >= 0.3) { op.sp = 1; sp.node.position.x = 0; sp.play(cache ? "sealing" : "opening", true); flash(o.x, o.y, op.col); } } // anticipation shake, then the lid
+    if (op && op.v !== v) { if (op.v) op.sp = 0; op.v = v; } // chest view rebuilt mid-open (streaming rebuild): replay the opening clip on the new sprite
+    if (op && !op.sp) { const k0 = op.el / op.ms; sp.node.position.x = Math.sin(k0 * 90) * 0.04 * (k0 < 0.3 ? 1 : 0); const sq = Math.min(1, k0 / 0.3), b0 = v.body.userData.s0; v.body.scale.set(b0 * (1 + 0.1 * sq), b0 * (1 + 0.1 * sq), b0 * (1 - 0.14 * sq)); if (k0 >= 0.3) { op.sp = 1; sp.node.position.x = 0; sp.play(cache ? "sealing" : "opening", true); flash(o.x, o.y, op.col); } } // anticipation shake, then the lid
     if (op && op.sp === 1 && !cache && sp.done) { op.sp = 2; sp.play("loot_burst", true); }
     if (op && op.sp === 2 && sp.done) { op.sp = 3; sp.play("open"); }
     sp.update(F.dt, camW());
   }
   if (op) {
-    const k = Math.min(1, (performance.now() - op.t0) / op.ms);
+    const k = Math.min(1, op.el / op.ms);
     if (!v.sp) v.lidPivot.rotation.x = -ease(Math.min(1, k * 1.4)) * 1.9;  // lid swings back on the hinge
     if (cache) { v.body.position.z = -0.16 + 0.22 * ease(Math.min(1, k * 2)); v.body.rotation.x = 0.18 * (1 - k); }
     v.body.rotation.z = Math.sin(k * 40) * 0.05 * (1 - k);         // rattle
     v.pillar.visible = true; v.pillar.scale.z = 3 + 10 * ease(k); v.glow.scale.setScalar((cache ? 1.4 : 2.4) * (1 + 1.5 * k));
-    if (!op.burst && k > 0.35) { op.burst = burst(o.x, o.y, 0.7, op.col, 70); fxSprite("loot_sparkle", o.x, o.y, 0.2, 1.6); }
+    if (!op.burst && k > 0.35) { op.burst = burst(o.x, o.y, 0.7, op.col, 70); fxSprite("loot_sparkle", o.x, o.y, 0.2, 1.6); sparks(o.x, o.y, o.rarity === "legendary" ? 0xffe08a : 0xffc070, cache ? 24 : 40); try { JU.chestBurst(o, op.col); } catch (e) {} }
+    if (op.burst) { const kb = Math.min(1, (k - 0.35) / 0.3), c1 = kb - 1, eb = 1 + 2.7 * c1 * c1 * c1 + 1.7 * c1 * c1, w = Math.sin(kb * Math.PI), b0 = v.body.userData.s0; v.body.scale.set(b0 * (1.1 - 0.1 * eb - 0.08 * w), b0 * (1.1 - 0.1 * eb - 0.08 * w), b0 * (0.86 + 0.14 * eb + 0.18 * w)); } // squash -> stretch pop
     if (k >= 1 && !op.done) { op.done = true; op.finish(); }
   }
 }
@@ -174,6 +226,8 @@ function burst(x, y, z, col, n) {
   const m = S.spark.clone(); m.color = new THREE.Color(col || 0xff7a20);
   const p = new THREE.Points(g, m); F.R.world.add(p); const b = { p, vel, t0: performance.now(), life: 1400 }; bursts.push(b); return b;
 }
+// r8 sparks: fast, upward, bright embers on top of the gold burst (same Points path, shorter life)
+function sparks(x, y, col, n) { const b = burst(x, y, 0.5, col, n); b.life = 900; b.vel.forEach((v) => { v[0] *= 0.6; v[1] *= 0.6; v[2] = 5 + Math.random() * 5; }); b.p.material.size = 0.14; if (BEAM.strip) { b.p.material.map = BEAM.strip; b.p.material.size = 0.3; } return b; }
 function tickBursts(dt) {
   for (let i = bursts.length - 1; i >= 0; i--) {
     const b = bursts[i], k = (performance.now() - b.t0) / b.life, a = b.p.geometry.attributes.position;
@@ -564,7 +618,7 @@ export function update(R, s, dt) {
   syncHordes(props.hordes);
   syncRavens(props.ravens);
   if (F.stage) stageTick(F.stage);
-  tickBursts(dt); tickFx(dt); tickFlash();
+  GLINT.value = F.t; if (BEAM.strip) BEAM.strip.offset.x = (Math.floor(F.t * 16) % 8) / 8; tickBursts(dt); tickFx(dt); tickFlash();
   if (!F.tapAt || performance.now() - F.tapAt > 90) { F.tapAt = performance.now(); if (occFn) paintTaps(occFn); }
   R.stats.fx = { chests: F.chests.size, caches: F.caches.size, hordes: F.hordes.size, ravens: F.ravens.size, revealed: F.revealed.size, staged: !!F.stage, art: art.ready, failed: art.failed.length, sprites: { defs: sprites.defs.size, tex: sprites.tex.size, phone: sprites.phone, disposed: sprites.disposed, chests: [...F.chests.values(), ...F.caches.values()].filter((o) => o.v.sp).length, ravens: [...F.ravens.values()].filter((o) => o.m.sp).length, hordes: [...F.hordes.values()].filter((o) => o.crs.some((c) => c.sprite)).length, hero: !!(F.stage && F.stage.heroSp) } };
   R.stats.fxOwned = [...F.owned];

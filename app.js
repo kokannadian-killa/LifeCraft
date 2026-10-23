@@ -1209,9 +1209,12 @@ window.lcPlayerLook = playerLook; // live source of truth for mapsprites.js (the
 function classAvatarArt(cls, gender, view) {
   const slug = AVATAR_SLUG[cls];
   const name = !slug ? "avatar" : gender === "female" && !classAvatarArt.noF[slug] ? slug + "_f" : slug;
-  return `assets/sprites/player/${name}/views/${view || "back"}/sprite.png`;
+  // r8b: ArtBot v63 WebP (sprite.png ~430 KB -> sprite.webp ~50 KB, phone/sprite.webp ~10 KB); PNG when the WebP 404s / won't decode
+  const dir = `assets/sprites/player/${name}/views/${view || "back"}/`, webp = dir + (classAvatarArt.phone() ? "phone/" : "") + "sprite.webp";
+  return classAvatarArt.noWebp[webp] ? dir + "sprite.png" : webp;
 }
-classAvatarArt.noF = {};
+classAvatarArt.noF = {}; classAvatarArt.noWebp = {};
+classAvatarArt.phone = () => { if (classAvatarArt.ph == null) { try { classAvatarArt.ph = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) <= 820; } catch { classAvatarArt.ph = false; } } return classAvatarArt.ph; };
 function charArt(cls, level, gender) {
   // Pick the highest art tier the level has reached; every key in the map is a real file (10..80, 100 = top art).
   const pick = Math.max(10, Number(level) || 0);
@@ -1883,7 +1886,7 @@ function realmStore(key, feats) {
   }
 }
 async function realmFetch(key, cx, cy) {
-  realm.busy = true; realm.last = Date.now();
+  realm.inflight = (realm.inflight || 0) + 1; realm.busy = true; realm.last = Date.now();
   const prev = realm.cells.get(key);
   if (!(prev && prev.synthetic)) realm.cells.set(key, { status: "loading", feats: [] }); // a placeholder stays visible while retrying
   const bb = realmCellBox(cx, cy);
@@ -1896,7 +1899,7 @@ async function realmFetch(key, cx, cy) {
     const c = realm.cells.get(key); if (!c || c.status !== "loading") return;
     const feats = window.LifeCraftMap && LifeCraftMap.syntheticCell ? LifeCraftMap.syntheticCell(cx, cy) : [];
     realm.cells.set(key, { status: "ok", feats, synthetic: true, tries: 0, retryAt: Date.now() + 30000, stalled: true }); realm.stalled = (realm.stalled || 0) + 1;
-    realm.busy = false; realm.ver++; try { window.dispatchEvent(new CustomEvent("lifecraft:mapdata", { detail: { cell: key, real: false, stalled: true, ver: realm.ver } })); } catch {} geoKick();
+    realm.inflight = Math.max(0, (realm.inflight || 1) - 1); realm.busy = realm.inflight > 0; realm.ver++; try { window.dispatchEvent(new CustomEvent("lifecraft:mapdata", { detail: { cell: key, real: false, stalled: true, ver: realm.ver } })); } catch {} geoKick();
   }, 60000);
   let ok = false;
   try {
@@ -1947,7 +1950,7 @@ async function realmFetch(key, cx, cy) {
     realm.cells.set(key, { status: "ok", feats, synthetic: true, tries: n, retryAt: Date.now() + 20000 * 2 ** Math.min(3, n) });
     realm.failed = true; realm.source = realm.source || "synthetic";
   } else { realm.failed = false; realm.warming = false; }
-  realm.busy = false; realm.ver++;
+  realm.inflight = Math.max(0, (realm.inflight || 1) - 1); realm.busy = realm.inflight > 0; realm.ver++;
   // Other modules (battle spawns) listen for this: fired whenever OSM data loads or changes; LifeCraftMap.dataReady
   // is true once every cell covering the 650 m spawn radius has resolved (LifeCraftMap.coverage()).
   try { window.dispatchEvent(new CustomEvent("lifecraft:mapdata", { detail: { cell: key, real: !!ok, ver: realm.ver, ready: !!(window.LifeCraftMap && LifeCraftMap.dataReady) } })); } catch {}
@@ -1975,7 +1978,10 @@ function realmWant() {
     keys.push(k);
     const have = realmLoadCell(k);
     if (have && !(have.synthetic && Date.now() > have.retryAt)) continue;
-    if (!holdForFix && !realm.busy && Date.now() > realm.failUntil && Date.now() - realm.last > 1500) realmFetch(k, cx + dx, cy + dy);
+    // r8 (tools/perf/LOAD-PROFILE.md): while the spawn radius is still loading and the proxy is answering, up to 3 cells
+    // in flight with no gap (the 9 start cells took ~19 s one by one on a phone); otherwise one at a time, 1.5 s apart
+    const fast = realm.source === "proxy" && !realm.noProxy && !realm.proxyDegraded && !realm.warming && cov0 && cov0.loading > 0;
+    if (!holdForFix && (realm.inflight || 0) < (fast ? 3 : 1) && Date.now() > realm.failUntil && (fast || Date.now() - realm.last > 1500)) realmFetch(k, cx + dx, cy + dy);
     else if (!realm.busy) { const cov = window.LifeCraftMap && LifeCraftMap.coverage ? LifeCraftMap.coverage() : null; // spawn radius not covered yet: fetch faster
   clearTimeout(realm.next); realm.next = setTimeout(() => { realm.drawKey = ""; geoKick(); }, cov && cov.loading ? 250 : 1600); }
   }
@@ -1984,6 +1990,17 @@ function realmWant() {
 // Close-view WebGL realm (realm3d.js, three.js bundled in vendor/). Loaded on first use; any failure
 // (no WebGL, import error) leaves the CSS tiles + SVG realm in place.
 const gl3d = { mod: null, loading: false, failed: false, full: false, stats: null };
+// r8 (tools/perf/LOAD-PROFILE.md): the 3D module graph was a request waterfall (realm3d.js, then its 13 imports, then
+// theirs: ~3 s on a phone before three.js even started). Preload the whole graph plus the sprite index once the flat
+// map is up and the main thread is idle, so the import resolves from memory when the camera tilts.
+(function preload3d() {
+  const go = () => { try {
+    const mods = ["realm3d.js", "vendor/three.module.min.js", "overlay3d.js", "worldfx.js", "rural3d.js", "haunts.js", "mapsprites.js", "ambient3d.js", "sprites25d.js", "buildings25d.js", "terrain3d.js", "backdrop3d.js", "art3d.js", "juice3d.js", "vendor/BufferGeometryUtils.js"];
+    for (const m of mods) { const l = document.createElement("link"); l.rel = "modulepreload"; l.href = m; document.head.appendChild(l); }
+    const j = document.createElement("link"); j.rel = "preload"; j.as = "fetch"; j.crossOrigin = "anonymous"; j.href = "assets/sprites/manifest.json"; document.head.appendChild(j);
+  } catch {} };
+  if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1200 }); else setTimeout(go, 600);
+})();
 function glFrame(el, cam) {
   const cv = el.querySelector(".gl3d");
   if (!cv || gl3d.failed || geo.pitch <= 1 || el.dataset.gl === "off") {
@@ -2166,7 +2183,7 @@ function applyCamera() {
     const face = !moving || Math.abs(rel) < 35 ? "away" : Math.abs(rel) > 145 ? "toward" : rel < 0 ? "left" : "right";
     const view = face === "away" ? "back" : face === "toward" ? "front" : "side", look = playerLook();
     const src = classAvatarArt(look.cls, look.gender, view);
-    if (!img.onerror) img.onerror = () => { const m = /player\/(\w+)_f\//.exec(img.dataset.want || ""); if (m) { classAvatarArt.noF[m[1]] = true; img.dataset.want = ""; } };
+    if (!img.onerror) img.onerror = () => { const w = img.dataset.want || ""; if (/\.webp$/.test(w)) { classAvatarArt.noWebp[w] = true; img.dataset.want = ""; return; } const m = /player\/(\w+)_f\//.exec(w); if (m) { classAvatarArt.noF[m[1]] = true; img.dataset.want = ""; } };
     if (img.dataset.want !== src) { img.dataset.want = src; img.setAttribute("src", src); }
     hero.dataset.view = view;
     hero.dataset.face = face;

@@ -61,7 +61,7 @@ export async function fromMirrors(body, fetchImpl, opts) {
     return got;
   } catch { return null; } finally { done = true; ctls.forEach((c) => { try { c.abort(); } catch {} }); }
 }
-const out = (body, xc, maxAge) => new Response(body, { headers: { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*", "X-Cache": xc, "Cache-Control": maxAge ? `public, max-age=${maxAge}` : "no-store" } });
+const out = (body, xc, maxAge) => new Response(body, { headers: { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*", "X-Cache": xc, "Cache-Control": maxAge ? `public, max-age=${maxAge}` + (maxAge >= 3600 ? ", stale-while-revalidate=604800" : "") : "no-store" } });
 export async function handleOsm(request, env, ctx, deps) {
   const fetchImpl = (deps && deps.fetch) || fetch;
   const cache = (deps && deps.cache) || caches.default;
@@ -78,7 +78,7 @@ export async function handleOsm(request, env, ctx, deps) {
     if (hit) {
       const at = Number(hit.headers.get("X-Fetched-At")) || 0;
       const body = await hit.text();
-      if (now() - at < FRESH) return out(body, "HIT", 3600);
+      if (now() - at < FRESH) return out(body, "HIT", 86400); // r8: browsers / CDN keep a cell a day (+7 days stale-while-revalidate)
       stale = body;
     }
   } catch {}
@@ -92,7 +92,7 @@ export async function handleOsm(request, env, ctx, deps) {
   if (ctx && ctx.waitUntil) ctx.waitUntil(job); // keeps filling the cache even if the client gives up
   const respond = (deps && deps.respond) || RESPOND;
   const got = await Promise.race([job, sleep(respond).then(() => "slow")]);
-  if (got && got !== "slow") return out(got.text, "MISS", 3600);
+  if (got && got !== "slow") return out(got.text, "MISS", 86400);
   if (got === "slow") { const r = out(JSON.stringify({ v: 2, cell: `${Z}/${cx}/${cy}`, f: [], degraded: true, warming: true, retry: 20 }), "WARMING", 0); r.headers.set("Retry-After", "20"); return r; }
   // Never a 502: an empty, uncached answer the client knows to treat as "try your fallbacks".
   return out(JSON.stringify({ v: 2, cell: `${Z}/${cx}/${cy}`, f: [], degraded: true }), "EMPTY", 0);

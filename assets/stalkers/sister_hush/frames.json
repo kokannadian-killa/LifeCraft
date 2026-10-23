@@ -1,16 +1,16 @@
 {
  "cell": [
-  136,
+  144,
   218
  ],
  "cols": 8,
  "rows": 5,
  "atlas": [
-  1088,
+  1152,
   1090
  ],
  "pivot_px": [
-  68,
+  72,
   209
  ],
  "clips": {
@@ -49,7 +49,7 @@
   "front": {
    "dir": "views/front/",
    "cell": [
-    136,
+    144,
     218
    ],
    "mirror_of": null
@@ -57,7 +57,7 @@
   "34": {
    "dir": "views/34/",
    "cell": [
-    136,
+    144,
     218
    ],
    "mirror_of": null
@@ -65,16 +65,19 @@
   "back": {
    "dir": "views/back/",
    "cell": [
-    136,
+    144,
     218
    ],
    "mirror_of": null
   }
  },
  "view_rule": "angle = camera direction relative to the enemy facing (+Z): |a|<=60 front, 60-120 34 (mirror x for the other side), >120 back; missing views fall back to the nearest",
- "pivot_rule": "v49 repack: shared cell for all views; pivot = feet line (lowest solid idle row) x robust both-feet stance centre (15% band, largest contact blobs, per-clip then across-clip median; stance.py); >=8 px margin round every non-death frame incl. hit sparks",
+ "pivot_rule": "v54 repack: shared cell; loco=feet (bone_file minimax feet\u2194torso) / guard\u22640.15m / chain_lady torso; collapsed re-centred on torso; \u22658 px margin",
  "faces": "left",
  "faces_note": "34/side art faces image-LEFT: show un-mirrored when the camera sees the character moving screen-left (mir = faces===\"left\" ? rel>0 : rel<0)",
  "figure_height_m": 1.85,
- "height_m": 2.145
+ "height_m": 2.145,
+ "phone": {
+  "note": "views/<v>/phone/ has the same frames.json/maps with cells <=128 px; load dir+view.dir+\"phone/\""
+ }
 }

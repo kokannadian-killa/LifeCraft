@@ -1,0 +1,35 @@
+{
+ "clips": {
+  "circle": {
+   "start": 0,
+   "count": 8,
+   "fps": 8,
+   "loop": true
+  }
+ },
+ "cell": [
+  128,
+  128
+ ],
+ "cols": 8,
+ "rows": 1,
+ "atlas": [
+  1024,
+  128
+ ],
+ "pivot_px": [
+  64,
+  64
+ ],
+ "maps": {
+  "albedo": "atlas_albedo.webp",
+  "normal": "atlas_normal.webp",
+  "emissive": "atlas_emissive.webp"
+ },
+ "additive": false,
+ "height_m": 1.2,
+ "thumb_clip": "circle",
+ "notes": "v63 raven circling, seen from directly below (looking up), 8 frames = one full counter-clockwise orbit (radius 26px around the cell centre) with 2 wingbeats; silhouette from free GenerateImage (gen 618a301682d859c6), procedural orbit/flap (artbot_tmp/v63/fx.py). Pivot = orbit centre. Flat normal; no emissive.",
+ "faces": "up",
+ "view": "below"
+}
