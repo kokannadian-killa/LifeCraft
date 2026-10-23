@@ -73,17 +73,18 @@ def run(port):
         STEP = 1000 / 12
         pg.evaluate("(()=>{const rn=performance.now.bind(performance); window.__vt=rn(); performance.now=()=>(window.__vt+=0.02);})()")
         follow, flock, log = [], [], []; fc = None; gc = None; t0 = time.time()
-        best_perch = None
+        best_perch = None; last_im = None
         while len(log) < NF and time.time() - t0 < 3300:
             pg.evaluate("new Promise(r=>{__vt+=%f; requestAnimationFrame(()=>requestAnimationFrame(()=>r()))})" % STEP)
             smp = pg.evaluate(SAMPLE)
             if not smp: break
             png = None
-            for _try in range(3):  # a slow compositor frame can stall one screenshot; don't lose the whole shoot
-                try: png = pg.screenshot(type='png', animations='allow', timeout=90000); break
-                except Exception as e: print('screenshot retry', len(log), repr(e)[:80], flush=True)
-            if png is None: print('screenshot gave up at frame', len(log), '- writing what we have', flush=True); break
-            im = Image.open(io.BytesIO(png)).convert('RGB'); W, H = im.size
+            if last_im is None or len(log) % 3 == 0 or smp['birds'][0]['mode'] == 'perched' and smp['birds'][0]['clip'] == 'perch_idle':
+                for _try in range(2):  # the compositor stalls screenshots under the chase render; in-game view is sampled every 3rd frame
+                    try: png = pg.screenshot(type='png', animations='allow', timeout=45000); break
+                    except Exception as e: print('screenshot retry', len(log), repr(e)[:60], flush=True)
+            if png is None and last_im is None: print('screenshot gave up at frame', len(log), flush=True); break
+            im = Image.open(io.BytesIO(png)).convert('RGB') if png else last_im; last_im = im; W, H = im.size
             b0 = smp['birds'][0]; x, y = b0['sx']
             du = pg.evaluate(CHASE, [0, CW, CH, 1 if not follow else 0.35])
             follow.append(Image.open(io.BytesIO(base64.b64decode(du.split(',')[1]))).convert('RGB'))
