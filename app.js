@@ -553,7 +553,7 @@ const mossOffers = [
 const NPCS = [
   {
     id: "sera",
-    villager: "assets/npc-sera.png",
+    villager: "assets/npc-sera.webp",
     figure: "assets/char-knight-f-30.png",
     name: "Sera Voss",
     role: "Hearth keeper",
@@ -579,7 +579,7 @@ const NPCS = [
   },
   {
     id: "brann",
-    villager: "assets/npc-brann.png",
+    villager: "assets/npc-brann.webp",
     figure: "assets/char-barb-40.png",
     name: "Brann Hale",
     role: "Quiet smith",
@@ -605,7 +605,7 @@ const NPCS = [
   },
   {
     id: "ilya",
-    villager: "assets/npc-ilya.png",
+    villager: "assets/npc-ilya.webp",
     figure: "assets/char-sorc-f-30.png",
     name: "Ilya Page",
     role: "Night reader",
@@ -630,7 +630,7 @@ const NPCS = [
   },
   {
     id: "warden",
-    villager: "assets/npc-warden.png",
+    villager: "assets/npc-warden.webp",
     figure: "assets/char-assassin-40.png",
     name: "Warden Ash",
     role: "Road warden",
@@ -656,7 +656,7 @@ const NPCS = [
   },
   {
     id: "moss",
-    villager: "assets/npc-moss.png",
+    villager: "assets/npc-moss.webp",
     figure: "assets/char-necro-f-30.png",
     name: "Moss",
     role: "Raven keeper",
@@ -688,7 +688,7 @@ const NPCS = [
 const FOLK = [
   {
     id: "mara",
-    villager: "assets/npc-mara.png",
+    villager: "assets/npc-mara.webp",
     figure: "assets/char-barb-f-30.png",
     name: "Mara Voss",
     role: "Circle walker",
@@ -720,7 +720,7 @@ const FOLK = [
   },
   {
     id: "jon",
-    villager: "assets/npc-jon.png",
+    villager: "assets/npc-jon.webp",
     figure: "assets/char-knight-30.png",
     name: "Jon Hale",
     role: "Forge hand",
@@ -762,7 +762,7 @@ function friendSpeaker(name) {
     name: safe,
     role: "Someone you know",
     img: "assets/figure.jpg",
-    figure: "assets/npc-friend.png",
+    figure: "assets/npc-friend.webp",
     token: safe.split(" ")[0] + "'s knot",
     tokenText: "A knot from " + safe + ". A keepsake, not a score.",
     standing: { ask: "asked how they are", walk: "offered a walk together", later: "said you would write later", apart: "let them be", stepped: "stepped back" },
@@ -1776,7 +1776,7 @@ function glFigures() {
   });
   return out;
 }
-const WANDER_ART = ["assets/npc-friend.png", "assets/npc-mara.png", "assets/npc-jon.png", "assets/npc-brann.png", "assets/npc-moss.png"];
+const WANDER_ART = ["assets/npc-friend.webp", "assets/npc-mara.webp", "assets/npc-jon.webp", "assets/npc-brann.webp", "assets/npc-moss.webp"];
 function placeSprites(el, cam, me) {
   const layer = el.querySelector(".sprites");
   if (!layer) return;
@@ -2312,6 +2312,8 @@ function paintNote() {
 var ART_BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 var artGate = { settled: false };
 function artDeferred() { return !artGate.settled || (typeof gl3d !== "undefined" && gl3d.full); }
+// Lily perf: NPC portraits ship as WebP (~35 KB vs ~200 KB PNG); the PNG twins stay as the fallback for an <img> whose WebP fails.
+document.addEventListener("error", (e) => { const t = e.target; if (t && t.tagName === "IMG" && /assets\/npc-[a-z]+\.webp$/.test(t.src || "")) t.src = t.src.replace(/\.webp$/, ".png"); }, true);
 function asrc(url) { return artDeferred() ? `src="${ART_BLANK}" data-art="${url}"` : `src="${url}"`; }
 function artHydrate() { if (artDeferred()) return; document.querySelectorAll("img[data-art]").forEach((im) => { im.src = im.dataset.art; im.removeAttribute("data-art"); }); }
 function artSettle() { if (artGate.settled) return; artGate.settled = true; artHydrate(); }
@@ -2358,7 +2360,7 @@ function paintMarks() {
     return `<button class="npc bb ${met ? "met" : ""}" data-act="talk" data-id="${i.data.id}" data-mark="${esc((met && met.last) || "")}" title="${esc(phrase || i.data.role)}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><img src="${figureOf(i.data)}" alt="" decoding="async"><small>${esc(i.data.name)}</small></button>`;
   }).join("");
   const marks = LENS.map((p) => { const pt = project(p.lat, p.lng, z); return `<button class="node bb" data-act="lens-poi" data-id="${p.id}" style="left:${pt.x + ox}px;top:${pt.y + oy}px"><em></em><small>${esc(p.skin)}</small></button>`; }).join("");
-  const people = others().map((p) => { const pt = project(p.lat, p.lng, z); const who = speakerById(p.id); const fig = figureOf(who) || "assets/npc-friend.png"; return `<button class="npc folk bb" data-act="talk" data-id="${esc(p.id)}" style="left:${pt.x + ox}px;top:${pt.y + oy}px;--s:${sc}"><img src="${fig}" alt="" decoding="async"><small>${esc(p.name)}</small></button>`; }).join("");
+  const people = others().map((p) => { const pt = project(p.lat, p.lng, z); const who = speakerById(p.id); const fig = figureOf(who) || "assets/npc-friend.webp"; return `<button class="npc folk bb" data-act="talk" data-id="${esc(p.id)}" style="left:${pt.x + ox}px;top:${pt.y + oy}px;--s:${sc}"><img src="${fig}" alt="" decoding="async"><small>${esc(p.name)}</small></button>`; }).join("");
   const extra = [...EXTRA_MARKS.values()].map((m) => { const pt = project(m.lat, m.lng, z); return `<span class="extra-mark bb ${esc(m.className || "")}" data-kind="${esc(m.kind || "")}" data-mark-id="${esc(m.id)}" aria-hidden="true" style="left:${pt.x + ox}px;top:${pt.y + oy}px;--s:${sc}"><i></i></span>`; }).join("");
   const me = planePoint(stand().lat, stand().lng);
   el.querySelector(".marks").innerHTML = `${houses}${caches}${hordes}${life}${npcs}${people}${extra}<i class="range" data-range style="left:${me.x}px;top:${me.y}px"></i><span class="player-pin char bb" data-pin data-cls="${esc(state.className || "Pathfinder")}" style="left:${me.x}px;top:${me.y}px"><img class="fig" src="${charArt(state.className, state.level, state.gender)}" alt=""><small>${esc(state.name)}</small></span>${marks}`;
