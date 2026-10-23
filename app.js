@@ -1209,9 +1209,12 @@ window.lcPlayerLook = playerLook; // live source of truth for mapsprites.js (the
 function classAvatarArt(cls, gender, view) {
   const slug = AVATAR_SLUG[cls];
   const name = !slug ? "avatar" : gender === "female" && !classAvatarArt.noF[slug] ? slug + "_f" : slug;
-  return `assets/sprites/player/${name}/views/${view || "back"}/sprite.png`;
+  // r8b: ArtBot v63 WebP (sprite.png ~430 KB -> sprite.webp ~50 KB, phone/sprite.webp ~10 KB); PNG when the WebP 404s / won't decode
+  const dir = `assets/sprites/player/${name}/views/${view || "back"}/`, webp = dir + (classAvatarArt.phone() ? "phone/" : "") + "sprite.webp";
+  return classAvatarArt.noWebp[webp] ? dir + "sprite.png" : webp;
 }
-classAvatarArt.noF = {};
+classAvatarArt.noF = {}; classAvatarArt.noWebp = {};
+classAvatarArt.phone = () => { if (classAvatarArt.ph == null) { try { classAvatarArt.ph = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) <= 820; } catch { classAvatarArt.ph = false; } } return classAvatarArt.ph; };
 function charArt(cls, level, gender) {
   // Pick the highest art tier the level has reached; every key in the map is a real file (10..80, 100 = top art).
   const pick = Math.max(10, Number(level) || 0);
@@ -2180,7 +2183,7 @@ function applyCamera() {
     const face = !moving || Math.abs(rel) < 35 ? "away" : Math.abs(rel) > 145 ? "toward" : rel < 0 ? "left" : "right";
     const view = face === "away" ? "back" : face === "toward" ? "front" : "side", look = playerLook();
     const src = classAvatarArt(look.cls, look.gender, view);
-    if (!img.onerror) img.onerror = () => { const m = /player\/(\w+)_f\//.exec(img.dataset.want || ""); if (m) { classAvatarArt.noF[m[1]] = true; img.dataset.want = ""; } };
+    if (!img.onerror) img.onerror = () => { const w = img.dataset.want || ""; if (/\.webp$/.test(w)) { classAvatarArt.noWebp[w] = true; img.dataset.want = ""; return; } const m = /player\/(\w+)_f\//.exec(w); if (m) { classAvatarArt.noF[m[1]] = true; img.dataset.want = ""; } };
     if (img.dataset.want !== src) { img.dataset.want = src; img.setAttribute("src", src); }
     hero.dataset.view = view;
     hero.dataset.face = face;
