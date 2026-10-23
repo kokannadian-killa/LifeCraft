@@ -1,0 +1,182 @@
+{
+ "label": "r8b-phone",
+ "ts": "20261022-221622",
+ "root": "/workspace/lifecraft/web-mapbot",
+ "commit": "becb322ef r8b: raven flock prep (ravens3d.js): Catmull-Rom loops, turn-rate banking, flap/",
+ "spot": "lee_ridge",
+ "zoom_at": "ready",
+ "runs": [
+  {
+   "tag": "phone-cold",
+   "profile": "phone",
+   "spot": "lee_ridge",
+   "error": "TimeoutError: Page.wait_for_function: Timeout 240000ms exceeded.",
+   "milestones_ms": {
+    "shell": 1459,
+    "tile1": 2062,
+    "gl_import": 2069,
+    "fcp": 1540,
+    "gl_mod": 4528,
+    "spr_manifest": 4532
+   },
+   "zoom_asked_ms": 1459,
+   "stats": null,
+   "gls": null,
+   "build_ms": null,
+   "long_tasks": {
+    "n": 54,
+    "total_ms": 7847,
+    "max_ms": 516,
+    "to_playable_ms": 7847,
+    "top": [
+     [
+      779,
+      516
+     ],
+     [
+      8177,
+      356
+     ],
+     [
+      161283,
+      354
+     ],
+     [
+      209284,
+      332
+     ],
+     [
+      169286,
+      309
+     ],
+     [
+      57283,
+      282
+     ],
+     [
+      4214,
+      276
+     ],
+     [
+      49283,
+      251
+     ],
+     [
+      25282,
+      233
+     ],
+     [
+      1674,
+      229
+     ],
+     [
+      73283,
+      219
+     ],
+     [
+      129283,
+      215
+     ]
+    ]
+   },
+   "gl": {
+    "compileMs": 0,
+    "linkMs": 0,
+    "nCompile": 0,
+    "nLink": 0,
+    "texMs": 0,
+    "nTex": 0,
+    "progParamMs": 0
+   },
+   "tex_big": [],
+   "tex_big_total_ms": 0,
+   "network": {
+    "other": {
+     "n": 1,
+     "kb": 2.0,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 0.17
+    },
+    "fonts": {
+     "n": 3,
+     "kb": 58.4,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 2.45
+    },
+    "css": {
+     "n": 3,
+     "kb": 39.4,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 0.46
+    },
+    "js": {
+     "n": 27,
+     "kb": 507.5,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 4.16
+    },
+    "images-other": {
+     "n": 23,
+     "kb": 6824.2,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 25.73
+    },
+    "osm-data": {
+     "n": 4,
+     "kb": 442.1,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 5.11
+    },
+    "sprite-atlases": {
+     "n": 1,
+     "kb": 9.8,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 3.22
+    },
+    "osm-raster-tiles": {
+     "n": 30,
+     "kb": 762.8,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 2.43
+    },
+    "sprite-json": {
+     "n": 1,
+     "kb": 17.1,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 4.0
+    },
+    "json-other": {
+     "n": 1,
+     "kb": 1.4,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 4.75
+    }
+   },
+   "requests": 96,
+   "kb_total": 8664.7,
+   "errors": [],
+   "page_err": null,
+   "wall_s": 240.3
+  }
+ ]
+}

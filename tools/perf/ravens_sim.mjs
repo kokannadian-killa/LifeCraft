@@ -15,6 +15,9 @@ const fakeBB = () => { const b = { t: 0, clip: null, view: "side", mir: false, r
     b.view = RV.BANDS.find(([, hi]) => ad < hi)[0]; b.mir = (b.view === "side" || b.view === "34") && rel > 0; } this.index(); }, release() {} }; return b; };
 const R = { occ: [{ top: 6, tx: 10, ty: 4, cx: 10, cy: 4 }], fences: [[[-10, -8], [10, -8]]], bbTrees: null };
 const F = RV.makeFlock(R, { add() {} }, { x: 0, y: 0 }, 3, {}, 0.37, () => fakeBB());
+// ANCHOR=1: every perch gets a fake card with two perch_px anchors on its camera-facing plane (moves as the card turns)
+if (process.env.ANCHOR) for (const p of F.perches) { const it = { x: p.x, y: p.y }; p.card = { it, g: { userData: { anchorsOf: (q, cx, cy) => { const a = Math.atan2(cy - q.y, cx - q.x), ux = -Math.sin(a), uy = Math.cos(a); return [[q.x + ux * 0.6, q.y + uy * 0.6, p.z + 0.3], [q.x - ux * 0.4, q.y - uy * 0.4, p.z - 0.2]]; } } } }; }
+let ancN = 0, ancErr = 0;
 RV.RCFG.perchAfter = [2, 5]; RV.RCFG.perchFor = [4, 7];
 const log = {}, SW = {}; const ART = 0.585; let rollStep = 0, rollAt = '', sideBank = 0; let slip = 0, slipN = 0, bad = 0, maxJump = 0, jumpAt = "", maxYaw = 0, yawAt = "", slide = 0, bankWrong = 0, seamBad = 0;
 const prev = F.birds.map((B) => ({ c: B.b.curAnim, p: B.pos.slice(), f: 0, h: B.head }));
@@ -24,6 +27,7 @@ for (let i = 0; i < 60 * 240; i++) { RV.tickFlock(F, dt, CAM, false);
   F.birds.forEach((B, k) => { const np = B.b.node.position; if (B._rp) { const j = Math.hypot(np.x - B._rp[0], np.y - B._rp[1], np.z - B._rp[2]); if (j > rJump) { rJump = j; rJumpAt = (B._rm || '') + '>' + B.mode; } } B._rp = [np.x, np.y, np.z]; B._rm = B.mode;
     if (B.mode !== 'perched') { const g = Math.hypot(np.x - CAM.x, np.y - CAM.y, np.z - CAM.z); camMin[B.mode] = Math.min(camMin[B.mode] ?? Infinity, g); }
     const b = B.b, P = prev[k], c = b.curAnim, f = b.index() - b.clip.start;
+    if (process.env.ANCHOR && B.mode === 'perched' && B.tgt && B.tgt.ai != null) { const A = RV.anchorFor(B.perch, CAM, 0, 0, 0, B.tgt.ai); ancN++; ancErr = Math.max(ancErr, Math.hypot(B.pos[0] - A.x, B.pos[1] - A.y, B.pos[2] - A.z)); }
     log[B.mode + ":" + c] = (log[B.mode + ":" + c] || 0) + 1; if (B.pos.some((v) => !isFinite(v))) bad++;
     const j = Math.hypot(B.pos[0] - P.p[0], B.pos[1] - P.p[1], B.pos[2] - P.p[2]); if (j > maxJump) { maxJump = j; jumpAt = P.c + ">" + c + " " + B.mode; }
     { const y = Math.abs(Math.atan2(Math.sin(B.head - P.h), Math.cos(B.head - P.h))) / dt; if (process.env.YAWDBG && i > 2 && B.mode !== "perched" && y > 4) console.log("yaw", y.toFixed(1), (P.m||"") + ">" + B.mode, c, (B.s||0).toFixed(2), B.path ? B.path.len.toFixed(2) : "-", B.pos.map((v) => v.toFixed(2)).join(","));
@@ -42,6 +46,7 @@ for (let i = 0; i < 60 * 240; i++) { RV.tickFlock(F, dt, CAM, false);
     if (c !== P.c) { const kk = P.c + "(" + P.f + ")>" + c + "(" + f + ")"; SW[kk] = (SW[kk] || 0) + 1;
       if ((P.c === "flap" && c === "glide") && ![3, 4, 13, 14].includes(P.f)) seamBad++; }
     P.c = c; P.p = B.pos.slice(); P.f = f; P.h = B.head; P.m = B.mode; }); }
+if (process.env.ANCHOR) console.log("anchor perched ticks", ancN, "max |pos-anchor| m", ancErr.toFixed(3));
 console.log(JSON.stringify(log)); console.log("NaN", bad, "maxJump/tick m", maxJump.toFixed(3), jumpAt, "hopSlide", slide, "bankWrong", bankWrong, "flap>glide off-seam", seamBad, "maxYaw rad/s (flight)", maxYaw.toFixed(2), yawAt, "sideslip>0.25 ticks", slipN, "max", slip.toFixed(2), "rollStep rad/tick", rollStep.toFixed(3), rollAt, "drawnJump/tick m", rJump.toFixed(3), rJumpAt, "camMin m (drawn)", JSON.stringify(Object.fromEntries(Object.entries(camMin).map(([k, v]) => [k, +v.toFixed(2)]))));
 const top = Object.entries(SW).sort((a, b) => b[1] - a[1]); console.log(top.slice(0, 40).map(([k, v]) => k + " x" + v).join("\n"));
 process.exit(bad || slide || bankWrong || seamBad ? 1 : 0);

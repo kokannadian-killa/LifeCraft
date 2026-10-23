@@ -60,7 +60,7 @@ VISDEF = """(async()=>{const m=await import('./realm3d.js'),R=m.api().R,T=m.api(
 PICK = """(async (args)=>{const [allowPlaced]=args; const m=await import('./realm3d.js'),R=m.api().R,T=m.api().THREE,rv=await import('./ravens3d.js'),C=__lcJuice.circ; if(!C||!C.flock) return null;
  const F=C.flock, par=F.birds[0].node.parent; par.updateMatrixWorld(true); R.camera.updateMatrixWorld(true);
  const cw=par.worldToLocal(R.camera.getWorldPosition(new T.Vector3()));
- const land=(p)=>{let x=p.x,y=p.y; if(p.cam){const a=Math.atan2(cw.y-y,cw.x-x); x+=Math.cos(a)*p.cam; y+=Math.sin(a)*p.cam;} return [x,y,p.z];};
+ const land=(p)=>rv.perchContact(p,cw); // the game's own landTarget (camera offset + perch_px anchor when the art has one)
  const cands=F.perches.map(p=>({p,placed:false}));
  // shoot-only placed perches: every real perch (roof / fence / dead tree) within 40 m of the chest that the flock does not have
  // (the flock's own list is built once at spawn and can miss trees whose sprite was not loaded yet); ground spots by the chest last
