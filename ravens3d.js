@@ -25,7 +25,7 @@ export const RCFG = {
   refFly: 4.0, refGlide: 4.0, perchR: 30, perchAfter: [7, 16], perchFor: [4, 8], landDecel: 2.2, landV: 1.1, touchV: 0.7,
   artRoll: 0.585, trueRoll: [0.3, 1.4], rim: 0.22, rimCol: [0.32, 0.38, 0.55], rimFlat: 0.08, perchDistM: 8, perchOffW: 3, perchTop: 2, artRollV: { front: { bank_left: 0.576, bank_right: -0.579 }, "34": { bank_left: 0.558, bank_right: -0.924 }, back: { bank_left: -0.594, bank_right: 0.594 } }, anchorCam: 0.3, bankArtMirrored: true, bankOn: 0.34, bankOff: 0.24, rollGain: 1, screenRollSign: 1, heightScale: 1.25,
   hopDist: [0.12, 0.3], hopTurn: 0.9, belowEl: [1.05, 0.92], actPlan: null, perchPick: null, camKeep: 6, camKeepR: 12, perchCamMin: 7, keepFade: 8, keepFloor: 1.2,
-  occR: 45, occPad: 0.3, occTop: 6, occW: 2.5, climbBend: 0.6, climbBendW: 1.5, acrossD: 5, acrossW: 1.5, bendMax: 0.9, xfade: 0.15, defringe: 0.55, settleRel: [1.0, 2.2], offW: 0.5, scrX: 0.85, scrY: 0.8
+  occR: 45, occPad: 0.3, occTop: 6, occW: 2.5, climbBend: 0.6, climbBendW: 1.5, acrossD: 5, acrossW: 1.5, bendMax: 0.9, xfade: 0.12, defringe: 0.55, settleRel: [1.0, 2.2], offW: 0.5, scrX: 0.85, scrY: 0.8
 };
 // v65 view bands (|angle| between heading and camera): front <= 30, 34 30-70, side 70-150, back > 150 deg
 export const BANDS = [["front", 0.52], ["34", 1.22], ["side", 2.62], ["back", 9]];

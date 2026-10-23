@@ -339,7 +339,7 @@ export function makeBillboard(def, opts = {}) {
     const gm = gh.m.material; for (const k of ["map", "normalMap", "emissiveMap"]) { if (gm[k]) gm[k].dispose(); gm[k] = T[k] ? T[k].clone() : null; }
     gm.emissive.setHex(T.emissiveMap ? 0xffffff : 0x120202); gm.needsUpdate = true;
     gh.m.scale.copy(mesh.scale); gh.m.position.copy(mesh.position); gh.t = opts.xfade; gm.opacity = 1; if (!gh.m.parent) tilt.add(gh.m); };
-  const fade = (dt) => { if (!gh || !gh.m.parent) return; gh.t -= dt; if (gh.t <= 0) { tilt.remove(gh.m); return; } const k = gh.t / opts.xfade; gh.m.material.opacity = k * k * (3 - 2 * k); };
+  const fade = (dt) => { if (!gh || !gh.m.parent) return; gh.t -= dt; if (gh.t <= 0) { tilt.remove(gh.m); return; } const k = gh.t / opts.xfade; gh.m.material.opacity = k * k; }; // fast-out: a half-faded double exposure (side vs 3-4 head) reads worse than a short one
   const swap = (k, sh) => { // switch atlas (view / direction); materials per sheet are built once and kept
     if (k === curKey) return; snap(); let s = sheetT.get(k);
     if (!s) { const T2 = tex(sh), m2 = prep(mkMat(T2), T2); s = { T: T2, mat: m2 }; sheetT.set(k, s); }
