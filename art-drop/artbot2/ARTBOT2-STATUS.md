@@ -228,3 +228,18 @@ props_v7.png, props_v7_detail.png, props_v6_vs_v7.png (v6 and v7 side by side, 3
 - Faces: 'right' is confirmed for 34/side. Faces is set on every Artbot2 frames.json (tools/artbot2/add_faces.py).
 - merge_manifest.py: merges by key with author ownership and takes --side.
 - Validator 0/0; scene check (scene_v14_*) 0 errors. Sheets: _contact/anims_v14_walk.png, _contact/<char>_walk_v14.gif, _contact/buildings_v14.png. Notes: art-drop/_artbot2/v14/README.md.
+
+## v15 — 2026-10-22 (upright necro/sorc walks, feet lock, necromancer_f attack ring, colour grade, .pyc cleanup)
+- Base is ArtBot's e52dfb41. The 4 player atlases were already identical to it.
+- Walk tiles 6-13 re-baked (src/anim_v15_ab2.py, pipeline src/run_v15.sh):
+  - Hips and legs are upright. Legs and hem move by translation; only the spine bends.
+  - Necromancer lean is 9.2° max (necromancer_f 8.3°). Sorcerer lean is 1.2° max (sorcerer_f 0.9°).
+  - Side overlap vs frame 0: necromancer 0.586, necromancer_f 0.581, sorcerer 0.593, sorcerer_f 0.555.
+  - 34 overlap: 0.611 / 0.524 / 0.678 / 0.658.
+  - Every walk tile is feet-locked to idle in all views (offset 0-1; the sorcerer side tile 12 float of 13/12 px is fixed).
+- necromancer_f attack 25-27: the ground ring is flattened and sits on the ground line, and the body is locked. Offsets went from -2..-4 to 0-1 in all 4 views.
+- Colour (src/grade_v15_ab2.py): all tiles of the 4 characters (full + phone) are Lab-matched to the barbarian/assassin/holy_knight midtones and the green cast is removed. Emissive glow and green magic are protected. The v14 sorcerer lift is dropped (attack restored from 1e07a6a).
+- git rm of the 2 __pycache__ .pyc files; __pycache__/ added to .gitignore.
+- Validator 0/0; scene check (scene_v15_*) 0 errors.
+- Sheets: _contact/anims_v15_walk.png, _contact/<char>_walk_v15.gif, _contact/lineup_v15.png.
+- Notes: art-drop/_artbot2/v15/README.md.
