@@ -451,3 +451,4 @@ Preview: assets/previews/v53_pivots.jpg.
   ravens/raven_circle: 8 frames 128 cells, seen from below, one CCW orbit r=26 px with 2 wingbeats (span foreshortening), pivot = orbit centre; flat normal. GenerateImage 618a301682d859c6 + procedural orbit.
   fx/area_banner: ornament 512x64 + @2x 1024x128, transparent, exact mirror (max diff 0), tinted #dccba4 (banner text). GenerateImage 0030de26609b6bc3; arms stretched about 2.3x horizontally to fit 8:1.
   Preview: previews/v63_mapbot_fx.jpg. Tools: artbot_tmp/v63/{speed1,speed2,ktx,fx,prev}.py. manifest backup artbot_tmp/v63/manifest.json.bak.
+- v63 correction: GPU RGBA8 total for the KTX2 set is ~582 MB (base levels, no mips), not ~566; transcoded ~146 MB.
