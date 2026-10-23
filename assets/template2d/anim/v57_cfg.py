@@ -54,3 +54,16 @@ CFG['assassin_f']={
    '34':{'idle':BREATH,'walk':walk4(),'run':run6(7,(0,4,7)),'attack':attack('34',isx=.86)},
    'back':{'idle':BREATH,'walk':walk4(),'run':run6(0,(0,4,7)),'attack':attack('back',isx=.8)}},
   'note':'v57: low crouched prowl walk/run (side 8 keys rd1 ru1 q1 q2 rd2 ru2 q3 q4 from 2 GenerateImage strips; front = hands-together sneak) + double-dagger cross-slash for all 4 views from GenerateImage 4-pose strips; idle = crisp sprite.png breathing; run = prowl keys + lean/lift'}
+_A4=('windup','mid','impact','recover')
+CFG['holy_knight']={
+  'scale':{'side':144/550,'front':144/605,'34':144/598,'back':144/598},
+  # per-strip size match via the halo-ring diameter (side std 101 px, side d/u strip 109, attack strips 81-99)
+  'kmul':{**{f'side_{k}':101/109 for k in ('d1','u1','d2','u2')},**{f'side_{k}':101/98 for k in ('s1','k1','s2','cr')},**{f'side_{k}':101/81 for k in _A4},
+          **{f'34_{k}':109/82 for k in _A4},**{f'front_{k}':108/94 for k in _A4},**{f'back_{k}':120/99 for k in _A4}},
+  'plan':{
+   'side':{'idle':BREATH,'walk':[('s1',1,1,3,0),('c1',.985,1,0,0),('p1',1,1,0,0),('k1',1,1.1,-3,0),('c2',1,1,-3,0),('c2',.955,1.01,-5,0),('p2',1,1,0,0),('u2',1,1,0,0)],
+           'run':[('c1',.97,1,4,0),('p1',1,1,4,3),('u1',1.01,1,4,6),('c2',.97,1,4,0),('p2',1,1,4,3),('u2',1.01,1,4,6)],'attack':attack('side',isx=.9)},
+   'front':{'idle':BREATH,'walk':walk4(.97,1.01),'run':run6(0,(0,3,6)),'attack':attack('front')},
+   '34':{'idle':BREATH,'walk':walk4(.97,1.01),'run':run6(4,(0,3,6)),'attack':attack('34',isx=.9)},
+   'back':{'idle':BREATH,'walk':walk4(.97,1.01),'run':run6(0,(0,3,6)),'attack':attack('back',recover='mid')}},
+  'note':'v57: upright heavy armoured march (side 8 keys c1 d1 p1 u1 c2 d2 p2 u2 from 2 GenerateImage strips, shield carried on the near arm as on-model) + shield-braced longsword attack (shield up, wind-up high, overhead diagonal slash, guard recover) for all 4 views; idle = crisp sprite.png breathing; run = march keys + small lean/lift (heavy)'}

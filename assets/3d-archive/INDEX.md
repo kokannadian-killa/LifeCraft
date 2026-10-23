@@ -22,3 +22,4 @@ Git: branch artbot in /workspace/lifecraft/web-art (assets/art3d) holds v3 (11bc
 - v57 barbarian_f: idle/walk/run/attack x4 views rebuilt from GenerateImage strips (side walk 8 keys, IoU<=0.588, c2 = shoulder-carry); phone re-derived; previews/v57_barbarian_f_anim.gif/.jpg
 - v57 assassin: low crouched prowl walk/run + double-dagger cross-slash x4 views from GenerateImage strips (side walk 8 keys, IoU<=0.566); phone re-derived; previews/v57_assassin_anim.gif/.jpg
 - v57 assassin_f: crouched prowl walk/run + double-dagger cross-slash x4 views from GenerateImage strips (side walk 8 keys, IoU<=0.592); phone re-derived; previews/v57_assassin_f_anim.gif/.jpg
+- v57 holy_knight: upright heavy armoured march + shield-braced longsword attack x4 views from GenerateImage strips (side walk 8 keys, IoU<=0.596; halo glow-disc cleared to the on-model ring); phone re-derived; previews/v57_holy_knight_anim.gif/.jpg

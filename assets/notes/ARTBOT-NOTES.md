@@ -363,3 +363,22 @@ Preview: assets/previews/v53_pivots.jpg.
   - Back: strip cb0b82b8, which is upright. Gens 64a52f9e and c735caf6 were rejected because they copied the male body.
 - **Unchanged.** Same cell 96x168, pivot [48,164], clips, maps and schema. Phone re-derived.
 - **Preview.** assets/previews/v57_assassin_f_anim.jpg/.gif.
+
+### holy_knight
+- **Side walk.** An upright heavy armoured march with 8 keys: s1 (long stride, +3°), c1, p1, k1 (knee raised, sx 1.1, -3°), c2 (-3°), a squashed c2 (-5°), p2 and u2. They come from 2 GenerateImage strips:
+  - 649ad369: standing scale ref plus contact/passing.
+  - d8903ee5: long-stride / knee-up march.
+  - IoU vs f0 = [1, .56, .55, .52, .58, .60, .55, .57], max 0.596 ≤ 0.6.
+- **Rejected walk keys.**
+  - 61390747 (d/u strip): every key sat at IoU ≥ .64.
+  - The deep crouch "cr" read wrong for an upright knight.
+- **Shield.** It stays on the near arm, as in the side turnaround and sprite. Every gen asked to push it "in front" but still drew it on the near arm, so it is kept on-model. In the 34 and front views the shield is held forward across the body.
+- **Shield-braced longsword attack.** Shield up, sword wound high, overhead, a diagonal slash down to the left, then a guard with the sword upright behind the shield. Strips:
+  - 997ced79 (side; cuts [575], the neighbour's scabbard tip and boot fragment removed)
+  - 52b98835 (34, faces left)
+  - 9d40810b (front)
+  - 2270e4d5 (back): mirrored with the new v57_keys `flip` option so the shield sits on the on-model arm, cuts [270]. Its 4th figure had turned to the front and is skipped; recover = mid.
+- **Size match.** Per-strip kmul is set from the halo-ring diameter.
+- **Halo fix.** The gens paint the halo as a filled warm glow disc. The new v57_keys `halo_hollow` and `keep_bg_holes` options clear the glow inside each ring ellipse, keeping the ring and the helmet, so it matches the hollow on-model halo. Both options are opt-in, so older classes are unchanged.
+- **Unchanged.** Cell 112x176, pivot [56,165], clips, maps and schema. Phone re-derived.
+- **Preview.** assets/previews/v57_holy_knight_anim.jpg/.gif.

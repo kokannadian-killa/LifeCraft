@@ -21,10 +21,27 @@ only=sys.argv[3:]
 for e in cfg:
     if only and e['file'] not in only: continue
     f=glob.glob(f"{ATT}/{e['file']}*.jpg")[0]; names=e['names']; N=len(names)
-    rgb=np.array(Image.open(f).convert('RGB')); A=cutout.matte(rgb)
+    rgb=np.array(Image.open(f).convert('RGB'))
+    if e.get('flip'): rgb=np.ascontiguousarray(rgb[:,::-1])   # mirrored gen (shield on the wrong arm): names still left->right after the flip
+    A=cutout.matte(rgb)
     S=A>.5; H=nd.binary_fill_holes(S)&~S; lb,k=nd.label(H)
     if k:
-        sz=nd.sum(H,lb,range(1,k+1)); A=np.where(np.isin(lb,1+np.where(sz<S.sum()*.004/N)[0]),1.,A)
+        sz=nd.sum(H,lb,range(1,k+1)); small=sz<S.sum()*.004/N
+        if e.get('keep_bg_holes'):   # halo-ring interiors: a small hole whose colour is the flat backdrop stays transparent
+            bg=np.median(np.concatenate([rgb[:8].reshape(-1,3),rgb[-8:].reshape(-1,3)]),0)
+            for i in np.where(small)[0]:
+                if np.abs(rgb[lb==i+1].astype(float).mean(0)-bg).max()<22: small[i]=False
+        A=np.where(np.isin(lb,1+np.where(small)[0]),1.,A)
+    if e.get('halo_hollow'):   # the gen paints the halo as a warm glow DISC; the on-model halo is a hollow ring -> clear the glow inside each ring ellipse
+        fr=rgb.astype(float); R,G,B=fr[...,0],fr[...,1],fr[...,2]; L=(R+G+B)/3
+        ring=(R>165)&(R-B>70)&(G>110); rl,rk=nd.label(nd.binary_dilation(ring,iterations=2)); yy,xx=np.mgrid[:A.shape[0],:A.shape[1]]
+        glow=(L>135)&(R-B>12)&(R-B<=70)&(np.abs(R-G)<45)
+        for sl in nd.find_objects(rl):
+            h,w=sl[0].stop-sl[0].start,sl[1].stop-sl[1].start
+            if h<30 or w<30: continue
+            cy,cx,ry,rx=(sl[0].start+sl[0].stop)/2,(sl[1].start+sl[1].stop)/2,h/2*.93,w/2*.93
+            cl=(((yy-cy)/ry)**2+((xx-cx)/rx)**2<1)&glow&~ring; gl,gk=nd.label(cl)
+            if gk: gs=nd.sum(cl,gl,range(1,gk+1)); A=np.where(np.isin(gl,1+np.where(gs>=150)[0]),0.,A)   # small glints on the helmet stay
     lb,k=nd.label(A>.5); W=A.shape[1]
     if e.get('cuts'):   # touching figures: split components at the given x lines (1280-px gen coords)
         band=np.searchsorted(np.array(e['cuts']),np.arange(W))[None,:]; lb=np.where(lb>0,lb*(len(e['cuts'])+1)+band,0); _,lb=np.unique(lb,return_inverse=True); lb=lb.reshape(A.shape); k=lb.max()
