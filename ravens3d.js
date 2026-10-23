@@ -24,7 +24,7 @@ export const RCFG = {
   bankGain: 1.5, bankMax: 0.62, bankEase: 5, pitchGain: 0.55, pitchMax: 0.2, turnR: 2.6, maxYaw: 4.5, colorLift: 1.7, climbOn: 0.35, sinkOn: -0.3, flapEvery: [2.6, 5.5], flapFor: [0.9, 1.6],
   refFly: 4.0, refGlide: 4.0, perchR: 30, perchAfter: [7, 16], perchFor: [4, 8], landDecel: 2.2, landV: 1.1, touchV: 0.7,
   artRoll: 0.56, bankOn: 0.34, bankOff: 0.24, rollGain: 1, screenRollSign: 1, heightScale: 1.25,
-  hopDist: [0.12, 0.3], hopTurn: 0.9, belowEl: [1.05, 0.92], actPlan: null, perchPick: null
+  hopDist: [0.12, 0.3], hopTurn: 0.9, belowEl: [1.05, 0.92], actPlan: null, perchPick: null, camKeep: 6
 };
 // v65 view bands (|angle| between heading and camera): front <= 30, 34 30-70, side 70-150, back > 150 deg
 export const BANDS = [["front", 0.52], ["34", 1.22], ["side", 2.62], ["back", 9]];
@@ -156,35 +156,54 @@ function pathBend(P, skip = 0) {
     if (ph != null) w = Math.max(w, Math.abs(wrap(h - ph)) / 0.25); ph = h; }
   return w;
 }
-function landKnots(B, T, R, lead) {
+// closest approach of a path to the player's camera (3D, sampled every 0.5 m); Infinity without a camera
+function camGap(P, cam) { if (!cam) return Infinity; let g = Infinity; for (let d = 0; d <= P.len; d += 0.5) { const p = P.at(d).p; g = Math.min(g, Math.hypot(p[0] - cam.x, p[1] - cam.y, p[2] - (cam.z || 0))); } return g; }
+const camPen = (P, cam) => Math.max(0, RCFG.camKeep - camGap(P, cam)) * 4;
+// detour knot: the point of segment a->b nearest the camera, pushed out sideways to camKeep + 2 m (side picks the way round)
+function viaPoint(a, b, cam, side) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((cam.x - a[0]) * dx + (cam.y - a[1]) * dy) / L2));
+  const px = a[0] + dx * t, py = a[1] + dy * t, pz = a[2] + (b[2] - a[2]) * t, L = Math.sqrt(L2), nx = -dy / L * side, ny = dx / L * side, r = RCFG.camKeep + 2;
+  return [cam.x + nx * r, cam.y + ny * r, pz];
+}
+// arc-turn through optional detour knots, then on to the goal; returns knots and the exit state
+function arcVia(x, y, z, h, vias, tx, ty, tz, R) {
+  const k = []; for (const v of vias) { const A = arcTo(x, y, z, h, v[0], v[1], v[2], R); k.push(...A.k); const l = A.k.length ? A.k[A.k.length - 1] : [x, y, z]; h = Math.atan2(v[1] - l[1], v[0] - l[0]); k.push(v); [x, y, z] = v; }
+  const A = arcTo(x, y, z, h, tx, ty, tz, R); k.push(...A.k); return { k, x: A.x, y: A.y, z: A.z, h: A.h };
+}
+function landKnots(B, T, R, lead, side) {
   const [x, y, z] = B.pos, hx = Math.cos(B.head), hy = Math.sin(B.head), p1 = [x + hx * lead, y + hy * lead, z - 0.1];
-  const A = arcTo(p1[0], p1[1], p1[2], B.head, T.x, T.y, T.z + 1.2, R), c = A.k.length ? A.k[A.k.length - 1] : p1;
+  const vias = side && B.cam ? [viaPoint(p1, [T.x, T.y, T.z + 1.2], B.cam, side)] : [];
+  const A = arcVia(p1[0], p1[1], p1[2], B.head, vias, T.x, T.y, T.z + 1.2, R), c = A.k.length ? A.k[A.k.length - 1] : p1;
   // fly straight in from the end of the turn (fences / ridges too: a raven lands across a rail; hops then run along it)
   const head = Math.atan2(T.y - c[1], T.x - c[0]), o0 = rootEnd(B, "land", false) || [-0.8, 0, 0.5], S = offsetAt(T, head, o0), fx = Math.cos(head), fy = Math.sin(head);
   const D = Math.hypot(S[0] - c[0], S[1] - c[1]), a1 = Math.min(5, D * 0.6), a2 = Math.min(1.8, D * 0.3);
   return { head, k: [[x, y, z], p1, ...A.k, [S[0] - fx * a1, S[1] - fy * a1, S[2] + 1.1 * a1 / 5], [S[0] - fx * a2, S[1] - fy * a2, S[2] + 0.35 * a2 / 1.8], S] };
 }
-// approach: a few turn radii / lead-ins, keep the smoothest (no hairpins, no reversing on a kink)
+// approach: a few turn radii / lead-ins (and, near the player's camera, detours either side); keep the smoothest path
+// that stays camKeep clear of the camera (a raven never flies through the lens)
 function landPath(B, T) {
   let best = null;
-  for (const R of [RCFG.turnR, RCFG.turnR * 1.4, RCFG.turnR * 0.75]) for (const lead of [2, 3.5]) {
-    const c = landKnots(B, T, R, lead), P = makePath(c.k, false), w = pathBend(P, 0.3) + P.len * 0.01; if (!best || w < best.w) best = { w, P, head: c.head }; }
+  for (const side of [0, 1, -1]) { if (side && best && camGap(best.P, B.cam) >= RCFG.camKeep) break;
+    for (const R of [RCFG.turnR, RCFG.turnR * 1.4, RCFG.turnR * 0.75]) for (const lead of [2, 3.5]) {
+      const c = landKnots(B, T, R, lead, side), P = makePath(c.k, false), w = pathBend(P, 0.3) + P.len * 0.01 + camPen(P, B.cam); if (!best || w < best.w) best = { w, P, head: c.head }; } }
   T.head = best.head; return best.P;
 }
 function climbPath(B, E, head) {
   const fx = Math.cos(head), fy = Math.sin(head), e1 = [E[0] + fx * 1.4, E[1] + fy * 1.4, E[2] + 0.7];
   let best = null;
+  for (const side of [0, 1, -1]) { if (side && best && camGap(best.P, B.cam) >= RCFG.camKeep) break;
   for (let i = 0; i < 24; i++) { // join the loop where the climb-out bends least (the loop runs one way only)
     const s = B.loop.len * i / 24, Q = B.loop.at(s), q = Q.p, tq = Math.hypot(Q.t[0], Q.t[1]) || 1, qb = [q[0] - Q.t[0] / tq * 2, q[1] - Q.t[1] / tq * 2, q[2]];
-    const p2 = [E[0] + fx * 3.0, E[1] + fy * 3.0, Math.max(E[2] + 1.6, q[2] - 0.5)], A = arcTo(p2[0], p2[1], p2[2], head, qb[0], qb[1], qb[2], RCFG.turnR);
-    const s2 = s + 1.5, q2 = B.loop.at(s2).p, P = makePath([E, e1, p2, ...A.k, qb, q, q2], false), w = pathBend(P) + P.len * 0.08; // short climb-outs win unless they hairpin
-    if (!best || w < best.w) best = { w, P, s2 }; }
+    const p2 = [E[0] + fx * 3.0, E[1] + fy * 3.0, Math.max(E[2] + 1.6, q[2] - 0.5)], vias = side && B.cam ? [viaPoint(p2, qb, B.cam, side)] : [], A = arcVia(p2[0], p2[1], p2[2], head, vias, qb[0], qb[1], qb[2], RCFG.turnR);
+    const s2 = s + 1.5, q2 = B.loop.at(s2).p, P = makePath([E, e1, p2, ...A.k, qb, q, q2], false), w = pathBend(P) + P.len * 0.08 + camPen(P, B.cam); // short climb-outs win unless they hairpin
+    if (!best || w < best.w) best = { w, P, s2 }; } }
   B.joinS = best.s2 % B.loop.len; return best.P;
 }
 function startTakeoff(B) { B.tgt = Object.assign({}, B.tgt || {}, { x: B.pos[0], y: B.pos[1], z: B.pos[2], head: B.head }); B.mode = "takeoff"; B.tk = 0; B.b.noBelow = false; play(B, "takeoff", true, 0); B.b.rate = 1; }
 
 // advance one bird. cam = {x, y, z} world metres
 function tickBird(F, B, dt, cam, leaving) {
+  B.cam = cam;
   const b = B.b; let pos, tan, v = B.v0 * (1 + RCFG.wobble * Math.sin(F.t * 0.37 + B.wob) + 0.05 * Math.sin(F.t * 1.3 + B.wob * 2));
   if (leaving && B.mode === "perched") startTakeoff(B);
   if (B.mode === "perched") { tickPerched(F, B, dt); finish(B, B.pos, cam); return; }
