@@ -167,31 +167,42 @@ def run(port):
         pg.evaluate("(()=>{const rn=performance.now.bind(performance); window.__vt=rn(); performance.now=()=>(window.__vt+=0.02);})()")
         follow, flock, log = [], [], []; fc = None; gc = None; t0 = time.time()
         best_perch = None; last_im = None
+        crashed = None; seen_land = False; tko_end = None
         while len(log) < NF and time.time() - t0 < 3300:
-            pg.evaluate("new Promise(r=>{__vt+=%f; requestAnimationFrame(()=>requestAnimationFrame(()=>r()))})" % STEP)
-            smp = pg.evaluate(SAMPLE)
-            if not smp: break
-            png = None
-            if last_im is None or len(log) % 3 == 0 or smp['birds'][0]['mode'] == 'perched' and smp['birds'][0]['clip'] == 'perch_idle':
-                for _try in range(2):  # the compositor stalls screenshots under the chase render; in-game view is sampled every 3rd frame
-                    try: png = pg.screenshot(type='png', animations='allow', timeout=45000); break
-                    except Exception as e: print('screenshot retry', len(log), repr(e)[:60], flush=True)
-            if png is None and last_im is None: print('screenshot gave up at frame', len(log), flush=True); break
-            im = Image.open(io.BytesIO(png)).convert('RGB') if png else last_im; last_im = im; W, H = im.size
-            b0 = smp['birds'][0]; x, y = b0['sx']
-            du = pg.evaluate(CHASE, [0, CW, CH, 1 if not follow else 0.6, 1])
-            follow.append(Image.open(io.BytesIO(base64.b64decode(du['url'].split(',')[1]))).convert('RGB')); smp['chaseVis'] = du['vis']
-            fc = [x, y] if fc is None else [fc[0] * 0.75 + x * 0.25, fc[1] * 0.75 + y * 0.25]
-            pts = [b['sx'] for b in smp['birds'] if b['vis'] and 0 <= b['sx'][0] < W and 0 <= b['sx'][1] < H] or [[x, y]]
-            mx, my = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
-            gc = [mx, my] if gc is None else [gc[0] * 0.85 + mx * 0.15, gc[1] * 0.85 + my * 0.15]
-            gw, gh = 400, 300; gx = int(max(0, min(W - gw, gc[0] - gw / 2))); gy = int(max(0, min(H - gh, gc[1] - gh / 2)))
-            flock.append(im.crop((gx, gy, gx + gw, gy + gh)).resize((640, 480), Image.LANCZOS))
-            if b0['mode'] == 'perched' and b0['clip'] == 'perch_idle' and b0['f'] in (0, 1, 6, 7): best_perch = (follow[-1].copy(), im.copy(), x, y, b0)
-            log.append(smp)
-            if MODE == 'probe' or len(log) % 30 == 0:
-                print(len(log), 'b0', b0['mode'], b0['clip'], b0['f'], b0['view'], 'mir', b0['mir'], 'roll', b0['roll'], 'bank', b0['bank'], 'ppm %.0f' % b0['ppm'], 'calls', smp['calls'], 'real s', int(time.time() - t0), flush=True)
-        RUN = SHOTS / 'round9-ravens-runs' / (time.strftime('%Y%m%d-%H%M%S') + '-' + MODE); RUN.mkdir(parents=True, exist_ok=True); pre = 'round9-ravens'
+          # r9b: a renderer crash (box OOM under other agents' renders) keeps the frames shot so far (run dir '-partial', never published);
+          # a full run stops 40 samples after the first takeoff that follows a landing (all take beats shot, less time exposed to OOM)
+          if tko_end is not None and len(log) - tko_end >= 40 and os.environ.get('RAVENS_FULLLEN') != '1': print('take beats complete at', len(log), flush=True); break
+          try:
+              pg.evaluate("new Promise(r=>{__vt+=%f; requestAnimationFrame(()=>requestAnimationFrame(()=>r()))})" % STEP)
+              smp = pg.evaluate(SAMPLE)
+              if not smp: break
+              png = None
+              if last_im is None or len(log) % 3 == 0 or smp['birds'][0]['mode'] == 'perched' and smp['birds'][0]['clip'] == 'perch_idle':
+                  for _try in range(2):  # the compositor stalls screenshots under the chase render; in-game view is sampled every 3rd frame
+                      try: png = pg.screenshot(type='png', animations='allow', timeout=45000); break
+                      except Exception as e: print('screenshot retry', len(log), repr(e)[:60], flush=True)
+              if png is None and last_im is None: print('screenshot gave up at frame', len(log), flush=True); break
+              im = Image.open(io.BytesIO(png)).convert('RGB') if png else last_im; last_im = im; W, H = im.size
+              b0 = smp['birds'][0]; x, y = b0['sx']
+              du = pg.evaluate(CHASE, [0, CW, CH, 1 if not follow else 0.6, 1])
+              follow.append(Image.open(io.BytesIO(base64.b64decode(du['url'].split(',')[1]))).convert('RGB')); smp['chaseVis'] = du['vis']
+              fc = [x, y] if fc is None else [fc[0] * 0.75 + x * 0.25, fc[1] * 0.75 + y * 0.25]
+              pts = [b['sx'] for b in smp['birds'] if b['vis'] and 0 <= b['sx'][0] < W and 0 <= b['sx'][1] < H] or [[x, y]]
+              mx, my = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+              gc = [mx, my] if gc is None else [gc[0] * 0.85 + mx * 0.15, gc[1] * 0.85 + my * 0.15]
+              gw, gh = 400, 300; gx = int(max(0, min(W - gw, gc[0] - gw / 2))); gy = int(max(0, min(H - gh, gc[1] - gh / 2)))
+              flock.append(im.crop((gx, gy, gx + gw, gy + gh)).resize((640, 480), Image.LANCZOS))
+              if b0['mode'] == 'perched' and b0['clip'] == 'perch_idle' and b0['f'] in (0, 1, 6, 7): best_perch = (follow[-1].copy(), im.copy(), x, y, b0)
+              log.append(smp)
+              if MODE == 'probe' or len(log) % 30 == 0:
+                  print(len(log), 'b0', b0['mode'], b0['clip'], b0['f'], b0['view'], 'mir', b0['mir'], 'roll', b0['roll'], 'bank', b0['bank'], 'ppm %.0f' % b0['ppm'], 'calls', smp['calls'], 'real s', int(time.time() - t0), flush=True)
+              if b0['mode'] == 'land': seen_land = True
+              if seen_land and tko_end is None and len(log) > 1 and log[-2]['birds'][0]['mode'] == 'takeoff' and b0['mode'] != 'takeoff': tko_end = len(log)
+          except Exception as e:
+              crashed = repr(e)[:120]; print('shoot loop stopped at', len(log), crashed, flush=True); break
+        follow, flock = follow[:len(log)], flock[:len(log)]  # a crash between the appends leaves them one longer than log
+        if not log: ok('shoot produced frames', False, crashed); return
+        RUN = SHOTS / 'round9-ravens-runs' / (time.strftime('%Y%m%d-%H%M%S') + '-' + MODE + ('-partial' if crashed else '')); RUN.mkdir(parents=True, exist_ok=True); pre = 'round9-ravens'
         d = [int(STEP)] * len(follow)
         gf = [f.resize((640, 480), Image.LANCZOS) for f in follow]; gf[0].save(RUN / f'{pre}-follow.gif', save_all=True, append_images=gf[1:], duration=d, loop=0, optimize=True)
         flock[0].save(RUN / f'{pre}-ingame.gif', save_all=True, append_images=flock[1:], duration=d, loop=0, optimize=True)
@@ -214,16 +225,17 @@ def run(port):
         ppms = sorted(l['birds'][0]['ppm'] for l in log); med = ppms[len(ppms) // 2] if ppms else 0; near = [i for i, l in enumerate(log) if med and l['birds'][0]['ppm'] > 3 * med]
         san = {'frames': len(log), 'occluded': bad_occ[:40], 'bird_missing': bad_off[:40], 'ingame_off': ingame_off, 'perched_off': perch_off, 'near_cam': near[:40], 'ppm_med': round(med, 1), 'ppm_max': round(ppms[-1], 1) if ppms else 0}
         sane = bool(log) and not bad_occ and not bad_off and ingame_off <= 0.15 * len(log) and perch_off == 0 and not near
-        (RUN / 'sanity.json').write_text(json.dumps({'pass': sane, **san, 'pick': pk and pk['chosen']}))
+        (RUN / 'sanity.json').write_text(json.dumps({'pass': sane, 'crashed': crashed, **san, 'pick': pk and pk['chosen']}))
         print('SANITY', 'PASS' if sane else 'FAIL', json.dumps(san), 'run dir', RUN, flush=True)
-        if MODE == 'full' and sane:  # only a sane full run replaces the published round9-ravens.* set
+        if MODE == 'full' and sane and not crashed:  # only a sane full run replaces the published round9-ravens.* set
             for f in RUN.iterdir():
                 if f.is_dir(): shutil.rmtree(SHOTS / f.name, ignore_errors=True); shutil.copytree(f, SHOTS / f.name)
                 elif f.name.startswith(pre): shutil.copyfile(f, SHOTS / f.name)
             print('published to', SHOTS / f'{pre}.*', flush=True)
-        else: print('NOT published (', 'probe mode' if MODE != 'full' else 'sanity failed', '); previous round9-ravens.* left untouched', flush=True)
+        else: print('NOT published (', 'probe mode' if MODE != 'full' else 'renderer crashed' if crashed else 'sanity failed', '); previous round9-ravens.* left untouched', flush=True)
         ok('shoot sanity (bird on screen, never mostly occluded, no near-camera pass)', sane or MODE != 'full', san)
         modes = {b['mode'] for l in log for b in l['birds']}; clips = {b['clip'] for l in log for b in l['birds']}; views = {b['view'] for l in log for b in l['birds']}
+        if crashed: ok('shoot ran without a renderer crash', False, crashed); return
         print('pickInfo', pg.evaluate('window.__pickInfo||null'))
         print('modes', sorted(modes), 'clips', sorted(clips), 'views', sorted(views))
         mx = max(l['calls'] for l in log); ok(f'draw calls with flock <= 60 ({mx})', mx <= 60, mx)
