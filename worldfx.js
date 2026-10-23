@@ -156,6 +156,7 @@ function syncBoxes(list, map, cache) {
 function hashId(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
 function animateBox(o, cache) {
   const t = F.t, v = o.v, d = distMe(o), op = F.opening.get(o.id);
+  if (op && op.last !== F.t) { op.last = F.t; op.el = (op.el || 0) + Math.min(F.dt || 0.016, 0.1) * 1000; } // r8: opening clock advances <=100 ms per frame, so a hitch frame cannot skip the whole lid / burst beat
   if (cache) {
     const rev = F.revealed.has(o.id);
     v.pillar.visible = rev; v.glow.visible = rev || d < CFG.cacheSpotRange;
@@ -174,13 +175,14 @@ function animateBox(o, cache) {
   if (v.sp) { // sprite chest: clip state machine; glow/pillar as before
     const sp = v.sp, want = op ? null : cache ? (F.revealed.has(o.id) ? (sp.curAnim === "found" && !sp.done ? "found" : sp.curAnim === "hidden" ? "found" : "found_loop") : "hidden") : "closed";
     if (want && sp.curAnim !== want) sp.play(want, want === "found");
-    if (op && !op.sp) { const k0 = (performance.now() - op.t0) / op.ms; sp.node.position.x = Math.sin(k0 * 90) * 0.04 * (k0 < 0.3 ? 1 : 0); const sq = Math.min(1, k0 / 0.3), b0 = v.body.userData.s0; v.body.scale.set(b0 * (1 + 0.1 * sq), b0 * (1 + 0.1 * sq), b0 * (1 - 0.14 * sq)); if (k0 >= 0.3) { op.sp = 1; sp.node.position.x = 0; sp.play(cache ? "sealing" : "opening", true); flash(o.x, o.y, op.col); } } // anticipation shake, then the lid
+    if (op && op.v !== v) { if (op.v) op.sp = 0; op.v = v; } // chest view rebuilt mid-open (streaming rebuild): replay the opening clip on the new sprite
+    if (op && !op.sp) { const k0 = op.el / op.ms; sp.node.position.x = Math.sin(k0 * 90) * 0.04 * (k0 < 0.3 ? 1 : 0); const sq = Math.min(1, k0 / 0.3), b0 = v.body.userData.s0; v.body.scale.set(b0 * (1 + 0.1 * sq), b0 * (1 + 0.1 * sq), b0 * (1 - 0.14 * sq)); if (k0 >= 0.3) { op.sp = 1; sp.node.position.x = 0; sp.play(cache ? "sealing" : "opening", true); flash(o.x, o.y, op.col); } } // anticipation shake, then the lid
     if (op && op.sp === 1 && !cache && sp.done) { op.sp = 2; sp.play("loot_burst", true); }
     if (op && op.sp === 2 && sp.done) { op.sp = 3; sp.play("open"); }
     sp.update(F.dt, camW());
   }
   if (op) {
-    const k = Math.min(1, (performance.now() - op.t0) / op.ms);
+    const k = Math.min(1, op.el / op.ms);
     if (!v.sp) v.lidPivot.rotation.x = -ease(Math.min(1, k * 1.4)) * 1.9;  // lid swings back on the hinge
     if (cache) { v.body.position.z = -0.16 + 0.22 * ease(Math.min(1, k * 2)); v.body.rotation.x = 0.18 * (1 - k); }
     v.body.rotation.z = Math.sin(k * 40) * 0.05 * (1 - k);         // rattle
