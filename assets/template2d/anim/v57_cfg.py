@@ -126,3 +126,16 @@ CFG['necromancer']={
    'back':{'walk':[('ba1',1,1,2,0),('ba4',1.08,1,0,0),('ba2',1,1,-2,2),('ba3',1,1,0,1),('bb1',1,1,-2,0),('bb2',1,1,0,0),('bb3',1,1,2,2),('bb4',1,1,0,1)],
            'run':run6k(['ba1','ba2','bb3','bb1','bb2','bb4'],0)}},
   'note':'v62: walk+run rebuilt (ArtBot) as a hunched staff-crutch shamble from 8 distinct GenerateImage key poses per view (2 side, 2 front, 2 back, 3 34 strips; v16 frames + turnarounds as refs); v58_bghole cleared backdrop holes (staff ring / arm gaps); colour-matched to the kept Artbot2 v16 idle; idle/attack/hurt/victory/death = Artbot2 v16'}
+CFG['necromancer_f']={
+  'scale':{'side':142/474,'front':142/498,'34':142/505,'back':142/508},
+  'kmul':{'back_bb1':1.08,'back_bb2':1.08,'back_bb3':1.08},'tone_ref':'idle',
+  'plan':{
+   'side':{'walk':[('b1',1,1,0,0),('a3',1,1,0,0),('a4',1,1,0,0),('b3',1,1,0,0),('b2',1,.92,-5,0),('b4',1,1,0,0),('a2',1,1,-2,0),('a1',1,1,0,0)],
+           'run':run6k(['a1','a3','a4','b3','b4','a2'],5)},
+   'front':{'walk':[('fb1',1,1,2,1),('fb2',1,1,-2,0),('fa2',1,1,0,1),('fb3',1,1,-1,0),('fa1',1,1,3,0),('fb4',1,1,0,1),('fa4',1,1,-2,1),('fa3',1,1,-2,0)],
+            'run':run6k(['fb1','fb2','fa2','fb3','fa1','fb4'],0)},
+   '34':{'walk':[('ta1',1,1,3,0),('tb1',1,1,2,0),('ta3',1,1,3,2),('tb4',1,1,4,1),('ta2',1,1,3,0),('tb2',1,1,2,0),('ta4',1,1,3,2),('tb3',1,1,4,1)],
+         'run':run6k(['ta1','ta3','tb4','ta2','tb2','tb3'],5)},
+   'back':{'walk':[('ba1',1,1,2,0),('bb1',1,1,0,0),('bb2',1,1,-2,2),('ba4',1,1,0,1),('ba2',1,1,-2,0),('bb3',1,1,0,0),('bc2',1,1,2,2),('ba3',1,1,0,1)],
+           'run':run6k(['ba1','bb2','ba4','ba2','bb3','bc2'],0)}},
+  'note':'v62: walk+run rebuilt (ArtBot) as a hunched staff-crutch shamble from 8 GenerateImage key poses per view (2 side, 2 front, 3 back, 2 34 strips; v16 frames + turnarounds as refs; front fa1/fa3 are near-twin gens told apart by shoulder tilt); v58_bghole + v62_defringe; colour-matched to the kept Artbot2 v16 idle; idle/attack/hurt/victory/death = Artbot2 v16'}
