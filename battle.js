@@ -523,7 +523,12 @@ function revalidateHordes() {
   if (moved && typeof paintWorld === "function") try { paintWorld(); } catch (e) {}
   return moved;
 }
-window.addEventListener("lifecraft:mapdata", () => revalidateHordes());
+// Lily perf: OSM cells land in bursts (up to 3 in flight) and each walkable() pass over every horde cost ~880 ms on a
+// throttled phone per event. Map-data events from realm fetches (detail.cell) coalesce into one pass when the main thread
+// is idle (<= ~1.6 s later); any other mapdata event still revalidates at once. Same result on the latest data.
+function lcCoalesce(fn) { let t = 0; return () => { if (t) return; t = setTimeout(() => { const run = () => { t = 0; fn(); }; window.requestIdleCallback ? requestIdleCallback(run, { timeout: 1200 }) : run(); }, 400); }; }
+const revalidateHordesSoon = lcCoalesce(() => revalidateHordes());
+window.addEventListener("lifecraft:mapdata", (e) => (e && e.detail && e.detail.cell ? revalidateHordesSoon() : revalidateHordes()));
 (function watchReady() {
   // Also catch dataReady flipping without an event (poll briefly, cheap).
   let was = !!(window.LifeCraftMap && window.LifeCraftMap.dataReady);

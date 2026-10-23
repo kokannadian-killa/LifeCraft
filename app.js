@@ -1508,7 +1508,9 @@ function stopSpawns() {
   if (typeof HORDE_CONFIG !== "undefined" && spawnState.cfgCount != null) HORDE_CONFIG.count = spawnState.cfgCount;
   if (typeof topUpHordes === "function" && typeof initHordes === "function" && initHordes.done) try { topUpHordes(true); } catch {} // battle.js refills its own field
 }
-window.addEventListener("lifecraft:mapdata", () => revalidateSpawns());
+// Lily perf: realm-fetch mapdata events (detail.cell) coalesce into one idle-time pass (see battle.js lcCoalesce); others run at once.
+const revalidateSpawnsSoon = (() => { let t = 0; return () => { if (t) return; t = setTimeout(() => { const run = () => { t = 0; revalidateSpawns(); }; window.requestIdleCallback ? requestIdleCallback(run, { timeout: 1200 }) : run(); }, 400); }; })();
+window.addEventListener("lifecraft:mapdata", (e) => (e && e.detail && e.detail.cell ? revalidateSpawnsSoon() : revalidateSpawns()));
 // battle.js hooks: a won spawned horde stays gone for its window; spawned hordes never wander or get
 // randomly re-placed (their spot is the cell's); everything else falls through to battle.js unchanged.
 if (typeof respawnHorde === "function") {
