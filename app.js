@@ -1806,7 +1806,10 @@ function placeSprites(el, cam, me) {
 const REALM_Z = 15, REALM_TTL = 7 * 864e5, REALM_KEY = "lifecraft.realm2.";
 // Fallback mirrors for Canadian players: reliable public instances first; maps.mail.ru dropped (RU-hosted).
 const REALM_ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
-const realm = { cells: new Map(), busy: false, last: 0, failUntil: 0, ver: 0, drawKey: "", failed: false, names: true };
+// Lily perf: up to REALM_PAR cells in flight at once (nearest first). One at a time with a ~25 s cold proxy made the
+// 9-cell spawn radius take minutes; realm.busy now means "no free slot".
+const REALM_PAR = 3;
+const realm = { cells: new Map(), busy: false, inflight: new Set(), last: 0, failUntil: 0, ver: 0, drawKey: "", failed: false, names: true };
 try { realm.names = localStorage.getItem("lifecraft.streetNames") !== "0"; } catch {}
 function realmCellOf(lat, lng) { const P = project(lat, lng, REALM_Z); return [Math.floor(P.x / 256), Math.floor(P.y / 256)]; }
 function realmCellBox(cx, cy) {
@@ -1883,7 +1886,7 @@ function realmStore(key, feats) {
   }
 }
 async function realmFetch(key, cx, cy) {
-  realm.busy = true; realm.last = Date.now();
+  realm.inflight.add(key); realm.busy = realm.inflight.size >= REALM_PAR; realm.last = Date.now();
   const prev = realm.cells.get(key);
   if (!(prev && prev.synthetic)) realm.cells.set(key, { status: "loading", feats: [] }); // a placeholder stays visible while retrying
   const bb = realmCellBox(cx, cy);
@@ -1896,12 +1899,19 @@ async function realmFetch(key, cx, cy) {
     const c = realm.cells.get(key); if (!c || c.status !== "loading") return;
     const feats = window.LifeCraftMap && LifeCraftMap.syntheticCell ? LifeCraftMap.syntheticCell(cx, cy) : [];
     realm.cells.set(key, { status: "ok", feats, synthetic: true, tries: 0, retryAt: Date.now() + 30000, stalled: true }); realm.stalled = (realm.stalled || 0) + 1;
-    realm.busy = false; realm.ver++; try { window.dispatchEvent(new CustomEvent("lifecraft:mapdata", { detail: { cell: key, real: false, stalled: true, ver: realm.ver } })); } catch {} geoKick();
+    realm.inflight.delete(key); realm.busy = realm.inflight.size >= REALM_PAR; realm.ver++; try { window.dispatchEvent(new CustomEvent("lifecraft:mapdata", { detail: { cell: key, real: false, stalled: true, ver: realm.ver } })); } catch {} geoKick();
   }, 60000);
   let ok = false;
   try {
+  // 0) Bundled cells for the default area (Lee Ridge / Mill Woods) first: a static same-origin file answers in ms,
+  //    where a cold proxy cell can take ~25 s (Lily perf). Real OSM data either way.
+  try {
+    if (!realm.bundled) realm.bundled = await (await timed("assets/osm/index.json", {}, 8000)).json();
+    const id0 = REALM_Z + "/" + key;
+    if (realm.bundled.includes(id0)) { const j = await (await timed(`assets/osm/${id0.replace(/\//g, "_")}.json`, {}, 15000)).json(); if (j && Array.isArray(j.f)) { realm.cells.set(key, { status: "ok", feats: j.f }); ok = true; realm.source = "bundled"; } }
+  } catch {}
   // 1) Same-origin proxy (Cloudflare Pages _worker.js): cached, mirror failover, no CORS.
-  if (!realm.noProxy || Date.now() > (realm.noProxyUntil || 0)) {
+  if (!ok && (!realm.noProxy || Date.now() > (realm.noProxyUntil || 0))) {
     try {
       const res = await timed(`/api/osm?bbox=${bb.s.toFixed(5)},${bb.w.toFixed(5)},${bb.n.toFixed(5)},${bb.e.toFixed(5)}`, {}, 45000);
       const type = res.headers.get("Content-Type") || "";
@@ -1938,7 +1948,7 @@ async function realmFetch(key, cx, cy) {
   }
   } catch (e) { console.warn("realmFetch", key, e); realm.fetchErr = String(e); }
   clearTimeout(dog);
-  if (realm.cells.get(key) && realm.cells.get(key).stalled) return; // the watchdog already resolved this cell
+  if (realm.cells.get(key) && realm.cells.get(key).stalled) return; // (the watchdog also freed the slot) // the watchdog already resolved this cell
   if (!ok) {
     // Never an empty world: a generated placeholder village fills the cell, and the cell is retried with
     // backoff (20 s, 40 s, 80 s, then every 160 s) so a warmed proxy cache replaces it.
@@ -1947,7 +1957,7 @@ async function realmFetch(key, cx, cy) {
     realm.cells.set(key, { status: "ok", feats, synthetic: true, tries: n, retryAt: Date.now() + 20000 * 2 ** Math.min(3, n) });
     realm.failed = true; realm.source = realm.source || "synthetic";
   } else { realm.failed = false; realm.warming = false; }
-  realm.busy = false; realm.ver++;
+  realm.inflight.delete(key); realm.busy = realm.inflight.size >= REALM_PAR; realm.ver++;
   // Other modules (battle spawns) listen for this: fired whenever OSM data loads or changes; LifeCraftMap.dataReady
   // is true once every cell covering the 650 m spawn radius has resolved (LifeCraftMap.coverage()).
   try { window.dispatchEvent(new CustomEvent("lifecraft:mapdata", { detail: { cell: key, real: !!ok, ver: realm.ver, ready: !!(window.LifeCraftMap && LifeCraftMap.dataReady) } })); } catch {}
@@ -1958,7 +1968,8 @@ async function realmFetch(key, cx, cy) {
   const cov = window.LifeCraftMap && LifeCraftMap.coverage ? LifeCraftMap.coverage() : null; // spawn radius not covered yet: fetch faster
   clearTimeout(realm.next); realm.next = setTimeout(() => { realm.drawKey = ""; geoKick(); }, cov && cov.loading ? 250 : 1600);
 }
-// Ask for the cells around the player (3x3, plus any the spawn coverage needs). One request in flight, 1.5 s apart, back off after a failure.
+// Ask for the cells around the player (3x3, plus any the spawn coverage needs). Up to REALM_PAR requests in flight, nearest first;
+// 1.5 s apart once the spawn radius is covered (back-to-back while it is still loading), back off after a failure.
 function realmWant() {
   const p = stand();
   const holdForFix = geo.waiting && !geo.gps; const [cx, cy] = realmCellOf(p.lat, p.lng);
@@ -1975,7 +1986,7 @@ function realmWant() {
     keys.push(k);
     const have = realmLoadCell(k);
     if (have && !(have.synthetic && Date.now() > have.retryAt)) continue;
-    if (!holdForFix && !realm.busy && Date.now() > realm.failUntil && Date.now() - realm.last > 1500) realmFetch(k, cx + dx, cy + dy);
+    if (!holdForFix && !realm.busy && Date.now() > realm.failUntil && Date.now() - realm.last > (cov0 && cov0.loading ? 120 : 1500)) realmFetch(k, cx + dx, cy + dy);
     else if (!realm.busy) { const cov = window.LifeCraftMap && LifeCraftMap.coverage ? LifeCraftMap.coverage() : null; // spawn radius not covered yet: fetch faster
   clearTimeout(realm.next); realm.next = setTimeout(() => { realm.drawKey = ""; geoKick(); }, cov && cov.loading ? 250 : 1600); }
   }
