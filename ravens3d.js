@@ -24,7 +24,8 @@ export const RCFG = {
   bankGain: 1.5, bankMax: 0.62, bankEase: 5, pitchGain: 0.55, pitchMax: 0.2, turnR: 2.6, maxYaw: 4.5, colorLift: 1.7, climbOn: 0.35, sinkOn: -0.3, flapEvery: [2.6, 5.5], flapFor: [0.9, 1.6],
   refFly: 4.0, refGlide: 4.0, perchR: 30, perchAfter: [7, 16], perchFor: [4, 8], landDecel: 2.2, landV: 1.1, touchV: 0.7,
   artRoll: 0.585, anchorCam: 0.15, bankArtMirrored: true, bankOn: 0.34, bankOff: 0.24, rollGain: 1, screenRollSign: 1, heightScale: 1.25,
-  hopDist: [0.12, 0.3], hopTurn: 0.9, belowEl: [1.05, 0.92], actPlan: null, perchPick: null, camKeep: 6, camKeepR: 12, perchCamMin: 7, keepFade: 8, keepFloor: 1.2
+  hopDist: [0.12, 0.3], hopTurn: 0.9, belowEl: [1.05, 0.92], actPlan: null, perchPick: null, camKeep: 6, camKeepR: 12, perchCamMin: 7, keepFade: 8, keepFloor: 1.2,
+  occR: 45, occPad: 0.3, occTop: 6, occW: 2.5, climbBend: 0.6, climbBendW: 1.5
 };
 // v65 view bands (|angle| between heading and camera): front <= 30, 34 30-70, side 70-150, back > 150 deg
 export const BANDS = [["front", 0.52], ["34", 1.22], ["side", 2.62], ["back", 9]];
@@ -97,7 +98,7 @@ export function perchesNear(R, x, y, r = RCFG.perchR) {
 
 // ---- the flock ----
 export function makeFlock(R, world, centre, n, def, seed = 1, mk = makeBillboard) { // mk: injectable for tools/perf/ravens_sim.mjs
-  const F = { birds: [], centre, perches: perchesNear(R, centre.x, centre.y), t: 0, used: new Set(), mk, R };
+  const F = { birds: [], centre, perches: perchesNear(R, centre.x, centre.y), occ: occList(R, centre), t: 0, used: new Set(), mk, R };
   for (let i = 0; i < n; i++) F.birds.push(makeBird(F, def, i, seed * 31 + i * 7.3, world));
   return F;
 }
@@ -144,11 +145,12 @@ const offsetAt = (P, head, o) => [P.x + Math.cos(head) * o[0] - Math.sin(head) *
 // first / last root_offset of a clip (any view: they are identical in every view)
 function rootEnd(B, key, last) { const n = clipOf(B.b, key), d = B.b.def, sh = (d.views && (d.views.side || d.views.front)) || d.sheet, c = n && sh.meta.clips[n], ro = c && c.root_offset_m; return ro && ro.length ? ro[last ? ro.length - 1 : 0] : null; }
 
-function perchOk(P, cam) { if (!cam) return true; // never land within camKeep of the player's camera; skip views whose art lists no perch
+function perchOk(P, cam, cards) { if (!cam) return true; // never land within camKeep of the player's camera; skip views whose art lists no perch
   const c = perchContact(P, cam); if (Math.hypot(c[0] - cam.x, c[1] - cam.y, c[2] - (cam.z || 0)) < RCFG.perchCamMin) return false;
-  const A = anchorFor(P, cam, c[0], c[1], c[2]); return !(A && A.none); }
+  const A = anchorFor(P, cam, c[0], c[1], c[2]); if (A && A.none) return false;
+  return !cards || !cards.some((C) => behindCard([c[0], c[1], c[2] + 0.25], cam, C, 0.1)); } // a perch hidden behind a tree / house card from here
 function pickPerch(F, B) {
-  const free = F.perches.filter((p) => !F.used.has(p) && perchOk(p, B.cam)); if (!free.length) return null;
+  const cards = cardsFor(F, B.cam), free = F.perches.filter((p) => !F.used.has(p) && perchOk(p, B.cam, cards)); if (!free.length) return null;
   if (RCFG.perchPick) { const p = RCFG.perchPick(free, B); if (p === false) return null; if (p) return p; } // test / shot hook (false = not now, keep circling)
   free.sort((a, b) => Math.hypot(a.x - B.pos[0], a.y - B.pos[1]) - Math.hypot(b.x - B.pos[0], b.y - B.pos[1]));
   return free[Math.floor(B.r() * Math.min(3, free.length))];
@@ -194,6 +196,27 @@ const keepW = (mode, len, d) => { const f = RCFG.keepFade, u = mode === "loop" ?
 function drawnPath(P, cam, mode) { if (!cam || camGap(P, cam) > Math.max(RCFG.camKeepR, 2 * RCFG.camKeep)) return P; const at = (d) => { const a = camEase(P.at(d - 0.15).p, cam, keepW(mode, P.len, d - 0.15)), c = camEase(P.at(d + 0.15).p, cam, keepW(mode, P.len, d + 0.15));
   return { p: camEase(P.at(d).p, cam, keepW(mode, P.len, d)), t: [c[0] - a[0], c[1] - a[1], c[2] - a[2]] }; }; return { len: P.len, at }; }
 const camPen = (P, cam) => Math.max(0, RCFG.camKeep - camGap(P, cam)) * 4;
+// ---- occlusion: tree / building billboard cards between the player's camera and a flight path (r9 full2: the climb-out
+// went behind the perch tree's own card, 2-25 % of the bird visible for 4 frames). Cards are the trees / houses within
+// occR of the flock centre; each is the cell rect the camera sees now (buildings25d cardRect: view, mirror, scale).
+function occList(R, c) { const out = [], r2 = RCFG.occR * RCFG.occR;
+  for (const g of [R && R.bbTrees, R && R.bbHouses]) { const items = g && g.userData && g.userData.items; if (!items || !g.userData.cardOf) continue;
+    for (const it of items) if ((it.x - c.x) ** 2 + (it.y - c.y) ** 2 < r2) out.push({ g, it }); }
+  return out; }
+function cardsFor(F, cam) { const out = []; if (!cam || !F || !F.occ) return out; for (const o of F.occ) { const r = o.g.userData.cardOf(o.it, cam.x, cam.y); if (r) out.push(r); } return out; }
+// p (world-group m) is behind card C as seen from cam: further than the card plane and inside its rect (+ pad for the bird's size)
+export function behindCard(p, cam, C, pad = RCFG.occPad) {
+  const dx = C.x - cam.x, dy = C.y - cam.y, dc = Math.hypot(dx, dy) || 1e-3, ux = dx / dc, uy = dy / dc, px = p[0] - cam.x, py = p[1] - cam.y, dp = px * ux + py * uy;
+  if (dp <= dc + 0.02) return false; const s = dc / dp, L = (cam.x + px * s - C.x) * C.ax + (cam.y + py * s - C.y) * C.ay, cz = cam.z || 0, z = cz + (p[2] - cz) * s;
+  return L > C.l0 - pad && L < C.l1 + pad && z > C.z0 - pad && z < C.z1 + pad;
+}
+// metres of a (drawn) path hidden behind any card (sampled every 0.5 m)
+function occLen(P, cam, cards) { if (!cam || !cards.length) return 0; let n = 0;
+  for (let d = 0; d <= P.len; d += 0.5) { const p = P.at(d).p; for (const C of cards) if (behindCard(p, cam, C)) { n++; break; } } return n * 0.5; }
+// keep the smoothest candidate; the best few are re-scored with the occlusion penalty (cheap: only those get the card test)
+function pickBest(cands, cam, F) { cands.sort((a, b) => a.w - b.w); const cards = cardsFor(F, cam); if (!cards.length) return cands[0];
+  const top = [], per = new Map(); for (const c of cands) { const k = c.g || 0, n = per.get(k) || 0; if (n < RCFG.occTop) { per.set(k, n + 1); top.push(c); } } // the best few of each start variant
+  let best = null; for (const c of top) { c.occ = occLen(c.D, cam, cards); c.w2 = c.w + c.occ * RCFG.occW; if (!best || c.w2 < best.w2) best = c; } return best; }
 // detour knot: the point of segment a->b nearest the camera, pushed out sideways to camKeep + 2 m (side picks the way round)
 function viaPoint(a, b, cam, side) {
   const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((cam.x - a[0]) * dx + (cam.y - a[1]) * dy) / L2));
@@ -216,27 +239,28 @@ function landKnots(B, T, R, lead, side) {
 }
 // approach: a few turn radii / lead-ins (and, near the player's camera, detours either side); keep the smoothest path
 // that stays camKeep clear of the camera (a raven never flies through the lens)
-function landPath(B, T) {
-  let best = null;
-  for (const side of [0, 1, -1]) { if (side && best && camGap(drawnPath(best.P, B.cam, best.m), B.cam) >= RCFG.camKeep - 0.05) break;
+function landPath(B, T, F) {
+  const cands = [];
+  for (const side of [0, 1, -1]) { if (side && cands.length && cands.some((c) => c.gap >= RCFG.camKeep - 0.05)) break;
     for (const R of [RCFG.turnR, RCFG.turnR * 1.4, RCFG.turnR * 0.75]) for (const lead of [2, 3.5]) {
-      const c = landKnots(B, T, R, lead, side), P = makePath(c.k, false), D = drawnPath(P, B.cam, "toPerch"), w = pathBend(D, 0.3) + P.len * 0.01 + camPen(D, B.cam); if (!best || w < best.w) best = { w, P, head: c.head, m: "toPerch" }; } }
-  T.head = best.head; return best.P;
+      const c = landKnots(B, T, R, lead, side), P = makePath(c.k, false), D = drawnPath(P, B.cam, "toPerch"), w = pathBend(D, 0.3) + P.len * 0.01 + camPen(D, B.cam); cands.push({ w, P, D, head: c.head, gap: camGap(D, B.cam) }); } }
+  const best = pickBest(cands, B.cam, F); B.occ = best.occ || 0; T.head = best.head; return best.P;
 }
-function climbPath(B, E, head) {
+function climbPath(B, E, head, F) {
   const fx = Math.cos(head), fy = Math.sin(head), e1 = [E[0] + fx * 1.4, E[1] + fy * 1.4, E[2] + 0.7];
   // climb-out start: if the take-off heading points at the player's camera (near), bend the first leg away from it
-  let h2 = head; const cm = B.cam; if (cm) { const ca = Math.atan2(cm.y - E[1], cm.x - E[0]), off = wrap(head - ca), cd = Math.hypot(cm.x - E[0], cm.y - E[1]);
-    if (cd < 16 && Math.abs(off) < 1.1) h2 = wrap(head + Math.sign(off || 1) * (1.1 - Math.abs(off))); }
-  const gx = Math.cos(h2), gy = Math.sin(h2);
-  let best = null;
-  for (const side of [0, 1, -1]) { if (side && best && camGap(drawnPath(best.P, B.cam, best.m), B.cam) >= RCFG.camKeep - 0.05) break;
+  let h0 = head; const cm = B.cam; if (cm) { const ca = Math.atan2(cm.y - E[1], cm.x - E[0]), off = wrap(head - ca), cd = Math.hypot(cm.x - E[0], cm.y - E[1]);
+    if (cd < 16 && Math.abs(off) < 1.1) h0 = wrap(head + Math.sign(off || 1) * (1.1 - Math.abs(off))); }
+  const cands = [];
+  // second leg straight on, or bent RCFG.climbBend either way (a climb-out heading behind a card can turn out of it early)
+  for (const hb of [0, RCFG.climbBend, -RCFG.climbBend]) { const h2 = wrap(h0 + hb);
+  for (const side of [0, 1, -1]) { if (side && cands.some((c) => c.hb === hb && c.gap >= RCFG.camKeep - 0.05)) break;
   for (let i = 0; i < 24; i++) { // join the loop where the climb-out bends least (the loop runs one way only)
     const s = B.loop.len * i / 24, Q = B.loop.at(s), q = Q.p, tq = Math.hypot(Q.t[0], Q.t[1]) || 1, qb = [q[0] - Q.t[0] / tq * 2, q[1] - Q.t[1] / tq * 2, q[2]];
-    const p2 = [e1[0] + gx * 1.8, e1[1] + gy * 1.8, Math.max(E[2] + 1.6, q[2] - 0.5)], vias = side && B.cam ? [viaPoint(p2, qb, B.cam, side)] : [], A = arcVia(p2[0], p2[1], p2[2], h2, vias, qb[0], qb[1], qb[2], RCFG.turnR);
-    const s2 = s + 1.5, q2 = B.loop.at(s2).p, P = makePath([E, e1, p2, ...A.k, qb, q, q2], false), D = drawnPath(P, B.cam, "climb"), w = pathBend(D) + P.len * 0.08 + camPen(D, B.cam); // short climb-outs win unless they hairpin
-    if (!best || w < best.w) best = { w, P, s2, m: "climb" }; } }
-  B.joinS = best.s2 % B.loop.len; return best.P;
+    const hm = wrap(h0 + hb / 2), p2 = [e1[0] + Math.cos(hm) * 1.8, e1[1] + Math.sin(hm) * 1.8, Math.max(E[2] + 1.6, q[2] - 0.5)], vias = side && B.cam ? [viaPoint(p2, qb, B.cam, side)] : [], A = arcVia(p2[0], p2[1], p2[2], h2, vias, qb[0], qb[1], qb[2], RCFG.turnR);
+    const s2 = s + 1.5, q2 = B.loop.at(s2).p, P = makePath([E, e1, p2, ...A.k, qb, q, q2], false), D = drawnPath(P, B.cam, "climb"), w = pathBend(D) + P.len * 0.08 + camPen(D, B.cam) + (hb ? RCFG.climbBendW : 0); // short climb-outs win unless they hairpin; bent starts only to dodge a card
+    cands.push({ w, P, D, s2, hb, g: hb, gap: camGap(D, B.cam) }); } } }
+  const best = pickBest(cands, B.cam, F); B.occ = best.occ || 0; B.joinS = best.s2 % B.loop.len; return best.P;
 }
 function startTakeoff(B) { B.tgt = Object.assign({}, B.tgt || {}, { x: B.pos[0], y: B.pos[1], z: B.pos[2], head: B.head }); B.mode = "takeoff"; B.tk = 0; B.b.noBelow = false; play(B, "takeoff", true, 0); B.b.rate = 1; }
 
@@ -259,7 +283,7 @@ function tickBird(F, B, dt, cam, leaving) {
     if (b.done) {
       if (B.mode === "land") { B.mode = "perched"; B.pos = [T.x, T.y, T.z]; B.perchLeft = rng(B.r, RCFG.perchFor); B.cyc = 0; B.act = null; b.noBelow = true; play(B, "perch", false, 0); b.rate = 1; finish(B, B.pos, cam); return; }
       // takeoff done: last frame chains into flap frame 0 on the climb-out path (starts where the clip left the bird)
-      const E = pos; B.mode = "climb"; B.path = climbPath(B, E, T.head); B.s = 0; B.wing = "flap"; B.hold = 1.0; B.climbV = Math.max(0.9, B.v);
+      const E = pos; B.mode = "climb"; B.path = climbPath(B, E, T.head, F); B.s = 0; B.wing = "flap"; B.hold = 1.0; B.climbV = Math.max(0.9, B.v);
       play(B, "flap", false, 0); F.used.delete(B.perch); B.perch = null;
     }
     if (leaving) pos = [pos[0], pos[1], pos[2] + (B.lift = (B.lift || 0) + dt * 3.5)];
@@ -283,7 +307,7 @@ function tickBird(F, B, dt, cam, leaving) {
   B.bank = lerp(B.bank, bankT, Math.min(1, dt * RCFG.bankEase)); B.pitch = lerp(B.pitch, clamp(Math.atan2(B.vz, Math.max(v, 2.5)) * RCFG.pitchGain, -RCFG.pitchMax, RCFG.pitchMax), Math.min(1, dt * 4));
   wings(B, dt, v);
   // transitions
-  if (B.mode === "loop" && !leaving) { B.perchAt -= dt; if (B.perchAt <= 0) { B.pos = pos; const P = pickPerch(F, B); B.perchAt = rng(B.r, RCFG.perchAfter); if (P) { F.used.add(P); B.perch = P; B.tgt = landTarget(B, P, cam); B.path = landPath(B, B.tgt); B.s = 0; B.mode = "toPerch"; } } }
+  if (B.mode === "loop" && !leaving) { B.perchAt -= dt; if (B.perchAt <= 0) { B.pos = pos; const P = pickPerch(F, B); B.perchAt = rng(B.r, RCFG.perchAfter); if (P) { F.used.add(P); B.perch = P; B.tgt = landTarget(B, P, cam); B.path = landPath(B, B.tgt, F); B.s = 0; B.mode = "toPerch"; } } }
   if (B.mode === "toPerch" && B.s >= path.len - 1e-3) { B.mode = "land"; play(B, "land", true, 0); b.rate = 1; B.bankSide = 0; pos = path.at(path.len).p; }
   if (B.mode === "climb" && B.s >= path.len - 1e-3) { B.mode = "loop"; B.s = B.joinS; }
   if (leaving) { pos = [pos[0], pos[1], pos[2] + (B.lift = (B.lift || 0) + dt * 3.5)]; if (B.mode === "toPerch") { B.mode = "loop"; B.s = B.loop.nearest(pos); if (B.perch) F.used.delete(B.perch); B.perch = null; } }
@@ -357,6 +381,7 @@ export function tickFlock(F, dt, cam, leaving) { F.t += dt;
   // perches are listed at spawn, when dead-tree sprites (their height) or nearby building tiles may not be loaded yet: re-scan for
   // the first 30 s and add the late ones (existing perch objects keep their identity, so F.used / B.perch stay valid)
   if (F.R && F.t < 30 && (F.rescan = (F.rescan == null ? 2 : F.rescan) - dt) <= 0) { F.rescan = 2;
-    for (const p of perchesNear(F.R, F.centre.x, F.centre.y)) if (!F.perches.some((q) => Math.abs(q.x - p.x) + Math.abs(q.y - p.y) < 0.3)) F.perches.push(p); }
+    for (const p of perchesNear(F.R, F.centre.x, F.centre.y)) if (!F.perches.some((q) => Math.abs(q.x - p.x) + Math.abs(q.y - p.y) < 0.3)) F.perches.push(p);
+    F.occ = occList(F.R, F.centre); }
   for (const B of F.birds) { B._dt = dt; tickBird(F, B, dt, cam, leaving); } }
 export function releaseFlock(F) { for (const B of F.birds) B.release(); F.birds.length = 0; }

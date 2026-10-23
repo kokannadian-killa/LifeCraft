@@ -146,6 +146,19 @@ function anchorsOf(grp, it, cx, cy) {
   return { key, pts: P.map((q) => { const lx = (mir ? -1 : 1) * (q[0] - piv[0]) * mpp * sx, z = (piv[1] - q[1]) * mpp * sy; return [it.x + ux * lx, it.y + uy * lx, z]; }) };
 }
 export { anchorsOf };
+// r9 ravens: the billboard rect of a tree / building card as the camera at (cx, cy) sees it (same view / mirror / sheet as
+// anchorsOf) -> { x, y, ax, ay (card x axis), l0, l1 (lateral extent, m), z0, z1 (height range, m) } or null. Cell rect, not the
+// painted silhouette: used to keep raven flight paths out from behind cards (occlusion scoring), so erring large is fine.
+function cardRect(grp, it, cx, cy) {
+  const a = Math.atan2(cy - it.y, cx - it.x), b = grp.userData.by.get(it.name); if (!b) return null; let sh, mir, sx, sy;
+  if (grp.userData.kind === "trees") { sh = b.shs[b.names.indexOf(it.name)]; mir = it.mir; sx = sy = it.s || 1; }
+  else { const rel = wrap(it.face - a), ad = Math.abs(rel), ni = b.names.indexOf(it.name), v = ad <= 0.52 ? "front" : ad <= 1.22 ? "34" : ad <= 1.92 ? "side" : "back";
+    sh = b.im.userData.shs[ni * 4 + VIEWS.indexOf(v)]; const fc = sh && (sh.meta.faces || b.faces[ni]); mir = (v === "34" || v === "side") && mirrorFor(fc, rel); sx = it.sx; sy = it.sy; }
+  const m = sh && sh.meta; if (!m || !m.cell) return null;
+  const mpp = m.m_per_px || 0.05, piv = m.pivot_px || [m.cell[0] / 2, m.cell[1]], e0 = -piv[0] * mpp * sx, e1 = (m.cell[0] - piv[0]) * mpp * sx;
+  return { x: it.x, y: it.y, ax: -Math.sin(a), ay: Math.cos(a), l0: mir ? -e1 : e0, l1: mir ? -e0 : e1, z0: (piv[1] - m.cell[1]) * mpp * sy, z1: piv[1] * mpp * sy };
+}
+export { cardRect };
 
 // houses: [{ x, y, w, d, face, h (OSM metres or 0), type, f }] (metres, world group). Returns a Group or null.
 export function buildHouses(R, list, cut) {
@@ -172,7 +185,7 @@ function instFaced(g, items, D, cut, pre, R) { // the 4 view atlases of a varian
     const im = new THREE.InstancedMesh(geo, matV(pre + gn.map((k) => D[k].key || k).join("+"), shs, cut), n); im.count = 0; im.name = pre + gn.join("+"); im.frustumCulled = false; im.userData.shs = shs; im.userData.sh = shs[0];
     const b = { im, names: gn, faces: gn.map((k) => (D[k].root && D[k].root.faces) || null) }; im.material.userData.defs = gn.map((k) => D[k]); groups.push(b); g.add(im); for (const k of gn) by.set(k, b);
   }
-  g.userData.items = items; g.userData.by = by; g.userData.groups = groups; g.userData.kind = "faced"; g.userData.camKey = ""; g.userData.anchorsOf = (it, cx, cy) => anchorsOf(g, it, cx, cy);
+  g.userData.items = items; g.userData.by = by; g.userData.groups = groups; g.userData.kind = "faced"; g.userData.camKey = ""; g.userData.anchorsOf = (it, cx, cy) => anchorsOf(g, it, cx, cy); g.userData.cardOf = (it, cx, cy) => cardRect(g, it, cx, cy);
 }
 let BLACK = null;
 // r8 streaming rise-in: every faced/tree material grows out of the ground (base pivot) over ~0.45 s the first time it
@@ -238,7 +251,7 @@ export function buildTrees(R, list, cut) {
     const im = new THREE.InstancedMesh(geo, treeMat("trees|" + gn.join(","), shs, cut), n); im.count = 0; im.name = "trees-" + gn.join("+"); im.frustumCulled = false;
     const b = { im, names: gn, shs }; g.add(im); for (const nm of gn) by.set(nm, b);
   }
-  g.userData.items = items; g.userData.by = by; g.userData.groups = [...new Set(by.values())]; g.userData.kind = "trees"; g.userData.camKey = ""; g.userData.anchorsOf = (it, cx, cy) => anchorsOf(g, it, cx, cy);
+  g.userData.items = items; g.userData.by = by; g.userData.groups = [...new Set(by.values())]; g.userData.kind = "trees"; g.userData.camKey = ""; g.userData.anchorsOf = (it, cx, cy) => anchorsOf(g, it, cx, cy); g.userData.cardOf = (it, cx, cy) => cardRect(g, it, cx, cy);
   B.stats.trees = items.length; B.stats.treeDraws = g.userData.groups.length;
   return g;
 }

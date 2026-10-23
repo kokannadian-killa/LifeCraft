@@ -18,6 +18,11 @@ const F = RV.makeFlock(R, { add() {} }, { x: 0, y: 0 }, 3, {}, 0.37, () => fakeB
 // ANCHOR=1: every perch gets a fake card with two perch_px anchors on its camera-facing plane (moves as the card turns)
 if (process.env.ANCHOR) for (const p of F.perches) { const it = { x: p.x, y: p.y }; p.card = { it, g: { userData: { anchorsOf: (q, cx, cy) => { const a = Math.atan2(cy - q.y, cx - q.x), ux = -Math.sin(a), uy = Math.cos(a); return { key: 'front', pts: [[q.x + ux * 0.6, q.y + uy * 0.6, p.z + 0.3], [q.x - ux * 0.4, q.y - uy * 0.4, p.z - 0.2]] }; } } } }; }
 let ancN = 0, ancErr = 0;
+// OCC=1: fake tree / house cards (4 x 7 m cell rects facing the camera) around the flock; counts drawn ticks hidden behind one
+const OCC = process.env.OCC ? [[10, 4], [-6, 5], [4, -9], [-8, -6], [0, 10]].map(([x, y]) => ({ x, y })) : null;
+const cardOf = (it, cx, cy) => { const a = Math.atan2(cy - it.y, cx - it.x); return { x: it.x, y: it.y, ax: -Math.sin(a), ay: Math.cos(a), l0: -2, l1: 2, z0: -0.5, z1: 7 }; };
+if (OCC) { R.bbTrees = { userData: { items: OCC, cardOf } }; F.occ = OCC.map((it) => ({ it, g: R.bbTrees })); } // rescans keep them (occList)
+const occN = {}, occT = {};
 RV.RCFG.perchAfter = [2, 5]; RV.RCFG.perchFor = [4, 7];
 const log = {}, SW = {}; const ART = 0.585; let rollStep = 0, rollAt = '', sideBank = 0; let slip = 0, slipN = 0, bad = 0, maxJump = 0, jumpAt = "", maxYaw = 0, yawAt = "", slide = 0, bankWrong = 0, seamBad = 0;
 const prev = F.birds.map((B) => ({ c: B.b.curAnim, p: B.pos.slice(), f: 0, h: B.head }));
@@ -26,6 +31,8 @@ const CAM = process.env.CAM ? (([x, y, z]) => ({ x, y, z }))(process.env.CAM.spl
 for (let i = 0; i < 60 * 240; i++) { RV.tickFlock(F, dt, CAM, false);
   F.birds.forEach((B, k) => { const np = B.b.node.position; if (B._rp) { const j = Math.hypot(np.x - B._rp[0], np.y - B._rp[1], np.z - B._rp[2]); if (j > rJump) { rJump = j; rJumpAt = (B._rm || '') + '>' + B.mode; } } B._rp = [np.x, np.y, np.z]; B._rm = B.mode;
     if (B.mode !== 'perched') { const g = Math.hypot(np.x - CAM.x, np.y - CAM.y, np.z - CAM.z); camMin[B.mode] = Math.min(camMin[B.mode] ?? Infinity, g); }
+    if (process.env.OCCDBG && B.mode === 'climb' && B._cm !== B.path) { B._cm = B.path; console.log('climb start occ', (B.occ || 0).toFixed(1), 'len', B.path.len.toFixed(1), 'tgt', B.tgt && [B.tgt.x, B.tgt.y, B.tgt.z].map((v) => v.toFixed(1)).join(','), 'head', B.head.toFixed(2)); }
+    if (OCC) { occT[B.mode] = (occT[B.mode] || 0) + 1; if (OCC.some((it) => RV.behindCard([np.x, np.y, np.z], CAM, cardOf(it, CAM.x, CAM.y), 0))) occN[B.mode] = (occN[B.mode] || 0) + 1; }
     const b = B.b, P = prev[k], c = b.curAnim, f = b.index() - b.clip.start;
     if (process.env.ANCHOR && B.mode === 'perched' && B.tgt && B.tgt.ai != null) { const A = RV.anchorFor(B.perch, CAM, 0, 0, 0, B.tgt.ai, B.tgt.akey); ancN++; ancErr = Math.max(ancErr, Math.hypot(B.pos[0] - A.x, B.pos[1] - A.y, B.pos[2] - A.z)); }
     log[B.mode + ":" + c] = (log[B.mode + ":" + c] || 0) + 1; if (B.pos.some((v) => !isFinite(v))) bad++;
@@ -48,6 +55,7 @@ for (let i = 0; i < 60 * 240; i++) { RV.tickFlock(F, dt, CAM, false);
     if (c !== P.c) { const kk = P.c + "(" + P.f + ")>" + c + "(" + f + ")"; SW[kk] = (SW[kk] || 0) + 1;
       if ((P.c === "flap" && c === "glide") && ![3, 4, 13, 14].includes(P.f)) seamBad++; }
     P.c = c; P.p = B.pos.slice(); P.f = f; P.h = B.head; P.m = B.mode; }); }
+if (OCC) console.log("occluded ticks by mode", JSON.stringify(Object.fromEntries(Object.keys(occT).map((k) => [k, (occN[k] || 0) + "/" + occT[k]]))));
 if (process.env.ANCHOR) console.log("anchor perched ticks", ancN, "max |pos-anchor| m", ancErr.toFixed(3));
 console.log(JSON.stringify(log)); console.log("NaN", bad, "maxJump/tick m", maxJump.toFixed(3), jumpAt, "hopSlide", slide, "bankWrong", bankWrong, "flap>glide off-seam", seamBad, "maxYaw rad/s (flight)", maxYaw.toFixed(2), yawAt, "sideslip>0.25 ticks", slipN, "max", slip.toFixed(2), "rollStep rad/tick", rollStep.toFixed(3), rollAt, "drawnJump/tick m", rJump.toFixed(3), rJumpAt, "camMin m (drawn)", JSON.stringify(Object.fromEntries(Object.entries(camMin).map(([k, v]) => [k, +v.toFixed(2)]))));
 const top = Object.entries(SW).sort((a, b) => b[1] - a[1]); console.log(top.slice(0, 40).map(([k, v]) => k + " x" + v).join("\n"));
