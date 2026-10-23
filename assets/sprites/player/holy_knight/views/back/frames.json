@@ -66,6 +66,6 @@
  "pivot_rule": "v54 repack: shared cell; loco=feet (bone_file minimax feet\u2194torso) / guard\u22640.15m / chain_lady torso; collapsed re-centred on torso; \u22658 px margin",
  "faces": "left",
  "anim": {
-  "v57": "v57: upright heavy armoured march (side 8 keys c1 d1 p1 u1 c2 d2 p2 u2 from 2 GenerateImage strips, shield carried on the near arm as on-model) + shield-braced longsword attack (shield up, wind-up high, overhead diagonal slash, guard recover) for all 4 views; idle = crisp sprite.png breathing; run = march keys + small lean/lift (heavy) | v58: side walk/run/attack re-keyed with the shield carried FORWARD in front of the torso (shield-less GenerateImage keys + on-model shield composited by v58_shield.py, weapon kept in front where the slash crosses)"
+  "v57": "v57: upright heavy armoured march (side 8 keys c1 d1 p1 u1 c2 d2 p2 u2 from 2 GenerateImage strips, shield carried on the near arm as on-model) + shield-braced longsword attack (shield up, wind-up high, overhead diagonal slash, guard recover) for all 4 views; idle = crisp sprite.png breathing; run = march keys + small lean/lift (heavy) | v58: side walk/run/attack re-keyed with the shield carried FORWARD in front of the torso (shield-less GenerateImage keys + on-model shield composited by v58_shield.py, weapon kept in front where the slash crosses) | v58b: side idle/attack ready + hurt/victory/death rebuilt from the shield-forward composite (no shield pop)"
  }
 }

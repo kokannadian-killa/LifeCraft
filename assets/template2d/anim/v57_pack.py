@@ -43,6 +43,31 @@ def tuck_line(im,hand,tip,deg,width=42):
     pad=max(h,w); big=Image.new('RGBA',(w+2*pad,h+2*pad),(0,0,0,0)); big.paste(Image.fromarray(lay),(pad,pad))
     big=big.rotate(deg,resample=Image.BICUBIC,center=(hx+pad,hy+pad)); out=Image.new('RGBA',big.size,(0,0,0,0)); out.alpha_composite(big); out.alpha_composite(Image.fromarray(rest),(pad,pad))
     bb=out.getchannel('A').point(lambda v:255 if v>10 else 0).getbbox(); return out.crop(bb)
+def apply_fx(a,nm,em,fx):
+    """v58 opt-in per-tile effects for hurt/victory/death (6th plan element, a dict), applied after tone-matching:
+    tint=(r,g,b,amt) colour flash; dissolve=(amt,seed) noise burn-away with a gold ember edge; sparks=(n,seed) gold specks around the figure."""
+    from scipy import ndimage as nd
+    A=np.array(a).astype(float); E=np.array(em).astype(float); h,w=A.shape[:2]; al=A[...,3]>0
+    if 'tint' in fx:
+        r,g,b,t=fx['tint']; A[...,:3]=np.where(al[...,None],A[...,:3]*(1-t)+np.array([r,g,b])*t,A[...,:3])
+    ys,xs=np.nonzero(A[...,3]>60); bb=(xs.min(),ys.min(),xs.max(),ys.max()) if len(xs) else (w//3,h//3,2*w//3,h-8)
+    if 'dissolve' in fx:
+        amt,seed=fx['dissolve']; rng=np.random.default_rng(seed); nz=nd.gaussian_filter(rng.random((h,w)),2.2); nz=nd.rank_filter(nz,rank=0,size=1).argsort(axis=None).argsort().reshape(h,w)/float(h*w-1)   # uniform: amt = burned fraction
+        nz=.65*nz+.35*(1-np.linspace(0,1,h))[:,None]          # burns from the top down a little faster
+        gone=nz<amt; edge=(nz>=amt)&(nz<amt+.06)&al
+        A[...,3]=np.where(gone,0,A[...,3]); A[edge,:3]=A[edge,:3]*.3+np.array([255,196,90])*.7
+        e2=np.zeros((h,w,3)); e2[edge]=[255,180,70]; E=np.maximum(E,np.array(Image.fromarray(e2.astype(np.uint8)).resize((w//2,h//2),Image.BILINEAR)).astype(float))
+        n_=np.array(nm).astype(float); m2=np.array(Image.fromarray((gone*255).astype(np.uint8)).resize((w//2,h//2)))>127; n_[m2]=[128,128,255]; nm=Image.fromarray(n_.astype(np.uint8))
+        E[m2]=0
+    if 'sparks' in fx:
+        k,seed=fx['sparks']; rng=np.random.default_rng(seed); x0,y0,x1,y1=bb
+        for _ in range(k):
+            x=int(np.clip(rng.uniform(x0-6,x1+6),1,w-2)); y=int(np.clip(rng.uniform(y0-8,y1),1,h-2)); c=np.array([255,230,150])
+            A[y,x,:3]=c; A[y,x,3]=255
+            for dx,dy in ((1,0),(-1,0),(0,1),(0,-1)):
+                if A[y+dy,x+dx,3]<120: A[y+dy,x+dx,:3]=c*.8; A[y+dy,x+dx,3]=150
+            E[min(y//2,h//2-1),min(x//2,w//2-1)]=[255,210,120]
+    return Image.fromarray(A.clip(0,255).astype(np.uint8)),nm,Image.fromarray(E.clip(0,255).astype(np.uint8))
 def iou(a,b):
     a=a>60; b=b>60; return float((a&b).sum()/max(1,(a|b).sum()))
 if __name__=='__main__':
@@ -58,7 +83,7 @@ if __name__=='__main__':
         for clip,seq in clips.items():
             c=meta['clips'][clip]; assert c['count']==len(seq),(view,clip)
             for j,s in enumerate(seq):
-                n,sy,sx,lean,dy=(list(s)+[0]*5)[:5] if len(s)<5 else s
+                s=list(s); fx=s[5] if len(s)>5 else None; n,sy,sx,lean,dy=(s+[0]*5)[:5]
                 if n not in keys:
                     im=Image.open(f'{K}/{view}_{n.split("@")[0]}.png').convert('RGBA')
                     for op in n.split('@')[1:]:
@@ -68,6 +93,7 @@ if __name__=='__main__':
                     keys[n]=(im,sc*C.get('kmul',{}).get(f'{view}_{n.split("@")[0]}',1.0))
                 im,k=keys[n]; i=c['start']+j; x,y=(i%cols)*cw,(i//cols)*ch
                 big,clip_px,nud=tile(im,meta,k,sy,sx,lean,dy,ihip); a,nm,em=P.finish(big,meta)
+                if fx: a,nm,em=apply_fx(a,nm,em,fx)
                 AL.paste(Image.new('RGBA',(cw,ch),(0,0,0,0)),(x,y)); AL.paste(a,(x,y)); NR.paste(nm,(x//2,y//2)); EM.paste(em,(x//2,y//2))
                 rep[f'{view}/{clip}/{j}']={'key':n,'clipped_px':clip_px,'hip_nudge_px':nud}
         for clip in ('walk','attack','run'):

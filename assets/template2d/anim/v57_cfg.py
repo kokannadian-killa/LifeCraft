@@ -94,3 +94,17 @@ CFG['holy_knight']['plan']['side']={'idle':BREATH,
   'run':[('hns1',.97,1,6,0),('hnk1',1,1,4,4),('hnd',1.01,1,4,7),('hna',.97,1,4,0),('hnk2',1,1,5,4),('hnc',1.01,1,4,7)],
   'attack':[('ready',1,1,0,0),('hnwindup',1,1,0,0),('hnwindup',1.0,1,-3,0),('hnmid',1,1,0,0),('hnimpact',1,.9,0,0),('hnimpact',.97,.91,2,0),('hnrecover',1,1,0,0),('ready',1,1,0,0)]}
 CFG['holy_knight']['note']+=' | v58: side walk/run/attack re-keyed with the shield carried FORWARD in front of the torso (shield-less GenerateImage keys + on-model shield composited by v58_shield.py, weapon kept in front where the slash crosses)'
+# v58b: holy_knight side idle + attack 'ready' bookends use the shield-forward composite hn0 (no shield pop idle->walk/attack);
+# hurt/victory/death side clips rebuilt from the same composite keys with opt-in tile fx (flash/tint, gold glow, ember dissolve) -> no pop either
+_HN=lambda seq:[('hn0',)+tuple(r[1:]) if r[0]=='ready' else r for r in seq]
+_sd=CFG['holy_knight']['plan']['side']
+_sd['idle']=_HN(BREATH); _sd['attack']=_HN(_sd['attack'])
+_sd['hurt']=[('hn0',1,1,-5,0,{'tint':(255,245,230,.45)}),('hn0',.985,1,-9,0,{'tint':(200,40,30,.22)}),('hn0',.99,1,-6,0,{'tint':(200,40,30,.1)}),('hn0',1,1,-2,0)]
+_sd['victory']=[('hn0',1,1,0,0),('hn0',1.01,1,0,0),('hnrecover',1,1,0,0),('hnrecover',1.01,1,0,0,{'tint':(255,210,120,.08),'sparks':(3,1)}),
+                ('hnrecover',1.015,1,0,0,{'tint':(255,210,120,.14),'sparks':(5,2)}),('hnrecover',1.01,1,0,0,{'tint':(255,210,120,.1),'sparks':(4,3)}),
+                ('hnrecover',1.005,1,0,0,{'tint':(255,210,120,.06),'sparks':(3,4)}),('hnrecover',1,1,0,0,{'sparks':(2,5)})]
+_sd['death']=[('hn0',1,1,-3,0,{'tint':(200,40,30,.2)}),('hn0',.97,1.01,-6,0),('hn0',.94,1.02,-8,0,{'dissolve':(.06,7)}),('hn0',.91,1.03,-9,0,{'dissolve':(.14,7)}),
+              ('hn0',.89,1.03,-9,0,{'dissolve':(.24,7),'sparks':(3,11)}),('hn0',.88,1.03,-9,0,{'dissolve':(.36,7),'sparks':(5,12)}),('hn0',.87,1.03,-9,0,{'dissolve':(.48,7),'sparks':(6,13)}),
+              ('hn0',.87,1.03,-9,0,{'dissolve':(.6,7),'sparks':(7,14)}),('hn0',.87,1.03,-9,0,{'dissolve':(.72,7),'sparks':(7,15)}),('hn0',.87,1.03,-9,0,{'dissolve':(.84,7),'sparks':(6,16)}),
+              ('hn0',.87,1.03,-9,0,{'dissolve':(.94,7),'sparks':(5,17)}),('hn0',.87,1.03,-9,0,{'dissolve':(1.01,7),'sparks':(2,18)})]
+CFG['holy_knight']['note']+=' | v58b: side idle/attack ready + hurt/victory/death rebuilt from the shield-forward composite (no shield pop)'
