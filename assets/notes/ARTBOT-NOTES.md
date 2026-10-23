@@ -382,3 +382,21 @@ Preview: assets/previews/v53_pivots.jpg.
 - **Halo fix.** The gens paint the halo as a filled warm glow disc. The new v57_keys `halo_hollow` and `keep_bg_holes` options clear the glow inside each ring ellipse, keeping the ring and the helmet, so it matches the hollow on-model halo. Both options are opt-in, so older classes are unchanged.
 - **Unchanged.** Cell 112x176, pivot [56,165], clips, maps and schema. Phone re-derived.
 - **Preview.** assets/previews/v57_holy_knight_anim.jpg/.gif.
+
+### holy_knight_f
+- **Side walk.** An upright armoured march (bare-headed, hair swinging, shield carried forward) with 8 keys: s1 (long stride, +4°), c1, p1 (-2°), k1 (knee raised, sx 1.1, -4°), c2, a squashed c2 (-3°), p2 and k2 (sx 1.1, +8°). They come from 2 GenerateImage strips:
+  - 97c5e6d1: standing scale ref plus contact/passing.
+  - 4f452396: long-stride / knee-up march.
+  - IoU vs f0 = [1, .586, .53, .595, .584, .59, .544, .564], max 0.595 ≤ 0.6.
+  - s2 was dropped: it scored IoU ≥ .61 at every lean/stretch variant. Run = s1 k1 p1 c2 k2 p2 at lean 5 with lift.
+- **Shield-braced longsword attack.** Shield up, sword wound high, overhead, a diagonal lunge slash, then a guard with the sword upright. Strips:
+  - e10b509c (side, cuts [600])
+  - 29be7399 (34, cuts [600])
+  - ff9a86ff (front)
+  - 9ee4ce18 (back)
+  - Walk strips for 34/front/back: 2eadff21, e004462b, ab273193.
+  - Blade tips that overlapped a neighbour were erased with fix_blade: side_mid (530 460 605 525) and 34_mid (545 415 605 475). This leaves a tiny notch in the side_mid cape.
+- **Impact fit.** With its outstretched blade, the impact lunge was wider than the 96px cell, so pack's width-fit shrank it to 63% height. The side and back impact blades are now rotated toward the ground about the grip with the existing `tuck` op (side +32°, back -20°). Front uses isx .9 and back isx .95. The impact lunge is now 111–126 px tall, a natural crouch at matching head/halo size.
+- **Size match.** Per-key kmul is set from the halo-ring diameter against the view's walk strip. All strips use the `halo_hollow` and `keep_bg_holes` options, so the halo is the on-model hollow ring.
+- **Unchanged.** Cell 96x172, pivot [48,168], clips, maps and schema. Phone re-derived.
+- **Preview.** assets/previews/v57_holy_knight_f_anim.jpg/.gif.

@@ -64,5 +64,8 @@
  },
  "notes": "normal is tangent-space +Y up (OpenGL); alpha is in albedo; pivot = feet (bottom-centre of cell); normal/emissive may be lower-res than albedo (same UV layout)",
  "pivot_rule": "v54 repack: shared cell; loco=feet (bone_file minimax feet\u2194torso) / guard\u22640.15m / chain_lady torso; collapsed re-centred on torso; \u22658 px margin",
- "faces": "left"
+ "faces": "left",
+ "anim": {
+  "v57": "v57: upright armoured march (side 8 keys s1 c1 p1 k1 c2 c2-squash p2 k2 from 2 GenerateImage strips, bare-headed with hair swing, shield carried forward) + shield-braced longsword attack for all 4 views; halo glow cleared to the on-model ring; impact blades tucked toward the ground so the lunge fits the 96px cell; idle = crisp sprite.png breathing; run = march keys + lean/lift"
+ }
 }

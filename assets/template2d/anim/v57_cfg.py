@@ -67,3 +67,19 @@ CFG['holy_knight']={
    '34':{'idle':BREATH,'walk':walk4(.97,1.01),'run':run6(4,(0,3,6)),'attack':attack('34',isx=.9)},
    'back':{'idle':BREATH,'walk':walk4(.97,1.01),'run':run6(0,(0,3,6)),'attack':attack('back',recover='mid')}},
   'note':'v57: upright heavy armoured march (side 8 keys c1 d1 p1 u1 c2 d2 p2 u2 from 2 GenerateImage strips, shield carried on the near arm as on-model) + shield-braced longsword attack (shield up, wind-up high, overhead diagonal slash, guard recover) for all 4 views; idle = crisp sprite.png breathing; run = march keys + small lean/lift (heavy)'}
+_hkf_halo={'side':(98,{'windup':74,'mid':76,'impact':78,'recover':82}),'34':(100,{'windup':87,'mid':85,'impact':87,'recover':85}),
+           'front':(109.5,{'windup':97,'mid':98,'impact':98,'recover':98}),'back':(118.5,{'windup':93,'mid':88,'impact':92,'recover':104})}
+def _tk(seq): return [(n+'@tuck',)+tuple(r) if n=='impact' else (n,)+tuple(r) for n,*r in seq]
+CFG['holy_knight_f']={
+  'scale':{'side':145/565,'front':145/585,'34':145/600,'back':145/608},
+  # per-key size match via the halo-ring diameter vs the view's walk strip
+  'kmul':{f'{v}_{k}':w/h for v,(w,d) in _hkf_halo.items() for k,h in d.items()},
+  # impact blades reach past the 96px cell: swing them toward the ground (tuck about the grip) so the lunge keeps ~90% size instead of the 63% width-fit
+  'tuck':{'side_impact':(112,182,2,262,32),'back_impact':(265,225,395,375,-20)},
+  'plan':{
+   'side':{'idle':BREATH,'walk':[('s1',1,1,4,0),('c1',.985,1,0,0),('p1',1,1,-2,0),('k1',1,1.1,-4,0),('c2',1,1,0,0),('c2',.965,1.01,-3,0),('p2',1,1,0,0),('k2',1,1.1,8,0)],
+           'run':[('s1',.97,1,5,0),('k1',1,1,5,3),('p1',1.01,1,5,6),('c2',.97,1,5,0),('k2',1,1,5,3),('p2',1.01,1,5,6)],'attack':_tk(attack('side',isx=.9))},
+   'front':{'idle':BREATH,'walk':walk4(.97,1.01),'run':run6(0,(0,3,6)),'attack':attack('front',isx=.9)},
+   '34':{'idle':BREATH,'walk':walk4(.97,1.01),'run':run6(4,(0,3,6)),'attack':attack('34',isx=.9)},
+   'back':{'idle':BREATH,'walk':walk4(.97,1.01),'run':run6(0,(0,3,6)),'attack':_tk(attack('back',isx=.95))}},
+  'note':'v57: upright armoured march (side 8 keys s1 c1 p1 k1 c2 c2-squash p2 k2 from 2 GenerateImage strips, bare-headed with hair swing, shield carried forward) + shield-braced longsword attack for all 4 views; halo glow cleared to the on-model ring; impact blades tucked toward the ground so the lunge fits the 96px cell; idle = crisp sprite.png breathing; run = march keys + lean/lift'}
