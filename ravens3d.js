@@ -21,10 +21,10 @@ import { peek, makeBillboard, sprites } from "./sprites25d.js";
 
 export const RCFG = {
   max: 3, speed: [3.3, 4.4], wobble: 0.12, rad: [2.4, 4.2], alt: [2.8, 5.0], knots: 7, hyst: 0.14,
-  bankGain: 1.5, bankMax: 0.62, bankEase: 5, pitchGain: 0.55, climbOn: 0.35, sinkOn: -0.3, flapEvery: [2.6, 5.5], flapFor: [0.9, 1.6],
+  bankGain: 1.5, bankMax: 0.62, bankEase: 5, pitchGain: 0.55, pitchMax: 0.2, colorLift: 1.7, climbOn: 0.35, sinkOn: -0.3, flapEvery: [2.6, 5.5], flapFor: [0.9, 1.6],
   refFly: 4.0, refGlide: 4.0, perchR: 30, perchAfter: [7, 16], perchFor: [4, 8], landDecel: 2.2, landV: 1.1, touchV: 0.7,
   artRoll: 0.56, bankOn: 0.34, bankOff: 0.24, rollGain: 1, screenRollSign: 1, heightScale: 1.25,
-  hopDist: [0.12, 0.3], hopTurn: 0.9, belowEl: [1.05, 0.92]
+  hopDist: [0.12, 0.3], hopTurn: 0.9, belowEl: [1.05, 0.92], actPlan: null
 };
 // v65 view bands (|angle| between heading and camera): front <= 30, 34 30-70, side 70-150, back > 150 deg
 export const BANDS = [["front", 0.52], ["34", 1.22], ["side", 2.62], ["back", 9]];
@@ -35,7 +35,7 @@ const F_IN = { side: [14, 14, 14, 14, 14, 14, 14, 14], "34": [3, 3, 3, 3, 3, 13,
 const HOP_AIR = [3, 8]; // hop frames whose feet leave the perch (measured: contact lifts on 3, peaks on 5, back down on 8)
 const CLIP = { flap: ["flap", "fly"], glide: ["glide", "fly"], takeoff: ["takeoff", "take_off", "flap", "fly"], land: ["land", "glide"],
   perch: ["perch_idle", "idle"], hop: ["hop", "peck", "perch_idle"], caw: ["caw", "perch_idle"], bankL: ["bank_left"], bankR: ["bank_right"] };
-const TAU = Math.PI * 2, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), lerp = (a, b, k) => a + (b - a) * k;
+const TAU = Math.PI * 2, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), lerp = (a, b, k) => a + (b - a) * k, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const rnd = (seed) => { let s = (seed * 2654435761) >>> 0 || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 100000) / 100000; }; };
 const rng = (r, [a, b]) => a + (b - a) * r();
 const smooth = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
@@ -92,7 +92,7 @@ function loopPath(F, r, dir) {
 function makeBird(F, def, i, seed, world) {
   const r = rnd(Math.floor(seed * 1000) + 17), dir = r() < 0.75 ? 1 : -1;
   const b = F.mk(def, { i: i + 3, heightScale: RCFG.heightScale, shadow: false, clip: "glide", faceMirror: true, viewHyst: RCFG.hyst, viewBands: BANDS,
-    belowEl: RCFG.belowEl, clipFit: true, noNormal: !!(sprites && sprites.lowGPU), puppet: { bob: 0, lean: 0 } });
+    belowEl: RCFG.belowEl, clipFit: true, colorLift: RCFG.colorLift, noNormal: !!(sprites && sprites.lowGPU), puppet: { bob: 0, lean: 0 } });
   const B = { b, node: b.node, r, dir, loop: loopPath(F, r, dir), v0: rng(r, RCFG.speed), wob: r() * TAU, s: 0, mode: "loop", path: null, head: 0, yawR: 0, bank: 0, pitch: 0,
     flapT: rng(r, RCFG.flapEvery), flapLeft: 0, hold: 0, wing: "glide", bankSide: 0, clipName: "", perchAt: rng(r, RCFG.perchAfter) + i * 2.5, perch: null, perchLeft: 0,
     pos: [0, 0, 0], vz: 0, v: 0, i, cyc: 0, act: null };
@@ -176,7 +176,7 @@ function tickBird(F, B, dt, cam, leaving) {
   const yr = wrap(head - B.head) / Math.max(dt, 1e-3); B.yawR = lerp(B.yawR, yr, Math.min(1, dt * 8)); B.head = head;
   const vz = v * tan[2] / Math.hypot(th, tan[2]); B.vz = lerp(B.vz, vz, Math.min(1, dt * 6)); B.v = v;
   const bankT = Math.max(-RCFG.bankMax, Math.min(RCFG.bankMax, Math.atan(v * B.yawR / 9.81) * RCFG.bankGain));
-  B.bank = lerp(B.bank, bankT, Math.min(1, dt * RCFG.bankEase)); B.pitch = lerp(B.pitch, Math.atan2(B.vz, v) * RCFG.pitchGain, Math.min(1, dt * 4));
+  B.bank = lerp(B.bank, bankT, Math.min(1, dt * RCFG.bankEase)); B.pitch = lerp(B.pitch, clamp(Math.atan2(B.vz, Math.max(v, 2.5)) * RCFG.pitchGain, -RCFG.pitchMax, RCFG.pitchMax), Math.min(1, dt * 4));
   wings(B, dt, v);
   // transitions
   if (B.mode === "loop" && !leaving) { B.perchAt -= dt; if (B.perchAt <= 0) { const P = pickPerch(F, B); B.perchAt = rng(B.r, RCFG.perchAfter); if (P) { F.used.add(P); B.perch = P; B.tgt = landTarget(B, P, cam); B.path = landPath(B, B.tgt); B.s = 0; B.mode = "toPerch"; } } }
@@ -216,7 +216,8 @@ function tickPerched(F, B, dt) {
   if (B.act) return;
   const cyc = c ? Math.floor(b.t * (c.fps || 6) / (c.count || 1)) : 0; if (cyc === B.cyc) return; B.cyc = cyc; // the idle loop just wrapped to frame 0
   if (B.perchLeft <= 0) { startTakeoff(B); return; }
-  const u = B.r(), T = B.tgt;
+  const plan = RCFG.actPlan && RCFG.actPlan[B.i] && RCFG.actPlan[B.i].length ? RCFG.actPlan[B.i].shift() : null; // test / shot hook: per-bird act list
+  const u = plan ? { hop: 0, caw: 0.4, idle: 0.9 }[plan] : B.r(), T = B.tgt;
   if (u < 0.34 && clipOf(b, "hop") === "hop") {
     const along = T.dir != null ? T.dir : B.head, back = Math.hypot(B.pos[0] - T.x, B.pos[1] - T.y) > 0.25, d = T.hop ? rng(B.r, RCFG.hopDist) * (T.hop > 0.55 ? 1.2 : 1) : 0;
     const sgn = back ? (Math.cos(along) * (T.x - B.pos[0]) + Math.sin(along) * (T.y - B.pos[1]) > 0 ? 1 : -1) : (B.r() < 0.5 ? 1 : -1);

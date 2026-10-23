@@ -291,7 +291,7 @@ export function makeBillboard(def, opts = {}) {
     : new THREE.MeshLambertMaterial({ map: T.map, alphaTest: 0.4, side: THREE.DoubleSide, normalMap: T.normalMap || null, emissiveMap: T.emissiveMap || null, emissive: T.emissiveMap ? 0xffffff : 0x120202 });
   let T, mat;
   if (opts.shared && sharedMats.has(def.key)) ({ T, mat } = sharedMats.get(def.key));
-  else { T = tex(def.sheet); mat = mkMat(T); if (!add && T.normalMap) mat.normalScale = new THREE.Vector2(1.2, 1.2); if (opts.shared) sharedMats.set(def.key, { T, mat }); }
+  else { T = tex(def.sheet); mat = mkMat(T); if (!add && T.normalMap) mat.normalScale = new THREE.Vector2(1.2, 1.2); if (!add && opts.colorLift) mat.color.setScalar(opts.colorLift); if (opts.shared) sharedMats.set(def.key, { T, mat }); }
   // Height (Lily r7): the manifest / frames height_m (= the shared cell height) sizes every billboard; a spawn-time
   // opts.height is only a fallback for art without one, opts.heightScale a deliberate scale (e.g. a haunt dust gust).
   const meta0 = def.meta, [cw, ch] = meta0.cell, h = (def.hasHeight ? def.height : (opts.height || def.height)) * (opts.heightScale || 1), w = h * cw / ch, piv = meta0.pivot_px || [cw / 2, ch];
