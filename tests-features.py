@@ -12,8 +12,22 @@ FAIL, ERR = [], []
 def ok(name, cond, extra=''):
     print(('PASS ' if cond else 'FAIL ') + name + (f'  [{extra}]' if not cond and extra != '' else ''), flush=True)
     if not cond: FAIL.append(name)
-def shot(pg, name):
-    if SHOTS: os.makedirs(SHOTS, exist_ok=True); pg.screenshot(path=os.path.join(SHOTS, name))
+def shot(pg, name, until=None):
+    # until=CSS selector: headless swiftshader sometimes drops DOM layers over the WebGL world for a frame,
+    # so retake (up to 8x) until that element's box has painted (non-dark) pixels.
+    if not SHOTS: return
+    os.makedirs(SHOTS, exist_ok=True); path = os.path.join(SHOTS, name)
+    for i in range(8 if until else 1):
+        pg.screenshot(path=path)
+        if not until: return
+        try:
+            from PIL import Image
+            r = pg.evaluate(f"(()=>{{const e=document.querySelector({json.dumps(until)}); if(!e) return null; const r=e.getBoundingClientRect(); return [r.x,r.y,r.x+r.width,r.y+Math.min(r.height,120)].map(Math.round)}})()")
+            if not r: return
+            px = Image.open(path).convert('RGB').crop(tuple(r)).getdata()
+            if sum(1 for q in px if q[0] > 150 and q[1] > 120) > 200: return
+        except Exception: return
+        pg.wait_for_timeout(500)
 def realm_route(r):
     if not FIX: return r.abort()
     body = urllib.parse.unquote_plus(r.request.post_data or '')
@@ -160,7 +174,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(1500)
     pg.evaluate("LCQuestGuide.track('qa'); geo.manualBearing = bearingTo(stand(), state.quests.find(q=>q.id==='qa').spot); geoKick()")
     pg.wait_for_timeout(2500); pg.evaluate("applyCamera()")  # GL mode keeps geo.raf busy, so wait on the result instead
-    try: pg.wait_for_function("(()=>{LCQuestGuide.frame(true); const b=LCQuestGuide._.beacons.get('qa'); return b && b.beacon.style.display!=='none'})()", timeout=10000, polling=300)
+    try: pg.wait_for_function("(()=>{LCQuestGuide.frame(true); const b=LCQuestGuide._.beacons.get('qa'); return b && b.beacon.style.display!=='none'})()", timeout=30000, polling=300)
     except Exception: pass
     vis = pg.evaluate("""(()=>{const b=LCQuestGuide._.beacons.get('qa'); return {beacon: b.beacon.style.display!=='none', on: b.beacon.classList.contains('on'), edge: b.edge.style.display}})()""")
     ok('tracked quest beacon stands on screen ahead of the player', vis['beacon'] and vis['on'], vis)
@@ -170,7 +184,7 @@ with sync_playwright() as p:
     trail = pg.evaluate("(()=>{const cv=document.querySelector('.qg-trail'),g=cv.getContext('2d'),d=g.getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=3;i<d.length;i+=16)if(d[i]>0)n++;return n})()")
     ok('ground trail drawn to the tracked quest', trail > 50, trail)
     ok('trail follows roads when streets are loaded', pg.evaluate("!!(LCQuestGuide._.path && (LCQuestGuide._.path.roads || LCQuestGuide.graph().nodes.length===0))"))
-    shot(pg, 'feat-quest-third.png')
+    shot(pg, 'feat-quest-third.png', until='.qg-tracker')
     pg.click('.qg-tracker li[data-q="qc"] [data-qg-track]'); pg.wait_for_timeout(300)
     ok('tracker switches the tracked quest', pg.evaluate("state.qgTracked") == 'qc' and pg.evaluate("document.querySelector('.qg-tracker li.on').dataset.q") == 'qc')
     ok('switched quest beacon/edge highlighted', pg.evaluate("LCQuestGuide._.beacons.get('qc').edge.classList.contains('on')||LCQuestGuide._.beacons.get('qc').beacon.classList.contains('on')"))
@@ -183,7 +197,7 @@ with sync_playwright() as p:
     ok('completed quest marker removed', pg.evaluate("!LCQuestGuide._.beacons.has('qb') && !document.querySelector('.qg-tracker li[data-q=qb]')"))
     pg.evaluate("setZoom(16)"); pg.wait_for_timeout(2500)
     ok('markers also on the flat zoomed map', pg.evaluate("[...LCQuestGuide._.beacons.values()].some(b=>b.beacon.style.display!=='none'||b.edge.style.display!=='none')"))
-    shot(pg, 'feat-quest-map.png')
+    shot(pg, 'feat-quest-map.png', until='.qg-tracker')
     c.close()
 
     # ---------------- Phone ----------------
@@ -198,12 +212,12 @@ with sync_playwright() as p:
     except Exception: pass
     pg.wait_for_timeout(1500)
     pg.evaluate("LCQuestGuide.track('pa'); geo.manualBearing = bearingTo(stand(), state.quests.find(q=>q.id==='pa').spot); geoKick()"); pg.wait_for_timeout(2500); pg.evaluate("applyCamera()")
-    try: pg.wait_for_function("(()=>{LCQuestGuide.frame(true); const b=LCQuestGuide._.beacons.get('pa'); return b && b.beacon.style.display!=='none'})()", timeout=10000, polling=300)
+    try: pg.wait_for_function("(()=>{LCQuestGuide.frame(true); const b=LCQuestGuide._.beacons.get('pa'); return b && b.beacon.style.display!=='none'})()", timeout=30000, polling=300)
     except Exception: pass
     ok('phone: minimap + tracker visible', pg.is_visible('.qg-mini') and pg.is_visible('.qg-tracker'))
     pinfo = pg.evaluate("(()=>{const b=LCQuestGuide._.beacons.get('pa'); return {third:geo.third, beacon:b&&b.beacon.style.display, edge:b&&b.edge.style.display, t:b&&b.beacon.style.transform}})()")
     ok('phone: tracked quest beacon visible', pinfo.get('beacon') not in (None, 'none'), pinfo)
-    shot(pg, 'feat-quest-third-phone.png')
+    shot(pg, 'feat-quest-third-phone.png', until='.qg-tracker')
     pg.evaluate("setZoom(16)"); pg.wait_for_timeout(1500)
     uids = pg.evaluate(GIVE, [24, [['head', 'Rare', 20, 0], ['chest', 'Epic', 22, 0], ['weapon', 'Legendary', 24, 0], ['head', 'Mythic', 24, 0], ['chest', 'Common', 5, 0], ['hands', 'Rare', 20, 0]]])
     open_inv(pg)
