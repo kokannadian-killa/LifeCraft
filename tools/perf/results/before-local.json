@@ -1,0 +1,272 @@
+{
+ "url": "http://localhost:8767/?intro=0",
+ "phone": false,
+ "fcp_ms": 848,
+ "dcl_ms": 753,
+ "load_ms": 835,
+ "crash": null,
+ "map_ready_s": null,
+ "third_person_playable_s": null,
+ "req_at_playable": 2552,
+ "mb_at_playable": 28.86,
+ "req_total": 2553,
+ "mb_total": 28.86,
+ "n404": [
+  "assets/sprites/haunts/whisper_vignette/info.json"
+ ],
+ "failed": [],
+ "biggest": [
+  [
+   2892,
+   "assets/terrain/extra/bark_dead_normal.webp"
+  ],
+  [
+   2820,
+   "assets/terrain/extra/hedge_dead_normal.webp"
+  ],
+  [
+   818,
+   "assets/terrain/dead_grass/normal.webp"
+  ],
+  [
+   813,
+   "assets/terrain/parking_lot/normal.webp"
+  ],
+  [
+   809,
+   "assets/terrain/dark_water/normal.webp"
+  ],
+  [
+   795,
+   "assets/terrain/mud_path/normal.webp"
+  ],
+  [
+   745,
+   "assets/terrain/cracked_asphalt_sidewalk/normal.webp"
+  ],
+  [
+   699,
+   "api/osm"
+  ],
+  [
+   676,
+   "vendor/three.module.min.js"
+  ],
+  [
+   656,
+   "assets/terrain/forest_floor/normal.webp"
+  ],
+  [
+   647,
+   "assets/terrain/gravel_range_road/normal.webp"
+  ],
+  [
+   587,
+   "assets/terrain/cobblestone/normal.webp"
+  ],
+  [
+   577,
+   "api/osm"
+  ],
+  [
+   563,
+   "assets/terrain/snow_dusting/albedo.webp"
+  ],
+  [
+   553,
+   "assets/terrain/dead_wheat_stubble/normal.webp"
+  ]
+ ],
+ "by_type": {
+  "webp": [
+   1598,
+   18.54
+  ],
+  "png": [
+   62,
+   3.41
+  ],
+  "jpg": [
+   22,
+   1.83
+  ],
+  "other": [
+   26,
+   1.77
+  ],
+  "js": [
+   25,
+   1.61
+  ],
+  "glb": [
+   10,
+   0.89
+  ],
+  "json": [
+   805,
+   0.59
+  ],
+  "css": [
+   3,
+   0.16
+  ],
+  "woff2": [
+   2,
+   0.06
+  ]
+ },
+ "console_errors": [
+  "Failed to load resource: the server responded with a status of 404 (File not found)"
+ ],
+ "sync_scripts": [
+  "intro.js?v=BUILD",
+  "engine.js?v=BUILD",
+  "sound.js?v=BUILD",
+  "battle.js?v=BUILD",
+  "app.js?v=BUILD",
+  "story.js?v=BUILD",
+  "mapwalk.js?v=BUILD",
+  "hauntloot.js?v=BUILD"
+ ],
+ "gl": {
+  "texMB": 192.2,
+  "texN": 327,
+  "calls": 42,
+  "sprites": {
+   "defs": 109,
+   "tex": 934,
+   "phone": true,
+   "disposed": 87,
+   "capped": 0,
+   "cap": 1536,
+   "near": false
+  }
+ },
+ "by_dir": [
+  [
+   "assets/terrain/extra",
+   5,
+   6.05
+  ],
+  [
+   "api",
+   6,
+   1.77
+  ],
+  [
+   "assets/art3d/textures",
+   22,
+   1.46
+  ],
+  [
+   "assets/terrain/dead_grass",
+   2,
+   1.16
+  ],
+  [
+   "assets/sprites/props",
+   709,
+   1.09
+  ],
+  [
+   "assets/sprites/buildings",
+   1436,
+   1.07
+  ],
+  [
+   "https:",
+   45,
+   0.95
+  ],
+  [
+   "assets/terrain/dark_water",
+   2,
+   0.89
+  ],
+  [
+   "assets/terrain/parking_lot",
+   2,
+   0.87
+  ],
+  [
+   "assets/terrain/mud_path",
+   2,
+   0.87
+  ],
+  [
+   "assets/terrain/dead_wheat_stubble",
+   2,
+   0.86
+  ],
+  [
+   "assets/terrain/forest_floor",
+   2,
+   0.82
+  ],
+  [
+   "vendor",
+   5,
+   0.82
+  ],
+  [
+   "assets/terrain/cracked_asphalt_sidewalk",
+   2,
+   0.79
+  ],
+  [
+   "assets/terrain/gravel_range_road",
+   2,
+   0.73
+  ],
+  [
+   "assets/sprites/player",
+   18,
+   0.7
+  ],
+  [
+   "assets/terrain/cobblestone",
+   2,
+   0.7
+  ],
+  [
+   "assets/overlays/lucifer",
+   5,
+   0.61
+  ],
+  [
+   "assets/terrain/snow_dusting",
+   1,
+   0.55
+  ],
+  [
+   "assets/art3d/models",
+   5,
+   0.54
+  ],
+  [
+   "assets/sprites/trees",
+   65,
+   0.46
+  ],
+  [
+   "assets/tatter.png",
+   1,
+   0.43
+  ],
+  [
+   "assets/art3d/props",
+   5,
+   0.35
+  ],
+  [
+   "assets/sprites/haunts",
+   51,
+   0.34
+  ],
+  [
+   "assets/sprites/haunts_ab2",
+   8,
+   0.3
+  ]
+ ]
+}

@@ -1,0 +1,144 @@
+{
+ "url": "https://lifecraft.world/?intro=0",
+ "phone": false,
+ "fcp_ms": 820,
+ "dcl_ms": 668,
+ "load_ms": 879,
+ "map_ready_s": null,
+ "third_person_playable_s": null,
+ "req_at_playable": 2051,
+ "mb_at_playable": 26.52,
+ "req_total": 2059,
+ "mb_total": 26.6,
+ "n404": [],
+ "failed": [],
+ "biggest": [
+  [
+   2895,
+   "assets/terrain/extra/bark_dead_normal.webp"
+  ],
+  [
+   2823,
+   "assets/terrain/extra/hedge_dead_normal.webp"
+  ],
+  [
+   819,
+   "assets/terrain/dead_grass/normal.webp"
+  ],
+  [
+   815,
+   "assets/terrain/parking_lot/normal.webp"
+  ],
+  [
+   810,
+   "assets/terrain/dark_water/normal.webp"
+  ],
+  [
+   796,
+   "assets/terrain/mud_path/normal.webp"
+  ],
+  [
+   746,
+   "assets/terrain/cracked_asphalt_sidewalk/normal.webp"
+  ],
+  [
+   657,
+   "assets/terrain/forest_floor/normal.webp"
+  ],
+  [
+   648,
+   "assets/terrain/gravel_range_road/normal.webp"
+  ],
+  [
+   588,
+   "assets/terrain/cobblestone/normal.webp"
+  ],
+  [
+   564,
+   "assets/terrain/snow_dusting/albedo.webp"
+  ],
+  [
+   554,
+   "assets/terrain/dead_wheat_stubble/normal.webp"
+  ],
+  [
+   473,
+   "assets/overlays/lucifer/decal_ember_cracks.webp"
+  ],
+  [
+   444,
+   "assets/tatter.png"
+  ],
+  [
+   420,
+   "assets/sprites/player/sorcerer/views/back/sprite.png"
+  ]
+ ],
+ "by_type": {
+  "webp": [
+   989,
+   19.15
+  ],
+  "png": [
+   63,
+   3.41
+  ],
+  "jpg": [
+   22,
+   1.84
+  ],
+  "glb": [
+   11,
+   1.08
+  ],
+  "js": [
+   25,
+   0.48
+  ],
+  "json": [
+   913,
+   0.35
+  ],
+  "other": [
+   30,
+   0.19
+  ],
+  "woff2": [
+   2,
+   0.06
+  ],
+  "css": [
+   3,
+   0.04
+  ],
+  "world/": [
+   1,
+   0.0
+  ]
+ },
+ "console_errors": [],
+ "sync_scripts": [
+  "intro.js?v=46ed3293",
+  "engine.js?v=46ed3293",
+  "sound.js?v=46ed3293",
+  "battle.js?v=46ed3293",
+  "app.js?v=46ed3293",
+  "story.js?v=46ed3293",
+  "mapwalk.js?v=46ed3293",
+  "hauntloot.js?v=46ed3293"
+ ],
+ "gl": {
+  "texMB": 151.3,
+  "texN": 246,
+  "calls": 44,
+  "sprites": {
+   "defs": 112,
+   "tex": 943,
+   "phone": true,
+   "disposed": 124,
+   "capped": 21,
+   "cap": 1536,
+   "near": false
+  }
+ }
+}
