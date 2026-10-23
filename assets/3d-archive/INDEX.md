@@ -29,3 +29,5 @@ Git: branch artbot in /workspace/lifecraft/web-art (assets/art3d) holds v3 (11bc
 - v58 holy_knight: side idle + attack ready bookends + hurt/victory/death rebuilt from the shield-forward composite (v58_shield.py hn0/hnrecover + v57_pack opt-in tile fx), no shield pop; phone + v58 preview rebuilt
 - v59 merge: origin/artbot2 f0663052 (Artbot2 v14) merged; necro/sorcerer M+F atlases from artbot2 on our frames.json pivots; manifest key/author merge 0 lost; previews/v59_all_classes_walk.gif
 - v61 merge: origin/artbot2 88b5d2e6 (Artbot2 v16 necro/sorc M+F key-pose anims) merged on our pivots; side walk IoU 0.885-0.94 (>0.65, ours <=0.6); previews/v61_necro_sorc_anim.gif, previews/v61_all_classes_walk.gif
+- v62 necro/sorc walk+run: necromancer c3c11a72d, necromancer_f ebe4d08a5, sorcerer 6a3fb499d, sorcerer_f 772ce8eea rebuilt from 8 GenerateImage key poses per view (v16 idle/attack kept); side walk IoU max .598/.591/.595/.586; tools v62_eval/v62_fit/v62_defringe/v62_mirlow
+- v62 previews: previews/v62_necro_sorc_walk.gif (4 classes side/front/back), previews/v62_all_classes_walk.gif (10 classes side walk)
