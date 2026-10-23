@@ -23,7 +23,7 @@ export const RCFG = {
   max: 3, speed: [3.3, 4.4], wobble: 0.12, rad: [2.4, 4.2], alt: [2.8, 5.0], knots: 7, hyst: 0.14,
   bankGain: 1.5, bankMax: 0.62, bankEase: 5, pitchGain: 0.55, pitchMax: 0.2, turnR: 2.6, maxYaw: 4.5, colorLift: 1.7, climbOn: 0.35, sinkOn: -0.3, flapEvery: [2.6, 5.5], flapFor: [0.9, 1.6],
   refFly: 4.0, refGlide: 4.0, perchR: 30, perchAfter: [7, 16], perchFor: [4, 8], landDecel: 2.2, landV: 1.1, touchV: 0.7,
-  artRoll: 0.585, trueRoll: [0.3, 1.4], artRollV: { front: { bank_left: 0.576, bank_right: -0.579 }, "34": { bank_left: 0.558, bank_right: -0.924 }, back: { bank_left: -0.594, bank_right: 0.594 } }, anchorCam: 0.3, bankArtMirrored: true, bankOn: 0.34, bankOff: 0.24, rollGain: 1, screenRollSign: 1, heightScale: 1.25,
+  artRoll: 0.585, trueRoll: [0.3, 1.4], perchDistM: 8, perchOffW: 3, perchTop: 2, artRollV: { front: { bank_left: 0.576, bank_right: -0.579 }, "34": { bank_left: 0.558, bank_right: -0.924 }, back: { bank_left: -0.594, bank_right: 0.594 } }, anchorCam: 0.3, bankArtMirrored: true, bankOn: 0.34, bankOff: 0.24, rollGain: 1, screenRollSign: 1, heightScale: 1.25,
   hopDist: [0.12, 0.3], hopTurn: 0.9, belowEl: [1.05, 0.92], actPlan: null, perchPick: null, camKeep: 6, camKeepR: 12, perchCamMin: 7, keepFade: 8, keepFloor: 1.2,
   occR: 45, occPad: 0.3, occTop: 6, occW: 2.5, climbBend: 0.6, climbBendW: 1.5, acrossD: 5, acrossW: 1.5, bendMax: 0.9
 };
@@ -159,8 +159,14 @@ function perchOk(P, cam, cards) { if (!cam) return true; // never land within ca
 function pickPerch(F, B) {
   const cards = cardsFor(F, B.cam), free = F.perches.filter((p) => !F.used.has(p) && perchOk(p, B.cam, cards)); if (!free.length) return null;
   if (RCFG.perchPick) { const p = RCFG.perchPick(free, B); if (p === false) return null; if (p) return p; } // test / shot hook (false = not now, keep circling)
-  free.sort((a, b) => Math.hypot(a.x - B.pos[0], a.y - B.pos[1]) - Math.hypot(b.x - B.pos[0], b.y - B.pos[1]));
-  return free[Math.floor(B.r() * Math.min(3, free.length))];
+  // nearest to the bird, and (with the camera's look point) near the view centre: a perch at the screen edge reads as a raven
+  // sitting half off-screen / under the HUD (r9 full: perched ingame_off). Score = metres / perchDistM + perchOffW * ray angle
+  // off the view centre (3D, camera -> perch vs camera -> look point); random among the best perchTop.
+  const C = B.cam, M = C && C.me, ray = (x, y, z) => { const dx = x - C.x, dy = y - C.y, dz = z - C.z, l = Math.hypot(dx, dy, dz) || 1; return [dx / l, dy / l, dz / l]; };
+  const v0 = M ? ray(M[0], M[1], M[2] || 0) : null, off = (p) => { if (!v0) return 0; const v = ray(p.x, p.y, p.z); return Math.acos(Math.max(-1, Math.min(1, v[0] * v0[0] + v[1] * v0[1] + v[2] * v0[2]))); };
+  const sc = (p) => Math.hypot(p.x - B.pos[0], p.y - B.pos[1]) / RCFG.perchDistM + RCFG.perchOffW * off(p);
+  free.sort((a, b) => sc(a) - sc(b));
+  return free[Math.floor(B.r() * Math.min(v0 ? RCFG.perchTop : 3, free.length))];
 }
 // landing target: the perch contact (pushed toward the camera in front of a tree billboard, once) + the landing heading
 function landTarget(B, P, cam) {

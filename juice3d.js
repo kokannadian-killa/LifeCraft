@@ -232,7 +232,7 @@ const RVW = { st: 0, t0: 0, cb: (d) => { RVW.st = d ? 1 : 2; } };
 function tickCircle(F, dt) {
   const me = J.R.me; let best = null, bd = JCFG.circleRange;
   if (F && !F.stage) for (const o of F.chests.values()) { if (!RARE[o.rarity] || F.opening.has(o.id)) continue; const d = Math.hypot(o.x - me[0], o.y - me[1]); if (d < bd) { bd = d; best = o; } }
-  const C = J.circ, cw = J.R.camW ? { x: J.R.camW[0], y: J.R.camW[1], z: J.R.camW[2] } : null;
+  const C = J.circ, cw = J.R.camW ? { x: J.R.camW[0], y: J.R.camW[1], z: J.R.camW[2], me: J.R.me } : null; // me: the map camera's look point (view centre) for perch picks
   if (C && (!best || best.id !== C.id)) { C.leave = C.leave || now(); }
   if (C && C.leave && (now() - C.leave) / 1200 >= 1) { if (C.flock) RV.releaseFlock(C.flock); else C.birds.forEach((b) => b.release()); J.circ = null; }
   // r8b: the raven flock (ravens3d.js: Catmull-Rom loops, banking, flap/glide, perches). v63 raven_circle is only the

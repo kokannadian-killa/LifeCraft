@@ -3,7 +3,7 @@ through flight, banking, landing, perch idle / hop / caw and takeoff; also a flo
 Run (through the guard): python3 tools/diag/e2e_guard.py <web> --out r9-ravens --suite tools/perf/ravens_r9.py -- [probe|full] [frames]
 Out: /workspace/lifecraft/shots/round9-ravens-runs/<stamp>-<mode>/ (gif / mp4 / png / json / sanity.json); a full run is copied
 to /workspace/lifecraft/shots/round9-ravens.* only when its sanity check passes, so a bad run never overwrites a good one."""
-import shutil, sys, json, time, io, subprocess, base64
+import math, shutil, sys, json, time, io, subprocess, base64
 from pathlib import Path
 sys.path.insert(0, '/workspace/lifecraft/tools/geo-harness')
 import harness
@@ -126,11 +126,22 @@ def run(port):
         pg.evaluate("geo.bearing=0; applyCamera()"); time.sleep(1.0)
         # shot framing: perch on the map's visible part, nearest the centre, with nothing between the map camera and the perch
         pg.evaluate(VISDEF); pk = None
-        for zi, zz in enumerate([ZOOM, ZOOM - 0.6, ZOOM - 1.2, ZOOM]):  # 1) a flock perch visible at this camera spot (a few zooms); 2) else a placed shoot-only one
-            if zi: pg.evaluate('setZoom(%s)' % zz); time.sleep(2.0)
-            pk = pg.evaluate(PICK, [zi == 3])
-            print('perchPick zoom', zz, 'chest ndc', pk and pk.get('centreNdc'), 'chosen', pk and pk['chosen'], 'usable', pk and pk.get('usable'), 'of', pk and pk['n'], 'onscreen', pk and [i for i in pk['info'] if i[6] and abs(i[5][0]) < 1 and abs(i[5][1]) < 1][:12], flush=True)
-            if pk and pk['chosen']: break
+        # 1) a flock perch visible at this camera spot: try a few zooms and keep the one whose chosen perch sits nearest the screen
+        #    centre (|ndc| + 0.25 per zoom step out) - the first zoom with any pick left the perched raven near the edge / under the
+        #    HUD (full 115130: ingame_off 14); 2) else a placed shoot-only one at ZOOM
+        def pick(zz, placed):
+            pg.evaluate('setZoom(%s)' % zz); time.sleep(2.0)
+            r = pg.evaluate(PICK, [placed])
+            print('perchPick zoom', zz, 'chest ndc', r and r.get('centreNdc'), 'chosen', r and r['chosen'], 'usable', r and r.get('usable'), 'of', r and r['n'], 'onscreen', r and [i for i in r['info'] if i[6] and abs(i[5][0]) < 1 and abs(i[5][1]) < 1][:12], flush=True)
+            return r
+        zs = []
+        for zi, zz in enumerate([ZOOM, ZOOM - 0.6, ZOOM - 1.2]):
+            pk = pick(zz, False)
+            if pk and pk['chosen']: zs.append((math.hypot(*pk['chosen'][5]['n']) + 0.25 * zi, zz))
+        if zs:
+            sc, zb = min(zs); print('perchPick best zoom', zb, 'score %.2f' % sc, 'of', zs, flush=True)
+            if zb != ZOOM - 1.2 or not (pk and pk['chosen']): pk = pick(zb, False)  # re-pick at the best zoom: installs its perchPick hook
+        if not (pk and pk['chosen']): pk = pick(ZOOM, True)
         # release the held perch timers now that the pick hook is in: bird 0's first landing is already on the chosen perch
         pg.evaluate("import('./ravens3d.js').then(m=>{m.RCFG.perchAfter=[0.4,0.6]; __lcJuice.circ.flock.birds.forEach((B,i)=>{ if(B.mode==='loop') B.perchAt=1.0+i*2.5; })})")
         ok('a pixel-visible perch exists for the shoot', bool(pk and pk['chosen']), pk and pk['info'][:20])
