@@ -36,10 +36,12 @@ let SP = null; const offT = {}, offK = {};
 if (process.env.FRUST || process.env.SCR) { const T = await import("/workspace/lifecraft/web-mapbot/vendor/three.module.min.js"); const c = new T.PerspectiveCamera(+(process.env.SFOV || 50), 9 / 16, 0.5, 500);
   c.up.set(0, 0, 1); c.position.set(CAM.x, CAM.y, CAM.z); c.lookAt(LOOK[0], LOOK[1], LOOK[2] || 0); c.updateMatrixWorld(); c.updateProjectionMatrix();
   SP = new T.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse).elements; if (process.env.SCR) CAM.P = SP; }
+const PV = {}; if (process.env.NOSETTLE) RV.RCFG.settleRel = [0, 9];
 for (let i = 0; i < 60 * 240; i++) { RV.tickFlock(F, dt, CAM, false);
   F.birds.forEach((B, k) => { const np = B.b.node.position; if (B._rp) { const j = Math.hypot(np.x - B._rp[0], np.y - B._rp[1], np.z - B._rp[2]); if (j > rJump) { rJump = j; rJumpAt = (B._rm || '') + '>' + B.mode; } } B._rp = [np.x, np.y, np.z]; B._rm = B.mode;
     if (SP) { const n = RV.ndcOf({ P: SP }, np.x, np.y, np.z); offT[B.mode] = (offT[B.mode] || 0) + 1; if (!n || Math.abs(n[0]) > 1 || Math.abs(n[1]) > 1) offK[B.mode] = (offK[B.mode] || 0) + 1; }
-    if (B.mode === 'perched') { const a = offA(B.pos); offS += a; offN++; offM = Math.max(offM, a); }
+    if (B.mode === 'perched') { const a = offA(B.pos); offS += a; offN++; offM = Math.max(offM, a);
+      const ra = Math.abs(Math.atan2(Math.sin(B.head - Math.atan2(CAM.y - B.pos[1], CAM.x - B.pos[0])), Math.cos(B.head - Math.atan2(CAM.y - B.pos[1], CAM.x - B.pos[0])))), vb = RV.BANDS.find(([, hi]) => ra < hi)[0], kk = (B.b.curAnim === 'caw' ? 'caw:' : 'idle:') + vb; PV[kk] = (PV[kk] || 0) + 1; }
     if (B.mode !== 'perched') { const g = Math.hypot(np.x - CAM.x, np.y - CAM.y, np.z - CAM.z); camMin[B.mode] = Math.min(camMin[B.mode] ?? Infinity, g); }
     if (process.env.OCCDBG && B.mode === 'climb' && B._cm !== B.path) { B._cm = B.path; console.log('climb start occ', (B.occ || 0).toFixed(1), 'len', B.path.len.toFixed(1), 'tgt', B.tgt && [B.tgt.x, B.tgt.y, B.tgt.z].map((v) => v.toFixed(1)).join(','), 'head', B.head.toFixed(2)); }
     if (OCC) { occT[B.mode] = (occT[B.mode] || 0) + 1; if (OCC.some((it) => RV.behindCard([np.x, np.y, np.z], CAM, cardOf(it, CAM.x, CAM.y), 0))) occN[B.mode] = (occN[B.mode] || 0) + 1; }
@@ -67,6 +69,7 @@ for (let i = 0; i < 60 * 240; i++) { RV.tickFlock(F, dt, CAM, false);
     P.c = c; P.p = B.pos.slice(); P.f = f; P.h = B.head; P.m = B.mode; }); }
 if (OCC) console.log("occluded ticks by mode", JSON.stringify(Object.fromEntries(Object.keys(occT).map((k) => [k, (occN[k] || 0) + "/" + occT[k]]))));
 if (SP) console.log("offscreen ticks by mode", JSON.stringify(offK), "of", JSON.stringify(offT));
+console.log("perched ticks by view band (|heading - bearing to camera|)", JSON.stringify(PV));
 console.log("perched off view centre rad mean", (offS / Math.max(1, offN)).toFixed(3), "max", offM.toFixed(3), "ticks", offN);
 if (process.env.ANCHOR) console.log("anchor perched ticks", ancN, "max |pos-anchor| m", ancErr.toFixed(3));
 console.log(JSON.stringify(log)); console.log("NaN", bad, "maxJump/tick m", maxJump.toFixed(3), jumpAt, "hopSlide", slide, "bankWrong", bankWrong, "flap>glide off-seam", seamBad, "maxYaw rad/s (flight)", maxYaw.toFixed(2), yawAt, "sideslip>0.25 ticks", slipN, "max", slip.toFixed(2), "rollStep rad/tick", rollStep.toFixed(3), rollAt, "drawnJump/tick m", rJump.toFixed(3), rJumpAt, "camMin m (drawn)", JSON.stringify(Object.fromEntries(Object.entries(camMin).map(([k, v]) => [k, +v.toFixed(2)]))));

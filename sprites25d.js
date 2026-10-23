@@ -329,8 +329,18 @@ export function makeBillboard(def, opts = {}) {
   const facesOf = (sh) => (sh && sh.meta && sh.meta.faces) || rootFaces;
   const sheetT = new Map([[curKey, { T, mat }]]);
   const clipOf = (n) => (cur.meta.clips || {})[n] || null;
+  // r9 (ravens): opts.xfade (s) - a view / mirror / clip switch dissolves the outgoing frame out over xfade instead of
+  // snapping: a ghost card (same plane, alphaHash dissolve, frozen on the last drawn frame + its scale / mirror) under tilt.
+  // One extra draw call per billboard only while a fade runs; the ghost textures are clones (shared GPU image, no upload).
+  let gh = null;
+  const snap = () => { if (!opts.xfade || opts.flat || add || !cr || cr.gk < 1) return;
+    if (!gh) { const gm = prep(new THREE.MeshLambertMaterial({ alphaHash: true, side: THREE.DoubleSide, emissive: 0xffffff }), T); gh = { m: new THREE.Mesh(PLANE, gm), t: 0 }; gh.m.renderOrder = mesh.renderOrder; }
+    const gm = gh.m.material; for (const k of ["map", "normalMap", "emissiveMap"]) { if (gm[k]) gm[k].dispose(); gm[k] = T[k] ? T[k].clone() : null; }
+    gm.emissive.setHex(T.emissiveMap ? 0xffffff : 0x120202); gm.needsUpdate = true;
+    gh.m.scale.copy(mesh.scale); gh.m.position.copy(mesh.position); gh.t = opts.xfade; gm.opacity = 1; if (!gh.m.parent) tilt.add(gh.m); };
+  const fade = (dt) => { if (!gh || !gh.m.parent) return; gh.t -= dt; if (gh.t <= 0) { tilt.remove(gh.m); return; } const k = gh.t / opts.xfade; gh.m.material.opacity = k * k * (3 - 2 * k); };
   const swap = (k, sh) => { // switch atlas (view / direction); materials per sheet are built once and kept
-    if (k === curKey) return; let s = sheetT.get(k);
+    if (k === curKey) return; snap(); let s = sheetT.get(k);
     if (!s) { const T2 = tex(sh), m2 = prep(mkMat(T2), T2); s = { T: T2, mat: m2 }; sheetT.set(k, s); }
     curKey = k; cur = sh; T = s.T; mesh.material = s.mat; cr.mat = s.mat; cr.clip = clipOf(cr.curAnim) || clipOf("idle") || cr.clip; fit(sh);
   };
@@ -338,6 +348,7 @@ export function makeBillboard(def, opts = {}) {
     has: (n) => !!clipOf(n), isMirrored: () => mirrored,
     play(name, once) {
       if (name === "idle" && cr.injured && clipOf("injured")) name = "injured";
+      if (opts.xfade && name !== cr.curAnim && cr.clip) snap();
       const first = Object.keys(cur.meta.clips || {})[0];
       cr.curAnim = name; cr.clip = clipOf(name) || clipOf("idle") || (first && cur.meta.clips[first]); cr.t = 0; cr.done = false;
       cr.once = once != null ? !!once : !!(cr.clip && cr.clip.loop === false);
@@ -346,7 +357,7 @@ export function makeBillboard(def, opts = {}) {
     },
     index() { const c = cr.clip || { start: 0, count: 1, fps: 1 }; let k = Math.floor(cr.t * (c.fps || 8)); if (cr.once || c.loop === false) { if (k >= c.count) { k = c.count - 1; cr.done = true; } } else k %= c.count; return c.start + k; },
     update(dt, camPos) {
-      cr.t += dt * (cr.rate || 1);
+      cr.t += dt * (cr.rate || 1); if (gh) fade(dt);
       if (cr.gk < 1) { // r8: streamed-in sprites pop up from the ground (ease-out-back, ~0.32 s) instead of appearing
         cr.gk = Math.min(1, cr.gk + Math.min(dt, 0.1) / 0.32); const c = cr.gk - 1; cr.gs = cr.gk >= 1 ? 1 : Math.max(0.05, 1 + 2.4 * c * c * c + 1.4 * c * c);
         if (!pup.bob && !pup.lean) tilt.scale.setScalar(cr.gs);
@@ -371,7 +382,7 @@ export function makeBillboard(def, opts = {}) {
           swap(k, def.views[k] || def.sheet); if (k === "34" || k === "side") mir = mirrorFor(facesOf(cur), rel); cr.view = k;
           cr.dir = k === "front" ? (ad < 0.4 ? "S" : rel > 0 ? "SE" : "SW") : k === "back" ? (ad > 2.75 ? "N" : rel > 0 ? "NE" : "NW") : rel > 0 ? "E" : "W";
         } else if (opts.faceMirror) { const e = opts.viewHyst || 0, ad = Math.abs(rel); mir = e && (ad < e || ad > Math.PI - e) ? mirrored : e ? mirrorFor(facesOf(cur), rel) : rel < 0; }
-        if (mir !== mirrored) { mirrored = mir; fit(cur); }
+        if (mir !== mirrored) { if (gh == null || !gh.m.parent) snap(); mirrored = mir; fit(cur); }
         node.rotation.z = a + Math.PI / 2 - (node.parent ? node.parent.rotation.z : 0);
       }
       if (opts.shared && cur.meta.clips && Object.values(cur.meta.clips).every((c) => c.count <= 1) && cr._static) return;
@@ -394,6 +405,7 @@ export function makeBillboard(def, opts = {}) {
     release() { // drop GPU clones; the def is disposed by the sweep once nothing uses it
       if (cr.released) return; cr.released = true; if (node.parent) node.parent.remove(node); if (shadow) SHADOWS.delete(shadow);
       if (!opts.shared) for (const s of sheetT.values()) { for (const t of Object.values(s.T)) if (t) t.dispose(); s.mat.dispose(); }
+      if (gh) { const gm = gh.m.material; for (const k of ["map", "normalMap", "emissiveMap"]) if (gm[k]) gm[k].dispose(); gm.dispose(); gh = null; }
       if (rec) { rec.refs--; rec.last = performance.now(); }
     }
   };

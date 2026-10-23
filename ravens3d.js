@@ -21,11 +21,11 @@ import { peek, makeBillboard, sprites } from "./sprites25d.js";
 
 export const RCFG = {
   max: 3, speed: [3.3, 4.4], wobble: 0.12, rad: [2.4, 4.2], alt: [2.8, 5.0], knots: 7, hyst: 0.14,
-  bankGain: 1.5, bankMax: 0.62, bankEase: 5, pitchGain: 0.55, pitchMax: 0.2, turnR: 2.6, maxYaw: 4.5, colorLift: 1.4, climbOn: 0.35, sinkOn: -0.3, flapEvery: [2.6, 5.5], flapFor: [0.9, 1.6],
+  bankGain: 1.5, bankMax: 0.62, bankEase: 5, pitchGain: 0.55, pitchMax: 0.2, turnR: 2.6, maxYaw: 4.5, colorLift: 1.5, climbOn: 0.35, sinkOn: -0.3, flapEvery: [2.6, 5.5], flapFor: [0.9, 1.6],
   refFly: 4.0, refGlide: 4.0, perchR: 30, perchAfter: [7, 16], perchFor: [4, 8], landDecel: 2.2, landV: 1.1, touchV: 0.7,
   artRoll: 0.585, trueRoll: [0.3, 1.4], rim: 0.22, rimCol: [0.32, 0.38, 0.55], rimFlat: 0.08, perchDistM: 8, perchOffW: 3, perchTop: 2, artRollV: { front: { bank_left: 0.576, bank_right: -0.579 }, "34": { bank_left: 0.558, bank_right: -0.924 }, back: { bank_left: -0.594, bank_right: 0.594 } }, anchorCam: 0.3, bankArtMirrored: true, bankOn: 0.34, bankOff: 0.24, rollGain: 1, screenRollSign: 1, heightScale: 1.25,
   hopDist: [0.12, 0.3], hopTurn: 0.9, belowEl: [1.05, 0.92], actPlan: null, perchPick: null, camKeep: 6, camKeepR: 12, perchCamMin: 7, keepFade: 8, keepFloor: 1.2,
-  occR: 45, occPad: 0.3, occTop: 6, occW: 2.5, climbBend: 0.6, climbBendW: 1.5, acrossD: 5, acrossW: 1.5, bendMax: 0.9, offW: 0.5, scrX: 0.85, scrY: 0.8
+  occR: 45, occPad: 0.3, occTop: 6, occW: 2.5, climbBend: 0.6, climbBendW: 1.5, acrossD: 5, acrossW: 1.5, bendMax: 0.9, xfade: 0.15, defringe: 0.55, settleRel: [1.0, 2.2], offW: 0.5, scrX: 0.85, scrY: 0.8
 };
 // v65 view bands (|angle| between heading and camera): front <= 30, 34 30-70, side 70-150, back > 150 deg
 export const BANDS = [["front", 0.52], ["34", 1.22], ["side", 2.62], ["back", 9]];
@@ -119,8 +119,9 @@ function rimHook(m) {
   const c = RCFG.rimCol.map((v) => v.toFixed(3)).join(", ");
   m.onBeforeCompile = (sh) => { sh.uniforms.uRim = RIM;
     sh.fragmentShader = sh.fragmentShader.replace("void main() {", "uniform float uRim;\nvoid main() {").replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+  float aIn = smoothstep(0.4, 0.95, diffuseColor.a); diffuseColor.rgb *= mix(${RCFG.defringe.toFixed(3)}, 1.0, aIn);
 #ifdef USE_NORMALMAP
-  { float e = 1.0 - abs(normal.z); totalEmissiveRadiance += vec3(${c}) * (e * e * e * (0.6 + 0.4 * max(normal.y, 0.0))) * uRim; }
+  { float e = 1.0 - abs(normal.z); totalEmissiveRadiance += vec3(${c}) * (e * e * e * (0.6 + 0.4 * max(normal.y, 0.0))) * uRim * aIn; }
 #else
   totalEmissiveRadiance += vec3(${c}) * ${RCFG.rimFlat.toFixed(3)} * uRim;
 #endif`); };
@@ -129,7 +130,7 @@ function rimHook(m) {
 function makeBird(F, def, i, seed, world) {
   const r = rnd(Math.floor(seed * 1000) + 17), dir = r() < 0.75 ? 1 : -1;
   const b = F.mk(def, { i: i + 3, heightScale: RCFG.heightScale, shadow: false, clip: "glide", faceMirror: true, viewHyst: RCFG.hyst, viewBands: BANDS,
-    belowEl: RCFG.belowEl, clipFit: true, colorLift: RCFG.colorLift, matHook: rimHook, noNormal: !!(sprites && sprites.lowGPU), puppet: { bob: 0, lean: 0 } });
+    belowEl: RCFG.belowEl, clipFit: true, xfade: RCFG.xfade, colorLift: RCFG.colorLift, matHook: rimHook, noNormal: !!(sprites && sprites.lowGPU), puppet: { bob: 0, lean: 0 } });
   const B = { b, node: b.node, r, dir, loop: loopPath(F, r, dir), v0: rng(r, RCFG.speed), wob: r() * TAU, s: 0, mode: "loop", path: null, head: 0, yawR: 0, bank: 0, pitch: 0,
     flapT: rng(r, RCFG.flapEvery), flapLeft: 0, hold: 0, wing: "glide", bankSide: 0, clipName: "", perchAt: rng(r, RCFG.perchAfter) + i * 2.5, perch: null, perchLeft: 0,
     pos: [0, 0, 0], vz: 0, v: 0, i, cyc: 0, act: null };
@@ -327,7 +328,7 @@ function tickBird(F, B, dt, cam, leaving) {
     const ddt = Math.max(dt, 1e-3); B.v = Math.hypot(pos[0] - was[0], pos[1] - was[1]) / ddt; B.vz = (pos[2] - was[2]) / ddt;
     B.head = T.head; B.yawR = lerp(B.yawR, 0, Math.min(1, dt * 8)); B.bank = lerp(B.bank, 0, Math.min(1, dt * 7)); B.pitch = lerp(B.pitch, 0, Math.min(1, dt * 6));
     if (b.done) {
-      if (B.mode === "land") { B.mode = "perched"; B.pos = [T.x, T.y, T.z]; B.perchLeft = rng(B.r, RCFG.perchFor); B.cyc = 0; B.act = null; b.noBelow = true; play(B, "perch", false, 0); b.rate = 1; finish(B, B.pos, cam); return; }
+      if (B.mode === "land") { B.mode = "perched"; B.pos = [T.x, T.y, T.z]; B.perchLeft = rng(B.r, RCFG.perchFor); B.cyc = 0; B.act = null; B.settle = true; b.noBelow = true; play(B, "perch", false, 0); b.rate = 1; finish(B, B.pos, cam); return; }
       // takeoff done: last frame chains into flap frame 0 on the climb-out path (starts where the clip left the bird)
       const E = pos; B.mode = "climb"; B.path = climbPath(B, E, T.head, F); B.s = 0; B.wing = "flap"; B.hold = 1.0; B.climbV = Math.max(0.9, B.v);
       play(B, "flap", false, 0); F.used.delete(B.perch); B.perch = null;
@@ -394,10 +395,13 @@ function tickPerched(F, B, dt) {
   if (B.act) return;
   const cyc = c ? Math.floor(b.t * (c.fps || 6) / (c.count || 1)) : 0; if (cyc === B.cyc) return; B.cyc = cyc; // the idle loop just wrapped to frame 0
   if (B.perchLeft <= 0) { startTakeoff(B); return; }
-  const plan = RCFG.actPlan && RCFG.actPlan[B.i] && RCFG.actPlan[B.i].length ? RCFG.actPlan[B.i].shift() : null; // test / shot hook: per-bird act list
-  const u = plan ? { hop: 0, caw: 0.4, idle: 0.9 }[plan] : B.r(), T = B.tgt;
+  // settle: a bird that landed facing into / out of the view (back or front art: feet hidden, the caw reads as a lump) first
+  // turns on the spot to the nearer heading across the view, so its perch idle and caw show the side / 3-4 profile
+  const ra = B.cam ? Math.abs(wrap(B.head - Math.atan2(B.cam.y - B.pos[1], B.cam.x - B.pos[0]))) : 1.57, settle = B.settle && (ra < RCFG.settleRel[0] || ra > RCFG.settleRel[1]); B.settle = false;
+  const plan = !settle && RCFG.actPlan && RCFG.actPlan[B.i] && RCFG.actPlan[B.i].length ? RCFG.actPlan[B.i].shift() : null; // test / shot hook: per-bird act list
+  const u = settle ? 0 : plan ? { hop: 0, caw: 0.4, idle: 0.9 }[plan] : B.r(), T = B.tgt;
   if (u < 0.34 && clipOf(b, "hop") === "hop") {
-    const along = T.dir != null ? T.dir : B.head, back = Math.hypot(B.pos[0] - T.x, B.pos[1] - T.y) > 0.25, d = T.hop ? rng(B.r, RCFG.hopDist) * (T.hop > 0.55 ? 1.2 : 1) : 0;
+    const along = T.dir != null ? T.dir : B.head, back = Math.hypot(B.pos[0] - T.x, B.pos[1] - T.y) > 0.25, d = T.hop && !settle ? rng(B.r, RCFG.hopDist) * (T.hop > 0.55 ? 1.2 : 1) : 0;
     const sgn = back ? (Math.cos(along) * (T.x - B.pos[0]) + Math.sin(along) * (T.y - B.pos[1]) > 0 ? 1 : -1) : (B.r() < 0.5 ? 1 : -1);
     B.hop0 = [B.pos[0], B.pos[1]]; B.hop1 = [B.pos[0] + Math.cos(along) * d * sgn, B.pos[1] + Math.sin(along) * d * sgn];
     // turning hop on the spot: toward the nearer heading across the camera's view (+- a little), so the takeoff (same heading)
