@@ -1,0 +1,573 @@
+{
+ "about": "Artbot2 v16 animation template, derived from ArtBot's v57/v58 player clips (assassin, barbarian, holy_knight + _f), the 'previous working ones'. Timing/bob macros mirror v57_cfg.walk4/attack; 'measured' is filled by `anim_template.py measure`.",
+ "rules": {
+  "walk_side": "8 DISTINCT key poses (contact, down, passing, up for each leg) from 2 GenerateImage 4-pose strips; IoU vs frame 0 of 0.40-0.60 (ArtBot 0.40-0.59) = legs really step",
+  "walk_front_34_back": "4 key poses (contact A, passing A, contact B, passing B) + feet-anchored squash (down, sy .965, crown +4..5 px) and stretch (up, sy 1.015, crown -1..2 px); IoU vs f0 0.65-0.95",
+  "bob": "crown moves 4-7 px over the cycle (ArtBot median 5-6 px at 168 px cells); soles never move (0-1 px)",
+  "lean": "no rotation of the hips/legs; class lean only from the drawn pose (necromancer hunch), extra lean <= 5 deg",
+  "attack": "ready(=idle tile) / wind-up / wind-up hold (lean -3) / mid / impact / impact settle (sy .97, lean 2 side+34) / recover / ready(=idle) at 14 fps",
+  "keys": "every strip on flat mid-grey, figures not overlapping, same scale, feet on one ground line; the strip's median crown->sole height is scaled to the idle tile height so in-strip knee lifts / crouches keep their relative size",
+  "idle": "6 frames: crisp on-model sprite.png pose with a feet-anchored breathing squash (same sharpness as the gen keys, no idle->walk pop)",
+  "run": "6 frames: walk keys re-timed with lift (0/4/7 px) and squash/stretch (.96/1/1.02); lean only via the plan's lean column"
+ },
+ "macros": {
+  "walk4": {
+   "sq": 0.965,
+   "st": 1.015,
+   "frames": [
+    [
+     0,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     "sq",
+     "sqx",
+     0,
+     0
+    ],
+    [
+     1,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     "st",
+     1,
+     0,
+     0
+    ],
+    [
+     2,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     2,
+     "sq",
+     "sqx",
+     0,
+     0
+    ],
+    [
+     3,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     3,
+     "st",
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  "side8": {
+   "sq": 0.965,
+   "st": 1.0,
+   "frames": [
+    [
+     0,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     2,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     3,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     4,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     5,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     6,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     7,
+     1,
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  "side8sq": {
+   "sq": 0.965,
+   "st": 1.0,
+   "frames": [
+    [
+     0,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     "sq",
+     "sqx",
+     0,
+     0
+    ],
+    [
+     1,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     2,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     3,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     3,
+     "sq",
+     "sqx",
+     0,
+     0
+    ],
+    [
+     4,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     5,
+     1,
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  "attack8": {
+   "frames": [
+    [
+     "=idle",
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     1,
+     -3,
+     0
+    ],
+    [
+     1,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     2,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     2,
+     0.97,
+     1.01,
+     2,
+     0
+    ],
+    [
+     3,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     "=idle",
+     1,
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  "attack8f": {
+   "frames": [
+    [
+     "=idle",
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     2,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     2,
+     0.97,
+     1.01,
+     0,
+     0
+    ],
+    [
+     3,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     "=idle",
+     1,
+     1,
+     0,
+     0
+    ]
+   ]
+  },
+  "breath6": {
+   "frames": [
+    [
+     0,
+     1,
+     1,
+     0,
+     0
+    ],
+    [
+     0,
+     0.996,
+     1.002,
+     0,
+     0
+    ],
+    [
+     0,
+     0.991,
+     1.004,
+     0,
+     0
+    ],
+    [
+     0,
+     0.988,
+     1.005,
+     0,
+     0
+    ],
+    [
+     0,
+     0.991,
+     1.004,
+     0,
+     0
+    ],
+    [
+     0,
+     0.996,
+     1.002,
+     0,
+     0
+    ]
+   ]
+  },
+  "run6": {
+   "sq": 0.96,
+   "st": 1.02,
+   "frames": [
+    [
+     0,
+     "sq",
+     1,
+     0,
+     0
+    ],
+    [
+     1,
+     1,
+     1,
+     0,
+     4
+    ],
+    [
+     2,
+     "st",
+     1,
+     0,
+     7
+    ],
+    [
+     3,
+     "sq",
+     1,
+     0,
+     0
+    ],
+    [
+     4,
+     1,
+     1,
+     0,
+     4
+    ],
+    [
+     5,
+     "st",
+     1,
+     0,
+     7
+    ]
+   ]
+  }
+ },
+ "thresholds": {
+  "sole_off_px": 1,
+  "side_walk_iou_min_max": 0.65,
+  "walk_lean_delta_deg": 6
+ },
+ "class_style": {
+  "necromancer": "hunched creeping shamble: head low, short heavy steps, staff planted/dragged forward, lantern swings; bob from the drawn knee lift (sq .96)",
+  "necromancer_f": "same order, lighter: slightly longer steps, staff swings forward, lantern held out",
+  "sorcerer": "upright gliding robed walk: small bob (sq .975/st 1.01), long coat sways, book held open; attack = book up + hand cast",
+  "sorcerer_f": "upright, slightly quicker steps than the man, free hand trails; attack = casting from the book hand"
+ },
+ "measured": {
+  "from": [
+   "necromancer",
+   "necromancer_f",
+   "sorcerer",
+   "sorcerer_f"
+  ],
+  "root": "assets/sprites/player",
+  "per_view_clip": {
+   "front/walk": {
+    "bob_px_median": 9.0,
+    "iou_f0_min_median": 0.784,
+    "iou_f0_mean_median": 0.8632142857142857,
+    "crown_rel_median": [
+     0.0,
+     5.0,
+     0.5,
+     -0.5,
+     0.0,
+     5.0,
+     -3.0,
+     -3.0
+    ],
+    "legspread_range_median": 4.5,
+    "sole_off_max": 0
+   },
+   "front/attack": {
+    "bob_px_median": 30.5,
+    "iou_f0_min_median": 0.499,
+    "iou_f0_mean_median": 0.6903571428571429,
+    "crown_rel_median": [
+     0.0,
+     -14.5,
+     -14.5,
+     11.0,
+     12.0,
+     16.0,
+     0.0,
+     0.0
+    ],
+    "legspread_range_median": 35.5,
+    "sole_off_max": 0
+   },
+   "34/walk": {
+    "bob_px_median": 7.5,
+    "iou_f0_min_median": 0.7404999999999999,
+    "iou_f0_mean_median": 0.802142857142857,
+    "crown_rel_median": [
+     0.0,
+     5.0,
+     -1.5,
+     -1.5,
+     0.0,
+     5.0,
+     -2.5,
+     -2.5
+    ],
+    "legspread_range_median": 21.0,
+    "sole_off_max": 0
+   },
+   "34/attack": {
+    "bob_px_median": 33.0,
+    "iou_f0_min_median": 0.4315,
+    "iou_f0_mean_median": 0.6548571428571428,
+    "crown_rel_median": [
+     0.0,
+     -13.0,
+     -13.0,
+     11.0,
+     14.0,
+     18.5,
+     0.0,
+     0.0
+    ],
+    "legspread_range_median": 32.0,
+    "sole_off_max": 0
+   },
+   "side/walk": {
+    "bob_px_median": 6.5,
+    "iou_f0_min_median": 0.7455,
+    "iou_f0_mean_median": 0.8126428571428571,
+    "crown_rel_median": [
+     0.0,
+     5.0,
+     -0.5,
+     -0.5,
+     0.0,
+     5.0,
+     -0.5,
+     -1.0
+    ],
+    "legspread_range_median": 29.0,
+    "sole_off_max": 0
+   },
+   "side/attack": {
+    "bob_px_median": 38.5,
+    "iou_f0_min_median": 0.3295,
+    "iou_f0_mean_median": 0.5787857142857143,
+    "crown_rel_median": [
+     0.0,
+     -9.5,
+     -12.0,
+     10.5,
+     25.5,
+     32.0,
+     0.0,
+     0.0
+    ],
+    "legspread_range_median": 54.5,
+    "sole_off_max": 0
+   },
+   "back/walk": {
+    "bob_px_median": 7.0,
+    "iou_f0_min_median": 0.8614999999999999,
+    "iou_f0_mean_median": 0.8953571428571429,
+    "crown_rel_median": [
+     0.0,
+     5.0,
+     2.0,
+     1.0,
+     -0.5,
+     4.5,
+     0.0,
+     -0.5
+    ],
+    "legspread_range_median": 1.5,
+    "sole_off_max": 0
+   },
+   "back/attack": {
+    "bob_px_median": 30.0,
+    "iou_f0_min_median": 0.514,
+    "iou_f0_mean_median": 0.6835,
+    "crown_rel_median": [
+     0.0,
+     -8.0,
+     -8.0,
+     5.5,
+     1.5,
+     6.5,
+     0.0,
+     0.0
+    ],
+    "legspread_range_median": 36.5,
+    "sole_off_max": 0
+   }
+  }
+ }
+}

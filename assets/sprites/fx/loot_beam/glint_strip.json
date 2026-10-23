@@ -1,0 +1,32 @@
+{
+ "clips": {
+  "glint": {
+   "start": 0,
+   "count": 8,
+   "fps": 16,
+   "loop": false
+  }
+ },
+ "cell": [
+  32,
+  32
+ ],
+ "cols": 8,
+ "rows": 1,
+ "atlas": [
+  256,
+  32
+ ],
+ "pivot_px": [
+  16,
+  16
+ ],
+ "maps": {
+  "albedo": "glint_strip.webp"
+ },
+ "additive": true,
+ "height_m": 0.25,
+ "thumb_clip": "glint",
+ "notes": "procedural v63; greyscale on black, additive, tint by rarity",
+ "faces": "front"
+}

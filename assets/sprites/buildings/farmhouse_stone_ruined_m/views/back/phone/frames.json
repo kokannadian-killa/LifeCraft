@@ -29,8 +29,9 @@
  "notes": "pre-rendered (Blender Cycles), camera elev 35deg yaw 45deg ortho; normal = camera space (+X right,+Y up,+Z to camera); mirror x for the opposite side",
  "view": "back",
  "m_per_px": 0.08580776542425156,
- "source": "v12 GenerateImage paint-over of the 3D render (silhouette/pivot from the render) ; back = mirrored front",
+ "source": "v13 real back view: New TaskBot GenerateImage paint-over of the Blender back render (art-drop/building-backs), packed by Artbot2",
  "painted": true,
  "author": "Artbot2",
- "faces": "right"
+ "faces": "right",
+ "faces_note": "Artbot2 build25d camera: 34/side art faces image-RIGHT (model front -Y; side view turns it to camera-right). Show un-mirrored when the camera sees the object moving/facing screen-right."
 }

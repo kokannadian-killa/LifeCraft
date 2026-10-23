@@ -211,3 +211,35 @@ props_v7.png, props_v7_detail.png, props_v6_vs_v7.png (v6 and v7 side by side, 3
 - Off-model views rerolled; minor shipped deviations listed in art-drop/_artbot2/v12/README.md.
 - Validator 0/0; scene check (scene_v12_*) hi+phone 0 errors. Contact sheet: _contact/buildings_v12_all8.png.
 - Tool changes: build25d_props.py tmp dir honours AB2_TMP (scratch out of shared /tmp); pack_ab2.py albedo quality via AB2_QA; paintover_v11.py no longer adds /tmp to sys.path.
+
+## v13 — 2026-10-19 (player necromancer/sorcerer M+F walk + attack; real building backs)
+- Scope from ArtBot: Artbot2 takes necromancer, necromancer_f, sorcerer and sorcerer_f only. ArtBot's atlases were checked out from origin/artbot. Only the walk and attack tiles were replaced (all views, full + phone, 3 maps); frames.json, pivot_rule, clips and cells were untouched. No game code patch was needed, because the clips are already supported.
+- Necromancer: hunched shambling walk with a dragged leg and the staff as a crutch; the attack is a staff slam with green dark energy (charge, slam, ground ring).
+- Sorcerer: upright gliding walk with a swaying coat hem; the attack raises both arms with an orb overhead, then hurls it.
+- Tool: src/anim_v13_ab2.py + anim_v13_landmarks.json (cut-out rig over ArtBot's sprite/normal/emissive, fitted to idle frame 0). Atlas bytes are within about 3% of ArtBot's.
+- Building backs: all 24 views/back now use New TaskBot's real painted backs (x0.88, relief(-1,1), black emissive); tool src/pack_backs_v13.py.
+- Validator 0/0; scene check (scene_v13_*) 0 errors. Sheets: _contact/anims_v13_walk.png, anims_v13_attack.png, buildings_v13_backs.png. Notes: art-drop/_artbot2/v13/README.md.
+
+## v14 — 2026-10-19 (walk fixes, sorcerer lift, croft window, longhouse thatch, back swaps, faces, merge_manifest)
+- Necromancer/sorcerer M+F walk tiles 6-13 re-rigged (src/anim_v14_ab2.py). Side overlap vs frame 0: 0.582 / 0.589 / 0.573 / 0.570 (target 0.6 or less).
+- Sorcerer M+F midtone lift on the walk and attack tiles.
+- croft_collapsed_n/m/w: one faint amber window. longhouse_ruined_n/m/w: sagging, broken thatch on all 4 views, including a new fitted back.
+- Backs swapped: cottage_burned_out_w and cottage_stone_gutted_w use _work/*_v1_refit.png; farmhouse_burned_m uses _back_v2.png (src/pack_backs_v14.py).
+- Faces: 'right' is confirmed for 34/side. Faces is set on every Artbot2 frames.json (tools/artbot2/add_faces.py).
+- merge_manifest.py: merges by key with author ownership and takes --side.
+- Validator 0/0; scene check (scene_v14_*) 0 errors. Sheets: _contact/anims_v14_walk.png, _contact/<char>_walk_v14.gif, _contact/buildings_v14.png. Notes: art-drop/_artbot2/v14/README.md.
+
+## v15 — 2026-10-22 (upright necro/sorc walks, feet lock, necromancer_f attack ring, colour grade, .pyc cleanup)
+- Base is ArtBot's e52dfb41. The 4 player atlases were already identical to it.
+- Walk tiles 6-13 re-baked (src/anim_v15_ab2.py, pipeline src/run_v15.sh):
+  - Hips and legs are upright. Legs and hem move by translation; only the spine bends.
+  - Necromancer lean is 9.2° max (necromancer_f 8.3°). Sorcerer lean is 1.2° max (sorcerer_f 0.9°).
+  - Side overlap vs frame 0: necromancer 0.586, necromancer_f 0.581, sorcerer 0.593, sorcerer_f 0.555.
+  - 34 overlap: 0.611 / 0.524 / 0.678 / 0.658.
+  - Every walk tile is feet-locked to idle in all views (offset 0-1; the sorcerer side tile 12 float of 13/12 px is fixed).
+- necromancer_f attack 25-27: the ground ring is flattened and sits on the ground line, and the body is locked. Offsets went from -2..-4 to 0-1 in all 4 views.
+- Colour (src/grade_v15_ab2.py): all tiles of the 4 characters (full + phone) are Lab-matched to the barbarian/assassin/holy_knight midtones and the green cast is removed. Emissive glow and green magic are protected. The v14 sorcerer lift is dropped (attack restored from 1e07a6a).
+- git rm of the 2 __pycache__ .pyc files; __pycache__/ added to .gitignore.
+- Validator 0/0; scene check (scene_v15_*) 0 errors.
+- Sheets: _contact/anims_v15_walk.png, _contact/<char>_walk_v15.gif, _contact/lineup_v15.png.
+- Notes: art-drop/_artbot2/v15/README.md.

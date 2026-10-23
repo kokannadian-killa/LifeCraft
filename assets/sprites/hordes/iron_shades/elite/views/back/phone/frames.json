@@ -1,16 +1,16 @@
 {
  "cell": [
-  106,
+  99,
   128
  ],
  "cols": 8,
  "rows": 6,
  "atlas": [
-  848,
+  792,
   768
  ],
  "pivot_px": [
-  53.0,
+  49.5,
   125.6
  ],
  "clips": {
@@ -57,6 +57,6 @@
   "emissive": "atlas_emissive.webp"
  },
  "notes": "normal is tangent-space +Y up (OpenGL); alpha is in albedo; pivot = feet (bottom-centre of cell); normal/emissive may be lower-res than albedo (same UV layout)",
- "pivot_rule": "v49 repack: shared cell for all views; pivot = feet line (lowest solid idle row) x robust both-feet stance centre (15% band, largest contact blobs, per-clip then across-clip median; stance.py); >=8 px margin round every non-death frame incl. hit sparks",
+ "pivot_rule": "v54 repack: shared cell; loco=feet (bone_file minimax feet\u2194torso) / guard\u22640.15m / chain_lady torso; collapsed re-centred on torso; \u22658 px margin",
  "faces": "left"
 }
