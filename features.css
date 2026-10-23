@@ -11,9 +11,6 @@
   border: 1px solid #4a3420 !important; box-shadow: inset 0 0 0 1px rgba(201,162,74,0.18), inset 0 0 40px rgba(0,0,0,0.7), 0 8px 26px rgba(0,0,0,0.5) !important;
   border-radius: 10px;
 }
-/* The torn-parchment mask (styles.css, assets/tatter.png) eats the edges of these dark panels: the paper doll's
-   slots and the backpack's first column were clipped. The inventory panels are framed instead, so no mask. */
-.armory.gi > .panel:not(.gi-catalog) { -webkit-mask-image: none !important; mask-image: none !important; }
 .armory.gi > .panel:not(.gi-catalog), .armory.gi > .panel:not(.gi-catalog) * { color: #e9dcc0 !important; text-shadow: none !important; }
 .armory.gi > aside.panel, #view .armory.gi > .panel:not(.gi-catalog), #pane #view .armory.gi > .panel:not(.gi-catalog) { padding: 16px 14px !important; border-image: none !important; }
 #pane #view .armory.gi > .panel:not(.gi-catalog) { background: radial-gradient(120% 80% at 50% 0%, rgba(80, 38, 26, 0.55), transparent 60%), linear-gradient(180deg, #17110f, #0c0909) !important; }
