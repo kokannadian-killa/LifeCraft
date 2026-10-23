@@ -78,7 +78,12 @@ def run(port):
             pg.evaluate("new Promise(r=>{__vt+=%f; requestAnimationFrame(()=>requestAnimationFrame(()=>r()))})" % STEP)
             smp = pg.evaluate(SAMPLE)
             if not smp: break
-            png = pg.screenshot(type='png', animations='allow'); im = Image.open(io.BytesIO(png)).convert('RGB'); W, H = im.size
+            png = None
+            for _try in range(3):  # a slow compositor frame can stall one screenshot; don't lose the whole shoot
+                try: png = pg.screenshot(type='png', animations='allow', timeout=90000); break
+                except Exception as e: print('screenshot retry', len(log), repr(e)[:80], flush=True)
+            if png is None: print('screenshot gave up at frame', len(log), '- writing what we have', flush=True); break
+            im = Image.open(io.BytesIO(png)).convert('RGB'); W, H = im.size
             b0 = smp['birds'][0]; x, y = b0['sx']
             du = pg.evaluate(CHASE, [0, CW, CH, 1 if not follow else 0.35])
             follow.append(Image.open(io.BytesIO(base64.b64decode(du.split(',')[1]))).convert('RGB'))
