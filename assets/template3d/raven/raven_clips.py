@@ -64,8 +64,8 @@ def bank_right(u): return glide(u,roll=32)
 # --------------------------------------------------------------------------- perched
 def perch_idle(u):
     P=base_perch(); p=TAU*u
-    look=math.tanh(2.4*sin(p))/math.tanh(2.4)          # holds at each side, smooth swing between
-    r=vm(u,.62,5.)                                        # ruffle bump
+    look=math.tanh(1.5*sin(p))/math.tanh(1.5)          # holds at each side, smooth swing between (v65d: 2.4->1.5, no snap)
+    r=vm(u,.62,1.8)                                       # ruffle bump (v65d: k 5->1.8 = eased in/out over ~3-4 frames each way)
     P['neck'][1]=14*look; P['head']=[HP+4*sin(2*p)-6*r,24*look,3*sin(p+.5)]
     P['body']=[BP+1.2*sin(p)-2*r,0,0]
     P['hackle']=.35+.6*r

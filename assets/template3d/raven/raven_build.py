@@ -58,7 +58,7 @@ def feather_mat(name,base,film,sheen,flight=False,rough=None,aniso=0.,barb=.06,s
 M_BODY=feather_mat('raven_body',(.0058,.0060,.0076),film=320.,sheen=0.)
 M_FLIGHT=feather_mat('raven_flight',(.0068,.0070,.0088),film=290.,sheen=0.,flight=True)
 M_COVERT=feather_mat('raven_covert',(.0058,.0060,.0076),film=320.,sheen=0.,flight=True)
-M_COAT=feather_mat('raven_coatm',(.0058,.0060,.0076),film=320.,sheen=0.,flight=True,rough=.2,aniso=.75,barb=.16,spec=.42,coat=.07)   # v65c body contour feathers
+M_COAT=feather_mat('raven_coatm',(.0058,.0060,.0076),film=320.,sheen=0.,flight=True,rough=.30,aniso=.55,barb=.16,spec=.36,coat=.05)   # v65d: rougher/softer than v65c (.2/.75/.42/.07) - glints no longer pop at 64 px   # v65c body contour feathers
 M_BEAK,_,_=principled('raven_beak',(.012,.012,.014),rough=.28,coat=.6,spec=.6)
 M_LEG,_,_=principled('raven_leg',(.016,.016,.018),rough=.4,coat=.35)
 M_EYE,_,_=principled('raven_eye',(.004,.004,.005),rough=.06,coat=1.,spec=1.)
@@ -199,7 +199,8 @@ while x>-.128:
         head=x>.15; L=(.022 if head else .046+.014*random.random())*(1.15 if a>2.2 and a<4.1 else 1.)
         W=(.016 if head else .036)
         dd=(d+nrm*.035+tn*(random.random()-.5)*.25).normalized()
-        lf=(nrm+tn*(random.random()-.5)*.5+d*(random.random()-.5)*.3).normalized()   # v65c: per-card tilt breaks the broad chest sheen into glints
+        tl=1. if math.cos(a)<-.2 else .4   # v65d: back/mantle cards tilt less (coherent sheen, no 64px glint sparkle); the breast keeps its streak glints
+        lf=(nrm+tn*(random.random()-.5)*.5*tl+d*(random.random()-.5)*.3*tl).normalized()   # v65c: per-card tilt breaks the broad chest sheen into glints
         parts.append(card(P0-nrm*.003,dd,L,W,lf,1,'body',asym=.5,bow=.008+.01*random.random(),tipr=.6,nseg=4))
         g=body_w(*P0); v,f,_,uv=parts[-1]; parts[-1]=(v,f,[g]*len(v),uv)
     x-=.011 if x>.15 else .016
@@ -363,6 +364,51 @@ for S,s in (('L',1),('R',-1)):
     D.objects['ik.'+S].location=(.02,s*.034,-.115); D.objects['pole.'+S].location=(-.4,s*.04,-.05)
     c=ARM.pose.bones['tar.'+S].constraints.new('IK'); c.target=D.objects['ik.'+S]; c.pole_target=D.objects['pole.'+S]; c.pole_angle=math.radians(-90); c.chain_count=2; c.influence=0
     c=ARM.pose.bones['foot.'+S].constraints.new('COPY_ROTATION'); c.target=D.objects['ik.'+S]; c.influence=0
+# v65d: folded-wing edge coverts ('raven_wingcov.L/R'): staggered rows of small round-tipped coverts laid over the dorsal/outer
+# edge of the FOLDED wing so its outline from behind steps in scallops instead of a smooth panel. Placed in the perch fold pose
+# (raven_clips.perch_idle(0)), each card rigidly skinned to the wing bone under it (moved back to rest space); like the
+# side-pocket feathers they only exist when folded (fold shape key: basis = collapsed card).
+import importlib.util as _iu
+def _mod(n):
+    sp=_iu.spec_from_file_location(n,os.path.join(os.path.dirname(os.path.abspath(__file__)),n+'.py')); m=_iu.module_from_spec(sp); sp.loader.exec_module(m); return m
+def wingcov():
+    RCm=_mod('raven_clips'); RSm=_mod('raven_scene'); RSm.D=D
+    RSm.apply_pose(RCm.perch_idle(0.)); dg=bpy.context.evaluated_depsgraph_get(); dg.update()
+    pbb=ARM.pose.bones['body']; Mb=ARM.matrix_world@pbb.matrix@pbb.bone.matrix_local.inverted(); Mbi=Mb.inverted()
+    for S,s in (('L',1),('R',-1)):
+        o=D.objects['raven_wing.'+S]; oe=o.evaluated_get(dg); me=oe.to_mesh(); gi={g.index:g.name for g in o.vertex_groups}
+        W=[(Mbi@(o.matrix_world@v.co), gi[max(v.groups,key=lambda x:x.weight).group]) for v in me.vertices]; oe.to_mesh_clear()
+        def surf(x,z,r=.012):
+            c=[(p.y*s,g) for p,g in W if abs(p.x-x)<r and abs(p.z-z)<r*.8 and p.y*s>.02]
+            return max(c) if c else (None,None)
+        def top(x,r=.012):
+            c=[(p.z,p.y*s,g) for p,g in W if abs(p.x-x)<r and p.y*s>.03]
+            return max(c) if c else (None,None,None)
+        parts=[]
+        for r,x in enumerate(WC_X):
+            zt,yt,g0=top(x)
+            if zt is None: continue
+            for j,f in enumerate(WC_F):   # f: 0 = on the dorsal edge .. 1 = down the outer face
+                f=f+(.5/len(WC_F))*(r%2)*(1 if j<len(WC_F)-1 else 0)
+                z=zt-f*WC_DROP; y,g=surf(x,z)
+                if y is None: continue
+                ang=math.radians(WC_A0 if f<.2 else 90.)   # lift: up (dorsal edge row) / out (side rows: flat on the face, no lateral bulge)
+                lift=Vector((0,s*math.sin(ang),math.cos(ang))); base=Vector((x,s*(y+WC_OFF-(.007 if f<.2 else 0)),z))+lift*.002
+                d=Vector((-1,-s*.06,-.12-.15*f)).normalized(); L=WC_L*(1-.25*r/len(WC_X))
+                h=math.sin(r*12.9898+j*78.233)*43758.5453; h-=math.floor(h)   # per-card jitter (size/angle) breaks the regular scale pattern
+                d=(d+Vector((0,0,(h-.5)*.25))).normalized(); v,fc,_,uv=card(base,d,L*(.85+.3*h),WC_W*(.9+.2*h),lift,s,g,bow=.04,tipr=.75)
+                rest=[]
+                bn=ARM.pose.bones[g]; Mi=(ARM.matrix_world@bn.matrix@bn.bone.matrix_local.inverted()).inverted()
+                for q in v: rest.append(tuple(Mi@(Mb@Vector(q))))
+                parts.append((rest,fc,[[(g,1.)]]*len(rest),uv))
+        V,F,G,UV=merge(parts); mk_obj('raven_wingcov.'+S,V,F,M_COVERT,G,uvs=UV,solid=.0014); print('WINGCOV',S,len(parts),'cards')
+    for b in ARM.pose.bones:
+        b.rotation_euler=(0,0,0); b.location=(0,0,0)
+        for c in b.constraints: c.influence=0
+    for S,s in (('L',1),('R',-1)): D.objects['ik.'+S].location=(.02,s*.034,-.115)
+    bpy.context.view_layer.update()
+WC_X=[.04,.02,0.,-.02,-.04,-.06,-.08,-.10,-.12,-.14]; WC_F=[0.,.4,.8]; WC_DROP=.03; WC_A0=35.; WC_OFF=.0015; WC_L=.046; WC_W=.022
+wingcov()
 # v65c: 'fold' shape keys (value = wing fold, set per frame by raven_scene.apply_pose). The folded wing hugs the body:
 # covert stacks above/below the wing plane (which faces sideways once folded) are pressed toward it - that stack was the
 # squared 'epaulet' from the front/back; lesser coverts on hand/forearm shrink (the primary coverts + the side-pocket
@@ -372,9 +418,9 @@ def _cards(n,per):
     for a in range(0,n,per): yield a
 for o in list(D.objects):
     base=o.name.split('.')[0]
-    if o.type!='MESH' or base not in FK and base!='raven_shoulder': continue
+    if o.type!='MESH' or base not in FK and base not in ('raven_shoulder','raven_wingcov'): continue
     o.shape_key_add(name='Basis'); k=o.shape_key_add(name='fold',from_mix=False); vs=o.data.vertices; gi={g.index:g.name for g in o.vertex_groups}
-    if base=='raven_shoulder':   # basis = each card collapsed to its root, fold = full card
+    if base in ('raven_shoulder','raven_wingcov'):   # basis = each card collapsed to its root, fold = full card
         kb=o.data.shape_keys.key_blocks['Basis']
         for a in _cards(len(vs),50):
             b=sum((vs[a+j].co for j in range(5)),Vector())/5

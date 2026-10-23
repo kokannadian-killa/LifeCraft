@@ -32,25 +32,47 @@ def perch_points(clip):
             oe=o.evaluated_get(dg); me=oe.to_mesh(); M=o.matrix_world
             pts+= [M@me.vertices[k].co for k in range(0,len(me.vertices),3)]; oe.to_mesh_clear()
     return pts
-# per perched clip: one ortho for all views (union bbox over its frames, 8% margin, 0.02 m steps), per-view target = bbox centre
+# v65d: per perched clip AND view: ortho = that view's union bbox over the clip's frames (8% margin, 0.02 m steps) so the
+# narrow front/back silhouettes fill their cells too (frames.json clips[c].cell_m is per view); target = bbox centre
 pframe={}; portho={}
+def contact(fn):
+    # perch contact = centroid of the toe/tarsus vertices within 6 mm of the lowest one (evaluated geometry), + that lowest z
+    dg=bpy.context.evaluated_depsgraph_get(); sc.frame_set(fn); dg.update(); pts=[]
+    for S in 'LR':
+        for n in ('raven_toes.'+S,'raven_tarsus.'+S):
+            o=bpy.data.objects[n]; oe=o.evaluated_get(dg); me=oe.to_mesh(); pts+=[o.matrix_world@v.co for v in me.vertices]; oe.to_mesh_clear()
+    z0=min(p.z for p in pts); con=[p for p in pts if p.z<z0+.006]; return sum(con,Vector())/len(con),z0
 for c in PERCH:
-    pts=perch_points(c); ext=[]
+    pts=perch_points(c)
     for v in views:
         F,U,Rt=RS.cam_basis(v); xs=[p.dot(Rt) for p in pts]; ys=[p.dot(U) for p in pts]
-        cx,cy=(min(xs)+max(xs))/2,(min(ys)+max(ys))/2; pframe[(c,v)]=list(Rt*cx+U*cy); ext.append(max(max(xs)-min(xs),max(ys)-min(ys)))
-    portho[c]=math.ceil(max(ext)*1.08/.02)*.02
-    meta['clips'][c]['ortho']=round(portho[c],4); meta['clips'][c]['target']={v:[round(x,5) for x in pframe[(c,v)]] for v in views}
-    print('PERCH ortho',c,portho[c],flush=True)
+        cx,cy=(min(xs)+max(xs))/2,(min(ys)+max(ys))/2; pframe[(c,v)]=list(Rt*cx+U*cy)
+        portho[(c,v)]=math.ceil(max(max(xs)-min(xs),max(ys)-min(ys))*1.08/.02)*.02
+    meta['clips'][c]['ortho']={v:round(portho[(c,v)],4) for v in views}; meta['clips'][c]['target']={v:[round(x,5) for x in pframe[(c,v)]] for v in views}
+    print('PERCH ortho',c,meta['clips'][c]['ortho'],flush=True)
+# v65d: perched pivot = measured perch contact (perch_idle frame 0), not the IK target guess; per-frame contact kept for QA
+FEET0=None
+for c in PERCH:
+    fns=[fn for cc,i,P,fn in plan if cc==c]; cons=[contact(fn) for fn in fns]; ref=cons[0]
+    if FEET0 is None: FEET0=ref[0]
+    meta['clips'][c]['contact_m']=[[round(p.x,5),round(p.y,5),round(p.z,5)] if z0<ref[1]+.003 else None for p,z0 in cons]
+if FEET0 is not None:
+    FEET=(FEET0.x,FEET0.y,FEET0.z); print('FEET contact',[round(x,4) for x in FEET],flush=True)
+    for c in meta['clips']:   # root offsets relative to the measured contact point
+        ro=meta['clips'][c]['root_offset_m']; fr,_,_=RC.frames(c)
+        meta['clips'][c]['root_offset_m']=[None if r is None else [round(r[0]-FEET[0],4),round(r[1]-FEET[1],4),round(r[2]-RC.H_PERCH-FEET[2],4)] for _,r in fr]
+meta['feet_m']=list(FEET)
 for v in views:
     os.makedirs(f'{out}/{v}',exist_ok=True)
     meta['views'][v]={'feet_px':RS.project(v,FEET,res,ortho),'centre_px':RS.project(v,(0,0,0),res,ortho)}
-    for c in PERCH: meta['clips'][c].setdefault('feet_px',{})[v]=RS.project(v,FEET,res,portho[c],pframe[(c,v)])
+    for c in PERCH:
+        meta['clips'][c].setdefault('feet_px',{})[v]=RS.project(v,FEET,res,portho[(c,v)],pframe[(c,v)])
+        meta['clips'][c].setdefault('contact_px',{})[v]=[None if q is None else RS.project(v,q,res,portho[(c,v)],pframe[(c,v)]) for q in meta['clips'][c]['contact_m']]
     cur=None
     for c,i,P,fn in plan:
         want=c if c in PERCH else None
         if want!=cur or i==0:
-            cur=want; RS.set_view(v,pframe[(c,v)] if want else (0,0,0),roll=RC.LIGHT_ROLL.get(c,0.)); bpy.data.objects['cam'].data.ortho_scale=portho[c] if want else ortho
+            cur=want; RS.set_view(v,pframe[(c,v)] if want else (0,0,0),roll=RC.LIGHT_ROLL.get(c,0.)); bpy.data.objects['cam'].data.ortho_scale=portho[(c,v)] if want else ortho
         p=f'{out}/{v}/{c}_{i:02d}.npz'
         if os.path.exists(p): continue
         sc.frame_set(fn); RS.apply_pose(P)   # explicit pose == keyed pose

@@ -5,8 +5,9 @@ D=bpy.data; R=math.radians
 PRIM_A=[74,65,56,47,38,29,21,14,7,1]; SEC_A=[86+1.6*i for i in range(10)]; TERT_A=[103,108,113]
 VIEWS={'side':(22,102),'34':(15,45),'front':(15,0),'back':(15,180),'below':None}   # (elev, yaw from bird-forward toward its left)
 ELEV=15
+def ss01(x): x=min(1.,max(0.,x)); return x*x*(3-2*x)
 def _rot(pb,x=0,y=0,z=0): pb.rotation_euler=(R(x),R(y),R(z))
-FOLD_OBJ=('raven_lesser','raven_wingarm','raven_wing','raven_shoulder')
+FOLD_OBJ=('raven_lesser','raven_wingarm','raven_wing','raven_shoulder','raven_wingcov')
 def apply_pose(P,arm=None):
     A=arm or D.objects['raven_rig']; pb=A.pose.bones; g=P.get
     _rot(pb['body'],*P['body']); pb['body'].location=(-g('by',0),g('bx',0)*1.0,g('bz',0))
@@ -26,7 +27,7 @@ def apply_pose(P,arm=None):
         for i in range(10): _rot(pb[f's{i+1}.{S}'],wg('sec_curl',0), s*wg('ftwist',0)*.25, s*fold*(176-SEC_A[i]-1.2*i))
         for i in range(3): _rot(pb[f't{i+1}.{S}'],0,0,-s*fold*(TERT_A[i]-28+6*i))
         for o in (D.objects.get(f'{b}.{S}') for b in FOLD_OBJ):   # v65c fold shape keys
-            if o and o.data.shape_keys: o.data.shape_keys.key_blocks['fold'].value=fold
+            if o and o.data.shape_keys: o.data.shape_keys.key_blocks['fold'].value=fold if not o.name.startswith('raven_wingcov') else ss01((fold-.75)/.25)   # v65d edge coverts vanish as soon as the wing lifts
     for S,s in (('L',1),('R',-1)):
         L=P['leg'+S]; _rot(pb['tib.'+S],L['tib']); _rot(pb['tar.'+S],L['tar']); _rot(pb['foot.'+S],L['foot'])
         for c in pb['tar.'+S].constraints: c.influence=L['ik']
@@ -77,6 +78,8 @@ def setup(res=384,samples=48,ortho=1.24):
     for n in ('Image','Normal','Emit'): fo.file_slots.new(n); nt.links.new(rl.outputs[n],fo.inputs[n])
     return fo
 LIGHT_ROLL_K=-1.5   # v65c: banked clips - the light rig rolls about the bird's forward axis by K x the clip's bank (empirical, measured)
+BANK_GAIN={'back':2.2,'below':2.4}   # v65d: banked clips seen from behind/below show the wings edge-on/away from the rig -> whole light rig x gain (light energy, not pack exposure)
+_E0={}
 def set_view(view,target=(0,0,0),roll=0.):
     # target = world point at the cell centre (v65b: perched clips use their own tighter framing)
     F,U,Rt=cam_basis(view); o=D.objects['cam']; o.location=Vector(target)+F*5.
@@ -91,6 +94,12 @@ def set_view(view,target=(0,0,0),roll=0.):
             from mathutils import Matrix
             p=Matrix.Rotation(R(LIGHT_ROLL_K*roll),3,'X')@p
         D.objects[n].rotation_euler=p.normalized().to_track_quat('Z','Y').to_euler()
+    g=BANK_GAIN.get(view,1.) if roll else 1.
+    for n in ('key','fill','rim','rimw','ember','bounce'):
+        e=D.objects[n].data
+        if n in ('key','rimw'): _E0[n]=e.energy          # just set above from KEY/RIMW
+        else: _E0.setdefault(n,e.energy)
+        e.energy=_E0[n]*g
     return F,U,Rt
 def project(view,p,res,ortho,target=(0,0,0)):
     F,U,Rt=cam_basis(view); p=Vector(p)-Vector(target); s=res/ortho; return [res/2+p.dot(Rt)*s, res/2-p.dot(U)*s]

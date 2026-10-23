@@ -57,7 +57,7 @@ for v in VIEWS:
         for c in ORDER:
             m=meta['clips'][c]
             cl[c]['pivot']='feet' if c in PERCH else 'body'
-            cm=m.get('ortho',ORTHO); cl[c]['cell_m']=cm; cl[c]['height_m']=cm; cl[c]['scale_vs_flight']=round(cm/ORTHO,4)
+            cm=m.get('ortho',ORTHO); cm=cm[v] if isinstance(cm,dict) else cm; cl[c]['cell_m']=cm; cl[c]['height_m']=cm; cl[c]['scale_vs_flight']=round(cm/ORTHO,4)
             cl[c]['pivot_px']=[round(x*K*f,2) for x in m['feet_px'][v]] if c in PERCH and 'feet_px' in m else [round(x*f,2) for x in (feet if c in PERCH else cen)]
             if not m['loop'] and m['root_offset_m'][0] is not None: cl[c]['root_offset_m']=m['root_offset_m']
         fj={'cell':[sz,sz],'cols':COLS,'rows':ROWS,'atlas':[COLS*sz,ROWS*sz],'pivot_px':[round(x*f,2) for x in cen],'clips':cl,

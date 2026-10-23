@@ -1,6 +1,8 @@
 # v65 raven QA pass 1: slice the packed atlases (lossless _png) per view/clip, measure seams / pops / jitter /
 # silhouette IoU, write looping GIFs + contact sheet + game-size strips.
-# python3 raven_qa.py <sprite_dir> <preview_dir> <scratch_dir>
+# python3 raven_qa.py <sprite_dir> <preview_dir> <scratch_dir> [render_meta.json]
+# v65d: with the render meta, perched clips are checked for feet planting: the measured perch contact (toe/tarsus vertices
+# touching the perch, per frame, projected) must sit within 1 px of frames.json pivot_px in every view (hop: frames on the perch)
 import sys, os, json, numpy as np
 from PIL import Image
 sp,pv,scr=sys.argv[1:4]; os.makedirs(pv,exist_ok=True); os.makedirs(scr,exist_ok=True)
@@ -27,6 +29,7 @@ def eye(e):
     if s<1e-3: return None
     ys,xs=np.mgrid[:w.shape[0],:w.shape[1]]; return np.array([(xs*w).sum()/s,(ys*w).sum()/s])
 def cen(x): ys,xs=np.nonzero(x[...,3]>.5); return np.array([xs.mean(),ys.mean()]) if len(xs) else np.zeros(2)
+MET=json.load(open(sys.argv[4])) if len(sys.argv)>4 else None
 R={}; sheet=[]
 for v in VIEWS:
     fj,cl=frames(v)
@@ -49,6 +52,9 @@ for v in VIEWS:
             seam_ratio=None if seam is None else round(seam/mean,3),max_step_ratio=round(max(st_all)/mean,3),
             min_iou=round(min(ious+([iou(A[-1],A[0])] if m['loop'] else [])),3),seam_iou=round(iou(A[-1],A[0]),3) if m['loop'] else None,
             jitter_px=round(float(acc.max()),2),eye_jitter_px=ej,jitter_mean_px=round(float(acc.mean()),2))
+        if MET and c in ('perch_idle','hop','caw'):
+            K=fj['cell'][0]/MET['res']; px,py=m['pivot_px']; cp=[q for q in MET['clips'][c]['contact_px'][v] if q is not None]
+            R[f'{c}/{v}']['feet_dx_dy_px']=[round(max(abs(q[0]*K-px) for q in cp),2),round(max(abs(q[1]*K-py) for q in cp),2),len(cp)]
         # GIF at game cell (192) composited, emissive added
         ims=[Image.fromarray(comp(a,e).astype(np.uint8)) for a,e in fr]
         dur=int(1000/m['fps']); durs=[dur]*n
@@ -61,4 +67,4 @@ for v in VIEWS:
 S=np.vstack(sheet); Image.fromarray(S).save(f'{pv}/v65_raven_sheet.jpg',quality=88)
 json.dump(R,open(f'{scr}/qa1.json','w'),indent=1)
 print(f"{'clip/view':22s} n  loop  mean  seam  seam/mean maxstep/mean minIoU jitter(max/mean px) eye_jit seam/nb")
-for k,r in R.items(): print(f"{k:22s} {r['n']:2d} {str(r['loop'])[0]} {r['mean_step']:6.2f} {str(r['seam']):>6s} {str(r['seam_ratio']):>6s} {r['max_step_ratio']:6.2f} {r['min_iou']:5.2f} {r['jitter_px']:5.2f}/{r['jitter_mean_px']:4.2f} {r['eye_jitter_px']} {r['seam_vs_nb']}")
+for k,r in R.items(): print(f"{k:22s} {r['n']:2d} {str(r['loop'])[0]} {r['mean_step']:6.2f} {str(r['seam']):>6s} {str(r['seam_ratio']):>6s} {r['max_step_ratio']:6.2f} {r['min_iou']:5.2f} {r['jitter_px']:5.2f}/{r['jitter_mean_px']:4.2f} {r['eye_jitter_px']} {r['seam_vs_nb']} {r.get('feet_dx_dy_px','')}")
