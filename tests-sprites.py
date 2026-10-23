@@ -89,7 +89,7 @@ def city(port):
         time.sleep(0.4); pg.screenshot(path=str(SHOTS / 'sprites-city-haunt-lee_ridge.png'))
         # battle stage: avatar hero + horde billboards + fx
         pg.evaluate("(()=>{const h=__testProps.hordes[0]; window.__st=LifeCraftMap.stageBattle({horde:h});})()")
-        try: pg.wait_for_function("gl3d.stats.fx.sprites.hero===true", timeout=20000, polling=300)
+        try: pg.wait_for_function("gl3d.stats.fx.sprites.hero===true && __lcFx.stage && __lcFx.stage.crs.every(c=>c.sprite)", timeout=20000, polling=300)  # horde sheets come through the r8 load queue now
         except Exception: pass
         pg.evaluate("__st.hit({crit:true})"); time.sleep(0.25)
         ok('battle stage: ArtBot avatar hero + horde billboards + hit_spark fx', pg.evaluate("gl3d.stats.fx.sprites.hero===true && __lcFx.stage.crs.every(c=>c.sprite)"), pg.evaluate("gl3d.stats.fx.sprites"))
