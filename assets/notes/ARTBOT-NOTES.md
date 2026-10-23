@@ -508,3 +508,10 @@ Preview: assets/previews/v53_pivots.jpg.
 - QA (shipped atlas, QA2 flicker64 d2p99): perch_idle back .0634(v65e)->.0410, side .0498->.0383 (targets .045/.041); independent flick.py back .0834->.0571, side .1027->.0563. Metric noise ~±.003 (WebP).
 - feet: QA1 geometric contact vs pivot 0.00 px (perch_idle/caw), hop <=0.23 px; QA2 now also prints the silhouette bottom-EDGE gap (row index+1 - pivot_y; the pivot is an edge coordinate, the old row-index print read ~1 px high by convention): side/34 <=0.10 px, caw/34 0.68 px; front/back/below not measurable by silhouette (tail hangs below the toes / feet hidden).
 - previews: v65f_raven_review.jpg, v65f_perched_closeup.jpg. Scratch /workspace/artbot_tmp/v65f.
+
+## v65g raven (Oct 23 2026, branch raven-v65, worktree web-raven) — hop wing coverts
+- hop back view: the inner-wing upper coverts read as flat rectangular slabs (equal-length covert stacks seen edge-on). Now a hop-only 'hopcov' shape key on raven_wing.L/R (build: wing_parts(alt=True), same topology, basis drift 0) turns the primary, greater, median and tertial covert rows into shorter, round-tipped (tipr +.42), staggered-length (±10-14 %), more curled (bow +.10) cards with a bigger step between rows -> overlapping scalloped rows that curve with the wing. Value = the hop wing-open amount (0 at hop frame 0, so the perch<->hop hand-off is unchanged).
+- re-rendered hop only (50 frames); every other clip bit-identical to v65f (QA1 rows identical; QA2 non-hop rows differ only by atlas-wide WebP noise <=.004).
+- QA2 flicker64: perch_idle back .0410 / side .0379 (targets .045/.041 still met); hop side .1015 -> .0662, back .0747 -> .0650 (few static px). Feet: QA1 0.00 px perched, hop <=0.23 px.
+- ember eye glint kept by decision (Ko's gothic spec).
+- previews: v65g_raven_review.jpg, v65g_perched_closeup.jpg. Scratch /workspace/artbot_tmp/v65g. Map Bot hand-off: /workspace/lifecraft/handoffs/artbot-2026-10-23-raven-v65.md

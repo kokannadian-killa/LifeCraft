@@ -290,18 +290,24 @@ for s,S in ((1,'L'),(-1,'R')):
     V,F,G,UV=merge(parts); mk_obj('raven_shoulder.'+S,V,F,M_COAT,G,uvs=UV,solid=.0014)
 
 # ---------------------------------------------------------------- wings
-def wing_parts(s,S):
+def wing_parts(s,S,alt=False):
+    # v65g: alt=True builds the 'hopcov' shape-key target (same topology): the upper covert rows (primary coverts, greater + median
+    # coverts, tertial coverts) become shorter, round-tipped, staggered-length cards with more lengthwise curl and a bigger step
+    # between rows -> overlapping scalloped rows that curve with the wing instead of equal-length stacks that read as flat slabs
     eb=ARM.data.bones; parts=[]; up=Vector((0,0,1))
+    def CV(L,W,tipr,bow,i,zs=0.,ph=0.,dL=.10):
+        if not alt: return dict(L=L,W=W,tipr=tipr,bow=bow,z=0.)
+        return dict(L=L*(.84+dL*math.sin(i*1.9+ph)),W=W*.94,tipr=min(.95,tipr+.42),bow=bow+.10,z=zs)
     def B(n): b=eb[n]; return b.head_local.copy(),(b.tail_local-b.head_local).normalized(),b.length
     for i in range(10):   # primaries (P1 high in the stack)
         h,d,L=B(f'p{i+1}.{S}'); f=PRIM[i][3]
         parts.append(card(h+Vector((0,0,.0016*(10-i))),d,L,.044 if not f else .042,up,s,f'p{i+1}.{S}',fing=.62*f,asym=.36,bow=.03,tipr=.30 if f else .42))
-        parts.append(card(h+Vector((0,0,.0016*(10-i)+.007))-d*.01,d,.085,.036,up,s,f'p{i+1}.{S}',asym=.4,bow=.05,tipr=.4))  # primary covert
+        c=CV(.085*(1-.022*i*alt),.036,.4,.05,i,zs=.003+.0006*(10-i)); parts.append(card(h+Vector((0,0,.0016*(10-i)+.007+c['z']))-d*.01,d,c['L'],c['W'],up,s,f'p{i+1}.{S}',asym=.4,bow=c['bow'],tipr=c['tipr']))  # primary covert
     for i in range(10):   # secondaries + greater/median coverts
         h,d,L=B(f's{i+1}.{S}')
         parts.append(card(h+Vector((0,0,.0012*i)),d,L*(1+.03*math.sin(i*2.1)),.046,up,s,f's{i+1}.{S}',asym=.42,bow=.025,tipr=.62))
-        parts.append(card(h+Vector((0,0,.011+.0008*i))-d*.008,d,.088,.042,up,s,f's{i+1}.{S}',asym=.45,bow=.05,tipr=.45))
-        parts.append(card(h+Vector((0,0,.016+.0006*i))-d*.012,d,.052,.040,up,s,f's{i+1}.{S}',asym=.45,bow=.06,tipr=.5))
+        c=CV(.088,.042,.45,.05,i,zs=.002,ph=.3); parts.append(card(h+Vector((0,0,.011+.0008*i+c['z']))-d*.008,d,c['L'],c['W'],up,s,f's{i+1}.{S}',asym=.45,bow=c['bow'],tipr=c['tipr']))
+        c=CV(.052,.040,.5,.06,i,zs=.005,ph=1.7,dL=.14); parts.append(card(h+Vector((0,0,.016+.0006*i+c['z']))-d*.012,d,c['L'],c['W'],up,s,f's{i+1}.{S}',asym=.45,bow=c['bow'],tipr=c['tipr']))
     dn=Vector((0,0,-1))
     for i in range(10):   # greater + median under-coverts on secondaries
         h,d,L=B(f's{i+1}.{S}')
@@ -314,7 +320,7 @@ def wing_parts(s,S):
         h,d,L=B(f't{i+1}.{S}'); parts.append(card(h+Vector((0,0,-.005)),d,.085,.046,dn,s,f't{i+1}.{S}',asym=.5,bow=.05,tipr=.55))
     for i in range(3):
         h,d,L=B(f't{i+1}.{S}'); parts.append(card(h+Vector((0,0,.013+.002*i)),d,L,.05,up,s,f't{i+1}.{S}',asym=.5,bow=.03,tipr=.4))
-        parts.append(card(h+Vector((0,0,.02+.002*i)),d,.07,.045,up,s,f't{i+1}.{S}',asym=.5,bow=.05,tipr=.45))
+        c=CV(.07,.045,.45,.05,i,zs=.003,ph=.9); parts.append(card(h+Vector((0,0,.02+.002*i+c['z'])),d,c['L'],c['W'],up,s,f't{i+1}.{S}',asym=.5,bow=c['bow'],tipr=c['tipr']))
     return parts
 def arm_tube(s,S):   # leading-edge marginal coverts / patagium, skinned along sh-fa-hd
     pts=[(.05,s*.03,WZ,.018,.024,'sh.'+S),(.044,s*.085,WZ,.014,.022,'sh.'+S),(.038,s*.135,WZ,.011,.02,'fa.'+S),(.033,s*.19,WZ,.009,.017,'fa.'+S),(.028,s*.243,WZ,.008,.014,'hd.'+S),(.024,s*.29,WZ,.006,.011,'hd.'+S),(.02,s*.335,WZ,.003,.004,'hd.'+S)]
@@ -554,6 +560,14 @@ for o in list(D.objects):
     # key = basis + (T(src) - src): with fold keys present the slim delta rides on top of the folded shape
     for i in range(len(vs)): k.data[i].co=B0[i]+(new[i]-S0[i]) if kd!='lf' else new[i]
     print('SLIM key',o.name,kd,len(vs))
+# v65g: 'hopcov' shape key on raven_wing.L/R = wing_parts(alt=True) (value = pose 'hopcov', only the hop clip uses it)
+for S,sg in (('L',1),('R',-1)):
+    o=D.objects['raven_wing.'+S]; Va,_,_,_=merge(wing_parts(sg,S,alt=True)); assert len(Va)==len(o.data.vertices)
+    if not o.data.shape_keys: o.shape_key_add(name='Basis')
+    k=o.shape_key_add(name='hopcov',from_mix=False)
+    for j,c in enumerate(Va): k.data[j].co=Vector(c)
+    Vb,_,_,_=merge(wing_parts(sg,S)); kb0=o.data.shape_keys.key_blocks['Basis']
+    print('HOPCOV',S,len(Va),'basis drift',round(max((Vector(c)-kb0.data[j].co).length for j,c in enumerate(Vb)),6))
 out=sys.argv[sys.argv.index('--')+1]
 bpy.ops.wm.save_as_mainfile(filepath=out)
 print('BUILD OK', len(ARM.data.bones),'bones')

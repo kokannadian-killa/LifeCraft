@@ -91,7 +91,7 @@ def caw(u):
     for S in 'LR':
         w=wing_fold(S); w['flap']+=4*a; w['twist']+=6*a; w['wrist']-=8*a; w['sweep']-=4*a; P['wing'+S]=w
     return P
-HOP_FAN=float(os.environ.get('RAVEN_HOP_FAN',.9)); HOP_CURL=float(os.environ.get('RAVEN_HOP_CURL',10.))
+HOP_FAN=float(os.environ.get('RAVEN_HOP_FAN',.9)); HOP_CURL=float(os.environ.get('RAVEN_HOP_CURL',10.)); HOP_COV=float(os.environ.get('RAVEN_HOP_COV',1.))
 def hop(u):
     P=base_perch(); p=TAU*u
     air=max(0.,sin(math.pi*(u-.15)/.7))**1.7 # ballistic-ish arc, feet leave at u=.2 and touch at u=.8
@@ -101,7 +101,7 @@ def hop(u):
         P['leg'+S]['gz']=-H_PERCH+.045*air**1.5
         b=vm(u,.5,2.); w=wing_path(.55*b,S=S)
         # v65f: the half-open balance wings get camber + a spread feather fan with separated tips (like the flight wings), not flat planks
-        w['fan']=max(w['fan'],HOP_FAN*b); w['curl']+=HOP_CURL*b; w['sec_curl']+=4*b; w['hd_bend']-=8*b; w['ftwist']-=10*b
+        w['fan']=max(w['fan'],HOP_FAN*b); w['hopcov']=HOP_COV*b; w['curl']+=HOP_CURL*b; w['sec_curl']+=4*b; w['hd_bend']-=8*b; w['ftwist']-=10*b
         w['flutter']=[w['flutter'][k]+(1.5+.6*k)*b*sin(TAU*u*2+.7*k) for k in range(10)]
         P['wing'+S]=w
     P['body']=[BP-12*crouch+5*air,0,0]; P['neck']=[NP+6*crouch-2*air,0]; P['head']=[HP+6*crouch-5*air,0,0]

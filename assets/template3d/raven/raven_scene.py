@@ -32,6 +32,9 @@ def apply_pose(P,arm=None):
         for i in range(3): _rot(pb[f't{i+1}.{S}'],0,0,-s*fold*(TERT_A[i]-28+6*i))
         for o in (D.objects.get(f'{b}.{S}') for b in FOLD_OBJ):   # v65c fold shape keys
             if o and o.data.shape_keys: o.data.shape_keys.key_blocks['fold'].value=fold if not o.name.startswith('raven_wingcov') else ss01((fold-.75)/.25)   # v65d edge coverts vanish as soon as the wing lifts
+    for S in 'LR':   # v65g: hop-only scalloped upper-covert rows ('hopcov' shape key on the wing; 0 in every other clip)
+        o=D.objects.get('raven_wing.'+S)
+        if o and o.data.shape_keys and 'hopcov' in o.data.shape_keys.key_blocks: o.data.shape_keys.key_blocks['hopcov'].value=P['wing'+S].get('hopcov',0.)
     sl=g('slim',0.)
     for o in slim_objs(): o.data.shape_keys.key_blocks['slim'].value=sl   # v65e perched body shape key
     for n in GLOSS_OBJ:
@@ -55,6 +58,9 @@ def keyframe(f,arm=None):
         for o in (D.objects.get(f'{b}.{S}') for b in FOLD_OBJ):
             if o and o.data.shape_keys: o.data.shape_keys.key_blocks['fold'].keyframe_insert('value',frame=f)
     for o in slim_objs(): o.data.shape_keys.key_blocks['slim'].keyframe_insert('value',frame=f)
+    for S in 'LR':
+        o=D.objects.get('raven_wing.'+S)
+        if o and o.data.shape_keys and 'hopcov' in o.data.shape_keys.key_blocks: o.data.shape_keys.key_blocks['hopcov'].keyframe_insert('value',frame=f)
     for n in GLOSS_OBJ:
         o=D.objects.get(n)
         if o and 'slim' in o: o.keyframe_insert('["slim"]',frame=f)
