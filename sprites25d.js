@@ -41,9 +41,20 @@ async function settle(sheets) { // resolve once atlases decode (clones made befo
   for (const sh of sheets) for (const k of Object.keys(sh.maps)) if (sh.maps[k] && sh.maps[k].e.failed) sh.maps[k] = null;
   return sheets.every((sh) => sh.maps.albedo);
 }
+// Shared prop atlas (nn-perf prototype, tools/perf/build_prop_atlas.py): single-sheet prop atlases packed into 2048 px
+// pages; a packed sheet samples its page through rect = [u0, v0, uw, vh] (UV, v up). ?propatlas=0 / lc.propatlas=0 opts out.
+const PATLAS = ROOT + "props/_atlas/";
+function propAtlasOn() { try { const q = new URLSearchParams(location.search).get("propatlas") || localStorage.getItem("lc.propatlas"); return q !== "0"; } catch { return true; } }
+function packed(dir) { const A = S.patlas; if (!A || !dir.startsWith(PATLAS.slice(0, -7))) return null; for (const t of Object.values(A.tiers)) { const e = t.sheets[dir]; if (e) return { e, page: t.pages[e.page], P: t.pages[e.page].size || A.page }; } return null; }
+export const uvRect = (sh) => (sh && sh.rect) || [0, 0, 1, 1];
 function sheet(dir, meta) { // one atlas: meta + base textures (shared, never mutated)
   const m = meta.maps || {};
   const T = (f, srgb) => { const u = absU(dir, f); if (!u) return null; const e = baseTex(u, srgb); return { url: u, e }; };
+  const pk = packed(dir);
+  if (pk) { // same page textures for every packed sheet; maps the sheet lacks stay null (unchanged material setup)
+    const [x, y, w, h] = pk.e.rect, P = pk.P, has = (k) => m[k] && pk.e.maps.includes(k), U = (k, srgb) => (has(k) ? T(PATLAS + pk.page[k], srgb) : null);
+    return { dir, meta, rect: [x / P, 1 - (y + h) / P, w / P, h / P], maps: { albedo: U("albedo", true), normal: U("normal", false), emissive: U("emissive", true) } };
+  }
   return { dir, meta, maps: { albedo: T(m.albedo, true), normal: T(m.normal, false), emissive: T(m.emissive, true) } };
 }
 // Load one billboard definition from a directory (cached). Resolves to null if the frames file is missing.
@@ -95,6 +106,7 @@ async function loadManifest() {
   const lj = await getJSON(LEGACY + "sprites/manifest.json"); const L = {};
   if (Array.isArray(lj)) for (const e of lj) L[e.category + "/" + e.name] = e; else Object.assign(L, lj || {});
   S.legacy = L;
+  S.patlas = propAtlasOn() ? await getJSON(PATLAS + "atlas.json") : null;
   return j;
 }
 export function entry(category, name) { return S.man && S.man[category + "/" + name]; }
@@ -152,7 +164,7 @@ export function makeBillboard(def, opts = {}) {
   if (!PLANE) { PLANE = new THREE.PlaneGeometry(1, 1).rotateX(Math.PI / 2); FLAT = new THREE.PlaneGeometry(1, 1); }
   const add = !!def.additive, rec = def.rec; if (rec) { rec.refs++; rec.last = performance.now(); }
   const touch = (sh) => { for (const m of Object.values(sh.maps)) if (m && m.e && !m.counted) { m.counted = true; m.e.refs++; } };
-  const tex = (sh) => { touch(sh); const own = (m, srgb) => { if (!m) return null; const c = m.e.t.clone(); c.repeat.set(1 / sh.meta.cols, 1 / sh.meta.rows); c.needsUpdate = true; return c; }; return { map: own(sh.maps.albedo), normalMap: add ? null : own(sh.maps.normal), emissiveMap: add ? null : own(sh.maps.emissive) }; };
+  const tex = (sh) => { touch(sh); const own = (m, srgb) => { if (!m) return null; const c = m.e.t.clone(), R = uvRect(sh); c.repeat.set(R[2] / sh.meta.cols, R[3] / sh.meta.rows); if (sh.rect) c.offset.set(R[0], R[1] + R[3] * (1 - 1 / sh.meta.rows)); c.needsUpdate = true; return c; }; return { map: own(sh.maps.albedo), normalMap: add ? null : own(sh.maps.normal), emissiveMap: add ? null : own(sh.maps.emissive) }; };
   const mkMat = (T) => add
     ? new THREE.MeshBasicMaterial({ map: T.map, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: true })
     : new THREE.MeshLambertMaterial({ map: T.map, alphaTest: 0.4, side: THREE.DoubleSide, normalMap: T.normalMap || null, emissiveMap: T.emissiveMap || null, emissive: T.emissiveMap ? 0xffffff : 0x120202 });
@@ -209,7 +221,7 @@ export function makeBillboard(def, opts = {}) {
       }
       if (opts.shared && cur.meta.clips && Object.values(cur.meta.clips).every((c) => c.count <= 1) && cr._static) return;
       const mm = cur.meta, idx = cr.index(), cols = mm.cols, rows = mm.rows, c = idx % cols, r = Math.floor(idx / cols);
-      for (const k of ["map", "normalMap", "emissiveMap"]) if (T[k]) T[k].offset.set(c / cols, 1 - (r + 1) / rows);
+      const R = uvRect(cur); for (const k of ["map", "normalMap", "emissiveMap"]) if (T[k]) T[k].offset.set(R[0] + c / cols * R[2], R[1] + (1 - (r + 1) / rows) * R[3]);
       cr._static = true;
       if (!pup.bob && !pup.lean) return;
       const n = cr.curAnim, has = !!clipOf(n); let sz = 1 + Math.sin(cr.t * 4.8 + seed) * pup.bob, lean = 0;

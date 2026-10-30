@@ -3,7 +3,7 @@
 // hay bales) and gravel road decals. Everything is optional: until a sprite loads (or if it is missing) the
 // procedural / instanced 3D stays. Render only.
 import * as THREE from "./vendor/three.module.min.js";
-import { peek, makeBillboard, manifest } from "./sprites25d.js";
+import { peek, makeBillboard, manifest, uvRect } from "./sprites25d.js";
 
 const M = { avatar: null, npcs: new Map(), props: [], decals: null, builtFor: null, stats: {} };
 window.__lcMapSprites = M;
@@ -86,7 +86,7 @@ function decals(R, lines, cx, cy, retry) {
   let count = 0;
   for (const [k, def] of [["st", st], ["pu", pu], ["en", en]]) {
     const list = items[k].slice(0, CFG.maxDecals); if (!def || !list.length) continue;
-    const mp = def.sheet.maps, mm = def.meta, fr = (m) => { if (!m) return null; const t = m.e.t.clone(); t.repeat.set(1 / mm.cols, 1 / mm.rows); t.offset.set(0, 1 - 1 / mm.rows); t.needsUpdate = true; return t; }; // frame 0, cols/rows from frames.json
+    const mp = def.sheet.maps, mm = def.meta, fr = (m) => { if (!m) return null; const t = m.e.t.clone(), R = uvRect(def.sheet); t.repeat.set(R[2] / mm.cols, R[3] / mm.rows); t.offset.set(R[0], R[1] + R[3] * (1 - 1 / mm.rows)); t.needsUpdate = true; return t; }; // frame 0, cols/rows from frames.json
     const mat = new THREE.MeshLambertMaterial({ map: fr(mp.albedo), normalMap: fr(mp.normal), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
     const im = new THREE.InstancedMesh(geo, mat, list.length); im.name = "gravel-decals-" + k; im.renderOrder = 1;
     list.forEach((t, i) => { e.set(0, 0, t[2] + Math.PI / 2); q.setFromEuler(e); M4.compose(new THREE.Vector3(t[0], t[1], 0.06), q, new THREE.Vector3(5.5, 4.2, 1)); im.setMatrixAt(i, M4); });
