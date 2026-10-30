@@ -1,0 +1,76 @@
+{
+ "clips": {
+  "idle": {
+   "start": 0,
+   "count": 1,
+   "fps": 1,
+   "loop": true
+  }
+ },
+ "cell": [
+  384,
+  384
+ ],
+ "cols": 1,
+ "rows": 1,
+ "atlas": [
+  384,
+  384
+ ],
+ "pivot_px": [
+  192.0,
+  258.0
+ ],
+ "maps": {
+  "albedo": "views/front/atlas_albedo.webp",
+  "normal": "views/front/atlas_normal.webp",
+  "emissive": "views/front/atlas_emissive.webp"
+ },
+ "notes": "Artbot2 v11: painted over the Blender render with the free GenerateImage (front/34/side painted, back mirrored from front); silhouette, footprint and pivot from the 3D model",
+ "view": "front",
+ "m_per_px": 0.04526347170273463,
+ "views": {
+  "front": {
+   "dir": "views/front/",
+   "cell": [
+    256,
+    256
+   ],
+   "mirror_of": null
+  },
+  "34": {
+   "dir": "views/34/",
+   "cell": [
+    256,
+    256
+   ],
+   "mirror_of": null
+  },
+  "side": {
+   "dir": "views/side/",
+   "cell": [
+    256,
+    256
+   ],
+   "mirror_of": null
+  },
+  "back": {
+   "dir": "views/back/",
+   "cell": [
+    256,
+    256
+   ],
+   "mirror_of": null
+  }
+ },
+ "kind": "v10_longhouse_ruined",
+ "seed": 3,
+ "size_m": [
+  13.4,
+  6.7,
+  8.2
+ ],
+ "height_m": 6.7,
+ "pivot_note": "pivot_px = base centre (world origin) in each view",
+ "view_rule": "front |a|<=30, 34 30-70 (mirror x for the other side), side 70-110 (mirror x), back >110"
+}

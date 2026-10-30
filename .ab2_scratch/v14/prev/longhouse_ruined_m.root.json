@@ -1,0 +1,83 @@
+{
+ "clips": {
+  "idle": {
+   "start": 0,
+   "count": 1,
+   "fps": 1,
+   "loop": true
+  }
+ },
+ "cell": [
+  384,
+  384
+ ],
+ "cols": 1,
+ "rows": 1,
+ "atlas": [
+  384,
+  384
+ ],
+ "pivot_px": [
+  192.0,
+  261.3
+ ],
+ "maps": {
+  "albedo": "views/front/views/front/atlas_albedo.webp",
+  "normal": "views/front/views/front/atlas_normal.webp",
+  "emissive": "views/front/views/front/atlas_emissive.webp"
+ },
+ "notes": "Artbot2 v11: painted over the Blender render with the free GenerateImage (front/34/side painted, back mirrored from front); silhouette, footprint and pivot from the 3D model",
+ "view": "front",
+ "m_per_px": 0.03925285721818606,
+ "views": {
+  "front": {
+   "dir": "views/front/",
+   "cell": [
+    384,
+    384
+   ],
+   "mirror_of": null
+  },
+  "34": {
+   "dir": "views/34/",
+   "cell": [
+    384,
+    384
+   ],
+   "mirror_of": null
+  },
+  "side": {
+   "dir": "views/side/",
+   "cell": [
+    384,
+    384
+   ],
+   "mirror_of": null
+  },
+  "back": {
+   "dir": "views/back/",
+   "cell": [
+    384,
+    384
+   ],
+   "mirror_of": null
+  }
+ },
+ "kind": "v10_longhouse_ruined",
+ "seed": 2,
+ "size_m": [
+  8.8,
+  5.94,
+  8.2
+ ],
+ "height_m": 15.073,
+ "pivot_note": "pivot_px = base centre (world origin) in each view",
+ "view_rule": "front |a|<=30, 34 30-70 (mirror x for the other side), side 70-110 (mirror x), back >110",
+ "object_height_m": 5.94,
+ "author": "Artbot2",
+ "phone": {
+  "note": "views/<v>/phone/ = 50% atlases"
+ },
+ "faces": "right",
+ "faces_note": "Artbot2 build25d camera: 34/side art faces image-RIGHT (model front -Y; side view turns it to camera-right). Show un-mirrored when the camera sees the object moving/facing screen-right."
+}
