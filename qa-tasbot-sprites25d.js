@@ -1,0 +1,310 @@
+// LifeCraft SpriteBillboard: generic 2.5D sprite for the 3D map (hordes, ravens, chests/mimic, caches, haunts, FX,
+// avatar, NPCs, rural props). Lit (Lambert), normal-mapped, camera-facing about the world up axis, animation clips.
+// Reads ArtBot's atlas format (artbot branch, art/sprites/README.md). Runtime index: assets/sprites/manifest.json
+//   { format, entries: { "<category>/<name>": { category, dir, frames: "frames.json"|"directions.json", clips, views,
+//     additive, height_m } } }
+//   frames.json { cell:[w,h], cols, rows, atlas:[W,H], pivot_px:[x,y] (feet = bottom centre),
+//                 clips:{ name:{start,count,fps,loop} }, maps:{albedo,normal,emissive} (relative to that frames.json),
+//                 views?:{ front|34|back: { dir:"views/<v>/", cell } } -> views/<v>/frames.json (+ views/<v>/phone/) }
+//   frame idx = start+i; col = idx % cols, row = floor(idx / cols). Normals: tangent-space, OpenGL +Y.
+//   directions.json { directions:{S,SE,E,NE,N: "dirs/<d>/frames.json"}, mirror:{SW:"SE",W:"E",NW:"NE"} }
+// Phones / low-end devices load the 128 px atlases in views/<v>/phone/ (sprites.phone; ?sprites=phone|hi overrides).
+// Memory: textures are cached per URL and every billboard clones them (clones share one GPU upload, the offset is a
+// per-material uniform); defs are ref-counted and disposed 30 s after their last billboard is released.
+// Legacy paths (assets/art2d/...) and the procedural demo (assets/art3d/sprites/_demo) stay as fallbacks.
+import * as THREE from "./vendor/three.module.min.js";
+
+const ROOT = "assets/sprites/", LEGACY = "assets/art2d/";
+const S = { defs: new Map(), tex: new Map(), manifest: undefined, man: null, legacy: null, demo: false, phone: true, loads: 0, disposed: 0, capped: 0, near: false };
+// Texture budget (Chrome's GPU process was OOM-killed at 2 GB on desktop): the device class decides the ceiling.
+//  - phones / low-memory: always the phone (50 %) atlases;
+//  - desktop: phone atlases at normal zoom too; full-resolution atlases only close up (setDetail(true) from realm3d
+//    when a character covers enough screen pixels). ?sprites=phone|hi (or localStorage lc.sprites) pins either.
+//  - every decoded atlas is capped by device and DPR (S.cap px on its long side) before upload.
+S.force = forced(); S.devPhone = detectPhone(); S.phone = S.force ? S.force === "phone" : true;
+S.lowGPU = S.force ? S.force === "phone" : S.devPhone; // device class for full-screen textures (terrain, overlays, battle backdrops)
+S.cap = (() => { const d = Math.min(window.devicePixelRatio || 1, 2); return S.devPhone ? 1024 : d >= 1.5 ? 2048 : 1536; })();
+export const sprites = S;
+window.__lcSprites = S;
+function forced() { try { const q = new URLSearchParams(location.search).get("sprites") || localStorage.getItem("lc.sprites"); return q === "phone" || q === "hi" ? q : null; } catch { return null; } }
+function detectPhone() {
+  try {
+    const mem = navigator.deviceMemory || 8, small = Math.min(screen.width, screen.height) <= 520;
+    return mem <= 4 || small || (matchMedia && matchMedia("(pointer:coarse)").matches && (navigator.hardwareConcurrency || 8) <= 6);
+  } catch { return false; }
+}
+export function setPhone(on) { S.phone = !!on; }
+// Desktop detail switch (realm3d, from on-screen pixels per metre): true = close up, full-resolution atlases. New loads
+// use the new resolution; peek() keeps returning the other resolution's def until the new one lands (no pop / blank),
+// existing billboards keep theirs and the sweep frees the old atlases once nothing uses them. Returns true on change.
+export function setDetail(near) {
+  near = !!near; if (S.force || S.devPhone || near === S.near) return false;
+  S.near = near; S.phone = !near; S.detailSwaps = (S.detailSwaps || 0) + 1; return true;
+}
+// downscale an atlas whose long side exceeds S.cap (UVs are normalised, so the frames.json cell math is unchanged).
+// createImageBitmap resize, not a 2D canvas: canvas-backed textures blew up SwiftShader renderers. The bitmap is
+// flipped at decode (WebGL ignores UNPACK_FLIP_Y for ImageBitmap), so flipY is turned off on the texture.
+function capImage(t) {
+  const im = t.image; if (!im || !im.width || typeof createImageBitmap !== "function") return null; const big = Math.max(im.width, im.height); if (big <= S.cap) return null;
+  const k = S.cap / big, w = Math.max(1, Math.round(im.width * k)), h = Math.max(1, Math.round(im.height * k));
+  return createImageBitmap(im, { resizeWidth: w, resizeHeight: h, resizeQuality: "high", imageOrientation: "flipY", premultiplyAlpha: "none" })
+    .then((bm) => { t.image = bm; t.flipY = false; t.needsUpdate = true; S.capped++; }).catch(() => {});
+}
+const texL = new THREE.TextureLoader();
+function baseTex(url, srgb) {
+  let e = S.tex.get(url);
+  if (!e) { let ok; e = { t: null, refs: 0, ready: new Promise((r) => (ok = r)) }; e.t = texL.load(url, (t) => { const p = capImage(t); S.loads++; if (p) p.then(() => ok(true)); else ok(true); }, undefined, () => { e.failed = true; ok(false); }); if (srgb) e.t.colorSpace = THREE.SRGBColorSpace; e.t.anisotropy = 4; S.tex.set(url, e); }
+  return e;
+}
+const absU = (dir, f) => (f ? (/^(data:|blob:|\/|https?:)/.test(f) || f.startsWith("assets/") ? f : dir + f) : null);
+async function getJSON(u) { try { const r = await fetch(u); return r.ok ? await r.json() : null; } catch { return null; } }
+async function settle(sheets) { // resolve once atlases decode (clones made before an image exists never upload)
+  await Promise.all(sheets.flatMap((sh) => Object.values(sh.maps).filter(Boolean).map((m) => m.e.ready)));
+  for (const sh of sheets) for (const k of Object.keys(sh.maps)) if (sh.maps[k] && sh.maps[k].e.failed) sh.maps[k] = null;
+  return sheets.every((sh) => sh.maps.albedo);
+}
+function sheet(dir, meta) { // one atlas: meta + base textures (shared, never mutated)
+  const m = meta.maps || {};
+  const T = (f, srgb) => { if (f) f = f.replace(/(views\/[^/]+\/)\1+/g, "$1"); // Artbot2 roots repeat the view dir ("views/front/views/front/...")
+    const u = absU(dir, f); if (!u) return null; const e = baseTex(u, srgb); return { url: u, e }; };
+  return { dir, meta, maps: { albedo: T(m.albedo, true), normal: T(m.normal, false), emissive: T(m.emissive, true) } };
+}
+// Load one billboard definition from a directory (cached). Resolves to null if the frames file is missing.
+export function loadBillboard(dir, opts = {}) {
+  if (!dir.endsWith("/")) dir += "/";
+  const key = dir + (S.phone ? "#phone" : "");
+  if (S.defs.has(key)) { const d = S.defs.get(key); d.last = performance.now(); return d.p; }
+  const rec = { p: null, def: null, refs: 0, last: performance.now() };
+  rec.p = (async () => {
+    if ((opts.frames || "").endsWith("directions.json")) return loadDirectional(dir, opts, rec);
+    const meta = await getJSON(dir + (opts.frames || "frames.json")); if (!meta || !meta.cell) return null;
+    const info = meta.height_m ? null : await getJSON(dir + "info.json");
+    const views = {};
+    for (const [k, v] of Object.entries(meta.views && typeof meta.views === "object" ? meta.views : {})) {
+      if (!v) continue;
+      if (v.cell && v.maps) { views[k] = sheet(dir, v); continue; } // inline view (legacy)
+      if (!v.dir || v.mirror_of) continue;
+      const vd = dir + v.dir; let vm = S.phone ? await getJSON(vd + "phone/frames.json") : null, base = vm ? vd + "phone/" : vd;
+      if (!vm) vm = await getJSON(vd + "frames.json");
+      if (vm && vm.cell) views[k] = sheet(base, vm);
+    }
+    // single-view roots (trees, some props): no views block, maps point into views/<v>/; phones / desktop-normal-zoom
+    // take that view's phone/ (50 %) atlas instead of the full sheet (8 dead trees x 3 maps were 1920x320 on phones)
+    let rootSheet = null;
+    if (!views.front && S.phone) { const m = /^(views\/[^/]+\/)/.exec((meta.maps && meta.maps.albedo) || ""), pd = dir + (m ? m[1] : "") + "phone/", pm = await getJSON(pd + "frames.json"); if (pm && pm.cell) rootSheet = sheet(pd, pm); }
+    const main = views.front || rootSheet || sheet(dir, meta);
+    if (!(await settle([main, ...Object.values(views)]))) return null;
+    const h0 = opts.height_m || (info && info.height_m) || meta.height_m || 1.8;
+    const figH = opts.figure_height_m || (info && info.figure_height_m) || meta.figure_height_m || h0;
+    const def = { dir, key, rec, root: meta, meta: main.meta, sheet: main, views, additive: opts.additive != null ? !!opts.additive : !!meta.additive,
+      height: h0, figureHeight: figH, hasHeight: !!(opts.height_m || (info && info.height_m) || meta.height_m), entry: opts };
+    rec.def = def; return def;
+  })();
+  S.defs.set(key, rec);
+  return rec.p;
+}
+async function loadDirectional(dir, opts, rec) {
+  const dj = await getJSON(dir + "directions.json"); if (!dj || !dj.directions) return null;
+  const dirs = {};
+  await Promise.all(Object.entries(dj.directions).map(async ([d, f]) => { const sub = dir + f.replace(/frames\.json$/, ""); const pm = S.phone ? await getJSON(sub + "phone/frames.json") : null; const m = pm || await getJSON(sub + "frames.json"); if (m && m.cell) dirs[d] = sheet(pm ? sub + "phone/" : sub, m); }));
+  const main = dirs.S || Object.values(dirs)[0]; if (!main || !(await settle(Object.values(dirs)))) return null;
+  const h0 = opts.height_m || 1.8, figH = opts.figure_height_m || h0;
+  const def = { dir, key: rec && dir, rec, meta: main.meta, sheet: main, views: {}, dirs, mirror: dj.mirror || { SW: "SE", W: "E", NW: "NE" }, additive: false, height: h0, figureHeight: figH, hasHeight: !!opts.height_m, entry: opts };
+  if (rec) rec.def = def; return def;
+}
+export const manifestJSON = () => S.manifest;
+export function manifest() { return S.manP || (S.manP = loadManifest()); }
+async function loadManifest() {
+  const j = await getJSON(ROOT + "manifest.json");
+  const M = {};
+  if (j && j.entries) for (const [k, e] of Object.entries(j.entries)) M[k] = e;
+  S.manifest = j; S.man = M;
+  const lj = await getJSON(LEGACY + "sprites/manifest.json"); const L = {};
+  if (Array.isArray(lj)) for (const e of lj) L[e.category + "/" + e.name] = e; else Object.assign(L, lj || {});
+  S.legacy = L;
+  return j;
+}
+export function entry(category, name) { return S.man && S.man[category + "/" + name]; }
+export function entries() { return S.man || {}; }
+// Resolve a sprite by category/name ("hordes","bone_file/grunt"; "chests","mimic"; "player","avatar"): manifest entry,
+// then the legacy folders. Returns a def promise (null when nothing is there).
+export function spriteFor(category, name) {
+  if (S.demo && (category === "hordes" || category === "creatures")) return loadBillboard("assets/art3d/sprites/_demo/", { height_m: 1.9 });
+  const go = () => {
+    const e = entry(category, name);
+    if (e) return loadBillboard(e.dir.startsWith("assets/") ? e.dir : ROOT + e.dir, e);
+    const l = S.legacy && S.legacy[category + "/" + name];
+    if (l) return loadBillboard(l.dir ? (l.dir.startsWith("assets/") ? l.dir : LEGACY + l.dir) : LEGACY + "sprites/" + category + "/" + name, l);
+    return Promise.resolve(null);
+  };
+  return S.man ? go() : manifest().then(go);
+}
+export function hordeCreature(horde, creature) {
+  if (S.demo) return loadBillboard("assets/art3d/sprites/_demo/", { height_m: 1.9 });
+  return spriteFor("hordes", horde + "/" + creature).then((d) => d || loadBillboard(LEGACY + "hordes2d/" + horde + "/" + creature + "/"));
+}
+export function hordeNames() { return [...new Set(Object.values(S.man || {}).filter((e) => e.category === "hordes").map((e) => e.horde))]; }
+export function setDemo(on) { S.demo = !!on; }
+// Synchronous helper for render loops: the def if loaded, else null (starts the load; onReady fires once it lands).
+const ready = new Map();
+// exact: only the current resolution (else the other resolution's def stands in while the current one loads).
+export function peek(category, name, onReady, exact) {
+  const base = category + "/" + name, k = base + (S.phone ? "#p" : ""); let r = ready.get(k);
+  if (!r) { r = { def: undefined, cbs: [] }; ready.set(k, r); spriteFor(category, name).then((d) => { r.def = d || null; r.cbs.splice(0).forEach((f) => f(r.def)); }); }
+  if (r.def === undefined && onReady && !r.cbs.includes(onReady)) r.cbs.push(onReady);
+  if (r.def === undefined && !exact) { const o = ready.get(base + (S.phone ? "" : "#p")); if (o && o.def && !o.def.disposed) return o.def; }
+  return r.def || null;
+}
+// Dispose defs with no live billboards for 30 s (offscreen hordes etc.) so phones keep only what is in view.
+function sweep(force) {
+  const now = performance.now();
+  for (const [k, rec] of S.defs) {
+    if (!rec.def || rec.refs > 0 || (!force && now - rec.last < 30000) || rec.def.entry.keep) continue;
+    const sheets = [rec.def.sheet, ...Object.values(rec.def.views || {}), ...Object.values(rec.def.dirs || {})];
+    for (const sh of sheets) for (const m of Object.values(sh.maps)) if (m && m.e) { m.e.refs--; if (m.e.refs <= 0) { m.e.t.dispose(); S.tex.delete(m.url); } }
+    rec.def.disposed = true; S.defs.delete(k); S.disposed++;
+    for (const [rk, r] of ready) if (r.def === rec.def) ready.delete(rk);
+  }
+}
+setInterval(sweep, 10000);
+// Free a removed subtree's own geometries / materials (procedural fallbacks, per-event meshes). Skips billboard
+// subtrees (release() owns those), anything in `shared` (values, one level of nesting) and userData.keep / .shared.
+export function freeTree(root, shared) {
+  if (!root) return; const keep = new Set();
+  for (const v of Object.values(shared || {})) { if (v && typeof v === "object") { keep.add(v); if (!v.isBufferGeometry && !v.isMaterial && !v.isTexture) for (const w of Object.values(v)) keep.add(w); } }
+  const own = (x) => x && !keep.has(x) && !(x.userData && (x.userData.keep || x.userData.shared));
+  const walk = (o) => { if (o.userData && o.userData.billboard) return;
+    if (o.geometry && own(o.geometry)) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose();
+    for (const m of [].concat(o.material || [])) if (own(m)) m.dispose();
+    for (const c of o.children) walk(c); };
+  walk(root);
+}
+// realm3d calls this on a location jump and when the 3D view is left: drop every def nothing shows right now
+export function sweepUnused() { const n = S.disposed; sweep(true); return S.disposed - n; }
+export function _sweepNow(ageMs = 0) { for (const rec of S.defs.values()) rec.last = Math.min(rec.last, performance.now() - 30000 - ageMs); sweep(); }
+
+let PLANE = null, FLAT = null, SHADOW = null;
+// ---- batched contact shadows: billboards hold an Object3D proxy; scene.onBeforeRender (after matrixWorld update,
+// before projection) copies every visible, attached proxy into one InstancedMesh at the scene root.
+const SHADOWS = new Set(); let SHIM = null;
+function shown(o, scene) { for (let p = o; p; p = p.parent) { if (!p.visible) return false; if (p === scene) return true; } return false; }
+export function flushShadows(scene) {
+  if (!SHADOW) return;
+  if (!SHIM || SHIM.userData.cap < SHADOWS.size) {
+    const cap = Math.max(64, Math.ceil(SHADOWS.size * 1.5)); if (SHIM) { SHIM.parent && SHIM.parent.remove(SHIM); SHIM.dispose(); }
+    SHIM = new THREE.InstancedMesh(SHADOW.geo, SHADOW.mat, cap); SHIM.userData.cap = cap; SHIM.name = "shadows25d"; SHIM.frustumCulled = false; SHIM.renderOrder = 1; SHIM.count = 0;
+  }
+  if (SHIM.parent !== scene) scene.add(SHIM);
+  let n = 0; for (const o of SHADOWS) if (shown(o, scene)) SHIM.setMatrixAt(n++, o.matrixWorld);
+  SHIM.count = n; SHIM.visible = n > 0; SHIM.instanceMatrix.needsUpdate = true;
+}
+export function shadowCount() { return SHIM ? SHIM.count : 0; }
+const V = new THREE.Vector3();
+const DIR8 = ["S", "SE", "E", "NE", "N", "NW", "W", "SW"];
+const wrap = (a) => ((a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+// Instantiate a billboard from a loaded def. Interface (shared with GLB creatures in worldfx.js):
+// { node, sprite:true, play(name, once), update(dt, camPos), hurt(), release(), face (world radians, travel/facing dir) }
+// opts: { height, i (seed), flat (ground decal), mirror (force mirror), shared (static: one material for all) }
+const sharedMats = new Map();
+export const mirrorFor = (faces, rel) => (faces === "left" ? rel > 0 : faces === "right" ? rel < 0 : faces === "front" ? false : rel < 0);
+// Visible feet-to-head (v48): labels, hit areas and HP-bar anchors use this; the billboard itself draws at height_m (cell).
+export const figureHeightOf = (def) => (def && (def.figureHeight || def.height)) || 1.75;
+if (typeof window !== 'undefined' && window.__lcSprites) window.__lcSprites.figureHeightOf = figureHeightOf;
+export function makeBillboard(def, opts = {}) {
+  if (!PLANE) { PLANE = new THREE.PlaneGeometry(1, 1).rotateX(Math.PI / 2); FLAT = new THREE.PlaneGeometry(1, 1); PLANE.userData.keep = FLAT.userData.keep = true; } // shared by every billboard: realm3d's group teardown must not dispose them
+  const add = !!def.additive, rec = def.rec; if (rec) { rec.refs++; rec.last = performance.now(); }
+  const touch = (sh) => { for (const m of Object.values(sh.maps)) if (m && m.e && !m.counted) { m.counted = true; m.e.refs++; } };
+  const tex = (sh) => { touch(sh); const own = (m, srgb) => { if (!m) return null; const c = m.e.t.clone(); c.repeat.set(1 / sh.meta.cols, 1 / sh.meta.rows); c.needsUpdate = true; return c; }; return { map: own(sh.maps.albedo), normalMap: add ? null : own(sh.maps.normal), emissiveMap: add ? null : own(sh.maps.emissive) }; };
+  const mkMat = (T) => add
+    ? new THREE.MeshBasicMaterial({ map: T.map, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: true })
+    : new THREE.MeshLambertMaterial({ map: T.map, alphaTest: 0.4, side: THREE.DoubleSide, normalMap: T.normalMap || null, emissiveMap: T.emissiveMap || null, emissive: T.emissiveMap ? 0xffffff : 0x120202 });
+  let T, mat;
+  if (opts.shared && sharedMats.has(def.key)) ({ T, mat } = sharedMats.get(def.key));
+  else { T = tex(def.sheet); mat = mkMat(T); if (!add && T.normalMap) mat.normalScale = new THREE.Vector2(1.2, 1.2); if (opts.shared) sharedMats.set(def.key, { T, mat }); }
+  // Height (Lily r7): the manifest / frames height_m (= the shared cell height) sizes every billboard; a spawn-time
+  // opts.height is only a fallback for art without one, opts.heightScale a deliberate scale (e.g. a haunt dust gust).
+  const meta0 = def.meta, [cw, ch] = meta0.cell, h = (def.hasHeight ? def.height : (opts.height || def.height)) * (opts.heightScale || 1), w = h * cw / ch, piv = meta0.pivot_px || [cw / 2, ch];
+  const mesh = new THREE.Mesh(opts.flat ? FLAT : PLANE, mat);
+  if (opts.flat) { mesh.scale.set(opts.width || h, h, 1); mesh.position.z = 0.03; mesh.renderOrder = 1; mat.depthWrite = false; mat.polygonOffset = true; mat.polygonOffsetFactor = -2; }
+  // Each view is sized by its OWN cell aspect / pivot (and m_per_px when both sheets carry one), never the front's:
+  // ArtBot packs 34 / side / back cells at different widths, and stretching them to the front aspect distorted 57
+  // entities by >15 % (QA-v44 H2). Height stays h (cells are cropped to the figure, so heights already match).
+  const fit = (sh) => { if (opts.flat) return; const [vw, vh] = sh.meta.cell, vp = sh.meta.pivot_px || [vw / 2, vh], mv = sh.meta.m_per_px, m0 = meta0.m_per_px;
+    const hv = mv && m0 ? h * (vh * mv) / (ch * m0) : h, wv = hv * vw / vh, sg = mirrored ? -1 : 1;
+    mesh.scale.set(wv * sg, 1, hv); mesh.position.set((0.5 - vp[0] / vw) * wv * sg, 0, hv / 2 - (vh - vp[1]) / vh * hv); };
+  mesh.renderOrder = add ? 3 : mesh.renderOrder;
+  const tilt = new THREE.Group(); tilt.add(mesh);
+  const node = new THREE.Group(); node.add(tilt); node.userData.billboard = true;
+  let shadow = null; // soft contact shadow under the feet (shared geometry + material), so sprites sit on the ground
+  if (!opts.flat && !add && opts.shadow !== false) {
+    if (!SHADOW) { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), gr = g.createRadialGradient(32, 32, 1, 32, 32, 31); gr.addColorStop(0, "rgba(0,0,0,0.7)"); gr.addColorStop(0.55, "rgba(0,0,0,0.35)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+      SHADOW = { geo: new THREE.PlaneGeometry(1, 1), mat: new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, fog: true, polygonOffset: true, polygonOffsetFactor: -4 }) }; }
+    shadow = new THREE.Object3D(); shadow.material = SHADOW.mat; SHADOWS.add(shadow); const sw = Math.min(w, h * 0.7) * (opts.shadowScale || 0.95); shadow.scale.set(sw, sw * 0.42, 1); shadow.position.z = 0.025; node.add(shadow); // a transform proxy: every contact shadow is one instance of a shared InstancedMesh (1 draw for all)
+  }
+  const seed = (opts.i || 0) * 1.7, pup = Object.assign({ bob: def.dirs || opts.flat || opts.shared ? 0 : 0.03, lean: 0.12 }, opts.puppet || {});
+  let cur = def.sheet, curKey = def.dirs ? "S" : "front", mirrored = false;
+  fit(cur);
+  // Facing (QA-v44 H1, Lily's spec): frames.json "faces" per view (else the root): "left" art is mirrored when the
+  // sprite turns screen-RIGHT (rel > 0), "right" art when it turns screen-left, "front" never; missing keeps the old rule.
+  const rootFaces = (def.root && def.root.faces) || (def.entry && def.entry.faces) || null;
+  const facesOf = (sh) => (sh && sh.meta && sh.meta.faces) || rootFaces;
+  const sheetT = new Map([[curKey, { T, mat }]]);
+  const clipOf = (n) => (cur.meta.clips || {})[n] || null;
+  const swap = (k, sh) => { // switch atlas (view / direction); materials per sheet are built once and kept
+    if (k === curKey) return; let s = sheetT.get(k);
+    if (!s) { const T2 = tex(sh), m2 = mkMat(T2); if (!add && T2.normalMap) m2.normalScale = new THREE.Vector2(1.2, 1.2); s = { T: T2, mat: m2 }; sheetT.set(k, s); }
+    curKey = k; cur = sh; T = s.T; mesh.material = s.mat; cr.mat = s.mat; cr.clip = clipOf(cr.curAnim) || clipOf("idle") || cr.clip; fit(sh);
+  };
+  const cr = { node, shadow, sprite: true, mixer: null, mat, mesh, tilt, def, figureHeight: def.figureHeight || def.height, injured: false, curAnim: "idle", clip: null, t: seed, once: false, done: false, face: 0, view: curKey, released: false,
+    has: (n) => !!clipOf(n),
+    play(name, once) {
+      if (name === "idle" && cr.injured && clipOf("injured")) name = "injured";
+      const first = Object.keys(cur.meta.clips || {})[0];
+      cr.curAnim = name; cr.clip = clipOf(name) || clipOf("idle") || (first && cur.meta.clips[first]); cr.t = 0; cr.done = false;
+      cr.once = once != null ? !!once : !!(cr.clip && cr.clip.loop === false);
+      return !!clipOf(name) || name === "idle";
+    },
+    index() { const c = cr.clip || { start: 0, count: 1, fps: 1 }; let k = Math.floor(cr.t * (c.fps || 8)); if (cr.once || c.loop === false) { if (k >= c.count) { k = c.count - 1; cr.done = true; } } else k %= c.count; return c.start + k; },
+    update(dt, camPos) {
+      cr.t += dt * (cr.rate || 1);
+      if (camPos && !opts.flat) {
+        node.updateWorldMatrix(true, false); node.getWorldPosition(V); if (S.world && S.world.matrixWorld) S.world.worldToLocal(V); /* camPos is in world-group metres */ const a = Math.atan2(camPos.y - V.y, camPos.x - V.x), rel = wrap(cr.face - a);
+        let mir = !!opts.mirror;
+        if (def.dirs) { // 8 directions from 5 drawn + mirrors: rel 0 = facing the camera (S), +pi/2 = screen right (E)
+          const d8 = DIR8[((Math.round(rel / (Math.PI / 4)) % 8) + 8) % 8], src = def.mirror[d8] || d8, sh = def.dirs[src] || def.dirs.S;
+          mir = !!def.mirror[d8]; swap(src, sh); cr.dir = d8;
+        } else if (Object.keys(def.views).length > 1) { // front / 34 / back; 34 mirrored when facing screen-left
+          const ad = Math.abs(rel), sd = !!def.views.side; // with a side view (v38 class avatars): front / 34 / side / 34 / back bands
+          const v = sd ? (ad <= 0.5 ? "front" : ad < 1.2 ? "34" : ad <= 1.95 ? "side" : ad < 2.6 ? "34" : "back") : ad <= 1.05 ? "front" : ad >= 2.1 ? "back" : "34", k = def.views[v] ? v : "front";
+          swap(k, def.views[k] || def.sheet); if (k === "34" || k === "side") { mir = mirrorFor(facesOf(cur), rel); cr.faces = facesOf(cur) || "(none: rel<0 rule)"; } cr.view = k; /* tasbot QA instrumentation */
+          cr.dir = k === "front" ? (ad < 0.4 ? "S" : rel > 0 ? "SE" : "SW") : k === "back" ? (ad > 2.75 ? "N" : rel > 0 ? "NE" : "NW") : rel > 0 ? "E" : "W";
+        } else if (opts.faceMirror) mir = rel < 0;
+        if (mir !== mirrored) { mirrored = mir; fit(cur); }
+        node.rotation.z = a + Math.PI / 2 - (node.parent ? node.parent.rotation.z : 0);
+      }
+      if (opts.shared && cur.meta.clips && Object.values(cur.meta.clips).every((c) => c.count <= 1) && cr._static) return;
+      const mm = cur.meta, idx = cr.index(), cols = mm.cols, rows = mm.rows, c = idx % cols, r = Math.floor(idx / cols);
+      for (const k of ["map", "normalMap", "emissiveMap"]) if (T[k]) T[k].offset.set(c / cols, 1 - (r + 1) / rows);
+      cr._static = true;
+      if (!pup.bob && !pup.lean) return;
+      const n = cr.curAnim, has = !!clipOf(n); let sz = 1 + Math.sin(cr.t * 4.8 + seed) * pup.bob, lean = 0;
+      if (!has && n === "attack") lean = -Math.sin(Math.min(1, cr.t / 0.6) * Math.PI) * pup.lean * 3;
+      if (!has && n === "hit") lean = Math.sin(Math.min(1, cr.t / 0.4) * Math.PI) * pup.lean * 2;
+      if (!has && n === "death") lean = Math.min(1, cr.t / 0.8) * 1.45;
+      if (n === "death") sz = 1;
+      tilt.scale.set(1 / Math.sqrt(sz), 1, sz); tilt.rotation.x = lean;
+    },
+    hurt() { // under 50% HP: the injured clip if the atlas has one, else a blood tint
+      if (cr.injured) return false; cr.injured = true;
+      if (clipOf("injured")) { if (cr.curAnim === "idle") cr.play("injured"); } else if (mesh.material.color) mesh.material.color.setRGB(1, 0.62, 0.58);
+      return true;
+    },
+    release() { // drop GPU clones; the def is disposed by the sweep once nothing uses it
+      if (cr.released) return; cr.released = true; if (node.parent) node.parent.remove(node); if (shadow) SHADOWS.delete(shadow);
+      if (!opts.shared) for (const s of sheetT.values()) { for (const t of Object.values(s.T)) if (t) t.dispose(); s.mat.dispose(); }
+      if (rec) { rec.refs--; rec.last = performance.now(); }
+    }
+  };
+  cr.play(opts.clip || "idle");
+  return cr;
+}
