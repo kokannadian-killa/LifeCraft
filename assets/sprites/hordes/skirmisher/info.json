@@ -1,0 +1,43 @@
+{
+ "horde": "iron_shades",
+ "creature": "skirmisher",
+ "name": "Chain Wraith",
+ "height_m": 1.481,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "injured",
+  "death"
+ ],
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "views": [
+  "front",
+  "34",
+  "side",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 103528,
+  "34": 97314,
+  "side": 81770,
+  "back": 98368
+ },
+ "atlas_total_kb": 372.1,
+ "source": {
+  "concept": "art/template2d/sources/iron_shades/skirmisher_front.png",
+  "views": {
+   "front": "art/template2d/sources/iron_shades/skirmisher_front.png",
+   "34": "art/template2d/sources/iron_shades/skirmisher_34.png",
+   "side": "art/template2d/sources/iron_shades/skirmisher_side.png",
+   "back": "art/template2d/sources/iron_shades/skirmisher_back.png"
+  }
+ },
+ "figure_height_m": 1.2
+}

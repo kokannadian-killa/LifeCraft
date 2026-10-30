@@ -1,0 +1,43 @@
+{
+ "horde": "fly_court",
+ "creature": "caster",
+ "name": "Pyre Gorger",
+ "height_m": 2.099,
+ "sprite": "views/front/sprite.png",
+ "atlas": "frames.json",
+ "clips": [
+  "idle",
+  "walk",
+  "attack",
+  "hit",
+  "injured",
+  "death"
+ ],
+ "vfx": {
+  "death": "reward_burst",
+  "hit": "warm_flash"
+ },
+ "views": [
+  "front",
+  "34",
+  "side",
+  "back"
+ ],
+ "atlas_bytes": {
+  "front": 194866,
+  "34": 151374,
+  "side": 127114,
+  "back": 157100
+ },
+ "atlas_total_kb": 615.7,
+ "source": {
+  "concept": "art/template2d/sources/fly_court/caster_front.png",
+  "views": {
+   "front": "art/template2d/sources/fly_court/caster_front.png",
+   "34": "art/template2d/sources/fly_court/caster_34.png",
+   "side": "art/template2d/sources/fly_court/caster_side.png",
+   "back": "art/template2d/sources/fly_court/caster_back.png"
+  }
+ },
+ "figure_height_m": 1.85
+}
