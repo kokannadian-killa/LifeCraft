@@ -1,0 +1,71 @@
+rural_farm_road fixtures/mapbot/15_6152_10718.json 287
+rural_farm_road fixtures/mapbot/15_6152_10719.json 1983
+fail rural_farm_road fixtures/mapbot/15_6152_10720.json https://overpass-api.de/api/interpreter 502
+fail rural_farm_road fixtures/mapbot/15_6152_10720.json https://overpass.kumi.systems/api/interpreter 500
+fail rural_farm_road fixtures/mapbot/15_6152_10720.json https://overpass.private.coffee/api/interpreter 500
+err rural_farm_road fixtures/mapbot/15_6152_10720.json https://overpass.osm.jp/api/interpreter TypeError
+rural_farm_road fixtures/mapbot/15_6152_10720.json 287
+fail rural_farm_road fixtures/mapbot/15_6153_10718.json https://overpass-api.de/api/interpreter 502
+fail rural_farm_road fixtures/mapbot/15_6153_10718.json https://overpass.kumi.systems/api/interpreter 500
+fail rural_farm_road fixtures/mapbot/15_6153_10718.json https://overpass.private.coffee/api/interpreter 500
+err rural_farm_road fixtures/mapbot/15_6153_10718.json https://overpass.osm.jp/api/interpreter TypeError
+rural_farm_road fixtures/mapbot/15_6153_10718.json 287
+fail rural_farm_road fixtures/mapbot/15_6153_10719.json https://overpass-api.de/api/interpreter 502
+fail rural_farm_road fixtures/mapbot/15_6153_10719.json https://overpass.kumi.systems/api/interpreter 500
+fail rural_farm_road fixtures/mapbot/15_6153_10719.json https://overpass.private.coffee/api/interpreter 500
+err rural_farm_road fixtures/mapbot/15_6153_10719.json https://overpass.osm.jp/api/interpreter TypeError
+rural_farm_road fixtures/mapbot/15_6153_10719.json 1983
+rural_farm_road fixtures/mapbot/15_6153_10720.json 12946
+rural_qe2_midpoint fixtures/mapbot/15_6007_10814.json 15577
+fail rural_qe2_midpoint fixtures/mapbot/15_6007_10815.json https://overpass-api.de/api/interpreter 502
+fail rural_qe2_midpoint fixtures/mapbot/15_6007_10815.json https://overpass.kumi.systems/api/interpreter 500
+fail rural_qe2_midpoint fixtures/mapbot/15_6007_10815.json https://overpass.private.coffee/api/interpreter 500
+err rural_qe2_midpoint fixtures/mapbot/15_6007_10815.json https://overpass.osm.jp/api/interpreter TypeError
+fail rural_qe2_midpoint fixtures/mapbot/15_6007_10815.json https://overpass-api.de/api/interpreter 502
+fail rural_qe2_midpoint fixtures/mapbot/15_6007_10815.json https://overpass.kumi.systems/api/interpreter 500
+fail rural_qe2_midpoint fixtures/mapbot/15_6008_10814.json https://overpass-api.de/api/interpreter 502
+fail rural_qe2_midpoint fixtures/mapbot/15_6008_10814.json https://overpass.kumi.systems/api/interpreter 500
+fail rural_qe2_midpoint fixtures/mapbot/15_6008_10814.json https://overpass.private.coffee/api/interpreter 500
+err rural_qe2_midpoint fixtures/mapbot/15_6008_10814.json https://overpass.osm.jp/api/interpreter TypeError
+fail rural_qe2_midpoint fixtures/mapbot/15_6008_10814.json https://overpass-api.de/api/interpreter 504
+fail rural_qe2_midpoint fixtures/mapbot/15_6008_10814.json https://overpass.kumi.systems/api/interpreter 500
+fail rural_qe2_midpoint fixtures/mapbot/15_6008_10815.json https://overpass-api.de/api/interpreter 502
+fail rural_qe2_midpoint fixtures/mapbot/15_6008_10815.json https://overpass.kumi.systems/api/interpreter 500
+fail rural_qe2_midpoint fixtures/mapbot/15_6008_10815.json https://overpass.private.coffee/api/interpreter 500
+err rural_qe2_midpoint fixtures/mapbot/15_6008_10815.json https://overpass.osm.jp/api/interpreter TypeError
+fail rural_qe2_midpoint fixtures/mapbot/15_6008_10815.json https://overpass-api.de/api/interpreter 502
+rural_qe2_midpoint fixtures/mapbot/15_6008_10815.json 5169
+rural_dinosaur_park fixtures/mapbot/15_6236_11004.json 21493
+rural_dinosaur_park fixtures/mapbot/15_6236_11005.json 9661
+rural_dinosaur_park fixtures/mapbot/15_6237_11004.json 14973
+fail rural_dinosaur_park fixtures/mapbot/15_6237_11005.json https://overpass-api.de/api/interpreter 502
+fail rural_dinosaur_park fixtures/mapbot/15_6237_11005.json https://overpass.kumi.systems/api/interpreter 500
+fail rural_dinosaur_park fixtures/mapbot/15_6237_11005.json https://overpass.private.coffee/api/interpreter 500
+err rural_dinosaur_park fixtures/mapbot/15_6237_11005.json https://overpass.osm.jp/api/interpreter TypeError
+rural_dinosaur_park fixtures/mapbot/15_6237_11005.json 7501
+fail rural_dinosaur_park fixtures/mapbot/15_6238_11004.json https://overpass-api.de/api/interpreter 502
+fail rural_dinosaur_park fixtures/mapbot/15_6238_11004.json https://overpass.kumi.systems/api/interpreter 500
+fail rural_dinosaur_park fixtures/mapbot/15_6238_11004.json https://overpass.private.coffee/api/interpreter 500
+err rural_dinosaur_park fixtures/mapbot/15_6238_11004.json https://overpass.osm.jp/api/interpreter TypeError
+fail rural_dinosaur_park fixtures/mapbot/15_6238_11004.json https://overpass-api.de/api/interpreter 502
+fail rural_dinosaur_park fixtures/mapbot/15_6238_11004.json https://overpass.kumi.systems/api/interpreter 500
+fail rural_dinosaur_park fixtures/mapbot/15_6238_11005.json https://overpass-api.de/api/interpreter 502
+fail rural_dinosaur_park fixtures/mapbot/15_6238_11005.json https://overpass.kumi.systems/api/interpreter 500
+fail rural_dinosaur_park fixtures/mapbot/15_6238_11005.json https://overpass.private.coffee/api/interpreter 500
+err rural_dinosaur_park fixtures/mapbot/15_6238_11005.json https://overpass.osm.jp/api/interpreter TypeError
+rural_dinosaur_park fixtures/mapbot/15_6238_11005.json 5133
+lee_ridge fixtures/mapbot/15_6057_10602.json 733504
+lee_ridge fixtures/mapbot/15_6057_10603.json 741818
+fail lee_ridge fixtures/mapbot/15_6057_10604.json https://overpass-api.de/api/interpreter 502
+fail lee_ridge fixtures/mapbot/15_6057_10604.json https://overpass.kumi.systems/api/interpreter 500
+fail lee_ridge fixtures/mapbot/15_6057_10604.json https://overpass.private.coffee/api/interpreter 500
+err lee_ridge fixtures/mapbot/15_6057_10604.json https://overpass.osm.jp/api/interpreter TypeError
+fail lee_ridge fixtures/mapbot/15_6057_10604.json https://overpass-api.de/api/interpreter 502
+fail lee_ridge fixtures/mapbot/15_6057_10604.json https://overpass.kumi.systems/api/interpreter 500
+lee_ridge fixtures/mapbot/15_6058_10602.json 786177
+lee_ridge fixtures/mapbot/15_6058_10603.json 778992
+lee_ridge fixtures/mapbot/15_6058_10604.json 399254
+lee_ridge fixtures/mapbot/15_6059_10602.json 578447
+lee_ridge fixtures/mapbot/15_6059_10603.json 580114
+lee_ridge fixtures/mapbot/15_6059_10604.json 550565
+done

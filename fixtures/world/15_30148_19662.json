@@ -1,0 +1,6417 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-10-18T18:55:06Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 9348924554,
+  "lat": -33.8607182,
+  "lon": 151.2161975,
+  "tags": {
+    "circumference": "5",
+    "denotation": "urban",
+    "leaf_cycle": "evergreen",
+    "leaf_type": "needleleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 9348924555,
+  "lat": -33.8605671,
+  "lon": 151.2164113,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 9348924557,
+  "lat": -33.8605259,
+  "lon": 151.2165933,
+  "tags": {
+    "leaf_cycle": "evergreen",
+    "leaf_type": "palm",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 9348924558,
+  "lat": -33.8605491,
+  "lon": 151.2162484,
+  "tags": {
+    "leaf_cycle": "evergreen",
+    "leaf_type": "palm",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 9348924560,
+  "lat": -33.8601254,
+  "lon": 151.2166785,
+  "tags": {
+    "genus": "Butia",
+    "leaf_cycle": "evergreen",
+    "leaf_type": "broadleaved",
+    "natural": "tree",
+    "taxon": "Arecaceae",
+    "taxon:wikidata": "Q14080"
+  }
+},
+{
+  "type": "node",
+  "id": 9348924561,
+  "lat": -33.8600493,
+  "lon": 151.2165640,
+  "tags": {
+    "leaf_cycle": "evergreen",
+    "leaf_type": "palm",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10983796659,
+  "lat": -33.8607487,
+  "lon": 151.2164008,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10983796689,
+  "lat": -33.8612370,
+  "lon": 151.2167734,
+  "tags": {
+    "leaf_cycle": "evergreen",
+    "leaf_type": "palm",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10983811012,
+  "lat": -33.8609552,
+  "lon": 151.2168328,
+  "tags": {
+    "leaf_cycle": "evergreen",
+    "leaf_type": "palm",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10983822389,
+  "lat": -33.8606889,
+  "lon": 151.2168302,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10983829706,
+  "lat": -33.8594918,
+  "lon": 151.2163926,
+  "tags": {
+    "leaf_cycle": "evergreen",
+    "leaf_type": "palm",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10983927504,
+  "lat": -33.8599077,
+  "lon": 151.2160219,
+  "tags": {
+    "leaf_cycle": "evergreen",
+    "leaf_type": "palm",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10983937508,
+  "lat": -33.8602870,
+  "lon": 151.2161898,
+  "tags": {
+    "leaf_cycle": "evergreen",
+    "leaf_type": "palm",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10983937510,
+  "lat": -33.8599195,
+  "lon": 151.2159484,
+  "tags": {
+    "leaf_cycle": "evergreen",
+    "leaf_type": "palm",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10983937519,
+  "lat": -33.8604129,
+  "lon": 151.2158779,
+  "tags": {
+    "leaf_cycle": "evergreen",
+    "leaf_type": "palm",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10983937531,
+  "lat": -33.8601421,
+  "lon": 151.2164113,
+  "tags": {
+    "leaf_cycle": "evergreen",
+    "leaf_type": "palm",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10983937537,
+  "lat": -33.8596352,
+  "lon": 151.2160131,
+  "tags": {
+    "leaf_cycle": "evergreen",
+    "leaf_type": "palm",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11042260854,
+  "lat": -33.8596388,
+  "lon": 151.2161854,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11162107026,
+  "lat": -33.8601392,
+  "lon": 151.2168096,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11369628229,
+  "lat": -33.8599038,
+  "lon": 151.2166926,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11504297510,
+  "lat": -33.8604965,
+  "lon": 151.2166992,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11504297511,
+  "lat": -33.8607787,
+  "lon": 151.2167404,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11504297514,
+  "lat": -33.8608118,
+  "lon": 151.2165997,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11504297518,
+  "lat": -33.8603388,
+  "lon": 151.2166602,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 12182943676,
+  "lat": -33.8602330,
+  "lon": 151.2170740,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 12182943677,
+  "lat": -33.8604387,
+  "lon": 151.2170208,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 12182943678,
+  "lat": -33.8604862,
+  "lon": 151.2170041,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 12182943679,
+  "lat": -33.8605150,
+  "lon": 151.2168828,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 12182943680,
+  "lat": -33.8603476,
+  "lon": 151.2170932,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 12182943681,
+  "lat": -33.8603621,
+  "lon": 151.2170903,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 12182943682,
+  "lat": -33.8603234,
+  "lon": 151.2170997,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 12629668604,
+  "lat": -33.8603027,
+  "lon": 151.2158465,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 12629668611,
+  "lat": -33.8596675,
+  "lon": 151.2159655,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 12703538419,
+  "lat": -33.8593766,
+  "lon": 151.2158728,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 12703538425,
+  "lat": -33.8595825,
+  "lon": 151.2162028,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 12898637074,
+  "lat": -33.8608110,
+  "lon": 151.2160841,
+  "tags": {
+    "denotation": "urban",
+    "leaf_cycle": "evergreen",
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 13310409808,
+  "lat": -33.8595727,
+  "lon": 151.2160108,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 13310409809,
+  "lat": -33.8594861,
+  "lon": 151.2158332,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 13310409810,
+  "lat": -33.8596649,
+  "lon": 151.2162322,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 13310409811,
+  "lat": -33.8594592,
+  "lon": 151.2158531,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10983822340,
+  "lat": -33.8590254,
+  "lon": 151.2159012,
+  "tags": {
+    "circumference": "7",
+    "denotation": "urban",
+    "leaf_cycle": "evergreen",
+    "leaf_type": "palm",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10983822355,
+  "lat": -33.8589280,
+  "lon": 151.2158461,
+  "tags": {
+    "leaf_cycle": "evergreen",
+    "leaf_type": "palm",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10647610108,
+  "lat": -33.8595096,
+  "lon": 151.2221995,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10647610109,
+  "lat": -33.8594737,
+  "lon": 151.2219930,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10647610110,
+  "lat": -33.8592922,
+  "lon": 151.2219218,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10647610111,
+  "lat": -33.8594004,
+  "lon": 151.2219452,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10647610112,
+  "lat": -33.8593297,
+  "lon": 151.2222868,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10647610113,
+  "lat": -33.8595438,
+  "lon": 151.2219751,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10647610114,
+  "lat": -33.8595971,
+  "lon": 151.2224653,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10647610115,
+  "lat": -33.8593824,
+  "lon": 151.2224431,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10647610116,
+  "lat": -33.8595976,
+  "lon": 151.2219594,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10648520279,
+  "lat": -33.8605097,
+  "lon": 151.2217146,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10648520280,
+  "lat": -33.8602133,
+  "lon": 151.2221515,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10648520281,
+  "lat": -33.8598455,
+  "lon": 151.2224684,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10648520282,
+  "lat": -33.8602480,
+  "lon": 151.2217122,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10648520284,
+  "lat": -33.8610459,
+  "lon": 151.2223707,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10648520285,
+  "lat": -33.8600971,
+  "lon": 151.2217837,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10648520286,
+  "lat": -33.8609053,
+  "lon": 151.2219739,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10648520287,
+  "lat": -33.8607267,
+  "lon": 151.2220508,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10648520288,
+  "lat": -33.8599144,
+  "lon": 151.2219992,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10648520289,
+  "lat": -33.8601916,
+  "lon": 151.2219684,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10648520291,
+  "lat": -33.8604721,
+  "lon": 151.2226635,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10648520292,
+  "lat": -33.8611711,
+  "lon": 151.2218024,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10648520293,
+  "lat": -33.8603433,
+  "lon": 151.2221362,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10648520294,
+  "lat": -33.8603271,
+  "lon": 151.2226930,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10648520296,
+  "lat": -33.8604424,
+  "lon": 151.2225254,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10648520297,
+  "lat": -33.8610543,
+  "lon": 151.2220648,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10994601366,
+  "lat": -33.8611975,
+  "lon": 151.2215572,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10994601369,
+  "lat": -33.8612558,
+  "lon": 151.2221203,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10994601370,
+  "lat": -33.8609256,
+  "lon": 151.2214684,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10994601374,
+  "lat": -33.8610294,
+  "lon": 151.2216489,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10994601380,
+  "lat": -33.8606256,
+  "lon": 151.2219130,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 10994601387,
+  "lat": -33.8611991,
+  "lon": 151.2219426,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11005197967,
+  "lat": -33.8602203,
+  "lon": 151.2223504,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11005197971,
+  "lat": -33.8604408,
+  "lon": 151.2223440,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11005197972,
+  "lat": -33.8603168,
+  "lon": 151.2224304,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11005224465,
+  "lat": -33.8606579,
+  "lon": 151.2212715,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11005224469,
+  "lat": -33.8604561,
+  "lon": 151.2213259,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11005224492,
+  "lat": -33.8608832,
+  "lon": 151.2212532,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11012289552,
+  "lat": -33.8612775,
+  "lon": 151.2212043,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11012289554,
+  "lat": -33.8606348,
+  "lon": 151.2220891,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11012289558,
+  "lat": -33.8612396,
+  "lon": 151.2227847,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11012289561,
+  "lat": -33.8597525,
+  "lon": 151.2217210,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11012289567,
+  "lat": -33.8600360,
+  "lon": 151.2214108,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11012289570,
+  "lat": -33.8606741,
+  "lon": 151.2216159,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11012289573,
+  "lat": -33.8605776,
+  "lon": 151.2220142,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11012289575,
+  "lat": -33.8612142,
+  "lon": 151.2212273,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11012289576,
+  "lat": -33.8604922,
+  "lon": 151.2219180,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11012289578,
+  "lat": -33.8612287,
+  "lon": 151.2213507,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11012289582,
+  "lat": -33.8611698,
+  "lon": 151.2226566,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11012289584,
+  "lat": -33.8612088,
+  "lon": 151.2213081,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11012289587,
+  "lat": -33.8599125,
+  "lon": 151.2213981,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11012289590,
+  "lat": -33.8601604,
+  "lon": 151.2213324,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11012289592,
+  "lat": -33.8612554,
+  "lon": 151.2223464,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11012289593,
+  "lat": -33.8608484,
+  "lon": 151.2215646,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11012289596,
+  "lat": -33.8611240,
+  "lon": 151.2227796,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11012300712,
+  "lat": -33.8610683,
+  "lon": 151.2212235,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11012300719,
+  "lat": -33.8606779,
+  "lon": 151.2227184,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11012300726,
+  "lat": -33.8607978,
+  "lon": 151.2219611,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11173011619,
+  "lat": -33.8603045,
+  "lon": 151.2217840,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11242293433,
+  "lat": -33.8598557,
+  "lon": 151.2215279,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11365188511,
+  "lat": -33.8595475,
+  "lon": 151.2216787,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11365188517,
+  "lat": -33.8611047,
+  "lon": 151.2215234,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11365188518,
+  "lat": -33.8597860,
+  "lon": 151.2216425,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11365195073,
+  "lat": -33.8601759,
+  "lon": 151.2222907,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 11365195078,
+  "lat": -33.8605600,
+  "lon": 151.2222771,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 12140866487,
+  "lat": -33.8596245,
+  "lon": 151.2215833,
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 13057097008,
+  "lat": -33.8612421,
+  "lon": 151.2217819,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "node",
+  "id": 4242643132,
+  "lat": -33.8548645,
+  "lon": 151.2256031,
+  "tags": {
+    "description": "Restaurant closed June 2017",
+    "shop": "vacant",
+    "website": "https://fortdenison.com.au/"
+  }
+},
+{
+  "type": "node",
+  "id": 6086844042,
+  "lat": -33.8547805,
+  "lon": 151.2255341,
+  "tags": {
+    "natural": "tree"
+  }
+},
+{
+  "type": "way",
+  "id": 2077098,
+  "bounds": {
+    "minlat": -33.8608481,
+    "minlon": 151.2168418,
+    "maxlat": -33.8605346,
+    "maxlon": 151.2171971
+  },
+  "nodes": [
+    1614496951,
+    573238858,
+    573238859,
+    573238860,
+    11162107025,
+    573238254
+  ],
+  "geometry": [
+    { "lat": -33.8605346, "lon": 151.2171971 },
+    { "lat": -33.8606516, "lon": 151.2170916 },
+    { "lat": -33.8607406, "lon": 151.2169910 },
+    { "lat": -33.8607707, "lon": 151.2169507 },
+    { "lat": -33.8607968, "lon": 151.2169140 },
+    { "lat": -33.8608481, "lon": 151.2168418 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "highway": "footway",
+    "source:bicycle": "royal botanic garden tand domain trust steele at entry gates",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 45170572,
+  "bounds": {
+    "minlat": -33.8598661,
+    "minlon": 151.2160688,
+    "maxlat": -33.8597814,
+    "maxlon": 151.2161696
+  },
+  "nodes": [
+    573238063,
+    573238064,
+    573238065,
+    573238066,
+    573238067,
+    573238068,
+    573238069,
+    573238070,
+    573238071,
+    573238072,
+    573238073,
+    573238074,
+    573238075,
+    573238076,
+    573238077,
+    573238078,
+    573238079,
+    573238063
+  ],
+  "geometry": [
+    { "lat": -33.8598338, "lon": 151.2160688 },
+    { "lat": -33.8598493, "lon": 151.2160777 },
+    { "lat": -33.8598621, "lon": 151.2160964 },
+    { "lat": -33.8598661, "lon": 151.2161136 },
+    { "lat": -33.8598657, "lon": 151.2161271 },
+    { "lat": -33.8598590, "lon": 151.2161473 },
+    { "lat": -33.8598487, "lon": 151.2161602 },
+    { "lat": -33.8598400, "lon": 151.2161661 },
+    { "lat": -33.8598181, "lon": 151.2161696 },
+    { "lat": -33.8598040, "lon": 151.2161642 },
+    { "lat": -33.8597976, "lon": 151.2161594 },
+    { "lat": -33.8597860, "lon": 151.2161429 },
+    { "lat": -33.8597814, "lon": 151.2161259 },
+    { "lat": -33.8597815, "lon": 151.2161107 },
+    { "lat": -33.8597863, "lon": 151.2160938 },
+    { "lat": -33.8597968, "lon": 151.2160788 },
+    { "lat": -33.8598133, "lon": 151.2160688 },
+    { "lat": -33.8598338, "lon": 151.2160688 }
+  ],
+  "tags": {
+    "access": "private",
+    "bicycle": "no",
+    "highway": "footway",
+    "source": "nearmap",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 45170573,
+  "bounds": {
+    "minlat": -33.8598181,
+    "minlon": 151.2161696,
+    "maxlat": -33.8597895,
+    "maxlon": 151.2163337
+  },
+  "nodes": [
+    573238071,
+    2131824456
+  ],
+  "geometry": [
+    { "lat": -33.8598181, "lon": 151.2161696 },
+    { "lat": -33.8597895, "lon": 151.2163337 }
+  ],
+  "tags": {
+    "access": "private",
+    "bicycle": "no",
+    "highway": "footway",
+    "source": "nearmap",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 45170576,
+  "bounds": {
+    "minlat": -33.8602958,
+    "minlon": 151.2154705,
+    "maxlat": -33.8594979,
+    "maxlon": 151.2159204
+  },
+  "nodes": [
+    573238094,
+    573238099,
+    573238100,
+    573238101,
+    573238102,
+    5289100667
+  ],
+  "geometry": [
+    { "lat": -33.8599695, "lon": 151.2155892 },
+    { "lat": -33.8602958, "lon": 151.2156763 },
+    { "lat": -33.8601143, "lon": 151.2159204 },
+    { "lat": -33.8598679, "lon": 151.2158616 },
+    { "lat": -33.8596176, "lon": 151.2158011 },
+    { "lat": -33.8594979, "lon": 151.2154705 }
+  ],
+  "tags": {
+    "access": "private",
+    "bicycle": "no",
+    "highway": "footway",
+    "source": "nearmap",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 45170578,
+  "bounds": {
+    "minlat": -33.8599039,
+    "minlon": 151.2156623,
+    "maxlat": -33.8598649,
+    "maxlon": 151.2158775
+  },
+  "nodes": [
+    573238105,
+    573238101,
+    573238107
+  ],
+  "geometry": [
+    { "lat": -33.8599039, "lon": 151.2156623 },
+    { "lat": -33.8598679, "lon": 151.2158616 },
+    { "lat": -33.8598649, "lon": 151.2158775 }
+  ],
+  "tags": {
+    "access": "private",
+    "bicycle": "no",
+    "highway": "footway",
+    "source": "nearmap",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 45170579,
+  "bounds": {
+    "minlat": -33.8598649,
+    "minlon": 151.2158775,
+    "maxlat": -33.8598631,
+    "maxlon": 151.2158882
+  },
+  "nodes": [
+    573238107,
+    573238108
+  ],
+  "geometry": [
+    { "lat": -33.8598649, "lon": 151.2158775 },
+    { "lat": -33.8598631, "lon": 151.2158882 }
+  ],
+  "tags": {
+    "access": "private",
+    "handrail": "no",
+    "highway": "steps",
+    "source": "nearmap"
+  }
+},
+{
+  "type": "way",
+  "id": 45170580,
+  "bounds": {
+    "minlat": -33.8598631,
+    "minlon": 151.2158882,
+    "maxlat": -33.8598338,
+    "maxlon": 151.2160688
+  },
+  "nodes": [
+    573238108,
+    11162422406,
+    573238063
+  ],
+  "geometry": [
+    { "lat": -33.8598631, "lon": 151.2158882 },
+    { "lat": -33.8598599, "lon": 151.2159061 },
+    { "lat": -33.8598338, "lon": 151.2160688 }
+  ],
+  "tags": {
+    "access": "private",
+    "bicycle": "no",
+    "highway": "footway",
+    "source": "nearmap",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 45170594,
+  "bounds": {
+    "minlat": -33.8625171,
+    "minlon": 151.2161283,
+    "maxlat": -33.8608330,
+    "maxlon": 151.2171258
+  },
+  "nodes": [
+    8099439,
+    573238251,
+    573238252,
+    11162107009,
+    573238253,
+    573238254,
+    5905380436,
+    573238255,
+    573238256,
+    5905380437,
+    573238257,
+    573238258,
+    573238259,
+    573238260,
+    573238261,
+    573238262,
+    573238263,
+    573238732
+  ],
+  "geometry": [
+    { "lat": -33.8609137, "lon": 151.2171258 },
+    { "lat": -33.8608603, "lon": 151.2170656 },
+    { "lat": -33.8608360, "lon": 151.2170108 },
+    { "lat": -33.8608330, "lon": 151.2169456 },
+    { "lat": -33.8608370, "lon": 151.2168900 },
+    { "lat": -33.8608481, "lon": 151.2168418 },
+    { "lat": -33.8608906, "lon": 151.2167592 },
+    { "lat": -33.8609418, "lon": 151.2166900 },
+    { "lat": -33.8609836, "lon": 151.2166463 },
+    { "lat": -33.8610419, "lon": 151.2166045 },
+    { "lat": -33.8611289, "lon": 151.2165628 },
+    { "lat": -33.8612302, "lon": 151.2165226 },
+    { "lat": -33.8614006, "lon": 151.2164689 },
+    { "lat": -33.8615921, "lon": 151.2164220 },
+    { "lat": -33.8618037, "lon": 151.2163643 },
+    { "lat": -33.8620955, "lon": 151.2162812 },
+    { "lat": -33.8624240, "lon": 151.2161726 },
+    { "lat": -33.8625171, "lon": 151.2161283 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "highway": "footway",
+    "source": "nearmap",
+    "source:bicycle": "royal botanic garden tand domain trust steele at entry gates",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 226373655,
+  "bounds": {
+    "minlat": -33.8602577,
+    "minlon": 151.2166299,
+    "maxlat": -33.8600155,
+    "maxlon": 151.2168393
+  },
+  "nodes": [
+    8965709,
+    2352149182,
+    2352149184,
+    11162107015
+  ],
+  "geometry": [
+    { "lat": -33.8600155, "lon": 151.2166299 },
+    { "lat": -33.8600674, "lon": 151.2167081 },
+    { "lat": -33.8602043, "lon": 151.2168021 },
+    { "lat": -33.8602577, "lon": 151.2168393 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "check_date:surface": "2023-07-23",
+    "highway": "footway",
+    "source": "GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 226373658,
+  "bounds": {
+    "minlat": -33.8593735,
+    "minlon": 151.2164693,
+    "maxlat": -33.8592125,
+    "maxlon": 151.2165019
+  },
+  "nodes": [
+    2352149172,
+    9984752032,
+    9984752033,
+    2352149176,
+    9984752034,
+    2352149145
+  ],
+  "geometry": [
+    { "lat": -33.8592125, "lon": 151.2164693 },
+    { "lat": -33.8592488, "lon": 151.2164783 },
+    { "lat": -33.8592780, "lon": 151.2164848 },
+    { "lat": -33.8592999, "lon": 151.2165019 },
+    { "lat": -33.8593352, "lon": 151.2165008 },
+    { "lat": -33.8593735, "lon": 151.2164856 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "handrail": "no",
+    "highway": "steps",
+    "incline": "up",
+    "lit": "no",
+    "ramp": "no",
+    "step_count": "20",
+    "surface": "paving_stones",
+    "tactile_paving": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1182850890,
+  "bounds": {
+    "minlat": -33.8617947,
+    "minlon": 151.2163920,
+    "maxlat": -33.8612692,
+    "maxlon": 151.2166292
+  },
+  "nodes": [
+    10983822354,
+    10983822342,
+    12745627758,
+    12745627755,
+    10983822341,
+    10983822378,
+    11278357196,
+    11278357208,
+    11278357207,
+    10983822354
+  ],
+  "geometry": [
+    { "lat": -33.8617831, "lon": 151.2163920 },
+    { "lat": -33.8612692, "lon": 151.2165319 },
+    { "lat": -33.8612849, "lon": 151.2165927 },
+    { "lat": -33.8613202, "lon": 151.2166245 },
+    { "lat": -33.8613582, "lon": 151.2166292 },
+    { "lat": -33.8617721, "lon": 151.2165039 },
+    { "lat": -33.8617853, "lon": 151.2164907 },
+    { "lat": -33.8617947, "lon": 151.2164739 },
+    { "lat": -33.8617903, "lon": 151.2164254 },
+    { "lat": -33.8617831, "lon": 151.2163920 }
+  ],
+  "tags": {
+    "leaf_type": "broadleaved",
+    "natural": "wood"
+  }
+},
+{
+  "type": "way",
+  "id": 1204319828,
+  "bounds": {
+    "minlat": -33.8607968,
+    "minlon": 151.2168525,
+    "maxlat": -33.8602818,
+    "maxlon": 151.2169140
+  },
+  "nodes": [
+    2352149186,
+    2352149180,
+    2352149171,
+    2352149138,
+    2352149140,
+    2352149142,
+    2352149146,
+    2352149144,
+    11162107025
+  ],
+  "geometry": [
+    { "lat": -33.8602818, "lon": 151.2168563 },
+    { "lat": -33.8603491, "lon": 151.2168906 },
+    { "lat": -33.8604092, "lon": 151.2168933 },
+    { "lat": -33.8604671, "lon": 151.2168611 },
+    { "lat": -33.8605182, "lon": 151.2168525 },
+    { "lat": -33.8605782, "lon": 151.2168594 },
+    { "lat": -33.8606303, "lon": 151.2168693 },
+    { "lat": -33.8606808, "lon": 151.2168838 },
+    { "lat": -33.8607968, "lon": 151.2169140 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "check_date:surface": "2023-07-23",
+    "highway": "footway",
+    "source": "GPS",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1204319831,
+  "bounds": {
+    "minlat": -33.8602818,
+    "minlon": 151.2168393,
+    "maxlat": -33.8602577,
+    "maxlon": 151.2168563
+  },
+  "nodes": [
+    11162107015,
+    2352149186
+  ],
+  "geometry": [
+    { "lat": -33.8602577, "lon": 151.2168393 },
+    { "lat": -33.8602818, "lon": 151.2168563 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "check_date:surface": "2023-07-23",
+    "handrail": "no",
+    "highway": "steps",
+    "incline": "down",
+    "ramp": "no",
+    "source": "GPS",
+    "step_count": "4",
+    "surface": "asphalt",
+    "tactile_paving": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1204357564,
+  "bounds": {
+    "minlat": -33.8601120,
+    "minlon": 151.2158572,
+    "maxlat": -33.8596515,
+    "maxlon": 151.2159680
+  },
+  "nodes": [
+    11162422409,
+    11162422406,
+    11162422410
+  ],
+  "geometry": [
+    { "lat": -33.8601120, "lon": 151.2159680 },
+    { "lat": -33.8598599, "lon": 151.2159061 },
+    { "lat": -33.8596515, "lon": 151.2158572 }
+  ],
+  "tags": {
+    "access": "private",
+    "highway": "footway",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 1204367371,
+  "bounds": {
+    "minlat": -33.8596168,
+    "minlon": 151.2162970,
+    "maxlat": -33.8593735,
+    "maxlon": 151.2164856
+  },
+  "nodes": [
+    11162526606,
+    11253898673,
+    11253898675,
+    2352149145
+  ],
+  "geometry": [
+    { "lat": -33.8596168, "lon": 151.2162970 },
+    { "lat": -33.8595553, "lon": 151.2163723 },
+    { "lat": -33.8594631, "lon": 151.2164442 },
+    { "lat": -33.8593735, "lon": 151.2164856 }
+  ],
+  "tags": {
+    "highway": "path",
+    "surface": "woodchips",
+    "trail_visibility": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1214652510,
+  "bounds": {
+    "minlat": -33.8593821,
+    "minlon": 151.2160139,
+    "maxlat": -33.8592234,
+    "maxlon": 151.2162753
+  },
+  "nodes": [
+    11253898659,
+    11253898674
+  ],
+  "geometry": [
+    { "lat": -33.8593821, "lon": 151.2160139 },
+    { "lat": -33.8592234, "lon": 151.2162753 }
+  ],
+  "tags": {
+    "highway": "path",
+    "surface": "grass",
+    "trail_visibility": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1214652511,
+  "bounds": {
+    "minlat": -33.8592234,
+    "minlon": 151.2162753,
+    "maxlat": -33.8592058,
+    "maxlon": 151.2163884
+  },
+  "nodes": [
+    11253898674,
+    11253898664,
+    11253898666,
+    11253898665,
+    11253898669,
+    11253898668
+  ],
+  "geometry": [
+    { "lat": -33.8592234, "lon": 151.2162753 },
+    { "lat": -33.8592136, "lon": 151.2162891 },
+    { "lat": -33.8592058, "lon": 151.2163200 },
+    { "lat": -33.8592092, "lon": 151.2163381 },
+    { "lat": -33.8592131, "lon": 151.2163604 },
+    { "lat": -33.8592214, "lon": 151.2163884 }
+  ],
+  "tags": {
+    "handrail": "no",
+    "highway": "steps",
+    "incline": "down",
+    "lit": "no",
+    "step_count": "13",
+    "surface": "rock"
+  }
+},
+{
+  "type": "way",
+  "id": 1214652512,
+  "bounds": {
+    "minlat": -33.8592780,
+    "minlon": 151.2163884,
+    "maxlat": -33.8592214,
+    "maxlon": 151.2164848
+  },
+  "nodes": [
+    9984752033,
+    11253898662,
+    11253898671,
+    11253898660,
+    11253898668
+  ],
+  "geometry": [
+    { "lat": -33.8592780, "lon": 151.2164848 },
+    { "lat": -33.8592761, "lon": 151.2164638 },
+    { "lat": -33.8592655, "lon": 151.2164349 },
+    { "lat": -33.8592397, "lon": 151.2164099 },
+    { "lat": -33.8592214, "lon": 151.2163884 }
+  ],
+  "tags": {
+    "highway": "footway",
+    "lit": "no",
+    "surface": "paving_stones"
+  }
+},
+{
+  "type": "way",
+  "id": 1238416235,
+  "bounds": {
+    "minlat": -33.8609150,
+    "minlon": 151.2159771,
+    "maxlat": -33.8607253,
+    "maxlon": 151.2162224
+  },
+  "nodes": [
+    11504297513,
+    11504297519,
+    13300410742,
+    13300410743,
+    11504297515,
+    13300410740,
+    11504297516,
+    13300410741,
+    11504297512,
+    13300410739,
+    11504297517,
+    11504297513
+  ],
+  "geometry": [
+    { "lat": -33.8608858, "lon": 151.2159771 },
+    { "lat": -33.8607253, "lon": 151.2161600 },
+    { "lat": -33.8607453, "lon": 151.2161962 },
+    { "lat": -33.8607679, "lon": 151.2162159 },
+    { "lat": -33.8607962, "lon": 151.2162224 },
+    { "lat": -33.8608250, "lon": 151.2162130 },
+    { "lat": -33.8608563, "lon": 151.2161935 },
+    { "lat": -33.8608870, "lon": 151.2161518 },
+    { "lat": -33.8609060, "lon": 151.2161065 },
+    { "lat": -33.8609150, "lon": 151.2160583 },
+    { "lat": -33.8609086, "lon": 151.2160140 },
+    { "lat": -33.8608858, "lon": 151.2159771 }
+  ],
+  "tags": {
+    "leaf_type": "mixed",
+    "natural": "wood"
+  }
+},
+{
+  "type": "way",
+  "id": 1363410263,
+  "bounds": {
+    "minlat": -33.8598429,
+    "minlon": 151.2158197,
+    "maxlat": -33.8596145,
+    "maxlon": 151.2158780
+  },
+  "nodes": [
+    12624053218,
+    12624053235
+  ],
+  "geometry": [
+    { "lat": -33.8598429, "lon": 151.2158780 },
+    { "lat": -33.8596145, "lon": 151.2158197 }
+  ],
+  "tags": {
+    "barrier": "hedge"
+  }
+},
+{
+  "type": "way",
+  "id": 1363410266,
+  "bounds": {
+    "minlat": -33.8598756,
+    "minlon": 151.2156907,
+    "maxlat": -33.8598216,
+    "maxlon": 151.2158217
+  },
+  "nodes": [
+    12624053223,
+    12624053241,
+    12624053242,
+    12624053212,
+    12624053223
+  ],
+  "geometry": [
+    { "lat": -33.8598216, "lon": 151.2158135 },
+    { "lat": -33.8598546, "lon": 151.2158217 },
+    { "lat": -33.8598756, "lon": 151.2156989 },
+    { "lat": -33.8598426, "lon": 151.2156907 },
+    { "lat": -33.8598216, "lon": 151.2158135 }
+  ],
+  "tags": {
+    "leisure": "garden"
+  }
+},
+{
+  "type": "way",
+  "id": 1363410268,
+  "bounds": {
+    "minlat": -33.8601237,
+    "minlon": 151.2158907,
+    "maxlat": -33.8598953,
+    "maxlon": 151.2159490
+  },
+  "nodes": [
+    12624053228,
+    12624053214
+  ],
+  "geometry": [
+    { "lat": -33.8601237, "lon": 151.2159490 },
+    { "lat": -33.8598953, "lon": 151.2158907 }
+  ],
+  "tags": {
+    "barrier": "hedge"
+  }
+},
+{
+  "type": "way",
+  "id": 1363410270,
+  "bounds": {
+    "minlat": -33.8599595,
+    "minlon": 151.2157105,
+    "maxlat": -33.8599056,
+    "maxlon": 151.2158415
+  },
+  "nodes": [
+    12624053225,
+    12624053236,
+    12624053227,
+    12624053215,
+    12624053225
+  ],
+  "geometry": [
+    { "lat": -33.8599056, "lon": 151.2158333 },
+    { "lat": -33.8599385, "lon": 151.2158415 },
+    { "lat": -33.8599595, "lon": 151.2157186 },
+    { "lat": -33.8599265, "lon": 151.2157105 },
+    { "lat": -33.8599056, "lon": 151.2158333 }
+  ],
+  "tags": {
+    "leisure": "garden"
+  }
+},
+{
+  "type": "way",
+  "id": 1363963515,
+  "bounds": {
+    "minlat": -33.8599284,
+    "minlon": 151.2159343,
+    "maxlat": -33.8598574,
+    "maxlon": 151.2160861
+  },
+  "nodes": [
+    12629721494,
+    12629721484,
+    12629721481,
+    12629721480,
+    12629721471,
+    12629721494
+  ],
+  "geometry": [
+    { "lat": -33.8598784, "lon": 151.2159343 },
+    { "lat": -33.8599284, "lon": 151.2159468 },
+    { "lat": -33.8599034, "lon": 151.2160861 },
+    { "lat": -33.8598811, "lon": 151.2160810 },
+    { "lat": -33.8598574, "lon": 151.2160566 },
+    { "lat": -33.8598784, "lon": 151.2159343 }
+  ],
+  "tags": {
+    "leisure": "garden"
+  }
+},
+{
+  "type": "way",
+  "id": 1363963516,
+  "bounds": {
+    "minlat": -33.8598918,
+    "minlon": 151.2158962,
+    "maxlat": -33.8596733,
+    "maxlon": 151.2164332
+  },
+  "nodes": [
+    12629721499,
+    12629721493,
+    12629721468,
+    12629721491,
+    12629721492,
+    12629721479,
+    12629721497,
+    12629721478,
+    12629721467,
+    12629721477,
+    12629721500,
+    12629721476,
+    12629721498,
+    12629721488,
+    12629721490,
+    12629721469,
+    12629742802,
+    12629721483,
+    12629721485,
+    12629721496,
+    12629721482,
+    12629721489,
+    12629721473,
+    12629721470,
+    12629721487,
+    12629721486,
+    12629742803,
+    12629721499
+  ],
+  "geometry": [
+    { "lat": -33.8598428, "lon": 151.2159219 },
+    { "lat": -33.8597429, "lon": 151.2158962 },
+    { "lat": -33.8597240, "lon": 151.2159103 },
+    { "lat": -33.8597186, "lon": 151.2159392 },
+    { "lat": -33.8597384, "lon": 151.2159830 },
+    { "lat": -33.8597385, "lon": 151.2160218 },
+    { "lat": -33.8597170, "lon": 151.2160825 },
+    { "lat": -33.8596894, "lon": 151.2161568 },
+    { "lat": -33.8596733, "lon": 151.2162441 },
+    { "lat": -33.8596836, "lon": 151.2162823 },
+    { "lat": -33.8597291, "lon": 151.2163641 },
+    { "lat": -33.8597604, "lon": 151.2164012 },
+    { "lat": -33.8598071, "lon": 151.2164332 },
+    { "lat": -33.8598385, "lon": 151.2164139 },
+    { "lat": -33.8598588, "lon": 151.2163668 },
+    { "lat": -33.8598918, "lon": 151.2161661 },
+    { "lat": -33.8598813, "lon": 151.2161645 },
+    { "lat": -33.8598441, "lon": 151.2161828 },
+    { "lat": -33.8598098, "lon": 151.2163821 },
+    { "lat": -33.8597641, "lon": 151.2163701 },
+    { "lat": -33.8597983, "lon": 151.2161778 },
+    { "lat": -33.8597816, "lon": 151.2161555 },
+    { "lat": -33.8597725, "lon": 151.2161284 },
+    { "lat": -33.8597741, "lon": 151.2161034 },
+    { "lat": -33.8597844, "lon": 151.2160717 },
+    { "lat": -33.8598025, "lon": 151.2160560 },
+    { "lat": -33.8598216, "lon": 151.2160515 },
+    { "lat": -33.8598428, "lon": 151.2159219 }
+  ],
+  "tags": {
+    "leisure": "garden"
+  }
+},
+{
+  "type": "way",
+  "id": 1364134795,
+  "bounds": {
+    "minlat": -33.8598109,
+    "minlon": 151.2163789,
+    "maxlat": -33.8597583,
+    "maxlon": 151.2164014
+  },
+  "nodes": [
+    12631763003,
+    12631763002,
+    12631763004,
+    12631763001,
+    12631763005
+  ],
+  "geometry": [
+    { "lat": -33.8597583, "lon": 151.2163789 },
+    { "lat": -33.8597682, "lon": 151.2163935 },
+    { "lat": -33.8597827, "lon": 151.2164002 },
+    { "lat": -33.8597986, "lon": 151.2164014 },
+    { "lat": -33.8598109, "lon": 151.2163935 }
+  ],
+  "tags": {
+    "barrier": "hedge"
+  }
+},
+{
+  "type": "way",
+  "id": 1364135150,
+  "bounds": {
+    "minlat": -33.8602420,
+    "minlon": 151.2159564,
+    "maxlat": -33.8599305,
+    "maxlon": 151.2160486
+  },
+  "nodes": [
+    12631743411,
+    12631743412,
+    12631743410,
+    12631743409,
+    12631743411
+  ],
+  "geometry": [
+    { "lat": -33.8602391, "lon": 151.2160486 },
+    { "lat": -33.8602420, "lon": 151.2160307 },
+    { "lat": -33.8599335, "lon": 151.2159564 },
+    { "lat": -33.8599305, "lon": 151.2159744 },
+    { "lat": -33.8602391, "lon": 151.2160486 }
+  ],
+  "tags": {
+    "leisure": "garden",
+    "name": "Rose Garden"
+  }
+},
+{
+  "type": "way",
+  "id": 1364135151,
+  "bounds": {
+    "minlat": -33.8602420,
+    "minlon": 151.2159564,
+    "maxlat": -33.8599335,
+    "maxlon": 151.2160307
+  },
+  "nodes": [
+    12631743412,
+    12631743410
+  ],
+  "geometry": [
+    { "lat": -33.8602420, "lon": 151.2160307 },
+    { "lat": -33.8599335, "lon": 151.2159564 }
+  ],
+  "tags": {
+    "barrier": "retaining_wall"
+  }
+},
+{
+  "type": "way",
+  "id": 1377356309,
+  "bounds": {
+    "minlat": -33.8610938,
+    "minlon": 151.2161194,
+    "maxlat": -33.8610110,
+    "maxlon": 151.2161988
+  },
+  "nodes": [
+    12753557420,
+    12753557402,
+    12753511793,
+    12753557422,
+    12753557427,
+    12753557425,
+    12753557412,
+    12753557421,
+    12753557408,
+    12753557405,
+    12753511794,
+    12753557401,
+    12753557419,
+    12753511798,
+    12753557417,
+    12753557420
+  ],
+  "geometry": [
+    { "lat": -33.8610702, "lon": 151.2161329 },
+    { "lat": -33.8610869, "lon": 151.2161667 },
+    { "lat": -33.8610938, "lon": 151.2161916 },
+    { "lat": -33.8610906, "lon": 151.2161966 },
+    { "lat": -33.8610854, "lon": 151.2161988 },
+    { "lat": -33.8610788, "lon": 151.2161948 },
+    { "lat": -33.8610600, "lon": 151.2161675 },
+    { "lat": -33.8610391, "lon": 151.2161496 },
+    { "lat": -33.8610160, "lon": 151.2161387 },
+    { "lat": -33.8610119, "lon": 151.2161341 },
+    { "lat": -33.8610110, "lon": 151.2161278 },
+    { "lat": -33.8610147, "lon": 151.2161228 },
+    { "lat": -33.8610214, "lon": 151.2161194 },
+    { "lat": -33.8610569, "lon": 151.2161205 },
+    { "lat": -33.8610654, "lon": 151.2161250 },
+    { "lat": -33.8610702, "lon": 151.2161329 }
+  ],
+  "tags": {
+    "natural": "scrub"
+  }
+},
+{
+  "type": "way",
+  "id": 1414740308,
+  "bounds": {
+    "minlat": -33.8602434,
+    "minlon": 151.2167966,
+    "maxlat": -33.8598536,
+    "maxlon": 151.2170314
+  },
+  "nodes": [
+    13000001516,
+    13000001524,
+    13000001525,
+    13000001517,
+    13000001518,
+    13000001519,
+    13000001522
+  ],
+  "geometry": [
+    { "lat": -33.8602434, "lon": 151.2170314 },
+    { "lat": -33.8602081, "lon": 151.2170277 },
+    { "lat": -33.8601792, "lon": 151.2170189 },
+    { "lat": -33.8601218, "lon": 151.2169760 },
+    { "lat": -33.8600547, "lon": 151.2168995 },
+    { "lat": -33.8599895, "lon": 151.2168468 },
+    { "lat": -33.8598536, "lon": 151.2167966 }
+  ],
+  "tags": {
+    "barrier": "fence"
+  }
+},
+{
+  "type": "way",
+  "id": 1451291255,
+  "bounds": {
+    "minlat": -33.8596684,
+    "minlon": 151.2165254,
+    "maxlat": -33.8596169,
+    "maxlon": 151.2165534
+  },
+  "nodes": [
+    13310406176,
+    13310406177,
+    13310406171,
+    13310406174,
+    13310406172,
+    13310406173,
+    13310406175
+  ],
+  "geometry": [
+    { "lat": -33.8596684, "lon": 151.2165437 },
+    { "lat": -33.8596624, "lon": 151.2165333 },
+    { "lat": -33.8596528, "lon": 151.2165268 },
+    { "lat": -33.8596413, "lon": 151.2165254 },
+    { "lat": -33.8596312, "lon": 151.2165300 },
+    { "lat": -33.8596206, "lon": 151.2165406 },
+    { "lat": -33.8596169, "lon": 151.2165534 }
+  ],
+  "tags": {
+    "barrier": "retaining_wall"
+  }
+},
+{
+  "type": "way",
+  "id": 1535461091,
+  "bounds": {
+    "minlat": -33.8601420,
+    "minlon": 151.2158293,
+    "maxlat": -33.8600726,
+    "maxlon": 151.2158742
+  },
+  "nodes": [
+    13989436081,
+    13989436082,
+    13989436083,
+    13989436084,
+    13989436085,
+    13989436086,
+    13989436087,
+    13989436088,
+    13989436081
+  ],
+  "geometry": [
+    { "lat": -33.8600726, "lon": 151.2158692 },
+    { "lat": -33.8600741, "lon": 151.2158567 },
+    { "lat": -33.8601010, "lon": 151.2158612 },
+    { "lat": -33.8601119, "lon": 151.2158573 },
+    { "lat": -33.8601330, "lon": 151.2158293 },
+    { "lat": -33.8601420, "lon": 151.2158391 },
+    { "lat": -33.8601200, "lon": 151.2158683 },
+    { "lat": -33.8601022, "lon": 151.2158742 },
+    { "lat": -33.8600726, "lon": 151.2158692 }
+  ],
+  "tags": {
+    "leisure": "garden"
+  }
+},
+{
+  "type": "way",
+  "id": 1535461092,
+  "bounds": {
+    "minlat": -33.8603009,
+    "minlon": 151.2157026,
+    "maxlat": -33.8601237,
+    "maxlon": 151.2159494
+  },
+  "nodes": [
+    12624053228,
+    13989436089,
+    13989436090,
+    13989436091,
+    13989436092,
+    13989436093,
+    13989436094,
+    13989436095,
+    13989436096,
+    13989436097,
+    13989436098,
+    13989436099,
+    13989436100,
+    13989447401,
+    12624053228
+  ],
+  "geometry": [
+    { "lat": -33.8601237, "lon": 151.2159490 },
+    { "lat": -33.8601547, "lon": 151.2159494 },
+    { "lat": -33.8601717, "lon": 151.2159370 },
+    { "lat": -33.8601892, "lon": 151.2159206 },
+    { "lat": -33.8602193, "lon": 151.2158917 },
+    { "lat": -33.8602327, "lon": 151.2158740 },
+    { "lat": -33.8602535, "lon": 151.2158475 },
+    { "lat": -33.8602669, "lon": 151.2158287 },
+    { "lat": -33.8602736, "lon": 151.2158153 },
+    { "lat": -33.8602828, "lon": 151.2157895 },
+    { "lat": -33.8602922, "lon": 151.2157549 },
+    { "lat": -33.8602973, "lon": 151.2157399 },
+    { "lat": -33.8603000, "lon": 151.2157187 },
+    { "lat": -33.8603009, "lon": 151.2157026 },
+    { "lat": -33.8601237, "lon": 151.2159490 }
+  ],
+  "tags": {
+    "leisure": "garden"
+  }
+},
+{
+  "type": "way",
+  "id": 1535461093,
+  "bounds": {
+    "minlat": -33.8610508,
+    "minlon": 151.2157294,
+    "maxlat": -33.8595627,
+    "maxlon": 151.2166005
+  },
+  "nodes": [
+    2131824477,
+    13989447402,
+    13989447403,
+    13989447404,
+    13989447405,
+    13989447406,
+    13989447407,
+    13989447408,
+    13989447409,
+    13989447410,
+    13989447411,
+    13989447412,
+    13989447413,
+    13989447414,
+    13989447415,
+    13989447416,
+    13989447417,
+    13989447418,
+    13989447419,
+    13989447420,
+    13989447421,
+    13989447422,
+    13989447423,
+    13989447424,
+    13989447425,
+    13989447426,
+    13989447427,
+    13989447428,
+    12629721490,
+    12629721488,
+    12629721498,
+    12629721476,
+    12629721500,
+    12629721477,
+    12629721467,
+    13989447429,
+    13989447430,
+    2131824459,
+    2131824462,
+    2131824436,
+    2131824435,
+    2131824468,
+    2131824471,
+    2131824473,
+    2131824479,
+    2131824476,
+    2131824466,
+    2131824477
+  ],
+  "geometry": [
+    { "lat": -33.8610508, "lon": 151.2157294 },
+    { "lat": -33.8610289, "lon": 151.2157310 },
+    { "lat": -33.8609971, "lon": 151.2157431 },
+    { "lat": -33.8609587, "lon": 151.2157632 },
+    { "lat": -33.8609091, "lon": 151.2157901 },
+    { "lat": -33.8608757, "lon": 151.2158129 },
+    { "lat": -33.8608223, "lon": 151.2158558 },
+    { "lat": -33.8607744, "lon": 151.2159054 },
+    { "lat": -33.8607310, "lon": 151.2159530 },
+    { "lat": -33.8606307, "lon": 151.2160663 },
+    { "lat": -33.8606012, "lon": 151.2161099 },
+    { "lat": -33.8605572, "lon": 151.2161602 },
+    { "lat": -33.8605177, "lon": 151.2161984 },
+    { "lat": -33.8604570, "lon": 151.2162661 },
+    { "lat": -33.8604186, "lon": 151.2163124 },
+    { "lat": -33.8603668, "lon": 151.2163674 },
+    { "lat": -33.8603334, "lon": 151.2163949 },
+    { "lat": -33.8602738, "lon": 151.2164425 },
+    { "lat": -33.8602304, "lon": 151.2164794 },
+    { "lat": -33.8601892, "lon": 151.2165082 },
+    { "lat": -33.8601335, "lon": 151.2165290 },
+    { "lat": -33.8600867, "lon": 151.2165270 },
+    { "lat": -33.8600349, "lon": 151.2165096 },
+    { "lat": -33.8599915, "lon": 151.2164948 },
+    { "lat": -33.8599609, "lon": 151.2164727 },
+    { "lat": -33.8599302, "lon": 151.2164459 },
+    { "lat": -33.8599113, "lon": 151.2164277 },
+    { "lat": -33.8598835, "lon": 151.2163868 },
+    { "lat": -33.8598588, "lon": 151.2163668 },
+    { "lat": -33.8598385, "lon": 151.2164139 },
+    { "lat": -33.8598071, "lon": 151.2164332 },
+    { "lat": -33.8597604, "lon": 151.2164012 },
+    { "lat": -33.8597291, "lon": 151.2163641 },
+    { "lat": -33.8596836, "lon": 151.2162823 },
+    { "lat": -33.8596733, "lon": 151.2162441 },
+    { "lat": -33.8596179, "lon": 151.2161488 },
+    { "lat": -33.8595922, "lon": 151.2161280 },
+    { "lat": -33.8595627, "lon": 151.2161151 },
+    { "lat": -33.8597175, "lon": 151.2163783 },
+    { "lat": -33.8598376, "lon": 151.2164768 },
+    { "lat": -33.8600349, "lon": 151.2166005 },
+    { "lat": -33.8601487, "lon": 151.2165994 },
+    { "lat": -33.8601934, "lon": 151.2165863 },
+    { "lat": -33.8603550, "lon": 151.2164807 },
+    { "lat": -33.8604276, "lon": 151.2164129 },
+    { "lat": -33.8607865, "lon": 151.2159984 },
+    { "lat": -33.8609218, "lon": 151.2158583 },
+    { "lat": -33.8610508, "lon": 151.2157294 }
+  ],
+  "tags": {
+    "natural": "scrub"
+  }
+},
+{
+  "type": "way",
+  "id": 2077101,
+  "bounds": {
+    "minlat": -33.8626467,
+    "minlon": 151.2152941,
+    "maxlat": -33.8588899,
+    "maxlon": 151.2166299
+  },
+  "nodes": [
+    32844587,
+    1846152975,
+    1642691326,
+    4417297212,
+    4417297269,
+    1642691325,
+    1650823352,
+    1642691323,
+    3250190973,
+    573238249,
+    1642691319,
+    8965808,
+    8965709,
+    573238250,
+    8965809,
+    573238080,
+    11162526606,
+    573238112,
+    11253898659,
+    4417297267,
+    8965810,
+    1931891149,
+    1931891152,
+    1931891147,
+    1642678879
+  ],
+  "geometry": [
+    { "lat": -33.8626467, "lon": 151.2152941 },
+    { "lat": -33.8624540, "lon": 151.2153070 },
+    { "lat": -33.8619739, "lon": 151.2153556 },
+    { "lat": -33.8616140, "lon": 151.2154180 },
+    { "lat": -33.8615150, "lon": 151.2154442 },
+    { "lat": -33.8614078, "lon": 151.2154881 },
+    { "lat": -33.8613173, "lon": 151.2155523 },
+    { "lat": -33.8610644, "lon": 151.2157520 },
+    { "lat": -33.8609495, "lon": 151.2158589 },
+    { "lat": -33.8606388, "lon": 151.2162114 },
+    { "lat": -33.8604347, "lon": 151.2164485 },
+    { "lat": -33.8601900, "lon": 151.2166205 },
+    { "lat": -33.8600155, "lon": 151.2166299 },
+    { "lat": -33.8599648, "lon": 151.2165960 },
+    { "lat": -33.8598398, "lon": 151.2165166 },
+    { "lat": -33.8597090, "lon": 151.2164107 },
+    { "lat": -33.8596168, "lon": 151.2162970 },
+    { "lat": -33.8594911, "lon": 151.2161361 },
+    { "lat": -33.8593821, "lon": 151.2160139 },
+    { "lat": -33.8593698, "lon": 151.2160002 },
+    { "lat": -33.8592906, "lon": 151.2159297 },
+    { "lat": -33.8591928, "lon": 151.2158530 },
+    { "lat": -33.8589855, "lon": 151.2157023 },
+    { "lat": -33.8589336, "lon": 151.2156672 },
+    { "lat": -33.8588899, "lon": 151.2156352 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "highway": "footway",
+    "source:bicycle": "royal botanic garden tand domain trust steele at entry gates",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 203197364,
+  "bounds": {
+    "minlat": -33.8615479,
+    "minlon": 151.2141110,
+    "maxlat": -33.8588025,
+    "maxlon": 151.2166005
+  },
+  "nodes": [
+    2877110076,
+    2877110078,
+    11406467736,
+    12123109000,
+    573241256,
+    2817086300,
+    12123110707,
+    12874188489,
+    2817086298,
+    2817086296,
+    12874188488,
+    2817086295,
+    2859245209,
+    12605191361,
+    12605191357,
+    2859245208,
+    12605191359,
+    2817086294,
+    3250190972,
+    2817086297,
+    2817086299,
+    2131824459,
+    2131824462,
+    2131824436,
+    2131824435,
+    2131824468,
+    2131824471,
+    2131824473,
+    2131824479,
+    2131824474,
+    2131824476,
+    2131824466,
+    2131824477,
+    2131824472,
+    2859245212,
+    2131824461,
+    2131824475,
+    2859245211,
+    2899950369,
+    2131824478,
+    11786866847,
+    11786866848,
+    11786866840,
+    11786866849,
+    11786866839,
+    2899950378,
+    2899950377,
+    2899950376,
+    2131824433,
+    2817086402,
+    2877110079
+  ],
+  "geometry": [
+    { "lat": -33.8607085, "lon": 151.2141594 },
+    { "lat": -33.8607180, "lon": 151.2141110 },
+    { "lat": -33.8605909, "lon": 151.2141168 },
+    { "lat": -33.8602428, "lon": 151.2141461 },
+    { "lat": -33.8598606, "lon": 151.2141783 },
+    { "lat": -33.8596991, "lon": 151.2141907 },
+    { "lat": -33.8594686, "lon": 151.2142104 },
+    { "lat": -33.8593706, "lon": 151.2142239 },
+    { "lat": -33.8592688, "lon": 151.2142529 },
+    { "lat": -33.8591795, "lon": 151.2143113 },
+    { "lat": -33.8590624, "lon": 151.2144337 },
+    { "lat": -33.8589975, "lon": 151.2145094 },
+    { "lat": -33.8589105, "lon": 151.2146281 },
+    { "lat": -33.8588437, "lon": 151.2147379 },
+    { "lat": -33.8588025, "lon": 151.2148580 },
+    { "lat": -33.8588138, "lon": 151.2149162 },
+    { "lat": -33.8588370, "lon": 151.2149873 },
+    { "lat": -33.8589936, "lon": 151.2151775 },
+    { "lat": -33.8591219, "lon": 151.2153294 },
+    { "lat": -33.8591784, "lon": 151.2153952 },
+    { "lat": -33.8594091, "lon": 151.2158166 },
+    { "lat": -33.8595627, "lon": 151.2161151 },
+    { "lat": -33.8597175, "lon": 151.2163783 },
+    { "lat": -33.8598376, "lon": 151.2164768 },
+    { "lat": -33.8600349, "lon": 151.2166005 },
+    { "lat": -33.8601487, "lon": 151.2165994 },
+    { "lat": -33.8601934, "lon": 151.2165863 },
+    { "lat": -33.8603550, "lon": 151.2164807 },
+    { "lat": -33.8604276, "lon": 151.2164129 },
+    { "lat": -33.8605409, "lon": 151.2162779 },
+    { "lat": -33.8607865, "lon": 151.2159984 },
+    { "lat": -33.8609218, "lon": 151.2158583 },
+    { "lat": -33.8610508, "lon": 151.2157294 },
+    { "lat": -33.8612857, "lon": 151.2155374 },
+    { "lat": -33.8612687, "lon": 151.2154501 },
+    { "lat": -33.8611600, "lon": 151.2149593 },
+    { "lat": -33.8610851, "lon": 151.2146660 },
+    { "lat": -33.8610790, "lon": 151.2146255 },
+    { "lat": -33.8610693, "lon": 151.2145722 },
+    { "lat": -33.8610625, "lon": 151.2145242 },
+    { "lat": -33.8610940, "lon": 151.2145128 },
+    { "lat": -33.8611060, "lon": 151.2145084 },
+    { "lat": -33.8611181, "lon": 151.2145041 },
+    { "lat": -33.8611418, "lon": 151.2145038 },
+    { "lat": -33.8612376, "lon": 151.2144844 },
+    { "lat": -33.8615396, "lon": 151.2143827 },
+    { "lat": -33.8615479, "lon": 151.2141530 },
+    { "lat": -33.8612194, "lon": 151.2141414 },
+    { "lat": -33.8610020, "lon": 151.2141321 },
+    { "lat": -33.8608850, "lon": 151.2141338 },
+    { "lat": -33.8607735, "lon": 151.2142545 }
+  ],
+  "tags": {
+    "barrier": "fence",
+    "name": "Government House Grounds",
+    "opening_hours": "10:00-16:00",
+    "source": "sign"
+  }
+},
+{
+  "type": "way",
+  "id": 207664263,
+  "bounds": {
+    "minlat": -33.8633613,
+    "minlon": 151.2156080,
+    "maxlat": -33.8584501,
+    "maxlon": 151.2203564
+  },
+  "nodes": [
+    8099424,
+    6722828978,
+    2765917890,
+    10110430349,
+    1614553255,
+    10110430352,
+    10110430351,
+    573234932,
+    8099425,
+    10110430354,
+    10110430353,
+    12631408205,
+    1642698915,
+    8099426,
+    8099440,
+    8099427,
+    573227876,
+    573227877,
+    573227878,
+    8099428,
+    573227537,
+    11253919986,
+    8099443,
+    11253919984,
+    8099429,
+    573238733,
+    573238734,
+    573238735,
+    8099430,
+    5905380438,
+    573238744,
+    3250190978,
+    8099439,
+    5905380435,
+    1614496951,
+    5905380434,
+    5905380433,
+    1614496949,
+    1614496957,
+    1614496917,
+    1614496918,
+    1614496930,
+    1614496959,
+    11162106844,
+    1614496941,
+    1614496958,
+    1614496947,
+    4417297893,
+    1614496933,
+    1614496931,
+    1614496954,
+    8965692
+  ],
+  "geometry": [
+    { "lat": -33.8622934, "lon": 151.2203564 },
+    { "lat": -33.8623747, "lon": 151.2203068 },
+    { "lat": -33.8625889, "lon": 151.2201276 },
+    { "lat": -33.8627415, "lon": 151.2200041 },
+    { "lat": -33.8628813, "lon": 151.2198614 },
+    { "lat": -33.8629870, "lon": 151.2197378 },
+    { "lat": -33.8630777, "lon": 151.2196050 },
+    { "lat": -33.8631238, "lon": 151.2195314 },
+    { "lat": -33.8631625, "lon": 151.2194546 },
+    { "lat": -33.8632096, "lon": 151.2193505 },
+    { "lat": -33.8632637, "lon": 151.2192058 },
+    { "lat": -33.8633209, "lon": 151.2189918 },
+    { "lat": -33.8633331, "lon": 151.2189463 },
+    { "lat": -33.8633540, "lon": 151.2187238 },
+    { "lat": -33.8633613, "lon": 151.2186034 },
+    { "lat": -33.8633609, "lon": 151.2185055 },
+    { "lat": -33.8633239, "lon": 151.2182296 },
+    { "lat": -33.8632684, "lon": 151.2180022 },
+    { "lat": -33.8631855, "lon": 151.2177736 },
+    { "lat": -33.8630987, "lon": 151.2176181 },
+    { "lat": -33.8629744, "lon": 151.2174285 },
+    { "lat": -33.8628962, "lon": 151.2173341 },
+    { "lat": -33.8628047, "lon": 151.2172414 },
+    { "lat": -33.8626933, "lon": 151.2171501 },
+    { "lat": -33.8625033, "lon": 151.2170216 },
+    { "lat": -33.8623073, "lon": 151.2169484 },
+    { "lat": -33.8621400, "lon": 151.2169101 },
+    { "lat": -33.8620064, "lon": 151.2168927 },
+    { "lat": -33.8619412, "lon": 151.2168971 },
+    { "lat": -33.8618226, "lon": 151.2168986 },
+    { "lat": -33.8616995, "lon": 151.2169213 },
+    { "lat": -33.8616243, "lon": 151.2169415 },
+    { "lat": -33.8609137, "lon": 151.2171258 },
+    { "lat": -33.8607378, "lon": 151.2171719 },
+    { "lat": -33.8605346, "lon": 151.2171971 },
+    { "lat": -33.8603803, "lon": 151.2172089 },
+    { "lat": -33.8601198, "lon": 151.2171857 },
+    { "lat": -33.8599658, "lon": 151.2171488 },
+    { "lat": -33.8598163, "lon": 151.2170811 },
+    { "lat": -33.8596716, "lon": 151.2169929 },
+    { "lat": -33.8593831, "lon": 151.2167880 },
+    { "lat": -33.8592611, "lon": 151.2166751 },
+    { "lat": -33.8591713, "lon": 151.2165857 },
+    { "lat": -33.8591280, "lon": 151.2165331 },
+    { "lat": -33.8590920, "lon": 151.2164893 },
+    { "lat": -33.8590401, "lon": 151.2164160 },
+    { "lat": -33.8589816, "lon": 151.2163052 },
+    { "lat": -33.8589055, "lon": 151.2161782 },
+    { "lat": -33.8587902, "lon": 151.2160173 },
+    { "lat": -33.8586682, "lon": 151.2158739 },
+    { "lat": -33.8585449, "lon": 151.2156962 },
+    { "lat": -33.8584501, "lon": 151.2156080 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "highway": "footway",
+    "source": "survey;Bing",
+    "source:bicycle": "royal botanic garden tand domain trust steele at entry gates",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1204320135,
+  "bounds": {
+    "minlat": -33.8592125,
+    "minlon": 151.2164693,
+    "maxlat": -33.8591280,
+    "maxlon": 151.2165331
+  },
+  "nodes": [
+    11162106844,
+    11253893235,
+    2352149172
+  ],
+  "geometry": [
+    { "lat": -33.8591280, "lon": 151.2165331 },
+    { "lat": -33.8591942, "lon": 151.2164778 },
+    { "lat": -33.8592125, "lon": 151.2164693 }
+  ],
+  "tags": {
+    "highway": "path",
+    "surface": "grass",
+    "trail_visibility": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1204367370,
+  "bounds": {
+    "minlat": -33.8601285,
+    "minlon": 151.2161085,
+    "maxlat": -33.8590174,
+    "maxlon": 151.2170382
+  },
+  "nodes": [
+    11162526622,
+    11162504898,
+    11162504903,
+    11162526613,
+    11162526623,
+    11162526616,
+    11162504895,
+    11162504897,
+    11162526620,
+    11162526627,
+    11162526610,
+    11162504900,
+    11162526611,
+    11162526621,
+    11162526619,
+    11162526614,
+    11162526628,
+    11162504902,
+    11162526624,
+    11162504894,
+    11162526617,
+    11162526626,
+    11162526615,
+    11162526608,
+    11162526609,
+    11162526625,
+    11162526629,
+    11162504896,
+    11162526618,
+    11162526612,
+    11162504899,
+    11162526605,
+    11162526607,
+    11162504904,
+    11162504901,
+    11162526622
+  ],
+  "geometry": [
+    { "lat": -33.8599950, "lon": 151.2168625 },
+    { "lat": -33.8598565, "lon": 151.2168083 },
+    { "lat": -33.8597018, "lon": 151.2167383 },
+    { "lat": -33.8595589, "lon": 151.2166816 },
+    { "lat": -33.8594702, "lon": 151.2166027 },
+    { "lat": -33.8594283, "lon": 151.2165363 },
+    { "lat": -33.8593596, "lon": 151.2164161 },
+    { "lat": -33.8591951, "lon": 151.2162242 },
+    { "lat": -33.8591096, "lon": 151.2161340 },
+    { "lat": -33.8590856, "lon": 151.2161088 },
+    { "lat": -33.8590675, "lon": 151.2161085 },
+    { "lat": -33.8590217, "lon": 151.2161493 },
+    { "lat": -33.8590174, "lon": 151.2161694 },
+    { "lat": -33.8590287, "lon": 151.2161946 },
+    { "lat": -33.8591270, "lon": 151.2163450 },
+    { "lat": -33.8591882, "lon": 151.2164360 },
+    { "lat": -33.8592576, "lon": 151.2165274 },
+    { "lat": -33.8593701, "lon": 151.2166595 },
+    { "lat": -33.8594588, "lon": 151.2167369 },
+    { "lat": -33.8595804, "lon": 151.2168178 },
+    { "lat": -33.8597014, "lon": 151.2168677 },
+    { "lat": -33.8597379, "lon": 151.2168852 },
+    { "lat": -33.8597558, "lon": 151.2169025 },
+    { "lat": -33.8597775, "lon": 151.2169496 },
+    { "lat": -33.8597931, "lon": 151.2169751 },
+    { "lat": -33.8598577, "lon": 151.2169464 },
+    { "lat": -33.8599236, "lon": 151.2169324 },
+    { "lat": -33.8600146, "lon": 151.2169466 },
+    { "lat": -33.8600563, "lon": 151.2169685 },
+    { "lat": -33.8601234, "lon": 151.2170382 },
+    { "lat": -33.8601273, "lon": 151.2170362 },
+    { "lat": -33.8601285, "lon": 151.2170317 },
+    { "lat": -33.8601199, "lon": 151.2170091 },
+    { "lat": -33.8600827, "lon": 151.2169547 },
+    { "lat": -33.8600389, "lon": 151.2168988 },
+    { "lat": -33.8599950, "lon": 151.2168625 }
+  ],
+  "tags": {
+    "check_date": "2025-09-26",
+    "garden:type": "botanical",
+    "leisure": "garden",
+    "name": "Australian Native Rockery",
+    "website": "https://www.botanicgardens.org.au/royal-botanic-garden-sydney/garden-highlights/australian-native-rockery"
+  }
+},
+{
+  "type": "way",
+  "id": 1221911239,
+  "bounds": {
+    "minlat": -33.8612857,
+    "minlon": 151.2141110,
+    "maxlat": -33.8588025,
+    "maxlon": 151.2166005
+  },
+  "nodes": [
+    2131824472,
+    2859245212,
+    2131824461,
+    2131824475,
+    2859245211,
+    2899950369,
+    2131824478,
+    11786866846,
+    2899950372,
+    11786866845,
+    11786866844,
+    11786866843,
+    11786866842,
+    11786866841,
+    2131824433,
+    2817086402,
+    2877110079,
+    2877110076,
+    2877110078,
+    11406467736,
+    12123109000,
+    573241256,
+    2817086300,
+    12123110707,
+    12874188489,
+    2817086298,
+    2817086296,
+    12874188488,
+    2817086295,
+    2859245209,
+    12605191361,
+    12605191357,
+    2859245208,
+    12605191359,
+    2817086294,
+    3250190972,
+    2817086297,
+    2817086299,
+    2131824459,
+    2131824462,
+    2131824436,
+    2131824435,
+    2131824468,
+    2131824471,
+    2131824473,
+    2131824479,
+    2131824474,
+    2131824476,
+    2131824466,
+    2131824477,
+    2131824472
+  ],
+  "geometry": [
+    { "lat": -33.8612857, "lon": 151.2155374 },
+    { "lat": -33.8612687, "lon": 151.2154501 },
+    { "lat": -33.8611600, "lon": 151.2149593 },
+    { "lat": -33.8610851, "lon": 151.2146660 },
+    { "lat": -33.8610790, "lon": 151.2146255 },
+    { "lat": -33.8610693, "lon": 151.2145722 },
+    { "lat": -33.8610625, "lon": 151.2145242 },
+    { "lat": -33.8610841, "lon": 151.2144364 },
+    { "lat": -33.8610692, "lon": 151.2144297 },
+    { "lat": -33.8611089, "lon": 151.2142711 },
+    { "lat": -33.8611101, "lon": 151.2142542 },
+    { "lat": -33.8611090, "lon": 151.2142393 },
+    { "lat": -33.8611011, "lon": 151.2142124 },
+    { "lat": -33.8610936, "lon": 151.2141947 },
+    { "lat": -33.8610020, "lon": 151.2141321 },
+    { "lat": -33.8608850, "lon": 151.2141338 },
+    { "lat": -33.8607735, "lon": 151.2142545 },
+    { "lat": -33.8607085, "lon": 151.2141594 },
+    { "lat": -33.8607180, "lon": 151.2141110 },
+    { "lat": -33.8605909, "lon": 151.2141168 },
+    { "lat": -33.8602428, "lon": 151.2141461 },
+    { "lat": -33.8598606, "lon": 151.2141783 },
+    { "lat": -33.8596991, "lon": 151.2141907 },
+    { "lat": -33.8594686, "lon": 151.2142104 },
+    { "lat": -33.8593706, "lon": 151.2142239 },
+    { "lat": -33.8592688, "lon": 151.2142529 },
+    { "lat": -33.8591795, "lon": 151.2143113 },
+    { "lat": -33.8590624, "lon": 151.2144337 },
+    { "lat": -33.8589975, "lon": 151.2145094 },
+    { "lat": -33.8589105, "lon": 151.2146281 },
+    { "lat": -33.8588437, "lon": 151.2147379 },
+    { "lat": -33.8588025, "lon": 151.2148580 },
+    { "lat": -33.8588138, "lon": 151.2149162 },
+    { "lat": -33.8588370, "lon": 151.2149873 },
+    { "lat": -33.8589936, "lon": 151.2151775 },
+    { "lat": -33.8591219, "lon": 151.2153294 },
+    { "lat": -33.8591784, "lon": 151.2153952 },
+    { "lat": -33.8594091, "lon": 151.2158166 },
+    { "lat": -33.8595627, "lon": 151.2161151 },
+    { "lat": -33.8597175, "lon": 151.2163783 },
+    { "lat": -33.8598376, "lon": 151.2164768 },
+    { "lat": -33.8600349, "lon": 151.2166005 },
+    { "lat": -33.8601487, "lon": 151.2165994 },
+    { "lat": -33.8601934, "lon": 151.2165863 },
+    { "lat": -33.8603550, "lon": 151.2164807 },
+    { "lat": -33.8604276, "lon": 151.2164129 },
+    { "lat": -33.8605409, "lon": 151.2162779 },
+    { "lat": -33.8607865, "lon": 151.2159984 },
+    { "lat": -33.8609218, "lon": 151.2158583 },
+    { "lat": -33.8610508, "lon": 151.2157294 },
+    { "lat": -33.8612857, "lon": 151.2155374 }
+  ],
+  "tags": {
+    "landuse": "grass"
+  }
+},
+{
+  "type": "way",
+  "id": 230158147,
+  "bounds": {
+    "minlat": -33.8579008,
+    "minlon": 151.2141900,
+    "maxlat": -33.8561753,
+    "maxlon": 151.2158854
+  },
+  "nodes": [
+    2386873640,
+    5289100663,
+    5289100662,
+    10228198914,
+    5289100661,
+    10228198913,
+    10228198912,
+    5289100660,
+    5289100659,
+    10228198911,
+    10228198910,
+    10228198909,
+    5289100658,
+    10228198908,
+    5289100657,
+    9984752024,
+    2386873635,
+    3476198935,
+    6382157320,
+    1642678824
+  ],
+  "geometry": [
+    { "lat": -33.8565867, "lon": 151.2158854 },
+    { "lat": -33.8565233, "lon": 151.2158301 },
+    { "lat": -33.8564287, "lon": 151.2157860 },
+    { "lat": -33.8563529, "lon": 151.2157582 },
+    { "lat": -33.8562901, "lon": 151.2156985 },
+    { "lat": -33.8562431, "lon": 151.2156236 },
+    { "lat": -33.8562113, "lon": 151.2155364 },
+    { "lat": -33.8561877, "lon": 151.2154200 },
+    { "lat": -33.8561753, "lon": 151.2153072 },
+    { "lat": -33.8561777, "lon": 151.2152160 },
+    { "lat": -33.8561898, "lon": 151.2151259 },
+    { "lat": -33.8562177, "lon": 151.2150083 },
+    { "lat": -33.8562652, "lon": 151.2148402 },
+    { "lat": -33.8562766, "lon": 151.2147665 },
+    { "lat": -33.8562592, "lon": 151.2146588 },
+    { "lat": -33.8563351, "lon": 151.2146375 },
+    { "lat": -33.8574464, "lon": 151.2143202 },
+    { "lat": -33.8574703, "lon": 151.2143138 },
+    { "lat": -33.8576559, "lon": 151.2142603 },
+    { "lat": -33.8579008, "lon": 151.2141900 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "footway",
+    "surface": "concrete:plates"
+  }
+},
+{
+  "type": "way",
+  "id": 354759948,
+  "bounds": {
+    "minlat": -33.8581322,
+    "minlon": 151.2154730,
+    "maxlat": -33.8565867,
+    "maxlon": 151.2159282
+  },
+  "nodes": [
+    3604465032,
+    4417297270,
+    1642452520,
+    8099469,
+    1723392481,
+    32844679,
+    2022089339,
+    2386873640
+  ],
+  "geometry": [
+    { "lat": -33.8581322, "lon": 151.2155346 },
+    { "lat": -33.8578822, "lon": 151.2154737 },
+    { "lat": -33.8578616, "lon": 151.2154730 },
+    { "lat": -33.8570172, "lon": 151.2157143 },
+    { "lat": -33.8569180, "lon": 151.2158037 },
+    { "lat": -33.8568477, "lon": 151.2158672 },
+    { "lat": -33.8566319, "lon": 151.2159282 },
+    { "lat": -33.8565867, "lon": 151.2158854 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "concrete:plates"
+  }
+},
+{
+  "type": "way",
+  "id": 1183374920,
+  "bounds": {
+    "minlat": -33.8590217,
+    "minlon": 151.2158805,
+    "maxlat": -33.8588477,
+    "maxlon": 151.2161311
+  },
+  "nodes": [
+    10989253195,
+    10989253196,
+    10989253194,
+    10989253197,
+    10989253195
+  ],
+  "geometry": [
+    { "lat": -33.8589903, "lon": 151.2161311 },
+    { "lat": -33.8588477, "lon": 151.2159098 },
+    { "lat": -33.8588791, "lon": 151.2158805 },
+    { "lat": -33.8590217, "lon": 151.2161018 },
+    { "lat": -33.8589903, "lon": 151.2161311 }
+  ],
+  "tags": {
+    "check_date": "2025-07-15",
+    "leisure": "garden"
+  }
+},
+{
+  "type": "way",
+  "id": 1218228843,
+  "bounds": {
+    "minlat": -33.8579333,
+    "minlon": 151.2158050,
+    "maxlat": -33.8578622,
+    "maxlon": 151.2158658
+  },
+  "nodes": [
+    11288323594,
+    11288323595
+  ],
+  "geometry": [
+    { "lat": -33.8579333, "lon": 151.2158050 },
+    { "lat": -33.8578622, "lon": 151.2158658 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "highway": "footway",
+    "layer": "1",
+    "surface": "wood"
+  }
+},
+{
+  "type": "way",
+  "id": 1218228844,
+  "bounds": {
+    "minlat": -33.8580867,
+    "minlon": 151.2158399,
+    "maxlat": -33.8580604,
+    "maxlon": 151.2159475
+  },
+  "nodes": [
+    11288323596,
+    11288323597
+  ],
+  "geometry": [
+    { "lat": -33.8580604, "lon": 151.2158399 },
+    { "lat": -33.8580867, "lon": 151.2159475 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "highway": "footway",
+    "layer": "1",
+    "surface": "wood"
+  }
+},
+{
+  "type": "way",
+  "id": 1218228845,
+  "bounds": {
+    "minlat": -33.8580996,
+    "minlon": 151.2159475,
+    "maxlat": -33.8580867,
+    "maxlon": 151.2160005
+  },
+  "nodes": [
+    11288323597,
+    11288323600
+  ],
+  "geometry": [
+    { "lat": -33.8580867, "lon": 151.2159475 },
+    { "lat": -33.8580996, "lon": 151.2160005 }
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1218228846,
+  "bounds": {
+    "minlat": -33.8578622,
+    "minlon": 151.2158658,
+    "maxlat": -33.8578023,
+    "maxlon": 151.2159170
+  },
+  "nodes": [
+    11288323595,
+    11288323601
+  ],
+  "geometry": [
+    { "lat": -33.8578622, "lon": 151.2158658 },
+    { "lat": -33.8578023, "lon": 151.2159170 }
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1218228847,
+  "bounds": {
+    "minlat": -33.8580604,
+    "minlon": 151.2158047,
+    "maxlat": -33.8580518,
+    "maxlon": 151.2158399
+  },
+  "nodes": [
+    11288323603,
+    11288323596
+  ],
+  "geometry": [
+    { "lat": -33.8580518, "lon": 151.2158047 },
+    { "lat": -33.8580604, "lon": 151.2158399 }
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1414740957,
+  "bounds": {
+    "minlat": -33.8590217,
+    "minlon": 151.2158805,
+    "maxlat": -33.8588791,
+    "maxlon": 151.2161018
+  },
+  "nodes": [
+    10989253194,
+    10989253197
+  ],
+  "geometry": [
+    { "lat": -33.8588791, "lon": 151.2158805 },
+    { "lat": -33.8590217, "lon": 151.2161018 }
+  ],
+  "tags": {
+    "barrier": "fence"
+  }
+},
+{
+  "type": "way",
+  "id": 83253106,
+  "bounds": {
+    "minlat": -33.8622934,
+    "minlon": 151.2203564,
+    "maxlat": -33.8592439,
+    "maxlon": 151.2223366
+  },
+  "nodes": [
+    1650823272,
+    11794821603,
+    1650823269,
+    1650823250,
+    1650823246,
+    10110430342,
+    1650823243,
+    5905380442,
+    1650823264,
+    1650823275,
+    1650823278,
+    1650823281,
+    1650823284,
+    1650823287,
+    1650823295,
+    1650823313,
+    1650823315,
+    1650823319,
+    1650823332,
+    1189725296,
+    1650823358,
+    1650823365,
+    6722828980,
+    3516277358,
+    8099424
+  ],
+  "geometry": [
+    { "lat": -33.8594105, "lon": 151.2223366 },
+    { "lat": -33.8593800, "lon": 151.2222782 },
+    { "lat": -33.8593349, "lon": 151.2221918 },
+    { "lat": -33.8592765, "lon": 151.2220302 },
+    { "lat": -33.8592515, "lon": 151.2219325 },
+    { "lat": -33.8592439, "lon": 151.2218776 },
+    { "lat": -33.8592494, "lon": 151.2218359 },
+    { "lat": -33.8592709, "lon": 151.2217590 },
+    { "lat": -33.8593176, "lon": 151.2216960 },
+    { "lat": -33.8594291, "lon": 151.2216129 },
+    { "lat": -33.8596418, "lon": 151.2214790 },
+    { "lat": -33.8597735, "lon": 151.2214086 },
+    { "lat": -33.8599242, "lon": 151.2213476 },
+    { "lat": -33.8601244, "lon": 151.2212756 },
+    { "lat": -33.8602870, "lon": 151.2212406 },
+    { "lat": -33.8604593, "lon": 151.2211942 },
+    { "lat": -33.8607013, "lon": 151.2211159 },
+    { "lat": -33.8607997, "lon": 151.2210822 },
+    { "lat": -33.8609800, "lon": 151.2210129 },
+    { "lat": -33.8611803, "lon": 151.2209343 },
+    { "lat": -33.8613181, "lon": 151.2208745 },
+    { "lat": -33.8617200, "lon": 151.2206773 },
+    { "lat": -33.8618383, "lon": 151.2206149 },
+    { "lat": -33.8622694, "lon": 151.2203709 },
+    { "lat": -33.8622934, "lon": 151.2203564 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "footway",
+    "lit": "yes",
+    "source": "survey;Bing",
+    "source:bicycle": "rsgnsw regulations, permissive",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 103029852,
+  "bounds": {
+    "minlat": -33.8612278,
+    "minlon": 151.2209343,
+    "maxlat": -33.8611803,
+    "maxlon": 151.2211542
+  },
+  "nodes": [
+    1189725284,
+    13051005539,
+    1189725296
+  ],
+  "geometry": [
+    { "lat": -33.8612278, "lon": 151.2211542 },
+    { "lat": -33.8612255, "lon": 151.2211430 },
+    { "lat": -33.8611803, "lon": 151.2209343 }
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 103108165,
+  "bounds": {
+    "minlat": -33.8599498,
+    "minlon": 151.2217912,
+    "maxlat": -33.8596428,
+    "maxlon": 151.2224319
+  },
+  "nodes": [
+    2041295250,
+    13051005547,
+    2041295249,
+    1190672315,
+    12863922992,
+    1190672302,
+    13057050786,
+    1190672284,
+    12863924126,
+    12863924125,
+    1190672333,
+    12863924124,
+    1190672237,
+    1190672271,
+    12863924123,
+    1190672288,
+    12863924122,
+    1190672320,
+    10110430345,
+    1190672358,
+    10110430348
+  ],
+  "geometry": [
+    { "lat": -33.8599498, "lon": 151.2218659 },
+    { "lat": -33.8599428, "lon": 151.2218207 },
+    { "lat": -33.8599392, "lon": 151.2217970 },
+    { "lat": -33.8598730, "lon": 151.2217912 },
+    { "lat": -33.8598436, "lon": 151.2217918 },
+    { "lat": -33.8597120, "lon": 151.2218042 },
+    { "lat": -33.8596880, "lon": 151.2218285 },
+    { "lat": -33.8596670, "lon": 151.2218742 },
+    { "lat": -33.8596477, "lon": 151.2219151 },
+    { "lat": -33.8596431, "lon": 151.2219418 },
+    { "lat": -33.8596428, "lon": 151.2219816 },
+    { "lat": -33.8596484, "lon": 151.2220380 },
+    { "lat": -33.8596604, "lon": 151.2220945 },
+    { "lat": -33.8596803, "lon": 151.2221630 },
+    { "lat": -33.8597019, "lon": 151.2222168 },
+    { "lat": -33.8597297, "lon": 151.2222696 },
+    { "lat": -33.8597595, "lon": 151.2223158 },
+    { "lat": -33.8597928, "lon": 151.2223650 },
+    { "lat": -33.8598075, "lon": 151.2223881 },
+    { "lat": -33.8598600, "lon": 151.2224319 },
+    { "lat": -33.8599109, "lon": 151.2224256 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "footway",
+    "source": "nearmap",
+    "source:bicycle": "rsgnsw regulations, permissive",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 207664256,
+  "bounds": {
+    "minlat": -33.8629087,
+    "minlon": 151.2207132,
+    "maxlat": -33.8594495,
+    "maxlon": 151.2218176
+  },
+  "nodes": [
+    2179177759,
+    26375409,
+    1190672273,
+    1190672305,
+    1190672344,
+    1190672255,
+    1190672290,
+    1190672339,
+    1190672362,
+    13179134988,
+    1190672241,
+    1190672278,
+    1190672325,
+    1190672351,
+    1190672286,
+    1190672318,
+    1190672357,
+    13179134987,
+    1190672252,
+    13179134989,
+    1190672279,
+    1190672312,
+    1190672353,
+    1190672245,
+    1190672228,
+    1190672251,
+    13179134994,
+    1190672282,
+    1190672328,
+    13168322375,
+    1190672232
+  ],
+  "geometry": [
+    { "lat": -33.8629087, "lon": 151.2207132 },
+    { "lat": -33.8628934, "lon": 151.2207370 },
+    { "lat": -33.8628461, "lon": 151.2208077 },
+    { "lat": -33.8625925, "lon": 151.2208576 },
+    { "lat": -33.8623795, "lon": 151.2208973 },
+    { "lat": -33.8622051, "lon": 151.2209361 },
+    { "lat": -33.8619759, "lon": 151.2209899 },
+    { "lat": -33.8618580, "lon": 151.2210291 },
+    { "lat": -33.8617471, "lon": 151.2210775 },
+    { "lat": -33.8616666, "lon": 151.2211322 },
+    { "lat": -33.8616345, "lon": 151.2211575 },
+    { "lat": -33.8614723, "lon": 151.2212904 },
+    { "lat": -33.8613657, "lon": 151.2213500 },
+    { "lat": -33.8612781, "lon": 151.2213850 },
+    { "lat": -33.8612139, "lon": 151.2213975 },
+    { "lat": -33.8610239, "lon": 151.2213892 },
+    { "lat": -33.8609039, "lon": 151.2213843 },
+    { "lat": -33.8608574, "lon": 151.2213838 },
+    { "lat": -33.8607981, "lon": 151.2213916 },
+    { "lat": -33.8607715, "lon": 151.2214028 },
+    { "lat": -33.8607228, "lon": 151.2214357 },
+    { "lat": -33.8606453, "lon": 151.2215076 },
+    { "lat": -33.8605215, "lon": 151.2215661 },
+    { "lat": -33.8603848, "lon": 151.2215839 },
+    { "lat": -33.8599295, "lon": 151.2215803 },
+    { "lat": -33.8597958, "lon": 151.2215800 },
+    { "lat": -33.8597264, "lon": 151.2216016 },
+    { "lat": -33.8596624, "lon": 151.2216429 },
+    { "lat": -33.8595486, "lon": 151.2217452 },
+    { "lat": -33.8595038, "lon": 151.2217846 },
+    { "lat": -33.8594495, "lon": 151.2218176 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "highway": "footway",
+    "source": "nearmap",
+    "source:bicycle": "rsgnsw regulations, permissive",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 230158137,
+  "bounds": {
+    "minlat": -33.8596350,
+    "minlon": 151.2217452,
+    "maxlat": -33.8595486,
+    "maxlon": 151.2218403
+  },
+  "nodes": [
+    1190672328,
+    2386873674
+  ],
+  "geometry": [
+    { "lat": -33.8595486, "lon": 151.2217452 },
+    { "lat": -33.8596350, "lon": 151.2218403 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "footway",
+    "source": "survey",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 230158166,
+  "bounds": {
+    "minlat": -33.8596670,
+    "minlon": 151.2218403,
+    "maxlat": -33.8595890,
+    "maxlon": 151.2218742
+  },
+  "nodes": [
+    1190672284,
+    2386873674,
+    12121035263
+  ],
+  "geometry": [
+    { "lat": -33.8596670, "lon": 151.2218742 },
+    { "lat": -33.8596350, "lon": 151.2218403 },
+    { "lat": -33.8595890, "lon": 151.2218527 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "footway",
+    "source": "survey",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 689326383,
+  "bounds": {
+    "minlat": -33.8632969,
+    "minlon": 151.2211173,
+    "maxlat": -33.8598396,
+    "maxlon": 151.2225855
+  },
+  "nodes": [
+    1642733862,
+    12863922960,
+    12863922961,
+    2041295314,
+    1642733856,
+    12863922962,
+    1189725318,
+    1849591518,
+    12863922968,
+    1642733849,
+    12863922993,
+    12863922994,
+    12863922995,
+    12863922991,
+    12863922990,
+    12863922989,
+    2041295250,
+    12863922987,
+    1642733845,
+    12863922988,
+    12863922986,
+    12863922985,
+    12863922984,
+    12863922983,
+    1849591517,
+    12863922982,
+    1642733843,
+    12863922981,
+    12863922980,
+    12863922979,
+    12863922978,
+    1642733842,
+    12863922977,
+    10110430338,
+    1642733844,
+    12863922976,
+    12863922975,
+    12863922973,
+    1642733846,
+    12863922974,
+    12863922969,
+    12863922970,
+    12863922971,
+    1642733847,
+    12863922972,
+    1642733850,
+    10110430336,
+    1642733851,
+    1650823354,
+    10110430335,
+    1642733852,
+    12863922949,
+    12863922948,
+    1642733854,
+    12863922947,
+    12863922944,
+    12863922945,
+    12863922946,
+    10110430334,
+    12863922942,
+    12863922943,
+    1642733855,
+    12863922941,
+    12863922940,
+    12863922939,
+    1190672356,
+    12863922938,
+    12863922937,
+    12863922936,
+    12863922935,
+    5905380443,
+    12863922934,
+    12863922933,
+    10110430333,
+    12863922932,
+    1642733857,
+    12863922931,
+    12863922930,
+    10110430332,
+    12863922929,
+    12863922928,
+    12863922927,
+    12863922926,
+    1642733858,
+    1642733859,
+    2022071663,
+    13051001292,
+    2758279036,
+    12863922954,
+    12863922955,
+    1642733861,
+    12863922956,
+    12863922957,
+    12863922958,
+    1642733863
+  ],
+  "geometry": [
+    { "lat": -33.8632546, "lon": 151.2211173 },
+    { "lat": -33.8631136, "lon": 151.2211844 },
+    { "lat": -33.8630112, "lon": 151.2212121 },
+    { "lat": -33.8625201, "lon": 151.2213199 },
+    { "lat": -33.8624295, "lon": 151.2213437 },
+    { "lat": -33.8622698, "lon": 151.2213851 },
+    { "lat": -33.8613571, "lon": 151.2216601 },
+    { "lat": -33.8609265, "lon": 151.2217651 },
+    { "lat": -33.8607636, "lon": 151.2217902 },
+    { "lat": -33.8605642, "lon": 151.2218146 },
+    { "lat": -33.8604134, "lon": 151.2218319 },
+    { "lat": -33.8603127, "lon": 151.2218409 },
+    { "lat": -33.8602134, "lon": 151.2218458 },
+    { "lat": -33.8600211, "lon": 151.2218525 },
+    { "lat": -33.8599905, "lon": 151.2218561 },
+    { "lat": -33.8599650, "lon": 151.2218614 },
+    { "lat": -33.8599498, "lon": 151.2218659 },
+    { "lat": -33.8599377, "lon": 151.2218698 },
+    { "lat": -33.8599255, "lon": 151.2218747 },
+    { "lat": -33.8599089, "lon": 151.2218840 },
+    { "lat": -33.8598955, "lon": 151.2218944 },
+    { "lat": -33.8598837, "lon": 151.2219061 },
+    { "lat": -33.8598725, "lon": 151.2219204 },
+    { "lat": -33.8598608, "lon": 151.2219395 },
+    { "lat": -33.8598528, "lon": 151.2219585 },
+    { "lat": -33.8598457, "lon": 151.2219848 },
+    { "lat": -33.8598424, "lon": 151.2220007 },
+    { "lat": -33.8598403, "lon": 151.2220242 },
+    { "lat": -33.8598396, "lon": 151.2220408 },
+    { "lat": -33.8598403, "lon": 151.2220649 },
+    { "lat": -33.8598436, "lon": 151.2220829 },
+    { "lat": -33.8598506, "lon": 151.2221040 },
+    { "lat": -33.8598601, "lon": 151.2221235 },
+    { "lat": -33.8598773, "lon": 151.2221467 },
+    { "lat": -33.8598950, "lon": 151.2221662 },
+    { "lat": -33.8599136, "lon": 151.2221841 },
+    { "lat": -33.8599337, "lon": 151.2222012 },
+    { "lat": -33.8599531, "lon": 151.2222151 },
+    { "lat": -33.8599764, "lon": 151.2222276 },
+    { "lat": -33.8599919, "lon": 151.2222339 },
+    { "lat": -33.8600113, "lon": 151.2222402 },
+    { "lat": -33.8600481, "lon": 151.2222473 },
+    { "lat": -33.8600878, "lon": 151.2222497 },
+    { "lat": -33.8601324, "lon": 151.2222489 },
+    { "lat": -33.8601698, "lon": 151.2222445 },
+    { "lat": -33.8605473, "lon": 151.2221793 },
+    { "lat": -33.8607467, "lon": 151.2221623 },
+    { "lat": -33.8609438, "lon": 151.2221631 },
+    { "lat": -33.8612042, "lon": 151.2221911 },
+    { "lat": -33.8613118, "lon": 151.2222141 },
+    { "lat": -33.8614191, "lon": 151.2222444 },
+    { "lat": -33.8618719, "lon": 151.2225062 },
+    { "lat": -33.8619062, "lon": 151.2225250 },
+    { "lat": -33.8619374, "lon": 151.2225393 },
+    { "lat": -33.8619709, "lon": 151.2225537 },
+    { "lat": -33.8620118, "lon": 151.2225674 },
+    { "lat": -33.8620425, "lon": 151.2225761 },
+    { "lat": -33.8620658, "lon": 151.2225810 },
+    { "lat": -33.8620866, "lon": 151.2225840 },
+    { "lat": -33.8620979, "lon": 151.2225848 },
+    { "lat": -33.8621261, "lon": 151.2225855 },
+    { "lat": -33.8621492, "lon": 151.2225852 },
+    { "lat": -33.8621745, "lon": 151.2225844 },
+    { "lat": -33.8622015, "lon": 151.2225837 },
+    { "lat": -33.8622364, "lon": 151.2225802 },
+    { "lat": -33.8622569, "lon": 151.2225774 },
+    { "lat": -33.8622834, "lon": 151.2225723 },
+    { "lat": -33.8623099, "lon": 151.2225660 },
+    { "lat": -33.8623417, "lon": 151.2225573 },
+    { "lat": -33.8623698, "lon": 151.2225482 },
+    { "lat": -33.8623923, "lon": 151.2225401 },
+    { "lat": -33.8624097, "lon": 151.2225328 },
+    { "lat": -33.8624264, "lon": 151.2225240 },
+    { "lat": -33.8624476, "lon": 151.2225107 },
+    { "lat": -33.8624668, "lon": 151.2224971 },
+    { "lat": -33.8624830, "lon": 151.2224836 },
+    { "lat": -33.8624982, "lon": 151.2224706 },
+    { "lat": -33.8625108, "lon": 151.2224588 },
+    { "lat": -33.8625243, "lon": 151.2224441 },
+    { "lat": -33.8625352, "lon": 151.2224310 },
+    { "lat": -33.8625472, "lon": 151.2224143 },
+    { "lat": -33.8625566, "lon": 151.2223998 },
+    { "lat": -33.8625645, "lon": 151.2223861 },
+    { "lat": -33.8625755, "lon": 151.2223649 },
+    { "lat": -33.8627279, "lon": 151.2220820 },
+    { "lat": -33.8629861, "lon": 151.2216018 },
+    { "lat": -33.8630390, "lon": 151.2215133 },
+    { "lat": -33.8630869, "lon": 151.2214330 },
+    { "lat": -33.8631152, "lon": 151.2213946 },
+    { "lat": -33.8631407, "lon": 151.2213614 },
+    { "lat": -33.8631773, "lon": 151.2213170 },
+    { "lat": -33.8632081, "lon": 151.2212809 },
+    { "lat": -33.8632349, "lon": 151.2212536 },
+    { "lat": -33.8632562, "lon": 151.2212359 },
+    { "lat": -33.8632969, "lon": 151.2212086 }
+  ],
+  "tags": {
+    "highway": "tertiary",
+    "lane_markings": "no",
+    "lit": "yes",
+    "maxspeed": "30",
+    "name": "Mrs Macquaries Road",
+    "name:etymology:wikidata": "Q5363147",
+    "oneway": "yes",
+    "source:location": "bing",
+    "source:name": "knowledge",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1104847389,
+  "bounds": {
+    "minlat": -33.8593800,
+    "minlon": 151.2218789,
+    "maxlat": -33.8593289,
+    "maxlon": 151.2222782
+  },
+  "nodes": [
+    10110430341,
+    1190672269,
+    10110430340,
+    1190672317,
+    1190672343,
+    1190672338,
+    11794821603
+  ],
+  "geometry": [
+    { "lat": -33.8593548, "lon": 151.2218789 },
+    { "lat": -33.8593413, "lon": 151.2218972 },
+    { "lat": -33.8593304, "lon": 151.2219427 },
+    { "lat": -33.8593289, "lon": 151.2220040 },
+    { "lat": -33.8593394, "lon": 151.2220951 },
+    { "lat": -33.8593680, "lon": 151.2222138 },
+    { "lat": -33.8593800, "lon": 151.2222782 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "highway": "footway",
+    "source": "nearmap",
+    "source:bicycle": "rsgnsw regulations, permissive",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1104847390,
+  "bounds": {
+    "minlat": -33.8594495,
+    "minlon": 151.2218176,
+    "maxlat": -33.8593548,
+    "maxlon": 151.2218789
+  },
+  "nodes": [
+    1190672232,
+    10110430341
+  ],
+  "geometry": [
+    { "lat": -33.8594495, "lon": 151.2218176 },
+    { "lat": -33.8593548, "lon": 151.2218789 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "handrail": "yes",
+    "highway": "steps",
+    "incline": "down",
+    "ramp": "no",
+    "source": "nearmap",
+    "source:bicycle": "rsgnsw regulations, permissive",
+    "step_count": "15",
+    "surface": "asphalt",
+    "tactile_paving": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1104847391,
+  "bounds": {
+    "minlat": -33.8593413,
+    "minlon": 151.2218776,
+    "maxlat": -33.8592439,
+    "maxlon": 151.2218972
+  },
+  "nodes": [
+    1190672269,
+    10110430342
+  ],
+  "geometry": [
+    { "lat": -33.8593413, "lon": 151.2218972 },
+    { "lat": -33.8592439, "lon": 151.2218776 }
+  ],
+  "tags": {
+    "handrail": "yes",
+    "highway": "steps",
+    "incline": "down",
+    "lit": "yes",
+    "ramp": "no",
+    "step_count": "23",
+    "surface": "concrete",
+    "tactile_paving": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1104847392,
+  "bounds": {
+    "minlat": -33.8596802,
+    "minlon": 151.2225416,
+    "maxlat": -33.8596751,
+    "maxlon": 151.2226017
+  },
+  "nodes": [
+    1190672304,
+    11365121268
+  ],
+  "geometry": [
+    { "lat": -33.8596751, "lon": 151.2226017 },
+    { "lat": -33.8596802, "lon": 151.2225416 }
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1104847393,
+  "bounds": {
+    "minlat": -33.8599505,
+    "minlon": 151.2225618,
+    "maxlat": -33.8596751,
+    "maxlon": 151.2226112
+  },
+  "nodes": [
+    1190672304,
+    1190672323,
+    11005197973,
+    12863924114,
+    1190672253
+  ],
+  "geometry": [
+    { "lat": -33.8596751, "lon": 151.2226017 },
+    { "lat": -33.8597906, "lon": 151.2226112 },
+    { "lat": -33.8598890, "lon": 151.2225779 },
+    { "lat": -33.8599240, "lon": 151.2225665 },
+    { "lat": -33.8599505, "lon": 151.2225618 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "highway": "footway",
+    "source": "nearmap",
+    "source:bicycle": "rsgnsw regulations, permissive",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1104847394,
+  "bounds": {
+    "minlat": -33.8596726,
+    "minlon": 151.2226234,
+    "maxlat": -33.8596696,
+    "maxlon": 151.2226486
+  },
+  "nodes": [
+    12863924103,
+    11365195071
+  ],
+  "geometry": [
+    { "lat": -33.8596696, "lon": 151.2226486 },
+    { "lat": -33.8596726, "lon": 151.2226234 }
+  ],
+  "tags": {
+    "check_date:handrail": "2023-01-04",
+    "handrail": "yes",
+    "highway": "steps",
+    "incline": "up",
+    "ramp": "no",
+    "step_count": "4",
+    "surface": "paving_stones",
+    "tactile_paving": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1104847395,
+  "bounds": {
+    "minlat": -33.8598075,
+    "minlon": 151.2223881,
+    "maxlat": -33.8597227,
+    "maxlon": 151.2225114
+  },
+  "nodes": [
+    10110430344,
+    12863922996,
+    10110430345
+  ],
+  "geometry": [
+    { "lat": -33.8597227, "lon": 151.2225073 },
+    { "lat": -33.8597304, "lon": 151.2225114 },
+    { "lat": -33.8598075, "lon": 151.2223881 }
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1104847396,
+  "bounds": {
+    "minlat": -33.8599772,
+    "minlon": 151.2222276,
+    "maxlat": -33.8599109,
+    "maxlon": 151.2224256
+  },
+  "nodes": [
+    1642733846,
+    13051006395,
+    13051006398,
+    10110430361,
+    10110430348
+  ],
+  "geometry": [
+    { "lat": -33.8599764, "lon": 151.2222276 },
+    { "lat": -33.8599768, "lon": 151.2222699 },
+    { "lat": -33.8599766, "lon": 151.2222737 },
+    { "lat": -33.8599772, "lon": 151.2223297 },
+    { "lat": -33.8599109, "lon": 151.2224256 }
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1104847398,
+  "bounds": {
+    "minlat": -33.8607443,
+    "minlon": 151.2222207,
+    "maxlat": -33.8599772,
+    "maxlon": 151.2223330
+  },
+  "nodes": [
+    10110430361,
+    11365195069,
+    11365121266,
+    13057069217,
+    13057069240,
+    13057069216,
+    11365121267,
+    11365195070,
+    12182939707,
+    10110430362,
+    13057069218,
+    10110430363
+  ],
+  "geometry": [
+    { "lat": -33.8599772, "lon": 151.2223297 },
+    { "lat": -33.8600319, "lon": 151.2223308 },
+    { "lat": -33.8601297, "lon": 151.2223018 },
+    { "lat": -33.8601526, "lon": 151.2223233 },
+    { "lat": -33.8601695, "lon": 151.2223330 },
+    { "lat": -33.8601934, "lon": 151.2223285 },
+    { "lat": -33.8602099, "lon": 151.2223178 },
+    { "lat": -33.8602300, "lon": 151.2222797 },
+    { "lat": -33.8602793, "lon": 151.2222723 },
+    { "lat": -33.8604680, "lon": 151.2222438 },
+    { "lat": -33.8606056, "lon": 151.2222310 },
+    { "lat": -33.8607443, "lon": 151.2222207 }
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1184769380,
+  "bounds": {
+    "minlat": -33.8599137,
+    "minlon": 151.2225417,
+    "maxlat": -33.8598898,
+    "maxlon": 151.2225711
+  },
+  "nodes": [
+    11005197968,
+    12863924117,
+    12863924116,
+    11216867715,
+    12863924115,
+    11216867717,
+    11216867718
+  ],
+  "geometry": [
+    { "lat": -33.8599137, "lon": 151.2225417 },
+    { "lat": -33.8599129, "lon": 151.2225464 },
+    { "lat": -33.8599116, "lon": 151.2225501 },
+    { "lat": -33.8599076, "lon": 151.2225552 },
+    { "lat": -33.8598986, "lon": 151.2225610 },
+    { "lat": -33.8598933, "lon": 151.2225664 },
+    { "lat": -33.8598898, "lon": 151.2225711 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "handrail": "yes",
+    "highway": "steps",
+    "incline": "down",
+    "ramp": "no",
+    "source": "nearmap",
+    "source:bicycle": "rsgnsw regulations, permissive",
+    "step_count": "22",
+    "surface": "asphalt",
+    "tactile_paving": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1184769381,
+  "bounds": {
+    "minlat": -33.8622537,
+    "minlon": 151.2223959,
+    "maxlat": -33.8599505,
+    "maxlon": 151.2227121
+  },
+  "nodes": [
+    1190672253,
+    12863924113,
+    12863924112,
+    12863924111,
+    12863924110,
+    12863924109,
+    12863924108,
+    1190672274,
+    1190672309,
+    12182939706,
+    12863924119,
+    1190672345,
+    1190672240,
+    12863924120,
+    1190672260,
+    12863924121,
+    1190672296,
+    1190672340,
+    1190672364,
+    1190672354,
+    1650823342,
+    1190672247,
+    1190672298,
+    1190672326,
+    1190672342,
+    1190672281,
+    1190672314,
+    1190672330
+  ],
+  "geometry": [
+    { "lat": -33.8599505, "lon": 151.2225618 },
+    { "lat": -33.8599917, "lon": 151.2225598 },
+    { "lat": -33.8600237, "lon": 151.2225606 },
+    { "lat": -33.8600460, "lon": 151.2225636 },
+    { "lat": -33.8600566, "lon": 151.2225638 },
+    { "lat": -33.8600709, "lon": 151.2225596 },
+    { "lat": -33.8600913, "lon": 151.2225523 },
+    { "lat": -33.8601429, "lon": 151.2225400 },
+    { "lat": -33.8602731, "lon": 151.2225021 },
+    { "lat": -33.8603069, "lon": 151.2224902 },
+    { "lat": -33.8603895, "lon": 151.2224484 },
+    { "lat": -33.8604747, "lon": 151.2224217 },
+    { "lat": -33.8605410, "lon": 151.2224059 },
+    { "lat": -33.8605935, "lon": 151.2223982 },
+    { "lat": -33.8606366, "lon": 151.2223959 },
+    { "lat": -33.8606796, "lon": 151.2224035 },
+    { "lat": -33.8607181, "lon": 151.2224160 },
+    { "lat": -33.8609283, "lon": 151.2224597 },
+    { "lat": -33.8610341, "lon": 151.2224891 },
+    { "lat": -33.8611521, "lon": 151.2225112 },
+    { "lat": -33.8612758, "lon": 151.2225475 },
+    { "lat": -33.8613189, "lon": 151.2225602 },
+    { "lat": -33.8615243, "lon": 151.2225700 },
+    { "lat": -33.8616586, "lon": 151.2225749 },
+    { "lat": -33.8617827, "lon": 151.2226067 },
+    { "lat": -33.8619515, "lon": 151.2227023 },
+    { "lat": -33.8620553, "lon": 151.2227121 },
+    { "lat": -33.8622537, "lon": 151.2226340 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "footway",
+    "source": "nearmap",
+    "source:bicycle": "rsgnsw regulations, permissive",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1184769382,
+  "bounds": {
+    "minlat": -33.8599137,
+    "minlon": 151.2224256,
+    "maxlat": -33.8599109,
+    "maxlon": 151.2225417
+  },
+  "nodes": [
+    10110430348,
+    11005197968
+  ],
+  "geometry": [
+    { "lat": -33.8599109, "lon": 151.2224256 },
+    { "lat": -33.8599137, "lon": 151.2225417 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "handrail": "yes",
+    "highway": "footway",
+    "incline": "down",
+    "source": "nearmap",
+    "source:bicycle": "rsgnsw regulations, permissive",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1210642303,
+  "bounds": {
+    "minlat": -33.8655201,
+    "minlon": 151.2201539,
+    "maxlat": -33.8594721,
+    "maxlon": 151.2229458
+  },
+  "nodes": [
+    13887195,
+    13326875614,
+    13887203,
+    2859245259,
+    13887204,
+    13887205,
+    13887206,
+    13300374338,
+    13887207,
+    13887208,
+    13887209,
+    10575533598,
+    2758279028,
+    13887210,
+    2758279030,
+    2022071684,
+    2758279039,
+    13887211,
+    13887212,
+    2022071682,
+    2022071680,
+    2022071678,
+    2022071676,
+    2022071665,
+    13887213,
+    2022071661,
+    8965861,
+    2022071659,
+    2022071657,
+    2022071655,
+    2022071653,
+    2022071651,
+    2022071649,
+    2022071648,
+    2022071646,
+    2022071645,
+    2022071644,
+    2022071643,
+    2022071642,
+    2022071641,
+    2022071640,
+    2022071639,
+    2022071638,
+    2022071636,
+    2022071634,
+    2022071632,
+    12863924118,
+    2022071630,
+    2022071629,
+    10110430343,
+    2022071628,
+    2022071627,
+    12863924101,
+    12863924102,
+    2022071626,
+    12863924104,
+    12863924105,
+    12863924106,
+    1190672272
+  ],
+  "geometry": [
+    { "lat": -33.8655201, "lon": 151.2201539 },
+    { "lat": -33.8655031, "lon": 151.2201617 },
+    { "lat": -33.8652929, "lon": 151.2202588 },
+    { "lat": -33.8650051, "lon": 151.2205570 },
+    { "lat": -33.8649724, "lon": 151.2205909 },
+    { "lat": -33.8647802, "lon": 151.2207191 },
+    { "lat": -33.8646001, "lon": 151.2209231 },
+    { "lat": -33.8645399, "lon": 151.2209791 },
+    { "lat": -33.8644731, "lon": 151.2210201 },
+    { "lat": -33.8642500, "lon": 151.2210919 },
+    { "lat": -33.8639338, "lon": 151.2212204 },
+    { "lat": -33.8638923, "lon": 151.2212291 },
+    { "lat": -33.8638287, "lon": 151.2212425 },
+    { "lat": -33.8637617, "lon": 151.2212593 },
+    { "lat": -33.8637160, "lon": 151.2212771 },
+    { "lat": -33.8636612, "lon": 151.2213217 },
+    { "lat": -33.8636213, "lon": 151.2213619 },
+    { "lat": -33.8635716, "lon": 151.2214110 },
+    { "lat": -33.8634882, "lon": 151.2214984 },
+    { "lat": -33.8633402, "lon": 151.2215933 },
+    { "lat": -33.8633028, "lon": 151.2216108 },
+    { "lat": -33.8632517, "lon": 151.2216449 },
+    { "lat": -33.8631613, "lon": 151.2217362 },
+    { "lat": -33.8630608, "lon": 151.2218440 },
+    { "lat": -33.8630237, "lon": 151.2219141 },
+    { "lat": -33.8629907, "lon": 151.2220526 },
+    { "lat": -33.8629501, "lon": 151.2221668 },
+    { "lat": -33.8628500, "lon": 151.2223783 },
+    { "lat": -33.8627638, "lon": 151.2225220 },
+    { "lat": -33.8626683, "lon": 151.2226673 },
+    { "lat": -33.8625980, "lon": 151.2227519 },
+    { "lat": -33.8625490, "lon": 151.2227998 },
+    { "lat": -33.8624893, "lon": 151.2228446 },
+    { "lat": -33.8623832, "lon": 151.2229004 },
+    { "lat": -33.8623103, "lon": 151.2229244 },
+    { "lat": -33.8622414, "lon": 151.2229404 },
+    { "lat": -33.8621480, "lon": 151.2229458 },
+    { "lat": -33.8620173, "lon": 151.2229442 },
+    { "lat": -33.8618920, "lon": 151.2229343 },
+    { "lat": -33.8616959, "lon": 151.2229130 },
+    { "lat": -33.8614277, "lon": 151.2228769 },
+    { "lat": -33.8610804, "lon": 151.2228132 },
+    { "lat": -33.8609123, "lon": 151.2227921 },
+    { "lat": -33.8605296, "lon": 151.2227500 },
+    { "lat": -33.8602305, "lon": 151.2227188 },
+    { "lat": -33.8600872, "lon": 151.2227061 },
+    { "lat": -33.8599478, "lon": 151.2227014 },
+    { "lat": -33.8598279, "lon": 151.2226891 },
+    { "lat": -33.8596816, "lon": 151.2226737 },
+    { "lat": -33.8596671, "lon": 151.2226694 },
+    { "lat": -33.8596398, "lon": 151.2226607 },
+    { "lat": -33.8596146, "lon": 151.2226486 },
+    { "lat": -33.8595927, "lon": 151.2226340 },
+    { "lat": -33.8595737, "lon": 151.2226195 },
+    { "lat": -33.8595550, "lon": 151.2225998 },
+    { "lat": -33.8595279, "lon": 151.2225646 },
+    { "lat": -33.8595054, "lon": 151.2225324 },
+    { "lat": -33.8594860, "lon": 151.2224949 },
+    { "lat": -33.8594721, "lon": 151.2224598 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "highway": "footway",
+    "lit": "no",
+    "source:bicycle": "rsgnsw regulations, permissive",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1215905527,
+  "bounds": {
+    "minlat": -33.8627728,
+    "minlon": 151.2223777,
+    "maxlat": -33.8599499,
+    "maxlon": 151.2228341
+  },
+  "nodes": [
+    11265842408,
+    11265842398,
+    11265842407,
+    11265842436,
+    11265842425,
+    11265842395,
+    11265842435,
+    11265842421,
+    11265842438,
+    11265842412,
+    11265842400,
+    11265842397,
+    11265842423,
+    11265842433,
+    11265842396,
+    11265842409,
+    11265842404,
+    11265842430,
+    11265842426,
+    11265842417,
+    11265842402,
+    11265842411,
+    11265842434,
+    11265842439,
+    11265842437,
+    11265842401,
+    11265842428,
+    11265842431,
+    11265842427,
+    11265842424,
+    11265842394,
+    11265842420,
+    11265842432,
+    11265842408
+  ],
+  "geometry": [
+    { "lat": -33.8607058, "lon": 151.2224632 },
+    { "lat": -33.8606283, "lon": 151.2224321 },
+    { "lat": -33.8604964, "lon": 151.2224574 },
+    { "lat": -33.8602115, "lon": 151.2225582 },
+    { "lat": -33.8599979, "lon": 151.2225832 },
+    { "lat": -33.8599499, "lon": 151.2226045 },
+    { "lat": -33.8599614, "lon": 151.2226321 },
+    { "lat": -33.8599869, "lon": 151.2226429 },
+    { "lat": -33.8603163, "lon": 151.2226241 },
+    { "lat": -33.8606834, "lon": 151.2226169 },
+    { "lat": -33.8609428, "lon": 151.2226762 },
+    { "lat": -33.8611965, "lon": 151.2227713 },
+    { "lat": -33.8617894, "lon": 151.2227891 },
+    { "lat": -33.8622037, "lon": 151.2228341 },
+    { "lat": -33.8624698, "lon": 151.2227679 },
+    { "lat": -33.8625885, "lon": 151.2226648 },
+    { "lat": -33.8627028, "lon": 151.2225166 },
+    { "lat": -33.8627728, "lon": 151.2224237 },
+    { "lat": -33.8627721, "lon": 151.2223956 },
+    { "lat": -33.8627579, "lon": 151.2223802 },
+    { "lat": -33.8627403, "lon": 151.2223777 },
+    { "lat": -33.8626284, "lon": 151.2224852 },
+    { "lat": -33.8624871, "lon": 151.2225819 },
+    { "lat": -33.8623826, "lon": 151.2226315 },
+    { "lat": -33.8622039, "lon": 151.2226781 },
+    { "lat": -33.8621092, "lon": 151.2227165 },
+    { "lat": -33.8620424, "lon": 151.2227365 },
+    { "lat": -33.8619643, "lon": 151.2227241 },
+    { "lat": -33.8617821, "lon": 151.2226409 },
+    { "lat": -33.8616493, "lon": 151.2226115 },
+    { "lat": -33.8614501, "lon": 151.2225978 },
+    { "lat": -33.8613019, "lon": 151.2225833 },
+    { "lat": -33.8608762, "lon": 151.2224928 },
+    { "lat": -33.8607058, "lon": 151.2224632 }
+  ],
+  "tags": {
+    "natural": "scrub"
+  }
+},
+{
+  "type": "way",
+  "id": 1215905528,
+  "bounds": {
+    "minlat": -33.8613128,
+    "minlon": 151.2223859,
+    "maxlat": -33.8611098,
+    "maxlon": 151.2225231
+  },
+  "nodes": [
+    11265842414,
+    11265842418,
+    11265842419,
+    11265842429,
+    11265842410,
+    11265842416,
+    11265842406,
+    11265842414
+  ],
+  "geometry": [
+    { "lat": -33.8613035, "lon": 151.2225231 },
+    { "lat": -33.8611572, "lon": 151.2224769 },
+    { "lat": -33.8611098, "lon": 151.2224628 },
+    { "lat": -33.8611127, "lon": 151.2224030 },
+    { "lat": -33.8611656, "lon": 151.2223859 },
+    { "lat": -33.8612962, "lon": 151.2224248 },
+    { "lat": -33.8613128, "lon": 151.2224816 },
+    { "lat": -33.8613035, "lon": 151.2225231 }
+  ],
+  "tags": {
+    "natural": "scrub"
+  }
+},
+{
+  "type": "way",
+  "id": 1225537526,
+  "bounds": {
+    "minlat": -33.8597227,
+    "minlon": 151.2225038,
+    "maxlat": -33.8596802,
+    "maxlon": 151.2225416
+  },
+  "nodes": [
+    11365121268,
+    12863923000,
+    10110430346,
+    12863922999,
+    12863922997,
+    10110430347,
+    12863922998,
+    10110430344
+  ],
+  "geometry": [
+    { "lat": -33.8596802, "lon": 151.2225416 },
+    { "lat": -33.8596847, "lon": 151.2225256 },
+    { "lat": -33.8596887, "lon": 151.2225163 },
+    { "lat": -33.8596950, "lon": 151.2225102 },
+    { "lat": -33.8597015, "lon": 151.2225063 },
+    { "lat": -33.8597093, "lon": 151.2225038 },
+    { "lat": -33.8597152, "lon": 151.2225047 },
+    { "lat": -33.8597227, "lon": 151.2225073 }
+  ],
+  "tags": {
+    "handrail": "no",
+    "highway": "steps",
+    "incline": "up",
+    "ramp": "no",
+    "step_count": "17",
+    "surface": "paving_stones",
+    "tactile_paving": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1225537527,
+  "bounds": {
+    "minlat": -33.8596751,
+    "minlon": 151.2226017,
+    "maxlat": -33.8596726,
+    "maxlon": 151.2226234
+  },
+  "nodes": [
+    11365195071,
+    1190672304
+  ],
+  "geometry": [
+    { "lat": -33.8596726, "lon": 151.2226234 },
+    { "lat": -33.8596751, "lon": 151.2226017 }
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1225537528,
+  "bounds": {
+    "minlat": -33.8608328,
+    "minlon": 151.2222498,
+    "maxlat": -33.8606366,
+    "maxlon": 151.2224201
+  },
+  "nodes": [
+    11365195081,
+    11365195072,
+    11365195074,
+    11365195077,
+    11365195080,
+    11365195081
+  ],
+  "geometry": [
+    { "lat": -33.8607826, "lon": 151.2222498 },
+    { "lat": -33.8608328, "lon": 151.2223409 },
+    { "lat": -33.8608313, "lon": 151.2224201 },
+    { "lat": -33.8606566, "lon": 151.2223759 },
+    { "lat": -33.8606366, "lon": 151.2222583 },
+    { "lat": -33.8607826, "lon": 151.2222498 }
+  ],
+  "tags": {
+    "natural": "wood"
+  }
+},
+{
+  "type": "way",
+  "id": 1225538302,
+  "bounds": {
+    "minlat": -33.8606918,
+    "minlon": 151.2212787,
+    "maxlat": -33.8601754,
+    "maxlon": 151.2214814
+  },
+  "nodes": [
+    11365188510,
+    11365188513,
+    11365188508,
+    11365188509,
+    11365188521,
+    11365188520,
+    11365188516,
+    11365188519,
+    11365188507,
+    11365188514,
+    11365188510
+  ],
+  "geometry": [
+    { "lat": -33.8601943, "lon": 151.2214814 },
+    { "lat": -33.8604144, "lon": 151.2214795 },
+    { "lat": -33.8605372, "lon": 151.2214751 },
+    { "lat": -33.8606376, "lon": 151.2214212 },
+    { "lat": -33.8606860, "lon": 151.2213584 },
+    { "lat": -33.8606918, "lon": 151.2213082 },
+    { "lat": -33.8606705, "lon": 151.2212787 },
+    { "lat": -33.8601965, "lon": 151.2213923 },
+    { "lat": -33.8601754, "lon": 151.2214110 },
+    { "lat": -33.8601761, "lon": 151.2214526 },
+    { "lat": -33.8601943, "lon": 151.2214814 }
+  ],
+  "tags": {
+    "natural": "wood"
+  }
+},
+{
+  "type": "way",
+  "id": 1240916084,
+  "bounds": {
+    "minlat": -33.8596751,
+    "minlon": 151.2224598,
+    "maxlat": -33.8594721,
+    "maxlon": 151.2226017
+  },
+  "nodes": [
+    1190672272,
+    12863924107,
+    11365195076,
+    1190672304
+  ],
+  "geometry": [
+    { "lat": -33.8594721, "lon": 151.2224598 },
+    { "lat": -33.8595614, "lon": 151.2225364 },
+    { "lat": -33.8595957, "lon": 151.2225626 },
+    { "lat": -33.8596751, "lon": 151.2226017 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "highway": "footway",
+    "source": "nearmap",
+    "source:bicycle": "rsgnsw regulations, permissive",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1240916085,
+  "bounds": {
+    "minlat": -33.8594721,
+    "minlon": 151.2223366,
+    "maxlat": -33.8594105,
+    "maxlon": 151.2224598
+  },
+  "nodes": [
+    1650823272,
+    1190672360,
+    1190672272
+  ],
+  "geometry": [
+    { "lat": -33.8594105, "lon": 151.2223366 },
+    { "lat": -33.8594229, "lon": 151.2223666 },
+    { "lat": -33.8594721, "lon": 151.2224598 }
+  ],
+  "tags": {
+    "bicycle": "no",
+    "highway": "footway",
+    "source": "nearmap",
+    "source:bicycle": "rsgnsw regulations, permissive",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1270293094,
+  "bounds": {
+    "minlat": -33.8593535,
+    "minlon": 151.2219059,
+    "maxlat": -33.8593063,
+    "maxlon": 151.2222096
+  },
+  "nodes": [
+    11794821599,
+    11794821598,
+    11794821602,
+    11794821601,
+    11794821597,
+    11794821600
+  ],
+  "geometry": [
+    { "lat": -33.8593535, "lon": 151.2222096 },
+    { "lat": -33.8593235, "lon": 151.2221277 },
+    { "lat": -33.8593100, "lon": 151.2220580 },
+    { "lat": -33.8593063, "lon": 151.2219894 },
+    { "lat": -33.8593093, "lon": 151.2219417 },
+    { "lat": -33.8593175, "lon": 151.2219059 }
+  ],
+  "tags": {
+    "barrier": "fence",
+    "fence_type": "pole"
+  }
+},
+{
+  "type": "way",
+  "id": 1311145086,
+  "bounds": {
+    "minlat": -33.8595901,
+    "minlon": 151.2217779,
+    "maxlat": -33.8594226,
+    "maxlon": 151.2219393
+  },
+  "nodes": [
+    12136890591,
+    12136743834,
+    12136743828,
+    12136743830,
+    12136743837,
+    12136743850,
+    12136743836,
+    12136743842,
+    12136743831,
+    12136743838
+  ],
+  "geometry": [
+    { "lat": -33.8595901, "lon": 151.2218292 },
+    { "lat": -33.8595517, "lon": 151.2217779 },
+    { "lat": -33.8594938, "lon": 151.2218122 },
+    { "lat": -33.8594315, "lon": 151.2218491 },
+    { "lat": -33.8594232, "lon": 151.2218638 },
+    { "lat": -33.8594226, "lon": 151.2218880 },
+    { "lat": -33.8594316, "lon": 151.2219109 },
+    { "lat": -33.8594456, "lon": 151.2219300 },
+    { "lat": -33.8594647, "lon": 151.2219377 },
+    { "lat": -33.8594816, "lon": 151.2219393 }
+  ],
+  "tags": {
+    "barrier": "fence",
+    "fence_type": "post_and_rail"
+  }
+},
+{
+  "type": "way",
+  "id": 1311157527,
+  "bounds": {
+    "minlat": -33.8595901,
+    "minlon": 151.2217779,
+    "maxlat": -33.8594226,
+    "maxlon": 151.2219393
+  },
+  "nodes": [
+    12136743834,
+    12136743828,
+    12136743830,
+    12136743837,
+    12136743850,
+    12136743836,
+    12136743842,
+    12136743831,
+    12136743838,
+    12136743835,
+    12136743845,
+    12136890590,
+    12121035263,
+    12136890591,
+    12136743834
+  ],
+  "geometry": [
+    { "lat": -33.8595517, "lon": 151.2217779 },
+    { "lat": -33.8594938, "lon": 151.2218122 },
+    { "lat": -33.8594315, "lon": 151.2218491 },
+    { "lat": -33.8594232, "lon": 151.2218638 },
+    { "lat": -33.8594226, "lon": 151.2218880 },
+    { "lat": -33.8594316, "lon": 151.2219109 },
+    { "lat": -33.8594456, "lon": 151.2219300 },
+    { "lat": -33.8594647, "lon": 151.2219377 },
+    { "lat": -33.8594816, "lon": 151.2219393 },
+    { "lat": -33.8595046, "lon": 151.2219306 },
+    { "lat": -33.8595605, "lon": 151.2218963 },
+    { "lat": -33.8595864, "lon": 151.2218790 },
+    { "lat": -33.8595890, "lon": 151.2218527 },
+    { "lat": -33.8595901, "lon": 151.2218292 },
+    { "lat": -33.8595517, "lon": 151.2217779 }
+  ],
+  "tags": {
+    "area": "yes",
+    "highway": "pedestrian",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1311626353,
+  "bounds": {
+    "minlat": -33.8612485,
+    "minlon": 151.2213667,
+    "maxlat": -33.8594043,
+    "maxlon": 151.2218341
+  },
+  "nodes": [
+    12140866481,
+    12140866491,
+    12140866486,
+    12140866478,
+    12140866485,
+    12140866479,
+    12140866489,
+    13179243708,
+    13179134998,
+    13179243712,
+    13179243701,
+    13179243711,
+    13179243709,
+    13179134995,
+    13179243707,
+    13179243704,
+    13179134999,
+    13179134996
+  ],
+  "geometry": [
+    { "lat": -33.8594043, "lon": 151.2218341 },
+    { "lat": -33.8594929, "lon": 151.2217801 },
+    { "lat": -33.8595351, "lon": 151.2216720 },
+    { "lat": -33.8595757, "lon": 151.2216176 },
+    { "lat": -33.8596054, "lon": 151.2215915 },
+    { "lat": -33.8597151, "lon": 151.2215263 },
+    { "lat": -33.8598006, "lon": 151.2215211 },
+    { "lat": -33.8601529, "lon": 151.2214950 },
+    { "lat": -33.8604344, "lon": 151.2214968 },
+    { "lat": -33.8605237, "lon": 151.2214946 },
+    { "lat": -33.8605833, "lon": 151.2214843 },
+    { "lat": -33.8606474, "lon": 151.2214607 },
+    { "lat": -33.8607195, "lon": 151.2214113 },
+    { "lat": -33.8607779, "lon": 151.2213804 },
+    { "lat": -33.8608048, "lon": 151.2213700 },
+    { "lat": -33.8608470, "lon": 151.2213667 },
+    { "lat": -33.8612048, "lon": 151.2213806 },
+    { "lat": -33.8612485, "lon": 151.2213757 }
+  ],
+  "tags": {
+    "barrier": "fence",
+    "fence_type": "post_and_rail"
+  }
+},
+{
+  "type": "way",
+  "id": 1316245198,
+  "bounds": {
+    "minlat": -33.8603008,
+    "minlon": 151.2222723,
+    "maxlat": -33.8602793,
+    "maxlon": 151.2224421
+  },
+  "nodes": [
+    12182939708,
+    12182939707
+  ],
+  "geometry": [
+    { "lat": -33.8603008, "lon": 151.2224421 },
+    { "lat": -33.8602793, "lon": 151.2222723 }
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "grass"
+  }
+},
+{
+  "type": "way",
+  "id": 1316245199,
+  "bounds": {
+    "minlat": -33.8603069,
+    "minlon": 151.2224421,
+    "maxlat": -33.8603008,
+    "maxlon": 151.2224902
+  },
+  "nodes": [
+    12182939706,
+    12182939708
+  ],
+  "geometry": [
+    { "lat": -33.8603069, "lon": 151.2224902 },
+    { "lat": -33.8603008, "lon": 151.2224421 }
+  ],
+  "tags": {
+    "highway": "steps"
+  }
+},
+{
+  "type": "way",
+  "id": 1389711663,
+  "bounds": {
+    "minlat": -33.8596696,
+    "minlon": 151.2226486,
+    "maxlat": -33.8596671,
+    "maxlon": 151.2226694
+  },
+  "nodes": [
+    10110430343,
+    12863924103
+  ],
+  "geometry": [
+    { "lat": -33.8596671, "lon": 151.2226694 },
+    { "lat": -33.8596696, "lon": 151.2226486 }
+  ],
+  "tags": {
+    "check_date:handrail": "2023-01-04",
+    "handrail": "yes",
+    "highway": "footway",
+    "incline": "up",
+    "ramp": "no",
+    "step_count": "3",
+    "surface": "paving_stones",
+    "tactile_paving": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1389711664,
+  "bounds": {
+    "minlat": -33.8598898,
+    "minlon": 151.2225711,
+    "maxlat": -33.8598890,
+    "maxlon": 151.2225779
+  },
+  "nodes": [
+    11216867718,
+    11005197973
+  ],
+  "geometry": [
+    { "lat": -33.8598898, "lon": 151.2225711 },
+    { "lat": -33.8598890, "lon": 151.2225779 }
+  ],
+  "tags": {
+    "bicycle": "yes",
+    "handrail": "yes",
+    "highway": "footway",
+    "incline": "down",
+    "ramp": "no",
+    "source": "nearmap",
+    "source:bicycle": "rsgnsw regulations, permissive",
+    "step_count": "2",
+    "surface": "asphalt",
+    "tactile_paving": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1420273184,
+  "bounds": {
+    "minlat": -33.8613220,
+    "minlon": 151.2211542,
+    "maxlat": -33.8612278,
+    "maxlon": 151.2215978
+  },
+  "nodes": [
+    13051005549,
+    1190672351,
+    1189725284
+  ],
+  "geometry": [
+    { "lat": -33.8613220, "lon": 151.2215978 },
+    { "lat": -33.8612781, "lon": 151.2213850 },
+    { "lat": -33.8612278, "lon": 151.2211542 }
+  ],
+  "tags": {
+    "access": "yes",
+    "covered": "no",
+    "handrail": "no",
+    "highway": "steps",
+    "incline": "down",
+    "indoor": "no",
+    "lit": "yes",
+    "name": "Fleet Steps",
+    "ramp": "no",
+    "source:name": "knowledge",
+    "step_count": "107",
+    "surface": "concrete",
+    "tactile_paving": "no",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1420273185,
+  "bounds": {
+    "minlat": -33.8625641,
+    "minlon": 151.2212046,
+    "maxlat": -33.8599392,
+    "maxlon": 151.2218054
+  },
+  "nodes": [
+    573234998,
+    13051005541,
+    13051005532,
+    13051005533,
+    13051005535,
+    13051005538,
+    13051005546,
+    13051005537,
+    13051005544,
+    13051005531,
+    13051005536,
+    13051005545,
+    13051005543,
+    2041295249
+  ],
+  "geometry": [
+    { "lat": -33.8625641, "lon": 151.2212046 },
+    { "lat": -33.8625214, "lon": 151.2212483 },
+    { "lat": -33.8622005, "lon": 151.2213364 },
+    { "lat": -33.8617189, "lon": 151.2214940 },
+    { "lat": -33.8613927, "lon": 151.2215937 },
+    { "lat": -33.8613834, "lon": 151.2216162 },
+    { "lat": -33.8613290, "lon": 151.2216315 },
+    { "lat": -33.8612783, "lon": 151.2216443 },
+    { "lat": -33.8612591, "lon": 151.2216247 },
+    { "lat": -33.8609880, "lon": 151.2216993 },
+    { "lat": -33.8607223, "lon": 151.2217503 },
+    { "lat": -33.8603060, "lon": 151.2217985 },
+    { "lat": -33.8600834, "lon": 151.2218054 },
+    { "lat": -33.8599392, "lon": 151.2217970 }
+  ],
+  "tags": {
+    "footway": "sidewalk",
+    "highway": "footway",
+    "lit": "yes",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1420273576,
+  "bounds": {
+    "minlat": -33.8607543,
+    "minlon": 151.2222207,
+    "maxlat": -33.8607443,
+    "maxlon": 151.2222210
+  },
+  "nodes": [
+    10110430363,
+    13051006399
+  ],
+  "geometry": [
+    { "lat": -33.8607443, "lon": 151.2222207 },
+    { "lat": -33.8607543, "lon": 151.2222210 }
+  ],
+  "tags": {
+    "handrail": "no",
+    "highway": "steps",
+    "surface": "rock"
+  }
+},
+{
+  "type": "way",
+  "id": 1420273577,
+  "bounds": {
+    "minlat": -33.8615169,
+    "minlon": 151.2222237,
+    "maxlat": -33.8608467,
+    "maxlon": 151.2223799
+  },
+  "nodes": [
+    13051006397,
+    10110430364,
+    10110430365,
+    13057069238,
+    10110430366,
+    11265842405,
+    13051005552
+  ],
+  "geometry": [
+    { "lat": -33.8608467, "lon": 151.2222237 },
+    { "lat": -33.8609641, "lon": 151.2222271 },
+    { "lat": -33.8612128, "lon": 151.2222498 },
+    { "lat": -33.8613177, "lon": 151.2222783 },
+    { "lat": -33.8613994, "lon": 151.2223051 },
+    { "lat": -33.8615169, "lon": 151.2223624 },
+    { "lat": -33.8615117, "lon": 151.2223799 }
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1420273578,
+  "bounds": {
+    "minlat": -33.8608467,
+    "minlon": 151.2222210,
+    "maxlat": -33.8607543,
+    "maxlon": 151.2222237
+  },
+  "nodes": [
+    13051006399,
+    13051006397
+  ],
+  "geometry": [
+    { "lat": -33.8607543, "lon": 151.2222210 },
+    { "lat": -33.8608467, "lon": 151.2222237 }
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "rock"
+  }
+},
+{
+  "type": "way",
+  "id": 1420833219,
+  "bounds": {
+    "minlat": -33.8606412,
+    "minlon": 151.2222310,
+    "maxlat": -33.8606056,
+    "maxlon": 151.2223216
+  },
+  "nodes": [
+    13057069218,
+    13057069231
+  ],
+  "geometry": [
+    { "lat": -33.8606056, "lon": 151.2222310 },
+    { "lat": -33.8606412, "lon": 151.2223216 }
+  ],
+  "tags": {
+    "highway": "path",
+    "surface": "grass"
+  }
+},
+{
+  "type": "way",
+  "id": 1420833220,
+  "bounds": {
+    "minlat": -33.8606796,
+    "minlon": 151.2223216,
+    "maxlat": -33.8606412,
+    "maxlon": 151.2224035
+  },
+  "nodes": [
+    13057069231,
+    13057069221,
+    13057069242,
+    12863924121
+  ],
+  "geometry": [
+    { "lat": -33.8606412, "lon": 151.2223216 },
+    { "lat": -33.8606586, "lon": 151.2223311 },
+    { "lat": -33.8606669, "lon": 151.2223499 },
+    { "lat": -33.8606796, "lon": 151.2224035 }
+  ],
+  "tags": {
+    "highway": "path",
+    "surface": "woodchips"
+  }
+},
+{
+  "type": "way",
+  "id": 1420834375,
+  "bounds": {
+    "minlat": -33.8600819,
+    "minlon": 151.2222814,
+    "maxlat": -33.8600023,
+    "maxlon": 151.2223246
+  },
+  "nodes": [
+    13057097002,
+    13057050798,
+    13057050792,
+    13057050800,
+    13057097002
+  ],
+  "geometry": [
+    { "lat": -33.8600023, "lon": 151.2222814 },
+    { "lat": -33.8600234, "lon": 151.2223246 },
+    { "lat": -33.8600819, "lon": 151.2222934 },
+    { "lat": -33.8600398, "lon": 151.2222876 },
+    { "lat": -33.8600023, "lon": 151.2222814 }
+  ],
+  "tags": {
+    "leisure": "garden"
+  }
+},
+{
+  "type": "way",
+  "id": 1420834376,
+  "bounds": {
+    "minlat": -33.8599294,
+    "minlon": 151.2218090,
+    "maxlat": -33.8598425,
+    "maxlon": 151.2219018
+  },
+  "nodes": [
+    13057050796,
+    13057050787,
+    13057097013,
+    13057097005,
+    13057050791,
+    13057050799,
+    13057050796
+  ],
+  "geometry": [
+    { "lat": -33.8598425, "lon": 151.2219018 },
+    { "lat": -33.8598471, "lon": 151.2218510 },
+    { "lat": -33.8598456, "lon": 151.2218090 },
+    { "lat": -33.8599277, "lon": 151.2218147 },
+    { "lat": -33.8599294, "lon": 151.2218317 },
+    { "lat": -33.8598868, "lon": 151.2218610 },
+    { "lat": -33.8598425, "lon": 151.2219018 }
+  ],
+  "tags": {
+    "leisure": "garden"
+  }
+},
+{
+  "type": "way",
+  "id": 1427257019,
+  "bounds": {
+    "minlat": -33.8592439,
+    "minlon": 151.2218776,
+    "maxlat": -33.8592088,
+    "maxlon": 151.2218830
+  },
+  "nodes": [
+    13120713660,
+    10110430342
+  ],
+  "geometry": [
+    { "lat": -33.8592088, "lon": 151.2218830 },
+    { "lat": -33.8592439, "lon": 151.2218776 }
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1434700528,
+  "bounds": {
+    "minlat": -33.8600310,
+    "minlon": 151.2223624,
+    "maxlat": -33.8599910,
+    "maxlon": 151.2224006
+  },
+  "nodes": [
+    13186735843,
+    13186735839,
+    13186735842,
+    13186735844,
+    13186735843
+  ],
+  "geometry": [
+    { "lat": -33.8599910, "lon": 151.2223774 },
+    { "lat": -33.8599983, "lon": 151.2224006 },
+    { "lat": -33.8600310, "lon": 151.2223856 },
+    { "lat": -33.8600237, "lon": 151.2223624 },
+    { "lat": -33.8599910, "lon": 151.2223774 }
+  ],
+  "tags": {
+    "building": "yes",
+    "building:levels": "1"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030021,
+  "bounds": {
+    "minlat": -33.8526595,
+    "minlon": 151.2181706,
+    "maxlat": -33.8522926,
+    "maxlon": 151.2188938
+  },
+  "nodes": [
+    12508965868,
+    12508965867,
+    12508965866,
+    12508965865,
+    12508965864,
+    12508965863,
+    12508965862,
+    12508965830,
+    12508965831,
+    12508965832,
+    12508965873,
+    12508965833,
+    12508965834,
+    12508965835,
+    12508965836,
+    12508965837,
+    12508965838,
+    12508965839,
+    12508965845,
+    12508965840,
+    12508965841,
+    12508965842
+  ],
+  "geometry": [
+    { "lat": -33.8522926, "lon": 151.2181706 },
+    { "lat": -33.8523142, "lon": 151.2182024 },
+    { "lat": -33.8523279, "lon": 151.2182214 },
+    { "lat": -33.8523390, "lon": 151.2182336 },
+    { "lat": -33.8523540, "lon": 151.2182437 },
+    { "lat": -33.8523679, "lon": 151.2182486 },
+    { "lat": -33.8523813, "lon": 151.2182569 },
+    { "lat": -33.8523904, "lon": 151.2182820 },
+    { "lat": -33.8524215, "lon": 151.2182685 },
+    { "lat": -33.8525197, "lon": 151.2182588 },
+    { "lat": -33.8525809, "lon": 151.2183671 },
+    { "lat": -33.8526081, "lon": 151.2184152 },
+    { "lat": -33.8526283, "lon": 151.2185308 },
+    { "lat": -33.8526147, "lon": 151.2185743 },
+    { "lat": -33.8526228, "lon": 151.2186187 },
+    { "lat": -33.8526595, "lon": 151.2187255 },
+    { "lat": -33.8525392, "lon": 151.2187994 },
+    { "lat": -33.8524754, "lon": 151.2188265 },
+    { "lat": -33.8524487, "lon": 151.2188561 },
+    { "lat": -33.8524425, "lon": 151.2188630 },
+    { "lat": -33.8524018, "lon": 151.2188892 },
+    { "lat": -33.8523814, "lon": 151.2188938 }
+  ],
+  "tags": {
+    "barrier": "retaining_wall"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030024,
+  "bounds": {
+    "minlat": -33.8526233,
+    "minlon": 151.2185303,
+    "maxlat": -33.8523599,
+    "maxlon": 151.2188221
+  },
+  "nodes": [
+    12508965849,
+    12508965850,
+    12508965851,
+    12508965852,
+    12508965853,
+    12508965854,
+    12508965855,
+    12508965856,
+    12508965857
+  ],
+  "geometry": [
+    { "lat": -33.8525787, "lon": 151.2185303 },
+    { "lat": -33.8526185, "lon": 151.2186537 },
+    { "lat": -33.8526184, "lon": 151.2187180 },
+    { "lat": -33.8526233, "lon": 151.2187338 },
+    { "lat": -33.8525406, "lon": 151.2187792 },
+    { "lat": -33.8524114, "lon": 151.2188218 },
+    { "lat": -33.8523859, "lon": 151.2188221 },
+    { "lat": -33.8523720, "lon": 151.2188117 },
+    { "lat": -33.8523599, "lon": 151.2187967 }
+  ],
+  "tags": {
+    "barrier": "retaining_wall"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030028,
+  "bounds": {
+    "minlat": -33.8526101,
+    "minlon": 151.2183543,
+    "maxlat": -33.8525809,
+    "maxlon": 151.2183710
+  },
+  "nodes": [
+    12508965873,
+    12508965874,
+    12508965875
+  ],
+  "geometry": [
+    { "lat": -33.8525809, "lon": 151.2183671 },
+    { "lat": -33.8525913, "lon": 151.2183543 },
+    { "lat": -33.8526101, "lon": 151.2183710 }
+  ],
+  "tags": {
+    "access": "private",
+    "highway": "steps"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030046,
+  "bounds": {
+    "minlat": -33.8526223,
+    "minlon": 151.2181475,
+    "maxlat": -33.8524329,
+    "maxlon": 151.2183785
+  },
+  "nodes": [
+    12508965952,
+    12508965954,
+    12508965955,
+    12508965956,
+    12508965957,
+    12508965958,
+    12508965959,
+    12508965960,
+    12508965961,
+    12508965962,
+    12508965875
+  ],
+  "geometry": [
+    { "lat": -33.8524329, "lon": 151.2181475 },
+    { "lat": -33.8524881, "lon": 151.2182224 },
+    { "lat": -33.8525093, "lon": 151.2182391 },
+    { "lat": -33.8525210, "lon": 151.2182522 },
+    { "lat": -33.8525691, "lon": 151.2183272 },
+    { "lat": -33.8525792, "lon": 151.2183297 },
+    { "lat": -33.8525864, "lon": 151.2183311 },
+    { "lat": -33.8525927, "lon": 151.2183337 },
+    { "lat": -33.8526223, "lon": 151.2183745 },
+    { "lat": -33.8526173, "lon": 151.2183785 },
+    { "lat": -33.8526101, "lon": 151.2183710 }
+  ],
+  "tags": {
+    "access": "private",
+    "highway": "footway"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030054,
+  "bounds": {
+    "minlat": -33.8526123,
+    "minlon": 151.2187033,
+    "maxlat": -33.8523633,
+    "maxlon": 151.2188085
+  },
+  "nodes": [
+    12508965976,
+    12508965997,
+    12508965977,
+    12508965978,
+    12508965979,
+    12508965980,
+    12508965981,
+    12508965982,
+    12508965983,
+    12508965984,
+    12508965985
+  ],
+  "geometry": [
+    { "lat": -33.8523633, "lon": 151.2187731 },
+    { "lat": -33.8523676, "lon": 151.2187835 },
+    { "lat": -33.8523695, "lon": 151.2187882 },
+    { "lat": -33.8523780, "lon": 151.2187994 },
+    { "lat": -33.8523893, "lon": 151.2188057 },
+    { "lat": -33.8524001, "lon": 151.2188085 },
+    { "lat": -33.8524195, "lon": 151.2188071 },
+    { "lat": -33.8525673, "lon": 151.2187557 },
+    { "lat": -33.8526123, "lon": 151.2187298 },
+    { "lat": -33.8526089, "lon": 151.2187154 },
+    { "lat": -33.8526088, "lon": 151.2187033 }
+  ],
+  "tags": {
+    "access": "private",
+    "highway": "footway"
+  }
+},
+{
+  "type": "way",
+  "id": 1427257018,
+  "bounds": {
+    "minlat": -33.8592088,
+    "minlon": 151.2218830,
+    "maxlat": -33.8590891,
+    "maxlon": 151.2219432
+  },
+  "nodes": [
+    13120713661,
+    13120713660
+  ],
+  "geometry": [
+    { "lat": -33.8590891, "lon": 151.2219432 },
+    { "lat": -33.8592088, "lon": 151.2218830 }
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 430250823,
+  "bounds": {
+    "minlat": -33.8551845,
+    "minlon": 151.2254459,
+    "maxlat": -33.8548211,
+    "maxlon": 151.2259154
+  },
+  "nodes": [
+    1642684168,
+    4295253721,
+    4295253723,
+    4295253720,
+    4295253719,
+    4295253718,
+    4295253717,
+    4295253711,
+    4295253712,
+    4295253713,
+    4295253714,
+    4295253715,
+    4295253716,
+    12270868997,
+    3008156841
+  ],
+  "geometry": [
+    { "lat": -33.8551845, "lon": 151.2254574 },
+    { "lat": -33.8551138, "lon": 151.2254459 },
+    { "lat": -33.8550958, "lon": 151.2255102 },
+    { "lat": -33.8550480, "lon": 151.2256090 },
+    { "lat": -33.8549701, "lon": 151.2256989 },
+    { "lat": -33.8549181, "lon": 151.2257614 },
+    { "lat": -33.8548813, "lon": 151.2258064 },
+    { "lat": -33.8548441, "lon": 151.2258421 },
+    { "lat": -33.8548500, "lon": 151.2258525 },
+    { "lat": -33.8548536, "lon": 151.2258674 },
+    { "lat": -33.8548519, "lon": 151.2258858 },
+    { "lat": -33.8548503, "lon": 151.2258991 },
+    { "lat": -33.8548432, "lon": 151.2259102 },
+    { "lat": -33.8548352, "lon": 151.2259154 },
+    { "lat": -33.8548211, "lon": 151.2259109 }
+  ],
+  "tags": {
+    "barrier": "retaining_wall"
+  }
+},
+{
+  "type": "way",
+  "id": 648312954,
+  "bounds": {
+    "minlat": -33.8547005,
+    "minlon": 151.2254413,
+    "maxlat": -33.8546041,
+    "maxlon": 151.2256039
+  },
+  "nodes": [
+    11881164961,
+    6086844049
+  ],
+  "geometry": [
+    { "lat": -33.8546041, "lon": 151.2256039 },
+    { "lat": -33.8547005, "lon": 151.2254413 }
+  ],
+  "tags": {
+    "bridge": "yes",
+    "highway": "footway",
+    "incline": "down",
+    "layer": "1",
+    "surface": "wood"
+  }
+},
+{
+  "type": "way",
+  "id": 1279890011,
+  "bounds": {
+    "minlat": -33.8547849,
+    "minlon": 151.2254190,
+    "maxlat": -33.8547005,
+    "maxlon": 151.2254812
+  },
+  "nodes": [
+    5601138054,
+    11881164964,
+    6086844049
+  ],
+  "geometry": [
+    { "lat": -33.8547849, "lon": 151.2254812 },
+    { "lat": -33.8547134, "lon": 151.2254190 },
+    { "lat": -33.8547005, "lon": 151.2254413 }
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "metal"
+  }
+},
+{
+  "type": "way",
+  "id": 1279890012,
+  "bounds": {
+    "minlat": -33.8546041,
+    "minlon": 151.2254320,
+    "maxlat": -33.8545298,
+    "maxlon": 151.2256269
+  },
+  "nodes": [
+    6086844048,
+    11881164967,
+    11881164966,
+    11881164965,
+    11881164961
+  ],
+  "geometry": [
+    { "lat": -33.8545497, "lon": 151.2254320 },
+    { "lat": -33.8545922, "lon": 151.2254697 },
+    { "lat": -33.8545298, "lon": 151.2255735 },
+    { "lat": -33.8545902, "lon": 151.2256269 },
+    { "lat": -33.8546041, "lon": 151.2256039 }
+  ],
+  "tags": {
+    "highway": "footway"
+  }
+},
+{
+  "type": "way",
+  "id": 1279890013,
+  "bounds": {
+    "minlat": -33.8549960,
+    "minlon": 151.2252643,
+    "maxlat": -33.8546916,
+    "maxlon": 151.2257508
+  },
+  "nodes": [
+    11881179369,
+    11881179370,
+    11881164968
+  ],
+  "geometry": [
+    { "lat": -33.8546916, "lon": 151.2257508 },
+    { "lat": -33.8548328, "lon": 151.2255252 },
+    { "lat": -33.8549960, "lon": 151.2252643 }
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1279890014,
+  "bounds": {
+    "minlat": -33.8548328,
+    "minlon": 151.2254812,
+    "maxlat": -33.8547849,
+    "maxlon": 151.2255252
+  },
+  "nodes": [
+    5601138054,
+    11881179370
+  ],
+  "geometry": [
+    { "lat": -33.8547849, "lon": 151.2254812 },
+    { "lat": -33.8548328, "lon": 151.2255252 }
+  ],
+  "tags": {
+    "highway": "footway",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1279890015,
+  "bounds": {
+    "minlat": -33.8549457,
+    "minlon": 151.2256041,
+    "maxlat": -33.8549190,
+    "maxlon": 151.2256379
+  },
+  "nodes": [
+    11881179371,
+    11881179372,
+    11881179373,
+    11881179374,
+    11881179371
+  ],
+  "geometry": [
+    { "lat": -33.8549353, "lon": 151.2256041 },
+    { "lat": -33.8549457, "lon": 151.2256148 },
+    { "lat": -33.8549295, "lon": 151.2256379 },
+    { "lat": -33.8549190, "lon": 151.2256272 },
+    { "lat": -33.8549353, "lon": 151.2256041 }
+  ],
+  "tags": {
+    "building": "service"
+  }
+},
+{
+  "type": "way",
+  "id": 1326239995,
+  "bounds": {
+    "minlat": -33.8552384,
+    "minlon": 151.2253261,
+    "maxlat": -33.8551845,
+    "maxlon": 151.2254574
+  },
+  "nodes": [
+    6373217676,
+    4295253742,
+    4295253741,
+    4001641080,
+    4295253740,
+    4001641076,
+    4295253738,
+    4295253737,
+    4295253736,
+    4295253735,
+    4295253734,
+    4295253733,
+    1642684168
+  ],
+  "geometry": [
+    { "lat": -33.8551919, "lon": 151.2253261 },
+    { "lat": -33.8552044, "lon": 151.2253317 },
+    { "lat": -33.8552172, "lon": 151.2253415 },
+    { "lat": -33.8552273, "lon": 151.2253522 },
+    { "lat": -33.8552351, "lon": 151.2253648 },
+    { "lat": -33.8552384, "lon": 151.2253801 },
+    { "lat": -33.8552375, "lon": 151.2254023 },
+    { "lat": -33.8552346, "lon": 151.2254198 },
+    { "lat": -33.8552258, "lon": 151.2254374 },
+    { "lat": -33.8552159, "lon": 151.2254477 },
+    { "lat": -33.8552048, "lon": 151.2254533 },
+    { "lat": -33.8551928, "lon": 151.2254554 },
+    { "lat": -33.8551845, "lon": 151.2254574 }
+  ],
+  "tags": {
+    "barrier": "retaining_wall"
+  }
+},
+{
+  "type": "way",
+  "id": 1326239996,
+  "bounds": {
+    "minlat": -33.8551919,
+    "minlon": 151.2251867,
+    "maxlat": -33.8551444,
+    "maxlon": 151.2253261
+  },
+  "nodes": [
+    6373217669,
+    6373217670,
+    6373217671,
+    6373217672,
+    6373217673,
+    6373217674,
+    6373217675,
+    6373217676
+  ],
+  "geometry": [
+    { "lat": -33.8551444, "lon": 151.2251867 },
+    { "lat": -33.8551506, "lon": 151.2251925 },
+    { "lat": -33.8551755, "lon": 151.2252199 },
+    { "lat": -33.8551661, "lon": 151.2252332 },
+    { "lat": -33.8551792, "lon": 151.2252473 },
+    { "lat": -33.8551884, "lon": 151.2252660 },
+    { "lat": -33.8551919, "lon": 151.2252898 },
+    { "lat": -33.8551919, "lon": 151.2253261 }
+  ],
+  "tags": {
+    "barrier": "retaining_wall"
+  }
+},
+{
+  "type": "way",
+  "id": 1326239997,
+  "bounds": {
+    "minlat": -33.8551444,
+    "minlon": 151.2251842,
+    "maxlat": -33.8550678,
+    "maxlon": 151.2252326
+  },
+  "nodes": [
+    11881179382,
+    4295253691,
+    11881179381,
+    6373217669
+  ],
+  "geometry": [
+    { "lat": -33.8550678, "lon": 151.2252326 },
+    { "lat": -33.8550994, "lon": 151.2251842 },
+    { "lat": -33.8551277, "lon": 151.2252121 },
+    { "lat": -33.8551444, "lon": 151.2251867 }
+  ],
+  "tags": {
+    "barrier": "retaining_wall"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030070,
+  "bounds": {
+    "minlat": -33.8523520,
+    "minlon": 151.2176663,
+    "maxlat": -33.8517134,
+    "maxlon": 151.2184544
+  },
+  "nodes": [
+    12508966081,
+    12508966082,
+    12508966083,
+    12508966084,
+    12508966085,
+    12508966086,
+    12508966087,
+    12508966088,
+    12508966089,
+    12508966090,
+    12508966091,
+    12508966092,
+    12508966093,
+    12508966094,
+    12508966095,
+    12508966096,
+    12508966097,
+    12508966098,
+    12508966099,
+    12508966100,
+    12508966101,
+    12508966102,
+    12508966103,
+    12508966104,
+    12508966105,
+    12508966106,
+    12508966107,
+    12508966081
+  ],
+  "geometry": [
+    { "lat": -33.8517134, "lon": 151.2178005 },
+    { "lat": -33.8520331, "lon": 151.2176663 },
+    { "lat": -33.8520882, "lon": 151.2177441 },
+    { "lat": -33.8521357, "lon": 151.2178087 },
+    { "lat": -33.8521935, "lon": 151.2178749 },
+    { "lat": -33.8522406, "lon": 151.2179129 },
+    { "lat": -33.8522565, "lon": 151.2179604 },
+    { "lat": -33.8522569, "lon": 151.2180298 },
+    { "lat": -33.8522475, "lon": 151.2180567 },
+    { "lat": -33.8522299, "lon": 151.2180909 },
+    { "lat": -33.8522296, "lon": 151.2181329 },
+    { "lat": -33.8522952, "lon": 151.2182402 },
+    { "lat": -33.8523092, "lon": 151.2182926 },
+    { "lat": -33.8523489, "lon": 151.2183724 },
+    { "lat": -33.8523520, "lon": 151.2184038 },
+    { "lat": -33.8523469, "lon": 151.2184362 },
+    { "lat": -33.8523403, "lon": 151.2184544 },
+    { "lat": -33.8522963, "lon": 151.2184481 },
+    { "lat": -33.8522480, "lon": 151.2184248 },
+    { "lat": -33.8521732, "lon": 151.2183447 },
+    { "lat": -33.8521239, "lon": 151.2182253 },
+    { "lat": -33.8520924, "lon": 151.2181519 },
+    { "lat": -33.8520624, "lon": 151.2180936 },
+    { "lat": -33.8520252, "lon": 151.2180584 },
+    { "lat": -33.8519635, "lon": 151.2180621 },
+    { "lat": -33.8519013, "lon": 151.2180751 },
+    { "lat": -33.8518280, "lon": 151.2181118 },
+    { "lat": -33.8517134, "lon": 151.2178005 }
+  ],
+  "tags": {
+    "natural": "wood"
+  }
+},
+{
+  "type": "way",
+  "id": 1248781974,
+  "bounds": {
+    "minlat": -33.8525482,
+    "minlon": 151.2182750,
+    "maxlat": -33.8524119,
+    "maxlon": 151.2185600
+  },
+  "nodes": [
+    11607494651,
+    11607494652,
+    11607494653,
+    11607494654,
+    11607494651
+  ],
+  "geometry": [
+    { "lat": -33.8524119, "lon": 151.2183001 },
+    { "lat": -33.8524679, "lon": 151.2182750 },
+    { "lat": -33.8525482, "lon": 151.2185349 },
+    { "lat": -33.8524922, "lon": 151.2185600 },
+    { "lat": -33.8524119, "lon": 151.2183001 }
+  ],
+  "tags": {
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030022,
+  "bounds": {
+    "minlat": -33.8524826,
+    "minlon": 151.2188425,
+    "maxlat": -33.8524487,
+    "maxlon": 151.2188599
+  },
+  "nodes": [
+    12508965843,
+    12508965844,
+    12508965845
+  ],
+  "geometry": [
+    { "lat": -33.8524826, "lon": 151.2188425 },
+    { "lat": -33.8524528, "lon": 151.2188599 },
+    { "lat": -33.8524487, "lon": 151.2188561 }
+  ],
+  "tags": {
+    "access": "private",
+    "highway": "steps"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030023,
+  "bounds": {
+    "minlat": -33.8525697,
+    "minlon": 151.2182820,
+    "maxlat": -33.8523904,
+    "maxlon": 151.2185746
+  },
+  "nodes": [
+    12508965830,
+    12508965861,
+    12508965860,
+    12508965846,
+    12508965847,
+    12508965848
+  ],
+  "geometry": [
+    { "lat": -33.8523904, "lon": 151.2182820 },
+    { "lat": -33.8524721, "lon": 151.2185487 },
+    { "lat": -33.8524828, "lon": 151.2185431 },
+    { "lat": -33.8524921, "lon": 151.2185746 },
+    { "lat": -33.8525619, "lon": 151.2185438 },
+    { "lat": -33.8525697, "lon": 151.2185676 }
+  ],
+  "tags": {
+    "barrier": "retaining_wall"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030025,
+  "bounds": {
+    "minlat": -33.8524921,
+    "minlon": 151.2185746,
+    "maxlat": -33.8523323,
+    "maxlon": 151.2187774
+  },
+  "nodes": [
+    12508965846,
+    12508965859,
+    12508965858
+  ],
+  "geometry": [
+    { "lat": -33.8524921, "lon": 151.2185746 },
+    { "lat": -33.8523323, "lon": 151.2186899 },
+    { "lat": -33.8523527, "lon": 151.2187774 }
+  ],
+  "tags": {
+    "barrier": "retaining_wall"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030026,
+  "bounds": {
+    "minlat": -33.8524910,
+    "minlon": 151.2180397,
+    "maxlat": -33.8524727,
+    "maxlon": 151.2180802
+  },
+  "nodes": [
+    12508965869,
+    12508965870
+  ],
+  "geometry": [
+    { "lat": -33.8524727, "lon": 151.2180397 },
+    { "lat": -33.8524910, "lon": 151.2180802 }
+  ],
+  "tags": {
+    "access": "private",
+    "highway": "steps",
+    "tidal": "yes",
+    "waterway": "access_point"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030027,
+  "bounds": {
+    "minlat": -33.8525321,
+    "minlon": 151.2181254,
+    "maxlat": -33.8525113,
+    "maxlon": 151.2181715
+  },
+  "nodes": [
+    12508965871,
+    12508965872
+  ],
+  "geometry": [
+    { "lat": -33.8525113, "lon": 151.2181254 },
+    { "lat": -33.8525321, "lon": 151.2181715 }
+  ],
+  "tags": {
+    "access": "private",
+    "highway": "steps",
+    "tidal": "yes",
+    "waterway": "access_point"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030036,
+  "bounds": {
+    "minlat": -33.8523801,
+    "minlon": 151.2181502,
+    "maxlat": -33.8522800,
+    "maxlon": 151.2184649
+  },
+  "nodes": [
+    12508965911,
+    12508965912,
+    12508965913,
+    12508965914,
+    12508965915,
+    12508965916,
+    12508965917,
+    12508965918
+  ],
+  "geometry": [
+    { "lat": -33.8523648, "lon": 151.2184649 },
+    { "lat": -33.8523801, "lon": 151.2184017 },
+    { "lat": -33.8523797, "lon": 151.2183887 },
+    { "lat": -33.8523676, "lon": 151.2183505 },
+    { "lat": -33.8523206, "lon": 151.2182749 },
+    { "lat": -33.8523382, "lon": 151.2182606 },
+    { "lat": -33.8522800, "lon": 151.2181736 },
+    { "lat": -33.8523049, "lon": 151.2181502 }
+  ],
+  "tags": {
+    "access": "private",
+    "highway": "steps"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030037,
+  "bounds": {
+    "minlat": -33.8522849,
+    "minlon": 151.2180995,
+    "maxlat": -33.8522484,
+    "maxlon": 151.2181562
+  },
+  "nodes": [
+    12508965920,
+    12508965919
+  ],
+  "geometry": [
+    { "lat": -33.8522484, "lon": 151.2180995 },
+    { "lat": -33.8522849, "lon": 151.2181562 }
+  ],
+  "tags": {
+    "barrier": "retaining_wall"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030040,
+  "bounds": {
+    "minlat": -33.8524215,
+    "minlon": 151.2185586,
+    "maxlat": -33.8524006,
+    "maxlon": 151.2185731
+  },
+  "nodes": [
+    12508965929,
+    12508965930
+  ],
+  "geometry": [
+    { "lat": -33.8524215, "lon": 151.2185586 },
+    { "lat": -33.8524006, "lon": 151.2185731 }
+  ],
+  "tags": {
+    "access": "private",
+    "highway": "steps"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030041,
+  "bounds": {
+    "minlat": -33.8525784,
+    "minlon": 151.2182448,
+    "maxlat": -33.8525444,
+    "maxlon": 151.2183020
+  },
+  "nodes": [
+    12508965931,
+    12508965932
+  ],
+  "geometry": [
+    { "lat": -33.8525444, "lon": 151.2182448 },
+    { "lat": -33.8525784, "lon": 151.2183020 }
+  ],
+  "tags": {
+    "access": "private",
+    "highway": "steps",
+    "tidal": "yes",
+    "waterway": "access_point"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030042,
+  "bounds": {
+    "minlat": -33.8525727,
+    "minlon": 151.2187026,
+    "maxlat": -33.8524240,
+    "maxlon": 151.2187975
+  },
+  "nodes": [
+    12508965933,
+    12508965934,
+    12508965986,
+    12508965935,
+    12508965936,
+    12508965990,
+    12508965933
+  ],
+  "geometry": [
+    { "lat": -33.8524240, "lon": 151.2187544 },
+    { "lat": -33.8525615, "lon": 151.2187026 },
+    { "lat": -33.8525711, "lon": 151.2187396 },
+    { "lat": -33.8525727, "lon": 151.2187457 },
+    { "lat": -33.8524352, "lon": 151.2187975 },
+    { "lat": -33.8524334, "lon": 151.2187904 },
+    { "lat": -33.8524240, "lon": 151.2187544 }
+  ],
+  "tags": {
+    "access": "private",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030043,
+  "bounds": {
+    "minlat": -33.8525877,
+    "minlon": 151.2185381,
+    "maxlat": -33.8525712,
+    "maxlon": 151.2185936
+  },
+  "nodes": [
+    12508965937,
+    12508965938,
+    12508965965,
+    12508965966
+  ],
+  "geometry": [
+    { "lat": -33.8525712, "lon": 151.2185381 },
+    { "lat": -33.8525825, "lon": 151.2185727 },
+    { "lat": -33.8525877, "lon": 151.2185882 },
+    { "lat": -33.8525738, "lon": 151.2185936 }
+  ],
+  "tags": {
+    "access": "private",
+    "highway": "steps"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030044,
+  "bounds": {
+    "minlat": -33.8525011,
+    "minlon": 151.2178229,
+    "maxlat": -33.8521792,
+    "maxlon": 151.2181558
+  },
+  "nodes": [
+    12508965940,
+    12508965941,
+    12508965942,
+    12508965943,
+    12508965944,
+    12508965945,
+    12508965946,
+    12508965947,
+    12508965948,
+    12508965949,
+    12508965950,
+    12508965951,
+    12508965952,
+    12508965953
+  ],
+  "geometry": [
+    { "lat": -33.8521792, "lon": 151.2178229 },
+    { "lat": -33.8522579, "lon": 151.2178972 },
+    { "lat": -33.8522748, "lon": 151.2179304 },
+    { "lat": -33.8522771, "lon": 151.2179564 },
+    { "lat": -33.8522793, "lon": 151.2179910 },
+    { "lat": -33.8522817, "lon": 151.2180320 },
+    { "lat": -33.8522889, "lon": 151.2180621 },
+    { "lat": -33.8522973, "lon": 151.2180846 },
+    { "lat": -33.8523309, "lon": 151.2181259 },
+    { "lat": -33.8523598, "lon": 151.2181483 },
+    { "lat": -33.8523786, "lon": 151.2181558 },
+    { "lat": -33.8524060, "lon": 151.2181552 },
+    { "lat": -33.8524329, "lon": 151.2181475 },
+    { "lat": -33.8525011, "lon": 151.2181028 }
+  ],
+  "tags": {
+    "access": "private",
+    "highway": "service",
+    "service": "driveway"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030045,
+  "bounds": {
+    "minlat": -33.8525113,
+    "minlon": 151.2180802,
+    "maxlat": -33.8524910,
+    "maxlon": 151.2181254
+  },
+  "nodes": [
+    12508965870,
+    12508965953,
+    12508965871
+  ],
+  "geometry": [
+    { "lat": -33.8524910, "lon": 151.2180802 },
+    { "lat": -33.8525011, "lon": 151.2181028 },
+    { "lat": -33.8525113, "lon": 151.2181254 }
+  ],
+  "tags": {
+    "access": "private",
+    "highway": "footway"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030047,
+  "bounds": {
+    "minlat": -33.8525927,
+    "minlon": 151.2183020,
+    "maxlat": -33.8525784,
+    "maxlon": 151.2183337
+  },
+  "nodes": [
+    12508965932,
+    12508965963,
+    12508965960
+  ],
+  "geometry": [
+    { "lat": -33.8525784, "lon": 151.2183020 },
+    { "lat": -33.8525919, "lon": 151.2183235 },
+    { "lat": -33.8525927, "lon": 151.2183337 }
+  ],
+  "tags": {
+    "access": "private",
+    "highway": "footway"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030048,
+  "bounds": {
+    "minlat": -33.8525809,
+    "minlon": 151.2183671,
+    "maxlat": -33.8525323,
+    "maxlon": 151.2185381
+  },
+  "nodes": [
+    12508965873,
+    12508965964,
+    12508965937
+  ],
+  "geometry": [
+    { "lat": -33.8525809, "lon": 151.2183671 },
+    { "lat": -33.8525323, "lon": 151.2184192 },
+    { "lat": -33.8525712, "lon": 151.2185381 }
+  ],
+  "tags": {
+    "access": "private",
+    "highway": "footway"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030049,
+  "bounds": {
+    "minlat": -33.8523309,
+    "minlon": 151.2181259,
+    "maxlat": -33.8523049,
+    "maxlon": 151.2181502
+  },
+  "nodes": [
+    12508965918,
+    12508965948
+  ],
+  "geometry": [
+    { "lat": -33.8523049, "lon": 151.2181502 },
+    { "lat": -33.8523309, "lon": 151.2181259 }
+  ],
+  "tags": {
+    "access": "private",
+    "highway": "footway"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030050,
+  "bounds": {
+    "minlat": -33.8525849,
+    "minlon": 151.2185921,
+    "maxlat": -33.8523935,
+    "maxlon": 151.2187407
+  },
+  "nodes": [
+    12508965967,
+    12508965968,
+    12508965969,
+    12508965973,
+    12508965970,
+    12508965971,
+    12508965972,
+    12508965967
+  ],
+  "geometry": [
+    { "lat": -33.8525618, "lon": 151.2185921 },
+    { "lat": -33.8524124, "lon": 151.2186424 },
+    { "lat": -33.8523935, "lon": 151.2186590 },
+    { "lat": -33.8524092, "lon": 151.2187265 },
+    { "lat": -33.8524125, "lon": 151.2187407 },
+    { "lat": -33.8525849, "lon": 151.2186780 },
+    { "lat": -33.8525633, "lon": 151.2185975 },
+    { "lat": -33.8525618, "lon": 151.2185921 }
+  ],
+  "tags": {
+    "access": "private",
+    "highway": "footway"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030051,
+  "bounds": {
+    "minlat": -33.8525738,
+    "minlon": 151.2185936,
+    "maxlat": -33.8525633,
+    "maxlon": 151.2185975
+  },
+  "nodes": [
+    12508965966,
+    12508965972
+  ],
+  "geometry": [
+    { "lat": -33.8525738, "lon": 151.2185936 },
+    { "lat": -33.8525633, "lon": 151.2185975 }
+  ],
+  "tags": {
+    "access": "private",
+    "highway": "footway"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030052,
+  "bounds": {
+    "minlat": -33.8524092,
+    "minlon": 151.2187265,
+    "maxlat": -33.8523568,
+    "maxlon": 151.2187580
+  },
+  "nodes": [
+    12508965973,
+    12508965974,
+    12508965975
+  ],
+  "geometry": [
+    { "lat": -33.8524092, "lon": 151.2187265 },
+    { "lat": -33.8523568, "lon": 151.2187461 },
+    { "lat": -33.8523598, "lon": 151.2187580 }
+  ],
+  "tags": {
+    "access": "private",
+    "highway": "footway"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030053,
+  "bounds": {
+    "minlat": -33.8523633,
+    "minlon": 151.2187580,
+    "maxlat": -33.8523598,
+    "maxlon": 151.2187731
+  },
+  "nodes": [
+    12508965975,
+    12508965976
+  ],
+  "geometry": [
+    { "lat": -33.8523598, "lon": 151.2187580 },
+    { "lat": -33.8523633, "lon": 151.2187731 }
+  ],
+  "tags": {
+    "access": "private",
+    "highway": "steps"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030055,
+  "bounds": {
+    "minlat": -33.8526017,
+    "minlon": 151.2186927,
+    "maxlat": -33.8525711,
+    "maxlon": 151.2187396
+  },
+  "nodes": [
+    12508965986,
+    12508965987,
+    12508965988,
+    12508965989
+  ],
+  "geometry": [
+    { "lat": -33.8525711, "lon": 151.2187396 },
+    { "lat": -33.8526017, "lon": 151.2187218 },
+    { "lat": -33.8525981, "lon": 151.2187034 },
+    { "lat": -33.8525978, "lon": 151.2186927 }
+  ],
+  "tags": {
+    "barrier": "retaining_wall"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030056,
+  "bounds": {
+    "minlat": -33.8524334,
+    "minlon": 151.2187542,
+    "maxlat": -33.8523675,
+    "maxlon": 151.2187996
+  },
+  "nodes": [
+    12508965996,
+    12508965995,
+    12508965994,
+    12508965993,
+    12508965992,
+    12508965991,
+    12508965990
+  ],
+  "geometry": [
+    { "lat": -33.8523675, "lon": 151.2187542 },
+    { "lat": -33.8523708, "lon": 151.2187684 },
+    { "lat": -33.8523761, "lon": 151.2187824 },
+    { "lat": -33.8523825, "lon": 151.2187915 },
+    { "lat": -33.8523936, "lon": 151.2187992 },
+    { "lat": -33.8524061, "lon": 151.2187996 },
+    { "lat": -33.8524334, "lon": 151.2187904 }
+  ],
+  "tags": {
+    "barrier": "retaining_wall"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030057,
+  "bounds": {
+    "minlat": -33.8523676,
+    "minlon": 151.2187452,
+    "maxlat": -33.8520878,
+    "maxlon": 151.2188518
+  },
+  "nodes": [
+    12508965997,
+    12508965998,
+    12508965999,
+    12508966000,
+    12508966001,
+    12508966002,
+    12508966003,
+    12508966004,
+    12508966005,
+    12508966006,
+    12508966007,
+    12508966008
+  ],
+  "geometry": [
+    { "lat": -33.8523676, "lon": 151.2187835 },
+    { "lat": -33.8523512, "lon": 151.2187864 },
+    { "lat": -33.8523265, "lon": 151.2187862 },
+    { "lat": -33.8523041, "lon": 151.2187828 },
+    { "lat": -33.8522831, "lon": 151.2187723 },
+    { "lat": -33.8522454, "lon": 151.2187452 },
+    { "lat": -33.8522354, "lon": 151.2187616 },
+    { "lat": -33.8522208, "lon": 151.2187753 },
+    { "lat": -33.8522056, "lon": 151.2187866 },
+    { "lat": -33.8520959, "lon": 151.2188389 },
+    { "lat": -33.8520903, "lon": 151.2188454 },
+    { "lat": -33.8520878, "lon": 151.2188518 }
+  ],
+  "tags": {
+    "access": "private",
+    "highway": "footway"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030058,
+  "bounds": {
+    "minlat": -33.8522581,
+    "minlon": 151.2186754,
+    "maxlat": -33.8522454,
+    "maxlon": 151.2187452
+  },
+  "nodes": [
+    12508966002,
+    12508966009,
+    12508966010,
+    12508966011,
+    12508966012
+  ],
+  "geometry": [
+    { "lat": -33.8522454, "lon": 151.2187452 },
+    { "lat": -33.8522469, "lon": 151.2187241 },
+    { "lat": -33.8522486, "lon": 151.2187058 },
+    { "lat": -33.8522516, "lon": 151.2186954 },
+    { "lat": -33.8522581, "lon": 151.2186754 }
+  ],
+  "tags": {
+    "access": "private",
+    "highway": "steps"
+  }
+},
+{
+  "type": "way",
+  "id": 1352030066,
+  "bounds": {
+    "minlat": -33.8522454,
+    "minlon": 151.2187394,
+    "maxlat": -33.8520967,
+    "maxlon": 151.2187452
+  },
+  "nodes": [
+    12508966002,
+    12508966028,
+    12508966029,
+    12508966030,
+    12508966031,
+    12508966027
+  ],
+  "geometry": [
+    { "lat": -33.8522454, "lon": 151.2187452 },
+    { "lat": -33.8522236, "lon": 151.2187406 },
+    { "lat": -33.8521848, "lon": 151.2187394 },
+    { "lat": -33.8521488, "lon": 151.2187417 },
+    { "lat": -33.8521129, "lon": 151.2187450 },
+    { "lat": -33.8520967, "lon": 151.2187448 }
+  ],
+  "tags": {
+    "access": "private",
+    "highway": "path",
+    "informal": "yes",
+    "surface": "grass"
+  }
+}
+
+  ]
+}
