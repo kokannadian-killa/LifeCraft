@@ -1429,10 +1429,11 @@
    "views": [
     "front",
     "34",
+    "side",
     "back"
    ],
    "height_m": 2.046,
-   "kb": 322.2,
+   "kb": 416.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (template2d)",
    "portrait": "portrait.webp",

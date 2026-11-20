@@ -21,20 +21,23 @@
  "views": [
   "front",
   "34",
+  "side",
   "back"
  ],
  "atlas_bytes": {
   "front": 122946,
   "34": 99912,
+  "side": 96340,
   "back": 107036
  },
- "atlas_total_kb": 322.2,
+ "atlas_total_kb": 416.2,
  "source": {
   "concept": "art/template2d/sources/chars/avatar_front.png",
   "views": {
    "front": "art/template2d/sources/chars/avatar_front.png",
    "34": "art/template2d/sources/chars/avatar_34.png",
-   "back": "art/template2d/sources/chars/avatar_back.png"
+   "back": "art/template2d/sources/chars/avatar_back.png",
+   "side": "art/template2d/sources/chars/avatar_side.png"
   }
  },
  "figure_height_m": 1.75
