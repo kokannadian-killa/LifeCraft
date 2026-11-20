@@ -27,6 +27,15 @@ for p in idx['packs']:
         if data[off:off + ln] != (WEB / (p['d'] + rel)).read_bytes(): bad.append((p['f'], rel))
         off += ln; nm += 1
 ok(f'all {nm} members in {len(idx["packs"])} packs are byte-identical to their files', not bad, bad[:5])
+# --check must fail when a packed source no longer matches the recorded pack (restore the file even on error)
+src = WEB / (idx['packs'][0]['d'] + idx['packs'][0]['m'][0][0])
+orig = src.read_bytes()
+try:
+    src.write_bytes(orig + b'\n')
+    r2 = subprocess.run([sys.executable, str(WEB / 'tools/packs/build_packs.py'), '--check'], capture_output=True, text=True)
+    ok('build_packs --check: exits non-zero when a packed source is stale', r2.returncode != 0, r2.stdout + r2.stderr)
+finally:
+    src.write_bytes(orig)
 man = json.loads((WEB / 'assets/sprites/manifest.json').read_text())['entries']
 packed = {p['f'].split('/_packs/')[1].split('/')[0] + '/' + p['f'].split('/')[-1].split('.')[0].replace('__', '/') for p in idx['packs']}
 miss = [k for k, e in man.items() if e['category'] in bp.CATS and k not in packed]
