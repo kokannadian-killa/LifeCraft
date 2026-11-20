@@ -1,5 +1,6 @@
 import json, sys
 from playwright.sync_api import sync_playwright
+import os; U=os.environ.get('LC_URL','http://localhost:8765/').rstrip('/')+'/'  # serve this folder, or LC_URL=https://dev3.lifecraft.world/
 S='/workspace/lifecraft/shots/'
 errs=[]; results=[]
 def ok(name, cond, info=''):
@@ -18,11 +19,11 @@ with sync_playwright() as p:
     pg.on('console',lambda m: m.type=='error' and 'Failed to load resource' not in m.text and errs.append('CONSOLE '+m.text))
     bad=[]; seen=set()
     def onresp(r):
-        if r.url.startswith('http://localhost:8765/'):
-            seen.add(r.url.split('8765/')[1])
+        if r.url.startswith(U):
+            seen.add(r.url[len(U):])
             if r.status>=400: bad.append(str(r.status)+' '+r.url)
     ctx.on('response',onresp)
-    pg.goto('http://localhost:8765/'); pg.wait_for_timeout(1500)
+    pg.goto(U); pg.wait_for_timeout(1500)
     ok('art loaded (html.art-ok)', pg.evaluate("document.documentElement.classList.contains('art-ok')"))
     body=pg.inner_text('body')
     ok('first visit has no demo character', 'Alex Mercer' not in body and 'Lv 5' not in body)
@@ -118,11 +119,11 @@ with sync_playwright() as p:
     m.route('**/api/interpreter', lambda r: r.fulfill(status=200, content_type='application/json', body='{"elements":[]}'))  # offline OSM stub
     m.route('**/api/osm*', lambda r: r.fulfill(status=200, content_type='application/json', body='{"f":[]}'))  # offline proxy stub
     mp=m.new_page(); mp.on('pageerror',lambda e:errs.append('M PAGEERR '+str(e)))
-    mp.goto('http://localhost:8765/'); mp.wait_for_timeout(800)
+    mp.goto(U); mp.wait_for_timeout(800)
     mp.screenshot(path=S+'10-create-mobile.png')
     mp2=m.new_page(); mp.close(); mp=mp2; mp.on('pageerror',lambda e:errs.append('M PAGEERR '+str(e)))
     mp.add_init_script("if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('lifecraft.v1.sanctum', %s)}" % json.dumps(json.dumps(after)))
-    m.clear_cookies(); mp.goto('http://localhost:8765/'); mp.wait_for_timeout(800)
+    m.clear_cookies(); mp.goto(U); mp.wait_for_timeout(800)
     ok('mobile loads saved character', not mp.is_visible('form.create'))
     mp.screenshot(path=S+'11-sanctum-mobile.png'); mp.evaluate("document.querySelector('#top').scrollIntoView()"); mp.wait_for_timeout(300); mp.screenshot(path=S+'11a-sanctum-mobile-hud.png')
     mp.evaluate("(document.querySelector('#view .quest')||document.querySelector('#view .board-head')||document.querySelector('#view')).scrollIntoView()"); mp.wait_for_timeout(300); mp.screenshot(path=S+'11b-quests-mobile.png')
@@ -132,9 +133,9 @@ with sync_playwright() as p:
     mp.click('#dock [data-id=armory]'); mp.wait_for_timeout(400); mp.screenshot(path=S+'12-armory-mobile.png')
     ok('no local 404s', not bad, '\n'.join(bad[:20]))
     ok('no JS errors', not errs, '\n'.join(errs[:15]))
-    pr=b.new_page(); r=pr.goto('http://localhost:8765/privacy.html'); ok('privacy page 200', r.status==200 and 'optional' in pr.inner_text('body'))
-    r=pr.goto('http://localhost:8765/manifest.webmanifest'); ok('manifest valid json', r.status==200 and json.loads(pr.evaluate('document.body.innerText'))['name']=='LifeCraft')
-    pr.goto('http://localhost:8765/'); pr.wait_for_timeout(300)
+    pr=b.new_page(); r=pr.goto(U+'privacy.html'); ok('privacy page 200', r.status==200 and 'optional' in pr.inner_text('body'))
+    r=pr.goto(U+'manifest.webmanifest'); ok('manifest valid json', r.status==200 and json.loads(pr.evaluate('document.body.innerText'))['name']=='LifeCraft')
+    pr.goto(U); pr.wait_for_timeout(300)
     allbad=pr.evaluate("""Promise.all(%s.map(f=>fetch(f,{method:'HEAD'}).then(r=>r.ok?null:f)))""" % json.dumps([l.strip() for l in open('/workspace/lifecraft/missing-assets.txt')]))
     allbad=[x for x in allbad if x]; ok('all 135 referenced images served', not allbad, str(allbad[:10]))
     imgs=pr.evaluate("""Promise.all(%s.map(f=>new Promise(res=>{const i=new Image();i.onload=()=>res(i.naturalWidth>0?null:f);i.onerror=()=>res(f);i.src=f})))""" % json.dumps([l.strip() for l in open('/workspace/lifecraft/missing-assets.txt')]))

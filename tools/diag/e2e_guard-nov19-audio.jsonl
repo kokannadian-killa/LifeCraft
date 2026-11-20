@@ -1,0 +1,5 @@
+{"ev": "preflight", "waited_s": 0, "avail_gb": 10.5, "load": 5.59, "ok": true, "t": "20:00:10"}
+{"ev": "mem", "attempt": 0, "total_mb": 2, "avail_gb": 10.5, "load": 5.59, "other": {"anon": 2, "shmem": 0, "n": 1}, "t": "20:00:10"}
+{"ev": "mem", "attempt": 0, "total_mb": 627, "avail_gb": 10.2, "load": 5.59, "other": {"anon": 113, "shmem": 0, "n": 2}, "chrome": {"anon": 62, "shmem": 0, "n": 5}, "renderer": {"anon": 159, "shmem": 153, "n": 1}, "gpu": {"anon": 41, "shmem": 99, "n": 1}, "t": "20:00:12"}
+{"ev": "result", "attempt": 0, "verdict": "PASS", "rc": 0, "passed": 15, "failed": 0, "oom_killed_pids": [], "min_avail_gb": 10.2, "peak_mb": {"total": 627, "other": [113, 0], "chrome": [62, 0], "renderer": [159, 153], "gpu": [41, 99]}, "log": "/tmp/e2e_guard-nov19-audio-0.log", "last": ["15/15 passed"], "t": "20:00:14"}
+{"ev": "final", "verdict": "PASS", "t": "20:00:14"}

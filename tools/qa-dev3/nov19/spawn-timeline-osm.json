@@ -1,0 +1,140 @@
+[
+ [
+  3,
+  0,
+  {},
+  []
+ ],
+ [
+  18,
+  79,
+  {
+   "path": 30,
+   "street": 25,
+   "open (near road)": 14,
+   "BUILDING": 6,
+   "park/green": 4
+  },
+  [
+   [
+    "horde",
+    53.471154,
+    -113.440794,
+    "none",
+    "BUILDING"
+   ],
+   [
+    "chest",
+    53.465334,
+    -113.446547,
+    "loading",
+    "BUILDING"
+   ],
+   [
+    "chest",
+    53.469194,
+    -113.447174,
+    "none",
+    "BUILDING"
+   ],
+   [
+    "chest",
+    53.469691,
+    -113.437113,
+    "none",
+    "BUILDING"
+   ],
+   [
+    "chest",
+    53.470448,
+    -113.435531,
+    "none",
+    "BUILDING"
+   ],
+   [
+    "cache",
+    53.469777,
+    -113.43599,
+    "none",
+    "BUILDING"
+   ]
+  ]
+ ],
+ [
+  33,
+  82,
+  {
+   "street": 32,
+   "path": 31,
+   "open (near road)": 15,
+   "park/green": 4
+  },
+  []
+ ],
+ [
+  48,
+  82,
+  {
+   "street": 32,
+   "path": 31,
+   "open (near road)": 15,
+   "park/green": 4
+  },
+  []
+ ],
+ [
+  63,
+  82,
+  {
+   "street": 32,
+   "path": 31,
+   "open (near road)": 15,
+   "park/green": 4
+  },
+  []
+ ],
+ [
+  78,
+  82,
+  {
+   "street": 32,
+   "path": 31,
+   "open (near road)": 15,
+   "park/green": 4
+  },
+  []
+ ],
+ [
+  93,
+  82,
+  {
+   "street": 32,
+   "path": 31,
+   "open (near road)": 15,
+   "park/green": 4
+  },
+  []
+ ],
+ [
+  108,
+  82,
+  {
+   "street": 32,
+   "path": 31,
+   "open (near road)": 15,
+   "park/green": 4
+  },
+  []
+ ],
+ [
+  113,
+  82,
+  {
+   "street": 32,
+   "path": 31,
+   "open (near road)": 15,
+   "park/green": 4
+  },
+  []
+ ]
+]

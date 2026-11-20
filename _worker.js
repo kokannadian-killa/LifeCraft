@@ -1,10 +1,13 @@
 // LifeCraft Pages advanced-mode worker.
 // /api/osm?bbox=s,w,n,e  -> OSM features for the z15 grid tile containing the bbox centre,
-//                           compact JSON, cached 7 days in the Cache API with stale fallback.
+//                           raw Overpass JSON, kept in the Cache API for a year ("permanent": a cell older than 30 days
+//                           is still answered at once, then refreshed in the background).
 // everything else        -> static assets (env.ASSETS).
-const Z = 15, FRESH = 7 * 864e5, KEEP = 30 * 86400, MIRROR_TIMEOUT = 40000, STAGGER = 2500, BUDGET = 90000, RESPOND = 25000;
-// Cache warming: the mirror job may run up to BUDGET in the background (ctx.waitUntil) and fills the cache;
-// the client gets an answer within RESPOND (data, or `degraded` + Retry-After so it comes back to a warm cache).
+const Z = 15, FRESH = 30 * 864e5, KEEP = 365 * 86400, MIRROR_TIMEOUT = 22000, STAGGER = 2500, BUDGET = 26000, RESPOND = 3000;
+// Cache warming (nov19 fix): Pages keeps ctx.waitUntil work alive only ~30 s after the response, so the old 90 s budget /
+// 40 s mirror timeout was cut off before it ever wrote the cache (cells stayed cold for good). Now the whole background
+// job fits in 26 s, and the client gets an answer within RESPOND = 3 s: data, or `warming` + Retry-After, which tells
+// the client to fetch the cell from Overpass directly right away and come back to the warm cache later.
 // Mirror order: fast-failing main instance first, then the ones that answer big queries; requests are hedged
 // (a new mirror starts every 2.5 s while earlier ones are still running) and the first good answer wins.
 export const MIRRORS = [
@@ -93,7 +96,7 @@ export async function handleOsm(request, env, ctx, deps) {
   const respond = (deps && deps.respond) || RESPOND;
   const got = await Promise.race([job, sleep(respond).then(() => "slow")]);
   if (got && got !== "slow") return out(got.text, "MISS", 86400);
-  if (got === "slow") { const r = out(JSON.stringify({ v: 2, cell: `${Z}/${cx}/${cy}`, f: [], degraded: true, warming: true, retry: 20 }), "WARMING", 0); r.headers.set("Retry-After", "20"); return r; }
+  if (got === "slow") { const r = out(JSON.stringify({ v: 2, cell: `${Z}/${cx}/${cy}`, f: [], degraded: true, warming: true, direct: true, retry: 30 }), "WARMING", 0); r.headers.set("Retry-After", "30"); return r; }
   // Never a 502: an empty, uncached answer the client knows to treat as "try your fallbacks".
   return out(JSON.stringify({ v: 2, cell: `${Z}/${cx}/${cy}`, f: [], degraded: true }), "EMPTY", 0);
 }

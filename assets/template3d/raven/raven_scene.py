@@ -3,7 +3,7 @@ import bpy, math, os, numpy as np
 from mathutils import Vector, Euler
 D=bpy.data; R=math.radians
 PRIM_A=[74,65,56,47,38,29,21,14,7,1]; SEC_A=[86+1.6*i for i in range(10)]; TERT_A=[103,108,113]
-VIEWS={'side':(22,102),'34':(15,45),'front':(15,0),'back':(15,180),'below':None}   # (elev, yaw from bird-forward toward its left)
+VIEWS={'side':(22,102),'34':(15,45),'34s':(15,62),'front':(15,0),'back':(15,180),'below':None}   # (elev, yaw from bird-forward toward its left)
 ELEV=15
 def ss01(x): x=min(1.,max(0.,x)); return x*x*(3-2*x)
 def _rot(pb,x=0,y=0,z=0): pb.rotation_euler=(R(x),R(y),R(z))
@@ -18,7 +18,13 @@ def apply_pose(P,arm=None):
     _rot(pb['neck'],P['neck'][0],0,P['neck'][1]); _rot(pb['head'],*P['head']); _rot(pb['jaw'],-g('jaw',0))
     fl=g('hackle',0)
     for i in range(13): _rot(pb[f'hk{i}'],38*fl*(0.7+0.3*((i*5)%3)/2), 0, 0)
-    tp,tt,ty,ts=P['tail']; _rot(pb['tail'],tp,tt,ty)
+    tp,tt,ty,ts=P['tail']
+    if TAIL_LIFT:   # v65i: perched tail lift (per view, slim-weighted: perched 1, eased through takeoff/land, flight 0). The tail's world raise
+        # (tail pitch - body pitch) is held at rest+TAIL_LIFT with only TAIL_K of the clip's own swing, so caw/hop/ruffle never swing it
+        # through edge-on (flat 'shelf') or up out of sight behind the rump
+        import raven_clips as _RC
+        r0=6.-_RC.BP; dev=(tp-P['body'][0])-r0; tgt=r0+TAIL_LIFT+TAIL_K*dev+P['body'][0]; tp=tp+g('slim',0)*(tgt-tp)
+    _rot(pb['tail'],tp,tt,ty)
     for i in range(12): k=i-5.5; _rot(pb[f'r{i}'],0,0,-(ts-.5)*k*4.6)
     for S,s in (('L',1),('R',-1)):
         w=P['wing'+S]; wg=w.get
@@ -68,7 +74,14 @@ def keyframe(f,arm=None):
 # perched body is foreshortened in front (screen-up leans toward the bird) and stretched in back, so the same bird read 0.31 m (front)
 # vs 0.53 m (back) at one cell_m; at elev 0 screen-up == world-up and the body+head height is identical in every view (mask-measured).
 # takeoff/land ease the elevation between the perched and the flight value so the perch hand-off frames still match exactly.
-PERCH_ELEV={v:float(os.environ.get('RAVEN_PERCH_ELEV',0.)) for v in ('side','34','front','back')}
+PERCH_ELEV={v:float(os.environ.get('RAVEN_PERCH_ELEV_'+v.upper(),os.environ.get('RAVEN_PERCH_ELEV',0.))) for v in ('side','34','34s','front','back')}
+TAIL_LIFT=float(os.environ.get('RAVEN_TAIL_LIFT',0.))
+# v65i: per-view perched tail lift (deg, tail bone pitch x pose 'slim'): seen from behind the folded tail hangs over the branch and hides the
+# toes at a level camera; lifting it only in the back view (where it is foreshortened toward the camera) opens a toe/branch-grip gap
+TAIL_K=float(os.environ.get('RAVEN_TAIL_K',.3))
+TAIL_LIFT_V={}   # v65i: hook OFF by default (back perched tail lift 33 deg + TAIL_K .3 gave a 3.5-6 px toe gap but read as a jagged flat fan and raised back caw/hop flicker -> not shipped). Test with RAVEN_TAIL_LIFT_V=back:33
+for _t in os.environ.get('RAVEN_TAIL_LIFT_V','').split(','):
+    if _t: _v,_l=_t.split(':'); TAIL_LIFT_V[_v]=float(_l)
 def cam_basis(view,elev=None):
     if view=='below': F=Vector((0,0,-1)); U=Vector((1,0,0))
     else:
@@ -104,7 +117,48 @@ def setup(res=384,samples=48,ortho=1.24):
     sc.use_nodes=True; nt=sc.node_tree; nt.nodes.clear(); rl=nt.nodes.new('CompositorNodeRLayers'); fo=nt.nodes.new('CompositorNodeOutputFile')
     fo.format.file_format='OPEN_EXR'; fo.format.color_depth='32'; fo.file_slots.clear()
     for n in ('Image','Normal','Emit'): fo.file_slots.new(n); nt.links.new(rl.outputs[n],fo.inputs[n])
+    crown_gloss_setup()
     return fo
+# v65h: perched-only crown gloss damping. Seen from a level camera (perched clips) the crown/nape highlight slides across a few
+# 64 px pixels while the head turns (flicker64 back .041 -> .052). Only where the 'head' vertex-group weight is > 0 (raven_body +
+# head contour cards; read by an Attribute node) and only while crown_d > 0: roughness +CR_R*d, specular x(1-CR_S*d), coat x(1-CR_C*d).
+# crown_d is a Value node set per frame by raven_render (perched 1, takeoff/land eased with the camera elevation, flight 0 = exact v65g shading).
+CROWN_D=float(os.environ.get('RAVEN_CROWN_D',0.))
+CR_R,CR_S,CR_C=[float(x) for x in os.environ.get('RAVEN_CROWN','.45,.75,.9').split(',')]
+# material=weight spec ('group*k+group2*k' = vertex-group weights, '@k' = constant, e.g. the flight feathers crossed over the tail)
+CROWN_SPEC=os.environ.get('RAVEN_CROWN_SPEC','raven_body=head+neck*.5;raven_coatm=head+neck*.5')
+def _crown_mats(): return [tuple(x.split('=',1)) for x in CROWN_SPEC.split(';') if x]
+def crown_gloss_setup():
+    for mn,spec in _crown_mats():
+        m=D.materials.get(mn)
+        if m is None or 'crown_d' in m.node_tree.nodes: continue
+        nt=m.node_tree; N=nt.nodes; L=nt.links; b=N['Principled BSDF']
+        vd=N.new('ShaderNodeValue'); vd.name='crown_d'; vd.outputs[0].default_value=0.
+        w=None
+        for g in spec.split('+'):
+            if g.startswith('@'): t=N.new('ShaderNodeValue'); t.outputs[0].default_value=float(g[1:])
+            else:
+                gn,_,k=g.partition('*'); at=N.new('ShaderNodeAttribute'); at.attribute_type='GEOMETRY'; at.attribute_name=gn
+                t=N.new('ShaderNodeMath'); t.operation='MULTIPLY'; L.new(at.outputs['Fac'],t.inputs[0]); t.inputs[1].default_value=float(k or 1)
+            if w is None: w=t
+            else: a2=N.new('ShaderNodeMath'); a2.operation='ADD'; L.new(w.outputs[0],a2.inputs[0]); L.new(t.outputs[0],a2.inputs[1]); w=a2
+        f=N.new('ShaderNodeMath'); f.operation='MULTIPLY'; f.use_clamp=True; L.new(w.outputs[0],f.inputs[0]); L.new(vd.outputs[0],f.inputs[1])
+        for inp,k,add in (('Roughness',CR_R,True),('Specular IOR Level',CR_S,False),('Coat Weight',CR_C,False)):
+            si=b.inputs[inp]; src=si.links[0].from_socket if si.is_linked else None; v0=si.default_value
+            if add:
+                mth=N.new('ShaderNodeMath'); mth.operation='MULTIPLY_ADD'; L.new(f.outputs[0],mth.inputs[0]); mth.inputs[1].default_value=k
+                if src is not None: L.new(src,mth.inputs[2])
+                else: mth.inputs[2].default_value=v0
+            else:
+                g1=N.new('ShaderNodeMath'); g1.operation='MULTIPLY_ADD'; L.new(f.outputs[0],g1.inputs[0]); g1.inputs[1].default_value=-k; g1.inputs[2].default_value=1.
+                mth=N.new('ShaderNodeMath'); mth.operation='MULTIPLY'; L.new(g1.outputs[0],mth.inputs[1])
+                if src is not None: L.new(src,mth.inputs[0])
+                else: mth.inputs[0].default_value=v0
+            L.new(mth.outputs[0],si)
+def set_crown(d):
+    for mn,_ in _crown_mats():
+        m=D.materials.get(mn)
+        if m is not None and 'crown_d' in m.node_tree.nodes: m.node_tree.nodes['crown_d'].outputs[0].default_value=d
 LIGHT_ROLL_K=-1.5   # v65c: banked clips - the light rig rolls about the bird's forward axis by K x the clip's bank (empirical, measured)
 BANK_GAIN={'back':2.2,'below':2.4}   # v65d: banked clips seen from behind/below show the wings edge-on/away from the rig -> whole light rig x gain (light energy, not pack exposure)
 _E0={}

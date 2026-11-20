@@ -1158,7 +1158,8 @@
    "height_m": 0.6,
    "kb": 64.5,
    "thumb": "thumb.webp",
-   "view_note": "single 3/4 view, mirror x"
+   "view_note": "single 3/4 view, mirror x",
+   "portrait": "portrait.webp"
   },
   "chests/loot_cache": {
    "category": "chests",
@@ -7466,6 +7467,7 @@
    "views": [
     "side",
     "34",
+    "34s",
     "front",
     "back",
     "below"
@@ -7473,14 +7475,15 @@
    "additive": false,
    "height_m": 1.24,
    "figure_height_m": 0.62,
-   "kb": 6470.7,
+   "kb": 7712.6,
    "thumb": "thumb.webp",
-   "view_note": "v65h full 3D raven (Blender): 5 views side/34/front/back/below, 192px cells (phone 96px); side/34 face left (mirror x), side seen from 22deg above and 12deg behind the beam (far wing readable); bank lighting rolls with the bird (back/below banks lifted to glide brightness); below = head up; v65e perched: slim upright body (front width ~0.6 of body height), wings tucked flush, flat crown, forward wedge bill, side eyes, feathered thighs + scaly legs",
+   "view_note": "v65i full 3D raven (Blender): 6 views side/34/34s/front/back/below (34s = 3/4 near side, 62deg off the nose; view_rule 30-52 34, 52-70 34s); 34/34s banks symmetric (+-47/+-56 deg); halved top-only rim + RGB bleed (no night halo); back perched tail lifted so the feet read, 192px cells (phone 96px); side/34 face left (mirror x), side seen from 22deg above and 12deg behind the beam (far wing readable); bank lighting rolls with the bird (back/below banks lifted to glide brightness); below = head up; v65e perched: slim upright body (front width ~0.6 of body height), wings tucked flush, flat crown, forward wedge bill, side eyes, feathered thighs + scaly legs",
    "height_note": "height_m = flight billboard (cell) size in metres (square cell, 1.24 m); perched clips (perch_idle/hop/caw) use ONE cell size per clip, identical in every view (v65e, so the bird keeps its size when views blend): views/<v>/frames.json clips[c].cell_m / height_m / scale_vs_flight (perch_idle .58, hop .80, caw .66 m) - draw cell at cell_m*px_per_m. pivot_px per clip: body centre for flight; perched = measured perch contact (feet bottom row, within 1 px in every view); takeoff/land carry root_offset_m; v65h: perched clips rendered from a level camera (clips[c].cam_elev_deg 0) -> same body+head height and same feet pivot_y in side/34/front/back",
    "supersedes": [
     "ravens/raven",
     "ravens/raven_circle"
-   ]
+   ],
+   "portrait": "portrait.webp"
   }
  },
  "lords": {

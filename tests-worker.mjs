@@ -27,9 +27,9 @@ ok("failover reaches a healthy mirror", r1.status === 200 && r1.headers.get("X-C
 ok("raw Overpass body passed through (no CPU-heavy parse)", b1 === raw);
 ok("CORS header", r1.headers.get("Access-Control-Allow-Origin") === "*");
 await Promise.all(ctxs);
-calls.length = 0; t += 6 * 864e5;
+calls.length = 0; t += 29 * 864e5;
 const r2 = await handleOsm(req(BBOX), env, ctx, { cache, fetch: flaky, now: () => t, ...fast });
-ok("cache HIT within 7 days, no upstream call", r2.headers.get("X-Cache") === "HIT" && calls.length === 0 && (await r2.text()) === raw);
+ok("cache HIT within 30 days, no upstream call", r2.headers.get("X-Cache") === "HIT" && calls.length === 0 && (await r2.text()) === raw);
 t += 2 * 864e5; calls.length = 0; ctxs.length = 0;
 const down = async (url) => { calls.push(url); return new Response("bad", { status: 504 }); };
 const r3 = await handleOsm(req(BBOX), env, ctx, { cache, fetch: down, now: () => t, ...fast });
@@ -53,7 +53,7 @@ ok("unexpected exception still returns JSON 200", boom && boom.status === 200 &&
   const slow = (url) => new Promise((r) => setTimeout(() => r(new Response(raw)), 300));
   const a = await handleOsm(req(BBOX), env, cx2, { cache: cw, fetch: slow, now: () => t, stagger: 0, budget: 3000, respond: 50 });
   const ja = await a.json();
-  ok("slow mirrors: answers fast with degraded + Retry-After", ja.degraded && ja.warming && a.headers.get("Retry-After") === "20");
+  ok("slow mirrors: answers fast with degraded + Retry-After", ja.degraded && ja.warming && a.headers.get("Retry-After") === "30" && ja.direct === true);
   await Promise.all(bg);
   const b2 = await handleOsm(req(BBOX), env, cx2, { cache: cw, fetch: slow, now: () => t, stagger: 0, budget: 3000, respond: 50 });
   ok("background job warmed the cache: retry is a HIT", b2.headers.get("X-Cache") === "HIT");

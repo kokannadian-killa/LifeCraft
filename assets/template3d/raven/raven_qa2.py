@@ -10,7 +10,7 @@ import sys, os, json, numpy as np
 from PIL import Image
 sp,pv,scr=sys.argv[1:4]; os.makedirs(scr,exist_ok=True)
 MAXN=27
-VIEWS=['side','34','front','back','below']; BG=np.array([46,44,52],np.float32)   # warmer/darker than pass 1
+VIEWS=['side','34','34s','front','back','below']; BG=np.array([46,44,52],np.float32)   # warmer/darker than pass 1
 def load(v,sub=''):
     fj=json.load(open(f'{sp}/views/{v}/{sub}frames.json'))
     A=np.array(Image.open(f'{sp}/views/{v}/{sub}'+fj['maps']['albedo']).convert('RGBA'),np.float32)/255

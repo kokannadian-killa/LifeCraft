@@ -1221,11 +1221,11 @@ function charArt(cls, level, gender) {
   const pick = Math.max(10, Number(level) || 0);
   const female = gender === "female";
   const map = female ? {
-    Necromancer: { 10: "assets/char-necro-f-10.png", 30: "assets/char-necro-f-30.png", 40: "assets/char-necro-f-40.png", 50: "assets/char-necro-f-50.png", 60: "assets/char-necro-f-60.png", 100: "assets/char-necro-f.png" },
-    Sorcerer: { 10: "assets/char-sorc-f.png", 30: "assets/char-sorc-f-30.png", 40: "assets/char-sorc-f-40.png", 100: "assets/char-sorc-f.png" },
-    Assassin: { 10: "assets/char-assassin-f.png", 30: "assets/char-assassin-f-30.png", 40: "assets/char-assassin-f-40.png", 100: "assets/char-assassin-f.png" },
-    Barbarian: { 10: "assets/char-barb-f.png", 30: "assets/char-barb-f-30.png", 40: "assets/char-barb-f-40.png", 100: "assets/char-barb-f.png" },
-    "Holy Knight": { 10: "assets/char-knight-f.png", 30: "assets/char-knight-f-30.png", 40: "assets/char-knight-f-40.png", 100: "assets/char-knight-f.png" }
+    Necromancer: { 10: "assets/char-necro-f-10.png", 20: "assets/char-necro-f-20.png", 30: "assets/char-necro-f-30.png", 40: "assets/char-necro-f-40.png", 50: "assets/char-necro-f-50.png", 60: "assets/char-necro-f-60.png", 70: "assets/char-necro-f-70.png", 80: "assets/char-necro-f-80.png", 100: "assets/char-necro-f.png" },
+    Sorcerer: { 10: "assets/char-sorc-f-10.png", 30: "assets/char-sorc-f-30.png", 40: "assets/char-sorc-f-40.png", 50: "assets/char-sorc-f-50.png", 60: "assets/char-sorc-f-60.png", 100: "assets/char-sorc-f.png" },
+    Assassin: { 10: "assets/char-assassin-f-10.png", 30: "assets/char-assassin-f-30.png", 40: "assets/char-assassin-f-40.png", 50: "assets/char-assassin-f-50.png", 100: "assets/char-assassin-f.png" },
+    Barbarian: { 10: "assets/char-barb-f-10.png", 30: "assets/char-barb-f-30.png", 40: "assets/char-barb-f-40.png", 50: "assets/char-barb-f-50.png", 100: "assets/char-barb-f.png" },
+    "Holy Knight": { 10: "assets/char-knight-f-10.png", 30: "assets/char-knight-f-30.png", 40: "assets/char-knight-f-40.png", 50: "assets/char-knight-f-50.png", 100: "assets/char-knight-f.png" }
   } : {
     Necromancer: { 10: "assets/char-necro-10.png", 20: "assets/char-necro-20.png", 40: "assets/char-necro-40.png", 50: "assets/char-necro-50.png", 60: "assets/char-necro-60.png", 70: "assets/char-necro-70.png", 80: "assets/char-necro-80.png", 100: "assets/char-necro.png" },
     Sorcerer: { 10: "assets/char-sorc-10.png", 30: "assets/char-sorc-30.png", 40: "assets/char-sorc-40.png", 50: "assets/char-sorc-50.png", 60: "assets/char-sorc-60.png", 100: "assets/char-sorc.png" },
@@ -1335,6 +1335,7 @@ const SPAWN = {
   minGap: 35,                 // metres between spawns in a cell
   safeAddM: 45,               // never pop a horde in closer than this (no ambush on load)
   noDataMs: 6000,             // with no real map data after this, place anyway
+  cellWaitMs: 60000,          // a point's own z15 OSM cell must be loaded before it is used (QA nov19: dev3 put 6/79 spawns inside houses while their cells loaded); after this, place anyway
   syncMs: 2000
 };
 const spawnState = { placed: new Map(), revealed: new Set(), boot: Date.now(), timer: 0, base: null, cfgCount: null };
@@ -1367,6 +1368,16 @@ function spawnMapReady() {
   if (!M || typeof M.randomWalkablePoint !== "function") return false;
   return !!M.dataReady || Date.now() - spawnState.boot > SPAWN.noDataMs;
 }
+// QA nov19: isWalkable() is true wherever OSM hasn't loaded yet, so a point in a cell that is still loading could land in a
+// house (re-planned later by revalidateSpawns, but visible for a while). Only use points whose own cell has data (real or the
+// synthetic placeholder after a failed fetch); null -> planCell retries on the next sync with the same seed, so results are unchanged.
+function spawnCellReady(p) {
+  try {
+    if (typeof realm === "undefined" || typeof realmCellOf !== "function" || Date.now() - spawnState.boot > SPAWN.cellWaitMs) return true;
+    const k = realmCellOf(+p.lat, +p.lng).join("/"), c = realm.cells.get(k) || (typeof realmLoadCell === "function" ? realmLoadCell(k) : null);
+    return !!(c && c.status === "ok");
+  } catch { return true; }
+}
 function spawnWalk(p) { const M = window.LifeCraftMap; try { return !M || typeof M.isWalkable !== "function" || M.isWalkable(p.lat, p.lng) !== false; } catch { return true; } }
 // One cell's spawns for a window. Returns null if any point couldn't be placed (retry later).
 function planCell(cell, w) {
@@ -1376,6 +1387,7 @@ function planCell(cell, w) {
   const point = () => {
     for (let t = 0; t < 6; t++) {
       let p = null; try { p = M.randomWalkablePoint(cell.center, 0, SPAWN.placeR, rnd); } catch {}
+      if (p && isFinite(p.lat) && !spawnCellReady(p)) return null; // its OSM cell is still loading: retry this cell later
       if (p && isFinite(p.lat) && far(p)) { pts.push(p); return { lat: +p.lat, lng: +p.lng }; }
     }
     return null;
@@ -1400,6 +1412,7 @@ function planCell(cell, w) {
     const pick = rnd();
     let p = pool.length ? pool[Math.floor(pick * pool.length)] : null;
     if (p && !far(p)) p = pool[Math.floor(((pick + 0.5) % 1) * pool.length)];
+    if (p && !spawnCellReady(p)) return null;
     p = p && far(p) ? { lat: +p.lat, lng: +p.lng } : point();
     if (!p) return null;
     out.push({ type: "cache", id: "sl-" + key, name: "Hidden loot cache", tucked: !!tucked.length, ...p });
@@ -1536,7 +1549,7 @@ if (typeof winBattle === "function") {
     return r;
   };
 }
-window.LifeCraftSpawns = { SPAWN, state: spawnState, sync: syncSpawns, start: startSpawns, off: stopSpawns, planCell, cellOf: spawnCellOf, cellsAround: spawnCellsAround, window: spawnWindow, used: spawnUsed, revalidate: revalidateSpawns, visible: spawnVisible };
+window.LifeCraftSpawns = { SPAWN, state: spawnState, cellReady: spawnCellReady, sync: syncSpawns, start: startSpawns, off: stopSpawns, planCell, cellOf: spawnCellOf, cellsAround: spawnCellsAround, window: spawnWindow, used: spawnUsed, revalidate: revalidateSpawns, visible: spawnVisible };
 document.addEventListener("DOMContentLoaded", () => setTimeout(startSpawns, 0));
 function geoInit() {
   const last = loadLastFix();
@@ -1938,17 +1951,15 @@ async function realmFetch(key, cx, cy) {
   // 1) Same-origin proxy (Cloudflare Pages _worker.js): cached, mirror failover, no CORS.
   if (!ok && (!realm.noProxy || Date.now() > (realm.noProxyUntil || 0))) {
     try {
-      // r11: a cell the proxy already said it is warming is re-polled with a short wait (a warmed cache answers in <1 s;
-      // the worker's background job keeps filling it either way), not another 25 s hold per cell. Same for new cells once
-      // the proxy said "warming" this session (realm.warmSeen), until it delivers data again.
-      const res = await timed(`/api/osm?bbox=${bb.s.toFixed(5)},${bb.w.toFixed(5)},${bb.n.toFixed(5)},${bb.e.toFixed(5)}`, {}, (prev && prev.warms) || realm.warmSeen ? 8000 : 45000);
+      // The worker answers within ~3 s (data or "warming"); 12 s covers a slow phone link reading a big cached cell.
+      const res = await timed(`/api/osm?bbox=${bb.s.toFixed(5)},${bb.w.toFixed(5)},${bb.n.toFixed(5)},${bb.e.toFixed(5)}`, {}, 12000);
       const type = res.headers.get("Content-Type") || "";
       if (res.ok && type.includes("json")) {
         const j = await res.json();
         // Worker passes raw Overpass JSON through ({elements}); {f, degraded} means "upstream down, use fallbacks".
-        if (Array.isArray(j.elements)) { let parsed = null; try { parsed = realmParse(j); } catch (e) { realm.parseErr = String(e); console.warn("realmParse", key, e); } if (parsed) { realmStore(key, parsed); ok = true; realm.source = "proxy"; realm.warmSeen = false; } }
+        if (Array.isArray(j.elements)) { let parsed = null; try { parsed = realmParse(j); } catch (e) { realm.parseErr = String(e); console.warn("realmParse", key, e); } if (parsed) { realmStore(key, parsed); ok = true; realm.source = "proxy"; } }
         else if (Array.isArray(j.f) && !j.degraded) { realmStore(key, j.f); ok = true; realm.source = "proxy"; }
-        else { realm.proxyDegraded = true; if (j.warming) { realm.warming = realm.warmSeen = true; warm = Math.max(5, Math.min(60, +j.retry || 20)); } }
+        else { realm.proxyDegraded = true; if (j.warming) { realm.warming = true; warm = Math.max(5, Math.min(60, +j.retry || 20)); } }
       }
       else if (res.status === 404 || !type.includes("json")) { // static host without the worker: back off, retry later
         realm.noProxy = true; realm.proxyMiss = (realm.proxyMiss || 0) + 1;
@@ -1964,19 +1975,22 @@ async function realmFetch(key, cx, cy) {
       if (realm.bundled.includes(id)) { const j = await (await timed(`assets/osm/${id.replace(/\//g, "_")}.json`, {}, 15000)).json(); realm.cells.set(key, { status: "ok", feats: j.f }); ok = true; realm.source = "bundled"; }
     } catch {}
   }
-  // 3) Public Overpass mirrors directly (skipped while the proxy is warming its cache: browsers mostly get CORS/504 there).
-  // r11: per cell, not one global flag: the flag stuck until some cell loaded, so when the worker's warm-up never finished
-  // (dense London cells) the mirrors were never tried and the city never loaded. A cell the proxy answers "warming" for
-  // tries them directly once per poll (the proxy keeps warming its cache meanwhile); longer wait for dense city cells.
-  const warms = (prev && prev.warms) || 0;
-  if (!ok) for (const url of REALM_ENDPOINTS) {
-    try {
-      const res = await timed(url, { method: "POST", body, headers: { "Content-Type": "application/x-www-form-urlencoded" } }, warms ? 40000 : 15000);
-      if (!res.ok) continue;
-      const j = await res.json(); let parsed; try { parsed = realmParse(j); } catch (e) { realm.parseErr = String(e); console.warn("realmParse", key, e); continue; }
-      realmStore(key, parsed);
-      ok = true; realm.source = "mirror"; break;
-    } catch {}
+  // 3) Public Overpass mirrors directly, also while the proxy warms its cache (nov19: waiting for the warm cache cost ~2 min).
+  //    Hedged: a new mirror starts every 1.5 s while earlier ones run; the first good answer wins, the rest are aborted.
+  if (!ok) {
+    const ctls = [];
+    const one = async (url, i) => {
+      await new Promise((r) => setTimeout(r, i * 1500)); if (ok) throw new Error("skip");
+      const ctl = new AbortController(); ctls.push(ctl); const t = setTimeout(() => ctl.abort(), 20000);
+      try {
+        const res = await fetch(url, { method: "POST", body, headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: ctl.signal });
+        if (!res.ok) throw new Error("status " + res.status);
+        const j = await res.json(); return realmParse(j);
+      } finally { clearTimeout(t); }
+    };
+    try { const parsed = await Promise.any(REALM_ENDPOINTS.map(one)); realmStore(key, parsed); ok = true; realm.source = "mirror"; }
+    catch (e) { const er = e && e.errors ? e.errors.find((x) => x && x.message !== "skip" && x.name !== "AbortError") : null; if (er && /realm|parse|JSON/i.test(String(er))) { realm.parseErr = String(er); } }
+    finally { ctls.forEach((c) => { try { c.abort(); } catch {} }); }
   }
   } catch (e) { console.warn("realmFetch", key, e); realm.fetchErr = String(e); }
   clearTimeout(dog);
@@ -1986,7 +2000,7 @@ async function realmFetch(key, cx, cy) {
     // backoff (20 s, 40 s, 80 s, then every 160 s) so a warmed proxy cache replaces it.
     const n = prev && prev.synthetic ? prev.tries + 1 : 0;
     const feats = window.LifeCraftMap && LifeCraftMap.syntheticCell ? LifeCraftMap.syntheticCell(cx, cy) : [];
-    const w = warm ? ((prev && prev.warms) || 0) + 1 : 0; // warming cells come back on the worker's hint (20 s), no backoff, for 4 polls
+    const w = warm ? ((prev && prev.warms) || 0) + 1 : 0; // warming cells come back on the worker's retry hint, no backoff, for 4 polls
     realm.cells.set(key, { status: "ok", feats, synthetic: true, tries: warm && w <= 4 ? 0 : n, warms: w, retryAt: Date.now() + (warm && w <= 4 ? warm * 1000 : 20000 * 2 ** Math.min(3, n)) });
     realm.failed = true; realm.source = realm.source || "synthetic";
   } else { realm.failed = false; realm.warming = false; realm.proxyDegraded = false; }
@@ -2562,7 +2576,7 @@ function viewArmory() {
   }).join("");
   const sockets = [0, 1, 2].map((i) => {
     const item = GEAR.find((g) => g.id === (state.runes || [])[i]);
-    return `<button class="slot" data-act="wear" data-id="${item ? item.id : ""}"><img src="${item ? item.img : "assets/rune-light.jpg"}" alt=""><span><small>rune ${i + 1}</small><strong>${item ? item.name : "Empty"}</strong><em>${item ? item.buff : "Open socket"}</em></span></button>`;
+    return `<button class="slot" data-act="wear" data-id="${item ? item.id : ""}"><img src="${item ? item.img : "assets/rune-light-sm.webp"}" alt=""><span><small>rune ${i + 1}</small><strong>${item ? item.name : "Empty"}</strong><em>${item ? item.buff : "Open socket"}</em></span></button>`;
   }).join("");
   const bars = Object.entries(stats).map(([name, value]) => `<div class="bar"><span>${name}</span><i style="width:${Math.min(100, value * 8)}%"></i><b>${value}</b></div>`).join("");
   const wardrobe = ["Necromancer", "Sorcerer", "Assassin", "Barbarian", "Holy Knight"].map((name) => {
@@ -2930,8 +2944,8 @@ function spellBook() {
   const tree = classTree();
   const moves = tree.filter((sk) => sk.move);
   if (!moves.length) return "";
-  const icons = { Necromancer: "assets/rune-sight.jpg", Sorcerer: "assets/rune-star.jpg", Assassin: "assets/rune-will.jpg", Barbarian: "assets/rune-roots.jpg", "Holy Knight": "assets/rune-light.jpg" };
-  const icon = icons[state.className] || "assets/rune-star.jpg";
+  const icons = { Necromancer: "assets/rune-sight-sm.webp", Sorcerer: "assets/rune-star-sm.webp", Assassin: "assets/rune-will-sm.webp", Barbarian: "assets/rune-roots-sm.webp", "Holy Knight": "assets/rune-light-sm.webp" };
+  const icon = icons[state.className] || "assets/rune-star-sm.webp";
   const rows = moves.map((sk) => {
     const on = state.skills.includes(sk.id);
     return `<li class="${on ? "on" : ""}"><img src="${icon}" alt=""><b>${sk.move}</b><small>${on ? "Ready" : "Locked"}</small><span>${sk.text}</span></li>`;
@@ -2949,7 +2963,7 @@ function viewSkills() {
     "Holy Knight": { k1:[18,48], k2:[34,66], k3:[50,42], k4:[66,60], k5:[80,46] }
   };
   const pos = layouts[state.className] || Object.fromEntries(tree.map((sk, i) => [sk.id, [16 + i * 16, 40 + (i % 2) * 20]]));
-  const runes = { n1:"assets/rune-light.jpg", n2:"assets/rune-sight.jpg", n3:"assets/rune-will.jpg", n4:"assets/rune-star.jpg", n5:"assets/rune-roots.jpg", s1:"assets/rune-light.jpg", s2:"assets/rune-sight.jpg", s3:"assets/rune-will.jpg", s4:"assets/rune-star.jpg", s5:"assets/rune-hand.jpg", a1:"assets/rune-hand.jpg", a2:"assets/rune-will.jpg", a3:"assets/rune-sight.jpg", a4:"assets/rune-roots.jpg", a5:"assets/rune-star.jpg", b1:"assets/rune-roots.jpg", b2:"assets/rune-hand.jpg", b3:"assets/rune-will.jpg", b4:"assets/rune-star.jpg", b5:"assets/rune-light.jpg", k1:"assets/rune-hand.jpg", k2:"assets/rune-light.jpg", k3:"assets/rune-sight.jpg", k4:"assets/rune-star.jpg", k5:"assets/rune-will.jpg" };
+  const runes = { n1:"assets/rune-light-sm.webp", n2:"assets/rune-sight-sm.webp", n3:"assets/rune-will-sm.webp", n4:"assets/rune-star-sm.webp", n5:"assets/rune-roots-sm.webp", s1:"assets/rune-light-sm.webp", s2:"assets/rune-sight-sm.webp", s3:"assets/rune-will-sm.webp", s4:"assets/rune-star-sm.webp", s5:"assets/rune-hand-sm.webp", a1:"assets/rune-hand-sm.webp", a2:"assets/rune-will-sm.webp", a3:"assets/rune-sight-sm.webp", a4:"assets/rune-roots-sm.webp", a5:"assets/rune-star-sm.webp", b1:"assets/rune-roots-sm.webp", b2:"assets/rune-hand-sm.webp", b3:"assets/rune-will-sm.webp", b4:"assets/rune-star-sm.webp", b5:"assets/rune-light-sm.webp", k1:"assets/rune-hand-sm.webp", k2:"assets/rune-light-sm.webp", k3:"assets/rune-sight-sm.webp", k4:"assets/rune-star-sm.webp", k5:"assets/rune-will-sm.webp" };
   const links = tree.slice(1).map((sk, i) => [tree[i].id, sk.id]);
   const line = ([a, b]) => {
     const [x1, y1] = pos[a];
