@@ -72,6 +72,9 @@
 /overlay3d.js
   Cache-Control: no-cache
 
+/questcues.js
+  Cache-Control: no-cache
+
 /questguide.js
   Cache-Control: no-cache
 
