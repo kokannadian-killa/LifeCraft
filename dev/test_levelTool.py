@@ -42,6 +42,8 @@ with sync_playwright() as p:
     ok('set 30: level survives the shadow-gate interval', st(pg)['level']==30)
     pg.screenshot(path=S+'panel-L30-desktop.png')
     pg.click('#lc-devlvl [data-dl=plus]'); pg.wait_for_timeout(300); ok('+ -> 31', st(pg)['level']==31)
+    pg.click('#lc-devlvl [data-dl=plus5]'); pg.wait_for_timeout(300); s=st(pg); ok('+5 -> 36, talents +5', s['level']==36 and s['talents']==3+33, (s['level'],s['talents']))
+    pg.evaluate("lcDevLevel.set(31)")
     pg.click('#lc-devlvl [data-dl=minus]'); pg.click('#lc-devlvl [data-dl=minus]'); pg.wait_for_timeout(300); s=st(pg)
     ok('- - -> 29, talents -1 each', s['level']==29 and s['talents']==3+26, (s['level'],s['talents']))
     pg.click('#lc-devlvl [data-dl=reset]'); pg.wait_for_timeout(200); ok('reset XP -> 0', st(pg)['xp']==0)
@@ -67,6 +69,16 @@ with sync_playwright() as p:
     pg=ctx.new_page()
     pg.goto('http://localhost:18791/?dev=1'); pg.wait_for_timeout(3500); pg.evaluate("document.getElementById('modal').hidden=true; lcDevLevel.set(12)"); pg.wait_for_timeout(400)
     pg.screenshot(path=S+'panel-L12-phone.png'); ctx.close()
+    # dev3-like host without ?dev=1: LV button + Settings entry still there; tap works on a phone
+    ctx=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,is_mobile=True,has_touch=True)
+    ctx.route('**/api/*', lambda r: r.fulfill(status=200, content_type='application/json', body='{"elements":[],"f":[]}'))
+    ctx.add_init_script("if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');localStorage.setItem('lifecraft.v1.sanctum',"+json.dumps(json.dumps(SEED))+");}")
+    pg=ctx.new_page(); perr=[]; pg.on('pageerror',lambda e:perr.append(str(e)))
+    pg.goto('http://localhost:18791/'); pg.wait_for_timeout(3500); pg.evaluate("document.getElementById('modal').hidden=true"); pg.wait_for_timeout(1700)
+    ok('phone, no ?dev=1: LV button visible on dev host', pg.is_visible('#lc-devlvl-btn'))
+    pg.tap('#lc-devlvl-btn'); pg.wait_for_timeout(300); ok('phone: tap LV opens panel', pg.is_visible('#lc-devlvl'))
+    pg.tap('#lc-devlvl [data-dl=plus]'); pg.wait_for_timeout(300); ok('phone: tap Level up +1 -> 4', st(pg)['level']==4, st(pg)['level'])
+    ok('phone: no page errors', not perr, perr[:3]); pg.screenshot(path=S+'panel-phone-tap.png'); ctx.close()
     # ---- LC_DEV3=0 build (prod-like) ----
     ctx,pg,errs,reqs=page(b,18792,dev=True)
     ok('no-flag build: levelTool.js never requested', not any('levelTool' in u for u in reqs))
@@ -89,13 +101,13 @@ with sync_playwright() as p:
         if path.startswith('api/'): return r.fulfill(status=200, content_type='application/json', body='{"elements":[],"f":[]}')
         if not os.path.isfile(f): return r.fulfill(status=404, body='')
         r.fulfill(status=200, content_type=mimetypes.guess_type(f)[0] or 'application/octet-stream', body=open(f, 'rb').read())
-    for host, want in (('lifecraft.world', False), ('www.lifecraft.world', False), ('6b0e57c9.lifecraft.pages.dev', False), ('lifecraft.pages.dev', False),
-                       ('dev3.lifecraft.world', True), ('6b0e57c9.lifecraft-dev3.pages.dev', True)):
+    for host, want, q in [(h, w, '') for h, w in (('lifecraft.world', False), ('www.lifecraft.world', False), ('6b0e57c9.lifecraft.pages.dev', False), ('lifecraft.pages.dev', False),
+                       ('dev3.lifecraft.world', True), ('6b0e57c9.lifecraft-dev3.pages.dev', True))] + [('lifecraft.world', True, '?dev=1'), ('www.lifecraft.world', True, '?dev=1')]:
         ctx = b.new_context(); hreq = []; ctx.route(f'https://{host}/**', serve); pg = ctx.new_page(); pg.on('request', lambda q: hreq.append(q.url))
         ctx.add_init_script("if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');localStorage.setItem('lifecraft.v1.sanctum',"+json.dumps(json.dumps(SEED))+");}")
-        pg.goto(f'https://{host}/?dev=1'); pg.wait_for_timeout(1500)
+        pg.goto(f'https://{host}/{q}'); pg.wait_for_timeout(1500)
         got = pg.evaluate("typeof window.lcDevLevel") != 'undefined'; asked = any('levelTool' in u for u in hreq)
-        ok(f'host gate {host}: tool {"on" if want else "off"} (flag-on build)', got == want and asked == want, (got, asked))
+        ok(f'host gate {host}{q}: tool {"on" if want else "off"} (flag-on build)', got == want and asked == want, (got, asked))
         ctx.close()
     b.close()
 print(sum(c for _,c in res),'/',len(res),'passed')
