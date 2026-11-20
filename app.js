@@ -1929,7 +1929,8 @@ async function realmFetch(key, cx, cy) {
   // 1) Same-origin proxy (Cloudflare Pages _worker.js): cached, mirror failover, no CORS.
   if (!ok && (!realm.noProxy || Date.now() > (realm.noProxyUntil || 0))) {
     try {
-      const res = await timed(`/api/osm?bbox=${bb.s.toFixed(5)},${bb.w.toFixed(5)},${bb.n.toFixed(5)},${bb.e.toFixed(5)}`, {}, 45000);
+      // The worker answers within ~3 s (data or "warming"); 12 s covers a slow phone link reading a big cached cell.
+      const res = await timed(`/api/osm?bbox=${bb.s.toFixed(5)},${bb.w.toFixed(5)},${bb.n.toFixed(5)},${bb.e.toFixed(5)}`, {}, 12000);
       const type = res.headers.get("Content-Type") || "";
       if (res.ok && type.includes("json")) {
         const j = await res.json();
@@ -1952,15 +1953,22 @@ async function realmFetch(key, cx, cy) {
       if (realm.bundled.includes(id)) { const j = await (await timed(`assets/osm/${id.replace(/\//g, "_")}.json`, {}, 15000)).json(); realm.cells.set(key, { status: "ok", feats: j.f }); ok = true; realm.source = "bundled"; }
     } catch {}
   }
-  // 3) Public Overpass mirrors directly (skipped while the proxy is warming its cache: browsers mostly get CORS/504 there).
-  if (!ok && !realm.warming) for (const url of REALM_ENDPOINTS) {
-    try {
-      const res = await timed(url, { method: "POST", body, headers: { "Content-Type": "application/x-www-form-urlencoded" } }, 15000);
-      if (!res.ok) continue;
-      const j = await res.json(); let parsed; try { parsed = realmParse(j); } catch (e) { realm.parseErr = String(e); console.warn("realmParse", key, e); continue; }
-      realmStore(key, parsed);
-      ok = true; realm.source = "mirror"; break;
-    } catch {}
+  // 3) Public Overpass mirrors directly, also while the proxy warms its cache (nov19: waiting for the warm cache cost ~2 min).
+  //    Hedged: a new mirror starts every 1.5 s while earlier ones run; the first good answer wins, the rest are aborted.
+  if (!ok) {
+    const ctls = [];
+    const one = async (url, i) => {
+      await new Promise((r) => setTimeout(r, i * 1500)); if (ok) throw new Error("skip");
+      const ctl = new AbortController(); ctls.push(ctl); const t = setTimeout(() => ctl.abort(), 20000);
+      try {
+        const res = await fetch(url, { method: "POST", body, headers: { "Content-Type": "application/x-www-form-urlencoded" }, signal: ctl.signal });
+        if (!res.ok) throw new Error("status " + res.status);
+        const j = await res.json(); return realmParse(j);
+      } finally { clearTimeout(t); }
+    };
+    try { const parsed = await Promise.any(REALM_ENDPOINTS.map(one)); realmStore(key, parsed); ok = true; realm.source = "mirror"; }
+    catch (e) { const er = e && e.errors ? e.errors.find((x) => x && x.message !== "skip" && x.name !== "AbortError") : null; if (er && /realm|parse|JSON/i.test(String(er))) { realm.parseErr = String(er); } }
+    finally { ctls.forEach((c) => { try { c.abort(); } catch {} }); }
   }
   } catch (e) { console.warn("realmFetch", key, e); realm.fetchErr = String(e); }
   clearTimeout(dog);
