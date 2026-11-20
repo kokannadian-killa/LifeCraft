@@ -90,11 +90,12 @@ def run(b, tag, vp, mobile, throttle):
                 os.makedirs(SHOTS, exist_ok=True); pg.screenshot(path=os.path.join(SHOTS, f'{tag}-{want.get(qid, qid)}.png'))
         ok(f'{tag}: draw calls within the 60 cap', (pg.evaluate("window.__lcGLStats ? __lcGLStats().calls : 0") or 0) <= 60)
     c.close()
-with sync_playwright() as p:
-    b = p.chromium.launch(args=['--renderer-process-limit=1', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu-compositing'])
-    run(b, 'phone', {'width': 390, 'height': 844}, True, True)
-    run(b, 'desktop', {'width': 1440, 'height': 900}, False, False)
-    b.close()
-ok('no page errors', not ERR, ERR[:3])
-print('METRICS ' + json.dumps(M))
-sys.exit(1 if FAIL else 0)
+if __name__ == "__main__":
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=['--renderer-process-limit=1', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu-compositing'])
+        run(b, 'phone', {'width': 390, 'height': 844}, True, True)
+        run(b, 'desktop', {'width': 1440, 'height': 900}, False, False)
+        b.close()
+    ok('no page errors', not ERR, ERR[:3])
+    print('METRICS ' + json.dumps(M))
+    sys.exit(1 if FAIL else 0)

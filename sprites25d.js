@@ -130,7 +130,16 @@ function sheet(dir, meta) { // one atlas: meta + base textures (shared, never mu
 // Phone (50 %) atlases are declared by the manifest entry ("phone" / "phone_kb") or the root frames.json ("phone").
 // ArtBot's template2d characters (player/*, npcs/*) always ship views/<v>/phone/ but some entries don't declare it yet.
 const PHONE_CATS = new Set(["player", "npcs"]);
-function hasPhone(e, meta) { return !!((e && (e.phone || e.phone_kb || PHONE_CATS.has(e.category))) || (meta && meta.phone)); }
+// r10 load pass: the 34 single-sheet defs that got <dir>phone/ 50 % atlases in nn-perf (41d25514d) declare it nowhere, so since
+// the r7 "declared only" rule phones fetched their full sheets (1.57 MB vs 1.03 MB). Listed here (checked in sync with the
+// full sheets 2026-11-19) until the manifest / frames.json carry "phone"; no 404 probing for anything else.
+const NN_PHONE = new Set(("chests/chest_common chests/chest_epic chests/chest_rare chests/loot_cache chests/mimic fx/blood_splat fx/ember fx/fog_wisp " +
+  "fx/hit_spark fx/loot_sparkle fx/shrine_glow haunts/cursed_lantern haunts/elevator_scream haunts/ghost_wagon haunts/ground_hands haunts/headless_rider " +
+  "haunts/pumpjack_lurch haunts/red_eyes haunts/shadow_runner haunts/whisper_vignette haunts/window_face haunts/wisp_trail props/broken_fence props/grain_bins " +
+  "props/grain_elevator props/gravel_road_end props/gravel_road_puddle props/gravel_road_straight props/hay_bale props/pumpjack props/ruined_barn " +
+  "props/shelterbelt_tree ravens/raven ravens/raven_flock").split(" "));
+const nnPhone = (dir) => !!dir && NN_PHONE.has(dir.replace(/^(\.\/)?assets\/sprites\//, "").replace(/\/+$/, ""));
+function hasPhone(e, meta, dir) { return !!((e && (e.phone || e.phone_kb || PHONE_CATS.has(e.category))) || (meta && meta.phone) || nnPhone(dir)); }
 // Load one billboard definition from a directory (cached). Resolves to null if the frames file is missing.
 export function loadBillboard(dir, opts = {}) {
   if (!dir.endsWith("/")) dir += "/";
@@ -141,7 +150,7 @@ export function loadBillboard(dir, opts = {}) {
     if ((opts.frames || "").endsWith("directions.json")) return loadDirectional(dir, opts, rec);
     const meta = await getJSON(dir + (opts.frames || "frames.json")); if (!meta || !meta.cell) return null;
     const infoP = meta.height_m != null ? null : getJSON(dir + "info.json"); // 0 is a real value (screen overlays), not "missing"
-    const ph = S.phone && hasPhone(opts, meta); // QA-MAPBOT-r7: request phone/ only where it is declared (no 404 probing)
+    const ph = S.phone && hasPhone(opts, meta, dir); // QA-MAPBOT-r7: request phone/ only where it is declared (no 404 probing)
     const views = {}, lazy = {};
     // r8: the views' frames.json load in parallel (they were fetched one after another: 3 round trips per character).
     // Lily perf: billboard-only defs (hordes, NPCs, haunts) load just the front view up front; 34 / side / back load the

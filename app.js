@@ -1636,9 +1636,31 @@ function stepSim(dt) {
 // Projection zoom. Flat view: the integer map zoom. Close 3D view: a fractional zoom chosen so the plane
 // is life size (1 m on the ground = --u px at the player), so real footprints, NPCs and the hero share one scale.
 function shareFor(z) { return z >= Z3D ? 0.24 + 0.06 * (z - Z3D) : 0.24 * 2 ** (z - Z3D); }
+// r10 load pass (Map Bot): #world's size is cached (ResizeObserver + window resize) instead of reading clientWidth/Height
+// on every zp() / camera() call. Those reads ran after DOM writes (sprites, labels, quest beacons) and forced a
+// synchronous layout each time: ~350 ms of main thread on a 4x-throttled phone before the map was playable.
+const WSZ = { el: null, W: 0, H: 0, ro: null };
+function worldSize() {
+  const el = document.getElementById("world");
+  if (!el) return WSZ;
+  if (el === WSZ.el && WSZ.ro && !(WSZ.W && WSZ.H)) { WSZ.W = el.clientWidth; WSZ.H = el.clientHeight; } // hidden until now: read it, as before
+  else if (el !== WSZ.el || !WSZ.ro) {
+    WSZ.el = el; WSZ.W = el.clientWidth; WSZ.H = el.clientHeight;
+    if (window.ResizeObserver) {
+      if (WSZ.ro) WSZ.ro.disconnect();
+      WSZ.ro = new ResizeObserver(() => {
+        if (!WSZ.el) return; const w = WSZ.el.clientWidth, h = WSZ.el.clientHeight; if (w === WSZ.W && h === WSZ.H) return;
+        WSZ.W = w; WSZ.H = h; requestAnimationFrame(() => { try { if (document.getElementById("world")) applyCamera(); } catch (e) {} }); // repaint at the new size
+      });
+      WSZ.ro.observe(el);
+    } else WSZ.el = null; // no ResizeObserver: read every time (old behaviour)
+  }
+  return WSZ;
+}
+window.addEventListener("resize", () => { WSZ.el = null; });
 function zp() {
   if (!geo.third) return world.zoom;
-  const H = (document.getElementById("world") || {}).clientHeight || 800;
+  const H = worldSize().H || 800;
   const u = shareFor(world.zoom) * H / 1.8;
   return Math.round(Math.log2(u * 156543.03392 * Math.cos(HERE.lat * Math.PI / 180)) * 1000) / 1000;
 }
@@ -1718,8 +1740,8 @@ function startHeading() {
   window.addEventListener("deviceorientation", apply, true);
 }
 function camera() {
-  const el = document.getElementById("world");
-  const W = el.clientWidth || 800, H = el.clientHeight || 600;
+  const el = document.getElementById("world"), ws = worldSize();
+  const W = ws.W || 800, H = ws.H || 600;
   const p = geo.pitch * Math.PI / 180, b = geo.bearing * Math.PI / 180;
   // Player screen point: centre in 2D (plus pan), low-centre in the tilted view.
   const lift = Math.min(1, geo.pitch / PITCH3D);
