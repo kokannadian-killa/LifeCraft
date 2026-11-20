@@ -1926,7 +1926,7 @@ async function realmFetch(key, cx, cy) {
     realm.cells.set(key, { status: "ok", feats, synthetic: true, tries: 0, retryAt: Date.now() + 30000, stalled: true }); realm.stalled = (realm.stalled || 0) + 1;
     realm.inflight = Math.max(0, (realm.inflight || 1) - 1); realm.busy = realm.inflight > 0; realm.ver++; try { window.dispatchEvent(new CustomEvent("lifecraft:mapdata", { detail: { cell: key, real: false, stalled: true, ver: realm.ver } })); } catch {} geoKick();
   }, 60000);
-  let ok = false;
+  let ok = false, warm = 0; // warm: the proxy answered "warming" (its retry hint, s)
   try {
   // 0) Bundled cells for the default area (Lee Ridge / Mill Woods) first: a static same-origin file answers in ms,
   //    where a cold proxy cell can take ~25 s (Lily perf). Real OSM data either way.
@@ -1938,14 +1938,17 @@ async function realmFetch(key, cx, cy) {
   // 1) Same-origin proxy (Cloudflare Pages _worker.js): cached, mirror failover, no CORS.
   if (!ok && (!realm.noProxy || Date.now() > (realm.noProxyUntil || 0))) {
     try {
-      const res = await timed(`/api/osm?bbox=${bb.s.toFixed(5)},${bb.w.toFixed(5)},${bb.n.toFixed(5)},${bb.e.toFixed(5)}`, {}, 45000);
+      // r11: a cell the proxy already said it is warming is re-polled with a short wait (a warmed cache answers in <1 s;
+      // the worker's background job keeps filling it either way), not another 25 s hold per cell. Same for new cells once
+      // the proxy said "warming" this session (realm.warmSeen), until it delivers data again.
+      const res = await timed(`/api/osm?bbox=${bb.s.toFixed(5)},${bb.w.toFixed(5)},${bb.n.toFixed(5)},${bb.e.toFixed(5)}`, {}, (prev && prev.warms) || realm.warmSeen ? 8000 : 45000);
       const type = res.headers.get("Content-Type") || "";
       if (res.ok && type.includes("json")) {
         const j = await res.json();
         // Worker passes raw Overpass JSON through ({elements}); {f, degraded} means "upstream down, use fallbacks".
-        if (Array.isArray(j.elements)) { let parsed = null; try { parsed = realmParse(j); } catch (e) { realm.parseErr = String(e); console.warn("realmParse", key, e); } if (parsed) { realmStore(key, parsed); ok = true; realm.source = "proxy"; } }
+        if (Array.isArray(j.elements)) { let parsed = null; try { parsed = realmParse(j); } catch (e) { realm.parseErr = String(e); console.warn("realmParse", key, e); } if (parsed) { realmStore(key, parsed); ok = true; realm.source = "proxy"; realm.warmSeen = false; } }
         else if (Array.isArray(j.f) && !j.degraded) { realmStore(key, j.f); ok = true; realm.source = "proxy"; }
-        else { realm.proxyDegraded = true; if (j.warming) realm.warming = true; }
+        else { realm.proxyDegraded = true; if (j.warming) { realm.warming = realm.warmSeen = true; warm = Math.max(5, Math.min(60, +j.retry || 20)); } }
       }
       else if (res.status === 404 || !type.includes("json")) { // static host without the worker: back off, retry later
         realm.noProxy = true; realm.proxyMiss = (realm.proxyMiss || 0) + 1;
@@ -1962,9 +1965,13 @@ async function realmFetch(key, cx, cy) {
     } catch {}
   }
   // 3) Public Overpass mirrors directly (skipped while the proxy is warming its cache: browsers mostly get CORS/504 there).
-  if (!ok && !realm.warming) for (const url of REALM_ENDPOINTS) {
+  // r11: per cell, not one global flag: the flag stuck until some cell loaded, so when the worker's warm-up never finished
+  // (dense London cells) the mirrors were never tried and the city never loaded. A cell the proxy answers "warming" for
+  // tries them directly once per poll (the proxy keeps warming its cache meanwhile); longer wait for dense city cells.
+  const warms = (prev && prev.warms) || 0;
+  if (!ok) for (const url of REALM_ENDPOINTS) {
     try {
-      const res = await timed(url, { method: "POST", body, headers: { "Content-Type": "application/x-www-form-urlencoded" } }, 15000);
+      const res = await timed(url, { method: "POST", body, headers: { "Content-Type": "application/x-www-form-urlencoded" } }, warms ? 40000 : 15000);
       if (!res.ok) continue;
       const j = await res.json(); let parsed; try { parsed = realmParse(j); } catch (e) { realm.parseErr = String(e); console.warn("realmParse", key, e); continue; }
       realmStore(key, parsed);
@@ -1979,9 +1986,10 @@ async function realmFetch(key, cx, cy) {
     // backoff (20 s, 40 s, 80 s, then every 160 s) so a warmed proxy cache replaces it.
     const n = prev && prev.synthetic ? prev.tries + 1 : 0;
     const feats = window.LifeCraftMap && LifeCraftMap.syntheticCell ? LifeCraftMap.syntheticCell(cx, cy) : [];
-    realm.cells.set(key, { status: "ok", feats, synthetic: true, tries: n, retryAt: Date.now() + 20000 * 2 ** Math.min(3, n) });
+    const w = warm ? ((prev && prev.warms) || 0) + 1 : 0; // warming cells come back on the worker's hint (20 s), no backoff, for 4 polls
+    realm.cells.set(key, { status: "ok", feats, synthetic: true, tries: warm && w <= 4 ? 0 : n, warms: w, retryAt: Date.now() + (warm && w <= 4 ? warm * 1000 : 20000 * 2 ** Math.min(3, n)) });
     realm.failed = true; realm.source = realm.source || "synthetic";
-  } else { realm.failed = false; realm.warming = false; }
+  } else { realm.failed = false; realm.warming = false; realm.proxyDegraded = false; }
   realm.inflight = Math.max(0, (realm.inflight || 1) - 1); realm.busy = realm.inflight > 0; realm.ver++;
   // Other modules (battle spawns) listen for this: fired whenever OSM data loads or changes; LifeCraftMap.dataReady
   // is true once every cell covering the 650 m spawn radius has resolved (LifeCraftMap.coverage()).
@@ -2013,8 +2021,10 @@ function realmWant() {
     if (have && !(have.synthetic && Date.now() > have.retryAt)) continue;
     // r8 (tools/perf/LOAD-PROFILE.md): while the spawn radius is still loading and the proxy is answering, up to 3 cells
     // in flight with no gap (the 9 start cells took ~19 s one by one on a phone); otherwise one at a time, 1.5 s apart
-    const fast = (!realm.source || realm.source === "proxy" || realm.source === "bundled") && !realm.noProxy && !realm.proxyDegraded && !realm.warming && cov0 && cov0.loading > 0;
-    if (!holdForFix && (realm.inflight || 0) < (fast ? 3 : 1) && Date.now() > realm.failUntil && (fast || Date.now() - realm.last > 1500)) realmFetch(k, cx + dx, cy + dy);
+    // r11: warming / degraded / placeholder cells no longer serialise (9-12 cells x a 25 s proxy hold was minutes); public
+    // mirrors get at most 2 at a time
+    const fast = (!realm.source || /^(proxy|bundled|synthetic|mirror)$/.test(realm.source)) && !realm.noProxy && cov0 && cov0.loading > 0;
+    if (!holdForFix && (realm.inflight || 0) < (fast ? (realm.source === "mirror" ? 2 : 3) : 1) && Date.now() > realm.failUntil && (fast || Date.now() - realm.last > 1500)) realmFetch(k, cx + dx, cy + dy);
     else if (!realm.busy) { const cov = window.LifeCraftMap && LifeCraftMap.coverage ? LifeCraftMap.coverage() : null; // spawn radius not covered yet: fetch faster
   clearTimeout(realm.next); realm.next = setTimeout(() => { realm.drawKey = ""; geoKick(); }, cov && cov.loading ? 250 : 1600); }
   }
