@@ -157,6 +157,9 @@ body.reduce .gi-slot.gi-flash { animation: none; }
 .qg-beacon small .qg-t { overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
 .qg-beacon small em { font: 800 12px/1 var(--sans, sans-serif); font-style: normal; color: var(--qc); padding: 2px 7px; border-radius: 9px; background: rgba(0,0,0,0.7); filter: hue-rotate(var(--qh, 0deg)); }
 .qg-beacon:not(.on) { opacity: 0.82; } .qg-beacon:not(.on) small .qg-t { display: none; }
+/* When the ground point sits in the minimap/tracker column, put the title to the left of the head. */
+.qg-beacon.dodge-hud small { left: auto; right: 36px; transform: none; bottom: calc(var(--ph) - 4px); align-items: flex-end; text-align: right; }
+
 .qg-beacon.on .qg-head { width: 58px; height: 58px; left: -29px; border-width: 4px; }
 .qg-beacon.on .qg-pillar { width: 24px; left: -12px; opacity: 1; }
 .qg-beacon.reached .qg-ring { border-color: #fff4d6; box-shadow: 0 0 22px #fff4d6, inset 0 0 14px var(--qc); }

@@ -226,8 +226,11 @@
       const on = q.id === state.qgTracked, d = meters(stand(), q.spot), pr = progressOf(q);
       const P = proj(q.spot.lat, q.spot.lng, cam, me);
       const k = P.k ? Math.max(third ? (on ? 0.6 : 0.46) : 0.6, Math.min(1.25, P.k)) : 0;
-      const onScreen = P.k > 0 && P.sx > 6 && P.sx < W - 6 && P.sy > top - 10 && P.sy < H + 40;
+      // Tracked beacons keep a lower top cutoff so a far/horizon target stays a beacon
+      // (label then dodges the tracker) instead of flipping to an edge arrow.
+      const onScreen = P.k > 0 && P.sx > 6 && P.sx < W - 6 && P.sy > (on ? 8 : top - 10) && P.sy < H + 40;
       b.beacon.classList.toggle("on", on); b.beacon.classList.toggle("reached", pr.kind === "reached"); b.edge.classList.toggle("on", on);
+      b.beacon.classList.toggle("dodge-hud", onScreen && P.sx > W - 290);
       const label = pr.kind === "seal" ? `${pr.got}/${pr.need}` : pr.kind === "reached" ? "Record here" : fmtDist(d);
       const em = b.beacon.querySelector("small em"); if (em.textContent !== label) em.textContent = label;
       if (onScreen) {

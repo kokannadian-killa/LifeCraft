@@ -46,7 +46,15 @@ def boot(pg):
     pg.evaluate("if (typeof HORDE_CONFIG !== 'undefined') HORDE_CONFIG.triggerRange = -1")
 def face(pg, qid):
     pg.evaluate(f"LCQuestGuide.track('{qid}'); geo.manualBearing = bearingTo(stand(), state.quests.find(q=>q.id==='{qid}').spot); geoKick()")
-    pg.wait_for_timeout(2200); pg.evaluate("applyCamera()"); pg.wait_for_timeout(300)
+    pg.wait_for_timeout(2200)
+    pg.evaluate("applyCamera(); if (window.LCQuestGuide) LCQuestGuide.frame(true)")
+    try:
+        pg.wait_for_function(
+            f"(()=>{{const b=LCQuestGuide._ && LCQuestGuide._.beacons.get('{qid}'); return !!(b && b.beacon && b.beacon.style.display!=='none');}})()",
+            timeout=4000, polling=200)
+    except Exception:
+        pass
+    pg.wait_for_timeout(200)
 def run(b, tag, vp, mobile, throttle):
     c = b.new_context(viewport=vp, is_mobile=mobile, has_touch=mobile, geolocation=HERE, permissions=['geolocation'])
     c.route('**/api/interpreter', realm_route); c.route('**/api/osm*', lambda r: r.abort())
@@ -76,6 +84,11 @@ def run(b, tag, vp, mobile, throttle):
         cues = pg.evaluate("Object.fromEntries(LCQuestGuide.active().map(q=>[q.id, LCQuestCues.cueOf(q).kind]))")
         want = {'q-trek': 'trek', 'q-vigil': 'vigil', 'q-craft': 'craft', 'q-bond': 'bond', 'npc-sera-1': 'meet', 'sq-story': 'meet', 'horde-probe': 'hunt'}
         ok(f'{tag}: each quest gets the cue for what it asks', cues == want, cues)
+        if tag == 'desktop':
+            nav = pg.evaluate("""(()=>{ const n=document.querySelector('#side .nav'); if(!n) return {ok:false,why:'missing'};
+              const r=n.getBoundingClientRect(), cs=getComputedStyle(n), buttons=n.querySelectorAll('button').length;
+              return {ok: r.width>40 && r.height>80 && cs.visibility!=='hidden' && cs.display!=='none' && cs.opacity!=='0' && buttons>=8, width:r.width, height:r.height, buttons, vis:cs.visibility, display:cs.display};})()""")
+            ok('desktop: left nav is visible', bool(nav and nav.get('ok')), nav)
         for qid in ids:
             face(pg, qid)
             st = pg.evaluate(f"""(()=>{{const b=LCQuestGuide._.beacons.get('{qid}'); if(!b) return null; const vis=b.beacon.style.display!=='none';
@@ -83,9 +96,12 @@ def run(b, tag, vp, mobile, throttle):
               const k = vis ? +(/scale\\(([\\d.]+)\\)/.exec(b.beacon.style.transform)||[0,1])[1] : 1, qs = vis ? parseFloat(b.beacon.style.getPropertyValue('--qcs') || 1) : 1;
               const fs = badge ? parseFloat(getComputedStyle(badge).fontSize) * k * qs : 0;
               const sr = vis ? b.beacon.querySelector('small').getBoundingClientRect() : null, wr = document.getElementById('world').getBoundingClientRect();
-              return {{vis, cue: el.dataset.cue, badge: badge && badge.textContent, dist: em && em.textContent, fs: +fs.toFixed(1), inside: !sr || (sr.left >= wr.left - 1 && sr.right <= wr.right + 1)}}}})()""")
+              function area(a, el){{ if(!a||!el||el.hidden) return 0; const r=el.getBoundingClientRect(); const x=Math.max(0,Math.min(a.right,r.right)-Math.max(a.left,r.left)), y=Math.max(0,Math.min(a.bottom,r.bottom)-Math.max(a.top,r.top)); return x*y; }} return {{vis, on: b.beacon.classList.contains('on'), cue: el.dataset.cue, badge: badge && badge.textContent, dist: em && em.textContent, fs: +fs.toFixed(1), inside: !sr || (sr.left >= wr.left - 1 && sr.right <= wr.right + 1), overlapTracker: area(sr, document.querySelector('.qg-tracker')), overlapMini: area(sr, document.querySelector('.qg-mini'))}}}})()""")
             ok(f'{tag}: {qid} beacon/arrow carries its cue + distance', bool(st and st['cue'] == want[qid] and st['badge'] and st['dist']), st)
-            if st and st['vis']: ok(f'{tag}: {qid} cue text readable (>= 10 px on screen)', st['fs'] >= 10, st); ok(f'{tag}: {qid} label not cut by the screen edge', st['inside'], st)
+            if st and st['vis']:
+                ok(f'{tag}: {qid} cue text readable (>= 10 px on screen)', st['fs'] >= 10, st); ok(f'{tag}: {qid} label not cut by the screen edge', st['inside'], st)
+                if st.get('on'):
+                    ok(f'{tag}: {qid} label not under the tracker or minimap', st.get('overlapTracker', 0) < 80 and st.get('overlapMini', 0) < 80, st)
             if SHOTS:
                 os.makedirs(SHOTS, exist_ok=True); pg.screenshot(path=os.path.join(SHOTS, f'{tag}-{want.get(qid, qid)}.png'))
         ok(f'{tag}: draw calls within the 60 cap', (pg.evaluate("window.__lcGLStats ? __lcGLStats().calls : 0") or 0) <= 60)
