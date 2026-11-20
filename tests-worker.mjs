@@ -18,6 +18,7 @@ const c1 = snapCell(53.46189, -113.45581, 53.46843, -113.44482), c2 = snapCell(5
 ok("app bbox snaps to its own z15 cell", c1.join() === c2.join(), c1.join());
 const q = realmQuery(realmCellBox(...c1));
 ok("query asks for buildings, roads, barriers, trees; 60 s server timeout", /building/.test(q) && /barrier/.test(q) && /natural"="tree/.test(q) && q.includes("[timeout:60]"));
+ok("query asks for elevator relations as ids only (out body) after out geom qt", /out geom qt;rel\["name"~"elevator\|wheat \?pool",i\]\([^)]+\);out body qt;/.test(q), q.slice(-220));
 // Hedged failover: 504, network error, then good
 const calls = [];
 const flaky = async (url) => { calls.push(url); if (url === MIRRORS[0]) return new Response("Gateway Timeout", { status: 504 }); if (url === MIRRORS[1]) throw new TypeError("network"); return new Response(raw); };
@@ -57,6 +58,28 @@ ok("unexpected exception still returns JSON 200", boom && boom.status === 200 &&
   await Promise.all(bg);
   const b2 = await handleOsm(req(BBOX), env, cx2, { cache: cw, fetch: slow, now: () => t, stagger: 0, budget: 3000, respond: 50 });
   ok("background job warmed the cache: retry is a HIT", b2.headers.get("X-Cache") === "HIT");
+}
+// r14: /api/osm may now include elevator site relations with members only (out body qt, no geometry).
+// The worker does not parse elements; it must still accept and pass that body through.
+{
+  const relBody = JSON.stringify({
+    version: 0.6,
+    generator: "Overpass API",
+    elements: [
+      { type: "way", id: 565896540, tags: { man_made: "silo" }, geometry: [{ lat: 53.2933, lon: -113.5397 }, { lat: 53.2934, lon: -113.5397 }] },
+      { type: "relation", id: 8066990, members: [{ type: "way", ref: 565896540, role: "" }, { type: "way", ref: 565896542, role: "" }], tags: { name: "Alberta Wheat Pool Grain Elevator Site Complex", type: "site" } }
+    ]
+  });
+  const rel = JSON.parse(relBody).elements.find((e) => e.type === "relation");
+  if (rel.geometry) throw new Error("fixture must be members-only");
+  const cacheR = new MemCache();
+  const rr = await handleOsm(req(BBOX), env, ctx, { cache: cacheR, fetch: async () => new Response(relBody), now: () => t, ...fast });
+  const bt = await rr.text();
+  const got = JSON.parse(bt);
+  const gRel = got.elements.find((e) => e.type === "relation");
+  ok("members-only elevator relation (no geometry) is accepted and passed through unchanged",
+    rr.status === 200 && rr.headers.get("X-Cache") === "MISS" && bt === relBody && gRel && gRel.members && gRel.members.length === 2 && gRel.geometry === undefined,
+    rr.status + " " + (rr.headers.get("X-Cache") || "") + " relkeys=" + (gRel ? Object.keys(gRel).join(",") : "missing"));
 }
 console.log(`\nWORKER SUMMARY ${pass} / ${pass + fail}`);
 process.exit(fail ? 1 : 0);
