@@ -1856,12 +1856,17 @@ function realmCellBox(cx, cy) {
 }
 function realmQuery(bb) {
   const B = `(${bb.s.toFixed(5)},${bb.w.toFixed(5)},${bb.n.toFixed(5)},${bb.e.toFixed(5)})`;
-  return `[out:json][timeout:60];(way["building"]${B};way["highway"]${B};way["leisure"~"park|garden|playground|pitch|nature_reserve"]${B};way["landuse"~"grass|forest|meadow|recreation_ground|cemetery|farmland|farmyard|orchard"]${B};way["natural"~"wood|water|scrub|wetland|grassland|heath"]${B};way["amenity"="parking"]${B};node["man_made"~"silo|petroleum_well|storage_tank|water_tower"]${B};way["man_made"~"silo|petroleum_well|storage_tank"]${B};way["waterway"~"river|stream|canal"]${B};way["barrier"~"fence|hedge|wall"]${B};node["natural"="tree"]${B};node["amenity"~"place_of_worship|school|marketplace|cafe|restaurant|library|pub|community_centre"]${B};node["shop"]${B};);out geom qt;`;
+  return `[out:json][timeout:60];(way["building"]${B};way["highway"]${B};way["leisure"~"park|garden|playground|pitch|nature_reserve"]${B};way["landuse"~"grass|forest|meadow|recreation_ground|cemetery|farmland|farmyard|orchard"]${B};way["natural"~"wood|water|scrub|wetland|grassland|heath"]${B};way["amenity"="parking"]${B};node["man_made"~"silo|petroleum_well|storage_tank|water_tower"]${B};way["man_made"~"silo|petroleum_well|storage_tank"]${B};way["waterway"~"river|stream|canal"]${B};way["barrier"~"fence|hedge|wall"]${B};node["natural"="tree"]${B};node["amenity"~"place_of_worship|school|marketplace|cafe|restaurant|library|pub|community_centre"]${B};node["shop"]${B};);out geom qt;rel["name"~"elevator|wheat ?pool",i]${B};out body qt;`; // r14: elevator sites (type=site etc.) -> member ids only, names pass to their silos
 }
 const R5 = (v) => Math.round(v * 1e5) / 1e5;
+const ELEV_NAME = /\belevators?\b|wheat\s*pool/i; // r14: grain elevator names (realmParse)
 function realmParse(json) {
-  const out = [];
-  for (const e of (json && json.elements) || []) {
+  const out = [], els = (json && json.elements) || [];
+  // r14: grain elevators by name. Buildings named "... elevator" / "wheat pool" (not shops or offices: "Elevator Repair Ltd")
+  // become elevator towers; an elevator site relation (Leduc's Wheat Pool complex) passes its name to unnamed silo members.
+  const relName = new Map();
+  for (const e of els) if (e.type === "relation" && e.tags && ELEV_NAME.test(e.tags.name || "") && !e.tags.shop && !e.tags.office) for (const m of e.members || []) if (m.type === "way" && !relName.has(m.ref)) relName.set(m.ref, e.tags.name);
+  for (const e of els) {
     const t = e.tags || {};
     if (e.type === "node") {
       if (t.natural === "tree") { out.push({ t: "t", c: [[R5(e.lat), R5(e.lon)]] }); continue; }
@@ -1877,7 +1882,8 @@ function realmParse(json) {
     const c = e.geometry.map((g) => [R5(g.lat), R5(g.lon)]);
     let f = null;
     if (t.man_made === "petroleum_well") { f = { t: "p", k: "pumpjack" }; f.n = ""; f.c = [c[0]]; out.push(f); continue; }
-    if (t.man_made === "silo" || t.man_made === "storage_tank" || /grain_silo|silo/.test(t.building || "")) { f = { t: "s", k: "silo", h: parseFloat(t.height) || 0 }; f.n = t.name || ""; if (e.id) f.id = e.id; f.mm = t.man_made || t.building || ""; f.c = c; out.push(f); continue; }
+    if (t.man_made === "silo" || t.man_made === "storage_tank" || /grain_silo|silo/.test(t.building || "")) { f = { t: "s", k: "silo", h: parseFloat(t.height) || 0 }; f.n = t.name || (e.id && relName.get(e.id)) || ""; if (e.id) f.id = e.id; f.mm = t.man_made || t.building || ""; if (t.man_made !== "storage_tank" && ELEV_NAME.test(f.n)) { f.k = "elevator"; if (!(f.h > 15)) f.h = 30; } f.c = c; out.push(f); continue; }
+    if (t.building && !t.shop && !t.office && ELEV_NAME.test(t.name || "")) { f = { t: "s", k: "elevator", h: Math.min(80, parseFloat(t.height) || 30) }; f.n = t.name; if (e.id) f.id = e.id; f.mm = t.building; f.c = c; out.push(f); continue; }
     if (t.building) {
       f = { t: "b", k: t.amenity === "place_of_worship" || t.building === "church" ? "chapel" : t.building === "school" ? "hall" : /barn|farm_auxiliary|cowshed|stable|shed|greenhouse/.test(t.building) ? "barn" : /^(farm|house|detached|yes)$/.test(t.building) ? "home" : "" };
       // Height in metres: explicit height, else levels x 3 m, else a typical value for the building type.
