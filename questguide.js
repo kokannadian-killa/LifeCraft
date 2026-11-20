@@ -272,12 +272,19 @@
   }
 
   // Shift a visible beacon's title off the tracker / minimap (screen-space, then /scale).
+  // Never leave the world: if a left dodge would clip the edge, go up/down instead.
   function dodgeLabels() {
     const world = document.getElementById("world");
     if (!world || !QG.el) return;
     const wr = world.getBoundingClientRect();
     const huds = [QG.el.querySelector(".qg-tracker"), QG.el.querySelector(".qg-mini")].filter((el) => el && !el.hidden);
     if (!huds.length) return;
+    const overlap = (a, r) => {
+      const x = Math.max(0, Math.min(a.right, r.right) - Math.max(a.left, r.left));
+      const y = Math.max(0, Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top));
+      return x * y;
+    };
+    const pad = 4; // probe allows 1 px past the world edge
     for (const [, b] of QG.beacons) {
       if (b.beacon.style.display === "none") continue;
       const lab = b.beacon.querySelector("small");
@@ -286,29 +293,41 @@
       b.beacon.style.setProperty("--dodge-x", "0px");
       b.beacon.style.setProperty("--dodge-y", "0px");
       let dx = 0, dy = 0;
-      for (let n = 0; n < 4; n++) {
+      const apply = () => {
+        b.beacon.style.setProperty("--dodge-x", (dx / sc).toFixed(1) + "px");
+        b.beacon.style.setProperty("--dodge-y", (dy / sc).toFixed(1) + "px");
+      };
+      for (let n = 0; n < 10; n++) {
         const a = lab.getBoundingClientRect();
         let ox = 0, oy = 0;
         for (const el of huds) {
           const r = el.getBoundingClientRect();
-          const x = Math.max(0, Math.min(a.right, r.right) - Math.max(a.left, r.left));
-          const y = Math.max(0, Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top));
-          if (x > 1 && y > 1) {
-            const roomLeft = a.left - wr.left - 4;
-            const pushLeft = Math.min(Math.max(0, roomLeft), a.right - r.left + 8);
-            if (pushLeft > 1) ox = Math.min(ox, -pushLeft);
+          if (overlap({ left: a.left + ox, right: a.right + ox, top: a.top + oy, bottom: a.bottom + oy }, r) < 80) continue;
+          const left = a.left + ox, right = a.right + ox, top = a.top + oy, bottom = a.bottom + oy;
+          const roomLeft = left - wr.left - pad;
+          const needLeft = right - r.left + 8;
+          if (needLeft > 1 && needLeft <= roomLeft) ox += -needLeft;
+          else {
+            const roomUp = top - wr.top - pad;
+            const needUp = bottom - r.top + 8;
+            if (needUp > 1 && needUp <= roomUp) oy += -needUp;
             else {
-              const roomUp = a.top - wr.top - 4;
-              const pushUp = a.bottom - r.top + 8;
-              if (pushUp > 1 && pushUp <= roomUp) oy = Math.min(oy, -pushUp);
-              else oy = Math.max(oy, r.bottom - a.top + 8);
+              const roomDown = wr.bottom - bottom - pad;
+              const needDown = r.bottom - top + 8;
+              if (needDown > 1 && needDown <= roomDown) oy += needDown;
+              else if (roomLeft > 1) ox += -Math.min(roomLeft, Math.max(0, needLeft));
             }
           }
         }
+        // Clamp to the world so a scale/rounding overshoot cannot clip the edge.
+        const nl = a.left + ox, nr = a.right + ox, nt = a.top + oy, nb = a.bottom + oy;
+        if (nl < wr.left + pad) ox += (wr.left + pad) - nl;
+        if (nr > wr.right - pad) ox += (wr.right - pad) - nr;
+        if (nt < wr.top + pad) oy += (wr.top + pad) - nt;
+        if (nb > wr.bottom - pad) oy += (wr.bottom - pad) - nb;
         if (!ox && !oy) break;
         dx += ox; dy += oy;
-        b.beacon.style.setProperty("--dodge-x", (dx / sc).toFixed(1) + "px");
-        b.beacon.style.setProperty("--dodge-y", (dy / sc).toFixed(1) + "px");
+        apply();
       }
     }
   }
@@ -395,5 +414,5 @@
     return true;
   }
   if (!install()) document.addEventListener("DOMContentLoaded", install);
-  window.LCQuestGuide = { frame, track, place, route, graph, active, ensureSpots, progressOf, _: QG };
+  window.LCQuestGuide = { frame, track, place, route, graph, active, ensureSpots, progressOf, dodgeLabels, _: QG };
 })();

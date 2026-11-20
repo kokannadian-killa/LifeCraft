@@ -35,7 +35,8 @@
 .qg-beacon .qc-badge{font:800 11px/1 var(--serif,serif);letter-spacing:.08em;text-transform:uppercase;color:#f6e7b2;padding:3px 8px 2px;border-radius:3px;
   background:linear-gradient(#1c1310,#0b0806);border:1px solid var(--qc);box-shadow:0 0 0 1px #000,0 0 10px color-mix(in srgb,var(--qc) 55%,transparent);text-shadow:0 0 4px #000;white-space:nowrap}
 .qg-beacon .qc-badge i{font-style:normal;color:var(--qc);margin-right:5px;filter:hue-rotate(var(--qh,0deg))}
-.qg-beacon[data-cue] small{transform:translateX(-50%) translateX(var(--qcx,0px)) scale(var(--qcs,1));transform-origin:50% 100%}
+.qg-beacon[data-cue] small{transform:translateX(-50%) translate(var(--dodge-x,0px),var(--dodge-y,0px)) translateX(var(--qcx,0px)) scale(var(--qcs,1));transform-origin:50% 100%}
+.qg-beacon.dodge-hud[data-cue] small{transform:translate(var(--dodge-x,0px),var(--dodge-y,0px)) translateX(var(--qcx,0px)) scale(var(--qcs,1));transform-origin:100% 100%}
 .qg-beacon:not(.on) .qc-badge{font-size:10px;padding:2px 6px 1px}
 .qg-edge .qc-g{position:absolute;left:-30px;top:-10px;font:800 13px/1 sans-serif;font-style:normal;color:var(--qc);text-shadow:0 0 3px #000,0 0 6px #000;filter:hue-rotate(var(--qh,0deg))}
 .qg-beacon[data-cue=hunt],.qg-edge[data-cue=hunt]{--qc:#d23a2a !important}
@@ -81,6 +82,8 @@ body.reduce .qc-sigil{animation:none!important}`;
         if (b.qcX !== lx) { b.qcX = lx; b.beacon.style.setProperty("--qcx", lx); }
       }
     }
+    // --qcx is applied after questguide's frame(), so rerun the tracker/edge dodge now.
+    try { if (typeof G.dodgeLabels === "function") G.dodgeLabels(); } catch (e) {}
   }
   function install() {
     if (typeof applyCamera !== "function" || !window.LCQuestGuide) return false;
