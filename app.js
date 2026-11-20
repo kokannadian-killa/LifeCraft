@@ -2573,7 +2573,7 @@ function viewArmory() {
   }).join("");
   const sockets = [0, 1, 2].map((i) => {
     const item = GEAR.find((g) => g.id === (state.runes || [])[i]);
-    return `<button class="slot" data-act="wear" data-id="${item ? item.id : ""}"><img src="${item ? item.img : "assets/rune-light.jpg"}" alt=""><span><small>rune ${i + 1}</small><strong>${item ? item.name : "Empty"}</strong><em>${item ? item.buff : "Open socket"}</em></span></button>`;
+    return `<button class="slot" data-act="wear" data-id="${item ? item.id : ""}"><img src="${item ? item.img : "assets/rune-light-sm.webp"}" alt=""><span><small>rune ${i + 1}</small><strong>${item ? item.name : "Empty"}</strong><em>${item ? item.buff : "Open socket"}</em></span></button>`;
   }).join("");
   const bars = Object.entries(stats).map(([name, value]) => `<div class="bar"><span>${name}</span><i style="width:${Math.min(100, value * 8)}%"></i><b>${value}</b></div>`).join("");
   const wardrobe = ["Necromancer", "Sorcerer", "Assassin", "Barbarian", "Holy Knight"].map((name) => {
@@ -2941,8 +2941,8 @@ function spellBook() {
   const tree = classTree();
   const moves = tree.filter((sk) => sk.move);
   if (!moves.length) return "";
-  const icons = { Necromancer: "assets/rune-sight.jpg", Sorcerer: "assets/rune-star.jpg", Assassin: "assets/rune-will.jpg", Barbarian: "assets/rune-roots.jpg", "Holy Knight": "assets/rune-light.jpg" };
-  const icon = icons[state.className] || "assets/rune-star.jpg";
+  const icons = { Necromancer: "assets/rune-sight-sm.webp", Sorcerer: "assets/rune-star-sm.webp", Assassin: "assets/rune-will-sm.webp", Barbarian: "assets/rune-roots-sm.webp", "Holy Knight": "assets/rune-light-sm.webp" };
+  const icon = icons[state.className] || "assets/rune-star-sm.webp";
   const rows = moves.map((sk) => {
     const on = state.skills.includes(sk.id);
     return `<li class="${on ? "on" : ""}"><img src="${icon}" alt=""><b>${sk.move}</b><small>${on ? "Ready" : "Locked"}</small><span>${sk.text}</span></li>`;
@@ -2960,7 +2960,7 @@ function viewSkills() {
     "Holy Knight": { k1:[18,48], k2:[34,66], k3:[50,42], k4:[66,60], k5:[80,46] }
   };
   const pos = layouts[state.className] || Object.fromEntries(tree.map((sk, i) => [sk.id, [16 + i * 16, 40 + (i % 2) * 20]]));
-  const runes = { n1:"assets/rune-light.jpg", n2:"assets/rune-sight.jpg", n3:"assets/rune-will.jpg", n4:"assets/rune-star.jpg", n5:"assets/rune-roots.jpg", s1:"assets/rune-light.jpg", s2:"assets/rune-sight.jpg", s3:"assets/rune-will.jpg", s4:"assets/rune-star.jpg", s5:"assets/rune-hand.jpg", a1:"assets/rune-hand.jpg", a2:"assets/rune-will.jpg", a3:"assets/rune-sight.jpg", a4:"assets/rune-roots.jpg", a5:"assets/rune-star.jpg", b1:"assets/rune-roots.jpg", b2:"assets/rune-hand.jpg", b3:"assets/rune-will.jpg", b4:"assets/rune-star.jpg", b5:"assets/rune-light.jpg", k1:"assets/rune-hand.jpg", k2:"assets/rune-light.jpg", k3:"assets/rune-sight.jpg", k4:"assets/rune-star.jpg", k5:"assets/rune-will.jpg" };
+  const runes = { n1:"assets/rune-light-sm.webp", n2:"assets/rune-sight-sm.webp", n3:"assets/rune-will-sm.webp", n4:"assets/rune-star-sm.webp", n5:"assets/rune-roots-sm.webp", s1:"assets/rune-light-sm.webp", s2:"assets/rune-sight-sm.webp", s3:"assets/rune-will-sm.webp", s4:"assets/rune-star-sm.webp", s5:"assets/rune-hand-sm.webp", a1:"assets/rune-hand-sm.webp", a2:"assets/rune-will-sm.webp", a3:"assets/rune-sight-sm.webp", a4:"assets/rune-roots-sm.webp", a5:"assets/rune-star-sm.webp", b1:"assets/rune-roots-sm.webp", b2:"assets/rune-hand-sm.webp", b3:"assets/rune-will-sm.webp", b4:"assets/rune-star-sm.webp", b5:"assets/rune-light-sm.webp", k1:"assets/rune-hand-sm.webp", k2:"assets/rune-light-sm.webp", k3:"assets/rune-sight-sm.webp", k4:"assets/rune-star-sm.webp", k5:"assets/rune-will-sm.webp" };
   const links = tree.slice(1).map((sk, i) => [tree[i].id, sk.id]);
   const line = ([a, b]) => {
     const [x1, y1] = pos[a];

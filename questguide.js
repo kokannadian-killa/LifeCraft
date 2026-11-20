@@ -15,7 +15,7 @@
 (function () {
   "use strict";
   const COLORS = { Mind: "#8b7cff", Body: "#ffb020", Skills: "#ff5d8f", Connect: "#3dceb0" };
-  const RUNE = { Mind: "assets/rune-sight.jpg", Body: "assets/rune-roots.jpg", Skills: "assets/rune-will.jpg", Connect: "assets/rune-hand.jpg" };
+  const RUNE = { Mind: "assets/rune-sight-sm.webp", Body: "assets/rune-roots-sm.webp", Skills: "assets/rune-will-sm.webp", Connect: "assets/rune-hand-sm.webp" };
   const BAND = { Daily: [120, 350], Personal: [150, 500], Weekly: [400, 1100], Main: [600, 1800] };
   const REACH_M = 35, REPLACE_KM = 30;
   const QG = { el: null, trail: null, mini: null, beacons: new Map(), path: null, pathKey: "", pathAt: 0, lastTick: 0, graph: null, graphKey: "", collapsed: false };
