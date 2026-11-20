@@ -1221,11 +1221,11 @@ function charArt(cls, level, gender) {
   const pick = Math.max(10, Number(level) || 0);
   const female = gender === "female";
   const map = female ? {
-    Necromancer: { 10: "assets/char-necro-f-10.png", 30: "assets/char-necro-f-30.png", 40: "assets/char-necro-f-40.png", 50: "assets/char-necro-f-50.png", 60: "assets/char-necro-f-60.png", 100: "assets/char-necro-f.png" },
-    Sorcerer: { 10: "assets/char-sorc-f.png", 30: "assets/char-sorc-f-30.png", 40: "assets/char-sorc-f-40.png", 100: "assets/char-sorc-f.png" },
-    Assassin: { 10: "assets/char-assassin-f.png", 30: "assets/char-assassin-f-30.png", 40: "assets/char-assassin-f-40.png", 100: "assets/char-assassin-f.png" },
-    Barbarian: { 10: "assets/char-barb-f.png", 30: "assets/char-barb-f-30.png", 40: "assets/char-barb-f-40.png", 100: "assets/char-barb-f.png" },
-    "Holy Knight": { 10: "assets/char-knight-f.png", 30: "assets/char-knight-f-30.png", 40: "assets/char-knight-f-40.png", 100: "assets/char-knight-f.png" }
+    Necromancer: { 10: "assets/char-necro-f-10.png", 20: "assets/char-necro-f-20.png", 30: "assets/char-necro-f-30.png", 40: "assets/char-necro-f-40.png", 50: "assets/char-necro-f-50.png", 60: "assets/char-necro-f-60.png", 70: "assets/char-necro-f-70.png", 80: "assets/char-necro-f-80.png", 100: "assets/char-necro-f.png" },
+    Sorcerer: { 10: "assets/char-sorc-f-10.png", 30: "assets/char-sorc-f-30.png", 40: "assets/char-sorc-f-40.png", 50: "assets/char-sorc-f-50.png", 60: "assets/char-sorc-f-60.png", 100: "assets/char-sorc-f.png" },
+    Assassin: { 10: "assets/char-assassin-f-10.png", 30: "assets/char-assassin-f-30.png", 40: "assets/char-assassin-f-40.png", 50: "assets/char-assassin-f-50.png", 100: "assets/char-assassin-f.png" },
+    Barbarian: { 10: "assets/char-barb-f-10.png", 30: "assets/char-barb-f-30.png", 40: "assets/char-barb-f-40.png", 50: "assets/char-barb-f-50.png", 100: "assets/char-barb-f.png" },
+    "Holy Knight": { 10: "assets/char-knight-f-10.png", 30: "assets/char-knight-f-30.png", 40: "assets/char-knight-f-40.png", 50: "assets/char-knight-f-50.png", 100: "assets/char-knight-f.png" }
   } : {
     Necromancer: { 10: "assets/char-necro-10.png", 20: "assets/char-necro-20.png", 40: "assets/char-necro-40.png", 50: "assets/char-necro-50.png", 60: "assets/char-necro-60.png", 70: "assets/char-necro-70.png", 80: "assets/char-necro-80.png", 100: "assets/char-necro.png" },
     Sorcerer: { 10: "assets/char-sorc-10.png", 30: "assets/char-sorc-30.png", 40: "assets/char-sorc-40.png", 50: "assets/char-sorc-50.png", 60: "assets/char-sorc-60.png", 100: "assets/char-sorc.png" },

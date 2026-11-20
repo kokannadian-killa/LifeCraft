@@ -9,9 +9,9 @@
 (function () {
   "use strict";
   // Titles / lore / ArtBot portrait dirs. Portrait files: assets/sprites/<dir>/portrait.webp (ArtBot v48, 11 haunts).
-  var HAUNT_ART = { face: "haunts/window_face", sprint: "haunts/shadow_runner", ravens: null, hands: "haunts/ground_hands", eyes: "haunts/red_eyes",
+  var HAUNT_ART = { face: "haunts/window_face", sprint: "haunts/shadow_runner", ravens: "ravens/raven_v65", hands: "haunts/ground_hands", eyes: "haunts/red_eyes",
     rider: "haunts/headless_rider", elevator: "haunts/elevator_scream", whisper: "haunts/whisper_vignette", lantern: "haunts/cursed_lantern",
-    mimic: null, pumpjack: "haunts/pumpjack_lurch", wisp: "haunts/wisp_trail", wagon: "haunts/ghost_wagon" };
+    mimic: "chests/mimic", pumpjack: "haunts/pumpjack_lurch", wisp: "haunts/wisp_trail", wagon: "haunts/ghost_wagon" };
   var HAUNT_TYPES = {
     face: { icon: "👁", title: "Window Face", lore: "A pale face presses the glass from the wrong side of the room. It takes nothing. It only watches.", toast: "The face at the pane fades.", none: "The face at the pane fades.", sfx: "raven", art: "haunts/window_face" },
     sprint: { icon: "🏃", title: "Shadow Runner", lore: "Something runs the street ahead of you and never leaves footprints. When you look again, the road is empty.", toast: "The runner is gone.", none: "The runner is gone.", sfx: "raven", art: "haunts/shadow_runner" },
@@ -23,9 +23,9 @@
     lantern: { icon: "🏮", title: "Cursed Lantern", lore: "A lantern burns with a light that does not warm. Extinguish it and something often glints in the ash.", toast: "The cursed lantern gutters out. Something glints in the ash.", none: "The lantern dies. Only cold smoke remains.", sfx: "loot", art: "haunts/cursed_lantern" },
     pumpjack: { icon: "⛽", title: "Pumpjack Lurch", lore: "The pumpjack nods once out of time. Oil-black metal ticks like a clock that forgot the hour.", toast: "The lurch settles.", none: "The lurch settles.", sfx: "raven", art: "haunts/pumpjack_lurch" },
     wisp: { icon: "✨", title: "Wisp Trail", lore: "Cold blue lights lead one street further than you meant to go. Sometimes they stop over a cache.", toast: "The wisps lead you to a hidden cache.", none: "The wisps scatter into the dusk.", sfx: "cache-reveal", art: "haunts/wisp_trail" },
-    mimic: { icon: "🧰", title: "Mimic", lore: "A chest that breathes. Snap it shut and it may spit out its hoard before it slinks away.", toast: "The mimic snaps shut and spits out its hoard.", none: "The mimic slinks away, empty-jawed.", sfx: "cache-reveal", art: null },
-    ravens: { icon: "🐦‍⬛", title: "Raven Flock", lore: "Black birds lift as one. One feather, or a trinket, may fall where they were.", toast: "The flock lifts.", none: "The flock lifts.", sfx: "raven", art: null },
-    mimic_chest: { icon: "🧰", title: "Mimic", lore: "A chest that breathes. Snap it shut and it may spit out its hoard before it slinks away.", toast: "The mimic snaps shut and spits out its hoard.", none: "The mimic slinks away, empty-jawed.", sfx: "cache-reveal", art: null },
+    mimic: { icon: "🧰", title: "Mimic", lore: "A chest that breathes. Snap it shut and it may spit out its hoard before it slinks away.", toast: "The mimic snaps shut and spits out its hoard.", none: "The mimic slinks away, empty-jawed.", sfx: "cache-reveal", art: "chests/mimic" },
+    ravens: { icon: "🐦‍⬛", title: "Raven Flock", lore: "Black birds lift as one. One feather, or a trinket, may fall where they were.", toast: "The flock lifts.", none: "The flock lifts.", sfx: "raven", art: "ravens/raven_v65" },
+    mimic_chest: { icon: "🧰", title: "Mimic", lore: "A chest that breathes. Snap it shut and it may spit out its hoard before it slinks away.", toast: "The mimic snaps shut and spits out its hoard.", none: "The mimic slinks away, empty-jawed.", sfx: "cache-reveal", art: "chests/mimic" },
     cursed_lantern: { icon: "🏮", title: "Cursed Lantern", lore: "A lantern burns with a light that does not warm. Extinguish it and something often glints in the ash.", toast: "The cursed lantern gutters out. Something glints in the ash.", none: "The lantern dies. Only cold smoke remains.", sfx: "loot", art: "haunts/cursed_lantern" },
     wisp_trail: { icon: "✨", title: "Wisp Trail", lore: "Cold blue lights lead one street further than you meant to go. Sometimes they stop over a cache.", toast: "The wisps lead you to a hidden cache.", none: "The wisps scatter into the dusk.", sfx: "cache-reveal", art: "haunts/wisp_trail" },
     ghost_rider: { icon: "🐎", title: "Headless Rider", lore: "Hooves on gravel, a coat with no head above it. The rider's toll is whatever falls when it passes.", toast: "The ghost rider thunders past and drops a trophy.", none: "Hoofbeats fade. The rider leaves nothing behind.", sfx: "loot", art: "haunts/headless_rider" },
