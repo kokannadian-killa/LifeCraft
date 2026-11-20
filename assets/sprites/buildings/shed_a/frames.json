@@ -75,5 +75,6 @@
  "view_rule": "front |a|<=30, 34 30-70 (mirror x for the other side), side 70-110 (mirror x), back >110",
  "phone": {
   "note": "views/<v>/phone/ = 50% atlases, same frames.json fields"
- }
+ },
+ "faces": "right"
 }
