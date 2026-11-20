@@ -269,8 +269,8 @@ with sync_playwright() as p:
     c.route('**/api/interpreter', realm_route)
     pg = c.new_page(); boot(pg); pg.wait_for_timeout(9000); pg.evaluate('setZoom(17)'); pg.wait_for_timeout(1500)
     pg.screenshot(path='shots/map-overlay-desktop.png'); c.close()
-    # Fallback: proxy + Overpass unreachable outside the bundled area -> basic map + note, no errors
-    c = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, geolocation={'latitude': 53.5461, 'longitude': -113.4938}, permissions=['geolocation'])
+    # Fallback: proxy + Overpass unreachable outside the bundled area (Calgary: Edmonton cells are bundled since nov19) -> basic map + note, no errors
+    c = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, geolocation={'latitude': 51.0447, 'longitude': -114.0719}, permissions=['geolocation'])
     c.route('**/api/interpreter', lambda r: r.abort()); c.route('**/api/osm*', lambda r: r.abort())
     pg = c.new_page(); pg.on('pageerror', lambda e: ERR.append(str(e)))
     boot(pg); pg.wait_for_timeout(4000)
