@@ -1158,7 +1158,8 @@
    "height_m": 0.6,
    "kb": 64.5,
    "thumb": "thumb.webp",
-   "view_note": "single 3/4 view, mirror x"
+   "view_note": "single 3/4 view, mirror x",
+   "portrait": "portrait.webp"
   },
   "chests/loot_cache": {
    "category": "chests",
@@ -7481,7 +7482,8 @@
    "supersedes": [
     "ravens/raven",
     "ravens/raven_circle"
-   ]
+   ],
+   "portrait": "portrait.webp"
   }
  },
  "lords": {
