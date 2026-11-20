@@ -79,7 +79,7 @@ TAIL_LIFT=float(os.environ.get('RAVEN_TAIL_LIFT',0.))
 # v65i: per-view perched tail lift (deg, tail bone pitch x pose 'slim'): seen from behind the folded tail hangs over the branch and hides the
 # toes at a level camera; lifting it only in the back view (where it is foreshortened toward the camera) opens a toe/branch-grip gap
 TAIL_K=float(os.environ.get('RAVEN_TAIL_K',.3))
-TAIL_LIFT_V={'back':33.}   # 33 deg (+ TAIL_K .3): back perch_idle toe gap ~3.5-6 px at 192, rest frame ~4 (toe_vis.py, v65i)
+TAIL_LIFT_V={}   # v65i: hook OFF by default (back perched tail lift 33 deg + TAIL_K .3 gave a 3.5-6 px toe gap but read as a jagged flat fan and raised back caw/hop flicker -> not shipped). Test with RAVEN_TAIL_LIFT_V=back:33
 for _t in os.environ.get('RAVEN_TAIL_LIFT_V','').split(','):
     if _t: _v,_l=_t.split(':'); TAIL_LIFT_V[_v]=float(_l)
 def cam_basis(view,elev=None):

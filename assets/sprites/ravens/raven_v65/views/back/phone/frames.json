@@ -377,8 +377,7 @@
     46.25,
     63.86
    ],
-   "cam_elev_deg": 0.0,
-   "tail_lift_deg": 33.0
+   "cam_elev_deg": 0.0
   },
   "hop": {
    "start": 95,
@@ -393,8 +392,7 @@
     46.49,
     63.76
    ],
-   "cam_elev_deg": 0.0,
-   "tail_lift_deg": 33.0
+   "cam_elev_deg": 0.0
   },
   "caw": {
    "start": 105,
@@ -409,8 +407,7 @@
     46.53,
     62.56
    ],
-   "cam_elev_deg": 0.0,
-   "tail_lift_deg": 33.0
+   "cam_elev_deg": 0.0
   }
  },
  "maps": {
