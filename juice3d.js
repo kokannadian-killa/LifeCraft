@@ -6,7 +6,7 @@
 // trail, level-up aura, haunt reveal flash (one slow fade, never a strobe), ravens circling loot, new-area vignette,
 // radar ping (worldfx flares a beam when the ring passes it). prefers-reduced-motion: no camera nudge / vignette pulse.
 import * as THREE from "./vendor/three.module.min.js";
-import { peek, makeBillboard } from "./sprites25d.js";
+import { peek, makeBillboard, packTexture } from "./sprites25d.js";
 import * as RV from "./ravens3d.js";
 
 const RM = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -37,7 +37,8 @@ const ptsMat = (color, size) => new THREE.PointsMaterial({ size, map: tex().glow
 const ART = { pop: null, raven: null, tried: false };
 function art() {
   if (ART.tried) return ART; ART.tried = true;
-  const L = new THREE.TextureLoader(), ld = (u, cb) => L.load(u, (t) => { t.colorSpace = THREE.SRGBColorSpace; cb(t); }, undefined, () => {});
+  // v73: both atlases come from one call-site pack ("juice", tools/packs/build_packs.py), else the files (packs off / missing)
+  const ld = (u, cb) => packTexture(u, "juice", (t) => { t.colorSpace = THREE.SRGBColorSpace; cb(t); }, () => {});
   ld("assets/sprites/fx/loot_pop/atlas_albedo.webp", (t) => { ART.pop = t; });
   ld("assets/sprites/ravens/raven_circle/atlas_albedo.webp", (t) => { t.repeat.set(1 / 8, 1); ART.raven = t; });
   // banner ornament: CSS image-set picks @2x on high DPR; preload the one it will pick so the first banner never shows a gap
