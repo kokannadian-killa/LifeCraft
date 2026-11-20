@@ -254,6 +254,7 @@
         b.edge.style.zIndex = on ? "5" : "4";
       }
     });
+    dodgeLabels();
     for (const [id, b] of QG.beacons) if (!seen.has(id)) { b.beacon.remove(); b.edge.remove(); QG.beacons.delete(id); }
     drawTrail(cam, me, qs);
     drawMini(qs, cam);
@@ -268,6 +269,48 @@
     // the first point always follows the live player
     QG.path.pts[0] = { lat: me.lat, lng: me.lng };
     return QG.path;
+  }
+
+  // Shift a visible beacon's title off the tracker / minimap (screen-space, then /scale).
+  function dodgeLabels() {
+    const world = document.getElementById("world");
+    if (!world || !QG.el) return;
+    const wr = world.getBoundingClientRect();
+    const huds = [QG.el.querySelector(".qg-tracker"), QG.el.querySelector(".qg-mini")].filter((el) => el && !el.hidden);
+    if (!huds.length) return;
+    for (const [, b] of QG.beacons) {
+      if (b.beacon.style.display === "none") continue;
+      const lab = b.beacon.querySelector("small");
+      if (!lab) continue;
+      const sc = +(/scale\(([\d.]+)\)/.exec(b.beacon.style.transform) || [0, 1])[1] || 1;
+      b.beacon.style.setProperty("--dodge-x", "0px");
+      b.beacon.style.setProperty("--dodge-y", "0px");
+      let dx = 0, dy = 0;
+      for (let n = 0; n < 4; n++) {
+        const a = lab.getBoundingClientRect();
+        let ox = 0, oy = 0;
+        for (const el of huds) {
+          const r = el.getBoundingClientRect();
+          const x = Math.max(0, Math.min(a.right, r.right) - Math.max(a.left, r.left));
+          const y = Math.max(0, Math.min(a.bottom, r.bottom) - Math.max(a.top, r.top));
+          if (x > 1 && y > 1) {
+            const roomLeft = a.left - wr.left - 4;
+            const pushLeft = Math.min(Math.max(0, roomLeft), a.right - r.left + 8);
+            if (pushLeft > 1) ox = Math.min(ox, -pushLeft);
+            else {
+              const roomUp = a.top - wr.top - 4;
+              const pushUp = a.bottom - r.top + 8;
+              if (pushUp > 1 && pushUp <= roomUp) oy = Math.min(oy, -pushUp);
+              else oy = Math.max(oy, r.bottom - a.top + 8);
+            }
+          }
+        }
+        if (!ox && !oy) break;
+        dx += ox; dy += oy;
+        b.beacon.style.setProperty("--dodge-x", (dx / sc).toFixed(1) + "px");
+        b.beacon.style.setProperty("--dodge-y", (dy / sc).toFixed(1) + "px");
+      }
+    }
   }
   function drawTrail(cam, me, qs) {
     const cv = QG.trail; if (!cv) return;
