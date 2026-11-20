@@ -245,7 +245,7 @@ with sync_playwright() as p:
         ok(f'realm {tag}: caps respected', sh['b'] <= 900 and sh['r'] <= 600)
         ok(f'realm {tag}: cached by cell (or served from the bundled base set)', pg.evaluate("realm.source==='bundled' || Object.keys(localStorage).filter(k=>k.startsWith('lifecraft.realm2.')).length >= 1"))
         # registration: a building vertex projects to the same plane point as a mark would
-        reg = pg.evaluate("""(()=>{const f=realmFeatures().find(f=>f.t==='b');const P=project(f.c[0][0],f.c[0][1],world.zoom);const d=document.querySelector('#world .realm .rb').getAttribute('d');return [P.x-geo.anchor.x,P.y-geo.anchor.y,d.slice(0,40)]})()""")
+        reg = pg.evaluate("""(()=>{const f=realmFeatures().find(f=>f.t==='b');if(!f)return [0,0,'no building drawn yet'];const P=project(f.c[0][0],f.c[0][1],world.zoom);const d=document.querySelector('#world .realm .rb').getAttribute('d');return [P.x-geo.anchor.x,P.y-geo.anchor.y,d.slice(0,40)]})()""")
         ok(f'realm {tag}: geo-anchored in plane coords', 'M' in reg[2], reg)
         pg.evaluate('setZoom(17)'); pg.wait_for_timeout(1500)
         labels = pg.evaluate("document.querySelectorAll('#world .realm text.rl').length")

@@ -1335,6 +1335,7 @@ const SPAWN = {
   minGap: 35,                 // metres between spawns in a cell
   safeAddM: 45,               // never pop a horde in closer than this (no ambush on load)
   noDataMs: 6000,             // with no real map data after this, place anyway
+  cellWaitMs: 60000,          // a point's own z15 OSM cell must be loaded before it is used (QA nov19: dev3 put 6/79 spawns inside houses while their cells loaded); after this, place anyway
   syncMs: 2000
 };
 const spawnState = { placed: new Map(), revealed: new Set(), boot: Date.now(), timer: 0, base: null, cfgCount: null };
@@ -1367,6 +1368,16 @@ function spawnMapReady() {
   if (!M || typeof M.randomWalkablePoint !== "function") return false;
   return !!M.dataReady || Date.now() - spawnState.boot > SPAWN.noDataMs;
 }
+// QA nov19: isWalkable() is true wherever OSM hasn't loaded yet, so a point in a cell that is still loading could land in a
+// house (re-planned later by revalidateSpawns, but visible for a while). Only use points whose own cell has data (real or the
+// synthetic placeholder after a failed fetch); null -> planCell retries on the next sync with the same seed, so results are unchanged.
+function spawnCellReady(p) {
+  try {
+    if (typeof realm === "undefined" || typeof realmCellOf !== "function" || Date.now() - spawnState.boot > SPAWN.cellWaitMs) return true;
+    const k = realmCellOf(+p.lat, +p.lng).join("/"), c = realm.cells.get(k) || (typeof realmLoadCell === "function" ? realmLoadCell(k) : null);
+    return !!(c && c.status === "ok");
+  } catch { return true; }
+}
 function spawnWalk(p) { const M = window.LifeCraftMap; try { return !M || typeof M.isWalkable !== "function" || M.isWalkable(p.lat, p.lng) !== false; } catch { return true; } }
 // One cell's spawns for a window. Returns null if any point couldn't be placed (retry later).
 function planCell(cell, w) {
@@ -1376,6 +1387,7 @@ function planCell(cell, w) {
   const point = () => {
     for (let t = 0; t < 6; t++) {
       let p = null; try { p = M.randomWalkablePoint(cell.center, 0, SPAWN.placeR, rnd); } catch {}
+      if (p && isFinite(p.lat) && !spawnCellReady(p)) return null; // its OSM cell is still loading: retry this cell later
       if (p && isFinite(p.lat) && far(p)) { pts.push(p); return { lat: +p.lat, lng: +p.lng }; }
     }
     return null;
@@ -1400,6 +1412,7 @@ function planCell(cell, w) {
     const pick = rnd();
     let p = pool.length ? pool[Math.floor(pick * pool.length)] : null;
     if (p && !far(p)) p = pool[Math.floor(((pick + 0.5) % 1) * pool.length)];
+    if (p && !spawnCellReady(p)) return null;
     p = p && far(p) ? { lat: +p.lat, lng: +p.lng } : point();
     if (!p) return null;
     out.push({ type: "cache", id: "sl-" + key, name: "Hidden loot cache", tucked: !!tucked.length, ...p });
@@ -1536,7 +1549,7 @@ if (typeof winBattle === "function") {
     return r;
   };
 }
-window.LifeCraftSpawns = { SPAWN, state: spawnState, sync: syncSpawns, start: startSpawns, off: stopSpawns, planCell, cellOf: spawnCellOf, cellsAround: spawnCellsAround, window: spawnWindow, used: spawnUsed, revalidate: revalidateSpawns, visible: spawnVisible };
+window.LifeCraftSpawns = { SPAWN, state: spawnState, cellReady: spawnCellReady, sync: syncSpawns, start: startSpawns, off: stopSpawns, planCell, cellOf: spawnCellOf, cellsAround: spawnCellsAround, window: spawnWindow, used: spawnUsed, revalidate: revalidateSpawns, visible: spawnVisible };
 document.addEventListener("DOMContentLoaded", () => setTimeout(startSpawns, 0));
 function geoInit() {
   const last = loadLastFix();

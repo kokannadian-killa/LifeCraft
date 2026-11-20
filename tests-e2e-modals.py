@@ -1,5 +1,6 @@
 import json
 from playwright.sync_api import sync_playwright
+import os; U=os.environ.get('LC_URL','http://localhost:8765/').rstrip('/')+'/'  # serve this folder, or LC_URL=https://dev3.lifecraft.world/
 S='/workspace/lifecraft/shots/'; R=[]; errs=[]
 def ok(n,c,i=''): R.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n, i)
 SIZES=[(360,640,True),(390,844,True),(1280,720,False)]
@@ -32,7 +33,7 @@ with sync_playwright() as p:
         c.route('**/api/interpreter', lambda r: r.fulfill(status=200, content_type='application/json', body='{"elements":[]}'))  # offline OSM stub
         c.route('**/api/osm*', lambda r: r.fulfill(status=200, content_type='application/json', body='{"f":[]}'))  # offline proxy stub
         pg=c.new_page(); pg.on('pageerror',lambda e:errs.append(f'{w}x{h} '+str(e)))
-        pg.goto('http://localhost:8765/?dev=0'); pg.wait_for_timeout(500)
+        pg.goto(U+'?dev=0'); pg.wait_for_timeout(500)
         pg.fill('form.create input[name=name]','Fit'); pg.click('.class-card[data-id=Sorcerer]',force=True); pg.click('form.create button[type=submit]',force=True); pg.wait_for_timeout(300)
         pg.evaluate("state.toured=true;state.quests.push(...Array.from({length:8},(_,i)=>({id:'fx'+i,pillar:'Mind',type:'Daily',title:'Fit '+i,text:'x',xp:10,coins:1,status:'active'})));save();document.getElementById('modal').hidden=true;const k=document.getElementById('coach');if(k)k.hidden=true;ui.view='sanctum';render()")
         for name,js in POPS:
