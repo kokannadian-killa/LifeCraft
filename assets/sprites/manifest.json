@@ -22,7 +22,8 @@
    "view_note": "single 3/4 view, mirror x",
    "legacy": true,
    "superseded_by": "ravens/raven_v65",
-   "legacy_note": "kept for old references; new code should use ravens/raven_v65 (raven_circle ~ raven_v65 view below, clip glide/flap moved along an orbit)"
+   "legacy_note": "kept for old references; new code should use ravens/raven_v65 (raven_circle ~ raven_v65 view below, clip glide/flap moved along an orbit)",
+   "phone": true
   },
   "ravens/raven_flock": {
    "category": "ravens",
@@ -36,7 +37,8 @@
    "height_m": 1.6,
    "kb": 58.7,
    "thumb": "thumb.webp",
-   "view_note": "single 3/4 view, mirror x"
+   "view_note": "single 3/4 view, mirror x",
+   "phone": true
   },
   "hordes/bone_file/grunt": {
    "category": "hordes",
@@ -1106,7 +1108,8 @@
    "height_m": 0.6,
    "kb": 56.9,
    "thumb": "thumb.webp",
-   "view_note": "single 3/4 view, mirror x"
+   "view_note": "single 3/4 view, mirror x",
+   "phone": true
   },
   "chests/chest_rare": {
    "category": "chests",
@@ -1123,7 +1126,8 @@
    "height_m": 0.6,
    "kb": 64.0,
    "thumb": "thumb.webp",
-   "view_note": "single 3/4 view, mirror x"
+   "view_note": "single 3/4 view, mirror x",
+   "phone": true
   },
   "chests/chest_epic": {
    "category": "chests",
@@ -1140,7 +1144,8 @@
    "height_m": 0.6,
    "kb": 81.5,
    "thumb": "thumb.webp",
-   "view_note": "single 3/4 view, mirror x"
+   "view_note": "single 3/4 view, mirror x",
+   "phone": true
   },
   "chests/mimic": {
    "category": "chests",
@@ -1158,7 +1163,8 @@
    "height_m": 0.6,
    "kb": 64.5,
    "thumb": "thumb.webp",
-   "view_note": "single 3/4 view, mirror x"
+   "view_note": "single 3/4 view, mirror x",
+   "phone": true
   },
   "chests/loot_cache": {
    "category": "chests",
@@ -1175,7 +1181,8 @@
    "height_m": 0.5,
    "kb": 46.1,
    "thumb": "thumb.webp",
-   "view_note": "single 3/4 view, mirror x"
+   "view_note": "single 3/4 view, mirror x",
+   "phone": true
   },
   "fx/loot_sparkle": {
    "category": "fx",
@@ -1188,7 +1195,8 @@
    "additive": true,
    "height_m": 1.0,
    "kb": 19.2,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "phone": true
   },
   "fx/hit_spark": {
    "category": "fx",
@@ -1201,7 +1209,8 @@
    "additive": true,
    "height_m": 1.0,
    "kb": 21.8,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "phone": true
   },
   "fx/blood_splat": {
    "category": "fx",
@@ -1214,7 +1223,8 @@
    "additive": false,
    "height_m": 1.0,
    "kb": 5.0,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "phone": true
   },
   "fx/ember": {
    "category": "fx",
@@ -1227,7 +1237,8 @@
    "additive": true,
    "height_m": 1.0,
    "kb": 29.9,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "phone": true
   },
   "fx/fog_wisp": {
    "category": "fx",
@@ -1240,7 +1251,8 @@
    "additive": true,
    "height_m": 1.0,
    "kb": 130.3,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "phone": true
   },
   "fx/shrine_glow": {
    "category": "fx",
@@ -1253,7 +1265,8 @@
    "additive": true,
    "height_m": 1.0,
    "kb": 58.0,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "phone": true
   },
   "haunts/window_face": {
    "category": "haunts",
@@ -1267,7 +1280,8 @@
    "height_m": 1.0,
    "kb": 97.8,
    "thumb": "thumb.webp",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "phone": true
   },
   "haunts/shadow_runner": {
    "category": "haunts",
@@ -1281,7 +1295,8 @@
    "height_m": 1.8,
    "kb": 47.5,
    "thumb": "thumb.webp",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "phone": true
   },
   "haunts/ground_hands": {
    "category": "haunts",
@@ -1295,7 +1310,8 @@
    "height_m": 1.0,
    "kb": 48.5,
    "thumb": "thumb.webp",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "phone": true
   },
   "haunts/red_eyes": {
    "category": "haunts",
@@ -1309,7 +1325,8 @@
    "height_m": 1.0,
    "kb": 6.0,
    "thumb": "thumb.webp",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "phone": true
   },
   "haunts/headless_rider": {
    "category": "haunts",
@@ -1323,7 +1340,8 @@
    "height_m": 2.4,
    "kb": 116.6,
    "thumb": "thumb.webp",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "phone": true
   },
   "haunts/ghost_wagon": {
    "category": "haunts",
@@ -1337,7 +1355,8 @@
    "height_m": 2.2,
    "kb": 56.9,
    "thumb": "thumb.webp",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "phone": true
   },
   "haunts/cursed_lantern": {
    "category": "haunts",
@@ -1351,7 +1370,8 @@
    "height_m": 0.6,
    "kb": 24.2,
    "thumb": "thumb.webp",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "phone": true
   },
   "haunts/wisp_trail": {
    "category": "haunts",
@@ -1365,7 +1385,8 @@
    "height_m": 1.0,
    "kb": 21.4,
    "thumb": "thumb.webp",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "phone": true
   },
   "haunts/elevator_scream": {
    "category": "haunts",
@@ -1379,7 +1400,8 @@
    "height_m": 6.0,
    "kb": 156.8,
    "thumb": "thumb.webp",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "phone": true
   },
   "haunts/pumpjack_lurch": {
    "category": "haunts",
@@ -1393,7 +1415,8 @@
    "height_m": 2.0,
    "kb": 24.7,
    "thumb": "thumb.webp",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "phone": true
   },
   "haunts/whisper_vignette": {
    "category": "haunts",
@@ -1407,7 +1430,8 @@
    "height_m": 0,
    "kb": 117.5,
    "thumb": "thumb.webp",
-   "portrait": "portrait.webp"
+   "portrait": "portrait.webp",
+   "phone": true
   },
   "player/avatar": {
    "category": "player",
@@ -1475,7 +1499,8 @@
    "height_m": 11.200000000000001,
    "kb": 9.9,
    "thumb": "thumb.webp",
-   "view_note": "single 3/4 view, mirror x"
+   "view_note": "single 3/4 view, mirror x",
+   "phone": true
   },
   "props/ruined_barn": {
    "category": "props",
@@ -1489,7 +1514,8 @@
    "height_m": 6.4,
    "kb": 12.1,
    "thumb": "thumb.webp",
-   "view_note": "single 3/4 view, mirror x"
+   "view_note": "single 3/4 view, mirror x",
+   "phone": true
   },
   "props/grain_bins": {
    "category": "props",
@@ -1503,7 +1529,8 @@
    "height_m": 4.0,
    "kb": 6.9,
    "thumb": "thumb.webp",
-   "view_note": "single 3/4 view, mirror x"
+   "view_note": "single 3/4 view, mirror x",
+   "phone": true
   },
   "props/pumpjack": {
    "category": "props",
@@ -1518,7 +1545,8 @@
    "height_m": 4.0,
    "kb": 76.7,
    "thumb": "thumb.webp",
-   "view_note": "single 3/4 view, mirror x"
+   "view_note": "single 3/4 view, mirror x",
+   "phone": true
   },
   "props/broken_fence": {
    "category": "props",
@@ -1532,7 +1560,8 @@
    "height_m": 2.5600000000000005,
    "kb": 3.7,
    "thumb": "thumb.webp",
-   "view_note": "single 3/4 view, mirror x"
+   "view_note": "single 3/4 view, mirror x",
+   "phone": true
   },
   "props/shelterbelt_tree": {
    "category": "props",
@@ -1546,7 +1575,8 @@
    "height_m": 4.800000000000001,
    "kb": 23.9,
    "thumb": "thumb.webp",
-   "view_note": "single 3/4 view, mirror x"
+   "view_note": "single 3/4 view, mirror x",
+   "phone": true
   },
   "props/hay_bale": {
    "category": "props",
@@ -1560,7 +1590,8 @@
    "height_m": 1.4400000000000002,
    "kb": 2.1,
    "thumb": "thumb.webp",
-   "view_note": "single 3/4 view, mirror x"
+   "view_note": "single 3/4 view, mirror x",
+   "phone": true
   },
   "props/gravel_road_straight": {
    "category": "props",
@@ -1573,7 +1604,8 @@
    "additive": false,
    "height_m": 4.0,
    "kb": 23.8,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "phone": true
   },
   "props/gravel_road_end": {
    "category": "props",
@@ -1586,7 +1618,8 @@
    "additive": false,
    "height_m": 4.0,
    "kb": 16.9,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "phone": true
   },
   "props/gravel_road_puddle": {
    "category": "props",
@@ -1599,7 +1632,8 @@
    "additive": false,
    "height_m": 4.0,
    "kb": 23.6,
-   "thumb": "thumb.webp"
+   "thumb": "thumb.webp",
+   "phone": true
   },
   "npcs/blacksmith": {
    "category": "npcs",
