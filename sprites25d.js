@@ -88,12 +88,61 @@ function lqUpload(t, done) {
 const BMP = typeof createImageBitmap === "function" && typeof fetch === "function";
 const BOPT = { premultiplyAlpha: "none", colorSpaceConversion: "none" };
 async function loadBitmap(url) {
-  const r = await fetch(url); if (!r.ok) return null; const blob = await r.blob();
+  const r = await fetch(url); if (!r.ok) return null; return bitmapOf(await r.blob());
+}
+async function bitmapOf(blob) {
   let bm = await createImageBitmap(blob, { ...BOPT, imageOrientation: "flipY" }); const big = Math.max(bm.width, bm.height);
   if (big > S.cap) { const k = S.cap / big; try { const sm = await createImageBitmap(bm, { ...BOPT, resizeWidth: Math.max(1, Math.round(bm.width * k)), resizeHeight: Math.max(1, Math.round(bm.height * k)), resizeQuality: "high" }); bm.close && bm.close(); bm = sm; S.capped++; } catch {} }
   return bm;
 }
 const loadImg = (url) => new Promise((res) => { const img = new Image(); img.decoding = "async"; img.onload = () => res(img); img.onerror = () => res(null); img.src = url; });
+const decImg = (url) => loadImg(url).then((img) => (img && img.decode ? img.decode().then(() => img, () => img) : img));
+// ---- v72 request packs (tools/packs/build_packs.py -> assets/sprites/packs.json + _packs/<category>/*.bin): per sprite
+// definition and tier, the exact files loadBillboard asks for, the original bytes concatenated (nothing re-encoded).
+// A member URL resolves to its pack (one fetch per pack, shared by every member); JSON parses from the slice and atlases
+// decode from a Blob of the original webp bytes, so each texture is the same image as on the per-file path (same size,
+// UVs, mips, filtering; frames.json is untouched). Not in the index, a failed pack, or a size mismatch -> the per-file
+// URL as before. Off: ?packs=0 / localStorage lc.packs=0, or delete packs.json (rollback).
+const PK = { on: packsOn(), ready: null, map: new Map(), fetched: 0, hits: 0, falls: 0, failed: 0 };
+S.packs = PK;
+function packsOn() { try { const q = new URLSearchParams(location.search).get("packs"); return (q != null ? q : localStorage.getItem("lc.packs")) !== "0"; } catch { return true; } }
+const urlKey = (u) => { try { return new URL(u, document.baseURI).pathname; } catch { return String(u); } };
+const PACKABLE = /\/assets\/sprites\/[^/]+\/./; // only files inside a category folder can be members (manifest.json never waits)
+function packIndex() {
+  if (PK.ready) return PK.ready;
+  if (!PK.on || typeof fetch !== "function") return (PK.ready = Promise.resolve(null));
+  return (PK.ready = fetch(ROOT + "packs.json").then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => {
+    if (!j || j.format !== "lc-packs-1" || !Array.isArray(j.packs)) return null;
+    for (const p of j.packs) {
+      const rec = { f: p.f, n: p.n, t: p.t, m: p.m.length, p: null, got: null, bad: false, tm: 0 }; let off = 0;
+      for (const [rel, len] of p.m) { const k = urlKey(p.d + rel); let a = PK.map.get(k); if (!a) PK.map.set(k, (a = [])); a.push([rec, off, len]); off += len; }
+      if (off !== p.n) rec.bad = true;
+    }
+    return j;
+  }));
+}
+// the member's pack: one already fetched / in flight, else the current tier's (root frames.json sits in both tiers' packs)
+function packOf(k) {
+  const a = PK.map.get(k); if (!a) return null; const ok = a.filter((x) => !x[0].bad); if (!ok.length) return null;
+  return ok.find((x) => x[0].p) || ok.find((x) => x[0].t === (S.phone ? "phone" : "hi")) || ok[0];
+}
+function packBuf(rec) { // one fetch per pack, under the pack URL's priority; the buffer is dropped once every member was read (or after 30 s)
+  if (!rec.p) {
+    rec.got = new Set();
+    rec.p = schedule(rec.f, async () => { const r = await fetch(rec.f); if (!r.ok) throw new Error(r.status); const b = await r.arrayBuffer(); if (b.byteLength !== rec.n) throw new Error("size"); return b; })
+      .then((b) => { if (!b) { rec.bad = true; rec.p = null; PK.failed++; return null; } PK.fetched++; rec.tm = setTimeout(() => { rec.p = null; }, 30000); return b; });
+  }
+  return rec.p;
+}
+async function packGet(u) { // Uint8Array of the member's original bytes, or null (not packed / pack failed: caller fetches the file)
+  if (!PK.on) return null; const k = urlKey(u); if (!PACKABLE.test(k)) return null;
+  await packIndex(); const h = packOf(k); if (!h) return null;
+  const [rec, off, len] = h, b = await packBuf(rec); if (!b) { PK.falls++; return null; }
+  PK.hits++; rec.got.add(off); if (rec.got.size >= rec.m && rec.p) { clearTimeout(rec.tm); rec.p = null; }
+  return new Uint8Array(b, off, len);
+}
+const MIME = { webp: "image/webp", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg" };
+export const _packs = { packGet, packIndex, urlKey }; // tests
 function baseTex(url, srgb) {
   let e = S.tex.get(url);
   if (!e) {
@@ -106,8 +155,13 @@ function baseTex(url, srgb) {
     // (paced, 2-4 per frame) so the first textured avatar frame has no upload hitch; everything else uploads on first draw.
     // NPC / horde / chest / fx / haunt sheets and back / 3/4 / side views stay <img> (purgeable decode cache).
     const town = /\/(buildings|trees|props)\//.test(url), pre = /\/player\//.test(url) && !/\/views\/(?!front\/)/.test(url);
-    const job = BMP && (pre || town) ? () => loadBitmap(url).catch(() => loadImg(url)) : () => loadImg(url).then((img) => (img && img.decode ? img.decode().then(() => img, () => img) : img));
-    schedule(url, job).then(async (img) => {
+    const job = BMP && (pre || town) ? () => loadBitmap(url).catch(() => loadImg(url)) : () => decImg(url);
+    // v72 packs: decode the member's original bytes (bitmap / <img> split unchanged; <img> keeps a blob: URL, revoked on
+    // dispose); a failed pack or decode falls back to the per-file job
+    const fromPack = (bytes) => { const blob = new Blob([bytes], { type: MIME[(/\.(\w+)$/.exec(url) || [])[1]] || "" });
+      if (BMP && (pre || town)) return bitmapOf(blob).catch(() => null).then((im) => im || job());
+      const ou = URL.createObjectURL(blob); return decImg(ou).then((im) => { if (im) { ent.obj = ou; return im; } URL.revokeObjectURL(ou); return job(); }); };
+    packGet(url).catch(() => null).then((bytes) => schedule(url, bytes ? () => fromPack(bytes) : job)).then(async (img) => {
       if (!img) { ent.failed = true; ok(false); return; }
       ent.t.image = img; if (typeof ImageBitmap !== "undefined" && img instanceof ImageBitmap) ent.t.flipY = false;
       ent.t.needsUpdate = true; S.loads++;
@@ -118,7 +172,10 @@ function baseTex(url, srgb) {
   return e;
 }
 const absU = (dir, f) => (f ? (/^(data:|blob:|\/|https?:)/.test(f) || f.startsWith("assets/") ? f : dir + f) : null);
-function getJSON(u) { return schedule(u, async () => { try { const r = await fetch(u); return r.ok ? await r.json() : null; } catch { return null; } }); }
+const fetchJSON = (u) => schedule(u, async () => { try { const r = await fetch(u); return r.ok ? await r.json() : null; } catch { return null; } });
+function getJSON(u) { // v72: from its pack when packed (no request of its own), else the file
+  return packGet(u).then((bytes) => { if (!bytes) return fetchJSON(u); try { return JSON.parse(new TextDecoder().decode(bytes)); } catch { return null; } }, () => fetchJSON(u));
+}
 async function settle(sheets) { // resolve once atlases decode (clones made before an image exists never upload)
   await Promise.all(sheets.flatMap((sh) => Object.values(sh.maps).filter(Boolean).map((m) => m.e.ready)));
   for (const sh of sheets) for (const k of Object.keys(sh.maps)) if (sh.maps[k] && sh.maps[k].e.failed) sh.maps[k] = null;
@@ -189,7 +246,7 @@ function wantView(def, k, phone) { // on-demand view load (see loadBillboard); a
   const vd = def.lazy && def.lazy[k]; if (!vd) return; delete def.lazy[k]; S.lazyViews = (S.lazyViews || 0) + 1;
   viewSheet(vd, phone).then(async (sh) => {
     if (!sh || !(await settle([sh]))) return;
-    if (def.disposed) { for (const m of Object.values(sh.maps)) if (m && m.e && m.e.refs <= 0 && S.tex.get(m.url) === m.e) { m.e.t.dispose(); S.tex.delete(m.url); } return; }
+    if (def.disposed) { for (const m of Object.values(sh.maps)) if (m && m.e && m.e.refs <= 0 && S.tex.get(m.url) === m.e) { m.e.t.dispose(); if (m.e.obj) URL.revokeObjectURL(m.e.obj); S.tex.delete(m.url); } return; }
     def.views[k] = sh;
   });
 }
@@ -204,7 +261,7 @@ async function loadDirectional(dir, opts, rec) {
   if (rec) rec.def = def; return def;
 }
 export const manifestJSON = () => S.manifest;
-export function manifest() { return S.manP || (S.manP = loadManifest()); }
+export function manifest() { packIndex(); return S.manP || (S.manP = loadManifest()); } // v72: packs.json loads alongside the manifest
 async function loadManifest() {
   const j = await getJSON(ROOT + "manifest.json");
   const M = {};
@@ -252,7 +309,7 @@ function sweep(force) {
   for (const [k, rec] of S.defs) {
     if (!rec.def || rec.refs > 0 || (!force && now - rec.last < 30000) || rec.def.entry.keep) continue;
     const sheets = [rec.def.sheet, ...Object.values(rec.def.views || {}), ...Object.values(rec.def.dirs || {})];
-    for (const sh of sheets) for (const m of Object.values(sh.maps)) if (m && m.e) { m.e.refs--; if (m.e.refs <= 0) { m.e.t.dispose(); const im = m.e.t.image; if (im && im.close) try { im.close(); } catch {} S.tex.delete(m.url); } }
+    for (const sh of sheets) for (const m of Object.values(sh.maps)) if (m && m.e) { m.e.refs--; if (m.e.refs <= 0) { m.e.t.dispose(); const im = m.e.t.image; if (im && im.close) try { im.close(); } catch {} if (m.e.obj) URL.revokeObjectURL(m.e.obj); S.tex.delete(m.url); } }
     rec.def.disposed = true; S.defs.delete(k); S.disposed++;
     for (const [rk, r] of ready) if (r.def === rec.def) ready.delete(rk);
   }

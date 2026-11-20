@@ -1,0 +1,38 @@
+<!doctype html><html><head><base href="/"></head><body style="margin:0;background:#000"><canvas id=c width=1600 height=900></canvas>
+<script type="module">
+// ArtBot v72 pack A/B scene: every packed definition (buildings, props, trees, chests, fx, ravens, haunts, haunts_ab2,
+// npcs) drawn through sprites25d.js makeBillboard in all four facings (front / 34 / side / back), fixed 20 frames, so
+// ?packs=0 vs packs on can be pixel-diffed. ?set=<category>&page=<n>&per=<n>  ?sprites=hi|phone (sprites25d.js)
+import * as THREE from "/vendor/three.module.min.js";
+import * as SP from "/sprites25d.js";
+const q = new URLSearchParams(location.search), set = q.get('set') || 'props', page = +(q.get('page') || 0), per = +(q.get('per') || 24);
+const R = new THREE.WebGLRenderer({ canvas: c, antialias: false, preserveDrawingBuffer: true }); R.outputColorSpace = THREE.SRGBColorSpace;
+const sc = new THREE.Scene(), world = new THREE.Group(); world.rotation.x = -Math.PI / 2; sc.add(world); SP.sprites.world = world;
+sc.background = new THREE.Color(0x30343a);
+sc.add(new THREE.AmbientLight(0x8890a0, 1.4)); const key = new THREE.DirectionalLight(0xffe0c0, 1.6); key.position.set(-5, 12, 10); sc.add(key);
+await SP.manifest();
+const E = SP.entries(), keys = Object.keys(E).filter((k) => E[k].category === set).sort().slice(page * per, (page + 1) * per);
+const report = [], bbs = []; const N = keys.length, cols = Math.ceil(Math.sqrt(N)), cell = 4.2;
+const defs = await Promise.all(keys.map((k) => SP.spriteFor(set, k.slice(set.length + 1))));
+keys.forEach((k, i) => {
+  const def = defs[i]; if (!def) { report.push({ k, err: 'LOAD FAILED' }); return; }
+  const s = cell * 0.92 / Math.max(def.height, def.height * def.meta.cell[0] / def.meta.cell[1]);
+  for (let f = 0; f < 4; f++) { // 4 facings: 0 front, 0.9 (34), 1.57 (side), 3.14 (back)
+    const b = SP.makeBillboard(def, { i: 7, grow: false }); const x = (i % cols) * cell * 2 + (f % 2) * cell, y = -Math.floor(i / cols) * cell * 2 - Math.floor(f / 2) * cell;
+    b.node.position.set(x, y, 0); b.node.scale.setScalar(s); b.face = [0, 0.9, 1.57, 3.14][f]; world.add(b.node); bbs.push(b);
+  }
+  report.push({ k, views: Object.keys(def.views || {}), phone: SP.sprites.phone, cell: def.meta.cell });
+});
+const W = cols * cell * 2, H = Math.ceil(N / cols) * cell * 2;
+const cx = W / 2 - cell / 2, cz = H / 2 - cell / 2, hw = Math.max(W / 2 + cell * 0.3, (H * 0.62 / 2 + cell * 0.6) * 16 / 9);
+const cam = new THREE.OrthographicCamera(-hw, hw, hw * 9 / 16, -hw * 9 / 16, -200, 400); cam.position.set(cx, 28, cz + 40); cam.lookAt(cx, cell * 0.25, cz);
+// wait for lazily loaded views (npcs / haunts turn to 34 / side / back), then fixed frames
+const t0 = performance.now(); while (performance.now() - t0 < 4000 && !SP.loadIdle()) await new Promise((r) => setTimeout(r, 100));
+await new Promise((r) => setTimeout(r, 300));
+const p = new THREE.Vector3();
+function frame() { p.copy(cam.position); world.worldToLocal(p); for (const b of bbs) b.update && b.update(1 / 30, p); R.render(sc, cam); }
+for (let i = 0; i < 30; i++) frame();
+const t1 = performance.now(); while (performance.now() - t1 < 4000 && !SP.loadIdle()) await new Promise((r) => setTimeout(r, 100));
+for (let i = 0; i < 2; i++) frame();
+window.__report = report; window.__packs = { fetched: SP.sprites.packs.fetched, hits: SP.sprites.packs.hits, falls: SP.sprites.packs.falls, failed: SP.sprites.packs.failed, on: SP.sprites.packs.on }; window.__done = true;
+</script></body></html>
