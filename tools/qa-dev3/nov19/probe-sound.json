@@ -1,0 +1,89 @@
+{
+ "url": "https://dev3.lifecraft.world/",
+ "part": "sound",
+ "build": null,
+ "intro_new": {
+  "muted": false,
+  "volume": 1,
+  "paused": true,
+  "state": "blocked",
+  "begin": "TAP TO BEGIN / SOUND ON"
+ },
+ "intro_sound_off": {
+  "muted": false,
+  "volume": 1,
+  "state": "blocked",
+  "begin": "TAP TO BEGIN / SOUND ON",
+  "stateSound": false
+ },
+ "intro_sound_off_after_tap": {
+  "muted": false,
+  "volume": 1,
+  "paused": false,
+  "state": "playing"
+ },
+ "before_gesture": {
+  "aud": [],
+  "unlocked": false,
+  "wanted": "hub"
+ },
+ "after_gesture": {
+  "aud": [
+   {
+    "src": "music/sanctum-hub-2.mp3",
+    "loop": true,
+    "t": 2267
+   }
+  ],
+  "st": {
+   "unlocked": true,
+   "track": "hub",
+   "wanted": "hub"
+  }
+ },
+ "toggle_found": true,
+ "toggle_checked_before": true,
+ "after_off": {
+  "sound": false,
+  "saved": false,
+  "st": {
+   "unlocked": true,
+   "track": null,
+   "wanted": "hub"
+  },
+  "musicPaused": null
+ },
+ "while_off": {
+  "aud": [],
+  "osc": 0
+ },
+ "reload_off": {
+  "sound": false,
+  "aud": [],
+  "st": {
+   "unlocked": true,
+   "track": null,
+   "wanted": "hub"
+  }
+ },
+ "back_on": {
+  "sound": true,
+  "aud": [
+   {
+    "src": "music/sanctum-hub.mp3",
+    "loop": true,
+    "t": 3107
+   }
+  ],
+  "st": {
+   "unlocked": true,
+   "track": "hub",
+   "wanted": "hub"
+  }
+ },
+ "defaults": {
+  "sfxMuteKey": null,
+  "vibrate": null
+ },
+ "errors": []
+}

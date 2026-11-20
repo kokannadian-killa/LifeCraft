@@ -8,7 +8,7 @@ Run: .venv/bin/python tools/diag/e2e_guard.py <web_root> [--out name] [--min-gb 
 import json, os, re, socket, subprocess, sys, time
 from pathlib import Path
 XA = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []; a = sys.argv[1:sys.argv.index('--')] if '--' in sys.argv else sys.argv[1:]; web = Path(a[0]).resolve(); opt = lambda k, d: a[a.index(k) + 1] if k in a else d
-name = opt('--out', 'run'); MIN = float(opt('--min-gb', 4)); MAXL = float(opt('--max-load', os.cpu_count() * 2)); WAIT = int(opt('--wait', 1800)); RET = int(opt('--retries', 1)); SUITE = opt('--suite', 'tests-e2e-map.py')  # Map Bot: any suite / probe script (+ args after --), same guard
+name = opt('--out', 'run'); MIN = float(opt('--min-gb', 4)); MAXL = float(opt('--max-load', os.cpu_count() * 2)); WAIT = int(opt('--wait', 1800)); RET = int(opt('--retries', 1)); SUITE = opt('--suite', 'tests-e2e-map.py'); EXT = opt('--url', '')  # --url https://dev3.lifecraft.world/ : test a deployed host instead of serving <web_root>  # Map Bot: any suite / probe script (+ args after --), same guard
 PY = next((str(q) for q in (Path(__file__).resolve().parents[2] / '.venv/bin/python', Path(__file__).resolve().parents[3] / '.venv/bin/python') if q.exists()), sys.executable); LOG = Path(__file__).parent / f'e2e_guard-{name}.jsonl'; LOG.write_text('')
 def log(**k): k['t'] = time.strftime('%H:%M:%S'); LOG.open('a').write(json.dumps(k) + '\n'); print(json.dumps(k)[:240], flush=True)
 def avail_gb(): return int(re.search(r'MemAvailable:\s+(\d+)', open('/proc/meminfo').read()).group(1)) / 2**20
@@ -38,9 +38,10 @@ def preflight():
     log(ev='preflight', waited_s=t, avail_gb=round(avail_gb(), 1), load=load1(), ok=t < WAIT)
 def run(attempt):
     sk = socket.socket(); sk.bind(('', 0)); port = sk.getsockname()[1]; sk.close()
-    srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port)], cwd=web, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
+    url = EXT.rstrip('/') + '/' if EXT else f'http://localhost:{port}/'
+    srv = subprocess.Popen(['sleep', '1d'] if EXT else [sys.executable, '-m', 'http.server', str(port)], cwd=web, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0 if EXT else 1)
     outp = Path(f'/tmp/e2e_guard-{name}-{attempt}.log'); f = outp.open('w')
-    pr = subprocess.Popen([PY, SUITE, *XA], cwd=web, env={**os.environ, 'LC_URL': f'http://localhost:{port}/'}, stdout=f, stderr=subprocess.STDOUT)
+    pr = subprocess.Popen([PY, SUITE, *XA], cwd=web, env={**os.environ, 'LC_URL': url, 'BASE_URL': url.rstrip('/'), 'BASE': url.rstrip('/')}, stdout=f, stderr=subprocess.STDOUT)
     seen, peak, low = set(), {'total': 0}, 99.0
     while pr.poll() is None:
         pids = tree(pr.pid); seen.update(pids); m = mem(pids); tot = sum(v[0] + v[1] for v in m.values())

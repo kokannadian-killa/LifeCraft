@@ -1,12 +1,13 @@
 import json
 from playwright.sync_api import sync_playwright
+import os; U=os.environ.get('LC_URL','http://localhost:8765/').rstrip('/')+'/'  # serve this folder, or LC_URL=https://dev3.lifecraft.world/
 from PIL import Image, ImageDraw, ImageFont
 S='/workspace/lifecraft/shots/'; R=[]; errs=[]
 def ok(n,c,i=''): R.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n, i)
 CL=["Necromancer","Sorcerer","Assassin","Barbarian","Holy Knight"]
 def st(pg): return json.loads(pg.evaluate("localStorage.getItem('lifecraft.v1.sanctum')"))
 def create(pg,cls,g='male',q=''):
-    pg.goto('http://localhost:8765/'+q); pg.wait_for_timeout(500)
+    pg.goto(U+q); pg.wait_for_timeout(500)
     pg.fill('form.create input[name=name]','T'); pg.click(f'[data-act=pick-gender][data-id={g}]'); pg.click(f'.class-card[data-id="{cls}"]')
     pg.click('form.create button[type=submit]'); pg.wait_for_timeout(300)
     pg.evaluate("state.toured=true;save();document.getElementById('modal').hidden=true;const c=document.getElementById('coach');if(c)c.hidden=true;ui.view='sanctum';render()")
@@ -15,7 +16,7 @@ with sync_playwright() as p:
     # creation picker thumbs
     c=b.new_context(viewport={'width':1366,'height':900}); pg=c.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
     c.route('**/api/interpreter', lambda r: r.fulfill(status=200, content_type='application/json', body='{"elements":[]}'))  # offline OSM stub
-    pg.goto('http://localhost:8765/'); pg.wait_for_timeout(500)
+    pg.goto(U); pg.wait_for_timeout(500)
     for g in ['male','female']:
         pg.click(f'[data-act=pick-gender][data-id={g}]'); pg.wait_for_timeout(300)
         srcs=pg.eval_on_selector_all('.create .class-thumb','e=>e.map(i=>[i.getAttribute("src"),i.naturalWidth])')
@@ -43,11 +44,11 @@ with sync_playwright() as p:
     # dev mode
     c=b.new_context(viewport={'width':1366,'height':900}); pg=c.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
     c.route('**/api/interpreter', lambda r: r.fulfill(status=200, content_type='application/json', body='{"elements":[]}'))  # offline OSM stub
-    pg.goto('http://localhost:8765/'); pg.wait_for_timeout(300)
+    pg.goto(U); pg.wait_for_timeout(300)
     ok('public visitor: no floating dev button', pg.query_selector('#dev-badge') is None)
     pg.evaluate("document.getElementById('modal').hidden=true;ui.view='options';render()"); pg.wait_for_timeout(200)
     ok('public visitor: no Options dev toggle', pg.query_selector('.dev-opt') is None and 'Dev mode' not in pg.inner_text('#view'))
-    pg.goto('http://localhost:8765/?dev=1'); pg.wait_for_timeout(300)
+    pg.goto(U+'?dev=1'); pg.wait_for_timeout(300)
     pg.fill('form.create input[name=name]','D'); pg.click('.class-card[data-id=Barbarian]'); pg.click('form.create button[type=submit]'); pg.wait_for_timeout(300)
     ok('DEV badge shown', pg.inner_text('#dev-badge')=='DEV' and 'on' in pg.get_attribute('#dev-badge','class'))
     pg.evaluate("document.getElementById('modal').hidden=true;const c=document.getElementById('coach');if(c)c.hidden=true")
@@ -62,14 +63,14 @@ with sync_playwright() as p:
     pg.evaluate(f"openPlaceSeal({json.dumps(pid)})"); pg.click('#modal [data-act=fix]'); pg.wait_for_timeout(400)
     s=st(pg); ok('dev: location quest completes with no location', s['claims'].get(pid) and (s['xp']!=x0 or s['level']!=l0))
     # persisted & toggle
-    pg.goto('http://localhost:8765/'); pg.wait_for_timeout(300); ok('dev persists without ?dev', pg.inner_text('#dev-badge')=='DEV')
+    pg.goto(U); pg.wait_for_timeout(300); ok('dev persists without ?dev', pg.inner_text('#dev-badge')=='DEV')
     pg.click('#dev-badge'); pg.wait_for_timeout(200); ok('floating toggle turns off', pg.inner_text('#dev-badge')=='Dev' and pg.evaluate("localStorage.getItem('lifecraft.dev')") is None)
     pg.evaluate("document.getElementById('modal').hidden=true;const c=document.getElementById('coach');if(c)c.hidden=true"); pg.click('[data-act=view][data-id=options] >> nth=0'); pg.wait_for_timeout(200)
     pg.click('#view .dev-opt'); pg.wait_for_timeout(200); ok('Options toggle turns on', pg.inner_text('#dev-badge')=='DEV' and 'ON' in pg.inner_text('#view .dev-opt'))
     pg.screenshot(path=S+'15-options-dev.png')
-    pg.evaluate('state.toured=true;save()'); pg.goto('http://localhost:8765/?dev=0'); pg.wait_for_timeout(300); ok('?dev=0 turns off and hides dev UI', pg.query_selector('#dev-badge') is None and pg.evaluate("localStorage.getItem('lifecraft.devUnlocked')") is None)
+    pg.evaluate('state.toured=true;save()'); pg.goto(U+'?dev=0'); pg.wait_for_timeout(300); ok('?dev=0 turns off and hides dev UI', pg.query_selector('#dev-badge') is None and pg.evaluate("localStorage.getItem('lifecraft.devUnlocked')") is None)
     pg.evaluate("document.getElementById('modal').hidden=true;ui.view='options';render()"); pg.wait_for_timeout(200); ok('?dev=0: Options toggle hidden', pg.query_selector('.dev-opt') is None)
-    pg.goto('http://localhost:8765/'); pg.wait_for_timeout(300); ok('dev UI stays hidden after reload', pg.query_selector('#dev-badge') is None)
+    pg.goto(U); pg.wait_for_timeout(300); ok('dev UI stays hidden after reload', pg.query_selector('#dev-badge') is None)
     # normal mode unchanged: accept seal does not complete instantly
     q=[q for q in st(pg)['quests'] if q['status']=='active'][0]
     pg.evaluate("document.getElementById('modal').hidden=true")

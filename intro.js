@@ -22,8 +22,13 @@
     setTimeout(function () { root.remove(); window.dispatchEvent(new Event("lifecraft:intro-done")); }, 700);
   }
   window.lifecraftIntro = { finish: finish, root: root };
+  // Sound option (Ko: "all playback respects the in-game sound option, never force audio"): a returning player who turned
+  // Sound and music off gets the film muted (muted autoplay is allowed, so no Tap to begin either). QA nov19.
+  var soundOff = false;
+  try { var sv = JSON.parse(localStorage.getItem("lifecraft.v1.sanctum") || "null"); soundOff = !!(sv && sv.sound === false); } catch (e) {}
+  if (soundOff) { var sm = begin.querySelector("small"); if (sm) sm.textContent = "Sound off"; }
   function play() {
-    v.muted = false; v.volume = 1;
+    v.muted = soundOff; v.volume = soundOff ? 0 : 1;
     var p = v.play();
     if (p && p.then) p.then(function () { begin.hidden = true; root.dataset.state = "playing"; }, function (err) {
       if (err && err.name === "NotAllowedError") { begin.hidden = false; root.dataset.state = "blocked"; } else finish("error");

@@ -1,0 +1,122 @@
+{
+ "live": {
+  "n": 82,
+  "tally": {
+   "street": 32,
+   "path": 31,
+   "open (near road)": 15,
+   "park/green": 4
+  },
+  "bad": [],
+  "n_bad": 0,
+  "game_unwalkable": 0,
+  "game_lane": 0
+ },
+ "planned": {
+  "n": 996,
+  "tally": {
+   "street": 458,
+   "path": 360,
+   "open (near road)": 116,
+   "park/green": 34,
+   "parking/area": 12,
+   "open ground": 11,
+   "BUILDING": 5
+  },
+  "bad": [
+   {
+    "w": 2,
+    "type": "chest",
+    "lat": 53.461512,
+    "lng": -113.446009,
+    "walk": true,
+    "blocked": null,
+    "road_m": 29.2,
+    "road_kind": "path",
+    "road": "",
+    "lane": false,
+    "osm": "BUILDING",
+    "osm_road_m": 14.3,
+    "osm_hw": "service",
+    "osm_in": [
+     "building"
+    ]
+   },
+   {
+    "w": 4,
+    "type": "chest",
+    "lat": 53.469108,
+    "lng": -113.431738,
+    "walk": true,
+    "blocked": null,
+    "road_m": 34.7,
+    "road_kind": "minor",
+    "road": "",
+    "lane": false,
+    "osm": "BUILDING",
+    "osm_road_m": 20.0,
+    "osm_hw": "service",
+    "osm_in": [
+     "building"
+    ]
+   },
+   {
+    "w": 7,
+    "type": "chest",
+    "lat": 53.469504,
+    "lng": -113.432635,
+    "walk": true,
+    "blocked": null,
+    "road_m": 68.8,
+    "road_kind": "major",
+    "road": "Woodvale Road West NW",
+    "lane": false,
+    "osm": "BUILDING",
+    "osm_road_m": 25.4,
+    "osm_hw": "residential",
+    "osm_in": [
+     "building"
+    ]
+   },
+   {
+    "w": 10,
+    "type": "horde",
+    "lat": 53.469551,
+    "lng": -113.43296,
+    "walk": true,
+    "blocked": null,
+    "road_m": 50.7,
+    "road_kind": "major",
+    "road": "Woodvale Road West NW",
+    "lane": false,
+    "osm": "BUILDING",
+    "osm_road_m": 19.3,
+    "osm_hw": "residential",
+    "osm_in": [
+     "building"
+    ]
+   },
+   {
+    "w": 11,
+    "type": "horde",
+    "lat": 53.461254,
+    "lng": -113.436847,
+    "walk": true,
+    "blocked": null,
+    "road_m": 30.9,
+    "road_kind": "minor",
+    "road": "",
+    "lane": false,
+    "osm": "BUILDING",
+    "osm_road_m": 16.3,
+    "osm_hw": "service",
+    "osm_in": [
+     "building"
+    ]
+   }
+  ],
+  "n_bad": 5,
+  "game_unwalkable": 0,
+  "game_lane": 0
+ }
+}
