@@ -18,14 +18,17 @@ with sync_playwright() as p:
         pg.goto(URL + '?dev=0'); pg.wait_for_timeout(500)
         pg.fill('form.create input[name=name]', 'Ko'); pg.click('.class-card[data-id=Sorcerer]', force=True)
         pg.click('form.create button[type=submit]', force=True); pg.wait_for_timeout(400)
-        pg.evaluate("state.toured=true; save(); document.getElementById('modal').hidden=true; HORDE_CONFIG.triggerRange=-1; LifeCraftSpawns.SPAWN.noDataMs=0; LifeCraftSpawns.SPAWN.cellWaitMs=0")  # OSM is stubbed empty and the test teleports: don't wait for cells
+        pg.evaluate("state.toured=true; save(); document.getElementById('modal').hidden=true; HORDE_CONFIG.triggerRange=-1; LifeCraftSpawns.SPAWN.noDataMs=0")
         ok(tag + ' battle.js own spawner yields to world spawns', pg.evaluate("HORDE_CONFIG.count===0 && FIELD.hordes.every(h=>h.spawn)"))
         # deterministic per cell + window
         d = pg.evaluate("(()=>{const S=LifeCraftSpawns,cell=S.cellsAround(stand())[12],w=S.window();const a=JSON.stringify(S.planCell(cell,w)),b2=JSON.stringify(S.planCell(cell,w)),n=JSON.stringify(S.planCell(cell,w+1));return [a===b2,a!==n]})()")
         ok(tag + ' same cell+window -> same spawns; next window differs', d == [True, True], d)
-        # QA nov19: a point whose own OSM cell hasn't loaded is not used (it could sit in a house); after cellWaitMs it is
+        # QA nov19: a point whose own OSM cell hasn't loaded is not used (it could sit in a house); after cellWaitMs it is.
+        # Keep the default cellWaitMs (60s) for this check. If it is 0, Date.now()-boot can be > 0 in the same evaluate and far looks ready.
         cr = pg.evaluate("(()=>{const S=LifeCraftSpawns,b=S.state.boot,me=stand(),far={lat:me.lat+0.05,lng:me.lng+0.05};S.state.boot=Date.now();const a=[S.cellReady(me),S.cellReady(far)];S.state.boot=Date.now()-S.SPAWN.cellWaitMs-1;a.push(S.cellReady(far));S.state.boot=b;return a})()")
         ok(tag + ' spawn points wait for their own OSM cell (then place anyway after cellWaitMs)', cr == [True, False, True], cr)
+        # OSM is stubbed empty and the later tests teleport: don't wait for cells
+        pg.evaluate("LifeCraftSpawns.SPAWN.cellWaitMs=0")
         # density worldwide
         for name, (lat, lng) in SPOTS.items():
             go(pg, lat, lng); n = pg.evaluate(NEAR + "(300)")
