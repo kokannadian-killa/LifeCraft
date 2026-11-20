@@ -1,11 +1,11 @@
 // r11: rebuild the bundled default-area cells (assets/osm/<z>_<x>_<y>.json, listed in assets/osm/index.json) from raw
 // Overpass fixtures with the client's own realmParse (extracted from app.js), so bundled cells carry the same tags as
 // live proxy cells: id, b (building), am (amenity), mm (man_made), lv, h ... (buildings25d maps mills / pubs / towers from them).
-// Usage: node tools/osm/rebuild_bundled.mjs OUTDIR [FIXTURE_DIR ...]   (default fixtures: ../fixtures/{mapbot,world,cells})
+// Usage: node tools/osm/rebuild_bundled.mjs OUTDIR [FIXTURE_DIR ...]   (default fixtures: ../fixtures/{r14,mapbot,world,cells}; r14 = refetched with the elevator-relation query, wins)
 import fs from "node:fs"; import path from "node:path";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const out = process.argv[2]; if (!out) { console.error("usage: rebuild_bundled.mjs OUTDIR [fixture dirs]"); process.exit(2); }
-const fx = process.argv.length > 3 ? process.argv.slice(3) : ["mapbot", "world", "cells"].map((d) => path.join(root, "fixtures", d));
+const fx = process.argv.length > 3 ? process.argv.slice(3) : ["r14", "mapbot", "world", "cells"].map((d) => path.join(root, "fixtures", d));
 const app = fs.readFileSync(path.join(root, "app.js"), "utf8");
 const a = app.indexOf("const R5 = "), b = app.indexOf("function realmLoadCell");
 if (a < 0 || b < a) throw new Error("realmParse not found in app.js");
