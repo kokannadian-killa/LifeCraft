@@ -98,6 +98,11 @@ def run(b, tag, vp, mobile, throttle):
               const sr = vis ? b.beacon.querySelector('small').getBoundingClientRect() : null, wr = document.getElementById('world').getBoundingClientRect();
               function area(a, el){{ if(!a||!el||el.hidden) return 0; const r=el.getBoundingClientRect(); const x=Math.max(0,Math.min(a.right,r.right)-Math.max(a.left,r.left)), y=Math.max(0,Math.min(a.bottom,r.bottom)-Math.max(a.top,r.top)); return x*y; }} return {{vis, on: b.beacon.classList.contains('on'), cue: el.dataset.cue, badge: badge && badge.textContent, dist: em && em.textContent, fs: +fs.toFixed(1), inside: !sr || (sr.left >= wr.left - 1 && sr.right <= wr.right + 1), overlapTracker: area(sr, document.querySelector('.qg-tracker')), overlapMini: area(sr, document.querySelector('.qg-mini'))}}}})()""")
             ok(f'{tag}: {qid} beacon/arrow carries its cue + distance', bool(st and st['cue'] == want[qid] and st['badge'] and st['dist']), st)
+            if st and not st['vis']:  # r13: say why the label checks below are not emitted (Lily saw phone q-bond vis=false)
+                d = pg.evaluate(f"""(()=>{{const q=state.quests.find(q=>q.id==='{qid}'), b=LCQuestGuide._.beacons.get('{qid}');
+                  return {{bearing:+geo.bearing.toFixed(1), want:+(geo.manualBearing??NaN).toFixed(1), pitch:geo.pitch, zoom:typeof map!=='undefined'&&map.zoom||null,
+                    dist:Math.round(meters(stand(),q.spot)), edge:b&&b.edge.style.transform, H:innerHeight}}}})()""")
+                print(f'DIAG {tag}: {qid} beacon hidden, edge arrow shown; 2-3 label checks skipped ' + json.dumps(d), flush=True)
             if st and st['vis']:
                 ok(f'{tag}: {qid} cue text readable (>= 10 px on screen)', st['fs'] >= 10, st); ok(f'{tag}: {qid} label not cut by the screen edge', st['inside'], st)
                 if st.get('on'):
