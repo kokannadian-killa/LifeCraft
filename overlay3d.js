@@ -26,10 +26,12 @@ export function pick(lv) {
 async function load(name, phone) {
   const dir = ROOT + ((O.idx.overlays[name] || {}).dir || name + "/"), ov = await J(dir + "overlay.json"); if (!ov) return null;
   const fs = await J(dir + (ov.fog_sky || "fog_sky.json")); const L = new THREE.TextureLoader();
-  const decals = (ov.decals || []).slice(0, 2).map((d, i) => { const t = L.load(dir + (phone && d.phone ? d.phone : d.albedo)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.rotation = i * 0.785; t.center.set(0.5, 0.5); return { d, t }; });
+  // r11 load pass: decal textures (330 KB on phones, ember_cracks alone 238 KB) wait until the avatar is drawn (or 12 s):
+  // they were fetched ahead of the player's own sheets on a cold start. fog / sky / LUT (a few KB) still apply at once.
+  const decals = [], mk = () => (ov.decals || []).slice(0, 2).map((d, i) => { const t = L.load(dir + (phone && d.phone ? d.phone : d.albedo)); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.rotation = i * 0.785; t.center.set(0.5, 0.5); return { d, t }; });
   let lut = null;
   if (ov.lut && ov.lut.file) { lut = L.load(dir + ov.lut.file); lut.minFilter = lut.magFilter = THREE.LinearFilter; lut.generateMipmaps = false; lut.colorSpace = THREE.NoColorSpace; lut.userData.size = ov.lut.size || 32; }
-  return { name, ov, fs: fs || {}, decals, lut };
+  return { name, ov, fs: fs || {}, decals, lut, mk };
 }
 function apply(R, o) {
   const S = R.scene, hemi = R.hemi;
@@ -43,15 +45,18 @@ function apply(R, o) {
   if (B.bg && f.sky_tint) S.background.copy(mix(B.bg, f.sky_tint, 0.7));
   if (hemi && f.ambient_light) { hemi.color.copy(mix(B.hs, f.ambient_light.color, 0.6)); hemi.intensity = B.hi * (0.75 + 0.5 * (f.ambient_light.intensity || 0.5)); }
   if (f.rim_light) { R.moon.color.copy(mix(B.mc, f.rim_light.color, 0.55)); R.moon.intensity = B.mi * (0.7 + 0.4 * (f.rim_light.intensity || 0.8)); }
-  o.decals.forEach(({ d, t }, i) => {
+  O.pend = o.mk ? o : null; addDecals(R, o.decals);
+  O.name = o.name; S.userData.overlay = o.name;
+  dispatchEvent(new CustomEvent("lifecraft:overlay", { detail: { name: o.name, level: level() } }));
+}
+function addDecals(R, list) {
+  list.forEach(({ d, t }, i) => {
     t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.rotation = 0; t.repeat.set(1, 1);
     const g = new THREE.PlaneGeometry(1, 1);
     const m = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ map: t, transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 - i }), MAXD);
     m.count = 0; m.frustumCulled = false; m.renderOrder = 1; m.name = "overlay-" + d.name;
     m.userData = { d, i, cell: d.tile_m || 8, key: "" }; R.world.add(m); O.decals.push(m);
   });
-  O.name = o.name; S.userData.overlay = o.name;
-  dispatchEvent(new CustomEvent("lifecraft:overlay", { detail: { name: o.name, level: level() } }));
 }
 // per frame (cheap): pick by level, lazy-load, keep decal tiling locked to world metres
 export function tick(R, phone) {
@@ -60,6 +65,9 @@ export function tick(R, phone) {
   if (want !== O.name && O.loading !== want) {
     if (!want) apply(R, null);
     else { O.loading = want; load(want, phone).then((o) => { if (O.loading === want) { O.loading = ""; apply(R, o); } }); }
+  }
+  if (O.pend && O.pend.name === O.name && !O.loading && ((R.stats && R.stats.avatar3d) || performance.now() - (R.initAt || 0) > 12000)) {
+    const o = O.pend; O.pend = null; O.decalsAt = Math.round(performance.now()); addDecals(R, o.mk());
   }
   if (R.me) for (const m of O.decals) scatter(m, R.me, phone);
 }
