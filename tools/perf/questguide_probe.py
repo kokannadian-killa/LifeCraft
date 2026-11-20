@@ -44,17 +44,28 @@ def boot(pg):
     pg.click('form.create button[type=submit]', force=True); pg.wait_for_timeout(400)
     pg.evaluate("state.toured=true;save();document.getElementById('modal').hidden=true;const k=document.getElementById('coach');if(k)k.hidden=true;sheetOpen(false)")
     pg.evaluate("if (typeof HORDE_CONFIG !== 'undefined') HORDE_CONFIG.triggerRange = -1")
+SETTLE_TOL, SETTLE_FRAMES, SETTLE_MS = 3.0, 3, 15000  # r15: degrees, consecutive 100 ms samples, timeout
 def face(pg, qid):
+    """Track the quest, turn the camera to it, and wait for the turn to settle (bearing within SETTLE_TOL of the wanted
+    bearing (app.js: -chaseHeading()) and not moving, for SETTLE_FRAMES samples 100 ms apart, SETTLE_MS timeout) before anything reads beacon / label visibility.
+    r10-r14 waited a fixed 2.2 s: under load the camera was still ~20 deg short and the beacon an edge arrow (61/0)."""
     pg.evaluate(f"LCQuestGuide.track('{qid}'); geo.manualBearing = bearingTo(stand(), state.quests.find(q=>q.id==='{qid}').spot); geoKick()")
-    pg.wait_for_timeout(2200)
+    st = pg.evaluate("""async ([tol, need, limit]) => { const t0 = performance.now(), want = () => -(typeof chaseHeading === 'function' ? chaseHeading() : geo.manualBearing), off = () => Math.abs((((want() - geo.bearing) % 360) + 540) % 360 - 180); // app.js: wantBearing = -chaseHeading() in third person
+      let n = 0, frames = 0, last = null;
+      while (performance.now() - t0 < limit) { await new Promise((r) => setTimeout(r, 100)); frames++; // samples (the swiftshader render loop can be ~1 fps)
+        const d = off(), still = last == null || Math.abs(geo.bearing - last) < 0.5; last = geo.bearing;
+        if (d <= tol && still) { if (++n >= need) return { ok: true, ms: Math.round(performance.now() - t0), off: +d.toFixed(2), frames }; } else n = 0; }
+      return { ok: false, ms: Math.round(performance.now() - t0), off: +off().toFixed(2), frames, bearing: +geo.bearing.toFixed(1), want: +want().toFixed(1) }; }""", [SETTLE_TOL, SETTLE_FRAMES, SETTLE_MS])
     pg.evaluate("applyCamera(); if (window.LCQuestGuide) LCQuestGuide.frame(true)")
-    try:
-        pg.wait_for_function(
-            f"(()=>{{const b=LCQuestGuide._ && LCQuestGuide._.beacons.get('{qid}'); return !!(b && b.beacon && b.beacon.style.display!=='none');}})()",
-            timeout=4000, polling=200)
-    except Exception:
-        pass
+    if st.get('ok'):
+        try:
+            pg.wait_for_function(
+                f"(()=>{{const b=LCQuestGuide._ && LCQuestGuide._.beacons.get('{qid}'); return !!(b && b.beacon && b.beacon.style.display!=='none');}})()",
+                timeout=4000, polling=200)
+        except Exception:
+            pass
     pg.wait_for_timeout(200)
+    return st
 def run(b, tag, vp, mobile, throttle):
     c = b.new_context(viewport=vp, is_mobile=mobile, has_touch=mobile, geolocation=HERE, permissions=['geolocation'])
     c.route('**/api/interpreter', realm_route); c.route('**/api/osm*', lambda r: r.abort())
@@ -90,7 +101,7 @@ def run(b, tag, vp, mobile, throttle):
               return {ok: r.width>40 && r.height>80 && cs.visibility!=='hidden' && cs.display!=='none' && cs.opacity!=='0' && buttons>=8, width:r.width, height:r.height, buttons, vis:cs.visibility, display:cs.display};})()""")
             ok('desktop: left nav is visible', bool(nav and nav.get('ok')), nav)
         for qid in ids:
-            face(pg, qid)
+            settle = face(pg, qid); M.setdefault('settle', {}).setdefault(tag, {})[qid] = settle
             st = pg.evaluate(f"""(()=>{{const b=LCQuestGuide._.beacons.get('{qid}'); if(!b) return null; const vis=b.beacon.style.display!=='none';
               const el = vis ? b.beacon : b.edge, badge = el.querySelector(vis ? '.qc-badge' : '.qc-g'), em = el.querySelector('em');
               const k = vis ? +(/scale\\(([\\d.]+)\\)/.exec(b.beacon.style.transform)||[0,1])[1] : 1, qs = vis ? parseFloat(b.beacon.style.getPropertyValue('--qcs') || 1) : 1;
@@ -98,6 +109,11 @@ def run(b, tag, vp, mobile, throttle):
               const sr = vis ? b.beacon.querySelector('small').getBoundingClientRect() : null, wr = document.getElementById('world').getBoundingClientRect();
               function area(a, el){{ if(!a||!el||el.hidden) return 0; const r=el.getBoundingClientRect(); const x=Math.max(0,Math.min(a.right,r.right)-Math.max(a.left,r.left)), y=Math.max(0,Math.min(a.bottom,r.bottom)-Math.max(a.top,r.top)); return x*y; }} return {{vis, on: b.beacon.classList.contains('on'), cue: el.dataset.cue, badge: badge && badge.textContent, dist: em && em.textContent, fs: +fs.toFixed(1), inside: !sr || (sr.left >= wr.left - 1 && sr.right <= wr.right + 1), overlapTracker: area(sr, document.querySelector('.qg-tracker')), overlapMini: area(sr, document.querySelector('.qg-mini'))}}}})()""")
             ok(f'{tag}: {qid} beacon/arrow carries its cue + distance', bool(st and st['cue'] == want[qid] and st['badge'] and st['dist']), st)
+            if not settle.get('ok'):  # r15: a camera that never settles is a failure with its reason, not a silent skip
+                print(f'DIAG {tag}: {qid} camera did not settle within {SETTLE_TOL} deg in {SETTLE_MS} ms ' + json.dumps(settle), flush=True)
+                ok(f'{tag}: {qid} camera settles on the target before the label checks', False, settle)
+            elif st and not st['vis']:
+                ok(f'{tag}: {qid} beacon on screen once the camera has settled', False, settle)
             if st and not st['vis']:  # r13: say why the label checks below are not emitted (Lily saw phone q-bond vis=false)
                 d = pg.evaluate(f"""(()=>{{const q=state.quests.find(q=>q.id==='{qid}'), b=LCQuestGuide._.beacons.get('{qid}');
                   return {{bearing:+geo.bearing.toFixed(1), want:+(geo.manualBearing??NaN).toFixed(1), pitch:geo.pitch, zoom:typeof map!=='undefined'&&map.zoom||null,
@@ -107,8 +123,9 @@ def run(b, tag, vp, mobile, throttle):
                 ok(f'{tag}: {qid} cue text readable (>= 10 px on screen)', st['fs'] >= 10, st); ok(f'{tag}: {qid} label not cut by the screen edge', st['inside'], st)
                 if st.get('on'):
                     ok(f'{tag}: {qid} label not under the tracker or minimap', st.get('overlapTracker', 0) < 80 and st.get('overlapMini', 0) < 80, st)
-            if SHOTS:
+            if SHOTS and (any(f.startswith(f'{tag}: {qid} ') for f in FAIL) or os.environ.get('LC_QG_SHOTS') == 'all'):  # r15: shots only on failure (disk)
                 os.makedirs(SHOTS, exist_ok=True); pg.screenshot(path=os.path.join(SHOTS, f'{tag}-{want.get(qid, qid)}.png'))
+        print(f'SETTLE {tag} ' + json.dumps(M.get('settle', {}).get(tag, {})), flush=True)
         ok(f'{tag}: draw calls within the 60 cap', (pg.evaluate("window.__lcGLStats ? __lcGLStats().calls : 0") or 0) <= 60)
     c.close()
 if __name__ == "__main__":
