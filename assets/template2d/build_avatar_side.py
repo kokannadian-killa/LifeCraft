@@ -1,4 +1,4 @@
-"""v70b: add a real 90deg `side` view to player/avatar (the Wanderer) WITHOUT touching its front/34/back files.
+"""v70b/v70c: add a real 90deg `side` view to player/avatar (the Wanderer) WITHOUT touching its front/34/back files.
 usage: build_avatar_side.py <side_src.png> <avatar_dir> <work_dir> [stride.json]
 1. make_enemy.build_view (spec char_avatar.json, cell_h 144 like front) -> every clip from the template puppet.
 2. walk/run REPLACED by a real profile stride (stride.json, tile px of the pre-pack canvas): the legs below the cloak hem are cut out,
@@ -66,6 +66,11 @@ def stride(clip,nf):
     if BL:   # the point-down sword: thin alpha (removed by a 5x5 opening) inside BL.region -> own layer, tilted forward about the hand
         x0,y0,x1,y1=BL['region']; al8=(al>40).astype(np.uint8); thick=cv2.dilate(cv2.morphologyEx(al8,cv2.MORPH_OPEN,np.ones((5,5),np.uint8)),np.ones((3,3),np.uint8))
         bladem=(al>0)&(thick==0)&(X>=x0)&(X<=x1)&(Y>=y0)&(Y<=y1)&~legm; bladem=nd.binary_dilation(bladem,iterations=1)&(al>0)&~legm&(X<=x1)
+    KY=int(round(hip[1]+L*S.get('knee_frac',.55))); kr=np.where(legm[KY])[0]; KX=float(kr.mean()) if len(kr) else float(hip[0])
+    def knee(lay,phi):
+        if abs(phi)<1e-3: return lay
+        a=np.array(lay); up=a.copy(); up[KY:,...,3]=0; lo=a.copy(); lo[:KY-3,...,3]=0   # lower overlaps 3 rows so the joint never opens
+        return Image.alpha_composite(rot(Image.fromarray(lo),phi,(KX,KY)),Image.fromarray(up))
     def blade_layer(im):
         a=np.array(im.convert('RGBA')).copy(); a[~bladem,3]=0; return Image.fromarray(a)
     def body_layer(im):
@@ -75,7 +80,8 @@ def stride(clip,nf):
     out=[]; dbg=[]
     for k in range(nf):
         p=k/nf; feetpos=[]
-        for ph in (p, (p+.5)%1):                       # near, far
+        feetphase=(p,(p+.5)%1)
+        for ph in feetphase:                       # near, far
             st=P.get('stance',.5)
             if ph<st: x=-Xs+2*Xs*ph/st; lift=0
             else: q=(ph-st)/(1-st); x=Xs*math.cos(math.pi*q); lift=P['lift']*math.sin(math.pi*q)
@@ -87,6 +93,8 @@ def stride(clip,nf):
             can=Image.new('RGBA',im.size,(0,0,0,0) if ci==0 else bgc[ci]+(0,))
             for j,(x,lift) in reversed(list(enumerate(feetpos))):   # far leg first
                 lay=leg_layer(im,(S.get('far_dark',.6) if (j==1 and ci==0) else None))
+                if lift>0 and P.get('knee_deg',0):   # v70c: swing-leg knee bend, peaks at the passing pose (shin folds back, foot towards +x)
+                    ph=feetphase[j]; q=(ph-P.get('stance',.5))/(1-P.get('stance',.5)); lay=knee(lay,math.radians(P['knee_deg'])*math.sin(math.pi*q)**2)
                 phi=math.asin(max(-.95,min(.95,x/L)))
                 can=Image.alpha_composite(can,rot(lay,phi,hip,0,drop-lift))
             b=body_layer(im); b=shear_rows(b,S['waist_y'],S['hem_y'],P['hem_drag']+P['hem_swing']*sw)
@@ -237,6 +245,21 @@ def thin_tame(im,keep,ref_tiles,r=2):
     a[...,:3]=np.where(thin[...,None],np.clip(cv2.cvtColor(L.astype(np.float32),cv2.COLOR_LAB2RGB)*255,0,255),a[...,:3]); print('thin px',int(thin.sum()),'luma cap',round(cap,1))
     return Image.fromarray(a.round().astype(np.uint8),'RGBA')
 PA=thin_tame(PA,keep,ref)
+# v70c: per-region match (hood / cloak / legs+boots) to 34; chroma to 34+back so the side is never warmer/greener; pale boot toes + glove/hilt compressed
+import region_look as RL
+fb=json.load(open(f'{av}/views/back/frames.json')); refb=cells(Image.open(f'{av}/views/back/atlas_albedo.webp').convert('RGBA'),fb,'idle')
+RM=RL.fit(cells(PA,fo,'idle'),ref,ref+refb); TM=RL.target_medians(ref,ref+refb); P0=np.array(PA); kk=keep; RSH=[np.zeros(3)]*3; BEST=None
+import io
+for it in range(4):   # WebP 4:2:0 chroma shifts the region medians (a went greener): measure decoded, correct, re-apply
+    pa=P0.copy()
+    for i in range(n):
+        x0,y0,x1,y1=tile_box(i,fo); pa[y0:y1,x0:x1]=RL.apply_tile(P0[y0:y1,x0:x1],RM,kk[y0:y1,x0:x1],RSH)
+    PA=Image.fromarray(pa,'RGBA'); bio=io.BytesIO(); PA.save(bio,'WEBP',quality=view['webp_q'],alpha_quality=view['alpha_q'],method=6); D=Image.open(bio).convert('RGBA')
+    err=[t-m for t,m in zip(TM,RL.medians(cells(D,fo,'idle')))]; print('region decoded median error',[np.round(e,2).tolist() for e in err]); sc=sum(float(np.abs(e).sum()) for e in err)
+    if BEST is None or sc<BEST[0]: BEST=(sc,PA,D)
+    RSH=[r+e for r,e in zip(RSH,err)]
+_,PA,D=BEST
+print('region look (decoded) side',RL.region_stats(cells(D,fo,'idle')),'| 34',RL.region_stats(ref),'| back',RL.region_stats(refb))
 print('blur sigma',round(float(sig),2),'lapvar side',round(lv,1),'34',round(lv_ref,1),'| hist W1 Lab side-34',hist_dist(cells(PA,fo,'idle'),ref),'front-34',hist_dist(cells(Image.open(f'{av}/views/front/atlas_albedo.webp').convert('RGBA'),ff,'idle'),ref),'back-34',hist_dist(cells(Image.open(f'{av}/views/back/atlas_albedo.webp').convert('RGBA'),ff,'idle'),ref))
 od=f'{av}/views/side'; os.makedirs(od,exist_ok=True)
 PA.save(f'{od}/atlas_albedo.webp',quality=view['webp_q'],alpha_quality=view['alpha_q'],method=6)
@@ -250,7 +273,8 @@ out['pivot_rule']=ff['pivot_rule']+'; v70 side: same cell/pivot/px scale as fron
 if SJ: out['anim_note']='v70b side walk/run: real profile stride, stance foot planted at runtime ground speed (walk 0.14 m/frame, run 0.2286 m/frame)'
 json.dump(out,open(f'{od}/frames.json','w'),indent=1)
 s34=np.array(Image.open(f'{av}/views/34/sprite.png').convert('RGBA')); ssd=defringe(Image.open(f'{sd}/sprite.png').convert('RGBA'),3)
-look_map(ssd,[np.array(ssd)],[s34]).save(f'{od}/sprite.png',optimize=True)
+ssm=np.array(look_map(ssd,[np.array(ssd)],[s34])); sbk=np.array(Image.open(f'{av}/views/back/sprite.png').convert('RGBA'))
+Image.fromarray(RL.apply_tile(ssm,RL.fit([ssm],[s34],[s34,sbk])),'RGBA').save(f'{od}/sprite.png',optimize=True)
 for f in ('depth.png','normal.png','emissive.png','rim.png','rig.json'): shutil.copy(f'{sd}/{f}',f'{od}/{f}')
 if os.path.isdir(f'{od}/layers'): shutil.rmtree(f'{od}/layers')
 shutil.copytree(f'{sd}/layers',f'{od}/layers')

@@ -22,7 +22,8 @@
   "hem_swing": 2.5,
   "lean_deg": 0,
   "hem_phase": 0.6,
-  "blade_deg": 18
+  "blade_deg": 18,
+  "knee_deg": 28
  },
  "run": {
   "speed_m_per_frame": 0.2286,
@@ -32,7 +33,8 @@
   "hem_swing": 3.5,
   "lean_deg": 6,
   "hem_phase": 0.6,
-  "blade_deg": 26
+  "blade_deg": 26,
+  "knee_deg": 40
  },
  "sweep_gain": 1.136,
  "blade": {
@@ -47,5 +49,6 @@
    131
   ],
   "swing_deg": 4
- }
+ },
+ "knee_frac": 0.55
 }

@@ -27,10 +27,10 @@
  "atlas_bytes": {
   "front": 122946,
   "34": 99912,
-  "side": 91888,
+  "side": 70248,
   "back": 107036
  },
- "atlas_total_kb": 411.9,
+ "atlas_total_kb": 390.8,
  "source": {
   "concept": "art/template2d/sources/chars/avatar_front.png",
   "views": {
