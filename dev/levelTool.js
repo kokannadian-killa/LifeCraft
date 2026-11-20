@@ -91,12 +91,12 @@
   }
 
   // ---- panel ----
-  var css = "#lc-devlvl{position:fixed;left:8px;bottom:88px;z-index:9999;background:rgba(18,14,12,.94);color:#e8dcc4;border:1px solid #e23b78;border-radius:6px;padding:8px 10px;font:12px/1.35 system-ui,sans-serif;width:min(272px,calc(100vw - 16px));max-height:calc(100vh - 110px);overflow:auto;box-sizing:border-box;box-shadow:0 4px 16px rgba(0,0,0,.5)}" +
+  var css = "#lc-devlvl{position:fixed;left:8px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:9999;background:rgba(18,14,12,.94);color:#e8dcc4;border:1px solid #e23b78;border-radius:6px;padding:8px 10px;font:12px/1.35 system-ui,sans-serif;width:min(272px,calc(100vw - 16px));max-height:calc(100vh - 110px);overflow:auto;box-sizing:border-box;box-shadow:0 4px 16px rgba(0,0,0,.5)}" +
     "#lc-devlvl b.t{color:#ff6fa6;letter-spacing:.08em;font-size:11px}#lc-devlvl .row{display:flex;gap:4px;align-items:center;margin-top:6px;flex-wrap:wrap}" +
     "#lc-devlvl button{background:#2a211b;color:#e8dcc4;border:1px solid #6a5440;border-radius:4px;padding:6px 9px;min-height:34px;min-width:34px;cursor:pointer;font:inherit;touch-action:manipulation}#lc-devlvl button.up{background:#5a1d36;border-color:#e23b78;font-weight:700}#lc-devlvl button:hover{border-color:#e23b78}" +
     "#lc-devlvl input[type=number]{width:56px;min-height:34px;font-size:16px;box-sizing:border-box;background:#0f0c0a;color:#fff;border:1px solid #6a5440;border-radius:4px;padding:3px}#lc-devlvl .x{float:right;padding:0 6px}" +
     "#lc-devlvl .st{margin-top:6px;color:#bfae90;font-size:11px}#lc-devlvl label{font-size:11px;color:#bfae90}" +
-    "#lc-devlvl-btn{position:fixed;left:8px;bottom:88px;z-index:9998;background:#e23b78;color:#fff;border:1px solid #fff;border-radius:4px;font:800 11px/1 system-ui,sans-serif;padding:9px 11px;min-width:40px;min-height:36px;cursor:pointer;opacity:.9;touch-action:manipulation}#lc-devlvl-set{margin:4px}";
+    "#lc-devlvl-btn{position:fixed;left:8px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:9998;background:#e23b78;color:#fff;border:1px solid #fff;border-radius:4px;font:800 11px/1 system-ui,sans-serif;padding:9px 11px;min-width:40px;min-height:36px;cursor:pointer;opacity:.9;touch-action:manipulation}#lc-devlvl-set{margin:4px}";
   function el(id) { return document.getElementById(id); }
   function panelGateMode() { var c = el("lc-devlvl-gate"); return c && c.checked ? "upto" : "below"; }
   function devUnlockedNow() { try { return localStorage.getItem("lifecraft.devUnlocked") === "1"; } catch (e) { return false; } }
@@ -107,7 +107,7 @@
     var b = el("lc-devlvl-btn");
     settingsEntry();
     if (el("lc-devlvl") || !(DEV_HOST || DEV_QS || devUnlockedNow())) { if (b) b.remove(); return; }
-    if (!b) { b = document.createElement("button"); b.id = "lc-devlvl-btn"; b.type = "button"; b.textContent = "LV"; b.title = "DEV level tool (Ctrl+Shift+L)"; b.onclick = open; document.body.appendChild(b); }
+    if (!b) { ensureCss(); b = document.createElement("button"); b.id = "lc-devlvl-btn"; b.type = "button"; b.textContent = "LV"; b.title = "DEV level tool (Ctrl+Shift+L)"; b.onclick = open; document.body.appendChild(b); }
   }
   // Settings entry: a "Dev: level tool" button next to New game / Reset in the Settings screen.
   function settingsEntry() {
@@ -116,9 +116,10 @@
     b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); open(); }, true);
     ng.parentNode.appendChild(b);
   }
+  function ensureCss() { if (!el("lc-devlvl-css")) { var st = document.createElement("style"); st.id = "lc-devlvl-css"; st.textContent = css; document.head.appendChild(st); } }
   function build() {
     if (el("lc-devlvl")) return;
-    if (!el("lc-devlvl-css")) { var st = document.createElement("style"); st.id = "lc-devlvl-css"; st.textContent = css; document.head.appendChild(st); }
+    ensureCss();
     var p = document.createElement("div"); p.id = "lc-devlvl"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Dev level tool");
     p.innerHTML = '<b class="t">DEV · LEVEL TOOL</b><button class="x" data-dl="close" title="Close (Ctrl+Shift+L)">✕</button>' +
       '<div class="row"><button class="up" data-dl="plus" title="Level +1">Level up +1</button><button class="up" data-dl="plus5" title="Level +5">+5</button><button data-dl="minus" title="Level -1">−1</button></div>' +
