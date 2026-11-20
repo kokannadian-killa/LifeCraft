@@ -1,0 +1,51 @@
+{
+ "note": "v70b Wanderer side stride, tile px of the make_enemy render canvas (212x205 for avatar_side.png at cell_h 144); legs = alpha in legs_x x [legs_y0, feet]; sweep_gain calibrated by artbot_tmp/v70/qa/feet_slide.py (contact blob step / runtime px per frame)",
+ "legs_x": [
+  87,
+  114
+ ],
+ "legs_y0": 150,
+ "feet_y": 197,
+ "hip": [
+  105,
+  123
+ ],
+ "waist_y": 128,
+ "hem_y": 170,
+ "leg_extend": 14,
+ "far_dark": 0.85,
+ "walk": {
+  "speed_m_per_frame": 0.14,
+  "stance": 0.5,
+  "lift": 5,
+  "hem_drag": 0,
+  "hem_swing": 2.5,
+  "lean_deg": 0,
+  "hem_phase": 0.6,
+  "blade_deg": 18
+ },
+ "run": {
+  "speed_m_per_frame": 0.2286,
+  "stance": 0.5,
+  "lift": 10,
+  "hem_drag": 5,
+  "hem_swing": 3.5,
+  "lean_deg": 6,
+  "hem_phase": 0.6,
+  "blade_deg": 26
+ },
+ "sweep_gain": 1.136,
+ "blade": {
+  "region": [
+   60,
+   128,
+   92,
+   195
+  ],
+  "hand": [
+   89,
+   131
+  ],
+  "swing_deg": 4
+ }
+}
