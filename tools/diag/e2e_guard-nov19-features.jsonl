@@ -1,0 +1,5 @@
+{"ev": "preflight", "waited_s": 0, "avail_gb": 10.6, "load": 5.22, "ok": true, "t": "20:00:14"}
+{"ev": "mem", "attempt": 0, "total_mb": 2, "avail_gb": 10.6, "load": 5.22, "other": {"anon": 2, "shmem": 0, "n": 1}, "t": "20:00:14"}
+{"ev": "mem", "attempt": 0, "total_mb": 671, "avail_gb": 10.3, "load": 5.22, "other": {"anon": 147, "shmem": 0, "n": 2}, "chrome": {"anon": 62, "shmem": 0, "n": 5}, "renderer": {"anon": 127, "shmem": 167, "n": 1}, "gpu": {"anon": 55, "shmem": 113, "n": 1}, "t": "20:00:16"}
+{"ev": "result", "attempt": 0, "verdict": "FAIL", "rc": 1, "passed": 0, "failed": 2, "oom_killed_pids": [], "min_avail_gb": 10.3, "peak_mb": {"total": 671, "other": [147, 0], "chrome": [62, 0], "renderer": [127, 167], "gpu": [55, 113]}, "log": "/tmp/e2e_guard-nov19-features-0.log", "last": ["    at UtilityScript.<anonymous> (<anonymous>:1:44)"], "t": "20:00:18"}
+{"ev": "final", "verdict": "FAIL", "t": "20:00:18"}

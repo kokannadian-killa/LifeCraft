@@ -1,0 +1,641 @@
+{
+ "label": "nov19-master",
+ "ts": "20261119-204038",
+ "root": "/workspace/lifecraft/taskbot",
+ "commit": "bbb3be0e tests-haunts: check the whisper right after it is triggered (4 s life; slow evalu",
+ "spot": "lee_ridge",
+ "zoom_at": "ready",
+ "runs": [
+  {
+   "tag": "phone-cold",
+   "profile": "phone",
+   "spot": "lee_ridge",
+   "milestones_ms": {
+    "shell": 1307,
+    "gl_import": 1492,
+    "fcp": 1352,
+    "tile1": 1995,
+    "gl_mod": 6278,
+    "gl_frame1": 6278,
+    "gl_full": 6278,
+    "gl_roads": 6278,
+    "gl_houses": 6278,
+    "avatar_cls": 6279,
+    "spr_manifest": 6692,
+    "dataReady": 8823,
+    "spr_player": 8823,
+    "gl_avatar": 14048,
+    "playable": 14048
+   },
+   "zoom_asked_ms": 1306,
+   "stats": {
+    "roads": 52,
+    "houses": 203,
+    "calls": 36,
+    "avatar3d": true
+   },
+   "gls": {
+    "calls": 36,
+    "triangles": 28203,
+    "points": 320,
+    "lines": 0,
+    "frame": 85,
+    "textures": 28,
+    "geometries": 30,
+    "programs": 42,
+    "texMB": 18,
+    "texN": 28,
+    "rbMB": 13.7,
+    "texPeakMB": 18,
+    "texNear": true,
+    "pxm": 154.7,
+    "suspends": 0,
+    "jumps": 0,
+    "swept": 0,
+    "budgetSweeps": 0,
+    "dpr": 1.1,
+    "sprites": {
+     "defs": 107,
+     "tex": 48,
+     "phone": true,
+     "disposed": 0,
+     "capped": 13,
+     "cap": 1024,
+     "near": false
+    }
+   },
+   "build_ms": [
+    "first:234",
+    "full:220",
+    "ver:99",
+    "ver:366",
+    "ver:141",
+    "ver:129",
+    "ver:121"
+   ],
+   "long_tasks": {
+    "n": 36,
+    "total_ms": 12547,
+    "max_ms": 1879,
+    "to_playable_ms": 9386,
+    "top": [
+     [
+      15456,
+      1879
+     ],
+     [
+      10552,
+      1345
+     ],
+     [
+      3725,
+      1307
+     ],
+     [
+      5088,
+      1160
+     ],
+     [
+      13215,
+      833
+     ],
+     [
+      7156,
+      555
+     ],
+     [
+      720,
+      484
+     ],
+     [
+      9657,
+      484
+     ],
+     [
+      18085,
+      468
+     ],
+     [
+      8056,
+      435
+     ],
+     [
+      12742,
+      429
+     ],
+     [
+      9195,
+      378
+     ]
+    ]
+   },
+   "gl": {
+    "compileMs": 12,
+    "linkMs": 1,
+    "nCompile": 88,
+    "nLink": 44,
+    "texMs": 231,
+    "nTex": 37,
+    "progParamMs": 83
+   },
+   "tex_big": [
+    [
+     10874,
+     48,
+     "512x512",
+     "lucifer/phone/decal_ember_cracks.webp"
+    ],
+    [
+     12983,
+     37,
+     "632x896",
+     "back/phone/atlas_albedo.webp"
+    ],
+    [
+     10841,
+     32,
+     "512x512",
+     "lucifer/phone/decal_brimstone.webp"
+    ],
+    [
+     6392,
+     15,
+     "245x600",
+     "127.0.0.1:34865/assets/npc-moss.webp"
+    ],
+    [
+     13027,
+     12,
+     "320x448",
+     "back/phone/atlas_normal.webp"
+    ],
+    [
+     15100,
+     11,
+     "600x256",
+     "front/phone/atlas_albedo.webp"
+    ],
+    [
+     4723,
+     10,
+     "256x256",
+     ""
+    ],
+    [
+     4683,
+     9,
+     "256x256",
+     ""
+    ],
+    [
+     4735,
+     9,
+     "256x256",
+     ""
+    ]
+   ],
+   "tex_big_total_ms": 183,
+   "network": {
+    "other": {
+     "n": 1,
+     "kb": 2.3,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 0.17
+    },
+    "fonts": {
+     "n": 3,
+     "kb": 58.4,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 2.3
+    },
+    "css": {
+     "n": 4,
+     "kb": 45.9,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 1.78
+    },
+    "js": {
+     "n": 29,
+     "kb": 531.0,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 3.7
+    },
+    "images-other": {
+     "n": 27,
+     "kb": 1787.6,
+     "n304": 0,
+     "cached": 8,
+     "failed": 0,
+     "last_end_s": 9.71
+    },
+    "osm-data": {
+     "n": 10,
+     "kb": 250.0,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 7.04
+    },
+    "sprite-atlases": {
+     "n": 55,
+     "kb": 1124.3,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 19.61
+    },
+    "osm-raster-tiles": {
+     "n": 30,
+     "kb": 761.7,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 2.32
+    },
+    "sprite-json": {
+     "n": 25,
+     "kb": 42.8,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 17.86
+    },
+    "terrain": {
+     "n": 16,
+     "kb": 925.8,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 18.67
+    },
+    "json-other": {
+     "n": 4,
+     "kb": 3.7,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 9.03
+    },
+    "art3d": {
+     "n": 19,
+     "kb": 1396.3,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 19.8
+    }
+   },
+   "requests": 225,
+   "kb_total": 6929.8,
+   "errors": [],
+   "page_err": null,
+   "wall_s": 19.8,
+   "first5s_after_playable": {
+    "frames": 3,
+    "max_gap_ms": 2600
+   }
+  },
+  {
+   "tag": "phone-warm",
+   "profile": "phone",
+   "spot": "lee_ridge",
+   "milestones_ms": {
+    "shell": 1721,
+    "tile1": 1822,
+    "gl_import": 2709,
+    "fcp": 2480,
+    "gl_mod": 5775,
+    "gl_frame1": 5775,
+    "gl_full": 5775,
+    "gl_roads": 5775,
+    "avatar_cls": 5776,
+    "spr_manifest": 5854,
+    "gl_houses": 8409,
+    "spr_player": 8409,
+    "dataReady": 11574,
+    "gl_avatar": 13784,
+    "playable": 13784
+   },
+   "zoom_asked_ms": 1721,
+   "stats": {
+    "roads": 52,
+    "houses": 203,
+    "calls": 36,
+    "avatar3d": true
+   },
+   "gls": {
+    "calls": 36,
+    "triangles": 18199,
+    "points": 320,
+    "lines": 0,
+    "frame": 66,
+    "textures": 99,
+    "geometries": 34,
+    "programs": 39,
+    "texMB": 74.1,
+    "texN": 99,
+    "rbMB": 17.6,
+    "texPeakMB": 74.1,
+    "texNear": true,
+    "pxm": 175.8,
+    "suspends": 0,
+    "jumps": 0,
+    "swept": 0,
+    "budgetSweeps": 0,
+    "dpr": 1.25,
+    "sprites": {
+     "defs": 110,
+     "tex": 643,
+     "phone": true,
+     "disposed": 0,
+     "capped": 37,
+     "cap": 1024,
+     "near": false
+    }
+   },
+   "build_ms": [
+    "first:100",
+    "full:28",
+    "ver:165",
+    "ver:130",
+    "ver:74",
+    "ver:144",
+    "ver:87",
+    "ver:180"
+   ],
+   "long_tasks": {
+    "n": 53,
+    "total_ms": 23614,
+    "max_ms": 3650,
+    "to_playable_ms": 10876,
+    "top": [
+     [
+      25453,
+      3650
+     ],
+     [
+      29104,
+      2062
+     ],
+     [
+      19808,
+      1969
+     ],
+     [
+      12124,
+      1640
+     ],
+     [
+      2980,
+      1410
+     ],
+     [
+      4417,
+      1315
+     ],
+     [
+      18212,
+      986
+     ],
+     [
+      6948,
+      822
+     ],
+     [
+      770,
+      734
+     ],
+     [
+      16818,
+      686
+     ],
+     [
+      14022,
+      674
+     ],
+     [
+      21808,
+      669
+     ]
+    ]
+   },
+   "gl": {
+    "compileMs": 0,
+    "linkMs": 0,
+    "nCompile": 80,
+    "nLink": 40,
+    "texMs": 989,
+    "nTex": 111,
+    "progParamMs": 43
+   },
+   "tex_big": [
+    [
+     28621,
+     98,
+     "512x512",
+     "cracked_asphalt_sidewalk/phone/normal.webp"
+    ],
+    [
+     28742,
+     83,
+     "512x512",
+     "cobblestone/phone/normal.webp"
+    ],
+    [
+     28498,
+     82,
+     "512x512",
+     "dead_grass/phone/normal.webp"
+    ],
+    [
+     28847,
+     70,
+     "512x512",
+     "mud_path/phone/normal.webp"
+    ],
+    [
+     12716,
+     62,
+     "512x512",
+     "lucifer/phone/decal_ember_cracks.webp"
+    ],
+    [
+     12527,
+     61,
+     "632x896",
+     "back/phone/atlas_albedo.webp"
+    ],
+    [
+     19870,
+     34,
+     "512x512",
+     "art3d/textures/dead_grass_normal.jpg"
+    ],
+    [
+     28465,
+     33,
+     "512x512",
+     "dead_grass/phone/albedo.webp"
+    ],
+    [
+     28433,
+     32,
+     "512x512",
+     "snow_dusting/phone/albedo.webp"
+    ],
+    [
+     12686,
+     29,
+     "512x512",
+     "lucifer/phone/decal_brimstone.webp"
+    ],
+    [
+     12614,
+     22,
+     "600x256",
+     "front/phone/atlas_albedo.webp"
+    ],
+    [
+     28721,
+     21,
+     "512x512",
+     "cobblestone/phone/albedo.webp"
+    ],
+    [
+     28826,
+     21,
+     "512x512",
+     "mud_path/phone/albedo.webp"
+    ],
+    [
+     20118,
+     20,
+     "512x512",
+     "art3d/textures/dirt_path_normal.jpg"
+    ],
+    [
+     21655,
+     20,
+     "512x512",
+     "art3d/textures/shingle_roof_albedo.jpg"
+    ]
+   ],
+   "tex_big_total_ms": 905,
+   "network": {
+    "other": {
+     "n": 1,
+     "kb": 0.4,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 0.18
+    },
+    "fonts": {
+     "n": 3,
+     "kb": 0.0,
+     "n304": 0,
+     "cached": 3,
+     "failed": 0,
+     "last_end_s": 0.95
+    },
+    "css": {
+     "n": 4,
+     "kb": 1.4,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 2.37
+    },
+    "js": {
+     "n": 29,
+     "kb": 8.7,
+     "n304": 0,
+     "cached": 5,
+     "failed": 0,
+     "last_end_s": 2.97
+    },
+    "images-other": {
+     "n": 25,
+     "kb": 0.0,
+     "n304": 0,
+     "cached": 25,
+     "failed": 0,
+     "last_end_s": 10.94
+    },
+    "sprite-atlases": {
+     "n": 143,
+     "kb": 22.4,
+     "n304": 0,
+     "cached": 140,
+     "failed": 0,
+     "last_end_s": 24.66
+    },
+    "osm-raster-tiles": {
+     "n": 43,
+     "kb": 2.1,
+     "n304": 0,
+     "cached": 30,
+     "failed": 0,
+     "last_end_s": 2.27
+    },
+    "sprite-json": {
+     "n": 312,
+     "kb": 18.2,
+     "n304": 0,
+     "cached": 282,
+     "failed": 0,
+     "last_end_s": 31.64
+    },
+    "osm-data": {
+     "n": 12,
+     "kb": 4.3,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 10.71
+    },
+    "terrain": {
+     "n": 25,
+     "kb": 0.0,
+     "n304": 0,
+     "cached": 25,
+     "failed": 0,
+     "last_end_s": 24.08
+    },
+    "json-other": {
+     "n": 4,
+     "kb": 0.0,
+     "n304": 0,
+     "cached": 4,
+     "failed": 0,
+     "last_end_s": 10.05
+    },
+    "art3d": {
+     "n": 33,
+     "kb": 0.0,
+     "n304": 0,
+     "cached": 33,
+     "failed": 0,
+     "last_end_s": 19.76
+    }
+   },
+   "requests": 652,
+   "kb_total": 57.5,
+   "errors": [],
+   "page_err": null,
+   "wall_s": 31.8,
+   "first5s_after_playable": {
+    "frames": 4,
+    "max_gap_ms": 1584
+   }
+  }
+ ]
+}
