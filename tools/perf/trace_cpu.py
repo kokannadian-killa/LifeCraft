@@ -1,8 +1,9 @@
 """Self/total JS time by function from a CDP trace recorded with 'disabled-by-default-v8.cpu_profiler' (r10).
-Usage: python3 trace_cpu.py trace.json [--until MS] [--top N]   (MS = ms after the first navigation/trace event)"""
+Usage: python3 trace_cpu.py trace.json [--since MS] [--until MS] [--top N]   (MS = ms after the first navigation/trace event)"""
 import json, sys, collections
 tr = json.load(open(sys.argv[1])); ev = tr['traceEvents'] if isinstance(tr, dict) else tr
 until = float(sys.argv[sys.argv.index('--until') + 1]) if '--until' in sys.argv else 1e12
+since = float(sys.argv[sys.argv.index('--since') + 1]) if '--since' in sys.argv else -1e12
 top = int(sys.argv[sys.argv.index('--top') + 1]) if '--top' in sys.argv else 30
 nav = [e['ts'] for e in ev if e.get('name') in ('navigationStart', 'TracingStartedInBrowser') and e.get('ts')]
 t0 = min(nav) if nav else min(e['ts'] for e in ev if e.get('ts'))
@@ -26,6 +27,7 @@ samples.sort(); tot = collections.Counter(); byfile = collections.Counter()
 for i in range(len(samples) - 1):
     ts, nk = samples[i]; dt = min(samples[i + 1][0] - ts, 5000)
     if (ts - t0) / 1000 > until: break
+    if (ts - t0) / 1000 < since: continue
     f = nodes.get(nk, ('?', '', 0))
     if f[0] in ('(idle)', '(program)', '(garbage collector)', '(root)'): selfus[f[0]] += dt; continue
     selfus[f] += dt; byfile[f[1] or '(native)'] += dt

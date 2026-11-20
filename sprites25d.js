@@ -55,12 +55,15 @@ function capImage(t) {
 // the player's own atlases (requested last, one view at a time) landed after 32-44 s. Priorities: 0 the player,
 // 1 npcs / chests / ravens / fx / hordes, 2 trees / haunts / terrain, 3 buildings / props (FIFO = near-first build order).
 // Decoded atlases reach WebGL a few per frame (renderer.initTexture) instead of all in the first draw that uses them.
-const LQ = { run: 0, max: S.devPhone ? 6 : 12, q: [[], [], [], []], seq: 0, done: 0, peak: 0, waitMs: 0, up: [], upMax: S.devPhone ? 2 : 4, upT: 0, uploaded: 0 };
+const LQ = { run: 0, max: S.devPhone ? 6 : 12, res: 8, q: [[], [], [], []], seq: 0, done: 0, peak: 0, waitMs: 0, up: [], upMax: S.devPhone ? 2 : 4, upT: 0, uploaded: 0 };
 S.lq = LQ; S.renderer = null; // realm3d sets the renderer (upload budget); without one textures upload on first draw
 const prioOf = (u) => /\/player\//.test(u) ? 0 : /\/(npcs|chests|ravens|fx|hordes|creatures)\//.test(u) ? 1 : /\/(trees|haunts|haunts_ab2)\/|terrain/.test(u) ? 2 : 3;
+// r10: the player's own jobs (prio 0) get LQ.res slots above the cap. On a cold phone start the 6 slots were all held by
+// npc / haunt / prop fetch+decodes with ~90 jobs waiting, so each hop of the avatar chain (frames.json, 4 views, 12 atlases)
+// waited for a slot: the textured avatar (= playable) came ~2 s after its bytes could have landed.
 function lqPump() {
-  while (LQ.run < LQ.max) {
-    const q = LQ.q.find((x) => x.length); if (!q) break; const j = q.shift();
+  while (LQ.run < LQ.max || (LQ.q[0].length && LQ.run < LQ.max + LQ.res)) {
+    const q = LQ.run < LQ.max ? LQ.q.find((x) => x.length) : LQ.q[0]; if (!q) break; const j = q.shift();
     LQ.run++; LQ.peak = Math.max(LQ.peak, LQ.run); LQ.waitMs += performance.now() - j.t;
     let fin = false; const end = () => { if (!fin) { fin = true; LQ.run--; LQ.done++; lqPump(); } };
     Promise.resolve().then(j.fn).then((v) => { end(); j.ok(v); }, () => { end(); j.ok(null); });

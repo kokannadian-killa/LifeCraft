@@ -4,7 +4,7 @@ import sys, time, json
 sys.path.insert(0, '/workspace/lifecraft/tools/geo-harness')
 import harness; from harness import GeoGame, serve, SPOTS
 harness.FIXTURE_DIRS.insert(0, harness.ROOT / 'fixtures/mapbot')
-WEB = '/workspace/lifecraft/web-mapbot'; P = F = 0
+import os; WEB = os.path.dirname(os.path.abspath(__file__)); P = F = 0  # the checkout this test lives in (was the old web-mapbot worktree)
 def ok(name, cond, info=''):
     global P, F
     if cond: P += 1; print('PASS', name)
