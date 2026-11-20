@@ -54,6 +54,8 @@ def city(port):
         ok('beams: grey / blue / purple / gold by rarity', cols.get('b-com') == '#9c9890' and cols.get('b-rare') == '#2f6bff' and cols.get('b-epic') == '#9b4dff' and cols.get('b-leg') == '#ffb020', cols)
         ok('beams: taller with rarity, glint shader, unfogged', b['b-leg']['h'] > b['b-epic']['h'] > b['b-rare']['h'] > b['b-com']['h'] and all(v['glint'] and not v['fog'] for v in b.values()), b)
         calls = pg.evaluate("gl3d.stats.calls")
+        if calls > 60:  # diagnostic: which objects draw
+            print('draws by object:', json.dumps(pg.evaluate("""(async()=>{const m=await import('./realm3d.js'),R=m.api().R,o={};R.scene.traverseVisible(x=>{if((x.isMesh||x.isPoints||x.isLine||x.isSprite)&&x.material){let p=x,n=x.name;while(!n&&p.parent){p=p.parent;n=p.name}const k=(x.isInstancedMesh?'inst:':x.isPoints?'pts:':'')+(n||x.type)+(x.material.customProgramCacheKey&&x.material.onBeforeCompile?'/'+x.material.customProgramCacheKey():'');o[k]=(o[k]||0)+1}});o.__post=window.__lcOverlay&&window.__lcOverlay.postCalls;o.__juice=gl3d.stats.juice&&gl3d.stats.juice.live;return o})()""")))
         ok(f'draw calls in budget with 5 beams + trail ({calls} <= 60)', calls <= 60, calls)
         # radar ping: forced, beams flare as the ring passes
         pr = pg.evaluate("import('./juice3d.js').then(m=>m.ping(true))")
@@ -111,7 +113,9 @@ def city(port):
         pg.wait_for_timeout(700)
         pg.screenshot(path=str(SHOTS / f'{PFX}-area-vignette.png'))
         ok('new-area vignette banner (named areas indexed: %d)' % na['areas'], pg.evaluate("!!__seen.banner"), na)
-        time.sleep(3.5)
+        # FX lifetimes (rings ~1.6 s, toasts ~2.6 s, area banner ~4 s) run on rAF time, which stalls under load: poll instead of a fixed sleep
+        try: pg.wait_for_function("(()=>{const j=gl3d.stats.juice.live;return j.rings===0&&j.pops===0&&j.toasts===0&&document.querySelectorAll('.lc-juice > *').length===0})()", timeout=15000, polling=250)
+        except Exception: pass
         idle = pg.evaluate("({calls:gl3d.stats.calls, j:gl3d.stats.juice.live, dom:document.querySelectorAll('.lc-juice > *').length})")
         ok('FX clean up (no leaked rings / orbs / toasts / DOM)', idle['j']['rings'] == 0 and idle['j']['pops'] == 0 and idle['j']['toasts'] == 0 and idle['dom'] == 0, idle)
         ok('no page errors', not g.errors, g.errors[:5])

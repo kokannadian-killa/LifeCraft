@@ -1,0 +1,338 @@
+{
+ "label": "r8b-desktop",
+ "ts": "20261022-222051",
+ "root": "/workspace/lifecraft/web-mapbot",
+ "commit": "becb322ef r8b: raven flock prep (ravens3d.js): Catmull-Rom loops, turn-rate banking, flap/",
+ "spot": "lee_ridge",
+ "zoom_at": "ready",
+ "runs": [
+  {
+   "tag": "desktop-cold",
+   "profile": "desktop",
+   "spot": "lee_ridge",
+   "milestones_ms": {
+    "shell": 386,
+    "tile1": 775,
+    "gl_import": 1046,
+    "fcp": 860,
+    "gl_mod": 2360,
+    "gl_frame1": 2360,
+    "gl_full": 2360,
+    "gl_roads": 2360,
+    "gl_houses": 2360,
+    "avatar_cls": 2360,
+    "spr_manifest": 2557,
+    "spr_player": 31242,
+    "dataReady": 32359,
+    "gl_avatar": 38209,
+    "playable": 38209
+   },
+   "zoom_asked_ms": 386,
+   "stats": {
+    "roads": 52,
+    "houses": 203,
+    "calls": 42,
+    "avatar3d": true
+   },
+   "gls": {
+    "calls": 42,
+    "triangles": 23069,
+    "points": 320,
+    "lines": 0,
+    "frame": 48,
+    "textures": 66,
+    "geometries": 35,
+    "programs": 39,
+    "texMB": 81.4,
+    "texN": 66,
+    "rbMB": 27.8,
+    "texPeakMB": 81.4,
+    "texNear": false,
+    "pxm": 133.4,
+    "suspends": 0,
+    "jumps": 0,
+    "swept": 0,
+    "budgetSweeps": 0,
+    "dpr": 1,
+    "sprites": {
+     "defs": 102,
+     "tex": 118,
+     "phone": true,
+     "disposed": 0,
+     "capped": 15,
+     "cap": 1536,
+     "near": false
+    }
+   },
+   "build_ms": [
+    "first:80",
+    "full:76",
+    "ver:24",
+    "ver:100",
+    "ver:120",
+    "ver:41",
+    "ver:55",
+    "ver:39"
+   ],
+   "long_tasks": {
+    "n": 26,
+    "total_ms": 40129,
+    "max_ms": 16807,
+    "to_playable_ms": 34564,
+    "top": [
+     [
+      12842,
+      16807
+     ],
+     [
+      2607,
+      9783
+     ],
+     [
+      33850,
+      4338
+     ],
+     [
+      40085,
+      4264
+     ],
+     [
+      38232,
+      1120
+     ],
+     [
+      1656,
+      674
+     ],
+     [
+      29802,
+      526
+     ],
+     [
+      12398,
+      440
+     ],
+     [
+      1086,
+      204
+     ],
+     [
+      32149,
+      198
+     ],
+     [
+      39463,
+      181
+     ],
+     [
+      30818,
+      175
+     ]
+    ]
+   },
+   "gl": {
+    "compileMs": 0,
+    "linkMs": 2,
+    "nCompile": 78,
+    "nLink": 39,
+    "texMs": 429,
+    "nTex": 78,
+    "progParamMs": 23
+   },
+   "tex_big": [
+    [
+     34567,
+     62,
+     "1024x1024",
+     "overlays/lucifer/decal_ember_cracks.webp"
+    ],
+    [
+     34275,
+     41,
+     "1280x640",
+     "chests/chest_common/atlas_albedo.webp"
+    ],
+    [
+     34316,
+     35,
+     "1280x640",
+     "chests/chest_common/atlas_emissive.webp"
+    ],
+    [
+     34352,
+     29,
+     "1280x640",
+     "chests/chest_common/atlas_normal.webp"
+    ],
+    [
+     39583,
+     28,
+     "1024x896",
+     "ravens/raven/atlas_albedo.webp"
+    ],
+    [
+     34399,
+     27,
+     "1024x896",
+     "ravens/raven/atlas_albedo.webp"
+    ],
+    [
+     34381,
+     16,
+     "632x896",
+     "back/phone/atlas_albedo.webp"
+    ],
+    [
+     34629,
+     15,
+     "1024x1024",
+     "overlays/lucifer/decal_brimstone.webp"
+    ],
+    [
+     39618,
+     15,
+     "1024x896",
+     "ravens/raven/atlas_normal.webp"
+    ],
+    [
+     33907,
+     14,
+     "512x512",
+     "art3d/textures/dead_grass_normal.jpg"
+    ],
+    [
+     34003,
+     14,
+     "512x512",
+     "art3d/textures/dirt_path_albedo.jpg"
+    ],
+    [
+     34436,
+     11,
+     "1024x896",
+     "ravens/raven/atlas_normal.webp"
+    ],
+    [
+     34017,
+     10,
+     "512x512",
+     "art3d/textures/dirt_path_normal.jpg"
+    ],
+    [
+     34426,
+     10,
+     "1024x896",
+     "ravens/raven/atlas_emissive.webp"
+    ]
+   ],
+   "tex_big_total_ms": 327,
+   "network": {
+    "other": {
+     "n": 1,
+     "kb": 2.0,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 0.05
+    },
+    "fonts": {
+     "n": 3,
+     "kb": 58.4,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 0.75
+    },
+    "css": {
+     "n": 3,
+     "kb": 39.4,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 0.12
+    },
+    "js": {
+     "n": 27,
+     "kb": 507.5,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 1.65
+    },
+    "images-other": {
+     "n": 24,
+     "kb": 3204.3,
+     "n304": 0,
+     "cached": 8,
+     "failed": 0,
+     "last_end_s": 33.05
+    },
+    "osm-data": {
+     "n": 9,
+     "kb": 858.8,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 31.98
+    },
+    "sprite-atlases": {
+     "n": 125,
+     "kb": 2075.9,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 44.9
+    },
+    "osm-raster-tiles": {
+     "n": 42,
+     "kb": 1043.7,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 0.81
+    },
+    "sprite-json": {
+     "n": 68,
+     "kb": 76.0,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 44.93
+    },
+    "terrain": {
+     "n": 25,
+     "kb": 8927.9,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 39.86
+    },
+    "json-other": {
+     "n": 4,
+     "kb": 3.5,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 31.99
+    },
+    "art3d": {
+     "n": 33,
+     "kb": 2415.8,
+     "n304": 0,
+     "cached": 0,
+     "failed": 0,
+     "last_end_s": 34.02
+    }
+   },
+   "requests": 382,
+   "kb_total": 19213.2,
+   "errors": [],
+   "page_err": null,
+   "wall_s": 45.0,
+   "first5s_after_playable": {
+    "frames": 1,
+    "max_gap_ms": 0
+   }
+  }
+ ]
+}

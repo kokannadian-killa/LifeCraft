@@ -55,12 +55,15 @@ function capImage(t) {
 // the player's own atlases (requested last, one view at a time) landed after 32-44 s. Priorities: 0 the player,
 // 1 npcs / chests / ravens / fx / hordes, 2 trees / haunts / terrain, 3 buildings / props (FIFO = near-first build order).
 // Decoded atlases reach WebGL a few per frame (renderer.initTexture) instead of all in the first draw that uses them.
-const LQ = { run: 0, max: S.devPhone ? 6 : 12, q: [[], [], [], []], seq: 0, done: 0, peak: 0, waitMs: 0, up: [], upMax: S.devPhone ? 2 : 4, upT: 0, uploaded: 0 };
+const LQ = { run: 0, max: S.devPhone ? 6 : 12, res: 8, q: [[], [], [], []], seq: 0, done: 0, peak: 0, waitMs: 0, up: [], upMax: S.devPhone ? 2 : 4, upT: 0, uploaded: 0 };
 S.lq = LQ; S.renderer = null; // realm3d sets the renderer (upload budget); without one textures upload on first draw
 const prioOf = (u) => /\/player\//.test(u) ? 0 : /\/(npcs|chests|ravens|fx|hordes|creatures)\//.test(u) ? 1 : /\/(trees|haunts|haunts_ab2)\/|terrain/.test(u) ? 2 : 3;
+// r10: the player's own jobs (prio 0) get LQ.res slots above the cap. On a cold phone start the 6 slots were all held by
+// npc / haunt / prop fetch+decodes with ~90 jobs waiting, so each hop of the avatar chain (frames.json, 4 views, 12 atlases)
+// waited for a slot: the textured avatar (= playable) came ~2 s after its bytes could have landed.
 function lqPump() {
-  while (LQ.run < LQ.max) {
-    const q = LQ.q.find((x) => x.length); if (!q) break; const j = q.shift();
+  while (LQ.run < LQ.max || (LQ.q[0].length && LQ.run < LQ.max + LQ.res)) {
+    const q = LQ.run < LQ.max ? LQ.q.find((x) => x.length) : LQ.q[0]; if (!q) break; const j = q.shift();
     LQ.run++; LQ.peak = Math.max(LQ.peak, LQ.run); LQ.waitMs += performance.now() - j.t;
     let fin = false; const end = () => { if (!fin) { fin = true; LQ.run--; LQ.done++; lqPump(); } };
     Promise.resolve().then(j.fn).then((v) => { end(); j.ok(v); }, () => { end(); j.ok(null); });
@@ -130,7 +133,16 @@ function sheet(dir, meta) { // one atlas: meta + base textures (shared, never mu
 // Phone (50 %) atlases are declared by the manifest entry ("phone" / "phone_kb") or the root frames.json ("phone").
 // ArtBot's template2d characters (player/*, npcs/*) always ship views/<v>/phone/ but some entries don't declare it yet.
 const PHONE_CATS = new Set(["player", "npcs"]);
-function hasPhone(e, meta) { return !!((e && (e.phone || e.phone_kb || PHONE_CATS.has(e.category))) || (meta && meta.phone)); }
+// r10 load pass: the 34 single-sheet defs that got <dir>phone/ 50 % atlases in nn-perf (41d25514d) declare it nowhere, so since
+// the r7 "declared only" rule phones fetched their full sheets (1.57 MB vs 1.03 MB). Listed here (checked in sync with the
+// full sheets 2026-11-19) until the manifest / frames.json carry "phone"; no 404 probing for anything else.
+const NN_PHONE = new Set(("chests/chest_common chests/chest_epic chests/chest_rare chests/loot_cache chests/mimic fx/blood_splat fx/ember fx/fog_wisp " +
+  "fx/hit_spark fx/loot_sparkle fx/shrine_glow haunts/cursed_lantern haunts/elevator_scream haunts/ghost_wagon haunts/ground_hands haunts/headless_rider " +
+  "haunts/pumpjack_lurch haunts/red_eyes haunts/shadow_runner haunts/whisper_vignette haunts/window_face haunts/wisp_trail props/broken_fence props/grain_bins " +
+  "props/grain_elevator props/gravel_road_end props/gravel_road_puddle props/gravel_road_straight props/hay_bale props/pumpjack props/ruined_barn " +
+  "props/shelterbelt_tree ravens/raven ravens/raven_flock").split(" "));
+const nnPhone = (dir) => !!dir && NN_PHONE.has(dir.replace(/^(\.\/)?assets\/sprites\//, "").replace(/\/+$/, ""));
+function hasPhone(e, meta, dir) { return !!((e && (e.phone || e.phone_kb || PHONE_CATS.has(e.category))) || (meta && meta.phone) || nnPhone(dir)); }
 // Load one billboard definition from a directory (cached). Resolves to null if the frames file is missing.
 export function loadBillboard(dir, opts = {}) {
   if (!dir.endsWith("/")) dir += "/";
@@ -141,7 +153,7 @@ export function loadBillboard(dir, opts = {}) {
     if ((opts.frames || "").endsWith("directions.json")) return loadDirectional(dir, opts, rec);
     const meta = await getJSON(dir + (opts.frames || "frames.json")); if (!meta || !meta.cell) return null;
     const infoP = meta.height_m != null ? null : getJSON(dir + "info.json"); // 0 is a real value (screen overlays), not "missing"
-    const ph = S.phone && hasPhone(opts, meta); // QA-MAPBOT-r7: request phone/ only where it is declared (no 404 probing)
+    const ph = S.phone && hasPhone(opts, meta, dir); // QA-MAPBOT-r7: request phone/ only where it is declared (no 404 probing)
     const views = {}, lazy = {};
     // r8: the views' frames.json load in parallel (they were fetched one after another: 3 round trips per character).
     // Lily perf: billboard-only defs (hordes, NPCs, haunts) load just the front view up front; 34 / side / back load the
@@ -290,7 +302,8 @@ const DIR8 = ["S", "SE", "E", "NE", "N", "NW", "W", "SW"];
 const wrap = (a) => ((a + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
 // Instantiate a billboard from a loaded def. Interface (shared with GLB creatures in worldfx.js):
 // { node, sprite:true, play(name, once), update(dt, camPos), hurt(), release(), face (world radians, travel/facing dir) }
-// opts: { height, i (seed), flat (ground decal), mirror (force mirror), shared (static: one material for all) }
+// opts: { height, i (seed), flat (ground decal), mirror (force mirror), shared (static: one material for all),
+//   colorLift (albedo multiplier), matHook(mat, T) (called once per material built, every view sheet) }
 const sharedMats = new Map();
 export const mirrorFor = (faces, rel) => (faces === "left" ? rel > 0 : faces === "right" ? rel < 0 : faces === "front" ? false : rel < 0);
 // Visible feet-to-head (v48): labels, hit areas and HP-bar anchors use this; the billboard itself draws at height_m (cell).
@@ -298,17 +311,22 @@ export const figureHeightOf = (def) => (def && (def.figureHeight || def.height))
 if (typeof window !== 'undefined' && window.__lcSprites) window.__lcSprites.figureHeightOf = figureHeightOf;
 // view bands in |rel| (0 = facing the camera), for opts.viewHyst
 const VB = { front: [[0, 1.05]], "34": [[1.05, 2.1]], back: [[2.1, Math.PI]] }, VB_SIDE = { front: [[0, 0.5]], "34": [[0.5, 1.2], [1.95, 2.6]], side: [[1.2, 1.95]], back: [[2.6, Math.PI]] };
+const BANDS = new WeakMap(); // opts.viewBands -> { view: [[lo, hi], ...] } for the hysteresis test
+function bandsOf(L) { let o = BANDS.get(L); if (!o) { o = {}; let lo = 0; for (const [v, hi] of L) { (o[v] = o[v] || []).push([lo, Math.min(hi, Math.PI)]); lo = hi; } BANDS.set(L, o); } return o; }
 export function makeBillboard(def, opts = {}) {
   if (!PLANE) { PLANE = new THREE.PlaneGeometry(1, 1).rotateX(Math.PI / 2); FLAT = new THREE.PlaneGeometry(1, 1); PLANE.userData.keep = FLAT.userData.keep = true; } // shared by every billboard: realm3d's group teardown must not dispose them
   const add = !!def.additive, rec = def.rec; if (rec) { rec.refs++; rec.last = performance.now(); }
   const touch = (sh) => { for (const m of Object.values(sh.maps)) if (m && m.e && !m.counted) { m.counted = true; m.e.refs++; } };
-  const tex = (sh) => { touch(sh); const own = (m, srgb) => { if (!m) return null; const c = m.e.t.clone(); c.repeat.set(1 / sh.meta.cols, 1 / sh.meta.rows); c.needsUpdate = true; return c; }; return { map: own(sh.maps.albedo), normalMap: add ? null : own(sh.maps.normal), emissiveMap: add ? null : own(sh.maps.emissive) }; };
+  const tex = (sh) => { touch(sh); const own = (m, srgb) => { if (!m) return null; const c = m.e.t.clone(); c.repeat.set(1 / sh.meta.cols, 1 / sh.meta.rows); c.needsUpdate = true; return c; }; return { map: own(sh.maps.albedo), normalMap: add || opts.noNormal ? null : own(sh.maps.normal), emissiveMap: add ? null : own(sh.maps.emissive) }; };
   const mkMat = (T) => add
     ? new THREE.MeshBasicMaterial({ map: T.map, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: true })
     : new THREE.MeshLambertMaterial({ map: T.map, alphaTest: 0.4, side: THREE.DoubleSide, normalMap: T.normalMap || null, emissiveMap: T.emissiveMap || null, emissive: T.emissiveMap ? 0xffffff : 0x120202 });
   let T, mat;
+  // per-material setup, for the first sheet AND every view / direction sheet built later by swap() (colorLift used to reach only
+  // the first, so the ravens' side / 34 / back views drew 1/1.7 as bright as front and popped in brightness at view switches)
+  const prep = (m, T0) => { if (!add && T0.normalMap) m.normalScale = new THREE.Vector2(1.2, 1.2); if (!add && opts.colorLift) m.color.setScalar(opts.colorLift); if (opts.matHook) opts.matHook(m, T0); return m; };
   if (opts.shared && sharedMats.has(def.key)) ({ T, mat } = sharedMats.get(def.key));
-  else { T = tex(def.sheet); mat = mkMat(T); if (!add && T.normalMap) mat.normalScale = new THREE.Vector2(1.2, 1.2); if (opts.shared) sharedMats.set(def.key, { T, mat }); }
+  else { T = tex(def.sheet); mat = prep(mkMat(T), T); if (opts.shared) sharedMats.set(def.key, { T, mat }); }
   // Height (Lily r7): the manifest / frames height_m (= the shared cell height) sizes every billboard; a spawn-time
   // opts.height is only a fallback for art without one, opts.heightScale a deliberate scale (e.g. a haunt dust gust).
   const meta0 = def.meta, [cw, ch] = meta0.cell, h = (def.hasHeight ? def.height : (opts.height || def.height)) * (opts.heightScale || 1), w = h * cw / ch, piv = meta0.pivot_px || [cw / 2, ch];
@@ -317,8 +335,12 @@ export function makeBillboard(def, opts = {}) {
   // Each view is sized by its OWN cell aspect / pivot (and m_per_px when both sheets carry one), never the front's:
   // ArtBot packs 34 / side / back cells at different widths, and stretching them to the front aspect distorted 57
   // entities by >15 % (QA-v44 H2). Height stays h (cells are cropped to the figure, so heights already match).
-  const fit = (sh) => { if (opts.flat) return; const [vw, vh] = sh.meta.cell, vp = sh.meta.pivot_px || [vw / 2, vh], mv = sh.meta.m_per_px, m0 = meta0.m_per_px;
-    const hv = mv && m0 ? h * (vh * mv) / (ch * m0) : h, wv = hv * vw / vh, sg = mirrored ? -1 : 1;
+  // r9 (raven v65): opts.clipFit sizes / pivots the cell per CLIP when the clip carries cell_m (+ pivot_px): perched clips are
+  // framed tighter than flight clips, so drawing every cell at clip.cell_m keeps one world size across clips.
+  let crRef = null;
+  const fit = (sh) => { if (opts.flat) return; const cc = opts.clipFit && crRef && crRef.clip && crRef.clip.cell_m ? crRef.clip : null;
+    const [vw, vh] = sh.meta.cell, vp = (cc && cc.pivot_px) || sh.meta.pivot_px || [vw / 2, vh], mv = sh.meta.m_per_px, m0 = meta0.m_per_px;
+    const hv = cc ? cc.cell_m * (opts.heightScale || 1) : mv && m0 ? h * (vh * mv) / (ch * m0) : h, wv = hv * vw / vh, sg = mirrored ? -1 : 1;
     mesh.scale.set(wv * sg, 1, hv); mesh.position.set((0.5 - vp[0] / vw) * wv * sg, 0, hv / 2 - (vh - vp[1]) / vh * hv); };
   mesh.renderOrder = add ? 3 : mesh.renderOrder;
   const tilt = new THREE.Group(); tilt.add(mesh);
@@ -338,23 +360,38 @@ export function makeBillboard(def, opts = {}) {
   const facesOf = (sh) => (sh && sh.meta && sh.meta.faces) || rootFaces;
   const sheetT = new Map([[curKey, { T, mat }]]);
   const clipOf = (n) => (cur.meta.clips || {})[n] || null;
+  // r9 (ravens): opts.xfade (s) - a view / mirror / clip switch dissolves the outgoing frame out over xfade instead of
+  // snapping: a ghost card (same plane, alpha-blended over the new pose in the transparent pass, frozen on the last drawn frame +
+  // its scale / mirror) under tilt (a hashed dissolve read as sparkle in the probe).
+  // One extra draw call per billboard only while a fade runs; the ghost textures are clones (shared GPU image, no upload).
+  // r9b: the ghost is depth-offset BEHIND the new pose (the opaque new frame hides it wherever the two overlap, so the new head /
+  // body stay crisp and only the outgoing silhouette's spill fades) and starts at XF0 (a full-opacity first frame was a clean double).
+  let gh = null; const XF0 = 0.75;
+  const snap = () => { if (!opts.xfade || opts.flat || add || !cr || cr.gk < 1) return;
+    if (!gh) { const gm = prep(new THREE.MeshLambertMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, emissive: 0xffffff, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }), T); gh = { m: new THREE.Mesh(PLANE, gm), t: 0 }; gh.m.renderOrder = mesh.renderOrder; }
+    const gm = gh.m.material; for (const k of ["map", "normalMap", "emissiveMap"]) { if (gm[k]) gm[k].dispose(); gm[k] = T[k] ? T[k].clone() : null; }
+    gm.emissive.setHex(T.emissiveMap ? 0xffffff : 0x120202); gm.needsUpdate = true;
+    gh.m.scale.copy(mesh.scale); gh.m.position.copy(mesh.position); gh.t = opts.xfade; gm.opacity = XF0; if (!gh.m.parent) tilt.add(gh.m); };
+  const fade = (dt) => { if (!gh || !gh.m.parent) return; gh.t -= dt; if (gh.t <= 0) { tilt.remove(gh.m); return; } const k = gh.t / opts.xfade; gh.m.material.opacity = XF0 * k * k; }; // fast-out: a half-faded double exposure (side vs 3-4 head) reads worse than a short one
   const swap = (k, sh) => { // switch atlas (view / direction); materials per sheet are built once and kept
-    if (k === curKey) return; let s = sheetT.get(k);
-    if (!s) { const T2 = tex(sh), m2 = mkMat(T2); if (!add && T2.normalMap) m2.normalScale = new THREE.Vector2(1.2, 1.2); s = { T: T2, mat: m2 }; sheetT.set(k, s); }
+    if (k === curKey) return; snap(); let s = sheetT.get(k);
+    if (!s) { const T2 = tex(sh), m2 = prep(mkMat(T2), T2); s = { T: T2, mat: m2 }; sheetT.set(k, s); }
     curKey = k; cur = sh; T = s.T; mesh.material = s.mat; cr.mat = s.mat; cr.clip = clipOf(cr.curAnim) || clipOf("idle") || cr.clip; fit(sh);
   };
   const cr = { node, shadow, sprite: true, mixer: null, mat, mesh, tilt, def, figureHeight: def.figureHeight || def.height, injured: false, curAnim: "idle", clip: null, t: seed, once: false, done: false, face: 0, view: curKey, released: false,
-    has: (n) => !!clipOf(n),
+    has: (n) => !!clipOf(n), isMirrored: () => mirrored,
     play(name, once) {
       if (name === "idle" && cr.injured && clipOf("injured")) name = "injured";
+      if (opts.xfade && name !== cr.curAnim && cr.clip) snap();
       const first = Object.keys(cur.meta.clips || {})[0];
       cr.curAnim = name; cr.clip = clipOf(name) || clipOf("idle") || (first && cur.meta.clips[first]); cr.t = 0; cr.done = false;
       cr.once = once != null ? !!once : !!(cr.clip && cr.clip.loop === false);
+      if (opts.clipFit) fit(cur);
       return !!clipOf(name) || name === "idle";
     },
     index() { const c = cr.clip || { start: 0, count: 1, fps: 1 }; let k = Math.floor(cr.t * (c.fps || 8)); if (cr.once || c.loop === false) { if (k >= c.count) { k = c.count - 1; cr.done = true; } } else k %= c.count; return c.start + k; },
     update(dt, camPos) {
-      cr.t += dt * (cr.rate || 1);
+      cr.t += dt * (cr.rate || 1); if (gh) fade(dt);
       if (cr.gk < 1) { // r8: streamed-in sprites pop up from the ground (ease-out-back, ~0.32 s) instead of appearing
         cr.gk = Math.min(1, cr.gk + Math.min(dt, 0.1) / 0.32); const c = cr.gk - 1; cr.gs = cr.gk >= 1 ? 1 : Math.max(0.05, 1 + 2.4 * c * c * c + 1.4 * c * c);
         if (!pup.bob && !pup.lean) tilt.scale.setScalar(cr.gs);
@@ -368,17 +405,19 @@ export function makeBillboard(def, opts = {}) {
         } else if (Object.keys(def.views).length > 1 || def.want) { // front / 34 / back; 34 mirrored when facing screen-left
           const ad = Math.abs(rel), sd = !!(def.views.side || (def.lazy && def.lazy.side)); // with a side view (v38 class avatars): front / 34 / side / 34 / back bands
           let v = sd ? (ad <= 0.5 ? "front" : ad < 1.2 ? "34" : ad <= 1.95 ? "side" : ad < 2.6 ? "34" : "back") : ad <= 1.05 ? "front" : ad >= 2.1 ? "back" : "34";
+          // r9: opts.viewBands [[view, upper |rel|], ...] replaces the default bands (raven v65: no rear 3/4 art, 115-150 deg uses side)
+          const VBo = opts.viewBands ? bandsOf(opts.viewBands) : null; if (VBo) v = opts.viewBands.find(([, hi]) => ad < hi)[0];
           // r8b (ravens): opts.viewHyst keeps the current view until |rel| leaves its band by that many radians, so a bird
           // weaving along a heading on a band edge never flickers between views; opts.below picks a "below" view when the
           // camera is under the sprite (camPos.z given) by more than ~12 deg.
-          if (opts.viewHyst && cr.view && cr.view !== v && def.views[cr.view]) { const e = opts.viewHyst, B = sd ? VB_SIDE : VB, bb = B[cr.view]; if (bb && bb.some(([lo, hi]) => ad >= lo - e && ad <= hi + e)) v = cr.view; }
-          if ((def.views.below || (def.lazy && def.lazy.below)) && camPos.z != null) { const dz = V.z - camPos.z, dh = Math.hypot(camPos.x - V.x, camPos.y - V.y), el = Math.atan2(dz, dh), was = cr.view === "below"; if (el > (was ? 0.14 : 0.21)) v = "below"; else if (was && el > 0.14) v = "below"; }
+          if (opts.viewHyst && cr.view && cr.view !== v && def.views[cr.view]) { const e = opts.viewHyst, B = VBo || (sd ? VB_SIDE : VB), bb = B[cr.view]; if (bb && bb.some(([lo, hi]) => ad >= lo - e && ad <= hi + e)) v = cr.view; }
+          if ((def.views.below || (def.lazy && def.lazy.below)) && camPos.z != null && !cr.noBelow) { const [on, off] = opts.belowEl || [0.21, 0.14], dz = V.z - camPos.z, dh = Math.hypot(camPos.x - V.x, camPos.y - V.y), el = Math.atan2(dz, dh), was = cr.view === "below"; if (el > (was ? off : on)) v = "below"; }
           const k = def.views[v] ? v : "front";
           if (k !== v && def.want) def.want(v); // lazy view: load it now, show the front until it lands
           swap(k, def.views[k] || def.sheet); if (k === "34" || k === "side") mir = mirrorFor(facesOf(cur), rel); cr.view = k;
           cr.dir = k === "front" ? (ad < 0.4 ? "S" : rel > 0 ? "SE" : "SW") : k === "back" ? (ad > 2.75 ? "N" : rel > 0 ? "NE" : "NW") : rel > 0 ? "E" : "W";
         } else if (opts.faceMirror) { const e = opts.viewHyst || 0, ad = Math.abs(rel); mir = e && (ad < e || ad > Math.PI - e) ? mirrored : e ? mirrorFor(facesOf(cur), rel) : rel < 0; }
-        if (mir !== mirrored) { mirrored = mir; fit(cur); }
+        if (mir !== mirrored) { if (gh == null || !gh.m.parent) snap(); mirrored = mir; fit(cur); }
         node.rotation.z = a + Math.PI / 2 - (node.parent ? node.parent.rotation.z : 0);
       }
       if (opts.shared && cur.meta.clips && Object.values(cur.meta.clips).every((c) => c.count <= 1) && cr._static) return;
@@ -401,10 +440,11 @@ export function makeBillboard(def, opts = {}) {
     release() { // drop GPU clones; the def is disposed by the sweep once nothing uses it
       if (cr.released) return; cr.released = true; if (node.parent) node.parent.remove(node); if (shadow) SHADOWS.delete(shadow);
       if (!opts.shared) for (const s of sheetT.values()) { for (const t of Object.values(s.T)) if (t) t.dispose(); s.mat.dispose(); }
+      if (gh) { const gm = gh.m.material; for (const k of ["map", "normalMap", "emissiveMap"]) if (gm[k]) gm[k].dispose(); gm.dispose(); gh = null; }
       if (rec) { rec.refs--; rec.last = performance.now(); }
     }
   };
-  cr.gs = 1; cr.gk = opts.flat || add || opts.grow === false || S.noGrow ? 1 : 0;
+  crRef = cr; cr.gs = 1; cr.gk = opts.flat || add || opts.grow === false || S.noGrow ? 1 : 0;
   cr.play(opts.clip || "idle");
   return cr;
 }

@@ -2,12 +2,15 @@
 // OSM data (realm cells in app.js), true otherwise or when no data is loaded. Polygons are indexed by bbox
 // and the index is rebuilt only when the realm data changes.
 (function () {
-  let idx = null, idxKey = "";
+  let idx = null, idxKey = "", grid = null, big = null;
+  // r10 load pass: polygons are also bucketed on a ~110 m grid, so blockedBy tests only the few polygons around a point
+  // instead of every footprint in the loaded cells (spawns call isWalkable hundreds of times per data event).
+  const GLAT = 1000, GLNG = 600, BIG = 64; // buckets per degree; polygons spanning more buckets than BIG are always tested
   function index() {
     if (typeof realm === "undefined") return [];
     const key = realm.ver + ":" + realm.cells.size;
     if (idx && key === idxKey) return idx;
-    idx = []; idxKey = key;
+    idx = []; idxKey = key; grid = new Map(); big = [];
     const seen = new Set();
     realm.cells.forEach((cell) => {
       if (!cell || cell.status !== "ok") return;
@@ -16,7 +19,10 @@
         const id = f.t + f.c[0].join() + f.c.length; if (seen.has(id)) continue; seen.add(id);
         let s = 90, n = -90, w = 180, e = -180;
         for (const p of f.c) { if (p[0] < s) s = p[0]; if (p[0] > n) n = p[0]; if (p[1] < w) w = p[1]; if (p[1] > e) e = p[1]; }
-        idx.push({ s, n, w, e, c: f.c, t: f.t });
+        const i = idx.length; idx.push({ s, n, w, e, c: f.c, t: f.t });
+        const y0 = Math.floor(s * GLAT), y1 = Math.floor(n * GLAT), x0 = Math.floor(w * GLNG), x1 = Math.floor(e * GLNG);
+        if ((y1 - y0 + 1) * (x1 - x0 + 1) > BIG) { big.push(i); continue; }
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const k = y * 1e6 + x, b = grid.get(k); if (b) b.push(i); else grid.set(k, [i]); }
       }
     });
     return idx;
@@ -29,9 +35,25 @@
     }
     return hit;
   }
-  function blockedBy(lat, lng) {
-    for (const p of index()) if (lat >= p.s && lat <= p.n && lng >= p.w && lng <= p.e && inside(p.c, lat, lng)) return p.t === "b" || p.t === "s" ? "building" : "water";
-    return null;
+  function blockedBy(lat, lng) { // first hit in index order (same answer as a full scan)
+    const I = index(); if (!I.length) return null;
+    let hit = -1;
+    const test = (list) => { if (list) for (const i of list) { if (hit >= 0 && i > hit) break; const p = I[i]; if (lat >= p.s && lat <= p.n && lng >= p.w && lng <= p.e && inside(p.c, lat, lng)) { hit = i; break; } } };
+    test(grid.get(Math.floor(lat * GLAT) * 1e6 + Math.floor(lng * GLNG))); test(big);
+    return hit < 0 ? null : I[hit].t === "b" || I[hit].t === "s" ? "building" : "water";
+  }
+  // r10: per-cell bounding box of its road / park features (cached on the cell, rebuilt if its feats change), so
+  // nearestRoad / edgePoints skip whole cells that can't hold anything within their radius.
+  function cellBox(cell) {
+    if (cell._bb && cell._bb.f === cell.feats) return cell._bb;
+    let s = 90, n = -90, w = 180, e = -180;
+    for (const f of cell.feats) { if ((f.t !== "r" && f.t !== "g") || !f.c) continue; for (const p of f.c) { if (p[0] < s) s = p[0]; if (p[0] > n) n = p[0]; if (p[1] < w) w = p[1]; if (p[1] > e) e = p[1]; } }
+    return (cell._bb = { f: cell.feats, s, n, w, e });
+  }
+  function cellFar(cell, lat, lng, kx, lim) {
+    const b = cellBox(cell); if (b.s > b.n) return true; // no roads / parks at all
+    const dy = Math.max(0, b.s - lat, lat - b.n) * M_LAT, dx = Math.max(0, b.w - lng, lng - b.e) * kx;
+    return dx > lim + 1 || dy > lim + 1;
   }
   const M_LAT = 111320, mLng = (lat) => 111320 * Math.cos(lat * Math.PI / 180);
   // ---- prairie survey-grid roads (same grid as rural3d.js prairie fill): where OSM is sparse (fewer than 14 real
@@ -114,7 +136,7 @@
     if (typeof realm === "undefined") return null;
     const kx = mLng(lat), lim = maxM || 1500; let best = null;
     realm.cells.forEach((cell) => {
-      if (!cell || cell.status !== "ok" || cell.synthetic) return;
+      if (!cell || cell.status !== "ok" || cell.synthetic || cellFar(cell, lat, lng, kx, lim)) return;
       for (const f of cell.feats) {
         if (f.t !== "r" || !f.c || (foot && f.mw) || (lanes && !f.mw)) continue;
         for (let i = 0; i < f.c.length - 1; i++) {
@@ -161,7 +183,7 @@
       if (api.isWalkable(p.lat, p.lng)) out.push(p);
     };
     realm.cells.forEach((cell) => {
-      if (!cell || cell.status !== "ok" || cell.synthetic) return;
+      if (!cell || cell.status !== "ok" || cell.synthetic || cellFar(cell, lat, lng, kx, R)) return;
       for (const f of cell.feats) {
         const road = f.t === "r" && !f.mw, park = f.t === "g"; // never the QEII lanes
         if ((!road && !park) || !f.c) continue;

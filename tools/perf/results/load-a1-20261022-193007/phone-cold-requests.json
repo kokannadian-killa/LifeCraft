@@ -1,0 +1,3170 @@
+[
+{
+"u": "/",
+"s": 0.0,
+"e": 0.19,
+"kb": 2.0,
+"st": 200,
+"c": "other"
+},
+{
+"u": "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Outfit:wght@340;420;520;600;720&display=swap",
+"s": 0.28,
+"e": 0.48,
+"kb": 1.0,
+"st": 200,
+"c": "fonts"
+},
+{
+"u": "/styles.css?v=BUILD",
+"s": 0.29,
+"e": 0.51,
+"kb": 25.7,
+"st": 200,
+"c": "css"
+},
+{
+"u": "/battle.css?v=BUILD",
+"s": 0.29,
+"e": 0.5,
+"kb": 11.5,
+"st": 200,
+"c": "css"
+},
+{
+"u": "/story.css?v=BUILD",
+"s": 0.29,
+"e": 0.47,
+"kb": 2.2,
+"st": 200,
+"c": "css"
+},
+{
+"u": "/intro.js?v=BUILD",
+"s": 0.29,
+"e": 0.47,
+"kb": 1.6,
+"st": 200,
+"c": "js"
+},
+{
+"u": "/engine.js?v=BUILD",
+"s": 0.29,
+"e": 0.49,
+"kb": 7.3,
+"st": 200,
+"c": "js"
+},
+{
+"u": "/sound.js?v=BUILD",
+"s": 0.29,
+"e": 0.47,
+"kb": 2.2,
+"st": 200,
+"c": "js"
+},
+{
+"u": "/battle.js?v=BUILD",
+"s": 0.29,
+"e": 0.77,
+"kb": 53.7,
+"st": 200,
+"c": "js"
+},
+{
+"u": "/app.js?v=BUILD",
+"s": 0.29,
+"e": 0.79,
+"kb": 75.6,
+"st": 200,
+"c": "js"
+},
+{
+"u": "/story.js?v=BUILD",
+"s": 0.29,
+"e": 0.72,
+"kb": 22.4,
+"st": 200,
+"c": "js"
+},
+{
+"u": "/mapwalk.js?v=BUILD",
+"s": 0.29,
+"e": 0.69,
+"kb": 7.9,
+"st": 200,
+"c": "js"
+},
+{
+"u": "/hauntloot.js?v=BUILD",
+"s": 0.29,
+"e": 0.69,
+"kb": 5.7,
+"st": 200,
+"c": "js"
+},
+{
+"u": "https://fonts.gstatic.com/s/outfit/v15/QGYvz_MVcBeNP4NJtEtqUYLknw.woff2",
+"s": 1.14,
+"e": 3.39,
+"kb": 31.6,
+"st": 200,
+"c": "fonts"
+},
+{
+"u": "https://fonts.gstatic.com/s/cinzel/v26/8vIJ7ww63mVu7gt79mT7PkRXMw.woff2",
+"s": 1.23,
+"e": 3.35,
+"kb": 25.8,
+"st": 200,
+"c": "fonts"
+},
+{
+"u": "/assets/land-cracks.jpg",
+"s": 1.76,
+"e": 2.48,
+"kb": 209.2,
+"st": 200,
+"c": "images-other"
+},
+{
+"u": "/assets/sanctuary-mask.jpg",
+"s": 1.8,
+"e": 2.38,
+"kb": 199.0,
+"st": 200,
+"c": "images-other"
+},
+{
+"u": "/api/osm?bbox=53.46189,-113.44482,53.46843,-113.43384",
+"s": 2.13,
+"e": 3.63,
+"kb": 113.9,
+"st": 200,
+"c": "osm-data"
+},
+{
+"u": "/assets/char-sorc-10.png",
+"s": 2.14,
+"e": 3.97,
+"kb": 176.3,
+"st": 200,
+"c": "images-other"
+},
+{
+"u": "/assets/fiber-edge.jpg",
+"s": 2.14,
+"e": 2.42,
+"kb": 17.0,
+"st": 200,
+"c": "images-other"
+},
+{
+"u": "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==",
+"s": 2.15,
+"e": 2.15,
+"kb": 0.0,
+"st": 200,
+"c": "other"
+},
+{
+"u": "/assets/npc-sera.png",
+"s": 2.15,
+"e": 3.95,
+"kb": 172.3,
+"st": 200,
+"c": "images-other"
+},
+{
+"u": "/assets/npc-brann.png",
+"s": 2.15,
+"e": 4.05,
+"kb": 175.7,
+"st": 200,
+"c": "images-other"
+},
+{
+"u": "/assets/npc-ilya.png",
+"s": 2.17,
+"e": 3.99,
+"kb": 149.3,
+"st": 200,
+"c": "images-other"
+},
+{
+"u": "/assets/npc-warden.png",
+"s": 2.17,
+"e": 4.18,
+"kb": 225.2,
+"st": 200,
+"c": "images-other"
+},
+{
+"u": "/assets/npc-moss.png",
+"s": 2.17,
+"e": 4.84,
+"kb": 204.7,
+"st": 200,
+"c": "images-other"
+},
+{
+"u": "/assets/npc-mara.png",
+"s": 2.17,
+"e": 4.76,
+"kb": 167.3,
+"st": 200,
+"c": "images-other"
+},
+{
+"u": "/assets/npc-jon.png",
+"s": 2.17,
+"e": 4.88,
+"kb": 214.9,
+"st": 200,
+"c": "images-other"
+},
+{
+"u": "/assets/sprites/player/sorcerer/views/back/sprite.png",
+"s": 2.17,
+"e": 4.98,
+"kb": 419.9,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12114/21203.png",
+"s": 2.17,
+"e": 2.72,
+"kb": 21.7,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12114/21204.png",
+"s": 2.17,
+"e": 2.86,
+"kb": 25.2,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12114/21205.png",
+"s": 2.18,
+"e": 2.89,
+"kb": 27.3,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12114/21206.png",
+"s": 2.22,
+"e": 2.96,
+"kb": 28.3,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12114/21207.png",
+"s": 2.22,
+"e": 3.02,
+"kb": 26.5,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12114/21208.png",
+"s": 2.25,
+"e": 3.02,
+"kb": 24.9,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12115/21203.png",
+"s": 2.27,
+"e": 3.15,
+"kb": 28.3,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12115/21204.png",
+"s": 2.27,
+"e": 3.14,
+"kb": 25.3,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12115/21205.png",
+"s": 2.29,
+"e": 3.06,
+"kb": 22.1,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12115/21206.png",
+"s": 2.29,
+"e": 3.25,
+"kb": 28.2,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12115/21207.png",
+"s": 2.32,
+"e": 3.16,
+"kb": 24.9,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12115/21208.png",
+"s": 2.33,
+"e": 3.11,
+"kb": 20.7,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12116/21203.png",
+"s": 2.33,
+"e": 3.29,
+"kb": 29.1,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12116/21204.png",
+"s": 2.33,
+"e": 3.29,
+"kb": 27.2,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12116/21205.png",
+"s": 2.36,
+"e": 3.36,
+"kb": 30.3,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12116/21206.png",
+"s": 2.38,
+"e": 3.35,
+"kb": 28.3,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12116/21207.png",
+"s": 2.39,
+"e": 3.33,
+"kb": 25.3,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12116/21208.png",
+"s": 2.4,
+"e": 3.08,
+"kb": 15.0,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12117/21203.png",
+"s": 2.4,
+"e": 3.32,
+"kb": 25.1,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12117/21204.png",
+"s": 2.4,
+"e": 3.29,
+"kb": 24.6,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12117/21205.png",
+"s": 2.4,
+"e": 3.36,
+"kb": 28.8,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12117/21206.png",
+"s": 2.4,
+"e": 3.33,
+"kb": 25.2,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12117/21207.png",
+"s": 2.4,
+"e": 3.34,
+"kb": 26.1,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12117/21208.png",
+"s": 2.4,
+"e": 3.33,
+"kb": 25.6,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12118/21203.png",
+"s": 2.4,
+"e": 3.33,
+"kb": 26.2,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12118/21204.png",
+"s": 2.4,
+"e": 3.35,
+"kb": 27.1,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12118/21205.png",
+"s": 2.4,
+"e": 3.35,
+"kb": 26.6,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12118/21206.png",
+"s": 2.4,
+"e": 3.27,
+"kb": 22.3,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12118/21207.png",
+"s": 2.4,
+"e": 3.24,
+"kb": 21.6,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "https://tile.openstreetmap.org/16/12118/21208.png",
+"s": 2.4,
+"e": 3.3,
+"kb": 24.9,
+"st": 200,
+"c": "osm-raster-tiles"
+},
+{
+"u": "/realm3d.js",
+"s": 4.8,
+"e": 5.01,
+"kb": 25.1,
+"st": 200,
+"c": "js"
+},
+{
+"u": "/vendor/three.module.min.js",
+"s": 5.17,
+"e": 5.57,
+"kb": 167.9,
+"st": 200,
+"c": "js"
+},
+{
+"u": "/overlay3d.js",
+"s": 5.23,
+"e": 5.42,
+"kb": 4.4,
+"st": 200,
+"c": "js"
+},
+{
+"u": "/worldfx.js",
+"s": 5.23,
+"e": 5.45,
+"kb": 16.5,
+"st": 200,
+"c": "js"
+},
+{
+"u": "/rural3d.js",
+"s": 5.23,
+"e": 5.42,
+"kb": 5.7,
+"st": 200,
+"c": "js"
+},
+{
+"u": "/haunts.js",
+"s": 5.23,
+"e": 5.44,
+"kb": 11.0,
+"st": 200,
+"c": "js"
+},
+{
+"u": "/mapsprites.js",
+"s": 5.23,
+"e": 5.43,
+"kb": 6.4,
+"st": 200,
+"c": "js"
+},
+{
+"u": "/ambient3d.js",
+"s": 5.23,
+"e": 5.6,
+"kb": 3.4,
+"st": 200,
+"c": "js"
+},
+{
+"u": "/sprites25d.js",
+"s": 5.23,
+"e": 5.61,
+"kb": 11.9,
+"st": 200,
+"c": "js"
+},
+{
+"u": "/buildings25d.js",
+"s": 5.23,
+"e": 5.62,
+"kb": 10.5,
+"st": 200,
+"c": "js"
+},
+{
+"u": "/terrain3d.js",
+"s": 5.23,
+"e": 5.62,
+"kb": 3.2,
+"st": 200,
+"c": "js"
+},
+{
+"u": "/backdrop3d.js",
+"s": 5.23,
+"e": 5.63,
+"kb": 2.0,
+"st": 200,
+"c": "js"
+},
+{
+"u": "/art3d.js",
+"s": 5.23,
+"e": 5.75,
+"kb": 4.2,
+"st": 200,
+"c": "js"
+},
+{
+"u": "/vendor/BufferGeometryUtils.js",
+"s": 5.23,
+"e": 5.78,
+"kb": 7.2,
+"st": 200,
+"c": "js"
+},
+{
+"u": "/assets/sprites/manifest.json",
+"s": 5.23,
+"e": 5.8,
+"kb": 16.5,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "blob:/500dff0c-e74f-4f4c-9ea8-e9d4d2d3765c",
+"s": 5.35,
+"e": 5.35,
+"kb": 0.0,
+"st": null,
+"c": "other"
+},
+{
+"u": "/vendor/GLTFLoader.js",
+"s": 9.42,
+"e": 9.64,
+"kb": 23.6,
+"st": 200,
+"c": "js"
+},
+{
+"u": "/vendor/DRACOLoader.js",
+"s": 9.43,
+"e": 9.61,
+"kb": 4.6,
+"st": 200,
+"c": "js"
+},
+{
+"u": "/vendor/SkeletonUtils.js",
+"s": 9.43,
+"e": 9.62,
+"kb": 2.8,
+"st": 200,
+"c": "js"
+},
+{
+"u": "/api/osm?bbox=53.46189,-113.45581,53.46843,-113.44482",
+"s": 9.77,
+"e": 10.24,
+"kb": 106.7,
+"st": 200,
+"c": "osm-data"
+},
+{
+"u": "/api/osm?bbox=53.46843,-113.44482,53.47497,-113.43384",
+"s": 9.77,
+"e": 10.25,
+"kb": 116.5,
+"st": 200,
+"c": "osm-data"
+},
+{
+"u": "/api/osm?bbox=53.46843,-113.45581,53.47497,-113.44482",
+"s": 9.77,
+"e": 10.23,
+"kb": 105.0,
+"st": 200,
+"c": "osm-data"
+},
+{
+"u": "/assets/terrain/manifest.json",
+"s": 11.67,
+"e": 11.85,
+"kb": 1.2,
+"st": 200,
+"c": "terrain"
+},
+{
+"u": "/assets/overlays/index.json",
+"s": 11.67,
+"e": 11.85,
+"kb": 0.7,
+"st": 200,
+"c": "json-other"
+},
+{
+"u": "/assets/npc-mara.png",
+"s": 11.74,
+"e": 11.75,
+"kb": 0.0,
+"st": 200,
+"c": "images-other"
+},
+{
+"u": "/assets/npc-jon.png",
+"s": 11.74,
+"e": 11.75,
+"kb": 0.0,
+"st": 200,
+"c": "images-other"
+},
+{
+"u": "/assets/npc-brann.png",
+"s": 11.74,
+"e": 11.75,
+"kb": 0.0,
+"st": 200,
+"c": "images-other"
+},
+{
+"u": "/assets/npc-moss.png",
+"s": 11.74,
+"e": 11.75,
+"kb": 0.0,
+"st": 200,
+"c": "images-other"
+},
+{
+"u": "/assets/npc-friend.png",
+"s": 12.97,
+"e": 13.39,
+"kb": 223.2,
+"st": 200,
+"c": "images-other"
+},
+{
+"u": "/assets/npc-brann.png",
+"s": 17.72,
+"e": 17.72,
+"kb": 0.0,
+"st": 200,
+"c": "images-other"
+},
+{
+"u": "/assets/npc-moss.png",
+"s": 17.73,
+"e": 17.73,
+"kb": 0.0,
+"st": 200,
+"c": "images-other"
+},
+{
+"u": "/assets/npc-mara.png",
+"s": 17.73,
+"e": 17.73,
+"kb": 0.0,
+"st": 200,
+"c": "images-other"
+},
+{
+"u": "/assets/npc-jon.png",
+"s": 17.73,
+"e": 17.73,
+"kb": 0.0,
+"st": 200,
+"c": "images-other"
+},
+{
+"u": "/assets/tatter.png",
+"s": 17.77,
+"e": 18.35,
+"kb": 443.7,
+"st": 200,
+"c": "images-other"
+},
+{
+"u": "/assets/art2d/sprites/manifest.json",
+"s": 17.82,
+"e": 17.99,
+"kb": 1.4,
+"st": 200,
+"c": "json-other"
+},
+{
+"u": "/api/osm?bbox=53.46189,-113.43384,53.46843,-113.42285",
+"s": 24.08,
+"e": 24.35,
+"kb": 89.0,
+"st": 200,
+"c": "osm-data"
+},
+{
+"u": "/api/osm?bbox=53.45535,-113.44482,53.46189,-113.43384",
+"s": 27.4,
+"e": 27.63,
+"kb": 60.2,
+"st": 200,
+"c": "osm-data"
+},
+{
+"u": "/api/osm?bbox=53.46843,-113.43384,53.47497,-113.42285",
+"s": 30.1,
+"e": 30.36,
+"kb": 88.4,
+"st": 200,
+"c": "osm-data"
+},
+{
+"u": "/assets/terrain/cobblestone/phone/albedo.webp",
+"s": 32.23,
+"e": 32.48,
+"kb": 27.5,
+"st": 200,
+"c": "terrain"
+},
+{
+"u": "/assets/terrain/gravel_range_road/phone/albedo.webp",
+"s": 32.25,
+"e": 32.54,
+"kb": 32.3,
+"st": 200,
+"c": "terrain"
+},
+{
+"u": "/assets/terrain/cracked_asphalt_sidewalk/phone/albedo.webp",
+"s": 32.25,
+"e": 32.48,
+"kb": 10.5,
+"st": 200,
+"c": "terrain"
+},
+{
+"u": "/assets/terrain/dead_grass/phone/albedo.webp",
+"s": 32.25,
+"e": 32.66,
+"kb": 95.7,
+"st": 200,
+"c": "terrain"
+},
+{
+"u": "/assets/terrain/dead_wheat_stubble/phone/albedo.webp",
+"s": 32.25,
+"e": 32.66,
+"kb": 95.3,
+"st": 200,
+"c": "terrain"
+},
+{
+"u": "/assets/overlays/lucifer/overlay.json",
+"s": 32.68,
+"e": 32.86,
+"kb": 0.8,
+"st": 200,
+"c": "json-other"
+},
+{
+"u": "/assets/terrain/mud_path/phone/albedo.webp",
+"s": 33.54,
+"e": 33.76,
+"kb": 13.6,
+"st": 200,
+"c": "terrain"
+},
+{
+"u": "/assets/terrain/snow_dusting/phone/albedo.webp",
+"s": 33.55,
+"e": 34.23,
+"kb": 196.9,
+"st": 200,
+"c": "terrain"
+},
+{
+"u": "/assets/terrain/dark_water/phone/albedo.webp",
+"s": 33.56,
+"e": 33.81,
+"kb": 19.4,
+"st": 200,
+"c": "terrain"
+},
+{
+"u": "/assets/terrain/parking_lot/phone/albedo.webp",
+"s": 33.57,
+"e": 33.77,
+"kb": 10.2,
+"st": 200,
+"c": "terrain"
+},
+{
+"u": "/assets/terrain/forest_floor/phone/albedo.webp",
+"s": 33.57,
+"e": 33.92,
+"kb": 61.0,
+"st": 200,
+"c": "terrain"
+},
+{
+"u": "/assets/terrain/cobblestone/phone/normal.webp",
+"s": 33.63,
+"e": 34.24,
+"kb": 172.5,
+"st": 200,
+"c": "terrain"
+},
+{
+"u": "/api/osm?bbox=53.45535,-113.45581,53.46189,-113.44482",
+"s": 33.83,
+"e": 34.25,
+"kb": 96.3,
+"st": 200,
+"c": "osm-data"
+},
+{
+"u": "/api/osm?bbox=53.45535,-113.43384,53.46189,-113.42285",
+"s": 34.82,
+"e": 35.06,
+"kb": 82.8,
+"st": 200,
+"c": "osm-data"
+},
+{
+"u": "/assets/art3d/manifest.json",
+"s": 36.28,
+"e": 36.47,
+"kb": 1.8,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/overlays/lucifer/fog_sky.json",
+"s": 36.98,
+"e": 37.15,
+"kb": 0.6,
+"st": 200,
+"c": "json-other"
+},
+{
+"u": "/assets/sprites/player/sorcerer/frames.json",
+"s": 36.99,
+"e": 37.16,
+"kb": 1.3,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/chests/chest_common/frames.json",
+"s": 37.0,
+"e": 37.16,
+"kb": 0.8,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/ravens/raven/frames.json",
+"s": 37.0,
+"e": 37.18,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/fx/fog_wisp/frames.json",
+"s": 37.86,
+"e": 38.03,
+"kb": 0.8,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/npcs/blacksmith/frames.json",
+"s": 37.87,
+"e": 38.04,
+"kb": 1.2,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/npcs/moss/frames.json",
+"s": 37.88,
+"e": 38.06,
+"kb": 1.2,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/art3d/textures/cobblestone_albedo.jpg",
+"s": 41.71,
+"e": 42.05,
+"kb": 40.5,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/textures/cobblestone_normal.jpg",
+"s": 41.71,
+"e": 42.27,
+"kb": 106.4,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/textures/dirt_path_albedo.jpg",
+"s": 41.71,
+"e": 42.08,
+"kb": 35.5,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/textures/dirt_path_normal.jpg",
+"s": 41.72,
+"e": 42.34,
+"kb": 138.0,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/textures/dead_grass_albedo.jpg",
+"s": 41.72,
+"e": 42.08,
+"kb": 35.4,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/textures/dead_grass_normal.jpg",
+"s": 41.72,
+"e": 42.34,
+"kb": 138.8,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/textures/marsh_water_albedo.jpg",
+"s": 41.72,
+"e": 42.47,
+"kb": 26.3,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/textures/marsh_water_normal.jpg",
+"s": 41.72,
+"e": 42.62,
+"kb": 45.7,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/textures/shingle_roof_albedo.jpg",
+"s": 41.72,
+"e": 42.61,
+"kb": 39.7,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/textures/shingle_roof_normal.jpg",
+"s": 41.72,
+"e": 42.94,
+"kb": 104.6,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/textures/mossy_stone_wall_albedo.jpg",
+"s": 41.72,
+"e": 42.79,
+"kb": 58.3,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/textures/mossy_stone_wall_normal.jpg",
+"s": 41.72,
+"e": 42.93,
+"kb": 93.4,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/textures/hedge_albedo.jpg",
+"s": 41.72,
+"e": 42.78,
+"kb": 39.4,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/textures/hedge_normal.jpg",
+"s": 41.72,
+"e": 43.18,
+"kb": 144.8,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/textures/tree_bark_albedo.jpg",
+"s": 41.72,
+"e": 42.93,
+"kb": 38.8,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/textures/tree_bark_normal.jpg",
+"s": 41.72,
+"e": 43.32,
+"kb": 119.1,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/textures/picket_fence_albedo.webp",
+"s": 41.72,
+"e": 43.04,
+"kb": 29.6,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/textures/picket_fence_normal.jpg",
+"s": 41.72,
+"e": 43.6,
+"kb": 159.6,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/overlays/lucifer/phone/decal_ember_cracks.webp",
+"s": 41.78,
+"e": 43.74,
+"kb": 238.2,
+"st": 200,
+"c": "images-other"
+},
+{
+"u": "/assets/overlays/lucifer/phone/decal_brimstone.webp",
+"s": 41.78,
+"e": 43.44,
+"kb": 92.6,
+"st": 200,
+"c": "images-other"
+},
+{
+"u": "/assets/overlays/lucifer/lut_32.png",
+"s": 41.78,
+"e": 43.24,
+"kb": 8.3,
+"st": 200,
+"c": "images-other"
+},
+{
+"u": "/assets/sprites/ravens/raven_flock/frames.json",
+"s": 41.79,
+"e": 42.22,
+"kb": 0.8,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/player/sorcerer/views/34/phone/frames.json",
+"s": 41.79,
+"e": 42.25,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/player/sorcerer/views/front/phone/frames.json",
+"s": 41.8,
+"e": 42.25,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/player/sorcerer/views/back/phone/frames.json",
+"s": 41.81,
+"e": 42.39,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/player/sorcerer/views/side/phone/frames.json",
+"s": 41.81,
+"e": 42.41,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/chests/mimic/frames.json",
+"s": 41.82,
+"e": 42.42,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/chests/chest_common/atlas_albedo.webp",
+"s": 43.35,
+"e": 43.64,
+"kb": 28.8,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/chests/chest_common/atlas_normal.webp",
+"s": 43.35,
+"e": 43.62,
+"kb": 23.6,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/player/sorcerer/views/34/phone/atlas_albedo.webp",
+"s": 43.35,
+"e": 43.72,
+"kb": 74.2,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/player/sorcerer/views/34/phone/atlas_normal.webp",
+"s": 43.35,
+"e": 43.61,
+"kb": 1.6,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/player/sorcerer/views/34/phone/atlas_emissive.webp",
+"s": 43.35,
+"e": 43.77,
+"kb": 3.6,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/player/sorcerer/views/front/phone/atlas_albedo.webp",
+"s": 43.35,
+"e": 43.88,
+"kb": 67.4,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/art3d/textures/plank_wall_albedo.jpg",
+"s": 43.63,
+"e": 43.86,
+"kb": 25.2,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/textures/window_boarded_albedo.webp",
+"s": 43.64,
+"e": 43.83,
+"kb": 8.9,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/textures/window_candlelit_albedo.webp",
+"s": 43.64,
+"e": 43.89,
+"kb": 3.1,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/sprites/player/sorcerer/views/front/phone/atlas_normal.webp",
+"s": 43.65,
+"e": 43.91,
+"kb": 1.4,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/player/sorcerer/views/front/phone/atlas_emissive.webp",
+"s": 43.71,
+"e": 43.95,
+"kb": 3.6,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/player/sorcerer/views/back/phone/atlas_albedo.webp",
+"s": 43.79,
+"e": 44.09,
+"kb": 70.1,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/player/sorcerer/views/back/phone/atlas_normal.webp",
+"s": 43.81,
+"e": 44.03,
+"kb": 1.5,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/player/sorcerer/views/back/phone/atlas_emissive.webp",
+"s": 43.82,
+"e": 44.06,
+"kb": 3.9,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/art3d/textures/plank_wall_normal.jpg",
+"s": 43.9,
+"e": 44.21,
+"kb": 67.2,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/sprites/player/sorcerer/views/side/phone/atlas_albedo.webp",
+"s": 43.91,
+"e": 44.21,
+"kb": 63.7,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/player/sorcerer/views/side/phone/atlas_normal.webp",
+"s": 44.08,
+"e": 44.25,
+"kb": 1.5,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/player/sorcerer/views/side/phone/atlas_emissive.webp",
+"s": 44.19,
+"e": 44.36,
+"kb": 3.3,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/chests/chest_common/atlas_emissive.webp",
+"s": 44.19,
+"e": 44.37,
+"kb": 5.7,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/ravens/raven/atlas_albedo.webp",
+"s": 44.19,
+"e": 44.4,
+"kb": 39.7,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/ravens/raven/atlas_normal.webp",
+"s": 44.32,
+"e": 44.52,
+"kb": 34.7,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/art3d/models/dead_tree_1.glb",
+"s": 44.35,
+"e": 44.9,
+"kb": 87.5,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/models/dead_tree_2.glb",
+"s": 44.36,
+"e": 44.91,
+"kb": 87.5,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/models/dead_tree_3.glb",
+"s": 44.36,
+"e": 44.91,
+"kb": 87.5,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/props/lantern_post.glb",
+"s": 44.36,
+"e": 44.76,
+"kb": 48.0,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/props/gravestone.glb",
+"s": 44.36,
+"e": 44.83,
+"kb": 54.7,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/props/barrel.glb",
+"s": 44.36,
+"e": 44.97,
+"kb": 89.2,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/props/cart.glb",
+"s": 44.36,
+"e": 44.99,
+"kb": 46.9,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/models/market_stall.glb",
+"s": 44.36,
+"e": 45.33,
+"kb": 153.1,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/props/well.glb",
+"s": 44.37,
+"e": 45.47,
+"kb": 123.6,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/art3d/models/fence_segment.glb",
+"s": 44.37,
+"e": 45.49,
+"kb": 137.6,
+"st": 200,
+"c": "art3d"
+},
+{
+"u": "/assets/sprites/ravens/raven/atlas_emissive.webp",
+"s": 44.49,
+"e": 45.15,
+"kb": 4.0,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/fx/fog_wisp/atlas_albedo.webp",
+"s": 44.51,
+"e": 45.5,
+"kb": 113.9,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/fx/fog_wisp/atlas_normal.webp",
+"s": 44.55,
+"e": 45.26,
+"kb": 2.3,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/fx/fog_wisp/atlas_emissive.webp",
+"s": 44.66,
+"e": 45.35,
+"kb": 7.6,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/npcs/blacksmith/views/34/phone/frames.json",
+"s": 44.67,
+"e": 45.08,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/npcs/blacksmith/views/front/phone/frames.json",
+"s": 49.71,
+"e": 49.89,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/npcs/blacksmith/views/back/phone/frames.json",
+"s": 49.8,
+"e": 49.98,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/npcs/moss/views/34/phone/frames.json",
+"s": 49.81,
+"e": 49.98,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/npcs/moss/views/front/phone/frames.json",
+"s": 50.12,
+"e": 50.3,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/npcs/moss/views/back/phone/frames.json",
+"s": 50.28,
+"e": 50.47,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "blob:/4dd5bd2f-d066-4c1e-8a70-06c52a1fccba",
+"s": 50.53,
+"e": 50.53,
+"kb": 0.0,
+"st": 200,
+"c": "other"
+},
+{
+"u": "blob:/da8d2a8f-28d3-4d47-b2f7-393f5970ff78",
+"s": 50.65,
+"e": 50.65,
+"kb": 0.0,
+"st": 200,
+"c": "other"
+},
+{
+"u": "blob:/1ae4d6cc-5926-457e-91f5-1837759f232a",
+"s": 50.73,
+"e": 50.75,
+"kb": 0.0,
+"st": 200,
+"c": "other"
+},
+{
+"u": "blob:/ef78fb48-fd8e-4dd5-bdbd-98078fc064a6",
+"s": 50.8,
+"e": 50.81,
+"kb": 0.0,
+"st": 200,
+"c": "other"
+},
+{
+"u": "blob:/976d8060-0c76-4ec7-8fbe-1d97eae01b23",
+"s": 50.83,
+"e": 50.83,
+"kb": 0.0,
+"st": 200,
+"c": "other"
+},
+{
+"u": "blob:/b76c2c1f-69f1-4342-8d3b-78171ed49186",
+"s": 52.74,
+"e": 52.74,
+"kb": 0.0,
+"st": 200,
+"c": "other"
+},
+{
+"u": "blob:/dbb0b46e-8da2-41ee-9b83-16b79d900ebd",
+"s": 56.5,
+"e": 56.52,
+"kb": 0.0,
+"st": 200,
+"c": "other"
+},
+{
+"u": "blob:/9bd3939e-68af-48ef-bd3f-f063c7155ef9",
+"s": 56.52,
+"e": 56.52,
+"kb": 0.0,
+"st": 200,
+"c": "other"
+},
+{
+"u": "blob:/da613880-0e2d-4442-9f67-ac7e34697dc4",
+"s": 56.58,
+"e": 56.59,
+"kb": 0.0,
+"st": 200,
+"c": "other"
+},
+{
+"u": "blob:/cce3b6c8-25d2-40e2-bcf5-4007b66a2293",
+"s": 56.67,
+"e": 56.67,
+"kb": 0.0,
+"st": 200,
+"c": "other"
+},
+{
+"u": "blob:/c40f7b3f-6b03-4aba-91c4-7d6eec547f4c",
+"s": 56.67,
+"e": 56.68,
+"kb": 0.0,
+"st": 200,
+"c": "other"
+},
+{
+"u": "blob:/c47b479b-412f-4a8d-bc4f-b0c0797f8399",
+"s": 56.89,
+"e": 56.9,
+"kb": 0.0,
+"st": 200,
+"c": "other"
+},
+{
+"u": "blob:/cf975209-7d92-4c10-a887-429da4981b07",
+"s": 56.92,
+"e": 56.92,
+"kb": 0.0,
+"st": 200,
+"c": "other"
+},
+{
+"u": "blob:/563935bd-2479-4883-b405-b7d141580436",
+"s": 56.95,
+"e": 56.95,
+"kb": 0.0,
+"st": 200,
+"c": "other"
+},
+{
+"u": "/assets/sprites/ravens/raven_flock/atlas_albedo.webp",
+"s": 56.96,
+"e": 57.16,
+"kb": 27.6,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "blob:/5452cc40-858b-4a31-bd7a-4c0ac1604c73",
+"s": 57.07,
+"e": 57.07,
+"kb": 0.0,
+"st": 200,
+"c": "other"
+},
+{
+"u": "blob:/d8327878-8e4d-4e9a-9229-b81b9dfd3f69",
+"s": 57.08,
+"e": 57.09,
+"kb": 0.0,
+"st": 200,
+"c": "other"
+},
+{
+"u": "/assets/sprites/ravens/raven_flock/atlas_normal.webp",
+"s": 58.15,
+"e": 58.42,
+"kb": 26.3,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/ravens/raven_flock/atlas_emissive.webp",
+"s": 58.16,
+"e": 58.36,
+"kb": 6.0,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/chests/mimic/atlas_albedo.webp",
+"s": 58.16,
+"e": 58.43,
+"kb": 28.4,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/chests/mimic/atlas_normal.webp",
+"s": 58.16,
+"e": 58.42,
+"kb": 27.3,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/chests/mimic/atlas_emissive.webp",
+"s": 58.16,
+"e": 58.37,
+"kb": 10.0,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/npcs/blacksmith/views/34/phone/atlas_albedo.webp",
+"s": 58.36,
+"e": 58.59,
+"kb": 21.3,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/npcs/blacksmith/views/34/phone/atlas_normal.webp",
+"s": 59.05,
+"e": 59.23,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/npcs/blacksmith/views/34/phone/atlas_emissive.webp",
+"s": 59.17,
+"e": 59.35,
+"kb": 1.2,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/npcs/blacksmith/views/front/phone/atlas_albedo.webp",
+"s": 59.46,
+"e": 59.65,
+"kb": 21.7,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/npcs/blacksmith/views/front/phone/atlas_normal.webp",
+"s": 59.57,
+"e": 59.75,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/npcs/blacksmith/views/front/phone/atlas_emissive.webp",
+"s": 59.73,
+"e": 59.91,
+"kb": 1.2,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/npcs/blacksmith/views/back/phone/atlas_albedo.webp",
+"s": 59.91,
+"e": 60.11,
+"kb": 20.8,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/npcs/blacksmith/views/back/phone/atlas_normal.webp",
+"s": 60.13,
+"e": 60.31,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/npcs/blacksmith/views/back/phone/atlas_emissive.webp",
+"s": 60.16,
+"e": 60.34,
+"kb": 1.2,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/npcs/moss/views/34/phone/atlas_albedo.webp",
+"s": 60.29,
+"e": 60.5,
+"kb": 19.1,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/npcs/moss/views/34/phone/atlas_normal.webp",
+"s": 60.32,
+"e": 60.51,
+"kb": 0.7,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/npcs/moss/views/34/phone/atlas_emissive.webp",
+"s": 60.36,
+"e": 60.53,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/npcs/moss/views/front/phone/atlas_albedo.webp",
+"s": 60.65,
+"e": 60.83,
+"kb": 19.8,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/npcs/moss/views/front/phone/atlas_normal.webp",
+"s": 60.7,
+"e": 60.87,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/npcs/moss/views/front/phone/atlas_emissive.webp",
+"s": 60.7,
+"e": 60.87,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/npcs/moss/views/back/phone/atlas_albedo.webp",
+"s": 60.7,
+"e": 60.89,
+"kb": 19.8,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/npcs/moss/views/back/phone/atlas_normal.webp",
+"s": 60.7,
+"e": 60.87,
+"kb": 0.7,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/npcs/moss/views/back/phone/atlas_emissive.webp",
+"s": 60.7,
+"e": 60.87,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/terrain/gravel_range_road/phone/normal.webp",
+"s": 61.08,
+"e": 61.88,
+"kb": 189.2,
+"st": 200,
+"c": "terrain"
+},
+{
+"u": "/assets/terrain/cracked_asphalt_sidewalk/phone/normal.webp",
+"s": 61.09,
+"e": 61.88,
+"kb": 187.5,
+"st": 200,
+"c": "terrain"
+},
+{
+"u": "/assets/terrain/dead_grass/phone/normal.webp",
+"s": 61.12,
+"e": 61.96,
+"kb": 206.4,
+"st": 200,
+"c": "terrain"
+},
+{
+"u": "/assets/terrain/dead_wheat_stubble/phone/normal.webp",
+"s": 61.19,
+"e": 61.95,
+"kb": 168.1,
+"st": 200,
+"c": "terrain"
+},
+{
+"u": "/assets/sprites/trees/spruce_live_1/frames.json",
+"s": 61.26,
+"e": 61.43,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/trees/poplar_live_1/frames.json",
+"s": 61.28,
+"e": 61.46,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/trees/birch_live_1/frames.json",
+"s": 61.45,
+"e": 61.63,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/trees/dead_spruce_1/frames.json",
+"s": 61.72,
+"e": 61.89,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/trees/dead_spruce_2/frames.json",
+"s": 61.75,
+"e": 61.93,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/trees/dead_poplar_1/frames.json",
+"s": 62.04,
+"e": 62.21,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/trees/dead_poplar_2/frames.json",
+"s": 62.05,
+"e": 62.23,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/trees/dead_birch_1/frames.json",
+"s": 62.1,
+"e": 62.31,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/trees/dead_birch_2/frames.json",
+"s": 62.14,
+"e": 62.34,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/trees/bare_shrub_1/frames.json",
+"s": 64.03,
+"e": 64.2,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/trees/bare_shrub_2/frames.json",
+"s": 64.05,
+"e": 64.22,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/trees/stump_1/frames.json",
+"s": 64.26,
+"e": 64.44,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/trees/stump_2/frames.json",
+"s": 64.26,
+"e": 64.44,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/haunts/whisper_vignette/frames.json",
+"s": 64.27,
+"e": 64.44,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/haunts/window_face/frames.json",
+"s": 64.35,
+"e": 64.54,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/haunts/shadow_runner/frames.json",
+"s": 64.46,
+"e": 64.64,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/haunts/ground_hands/frames.json",
+"s": 64.51,
+"e": 64.69,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/haunts_ab2/red_eyes/frames.json",
+"s": 67.23,
+"e": 67.4,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/haunts/headless_rider/frames.json",
+"s": 67.26,
+"e": 67.44,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/haunts/ghost_wagon/frames.json",
+"s": 67.29,
+"e": 67.47,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/haunts/elevator_scream/frames.json",
+"s": 67.89,
+"e": 68.06,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/haunts/cursed_lantern/frames.json",
+"s": 67.92,
+"e": 68.1,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/haunts/pumpjack_lurch/frames.json",
+"s": 67.96,
+"e": 68.15,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/haunts/wisp_trail/frames.json",
+"s": 68.0,
+"e": 68.19,
+"kb": 0.8,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/haunts_ab2/dust_gust/frames.json",
+"s": 68.01,
+"e": 68.2,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/terrain/mud_path/phone/normal.webp",
+"s": 68.01,
+"e": 68.72,
+"kb": 201.9,
+"st": 200,
+"c": "terrain"
+},
+{
+"u": "/assets/terrain/dark_water/phone/normal.webp",
+"s": 68.07,
+"e": 68.88,
+"kb": 203.0,
+"st": 200,
+"c": "terrain"
+},
+{
+"u": "/assets/terrain/parking_lot/phone/normal.webp",
+"s": 68.12,
+"e": 68.91,
+"kb": 198.8,
+"st": 200,
+"c": "terrain"
+},
+{
+"u": "/assets/terrain/forest_floor/phone/normal.webp",
+"s": 68.18,
+"e": 68.93,
+"kb": 187.2,
+"st": 200,
+"c": "terrain"
+},
+{
+"u": "/assets/sprites/trees/spruce_live_1/views/front/phone/frames.json",
+"s": 68.23,
+"e": 68.41,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/trees/poplar_live_1/views/front/phone/frames.json",
+"s": 68.23,
+"e": 68.41,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/trees/birch_live_1/views/front/phone/frames.json",
+"s": 68.45,
+"e": 68.62,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/trees/dead_spruce_1/views/front/phone/frames.json",
+"s": 68.48,
+"e": 68.66,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/trees/dead_spruce_2/views/front/phone/frames.json",
+"s": 68.66,
+"e": 68.83,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/trees/dead_poplar_1/views/front/phone/frames.json",
+"s": 68.67,
+"e": 68.85,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/trees/dead_poplar_2/views/front/phone/frames.json",
+"s": 68.76,
+"e": 68.94,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/trees/dead_birch_1/views/front/phone/frames.json",
+"s": 68.92,
+"e": 69.09,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/trees/dead_birch_2/views/front/phone/frames.json",
+"s": 68.92,
+"e": 69.09,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/trees/bare_shrub_1/views/front/phone/frames.json",
+"s": 68.92,
+"e": 69.09,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/trees/bare_shrub_2/views/front/phone/frames.json",
+"s": 68.92,
+"e": 69.09,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/trees/stump_1/views/front/phone/frames.json",
+"s": 68.94,
+"e": 69.13,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/terrain/extra/manifest.json",
+"s": 68.95,
+"e": 69.12,
+"kb": 0.7,
+"st": 200,
+"c": "terrain"
+},
+{
+"u": "/assets/sprites/trees/stump_2/views/front/phone/frames.json",
+"s": 68.97,
+"e": 69.26,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/haunts/whisper_vignette/atlas_albedo.webp",
+"s": 70.43,
+"e": 70.71,
+"kb": 106.2,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/whisper_vignette/atlas_normal.webp",
+"s": 70.51,
+"e": 70.7,
+"kb": 2.3,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/whisper_vignette/atlas_emissive.webp",
+"s": 70.55,
+"e": 70.75,
+"kb": 2.3,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/window_face/atlas_albedo.webp",
+"s": 70.56,
+"e": 70.84,
+"kb": 81.2,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/window_face/atlas_normal.webp",
+"s": 70.56,
+"e": 70.75,
+"kb": 1.5,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/window_face/atlas_emissive.webp",
+"s": 70.56,
+"e": 70.78,
+"kb": 16.1,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/shadow_runner/atlas_albedo.webp",
+"s": 71.22,
+"e": 71.44,
+"kb": 38.7,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/shadow_runner/atlas_normal.webp",
+"s": 71.6,
+"e": 71.78,
+"kb": 1.5,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/shadow_runner/atlas_emissive.webp",
+"s": 71.69,
+"e": 71.87,
+"kb": 1.5,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/ground_hands/atlas_albedo.webp",
+"s": 71.81,
+"e": 72.04,
+"kb": 46.5,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/ground_hands/atlas_normal.webp",
+"s": 72.14,
+"e": 72.33,
+"kb": 1.5,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/ground_hands/atlas_emissive.webp",
+"s": 72.29,
+"e": 72.47,
+"kb": 1.5,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts_ab2/red_eyes/phone/frames.json",
+"s": 74.48,
+"e": 74.65,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/haunts/headless_rider/atlas_albedo.webp",
+"s": 74.74,
+"e": 75.01,
+"kb": 81.8,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/headless_rider/atlas_normal.webp",
+"s": 74.88,
+"e": 75.09,
+"kb": 1.4,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/headless_rider/atlas_emissive.webp",
+"s": 75.13,
+"e": 75.32,
+"kb": 17.8,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/ghost_wagon/atlas_albedo.webp",
+"s": 75.2,
+"e": 75.4,
+"kb": 36.7,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/ghost_wagon/atlas_normal.webp",
+"s": 75.52,
+"e": 75.69,
+"kb": 1.4,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/ghost_wagon/atlas_emissive.webp",
+"s": 75.55,
+"e": 75.74,
+"kb": 14.5,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/elevator_scream/atlas_albedo.webp",
+"s": 75.68,
+"e": 75.98,
+"kb": 132.5,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/elevator_scream/atlas_normal.webp",
+"s": 75.73,
+"e": 75.92,
+"kb": 2.3,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/elevator_scream/atlas_emissive.webp",
+"s": 76.0,
+"e": 76.2,
+"kb": 23.0,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/cursed_lantern/atlas_albedo.webp",
+"s": 76.17,
+"e": 76.37,
+"kb": 20.4,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/cursed_lantern/atlas_normal.webp",
+"s": 76.33,
+"e": 76.51,
+"kb": 0.7,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/cursed_lantern/atlas_emissive.webp",
+"s": 76.43,
+"e": 76.63,
+"kb": 1.3,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/pumpjack_lurch/atlas_albedo.webp",
+"s": 76.9,
+"e": 77.09,
+"kb": 19.5,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/pumpjack_lurch/atlas_normal.webp",
+"s": 77.07,
+"e": 77.24,
+"kb": 1.2,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/pumpjack_lurch/atlas_emissive.webp",
+"s": 77.23,
+"e": 77.41,
+"kb": 3.9,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/wisp_trail/atlas_albedo.webp",
+"s": 77.25,
+"e": 77.45,
+"kb": 14.6,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/wisp_trail/atlas_normal.webp",
+"s": 77.25,
+"e": 77.44,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts/wisp_trail/atlas_emissive.webp",
+"s": 77.25,
+"e": 77.44,
+"kb": 5.5,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts_ab2/dust_gust/phone/frames.json",
+"s": 77.35,
+"e": 77.53,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/trees/spruce_live_1/views/front/phone/atlas_albedo.webp",
+"s": 77.51,
+"e": 77.69,
+"kb": 13.9,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/spruce_live_1/views/front/phone/atlas_normal.webp",
+"s": 77.61,
+"e": 77.8,
+"kb": 4.5,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/spruce_live_1/views/front/phone/atlas_emissive.webp",
+"s": 77.64,
+"e": 77.81,
+"kb": 0.5,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/poplar_live_1/views/front/phone/atlas_albedo.webp",
+"s": 77.69,
+"e": 77.87,
+"kb": 10.0,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/poplar_live_1/views/front/phone/atlas_normal.webp",
+"s": 77.72,
+"e": 77.89,
+"kb": 3.4,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/poplar_live_1/views/front/phone/atlas_emissive.webp",
+"s": 77.73,
+"e": 77.91,
+"kb": 0.5,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/birch_live_1/views/front/phone/atlas_albedo.webp",
+"s": 77.73,
+"e": 77.92,
+"kb": 13.1,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/birch_live_1/views/front/phone/atlas_normal.webp",
+"s": 77.82,
+"e": 77.99,
+"kb": 4.7,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/birch_live_1/views/front/phone/atlas_emissive.webp",
+"s": 77.83,
+"e": 78.01,
+"kb": 0.5,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/dead_spruce_1/views/front/phone/atlas_albedo.webp",
+"s": 77.88,
+"e": 78.11,
+"kb": 58.8,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/dead_spruce_1/views/front/phone/atlas_normal.webp",
+"s": 77.94,
+"e": 78.14,
+"kb": 16.1,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/dead_spruce_1/views/front/phone/atlas_emissive.webp",
+"s": 77.94,
+"e": 78.11,
+"kb": 0.7,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/dead_spruce_2/views/front/phone/atlas_albedo.webp",
+"s": 77.94,
+"e": 78.17,
+"kb": 41.4,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/dead_spruce_2/views/front/phone/atlas_normal.webp",
+"s": 78.01,
+"e": 78.21,
+"kb": 10.4,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/dead_spruce_2/views/front/phone/atlas_emissive.webp",
+"s": 78.1,
+"e": 78.3,
+"kb": 0.7,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/dead_poplar_1/views/front/phone/atlas_albedo.webp",
+"s": 78.99,
+"e": 79.19,
+"kb": 21.1,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/dead_poplar_1/views/front/phone/atlas_normal.webp",
+"s": 79.0,
+"e": 79.19,
+"kb": 3.8,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/dead_poplar_1/views/front/phone/atlas_emissive.webp",
+"s": 79.01,
+"e": 79.17,
+"kb": 0.7,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/dead_poplar_2/views/front/phone/atlas_albedo.webp",
+"s": 79.01,
+"e": 79.21,
+"kb": 22.2,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/dead_poplar_2/views/front/phone/atlas_normal.webp",
+"s": 79.06,
+"e": 79.25,
+"kb": 3.9,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/dead_poplar_2/views/front/phone/atlas_emissive.webp",
+"s": 79.09,
+"e": 79.27,
+"kb": 0.7,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/dead_birch_1/views/front/phone/atlas_albedo.webp",
+"s": 79.69,
+"e": 79.9,
+"kb": 36.7,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/dead_birch_1/views/front/phone/atlas_normal.webp",
+"s": 79.72,
+"e": 79.9,
+"kb": 7.6,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/dead_birch_1/views/front/phone/atlas_emissive.webp",
+"s": 79.74,
+"e": 79.92,
+"kb": 0.7,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/dead_birch_2/views/front/phone/atlas_albedo.webp",
+"s": 79.75,
+"e": 79.95,
+"kb": 28.1,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/dead_birch_2/views/front/phone/atlas_normal.webp",
+"s": 79.87,
+"e": 80.05,
+"kb": 5.8,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/dead_birch_2/views/front/phone/atlas_emissive.webp",
+"s": 79.87,
+"e": 80.04,
+"kb": 0.7,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/bare_shrub_1/views/front/phone/atlas_albedo.webp",
+"s": 80.39,
+"e": 80.64,
+"kb": 51.6,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/bare_shrub_1/views/front/phone/atlas_normal.webp",
+"s": 80.5,
+"e": 80.69,
+"kb": 9.9,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/bare_shrub_1/views/front/phone/atlas_emissive.webp",
+"s": 80.75,
+"e": 80.95,
+"kb": 0.7,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/bare_shrub_2/views/front/phone/atlas_albedo.webp",
+"s": 80.88,
+"e": 81.11,
+"kb": 54.6,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/bare_shrub_2/views/front/phone/atlas_normal.webp",
+"s": 80.88,
+"e": 81.09,
+"kb": 11.1,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/bare_shrub_2/views/front/phone/atlas_emissive.webp",
+"s": 80.9,
+"e": 81.09,
+"kb": 0.7,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/terrain/extra/phone/hedge_dead_albedo.webp",
+"s": 80.95,
+"e": 81.19,
+"kb": 66.5,
+"st": 200,
+"c": "terrain"
+},
+{
+"u": "/assets/terrain/extra/phone/bark_dead_albedo.webp",
+"s": 81.12,
+"e": 81.33,
+"kb": 41.1,
+"st": 200,
+"c": "terrain"
+},
+{
+"u": "/assets/sprites/trees/stump_1/views/front/phone/atlas_albedo.webp",
+"s": 81.18,
+"e": 81.36,
+"kb": 3.7,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/stump_1/views/front/phone/atlas_normal.webp",
+"s": 81.22,
+"e": 81.39,
+"kb": 2.0,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/stump_1/views/front/phone/atlas_emissive.webp",
+"s": 81.22,
+"e": 81.39,
+"kb": 0.5,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/stump_2/views/front/phone/atlas_albedo.webp",
+"s": 81.23,
+"e": 81.4,
+"kb": 3.6,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/stump_2/views/front/phone/atlas_normal.webp",
+"s": 81.37,
+"e": 81.54,
+"kb": 1.9,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/trees/stump_2/views/front/phone/atlas_emissive.webp",
+"s": 81.59,
+"e": 81.78,
+"kb": 0.5,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts_ab2/red_eyes/phone/atlas_albedo.webp",
+"s": 81.67,
+"e": 81.9,
+"kb": 24.9,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts_ab2/red_eyes/phone/atlas_emissive.webp",
+"s": 81.85,
+"e": 82.05,
+"kb": 24.9,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts_ab2/dust_gust/phone/atlas_albedo.webp",
+"s": 81.88,
+"e": 82.48,
+"kb": 125.3,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/sprites/haunts_ab2/dust_gust/phone/atlas_emissive.webp",
+"s": 81.88,
+"e": 82.48,
+"kb": 125.3,
+"st": 200,
+"c": "sprite-atlases"
+},
+{
+"u": "/assets/terrain/extra/phone/hedge_dead_normal.webp",
+"s": 81.88,
+"e": 83.6,
+"kb": 723.2,
+"st": 200,
+"c": "terrain"
+},
+{
+"u": "/assets/terrain/extra/phone/bark_dead_normal.webp",
+"s": 81.96,
+"e": 83.62,
+"kb": 717.2,
+"st": 200,
+"c": "terrain"
+},
+{
+"u": "/assets/sprites/props/lamp_post_gaslamp/frames.json",
+"s": 82.13,
+"e": 82.31,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/power_pole_wires/frames.json",
+"s": 82.24,
+"e": 82.41,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/mailbox_rusted/frames.json",
+"s": 82.83,
+"e": 83.01,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/stop_sign_gothic/frames.json",
+"s": 82.87,
+"e": 83.05,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/fence_picket_rot/frames.json",
+"s": 82.88,
+"e": 83.05,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/fence_rail_split/frames.json",
+"s": 82.91,
+"e": 83.09,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/fence_iron_cemetery/frames.json",
+"s": 83.05,
+"e": 83.23,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/hedge_dead/frames.json",
+"s": 83.05,
+"e": 83.23,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/hedge_overgrown/frames.json",
+"s": 83.12,
+"e": 83.29,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/well_stone/frames.json",
+"s": 83.36,
+"e": 83.54,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/cart_broken/frames.json",
+"s": 83.42,
+"e": 83.59,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/market_stall_tattered/frames.json",
+"s": 83.42,
+"e": 83.59,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/barrels_rotten/frames.json",
+"s": 83.43,
+"e": 83.61,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/gravestone_rounded/frames.json",
+"s": 83.59,
+"e": 83.75,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/gravestone_cross/frames.json",
+"s": 83.59,
+"e": 83.76,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/gravestone_broken/frames.json",
+"s": 83.76,
+"e": 83.95,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/clutter_beam_pile_a/frames.json",
+"s": 83.81,
+"e": 83.98,
+"kb": 1.2,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/clutter_beam_pile_b/frames.json",
+"s": 83.96,
+"e": 84.13,
+"kb": 1.2,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/clutter_bone_scatter_a/frames.json",
+"s": 83.98,
+"e": 84.15,
+"kb": 1.2,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/clutter_bone_scatter_b/frames.json",
+"s": 83.98,
+"e": 84.15,
+"kb": 1.2,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/clutter_cart_wheel/frames.json",
+"s": 83.99,
+"e": 84.16,
+"kb": 1.2,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/clutter_chimney_stack/frames.json",
+"s": 83.99,
+"e": 84.17,
+"kb": 1.2,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/clutter_dead_crows/frames.json",
+"s": 83.99,
+"e": 84.16,
+"kb": 1.2,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/clutter_grave_marker_a/frames.json",
+"s": 84.15,
+"e": 84.33,
+"kb": 1.2,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/clutter_grave_marker_b/frames.json",
+"s": 84.17,
+"e": 84.34,
+"kb": 1.2,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/clutter_hay_bale/frames.json",
+"s": 84.2,
+"e": 84.38,
+"kb": 1.2,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/clutter_plague_sacks/frames.json",
+"s": 84.2,
+"e": 84.37,
+"kb": 1.2,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/clutter_rubble_a/frames.json",
+"s": 84.2,
+"e": 84.38,
+"kb": 1.2,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/clutter_rubble_b/frames.json",
+"s": 84.2,
+"e": 84.38,
+"kb": 1.2,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/clutter_rubble_c/frames.json",
+"s": 84.33,
+"e": 84.51,
+"kb": 1.2,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/gravel_road_straight/frames.json",
+"s": 84.34,
+"e": 84.51,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/gravel_road_puddle/frames.json",
+"s": 84.46,
+"e": 84.63,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/props/gravel_road_end/frames.json",
+"s": 84.46,
+"e": 84.64,
+"kb": 0.9,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/buildings/two_storey_m/frames.json",
+"s": 84.46,
+"e": 84.64,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/buildings/two_storey_n/frames.json",
+"s": 84.46,
+"e": 84.64,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/buildings/two_storey_w/frames.json",
+"s": 87.09,
+"e": 87.28,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/buildings/two_storey_ruin_m/frames.json",
+"s": 87.17,
+"e": 87.35,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/buildings/two_storey_ruin_n/frames.json",
+"s": 87.4,
+"e": 87.57,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/buildings/two_storey_ruin_w/frames.json",
+"s": 87.41,
+"e": 87.58,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/buildings/rubble_m/frames.json",
+"s": 87.41,
+"e": 87.58,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/buildings/rubble_n/frames.json",
+"s": 87.41,
+"e": 87.58,
+"kb": 1.0,
+"st": 200,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/buildings/rubble_w/frames.json",
+"s": 88.91,
+"e": 88.91,
+"kb": 0.0,
+"st": null,
+"c": "sprite-json"
+},
+{
+"u": "/assets/sprites/buildings/cottage_timber_m/frames.json",
+"s": 88.95,
+"e": 88.95,
+"kb": 0.0,
+"st": null,
+"c": "sprite-json"
+}
+]

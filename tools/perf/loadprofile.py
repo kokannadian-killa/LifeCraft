@@ -207,7 +207,7 @@ def run_once(browser, port, spot, prof, st, args, outdir, tag, warm_ctx=None):
     trace_file = None
     if args.trace and tag.startswith('phone-cold'):
         ctx.tracing.start(screenshots=True, snapshots=False, title=tag)
-        cdp.send('Tracing.start', {'transferMode': 'ReturnAsStream', 'traceConfig': {'includedCategories': ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'disabled-by-default-devtools.timeline.frame', 'v8.execute', 'blink.user_timing', 'loading', 'gpu', 'disabled-by-default-v8.compile']}})
+        cdp.send('Tracing.start', {'transferMode': 'ReturnAsStream', 'traceConfig': {'includedCategories': ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'disabled-by-default-devtools.timeline.frame', 'v8.execute', 'blink.user_timing', 'loading', 'gpu', 'disabled-by-default-v8.compile', 'disabled-by-default-v8.cpu_profiler']}})
     t0 = time.time(); out = {'tag': tag, 'profile': prof, 'spot': spot}
     try:
         pg.goto(f'http://127.0.0.1:{port}/' if warm_ctx is None else pg.url if False else f'http://127.0.0.1:{port}/', wait_until='commit')

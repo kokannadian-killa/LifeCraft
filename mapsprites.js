@@ -158,3 +158,7 @@ export function updateProps(R, dt) {
 // realm3d suspend (3D view left): release the map props / decals so their atlases can be freed; rebuilt on return
 export function clearProps() { for (const p of M.props) p.b.release(); M.props = []; if (M.decals) { M.decals.parent && M.decals.parent.remove(M.decals); M.decals.dispose(); M.decals = null; } M.builtFor = null; for (const n of M.npcs.values()) n.b.release(); M.npcs.clear(); }
 export function stats() { return M.stats; }
+// r10 load pass: start the player's sprite chain (frames.json -> 4 views -> 12 atlases, prio 0) as soon as this module
+// evaluates, not from the first frame(): that call came after the first build + shader compile long task (~2 s on a
+// throttled phone), and the textured avatar gates "playable".
+try { manifest().then(() => { try { avatarDef(); } catch {} }); } catch {}
