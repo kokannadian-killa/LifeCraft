@@ -8,7 +8,7 @@ import * as THREE from "./vendor/three.module.min.js";
 import { art, loadGLB, cloneModel } from "./art3d.js";
 import * as JU from "./juice3d.js";
 import { mergeGeometries } from "./vendor/BufferGeometryUtils.js";
-import { manifest as spriteManifest, hordeCreature, makeBillboard, setDemo, sprites, peek, hordeNames, freeTree } from "./sprites25d.js";
+import { manifest as spriteManifest, hordeCreature, makeBillboard, setDemo, sprites, peek, hordeNames, freeTree, packText, packTexture } from "./sprites25d.js";
 
 export const CFG = {
   chestRange: 25, cacheRange: 18, cacheRevealedRange: 25, ravenFeedRange: 30, ravenScoutRange: 60, scoutRadius: 250,
@@ -75,9 +75,10 @@ const BEAM = { tried: false, tex: null, strip: null };
 const UART = { uArt: { value: 0 }, uGB: { value: null } };
 function beamArt() {
   if (BEAM.tried) return; BEAM.tried = true;
-  const dir = "assets/sprites/fx/loot_beam/", L = new THREE.TextureLoader();
-  const ld = (f) => new Promise((ok) => L.load(dir + f, (t) => { t.colorSpace = THREE.SRGBColorSpace; ok(t); }, undefined, () => ok(null)));
-  fetch(dir + "frames.json").then((r) => (r.ok ? r.json() : null)).then((fj) => {
+  // v73: frames.json + the 3 textures come from one call-site pack ("loot_beam", tools/packs/build_packs.py), else the files
+  const dir = "assets/sprites/fx/loot_beam/";
+  const ld = (f) => new Promise((ok) => packTexture(dir + f, "loot_beam", (t) => { t.colorSpace = THREE.SRGBColorSpace; ok(t); }, () => ok(null)));
+  packText(dir + "frames.json", "loot_beam").then((tx) => (tx ? JSON.parse(tx) : null)).then((fj) => {
     if (!fj) return null;
     return Promise.all([ld((fj.maps && fj.maps.albedo) || "beam.webp"), ld((typeof fj.glint_band === "string" && fj.glint_band) || "glint_band.webp"), ld((typeof fj.glint_strip === "string" && fj.glint_strip) || "glint_strip.webp")]).then(([b, g, st]) => {
       if (fj.tints) for (const k in fj.tints) { const v = parseInt(String(fj.tints[k]).replace("#", ""), 16); if (CFG.rarity[k] != null && v === v) CFG.rarity[k] = v; }

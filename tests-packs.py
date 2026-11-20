@@ -1,7 +1,9 @@
 """ArtBot v72: sprite request packs (tools/packs/build_packs.py + the sprites25d.js pack loader).
 Static: packs.json / _packs in sync with the sources (--check), deterministic rebuild, every member byte-identical to its
 file. Browser: member bytes + decoded pixels equal the files', a def loads from one pack per tier, and the fallbacks
-(?packs=0, packs.json missing, corrupt / truncated pack, unpacked category) still load every sprite.
+(?packs=0, packs.json missing, corrupt / truncated pack, path not in the index) still load every sprite.
+v73: player (11 defs, both tiers, 1 pack each), hordes lazy per-view packs, the juice3d / worldfx call-site packs
+(packTexture / packText: pixels, flipY and JSON equal the file path) and their fallbacks.
 Run: python3 tests-packs.py"""
 import sys, json, hashlib, subprocess, threading, functools, http.server, importlib.util
 from pathlib import Path
@@ -41,7 +43,11 @@ packed = {p['f'].split('/_packs/')[1].split('/')[0] + '/' + p['f'].split('/')[-1
 miss = [k for k, e in man.items() if e['category'] in bp.CATS and k not in packed]
 ok('every manifest entry of a packed category has packs', not miss, miss)
 tiers = {(p['f'].split('/')[-1].split('.')[0], p['t']) for p in idx['packs']}
-ok('phone and hi packs for every packed entry', all((n, 'phone') in tiers and (n, 'hi') in tiers for n, _ in tiers))
+ok('phone and hi packs for every packed entry', all((n, 'phone') in tiers and (n, 'hi') in tiers for n, t in tiers if t != 'any'))
+gs = {p.get('g') for p in idx['packs'] if p['t'] == 'any'}
+ok('v73 call-site packs: loot_beam + juice, tier any', gs == set(bp.DIRECT) and all(p.get('g') for p in idx['packs'] if p['t'] == 'any'), gs)
+ok('v73: player + hordes packed; lazy hordes per view (no hordes pack holds two views)', {'player', 'hordes'} <= set(bp.CATS) and
+   all(len({r.split('views/')[1].split('/')[0] for r, _ in p['m'] if 'views/' in r}) <= 1 for p in idx['packs'] if '/_packs/hordes/' in p['f']))
 ok('no pack over 8 MB (Pages limit 25 MiB)', max(p['n'] for p in idx['packs']) < 8e6)
 
 # ---------- browser ----------
@@ -111,8 +117,48 @@ with sync_playwright() as pw:
     ok('pack 500: loads from the files', r['ok'] and r['failed'] == 0 and r['pfailed'] == 1, r)
     ctx.close()
     ctx, pg, reqs = page(b, '?sprites=phone')
-    r = pg.evaluate(LOAD, ['player', 'avatar', True])
-    ok('unpacked category (player): loads from the files, no pack fetched', r['ok'] and r['failed'] == 0 and r['fetched'] == 0, r)
+    r = pg.evaluate("""async () => { const m = await import('/sprites25d.js'); const d = await m.loadBillboard('assets/art3d/sprites/_demo/', { height_m: 1.9 }); return { ok: !!d, fetched: m.sprites.packs.fetched }; }""")
+    ok('path not in the index (procedural demo sprite): loads from the files, no pack fetched', r['ok'] and r['fetched'] == 0, r)
+    ctx.close()
+    # ---- v73: player (all 11 defs, both tiers), hordes (lazy views), call-site packs
+    for phone in (True, False):
+        tier = 'phone' if phone else 'hi'; ctx, pg, reqs = page(b, '?sprites=' + tier)
+        r = pg.evaluate(LOAD, ['player', 'avatar', phone]); own = [u for u in reqs if '/assets/sprites/player/avatar/' in u]; pk = [u for u in reqs if '/_packs/' in u]
+        ok(f'{tier}: player/avatar (Wanderer) loads from 1 pack, 0 file requests', r['ok'] and r['failed'] == 0 and r['fetched'] == 1 and not own and len(pk) == 1 and f'/_packs/player/avatar.{tier}.' in pk[0], {**r, 'own': own[:3], 'pk': pk})
+        r = pg.evaluate("""async ([phone]) => { const m = await import('/sprites25d.js'); m.setPhone(phone); const E = m.entries(), ks = Object.keys(E).filter(k => E[k].category === 'player'); const out = {};
+          for (const k of ks) { const d = await m.spriteFor('player', k.slice(7)); let bad = 0, n = 0; if (d) for (const sh of [d.sheet, ...Object.values(d.views)]) for (const t of Object.values(sh.maps)) if (t) { n++; if (t.e.failed || !t.e.t.image) bad++; } out[k] = d ? [Object.keys(d.views).length, n, bad] : null; }
+          return { out, fetched: m.sprites.packs.fetched, falls: m.sprites.packs.falls }; }""", [phone])
+        files = [u for u in reqs if '/assets/sprites/player/' in u]
+        ok(f'{tier}: all {len(r["out"])} player defs (male + female classes, avatar) load, 1 pack each, 0 player file requests', len(r['out']) == 11 and all(v and v[2] == 0 and v[1] > 0 for v in r['out'].values()) and r['fetched'] == 11 and not files, {**r, 'files': files[:3]})
+        ctx.close()
+    ctx, pg, reqs = page(b, '?sprites=phone')
+    r = pg.evaluate(LOAD, ['hordes', 'bone_file/grunt', True]); pk1 = [u for u in reqs if '/_packs/' in u]
+    ok('hordes/bone_file/grunt (lazy): front view only, from its front pack', r['ok'] and r['failed'] == 0 and r['views'] == ['front'] and len(pk1) == 1 and '.phone.front.' in pk1[0], {**r, 'pk': pk1})
+    r = pg.evaluate("""async () => { const m = await import('/sprites25d.js'); const d = await m.spriteFor('hordes', 'bone_file/grunt'); d.want('34'); d.want('back');
+      for (let i = 0; i < 100 && !(d.views['34'] && d.views.back); i++) await new Promise(r => setTimeout(r, 50)); return { views: Object.keys(d.views).sort(), fetched: m.sprites.packs.fetched }; }""")
+    pk2 = [u for u in reqs if '/_packs/' in u]; files = [u for u in reqs if '/assets/sprites/hordes/bone_file/grunt/' in u]
+    ok('hordes lazy views: turning to 34 / back fetches just those two view packs, 0 file requests', r['views'] == ['34', 'back', 'front'] and r['fetched'] == 3 and len(pk2) == 3 and not files, {**r, 'pk': pk2, 'files': files[:3]})
+    ctx.close()
+    DIRECT_T = """async () => { const m = await import('/sprites25d.js'); const us = ['assets/sprites/fx/loot_pop/atlas_albedo.webp', 'assets/sprites/ravens/raven_circle/atlas_albedo.webp'];
+      const px = (im) => { const c = document.createElement('canvas'); c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); return g.getImageData(0, 0, c.width, c.height).data; };
+      const ts = await Promise.all(us.map((u) => new Promise((ok) => m.packTexture(u, 'juice', (t) => ok(t), () => ok(null)))));
+      const out = []; for (let i = 0; i < us.length; i++) { const f = new Image(); f.src = us[i] + '?file'; await f.decode(); const A = ts[i] && px(ts[i].image), B = px(f); out.push(!!A && A.length === B.length && A.every((v, j) => v === B[j]) && ts[i].flipY === true); }
+      const tx = await m.packText('assets/sprites/fx/loot_beam/frames.json', 'loot_beam'), fj = await (await fetch('assets/sprites/fx/loot_beam/frames.json?file')).text();
+      const bt = await Promise.all(['beam.webp', 'glint_band.webp', 'glint_strip.webp'].map((f) => new Promise((ok) => m.packTexture('assets/sprites/fx/loot_beam/' + f, 'loot_beam', (t) => ok(!!t.image), () => ok(false)))));
+      return { pix: out, json: tx === fj, beam: bt, fetched: m.sprites.packs.fetched, falls: m.sprites.packs.falls, failed: m.sprites.packs.failed }; }"""
+    ctx, pg, reqs = page(b, '?sprites=phone')
+    r = pg.evaluate(DIRECT_T); pk = [u for u in reqs if '/_packs/' in u]; files = [u for u in reqs if '/assets/sprites/' in u and '/_packs/' not in u and '?file' not in u and 'packs.json' not in u]
+    ok('call-site packs: juice (loot_pop + raven_circle) and loot_beam (frames.json + 3 textures) = 2 requests; pixels == file, flipY as TextureLoader', all(r['pix']) and r['json'] and all(r['beam']) and r['fetched'] == 2 and len(pk) == 2 and not files, {**r, 'pk': pk, 'files': files})
+    ctx.close()
+    ctx, pg, reqs = page(b, '?packs=0')
+    r = pg.evaluate(DIRECT_T)
+    ok('call-site helpers with ?packs=0: same textures / JSON from the files', all(r['pix']) and r['json'] and all(r['beam']) and r['fetched'] == 0 and not [u for u in reqs if '/_packs/' in u], r)
+    ctx.close()
+    ctx, pg, reqs = page(b, '', ('**/_packs/direct/**', lambda rt: rt.fulfill(status=500, body='x')))
+    r = pg.evaluate(DIRECT_T)
+    ok('call-site pack 500: falls back to the files', all(r['pix']) and r['json'] and all(r['beam']) and r['failed'] == 2, r)
+    ctx.close()
+    ctx, pg, reqs = page(b, '?sprites=phone')
     # same JSON semantics: frames.json from a pack deep-equals the file
     r = pg.evaluate("""async () => { const m = await import('/sprites25d.js'); await m._packs.packIndex(); const us = ['assets/sprites/buildings/apartment_m/frames.json', 'assets/sprites/buildings/apartment_m/views/34/phone/frames.json', 'assets/sprites/trees/dead_spruce_1/frames.json'];
       const o = []; for (const u of us) { const a = JSON.parse(new TextDecoder().decode(await m._packs.packGet(u))), f = await (await fetch(u)).json(); o.push(JSON.stringify(a) === JSON.stringify(f)); } return o; }""")

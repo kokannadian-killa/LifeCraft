@@ -114,7 +114,7 @@ function packIndex() {
   return (PK.ready = fetch(ROOT + "packs.json").then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => {
     if (!j || j.format !== "lc-packs-1" || !Array.isArray(j.packs)) return null;
     for (const p of j.packs) {
-      const rec = { f: p.f, n: p.n, t: p.t, m: p.m.length, p: null, got: null, bad: false, tm: 0 }; let off = 0;
+      const rec = { f: p.f, n: p.n, t: p.t, g: p.g || null, m: p.m.length, p: null, got: null, bad: false, tm: 0 }; let off = 0;
       for (const [rel, len] of p.m) { const k = urlKey(p.d + rel); let a = PK.map.get(k); if (!a) PK.map.set(k, (a = [])); a.push([rec, off, len]); off += len; }
       if (off !== p.n) rec.bad = true;
     }
@@ -122,9 +122,10 @@ function packIndex() {
   }));
 }
 // the member's pack: one already fetched / in flight, else the current tier's (root frames.json sits in both tiers' packs)
-function packOf(k) {
-  const a = PK.map.get(k); if (!a) return null; const ok = a.filter((x) => !x[0].bad); if (!ok.length) return null;
-  return ok.find((x) => x[0].p) || ok.find((x) => x[0].t === (S.phone ? "phone" : "hi")) || ok[0];
+// v73: g = a call-site group (DIRECT packs in build_packs.py): its own pack first; call-site packs never serve loadBillboard
+function packOf(k, g) {
+  const a = PK.map.get(k); if (!a) return null; const ok = a.filter((x) => !x[0].bad && (g ? true : !x[0].g)); if (!ok.length) return null;
+  return (g && ok.find((x) => x[0].g === g)) || ok.find((x) => x[0].p) || ok.find((x) => x[0].t === (S.phone ? "phone" : "hi")) || ok[0];
 }
 function packBuf(rec) { // one fetch per pack, under the pack URL's priority; the buffer is dropped once every member was read (or after 30 s)
   if (!rec.p) {
@@ -134,15 +135,29 @@ function packBuf(rec) { // one fetch per pack, under the pack URL's priority; th
   }
   return rec.p;
 }
-async function packGet(u) { // Uint8Array of the member's original bytes, or null (not packed / pack failed: caller fetches the file)
+async function packGet(u, g) { // Uint8Array of the member's original bytes, or null (not packed / pack failed: caller fetches the file)
   if (!PK.on) return null; const k = urlKey(u); if (!PACKABLE.test(k)) return null;
-  await packIndex(); const h = packOf(k); if (!h) return null;
+  await packIndex(); const h = packOf(k, g); if (!h) return null;
   const [rec, off, len] = h, b = await packBuf(rec); if (!b) { PK.falls++; return null; }
   PK.hits++; rec.got.add(off); if (rec.got.size >= rec.m && rec.p) { clearTimeout(rec.tm); rec.p = null; }
   return new Uint8Array(b, off, len);
 }
 const MIME = { webp: "image/webp", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg" };
 export const _packs = { packGet, packIndex, urlKey }; // tests
+// v73: for modules that load sprite-folder files themselves (juice3d loot_pop / raven_circle, worldfx loot_beam): the same
+// result as fetch(u).json() / THREE.TextureLoader.load(u), from the call site's pack g when there is one, else the file.
+export function packText(u, g) {
+  return packGet(u, g).catch(() => null).then((b) => (b ? new TextDecoder().decode(b) : fetch(u).then((r) => (r.ok ? r.text() : null))));
+}
+export function packTexture(u, g, onLoad, onError) {
+  const t = new THREE.Texture(), done = (img) => { if (!img) { if (onError) onError(); return; } t.image = img; t.needsUpdate = true; if (onLoad) onLoad(t); };
+  packGet(u, g).catch(() => null).then((b) => {
+    if (!b) return loadImg(u).then(done); // per-file, as THREE.TextureLoader (an <img>, flipY on)
+    const ou = URL.createObjectURL(new Blob([b], { type: MIME[(/\.(\w+)$/.exec(u) || [])[1]] || "" }));
+    loadImg(ou).then((img) => (img ? done(img) : (URL.revokeObjectURL(ou), loadImg(u).then(done)))); // blob: URL kept for the page's life (these load once)
+  });
+  return t;
+}
 function baseTex(url, srgb) {
   let e = S.tex.get(url);
   if (!e) {
