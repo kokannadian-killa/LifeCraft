@@ -165,7 +165,7 @@
     ["pointerdown", "pointerup", "wheel", "click"].forEach((ev) => el.addEventListener(ev, (e) => { if (e.target.closest(".qg-tracker,.qg-mini,.qg-beacon,.qg-edge")) e.stopPropagation(); }, ev === "wheel" ? { passive: true } : false));
     el.addEventListener("click", onClick);
     QG.el = el; QG.trail = trail; QG.mini = el.querySelector(".qg-mini canvas"); QG.beacons.clear();
-    QG.collapsed = (() => { try { return localStorage.getItem("lifecraft.qgCollapsed") === "1"; } catch (e) { return false; } })() || (window.matchMedia("(max-width: 980px)").matches && localStorage.getItem("lifecraft.qgCollapsed") == null);
+    QG.collapsed = (() => { try { const saved = localStorage.getItem("lifecraft.qgCollapsed"); return saved == null ? window.matchMedia("(max-width: 980px)").matches : saved === "1"; } catch (e) { return window.matchMedia("(max-width: 980px)").matches; } })();
     paintTracker();
     return true;
   }
@@ -196,7 +196,10 @@
   }
 
   // ---------- Per-frame paint ----------
+  const drawAfter = performance.now() + 2000;
   function frame(force) {
+    // Let the player's sprites / first 3D frame win the initial decode + layout budget.
+    if (!force && performance.now() < drawAfter) return;
     if (!ok() || !geo.anchor) return;
     if (!build()) return;
     const now = performance.now();
@@ -285,10 +288,10 @@
     g.lineCap = "round"; g.lineJoin = "round";
     for (const pass of [0, 1]) {
       for (const [A, B] of segs) {
-        const k = (A[2] + B[2]) / 2, w = Math.max(2, Math.min(26, (pass ? 5 : 16) * k));
+        const k = (A[2] + B[2]) / 2, w = Math.max(2, Math.min(pass ? 6 : 18, (pass ? 5 : 16) * Math.min(k, 1.4)));
         g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]);
-        g.strokeStyle = pass ? "rgba(255,244,214,0.92)" : hexA(col, 0.38); g.lineWidth = w;
-        g.setLineDash(pass ? [Math.max(2, 6 * k), Math.max(4, 14 * k)] : []);
+        g.strokeStyle = pass ? "rgba(255,190,110,0.9)" : hexA(col, 0.38); g.lineWidth = w;
+        g.setLineDash(pass ? [Math.max(2, 6 * Math.min(k, 1.4)), Math.max(4, 14 * Math.min(k, 1.4))] : []);
         g.stroke();
       }
     }
