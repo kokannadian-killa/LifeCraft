@@ -553,7 +553,7 @@ const mossOffers = [
 const NPCS = [
   {
     id: "sera",
-    villager: "assets/npc-sera.png",
+    villager: "assets/npc-sera.webp",
     figure: "assets/char-knight-f-30.png",
     name: "Sera Voss",
     role: "Hearth keeper",
@@ -579,7 +579,7 @@ const NPCS = [
   },
   {
     id: "brann",
-    villager: "assets/npc-brann.png",
+    villager: "assets/npc-brann.webp",
     figure: "assets/char-barb-40.png",
     name: "Brann Hale",
     role: "Quiet smith",
@@ -605,7 +605,7 @@ const NPCS = [
   },
   {
     id: "ilya",
-    villager: "assets/npc-ilya.png",
+    villager: "assets/npc-ilya.webp",
     figure: "assets/char-sorc-f-30.png",
     name: "Ilya Page",
     role: "Night reader",
@@ -630,7 +630,7 @@ const NPCS = [
   },
   {
     id: "warden",
-    villager: "assets/npc-warden.png",
+    villager: "assets/npc-warden.webp",
     figure: "assets/char-assassin-40.png",
     name: "Warden Ash",
     role: "Road warden",
@@ -656,7 +656,7 @@ const NPCS = [
   },
   {
     id: "moss",
-    villager: "assets/npc-moss.png",
+    villager: "assets/npc-moss.webp",
     figure: "assets/char-necro-f-30.png",
     name: "Moss",
     role: "Raven keeper",
@@ -688,7 +688,7 @@ const NPCS = [
 const FOLK = [
   {
     id: "mara",
-    villager: "assets/npc-mara.png",
+    villager: "assets/npc-mara.webp",
     figure: "assets/char-barb-f-30.png",
     name: "Mara Voss",
     role: "Circle walker",
@@ -720,7 +720,7 @@ const FOLK = [
   },
   {
     id: "jon",
-    villager: "assets/npc-jon.png",
+    villager: "assets/npc-jon.webp",
     figure: "assets/char-knight-30.png",
     name: "Jon Hale",
     role: "Forge hand",
@@ -762,7 +762,7 @@ function friendSpeaker(name) {
     name: safe,
     role: "Someone you know",
     img: "assets/figure.jpg",
-    figure: "assets/npc-friend.png",
+    figure: "assets/npc-friend.webp",
     token: safe.split(" ")[0] + "'s knot",
     tokenText: "A knot from " + safe + ". A keepsake, not a score.",
     standing: { ask: "asked how they are", walk: "offered a walk together", later: "said you would write later", apart: "let them be", stepped: "stepped back" },
@@ -1512,7 +1512,9 @@ function stopSpawns() {
   if (typeof HORDE_CONFIG !== "undefined" && spawnState.cfgCount != null) HORDE_CONFIG.count = spawnState.cfgCount;
   if (typeof topUpHordes === "function" && typeof initHordes === "function" && initHordes.done) try { topUpHordes(true); } catch {} // battle.js refills its own field
 }
-window.addEventListener("lifecraft:mapdata", () => revalidateSpawns());
+// Lily perf: realm-fetch mapdata events (detail.cell) coalesce into one idle-time pass (see battle.js lcCoalesce); others run at once.
+const revalidateSpawnsSoon = (() => { let t = 0; return () => { if (t) return; t = setTimeout(() => { const run = () => { t = 0; revalidateSpawns(); }; window.requestIdleCallback ? requestIdleCallback(run, { timeout: 1200 }) : run(); }, 400); }; })();
+window.addEventListener("lifecraft:mapdata", (e) => (e && e.detail && e.detail.cell ? revalidateSpawnsSoon() : revalidateSpawns()));
 // battle.js hooks: a won spawned horde stays gone for its window; spawned hordes never wander or get
 // randomly re-placed (their spot is the cell's); everything else falls through to battle.js unchanged.
 if (typeof respawnHorde === "function") {
@@ -1778,7 +1780,7 @@ function glFigures() {
   });
   return out;
 }
-const WANDER_ART = ["assets/npc-friend.png", "assets/npc-mara.png", "assets/npc-jon.png", "assets/npc-brann.png", "assets/npc-moss.png"];
+const WANDER_ART = ["assets/npc-friend.webp", "assets/npc-mara.webp", "assets/npc-jon.webp", "assets/npc-brann.webp", "assets/npc-moss.webp"];
 function placeSprites(el, cam, me) {
   const layer = el.querySelector(".sprites");
   if (!layer) return;
@@ -1904,8 +1906,15 @@ async function realmFetch(key, cx, cy) {
   }, 60000);
   let ok = false;
   try {
+  // 0) Bundled cells for the default area (Lee Ridge / Mill Woods) first: a static same-origin file answers in ms,
+  //    where a cold proxy cell can take ~25 s (Lily perf). Real OSM data either way.
+  try {
+    if (!realm.bundled) realm.bundled = await (await timed("assets/osm/index.json", {}, 8000)).json();
+    const id0 = REALM_Z + "/" + key;
+    if (realm.bundled.includes(id0)) { const j = await (await timed(`assets/osm/${id0.replace(/\//g, "_")}.json`, {}, 15000)).json(); if (j && Array.isArray(j.f)) { realm.cells.set(key, { status: "ok", feats: j.f }); ok = true; realm.source = "bundled"; } }
+  } catch {}
   // 1) Same-origin proxy (Cloudflare Pages _worker.js): cached, mirror failover, no CORS.
-  if (!realm.noProxy || Date.now() > (realm.noProxyUntil || 0)) {
+  if (!ok && (!realm.noProxy || Date.now() > (realm.noProxyUntil || 0))) {
     try {
       const res = await timed(`/api/osm?bbox=${bb.s.toFixed(5)},${bb.w.toFixed(5)},${bb.n.toFixed(5)},${bb.e.toFixed(5)}`, {}, 45000);
       const type = res.headers.get("Content-Type") || "";
@@ -1942,7 +1951,7 @@ async function realmFetch(key, cx, cy) {
   }
   } catch (e) { console.warn("realmFetch", key, e); realm.fetchErr = String(e); }
   clearTimeout(dog);
-  if (realm.cells.get(key) && realm.cells.get(key).stalled) return; // the watchdog already resolved this cell
+  if (realm.cells.get(key) && realm.cells.get(key).stalled) return; // (the watchdog also freed the slot) // the watchdog already resolved this cell
   if (!ok) {
     // Never an empty world: a generated placeholder village fills the cell, and the cell is retried with
     // backoff (20 s, 40 s, 80 s, then every 160 s) so a warmed proxy cache replaces it.
@@ -1962,7 +1971,8 @@ async function realmFetch(key, cx, cy) {
   const cov = window.LifeCraftMap && LifeCraftMap.coverage ? LifeCraftMap.coverage() : null; // spawn radius not covered yet: fetch faster
   clearTimeout(realm.next); realm.next = setTimeout(() => { realm.drawKey = ""; geoKick(); }, cov && cov.loading ? 250 : 1600);
 }
-// Ask for the cells around the player (3x3, plus any the spawn coverage needs). One request in flight, 1.5 s apart, back off after a failure.
+// Ask for the cells around the player (3x3, plus any the spawn coverage needs). Up to 3 requests in flight while the spawn
+// radius loads (r8), else one at a time 1.5 s apart; back off after a failure. Bundled cells are tried before the proxy (Lily).
 function realmWant() {
   const p = stand();
   const holdForFix = geo.waiting && !geo.gps; const [cx, cy] = realmCellOf(p.lat, p.lng);
@@ -1981,7 +1991,7 @@ function realmWant() {
     if (have && !(have.synthetic && Date.now() > have.retryAt)) continue;
     // r8 (tools/perf/LOAD-PROFILE.md): while the spawn radius is still loading and the proxy is answering, up to 3 cells
     // in flight with no gap (the 9 start cells took ~19 s one by one on a phone); otherwise one at a time, 1.5 s apart
-    const fast = realm.source === "proxy" && !realm.noProxy && !realm.proxyDegraded && !realm.warming && cov0 && cov0.loading > 0;
+    const fast = (!realm.source || realm.source === "proxy" || realm.source === "bundled") && !realm.noProxy && !realm.proxyDegraded && !realm.warming && cov0 && cov0.loading > 0;
     if (!holdForFix && (realm.inflight || 0) < (fast ? 3 : 1) && Date.now() > realm.failUntil && (fast || Date.now() - realm.last > 1500)) realmFetch(k, cx + dx, cy + dy);
     else if (!realm.busy) { const cov = window.LifeCraftMap && LifeCraftMap.coverage ? LifeCraftMap.coverage() : null; // spawn radius not covered yet: fetch faster
   clearTimeout(realm.next); realm.next = setTimeout(() => { realm.drawKey = ""; geoKick(); }, cov && cov.loading ? 250 : 1600); }
@@ -1994,9 +2004,13 @@ const gl3d = { mod: null, loading: false, failed: false, full: false, stats: nul
 // r8 (tools/perf/LOAD-PROFILE.md): the 3D module graph was a request waterfall (realm3d.js, then its 13 imports, then
 // theirs: ~3 s on a phone before three.js even started). Preload the whole graph plus the sprite index once the flat
 // map is up and the main thread is idle, so the import resolves from memory when the camera tilts.
+// Lily: URLs match the build's stamping (root modules ?v=<HEAD> like app.js itself, vendor/ unstamped), else the
+// stamped import() would miss the preloaded entries and fetch everything twice.
 (function preload3d() {
+  const cs = document.currentScript, q = cs && cs.src ? new URL(cs.src).search : "", v = /^\?v=[0-9a-f]{7,}$/i.test(q) ? q : "";
   const go = () => { try {
-    const mods = ["realm3d.js", "vendor/three.module.min.js", "overlay3d.js", "worldfx.js", "rural3d.js", "haunts.js", "mapsprites.js", "ambient3d.js", "sprites25d.js", "buildings25d.js", "terrain3d.js", "backdrop3d.js", "art3d.js", "juice3d.js", "ravens3d.js", "vendor/BufferGeometryUtils.js"];
+    const mods = ["realm3d.js", "vendor/three.module.min.js", "overlay3d.js", "worldfx.js", "rural3d.js", "haunts.js", "mapsprites.js", "ambient3d.js", "sprites25d.js", "buildings25d.js", "terrain3d.js", "backdrop3d.js", "art3d.js", "juice3d.js", "ravens3d.js", "vendor/BufferGeometryUtils.js"]
+      .map((m) => (m.startsWith("vendor/") ? m : m + v));
     for (const m of mods) { const l = document.createElement("link"); l.rel = "modulepreload"; l.href = m; document.head.appendChild(l); }
     const j = document.createElement("link"); j.rel = "preload"; j.as = "fetch"; j.crossOrigin = "anonymous"; j.href = "assets/sprites/manifest.json"; document.head.appendChild(j);
   } catch {} };
@@ -2302,6 +2316,8 @@ function paintNote() {
 var ART_BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 var artGate = { settled: false };
 function artDeferred() { return !artGate.settled || (typeof gl3d !== "undefined" && gl3d.full); }
+// Lily perf: NPC portraits ship as WebP (~35 KB vs ~200 KB PNG); the PNG twins stay as the fallback for an <img> whose WebP fails.
+document.addEventListener("error", (e) => { const t = e.target; if (t && t.tagName === "IMG" && /assets\/npc-[a-z]+\.webp$/.test(t.src || "")) t.src = t.src.replace(/\.webp$/, ".png"); }, true);
 function asrc(url) { return artDeferred() ? `src="${ART_BLANK}" data-art="${url}"` : `src="${url}"`; }
 function artHydrate() { if (artDeferred()) return; document.querySelectorAll("img[data-art]").forEach((im) => { im.src = im.dataset.art; im.removeAttribute("data-art"); }); }
 function artSettle() { if (artGate.settled) return; artGate.settled = true; artHydrate(); }
@@ -2348,7 +2364,7 @@ function paintMarks() {
     return `<button class="npc bb ${met ? "met" : ""}" data-act="talk" data-id="${i.data.id}" data-mark="${esc((met && met.last) || "")}" title="${esc(phrase || i.data.role)}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><img src="${figureOf(i.data)}" alt="" decoding="async"><small>${esc(i.data.name)}</small></button>`;
   }).join("");
   const marks = LENS.map((p) => { const pt = project(p.lat, p.lng, z); return `<button class="node bb" data-act="lens-poi" data-id="${p.id}" style="left:${pt.x + ox}px;top:${pt.y + oy}px"><em></em><small>${esc(p.skin)}</small></button>`; }).join("");
-  const people = others().map((p) => { const pt = project(p.lat, p.lng, z); const who = speakerById(p.id); const fig = figureOf(who) || "assets/npc-friend.png"; return `<button class="npc folk bb" data-act="talk" data-id="${esc(p.id)}" style="left:${pt.x + ox}px;top:${pt.y + oy}px;--s:${sc}"><img src="${fig}" alt="" decoding="async"><small>${esc(p.name)}</small></button>`; }).join("");
+  const people = others().map((p) => { const pt = project(p.lat, p.lng, z); const who = speakerById(p.id); const fig = figureOf(who) || "assets/npc-friend.webp"; return `<button class="npc folk bb" data-act="talk" data-id="${esc(p.id)}" style="left:${pt.x + ox}px;top:${pt.y + oy}px;--s:${sc}"><img src="${fig}" alt="" decoding="async"><small>${esc(p.name)}</small></button>`; }).join("");
   const extra = [...EXTRA_MARKS.values()].map((m) => { const pt = project(m.lat, m.lng, z); return `<span class="extra-mark bb ${esc(m.className || "")}" data-kind="${esc(m.kind || "")}" data-mark-id="${esc(m.id)}" aria-hidden="true" style="left:${pt.x + ox}px;top:${pt.y + oy}px;--s:${sc}"><i></i></span>`; }).join("");
   const me = planePoint(stand().lat, stand().lng);
   el.querySelector(".marks").innerHTML = `${houses}${caches}${hordes}${life}${npcs}${people}${extra}<i class="range" data-range style="left:${me.x}px;top:${me.y}px"></i><span class="player-pin char bb" data-pin data-cls="${esc(state.className || "Pathfinder")}" style="left:${me.x}px;top:${me.y}px"><img class="fig" src="${charArt(state.className, state.level, state.gender)}" alt=""><small>${esc(state.name)}</small></span>${marks}`;
@@ -2522,8 +2538,8 @@ function viewArmory() {
       const items = GEAR.filter((item) => item.class === name && item.slot === slot).map((item) => {
         const owned = (state.owned || []).includes(item.id);
         const on = state.equipped[item.slot] === item.id;
-        const ready = state.level >= item.level && !(item.skills || []).some((skill) => !state.skills.includes(skill));
-        const lock = !owned ? "In a cache" : !ready ? "Lvl " + item.level + (item.skill ? " · " + item.skill : "") : item.buff;
+        const ready = state.level >= item.level; // level is the only wear gate (engine canWear)
+        const lock = !owned ? "In a cache" : !ready ? "Lvl " + item.level : item.buff;
         return `<button class="ward ${on ? "on" : ""} ${ready && owned ? "" : "locked"}" data-act="wear" data-id="${item.id}"><img src="${item.img}" alt=""><small>${item.name}</small><em>${lock}</em></button>`;
       }).join("");
       return `<div class="slot-row"><i>${slot}</i>${items}</div>`;
@@ -2533,7 +2549,7 @@ function viewArmory() {
   const runes = GEAR.filter((item) => item.kind === "rune").map((item) => {
     const owned = (state.owned || []).includes(item.id);
     const on = (state.runes || []).includes(item.id);
-    const ready = state.level >= item.level && !(item.skills || []).some((skill) => !state.skills.includes(skill));
+    const ready = state.level >= item.level; // level is the only wear gate (engine canWear)
     const lock = !owned ? "In a cache" : !ready ? "Lvl " + item.level : item.buff;
     return `<button class="ward ${on ? "on" : ""} ${ready && owned ? "" : "locked"}" data-act="wear" data-id="${item.id}"><img src="${item.img}" alt=""><small>${item.name}</small><em>${on ? "Set · " + item.buff : lock}</em></button>`;
   }).join("");
@@ -2635,7 +2651,8 @@ function keepDrop(drop) {
   state.owned = state.owned || [];
   if (drop.kind === "necklace" || drop.kind === "ring") {
     state.trinkets.unshift(drop);
-    state.equipped[drop.slot] = drop.id || drop.baseItemID;
+    // Diablo-style: a new jewel lands in the backpack and is only worn straight away into an empty slot or as an upgrade.
+    if (!state.equipped[drop.slot] || !window.LCGear || LCGear.powerDelta("j:" + (drop.id || drop.baseItemID)) > 0) state.equipped[drop.slot] = drop.id || drop.baseItemID;
     return;
   }
   if (drop.kind === "quest-item") {
@@ -2653,10 +2670,14 @@ function keepDrop(drop) {
   state.gearItems = state.gearItems || {}; state.gearEquip = state.gearEquip || {};
   if (drop.uniqueItemID) state.gearItems[drop.uniqueItemID] = { uniqueItemID: drop.uniqueItemID, baseItemID: drop.baseItemID, name: drop.name, slot: gear.slot, kind: gear.kind, img: drop.img || gear.img, rarity: drop.rarity || gear.rarity || "Common", ilvl: drop.ilvl || gear.level, rolls: drop.rolls || [], lines: drop.lines || [], at: Date.now() };
   if (state.gearRolls) delete state.gearRolls[drop.baseItemID]; // superseded by the copy
-  const result = LifeCraftEngine.claimGear(state, gear.id);
+  // Auto-wear only into an empty slot / free rune socket, or when the new copy is an upgrade (LCGear power check);
+  // otherwise it waits in the backpack with its comparison tooltip instead of silently replacing a better piece.
+  const filled = gear.kind === "rune" ? (state.runes || []).length >= 3 : !!(state.equipped || {})[gear.slot];
+  const auto = !filled || !window.LCGear || !drop.uniqueItemID || LCGear.powerDelta("g:" + drop.uniqueItemID) > 0;
+  const result = LifeCraftEngine.claimGear(state, gear.id, { noEquip: !auto });
   if (result.success) {
     state = { ...state, ...result.updatedUser };
-    if (drop.uniqueItemID) wearCopySlot(drop.uniqueItemID);
+    if (drop.uniqueItemID && auto) wearCopySlot(drop.uniqueItemID);
   }
 }
 // The equipped copy per slot (runes: "rune:<id>"); the engine still equips by baseItemID.

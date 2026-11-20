@@ -1,3 +1,6 @@
+# LifeCraft Cloudflare Pages headers (Lily perf, 2026-10-22).
+# Note: Pages matches the PATH only (not ?v=) and a suffix splat like /*.js never matched (the zone's 4 h default applied),
+# so code files are listed one by one. Two rules setting the same header are comma-joined, so each path gets one Cache-Control.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
@@ -9,17 +12,107 @@
 /index.html
   Cache-Control: no-cache
 
-/*.js
+/privacy.html
   Cache-Control: no-cache
 
-/*.css
+# >>> code: root .js/.css. no-cache in the repo (safe if ever served unstamped); build-dev3.sh stamps every reference
+# (index.html + module imports) with ?v=<HEAD>, verifies none is left unstamped, then rewrites this block to
+# "public, max-age=31536000, immutable" - a new build is new URLs, so nothing stale can ever be served.
+/ambient3d.js
   Cache-Control: no-cache
+
+/app.js
+  Cache-Control: no-cache
+
+/art3d.js
+  Cache-Control: no-cache
+
+/backdrop3d.js
+  Cache-Control: no-cache
+
+/battle.css
+  Cache-Control: no-cache
+
+/battle.js
+  Cache-Control: no-cache
+
+/buildings25d.js
+  Cache-Control: no-cache
+
+/engine.js
+  Cache-Control: no-cache
+
+/features.css
+  Cache-Control: no-cache
+
+/gearui.js
+  Cache-Control: no-cache
+
+/hauntloot.js
+  Cache-Control: no-cache
+
+/haunts.js
+  Cache-Control: no-cache
+
+/intro.js
+  Cache-Control: no-cache
+
+/juice3d.js
+  Cache-Control: no-cache
+
+/ravens3d.js
+  Cache-Control: no-cache
+
+/mapsprites.js
+  Cache-Control: no-cache
+
+/mapwalk.js
+  Cache-Control: no-cache
+
+/overlay3d.js
+  Cache-Control: no-cache
+
+/questguide.js
+  Cache-Control: no-cache
+
+/realm3d.js
+  Cache-Control: no-cache
+
+/rural3d.js
+  Cache-Control: no-cache
+
+/sound.js
+  Cache-Control: no-cache
+
+/sprites25d.js
+  Cache-Control: no-cache
+
+/story.css
+  Cache-Control: no-cache
+
+/story.js
+  Cache-Control: no-cache
+
+/styles.css
+  Cache-Control: no-cache
+
+/terrain3d.js
+  Cache-Control: no-cache
+
+/worldfx.js
+  Cache-Control: no-cache
+# <<< code
 
 /vendor/*
   Cache-Control: public, max-age=31536000, immutable
 
+/dev/*
+  Cache-Control: no-cache
+
+# Art keeps its file names across ArtBot passes: fresh for a day, then served instantly from cache while the browser
+# revalidates in the background (was 7 days hard, so repaints could stay stale for a week).
 /assets/*
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000
 
 /assets/osm/*
   Cache-Control: no-cache

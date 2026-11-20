@@ -491,7 +491,7 @@ body.reduce .abyss-ash, body.reduce .abyss-fog, body.reduce .abyss-embers { anim
   max-height: min(88vh, 860px);
   overflow: auto;
   position: relative;
-  background: url("assets/tatter-fiber.png") center / 100% 100% no-repeat;
+  background: url("assets/tatter-fiber.webp") center / 100% 100% no-repeat;
   color: #2a2116;
   border: 0;
   border-radius: 0;
@@ -524,7 +524,7 @@ body.reduce .abyss-ash, body.reduce .abyss-fog, body.reduce .abyss-embers { anim
 .loot div { background: rgba(255,248,236,0.7); border: 1px solid #8a7044; border-radius: 0; color: #2a2116; }
 .loot strong { color: #7a4e16; }
 .hero, .panel, .stat, .forge-card, .figure-card, .quest, .skill, .win, .mile, .balance article {
-  background: url("assets/tatter-fiber.png") center / cover;
+  background: url("assets/tatter-fiber.webp") center / cover;
   color: #2c2116;
   border: 0;
   box-shadow: none;
@@ -542,7 +542,7 @@ body.reduce .abyss-ash, body.reduce .abyss-fog, body.reduce .abyss-embers { anim
 .constellation {
   background:
     linear-gradient(180deg, rgba(247,237,216,0.96), rgba(232,214,184,0.94)),
-    url("assets/tatter-fiber.png") center / cover;
+    url("assets/tatter-fiber.webp") center / cover;
   color: #2a1c12;
   position: relative;
   z-index: 2;
@@ -640,7 +640,7 @@ body, button, input, select, textarea, label, small, strong, h2, h3, p, span {
 .lens-frame { background: #14110e; border: 10px solid #3a3228; box-shadow: inset 0 0 0 2px #8a7044, 0 0 0 1px #1a140e; padding: 10px; }
 .lens-top, .lens-bar { display: flex; justify-content: space-between; align-items: center; color: #e7d3ae; font-family: var(--serif); letter-spacing: 0.12em; font-size: 12px; }
 .lens-top b { color: #9b95a8; font-weight: 500; letter-spacing: 0.04em; font-family: var(--sans); }
-.lens-map { position: relative; height: 520px; margin: 8px 0; overflow: hidden; background: #cbb892 url("assets/tatter-fiber.png") center / cover; }
+.lens-map { position: relative; height: 520px; margin: 8px 0; overflow: hidden; background: #cbb892 url("assets/tatter-fiber.webp") center / cover; }
 .road { position: absolute; background: #6d5436; opacity: 0.7; }
 .road.a { left: 8%; right: 6%; top: 46%; height: 10px; transform: rotate(-6deg); }
 .road.b { left: 40%; top: 8%; bottom: 8%; width: 8px; }
@@ -741,12 +741,12 @@ body, button, input, select, textarea, label, small, strong, h2, h3, p, span {
 /* Outer scroll only. The torn mask matches the parchment.
    Inner cards stay unmasked so their words are not eaten by the rim. */
 .panel, .page-head, .figure-card, .constellation, .sheet, .cache, .lens-key, .stat {
-  background: url("assets/tatter.png") center / 100% 100% no-repeat !important;
+  background: url("assets/tatter.webp") center / 100% 100% no-repeat !important;
   border: 0 !important;
   border-image: none !important;
   box-shadow: none !important;
-  -webkit-mask-image: url("assets/tatter.png");
-  mask-image: url("assets/tatter.png");
+  -webkit-mask-image: url("assets/tatter.webp");
+  mask-image: url("assets/tatter.webp");
   -webkit-mask-size: 100% 100%;
   mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
@@ -855,6 +855,10 @@ body, button, input, select, textarea, label, small, strong, h2, h3, p, span {
     radial-gradient(ellipse at 50% 40%, transparent 4%, rgba(0, 0, 0, 0.35) 40%, rgba(0, 0, 0, 0.86) 100%),
     linear-gradient(180deg, rgba(8, 4, 3, 0.22), rgba(0, 0, 0, 0.55)),
     url("assets/land-cracks.jpg") center / 680px repeat;
+  background:
+    radial-gradient(ellipse at 50% 40%, transparent 4%, rgba(0, 0, 0, 0.35) 40%, rgba(0, 0, 0, 0.86) 100%),
+    linear-gradient(180deg, rgba(8, 4, 3, 0.22), rgba(0, 0, 0, 0.55)),
+    image-set(url("assets/land-cracks.webp") type("image/webp"), url("assets/land-cracks.jpg") type("image/jpeg")) center / 680px repeat; /* jpg above = fallback */
   mix-blend-mode: multiply;
   opacity: 0.72;
 }
@@ -1489,7 +1493,7 @@ body.reduce .player-pin.char img.fig { animation: none; }
 .armory .panel .slot strong { color: #1a120c; }
 
 .armory .panel {
-  background: linear-gradient(180deg, rgba(247,237,216,0.96), rgba(232,214,184,0.94)), url("assets/tatter-fiber.png") center / cover;
+  background: linear-gradient(180deg, rgba(247,237,216,0.96), rgba(232,214,184,0.94)), url("assets/tatter-fiber.webp") center / cover;
   color: #2a1c12;
 }
 .armory .panel h2 { color: #1a120c; }
@@ -1500,7 +1504,7 @@ body.reduce .player-pin.char img.fig { animation: none; }
 .armory .panel p, .armory .panel .note { text-shadow: 0 1px 0 rgba(255,248,236,0.6); }
 
 /* Options plate. Opaque so the preview and the tools can be read. */
-#view .panel { background: linear-gradient(180deg, rgba(247,237,216,0.97), rgba(232,214,184,0.95)), url("assets/tatter-fiber.png") center / cover; color: #2a1c12; position: relative; z-index: 2; }
+#view .panel { background: linear-gradient(180deg, rgba(247,237,216,0.97), rgba(232,214,184,0.95)), url("assets/tatter-fiber.webp") center / cover; color: #2a1c12; position: relative; z-index: 2; }
 #view .panel h2, #view .panel .eyebrow, #view .panel p, #view .panel label { color: #2a1c12; }
 
 /* Force plates visible. The enter animation was leaving them at opacity 0. */
@@ -1628,7 +1632,7 @@ body.reduce .player-pin.char img.fig { animation: none; }
 
 
 /* ---- Missing-art fallback ----
-   The torn-parchment mask (assets/tatter.png) hides any panel completely when the
+   The torn-parchment mask (assets/tatter.webp) hides any panel completely when the
    image is absent. Until the art loads (html.art-ok), draw panels as solid parchment
    so every word stays readable. Once assets/ is shipped the original look returns. */
 html:not(.art-ok) .panel, html:not(.art-ok) .page-head, html:not(.art-ok) .figure-card,
@@ -1752,6 +1756,8 @@ body { overflow: hidden; overscroll-behavior: none; }
   position: absolute; pointer-events: none; z-index: 1;
   background-image: url("assets/land-cracks.jpg"), url("assets/sanctuary-mask.jpg"),
     linear-gradient(108deg, transparent 47%, rgba(255, 84, 24, 0.22) 50%, transparent 53%);
+  background-image: image-set(url("assets/land-cracks.webp") type("image/webp"), url("assets/land-cracks.jpg") type("image/jpeg")), url("assets/sanctuary-mask.jpg"),
+    linear-gradient(108deg, transparent 47%, rgba(255, 84, 24, 0.22) 50%, transparent 53%); /* WebP where image-set type() works, jpg above otherwise */
   background-repeat: repeat, repeat, repeat;
   mix-blend-mode: multiply; opacity: 0.42;
 }

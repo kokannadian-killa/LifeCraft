@@ -41,7 +41,7 @@
 .book-pages article { border-top: 1px solid var(--line, #4a3c28); padding: 8px 0; }
 .book-pages p { margin: 0; line-height: 1.55; }
 /* Long story panels: the stretched torn mask would eat the top of a very tall scroll, so use plain parchment. */
-.panel.story-long { -webkit-mask-image: none !important; mask-image: none !important; background: linear-gradient(180deg, rgba(247,237,216,0.97), rgba(232,214,184,0.95)), url("assets/tatter-fiber.png") center / cover !important; padding: 28px 22px !important; border-radius: 4px !important; }
+.panel.story-long { -webkit-mask-image: none !important; mask-image: none !important; background: linear-gradient(180deg, rgba(247,237,216,0.97), rgba(232,214,184,0.95)), url("assets/tatter-fiber.webp") center / cover !important; padding: 28px 22px !important; border-radius: 4px !important; }
 .panel.story-long::before, .panel.story-long::after { display: none !important; }
 /* Era tints: light, never a mood judgement */
 body.era-ember .main::after, body.era-road .main::after, body.era-dusk .main::after, body.era-dawn .main::after, body.era-iron .main::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 2; mix-blend-mode: soft-light; }

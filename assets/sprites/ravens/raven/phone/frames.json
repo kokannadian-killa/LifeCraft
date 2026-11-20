@@ -1,0 +1,81 @@
+{
+ "clips": {
+  "fly": {
+   "start": 0,
+   "count": 8,
+   "fps": 14,
+   "loop": true
+  },
+  "glide": {
+   "start": 8,
+   "count": 6,
+   "fps": 8,
+   "loop": true
+  },
+  "land": {
+   "start": 14,
+   "count": 8,
+   "fps": 12,
+   "loop": false
+  },
+  "perch_idle": {
+   "start": 22,
+   "count": 8,
+   "fps": 6,
+   "loop": true
+  },
+  "peck": {
+   "start": 30,
+   "count": 6,
+   "fps": 10,
+   "loop": true
+  },
+  "take_off": {
+   "start": 36,
+   "count": 8,
+   "fps": 14,
+   "loop": false
+  },
+  "injured": {
+   "start": 44,
+   "count": 6,
+   "fps": 8,
+   "loop": true
+  }
+ },
+ "cell": [
+  64,
+  64
+ ],
+ "cols": 8,
+ "rows": 7,
+ "atlas": [
+  512,
+  448
+ ],
+ "pivot_px": [
+  32.0,
+  55.04
+ ],
+ "maps": {
+  "albedo": "atlas_albedo.webp",
+  "normal": "atlas_normal.webp",
+  "emissive": "atlas_emissive.webp"
+ },
+ "notes": "pre-rendered (Blender Cycles), camera elev 35deg yaw 45deg ortho; normal = camera space (+X right,+Y up,+Z to camera); mirror x for the opposite side",
+ "height_m": 0.45,
+ "views": {
+  "34": {
+   "dir": "",
+   "cell": [
+    128,
+    128
+   ],
+   "mirror_of": "front",
+   "note": "default (mirror x for the other side)"
+  }
+ },
+ "thumb_clip": "perch_idle",
+ "faces": "left",
+ "phone_note": "nn-perf: 50% phone atlas (tools/perf/build_phone_atlases.py)"
+}

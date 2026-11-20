@@ -142,15 +142,19 @@ export function loadBillboard(dir, opts = {}) {
     const meta = await getJSON(dir + (opts.frames || "frames.json")); if (!meta || !meta.cell) return null;
     const infoP = meta.height_m != null ? null : getJSON(dir + "info.json"); // 0 is a real value (screen overlays), not "missing"
     const ph = S.phone && hasPhone(opts, meta); // QA-MAPBOT-r7: request phone/ only where it is declared (no 404 probing)
-    const views = {};
-    // r8: the views' frames.json load in parallel (they were fetched one after another: 3 round trips per character)
-    const vs = await Promise.all(Object.entries(meta.views && typeof meta.views === "object" ? meta.views : {}).map(async ([k, v]) => {
-      if (!v) return null;
+    const views = {}, lazy = {};
+    // r8: the views' frames.json load in parallel (they were fetched one after another: 3 round trips per character).
+    // Lily perf: billboard-only defs (hordes, NPCs, haunts) load just the front view up front; 34 / side / back load the
+    // first time a billboard turns to them (def.want) and show the front until then. The player avatar and everything
+    // buildings25d batches (buildings, props, trees bind all 4 views into one material at build time) stay eager.
+    const eager = opts.eagerViews != null ? !!opts.eagerViews : !LAZY_VIEW_CATS.has(opts.category);
+    const ents = Object.entries(meta.views && typeof meta.views === "object" ? meta.views : {}).filter(([, v]) => v);
+    const hasFront = ents.some(([k, v]) => k === "front" && v.dir && !v.mirror_of);
+    const vs = await Promise.all(ents.map(async ([k, v]) => {
       if (v.cell && v.maps) return [k, sheet(dir, v)]; // inline view (legacy)
       if (!v.dir || v.mirror_of) return null;
-      const vd = dir + v.dir; let vm = ph ? await getJSON(vd + "phone/frames.json") : null; const base = vm ? vd + "phone/" : vd;
-      if (!vm) vm = await getJSON(vd + "frames.json");
-      return vm && vm.cell ? [k, sheet(base, vm)] : null;
+      if (!eager && hasFront && k !== "front") { lazy[k] = dir + v.dir; return null; }
+      const sh = await viewSheet(dir + v.dir, ph); return sh ? [k, sh] : null;
     }));
     for (const kv of vs) if (kv) views[kv[0]] = kv[1]; // manifest order (front, 34, back), not arrival order
     const info = infoP ? await infoP : null;
@@ -164,10 +168,25 @@ export function loadBillboard(dir, opts = {}) {
     const figH = opts.figure_height_m || (info && info.figure_height_m) || meta.figure_height_m || h0;
     const def = { dir, key, rec, root: meta, meta: main.meta, sheet: main, views, additive: opts.additive != null ? !!opts.additive : !!meta.additive,
       height: h0, figureHeight: figH, hasHeight: !!(opts.height_m || (info && info.height_m) || meta.height_m), entry: opts };
+    if (Object.keys(lazy).length) { def.lazy = lazy; def.want = (k) => wantView(def, k, ph); }
     rec.def = def; return def;
   })();
   S.defs.set(key, rec);
   return rec.p;
+}
+const LAZY_VIEW_CATS = new Set(["hordes", "npcs", "haunts", "haunts_ab2", "creatures", "lords", "stalkers"]);
+async function viewSheet(vd, phone) { // one view's sheet: its phone/ (50 %) atlas in phone mode, else the full one
+  let vm = phone ? await getJSON(vd + "phone/frames.json") : null; const base = vm ? vd + "phone/" : vd;
+  if (!vm) vm = await getJSON(vd + "frames.json");
+  return vm && vm.cell ? sheet(base, vm) : null;
+}
+function wantView(def, k, phone) { // on-demand view load (see loadBillboard); a def swept meanwhile frees what landed
+  const vd = def.lazy && def.lazy[k]; if (!vd) return; delete def.lazy[k]; S.lazyViews = (S.lazyViews || 0) + 1;
+  viewSheet(vd, phone).then(async (sh) => {
+    if (!sh || !(await settle([sh]))) return;
+    if (def.disposed) { for (const m of Object.values(sh.maps)) if (m && m.e && m.e.refs <= 0 && S.tex.get(m.url) === m.e) { m.e.t.dispose(); S.tex.delete(m.url); } return; }
+    def.views[k] = sh;
+  });
 }
 async function loadDirectional(dir, opts, rec) {
   const dj = await getJSON(dir + "directions.json"); if (!dj || !dj.directions) return null;
@@ -371,8 +390,8 @@ export function makeBillboard(def, opts = {}) {
         if (def.dirs) { // 8 directions from 5 drawn + mirrors: rel 0 = facing the camera (S), +pi/2 = screen right (E)
           const d8 = DIR8[((Math.round(rel / (Math.PI / 4)) % 8) + 8) % 8], src = def.mirror[d8] || d8, sh = def.dirs[src] || def.dirs.S;
           mir = !!def.mirror[d8]; swap(src, sh); cr.dir = d8;
-        } else if (Object.keys(def.views).length > 1) { // front / 34 / back; 34 mirrored when facing screen-left
-          const ad = Math.abs(rel), sd = !!def.views.side; // with a side view (v38 class avatars): front / 34 / side / 34 / back bands
+        } else if (Object.keys(def.views).length > 1 || def.want) { // front / 34 / back; 34 mirrored when facing screen-left
+          const ad = Math.abs(rel), sd = !!(def.views.side || (def.lazy && def.lazy.side)); // with a side view (v38 class avatars): front / 34 / side / 34 / back bands
           let v = sd ? (ad <= 0.5 ? "front" : ad < 1.2 ? "34" : ad <= 1.95 ? "side" : ad < 2.6 ? "34" : "back") : ad <= 1.05 ? "front" : ad >= 2.1 ? "back" : "34";
           // r9: opts.viewBands [[view, upper |rel|], ...] replaces the default bands (raven v65: no rear 3/4 art, 115-150 deg uses side)
           const VBo = opts.viewBands ? bandsOf(opts.viewBands) : null; if (VBo) v = opts.viewBands.find(([, hi]) => ad < hi)[0];
@@ -380,8 +399,9 @@ export function makeBillboard(def, opts = {}) {
           // weaving along a heading on a band edge never flickers between views; opts.below picks a "below" view when the
           // camera is under the sprite (camPos.z given) by more than ~12 deg.
           if (opts.viewHyst && cr.view && cr.view !== v && def.views[cr.view]) { const e = opts.viewHyst, B = VBo || (sd ? VB_SIDE : VB), bb = B[cr.view]; if (bb && bb.some(([lo, hi]) => ad >= lo - e && ad <= hi + e)) v = cr.view; }
-          if (def.views.below && camPos.z != null && !cr.noBelow) { const [on, off] = opts.belowEl || [0.21, 0.14], dz = V.z - camPos.z, dh = Math.hypot(camPos.x - V.x, camPos.y - V.y), el = Math.atan2(dz, dh), was = cr.view === "below"; if (el > (was ? off : on)) v = "below"; }
+          if ((def.views.below || (def.lazy && def.lazy.below)) && camPos.z != null && !cr.noBelow) { const [on, off] = opts.belowEl || [0.21, 0.14], dz = V.z - camPos.z, dh = Math.hypot(camPos.x - V.x, camPos.y - V.y), el = Math.atan2(dz, dh), was = cr.view === "below"; if (el > (was ? off : on)) v = "below"; }
           const k = def.views[v] ? v : "front";
+          if (k !== v && def.want) def.want(v); // lazy view: load it now, show the front until it lands
           swap(k, def.views[k] || def.sheet); if (k === "34" || k === "side") mir = mirrorFor(facesOf(cur), rel); cr.view = k;
           cr.dir = k === "front" ? (ad < 0.4 ? "S" : rel > 0 ? "SE" : "SW") : k === "back" ? (ad > 2.75 ? "N" : rel > 0 ? "NE" : "NW") : rel > 0 ? "E" : "W";
         } else if (opts.faceMirror) { const e = opts.viewHyst || 0, ad = Math.abs(rel); mir = e && (ad < e || ad > Math.PI - e) ? mirrored : e ? mirrorFor(facesOf(cur), rel) : rel < 0; }

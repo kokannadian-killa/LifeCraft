@@ -38,15 +38,17 @@ with serve(WEB) as port:
         got = {}
         for t in ['face', 'ravens', 'hands', 'eyes', 'whisper', 'rider', 'elevator', 'pumpjack']:
             got[t] = pg.evaluate(f"LifeCraftMap.debugHaunt('{t}')"); pg.wait_for_timeout(300)
+            if t == 'whisper': wh = pg.evaluate("!!document.querySelector('.haunt-whisper')")  # lives 4 s; slow SwiftShader evaluates of the next haunts can outlast it
         ok('city haunts trigger (face/ravens/hands/eyes/whisper)', all(got[t].get('type') == t for t in ['ravens', 'hands', 'eyes', 'whisper']) and (got['face'].get('type') == 'face' or 'unavailable' in got['face']), got)
         ok('rural-only haunts report unavailable in the city (no error)', all(got[t].get('type') == t or 'unavailable' in got[t] for t in ['rider', 'elevator', 'pumpjack']), {t: got[t] for t in ['rider', 'elevator', 'pumpjack']})
-        ok('whisper shows at the screen edge', pg.evaluate("!!document.querySelector('.haunt-whisper')"))
+        ok('whisper shows at the screen edge', wh)
         # loot: lantern (tap within 25 m) -> hauntclaimed; second claim refused
         ln = pg.evaluate("LifeCraftMap.debugHaunt('lantern')")
         ok('lantern is lootable', ln.get('lootable') is True, ln)
         c1 = pg.evaluate(f"LifeCraftMap.claimHaunt('{ln['id']}')"); c2 = pg.evaluate(f"LifeCraftMap.claimHaunt('{ln['id']}')")
         ok('lantern claim fires lifecraft:hauntclaimed once', c1 and not c2 and pg.evaluate(f"__hev.filter(e=>e[0]==='hauntclaimed'&&e[1].id==='{ln['id']}').length") == 1, [c1, c2])
         # mimic: cannot loot before it snaps; walk up -> snap -> claim
+        pg.evaluate("document.getElementById('modal').hidden=true")  # the lantern claim opens its haunt info card (46ed3293); close it like a player would
         mm = pg.evaluate("LifeCraftMap.debugHaunt('mimic')")
         ok('mimic: no loot before it snaps', mm.get('lootable') and not pg.evaluate(f"LifeCraftMap.claimHaunt('{mm['id']}')"), mm)
         g.set_position(mm['pos']['lat'], mm['pos']['lng'])
@@ -54,6 +56,7 @@ with serve(WEB) as port:
         except Exception: pass
         ok('mimic snaps when you get close', pg.evaluate(f"__hev.some(e=>e[0]==='haunt'&&e[1].id==='{mm['id']}'&&e[1].phase==='snap')"), pg.evaluate("LifeCraftMap.hauntState().live"))
         ok('mimic loot after the snap', pg.evaluate(f"LifeCraftMap.claimHaunt('{mm['id']}')"))
+        pg.evaluate("document.getElementById('modal').hidden=true")  # the mimic claim opens its info card too
         # wisp trail leads to (and reveals) a hidden cache
         wp = pg.evaluate("LifeCraftMap.debugHaunt('wisp')")
         ok('wisp trail -> hidden cache revealed', wp.get('cacheId') == 'hc1' and pg.evaluate("__lcFx.revealed.has('hc1')"), wp)
