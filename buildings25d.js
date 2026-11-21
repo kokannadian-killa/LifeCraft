@@ -9,7 +9,7 @@
 // Trees: single view, instanced, sway clip (all instances of a variant share the frame, two phase groups).
 // Nothing swaps in until every atlas of the set has loaded; until then realm3d keeps the 3D cottages / trees.
 import * as THREE from "./vendor/three.module.min.js";
-import { peek, manifest, manifestJSON, sprites as SPR, mirrorFor } from "./sprites25d.js";
+import { peek, manifest, manifestJSON, sprites as SPR, mirrorFor, fogScaleOf, applyFogScale } from "./sprites25d.js";
 
 // ArtBot v27 building types -> variant letters (assets/sprites/buildings/<type>_<v>/). Loaded per type, on first use.
 // v28: names come from the sprite manifest, never a hard-coded list. "<kind>_<n|m|w>" (narrow/medium/wide) and
@@ -105,13 +105,14 @@ export function defsFor(type, onReady) {
 }
 const allDefs = () => { const o = {}, cur = [...B.types.values()].sort((a, b) => (a.phone === SPR.phone) - (b.phone === SPR.phone)); for (const t of cur) Object.assign(o, t.defs); return o; }; // current resolution wins
 const sheetOf = (def, v) => (def.views && def.views[v]) || (v === "front" ? def.sheet : null);
-function mat(key, sh, cut) { // shared per (variant, view): base textures, no clones
-  let m = B.mats.get(key); if (m) return m;
+function mat(key, sh, cut, fogScale) { // shared per (variant, view): base textures, no clones
+  const fs = (fogScale < 1 ? fogScale : 1), ck = key + (fs < 1 ? "|f" + fs : "");
+  let m = B.mats.get(ck); if (m) return m;
   const T = { ...sh.maps }; if (/^prop-/.test(key)) { T.normal = null; if (!/lamp/.test(key)) T.emissive = null; } // props: albedo only (lamps keep their glow) - 1/3 the textures on phones
   m = new THREE.MeshLambertMaterial({ map: T.albedo.e.t, normalMap: T.normal ? T.normal.e.t : null, emissiveMap: T.emissive ? T.emissive.e.t : null, emissive: T.emissive ? 0xffffff : 0x000000, alphaTest: 0.4, side: THREE.DoubleSide });
   if (m.normalMap) m.normalScale = new THREE.Vector2(1.1, 1.1);
   if (sh.meta.cols > 1) { m.map = m.map.clone(); m.map.repeat.set(1 / sh.meta.cols, 1 / sh.meta.rows); m.map.needsUpdate = true; if (m.normalMap) { m.normalMap = m.normalMap.clone(); m.normalMap.repeat.copy(m.map.repeat); m.normalMap.needsUpdate = true; } if (m.emissiveMap) { m.emissiveMap = m.emissiveMap.clone(); m.emissiveMap.repeat.copy(m.map.repeat); m.emissiveMap.needsUpdate = true; } m.userData.anim = true; }
-  m = cut ? cut(m) : m; m.userData.sheet = sh; B.mats.set(key, m); return m;
+  m = cut ? cut(m) : m; applyFogScale(m, fs); m.userData.sheet = sh; B.mats.set(ck, m); return m;
 }
 // variant: the painted widths closest to the footprint (within 1.5 m of the best), then one of those by OSM id; ruin slot
 // ruin roll per OSM id: ~12 %, 65 % for abandoned / disused / ruins=yes; rubble for demolished or tiny footprints
@@ -177,12 +178,14 @@ function instFaced(g, items, D, cut, pre, R) { // the 4 view atlases of a varian
   const cnt = new Map(); for (const it of items) cnt.set(it.name, (cnt.get(it.name) || 0) + 1);
   const names = [...cnt.keys()].filter((n) => sheetOf(D[n], "front"));
   const maxT = (R && R.renderer && R.renderer.capabilities.maxTextures) || 16, per = window.__lcFacedPer || (maxT >= 32 ? 2 : 1); // 2 variants x 4 views x (albedo + emissive) = 16 samplers: only on 32-unit GPUs // 4 views x (albedo + emissive)
+  // Don't batch a landmark with a regular building: they share one material, so fogScale would leak.
+  const buckets = []; { const m = new Map(); for (const n of names) { const k = fogScaleOf(D[n]); if (!m.has(k)) { const a = []; m.set(k, a); buckets.push(a); } m.get(k).push(n); } }
   const by = new Map(), groups = [];
-  for (let gi = 0; gi * per < names.length; gi++) {
-    const gn = names.slice(gi * per, gi * per + per), n = gn.reduce((a, k) => a + cnt.get(k), 0);
+  for (const list of buckets) for (let gi = 0; gi * per < list.length; gi++) {
+    const gn = list.slice(gi * per, gi * per + per), n = gn.reduce((a, k) => a + cnt.get(k), 0);
     const shs = gn.flatMap((k) => { const f = sheetOf(D[k], "front"); return VIEWS.map((v) => sheetOf(D[k], v) || f); });
     const geo = plane().clone(); geo.userData = {}; /* the clone inherited keep: realm3d's group teardown never freed it (~24 per rebuild) */ geo.setAttribute("aView", new THREE.InstancedBufferAttribute(new Float32Array(n), 1));
-    const im = new THREE.InstancedMesh(geo, matV(pre + gn.map((k) => D[k].key || k).join("+"), shs, cut), n); im.count = 0; im.name = pre + gn.join("+"); im.frustumCulled = false; im.userData.shs = shs; im.userData.sh = shs[0];
+    const im = new THREE.InstancedMesh(geo, matV(pre + gn.map((k) => D[k].key || k).join("+"), shs, cut, fogScaleOf(D[gn[0]])), n); im.count = 0; im.name = pre + gn.join("+"); im.frustumCulled = false; im.userData.shs = shs; im.userData.sh = shs[0];
     const b = { im, names: gn, faces: gn.map((k) => (D[k].root && D[k].root.faces) || null) }; im.material.userData.defs = gn.map((k) => D[k]); groups.push(b); g.add(im); for (const k of gn) by.set(k, b);
   }
   g.userData.items = items; g.userData.by = by; g.userData.groups = groups; g.userData.kind = "faced"; g.userData.camKey = ""; g.userData.anchorsOf = (it, cx, cy) => anchorsOf(g, it, cx, cy); g.userData.cardOf = (it, cx, cy) => cardRect(g, it, cx, cy);
@@ -198,8 +201,9 @@ export function tickGrow(now) {
   return GROW.length;
 }
 export const growing = () => GROW.length;
-function matV(key, shs, cut) {
-  let m = B.mats.get(key); if (m) return m;
+function matV(key, shs, cut, fogScale) {
+  const fs = (fogScale < 1 ? fogScale : 1), ck = key + (fs < 1 ? "|f" + fs : "");
+  let m = B.mats.get(ck); if (m) return m;
   const prop = /^prop-/.test(key), em = (sh) => (sh.maps.emissive && !(prop && !/lamp/.test(key)) ? sh.maps.emissive.e.t : null), anyEm = shs.some(em);
   if (anyEm && !BLACK) { BLACK = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); BLACK.needsUpdate = true; }
   m = new THREE.MeshLambertMaterial({ map: shs[0].maps.albedo.e.t, emissiveMap: anyEm ? em(shs[0]) || BLACK : null, emissive: anyEm ? 0xffffff : 0x000000, alphaTest: 0.4, side: THREE.DoubleSide });
@@ -216,7 +220,7 @@ function matV(key, shs, cut) {
   };
   const pk = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : () => "";
   m.customProgramCacheKey = () => pk() + "|views" + shs.length + (anyEm ? "e" : "");
-  m.userData.sheet = shs[0]; B.mats.set(key, m); return m;
+  applyFogScale(m, fs); m.userData.sheet = shs[0]; B.mats.set(ck, m); return m;
 }
 // ---- props (Artbot2: lamps, poles, mailboxes, stop signs, fences, hedges, wells, carts, stalls, gravestones, barrels)
 const P = { defs: {} };
