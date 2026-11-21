@@ -536,7 +536,7 @@ function injure(c) {
 }
 export function endStage(quiet) {
   const st = F.stage; if (!st) return;
-  F.R.world.remove(st.root); freeTree(st.root, shared()); if (st.backdropOff) st.backdropOff(); if (st.bd) F.R.world.remove(st.bd); (st.crs || []).forEach((c) => c.release && c.release()); if (st.heroSp) st.heroSp.release(); F.stage = null; F.R.scene.fog.color.setHex(F.fogHex || 0x1b1714);
+  F.R.world.remove(st.root); freeTree(st.root, shared()); if (st.backdropOff) st.backdropOff(); if (st.bd) F.R.world.remove(st.bd); (st.crs || []).forEach((c) => c.release && c.release()); if (st.heroSp) st.heroSp.release(); F.stage = null; if (F.R.scene && F.R.scene.fog) F.R.scene.fog.color.setHex(F.fogHex || 0x1b1714);
   if (!quiet) emit("stage", { type: "end", hordeId: st.hordeId });
 }
 export function staged() { return !!F.stage; }
@@ -546,8 +546,10 @@ export function camera() { return F.stage ? F.stage.cam : null; }
 const THEMES = [[0, 0x1b1714, 0xa8b0c8, 0x3a2a1c], [25, 0x141a10, 0x98a888, 0x2a3018], [50, 0x0e1622, 0x8098c0, 0x18243a], [75, 0x220c12, 0xc890a8, 0x3a1020]];
 function theme(level) {
   const th = THEMES.filter((x) => (level || 0) >= x[0]).pop(), R = F.R;
+  if (!th || !R || !R.scene || !R.renderer) return;
   if (F.themeAt === th[0]) return; F.themeAt = th[0]; F.fogHex = th[1];
-  R.scene.fog.color.setHex(th[1]); R.renderer.setClearColor(th[1], 1);
+  if (R.scene.fog) R.scene.fog.color.setHex(th[1]);
+  R.renderer.setClearColor(th[1], 1);
   const hemi = R.scene.children.find((o) => o.isHemisphereLight); if (hemi) { hemi.color.setHex(th[2]); hemi.groundColor.setHex(th[3]); }
 }
 

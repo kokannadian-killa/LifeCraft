@@ -1501,7 +1501,8 @@
    "kb": 9.9,
    "thumb": "thumb.webp",
    "view_note": "single 3/4 view, mirror x",
-   "phone": true
+   "phone": true,
+   "landmark": true
   },
   "props/ruined_barn": {
    "category": "props",
@@ -1938,7 +1939,8 @@
    "kb": 31.9,
    "phone_kb": 19.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
+   "style": "painted 2.5D (pre-rendered + paint25d)",
+   "landmark": true
   },
   "buildings/house_n": {
    "category": "buildings",
@@ -2432,7 +2434,8 @@
    "kb": 32.3,
    "phone_kb": 21.1,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
+   "style": "painted 2.5D (pre-rendered + paint25d)",
+   "landmark": true
   },
   "buildings/chapel_m": {
    "category": "buildings",
@@ -2458,7 +2461,8 @@
    "kb": 30.5,
    "phone_kb": 20.1,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
+   "style": "painted 2.5D (pre-rendered + paint25d)",
+   "landmark": true
   },
   "buildings/chapel_w": {
    "category": "buildings",
@@ -2484,7 +2488,8 @@
    "kb": 32.6,
    "phone_kb": 21.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
+   "style": "painted 2.5D (pre-rendered + paint25d)",
+   "landmark": true
   },
   "buildings/school_n": {
    "category": "buildings",
@@ -3134,7 +3139,8 @@
    "kb": 24.2,
    "phone_kb": 14.6,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
+   "style": "painted 2.5D (pre-rendered + paint25d)",
+   "landmark": true
   },
   "buildings/watchtower_m": {
    "category": "buildings",
@@ -3160,7 +3166,8 @@
    "kb": 25.9,
    "phone_kb": 15.0,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
+   "style": "painted 2.5D (pre-rendered + paint25d)",
+   "landmark": true
   },
   "buildings/watchtower_w": {
    "category": "buildings",
@@ -3186,7 +3193,8 @@
    "kb": 27.4,
    "phone_kb": 15.7,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
+   "style": "painted 2.5D (pre-rendered + paint25d)",
+   "landmark": true
   },
   "buildings/manor_n": {
    "category": "buildings",
@@ -3680,7 +3688,8 @@
    "kb": 41.0,
    "phone_kb": 25.7,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
+   "style": "painted 2.5D (pre-rendered + paint25d)",
+   "landmark": true
   },
   "buildings/chapel_ruin_m": {
    "category": "buildings",
@@ -3706,7 +3715,8 @@
    "kb": 44.8,
    "phone_kb": 28.4,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
+   "style": "painted 2.5D (pre-rendered + paint25d)",
+   "landmark": true
   },
   "buildings/chapel_ruin_w": {
    "category": "buildings",
@@ -3732,7 +3742,8 @@
    "kb": 49.7,
    "phone_kb": 31.3,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
+   "style": "painted 2.5D (pre-rendered + paint25d)",
+   "landmark": true
   },
   "buildings/cottage_timber_ruin_n": {
    "category": "buildings",
@@ -3992,7 +4003,8 @@
    "kb": 27.2,
    "phone_kb": 17.5,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
+   "style": "painted 2.5D (pre-rendered + paint25d)",
+   "landmark": true
   },
   "buildings/watchtower_ruin_m": {
    "category": "buildings",
@@ -4018,7 +4030,8 @@
    "kb": 31.8,
    "phone_kb": 18.9,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
+   "style": "painted 2.5D (pre-rendered + paint25d)",
+   "landmark": true
   },
   "buildings/watchtower_ruin_w": {
    "category": "buildings",
@@ -4044,7 +4057,8 @@
    "kb": 29.1,
    "phone_kb": 17.8,
    "thumb": "thumb.webp",
-   "style": "painted 2.5D (pre-rendered + paint25d)"
+   "style": "painted 2.5D (pre-rendered + paint25d)",
+   "landmark": true
   },
   "buildings/manor_ruin_n": {
    "category": "buildings",
@@ -4686,7 +4700,8 @@
    "phone_kb": 30.8,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (concept sheet, buildings_v2)",
-   "kind": "sagging_watchtower"
+   "kind": "sagging_watchtower",
+   "landmark": true
   },
   "buildings/sagging_watchtower_m": {
    "category": "buildings",
@@ -4718,7 +4733,8 @@
    "phone_kb": 32.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (concept sheet, buildings_v2)",
-   "kind": "sagging_watchtower"
+   "kind": "sagging_watchtower",
+   "landmark": true
   },
   "buildings/sagging_watchtower_w": {
    "category": "buildings",
@@ -4750,7 +4766,8 @@
    "phone_kb": 34.0,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (concept sheet, buildings_v2)",
-   "kind": "sagging_watchtower"
+   "kind": "sagging_watchtower",
+   "landmark": true
   },
   "buildings/rotted_mill_n": {
    "category": "buildings",
@@ -7322,7 +7339,8 @@
    "phone_kb": 40.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (concept sheet, buildings_v3)",
-   "kind": "bell_tower"
+   "kind": "bell_tower",
+   "landmark": true
   },
   "buildings/burned_manor_m": {
    "category": "buildings",
@@ -7386,7 +7404,8 @@
    "phone_kb": 39.4,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (concept sheet, buildings_v3)",
-   "kind": "bell_tower"
+   "kind": "bell_tower",
+   "landmark": true
   },
   "buildings/bell_tower_w": {
    "category": "buildings",
@@ -7418,7 +7437,8 @@
    "phone_kb": 38.2,
    "thumb": "thumb.webp",
    "style": "painted 2.5D (concept sheet, buildings_v3)",
-   "kind": "bell_tower"
+   "kind": "bell_tower",
+   "landmark": true
   },
   "fx/loot_beam": {
    "category": "fx",

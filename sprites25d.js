@@ -6,6 +6,8 @@
 //   frames.json { cell:[w,h], cols, rows, atlas:[W,H], pivot_px:[x,y] (feet = bottom centre),
 //                 clips:{ name:{start,count,fps,loop} }, maps:{albedo,normal,emissive} (relative to that frames.json),
 //                 views?:{ front|34|back: { dir:"views/<v>/", cell } } -> views/<v>/frames.json (+ views/<v>/phone/) }
+//                 Optional landmark:true or fogScale (0..1) on the manifest entry or root frames.json:
+//                 tall landmarks keep a readable silhouette in fog (applied in makeBillboard + buildings25d).
 //   frame idx = start+i; col = idx % cols, row = floor(idx / cols). Normals: tangent-space, OpenGL +Y.
 //   directions.json { directions:{S,SE,E,NE,N: "dirs/<d>/frames.json"}, mirror:{SW:"SE",W:"E",NW:"NE"} }
 // Phones / low-end devices load the 128 px atlases in views/<v>/phone/ (sprites.phone; ?sprites=phone|hi overrides).
@@ -386,6 +388,46 @@ if (typeof window !== 'undefined' && window.__lcSprites) window.__lcSprites.figu
 const VB = { front: [[0, 1.05]], "34": [[1.05, 2.1]], back: [[2.1, Math.PI]] }, VB_SIDE = { front: [[0, 0.5]], "34": [[0.5, 1.2], [1.95, 2.6]], side: [[1.2, 1.95]], back: [[2.6, Math.PI]] };
 const BANDS = new WeakMap(); // opts.viewBands -> { view: [[lo, hi], ...] } for the hysteresis test
 function bandsOf(L) { let o = BANDS.get(L); if (!o) { o = {}; let lo = 0; for (const [v, hi] of L) { (o[v] = o[v] || []).push([lo, Math.min(hi, Math.PI)]); lo = hi; } BANDS.set(L, o); } return o; }
+
+// Landmark fog (v74): tall sprites (grain elevators, towers, chapels) stay readable at distance on phones
+// without popping out of the atmosphere. Default on; ?landmarkFog=0 or localStorage lc.landmarkFog=0 turns it
+// off; a number 0..1 overrides the default scale (LANDMARK_FOG_SCALE) for flagged sprites. An explicit
+// fogScale on the def always wins when the feature is on.
+export const LANDMARK_FOG_SCALE = 0.42;
+function landmarkFogOpt() {
+  try {
+    const q = new URLSearchParams(location.search).get("landmarkFog");
+    const v = (q != null && q !== "") ? q : (typeof localStorage !== "undefined" ? localStorage.getItem("lc.landmarkFog") : null);
+    if (v == null || v === "") return true;
+    if (v === "0" || v === "off" || v === "false") return false;
+    if (v === "1" || v === "on" || v === "true") return true;
+    const n = parseFloat(v); return Number.isFinite(n) && n >= 0 && n < 1 ? n : true;
+  } catch { return true; }
+}
+export function fogScaleOf(def) {
+  const opt = landmarkFogOpt(); if (opt === false) return 1;
+  const r = (def && def.root) || {}, e = (def && def.entry) || {}, m = (def && def.meta) || {};
+  const raw = [r.fogScale, e.fogScale, m.fogScale].find((x) => x != null && x !== "");
+  if (raw != null) { const n = +raw; return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 1; }
+  if (r.landmark || e.landmark || m.landmark) return (typeof opt === "number") ? opt : LANDMARK_FOG_SCALE;
+  return 1;
+}
+// Scale Three's linear/exp2 fogFactor on this material. Chains any existing onBeforeCompile (cut / views / grow).
+export function applyFogScale(mat, scale) {
+  if (!mat || !(scale < 1)) return mat;
+  const prev = mat.onBeforeCompile, u = { uFogScale: { value: scale } };
+  mat.userData.fogScale = scale;
+  mat.onBeforeCompile = (sh, r) => {
+    if (prev) prev.call(mat, sh, r);
+    sh.uniforms.uFogScale = u.uFogScale;
+    sh.fragmentShader = "uniform float uFogScale;\n" + sh.fragmentShader.replace("#include <fog_fragment>",
+      "#ifdef USE_FOG\n#ifdef FOG_EXP2\n  float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );\n#else\n  float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );\n#endif\n  fogFactor *= uFogScale;\n  gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );\n#endif");
+  };
+  const pk = mat.customProgramCacheKey ? mat.customProgramCacheKey.bind(mat) : () => "";
+  mat.customProgramCacheKey = () => pk() + "|fogScale" + scale;
+  mat.needsUpdate = true;
+  return mat;
+}
 export function makeBillboard(def, opts = {}) {
   if (!PLANE) { PLANE = new THREE.PlaneGeometry(1, 1).rotateX(Math.PI / 2); FLAT = new THREE.PlaneGeometry(1, 1); PLANE.userData.keep = FLAT.userData.keep = true; } // shared by every billboard: realm3d's group teardown must not dispose them
   const add = !!def.additive, rec = def.rec; if (rec) { rec.refs++; rec.last = performance.now(); }
@@ -397,7 +439,7 @@ export function makeBillboard(def, opts = {}) {
   let T, mat;
   // per-material setup, for the first sheet AND every view / direction sheet built later by swap() (colorLift used to reach only
   // the first, so the ravens' side / 34 / back views drew 1/1.7 as bright as front and popped in brightness at view switches)
-  const prep = (m, T0) => { if (!add && T0.normalMap) m.normalScale = new THREE.Vector2(1.2, 1.2); if (!add && opts.colorLift) m.color.setScalar(opts.colorLift); if (opts.matHook) opts.matHook(m, T0); return m; };
+  const prep = (m, T0) => { if (!add && T0.normalMap) m.normalScale = new THREE.Vector2(1.2, 1.2); if (!add && opts.colorLift) m.color.setScalar(opts.colorLift); applyFogScale(m, fogScaleOf(def)); if (opts.matHook) opts.matHook(m, T0); return m; };
   if (opts.shared && sharedMats.has(def.key)) ({ T, mat } = sharedMats.get(def.key));
   else { T = tex(def.sheet); mat = prep(mkMat(T), T); if (opts.shared) sharedMats.set(def.key, { T, mat }); }
   // Height (Lily r7): the manifest / frames height_m (= the shared cell height) sizes every billboard; a spawn-time
