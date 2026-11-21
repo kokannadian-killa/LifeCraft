@@ -2060,12 +2060,13 @@ const gl3d = { mod: null, loading: false, failed: false, full: false, stats: nul
 // stamped import() would miss the preloaded entries and fetch everything twice.
 (function preload3d() {
   const cs = document.currentScript, q = cs && cs.src ? new URL(cs.src).search : "", v = /^\?v=[0-9a-f]{7,}$/i.test(q) ? q : "";
-  const go = () => { try {
+  let did = false; const go = () => { if (did) return; did = true; try {
     const mods = ["realm3d.js", "vendor/three.module.min.js", "overlay3d.js", "worldfx.js", "rural3d.js", "haunts.js", "mapsprites.js", "ambient3d.js", "sprites25d.js", "buildings25d.js", "terrain3d.js", "backdrop3d.js", "art3d.js", "juice3d.js", "ravens3d.js", "vendor/BufferGeometryUtils.js"]
       .map((m) => (m.startsWith("vendor/") ? m : m + v));
     for (const m of mods) { const l = document.createElement("link"); l.rel = "modulepreload"; l.href = m; document.head.appendChild(l); }
-    const j = document.createElement("link"); j.rel = "preload"; j.as = "fetch"; j.crossOrigin = "anonymous"; j.href = "assets/sprites/manifest.json"; document.head.appendChild(j);
+    for (const f of ["assets/sprites/manifest.json", "assets/sprites/packs.json"]) { const j = document.createElement("link"); j.rel = "preload"; j.as = "fetch"; j.crossOrigin = "anonymous"; j.href = f; document.head.appendChild(j); } // r16: + the v72 pack index (the player's pack waits on it)
   } catch {} };
+  gl3d.preload = go; // r16: glFrame calls it the moment the 3D import starts (a returning player tilts in ~1.2 s, before idle)
   if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1200 }); else setTimeout(go, 600);
 })();
 function glFrame(el, cam) {
@@ -2075,7 +2076,7 @@ function glFrame(el, cam) {
     if (gl3d.full) { gl3d.full = false; artHydrate(); } return false;
   }
   if (!gl3d.mod) {
-    if (!gl3d.loading) { gl3d.loading = true; import("./realm3d.js").then((m) => { gl3d.mod = m; geo.tileKey = ""; applyCamera(); }).catch(() => { gl3d.failed = true; artSettle(); }); }
+    if (!gl3d.loading) { gl3d.loading = true; if (gl3d.preload) gl3d.preload(); import("./realm3d.js").then((m) => { gl3d.mod = m; geo.tileKey = ""; applyCamera(); }).catch(() => { gl3d.failed = true; artSettle(); }); }
     return false;
   }
   try {
