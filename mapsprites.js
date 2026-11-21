@@ -3,7 +3,7 @@
 // hay bales) and gravel road decals. Everything is optional: until a sprite loads (or if it is missing) the
 // procedural / instanced 3D stays. Render only.
 import * as THREE from "./vendor/three.module.min.js";
-import { peek, makeBillboard, manifest } from "./sprites25d.js";
+import { peek, makeBillboard, manifest, warmSprite } from "./sprites25d.js";
 
 const M = { avatar: null, npcs: new Map(), props: [], decals: null, builtFor: null, stats: {} };
 window.__lcMapSprites = M;
@@ -42,6 +42,17 @@ function avatarDef() {
   M.stats.avatarArt = "avatar"; return peek("player", "avatar", () => { M.avatarFail = false; });
 }
 M.avatarDef = avatarDef; // worldfx's battle stage uses the same class art
+// r16 load pass: start the player's class art as this module evaluates (~3 s on a cold phone), not on the first realm
+// frame (~4.8 s): its pack then lands before terrain / NPC packs share the link, and the def resolves before the
+// dataReady spawn work blocks the main thread (playable waited ~1.5-3 s behind that). Only for a known class: a new
+// player in character creation must not pull the shared Wanderer.
+try {
+  if (M.cls && M.cls.cls) {
+    const slug = CLASS_SLUG[M.cls.cls] || String(M.cls.cls).toLowerCase().replace(/\W+/g, "_"), names = M.cls.gender === "female" ? [slug + "_f", slug] : [slug];
+    warmSprite("player", names[0]).then((ok) => { if (!ok && names[1]) warmSprite("player", names[1]); }); // pack bytes start right after packs.json
+    avatarDef(); // the def chain (manifest -> frames.json -> sheets) reads from that buffer
+  }
+} catch {}
 // One-shot clips on the map (render only; no game logic): victory on a claimed haunt or an opened chest / cache.
 // __lcMapSprites.cheer("victory"|"attack"|"hurt") plays one by hand.
 M.cheer = (clip) => { M.oneShot = clip || "victory"; };

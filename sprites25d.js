@@ -144,6 +144,13 @@ async function packGet(u, g) { // Uint8Array of the member's original bytes, or 
 }
 const MIME = { webp: "image/webp", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg" };
 export const _packs = { packGet, packIndex, urlKey }; // tests
+// r16 load pass: start a sprite's pack fetch (player priority slots apply) as soon as packs.json is in, without waiting for
+// the manifests and frames.json hop; loadBillboard then reads the members from the same in-flight buffer. Uses the
+// default <category>/<name>/ folder; resolves true when a pack was found (false: not packed, nothing fetched).
+export function warmSprite(category, name) {
+  if (!PK.on || typeof fetch !== "function") return Promise.resolve(false);
+  return packIndex().then(() => { const h = packOf(urlKey(ROOT + category + "/" + name + "/frames.json")); if (!h) return false; packBuf(h[0]); return true; }).catch(() => false);
+}
 // v73: for modules that load sprite-folder files themselves (juice3d loot_pop / raven_circle, worldfx loot_beam): the same
 // result as fetch(u).json() / THREE.TextureLoader.load(u), from the call site's pack g when there is one, else the file.
 export function packText(u, g) {
@@ -278,11 +285,12 @@ async function loadDirectional(dir, opts, rec) {
 export const manifestJSON = () => S.manifest;
 export function manifest() { packIndex(); return S.manP || (S.manP = loadManifest()); } // v72: packs.json loads alongside the manifest
 async function loadManifest() {
+  const ljP = getJSON(LEGACY + "sprites/manifest.json"); // r16: both manifests in parallel (the legacy one waited a round trip + a busy main thread, ~0.3-1 s on a cold phone)
   const j = await getJSON(ROOT + "manifest.json");
   const M = {};
   if (j && j.entries) for (const [k, e] of Object.entries(j.entries)) M[k] = e;
   S.manifest = j; S.man = M;
-  const lj = await getJSON(LEGACY + "sprites/manifest.json"); const L = {};
+  const lj = await ljP; const L = {};
   if (Array.isArray(lj)) for (const e of lj) L[e.category + "/" + e.name] = e; else Object.assign(L, lj || {});
   S.legacy = L;
   return j;
