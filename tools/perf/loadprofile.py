@@ -302,9 +302,10 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('root'); ap.add_argument('--label', default=None); ap.add_argument('--profiles', default='phone,desktop')
     ap.add_argument('--spot', default='lee_ridge'); ap.add_argument('--warm', action='store_true'); ap.add_argument('--trace', action='store_true')
     ap.add_argument('--zoom-at', default='ready'); ap.add_argument('--runs', type=int, default=1); ap.add_argument('--timeout', type=int, default=240); ap.add_argument('--shot', action='store_true')
+    ap.add_argument('--outdir', default=os.environ.get('LC_PERF_OUT', ''))  # r16: e.g. /tmp/r16 to keep results off the repo disk
     args = ap.parse_args()
     root = Path(args.root).resolve(); label = args.label or root.name; ts = datetime.now().strftime('%Y%m%d-%H%M%S')
-    outdir = HERE.parent / 'results' / f'load-{label}-{ts}'; outdir.mkdir(parents=True, exist_ok=True)
+    outdir = (Path(args.outdir) if args.outdir else HERE.parent / 'results') / f'load-{label}-{ts}'; outdir.mkdir(parents=True, exist_ok=True)
     commit = subprocess.run(['git', '-C', str(root), 'log', '-1', '--format=%h %s'], capture_output=True, text=True).stdout.strip()[:90]
     res = {'label': label, 'ts': ts, 'root': str(root), 'commit': commit, 'spot': args.spot, 'zoom_at': args.zoom_at, 'runs': []}
     from playwright.sync_api import sync_playwright
