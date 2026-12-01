@@ -235,7 +235,7 @@
     return `<section class="armory gi" data-gi-root>
       <div class="panel gi-doll-panel"><div class="eyebrow">EQUIPPED</div><h2>${h(state.name || "")}<small> · Lv ${state.level} ${h(state.className || "")}</small></h2>
         <div class="gi-doll" data-cls="${h(state.className || "")}">
-          <img class="gi-figure char-portrait armory-portrait" data-cls="${h(state.className || "")}" src="${typeof portrait === "function" ? portrait() : ""}" alt="${h(state.className || "")} figure">
+          <img class="gi-figure char-portrait armory-portrait" data-cls="${h(state.className || "")}" ${typeof deferSrc === "function" ? deferSrc(typeof portrait === "function" ? portrait() : "") : ("src=\"" + (typeof portrait === "function" && portrait() || "") + "\"")} alt="${h(state.className || "")} figure">
           ${DOLL.map(slotHtml).join("")}
         </div>
         <p class="gi-hint">Tap an item to see it. Double-tap, drag it onto a slot, or press Equip to wear it. Double-tap a worn slot to take it off.</p>

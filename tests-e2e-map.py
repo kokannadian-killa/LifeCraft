@@ -136,8 +136,11 @@ with sync_playwright() as p:
     ok('3D icons: depth-sorted (nearer draws on top)', all(a['z'] >= b2['z'] for a in sp for b2 in sp if a['top'] > b2['top'] + 1))
     u = pg.evaluate("parseFloat(getComputedStyle(document.getElementById('world')).getPropertyValue('--u'))")
     npcs = [x for x in sp if 'npc' in x['cls']]
+    # Lily: villager webps now start after the 3D avatar; wait for src + decode before asserting.
+    try: pg.wait_for_function("() => { const a=[...document.querySelectorAll('#world .sprites .npc img')]; return a.length>=1 && a.every(i => (i.getAttribute('src')||'').includes('assets/npc-') && i.naturalWidth>0); }", timeout=15000, polling=200)
+    except Exception: pass
     vill = pg.evaluate("[...document.querySelectorAll('#world .sprites .npc img')].map(i=>[i.getAttribute('src'), i.naturalWidth>0, getComputedStyle(i.closest('.sprite')).opacity])")
-    ok('villagers: every NPC uses villager art, loaded and fully opaque', len(vill) >= 1 and all(v[0].startswith('assets/npc-') and v[1] and v[2] == '1' for v in vill), vill[:3])
+    ok('villagers: every NPC uses villager art, loaded and fully opaque', len(vill) >= 1 and all(v[0] and v[0].startswith('assets/npc-') and v[1] and v[2] == '1' for v in vill), vill[:3])
     pg.evaluate("document.querySelectorAll('.toast,#toast').forEach(t=>t.hidden=true)")
     pg.screenshot(path='shots/npc-villagers.png')
     ok('3D scale: NPCs are player height (1.8 m x k)', npcs and all(abs(x['ih'] - 1.8*u*x['k']) < 3 for x in npcs), [(round(x['ih']), round(1.8*u*x['k'])) for x in npcs][:3])
@@ -155,9 +158,13 @@ with sync_playwright() as p:
         pass
     pg.evaluate("document.querySelectorAll('.toast,#toast').forEach(t=>t.hidden=true)")
     pg.screenshot(path='shots/map-mobile-3d.png')
+    try: pg.wait_for_function("() => { const a=[...document.querySelectorAll('#world .marks .npc.folk img')]; return a.length>=2 && a.every(i => (i.getAttribute('src')||'').includes('npc-')); }", timeout=8000, polling=200)
+    except Exception: pass
     folk = pg.evaluate("[...document.querySelectorAll('#world .marks .npc.folk img')].map(i=>i.getAttribute('src'))")
-    ok('Mara and Jon are cut-out figures, not badges', len(folk) >= 2 and all('npc-' in f for f in folk) and not pg.query_selector('#world .marks .other-pin'), folk)
-    pg.evaluate("openTalk('sera')"); pg.wait_for_timeout(600)
+    ok('Mara and Jon are cut-out figures, not badges', len(folk) >= 2 and all(f and 'npc-' in f for f in folk) and not pg.query_selector('#world .marks .other-pin'), folk)
+    pg.evaluate("openTalk('sera')")
+    try: pg.wait_for_function("() => { const i=document.querySelector('#modal .dialogue img.npc-face'); return i && (i.getAttribute('src')||'').includes('npc-sera') && i.getBoundingClientRect().height>120; }", timeout=8000, polling=200)
+    except Exception: pass
     dl = pg.evaluate("(()=>{const i=document.querySelector('#modal .dialogue img.npc-face');const r=i.getBoundingClientRect();return [i.getAttribute('src'),r.height,document.querySelector('#modal .talk-choices').innerText.slice(0,200)]})()")
     ok('dialogue shows the villager figure', 'npc-sera' in dl[0] and dl[1] > 120, dl[:2])
     ok('choice lines in plain language', 'What happens' in dl[2] and 'Consequence' not in dl[2], dl[2][:80])

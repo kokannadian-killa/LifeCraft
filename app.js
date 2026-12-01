@@ -239,6 +239,7 @@ function sheetOpen(open) {
   ui.sheet = !!open;
   document.body.classList.toggle("sheet-open", ui.sheet);
   document.body.classList.remove("drawer-open");
+  if (ui.sheet) enableUiArt();
   if (!ui.sheet && isPhone() && location.hash) history.replaceState(null, "", location.pathname + location.search);
   document.querySelectorAll("#dock button").forEach((b) => b.classList.toggle("on", ui.sheet ? b.dataset.id === ui.view : b.dataset.id === "map"));
   window.LifeCraftSound && LifeCraftSound.music(ui.sheet && ui.view === "guilds" ? "guild" : "hub");
@@ -284,7 +285,7 @@ function side() {
       <div class="nav-label">NAVIGATE</div>
       <nav class="nav">${items.map(([id, name, sub]) => `<button class="${ui.view === id ? "on" : ""}" data-act="view" data-id="${id}"><span class="ico">${icons[id]}</span><span>${name}<small>${sub}</small></span></button>`).join("")}</nav>
     </div>
-    <button class="player" data-act="view" data-id="profile"><span class="avatar-sm">${state.begun && state.className ? `<img class="char-portrait" data-cls="${esc(state.className)}" src="${portrait()}" alt="">` : initials(state.name)}</span><span>${esc(state.name)}<small>Level ${state.level} ${esc(state.title)}</small><i class="lvl" style="width:${Math.min(100, Math.round((state.xp % Math.max(1, state.xpToNext || 100)) / Math.max(1, state.xpToNext || 100) * 100))}%"></i></span></button>`;
+    <button class="player" data-act="view" data-id="profile"><span class="avatar-sm">${state.begun && state.className ? `<img class="char-portrait" data-cls="${esc(state.className)}" ${deferSrc(portrait())} alt="">` : initials(state.name)}</span><span>${esc(state.name)}<small>Level ${state.level} ${esc(state.title)}</small><i class="lvl" style="width:${Math.min(100, Math.round((state.xp % Math.max(1, state.xpToNext || 100)) / Math.max(1, state.xpToNext || 100) * 100))}%"></i></span></button>`;
 }
 function mast() {
   const names = { sanctum: "Sanctum", lens: "Field Lens", armory: "Armory", guilds: "Guilds", market: "Market", skills: "Skill tree", profile: "Profile", options: "Options" }; Object.assign(names, window.LifeCraftStory ? LifeCraftStory.names : {}); // story hook
@@ -466,6 +467,7 @@ function showTalk(npc, nodeId) {
   }
   const text = typeof node.text === "function" ? node.text(mem) : node.text;
   const choices = (node.choices || []).map((choice, i) => `<button type="button" class="${i === 0 ? "primary" : "ghost"}" data-act="talk-choice" data-id="${esc(npc.id)}" data-next="${esc(choice.next)}" data-choice="${esc(choice.id)}"><b>${esc(choice.label)}</b><small>What happens · ${esc(choice.stake || "You lose nothing.")}</small></button>`).join("");
+  enableUiArt();
   modal.hidden = false;
   modal.innerHTML = `<div class="cache dialogue"><img class="npc-face npc-figure" src="${figureOf(npc)}" alt=""><div class="eyebrow">${esc(npc.role)}</div><h2>${esc(npc.name)}</h2><p class="note">${esc(text)}</p>${pending ? `<p class="stake"><b>WHAT CHANGED</b>${esc(pending)}</p>` : ""}${memoryLine(npc, nodeId)}${window.LifeCraftStory ? LifeCraftStory.npcAside(npc) : ""}<div class="actions talk-choices">${choices}<button type="button" class="ghost" data-act="talk-choice" data-id="${esc(npc.id)}" data-next="leave" data-choice=""><b>Bye for now</b><small>What happens · You leave the chat. You lose nothing.</small></button></div></div>`;
   if (pending) save();
@@ -2076,13 +2078,13 @@ function glFrame(el, cam) {
     if (gl3d.full) { gl3d.full = false; artHydrate(); } return false;
   }
   if (!gl3d.mod) {
-    if (!gl3d.loading) { gl3d.loading = true; if (gl3d.preload) gl3d.preload(); import("./realm3d.js").then((m) => { gl3d.mod = m; geo.tileKey = ""; applyCamera(); }).catch(() => { gl3d.failed = true; artSettle(); }); }
+    if (!gl3d.loading) { gl3d.loading = true; if (gl3d.preload) gl3d.preload(); import("./realm3d.js").then((m) => { gl3d.mod = m; geo.tileKey = ""; applyCamera(); }).catch(() => { gl3d.failed = true; artSettle(); enableUiArt(); }); }
     return false;
   }
   try {
     const u = 2 ** zp() / (156543.03392 * Math.cos(HERE.lat * Math.PI / 180));
     if (buildSprites.ver !== realm.ver) { buildSprites(el); placeSprites(el, cam, planePoint(stand().lat, stand().lng)); }
-    gl3d.stats = gl3d.mod.frame({ canvas: cv, W: cam.W, H: cam.H, ps: cam.ps, pitch: geo.pitch, bearing: geo.bearing, persp: PERSP, u, origin: { lat: HERE.lat, lng: HERE.lng }, me: stand(), feats: realmFeatures(), ver: realm.ver + ":" + realm.cells.size, figures: glFigures(), wanderArt: document.body.classList.contains("reduce") ? [] : WANDER_ART,
+    gl3d.stats = gl3d.mod.frame({ canvas: cv, W: cam.W, H: cam.H, ps: cam.ps, pitch: geo.pitch, bearing: geo.bearing, persp: PERSP, u, origin: { lat: HERE.lat, lng: HERE.lng }, me: stand(), feats: realmFeatures(), ver: realm.ver + ":" + realm.cells.size, figures: glFigures(), wanderArt: (document.body.classList.contains("reduce") || !uiArtReady()) ? [] : WANDER_ART,
       props: window.LifeCraftMap && LifeCraftMap.mapProps ? LifeCraftMap.mapProps() : null, heading: -geo.bearing, level: state.level || 0,
       walking: !!(geo.walk || Object.keys(geo.keys).length || (geo.movedAt && performance.now() - geo.movedAt < 700)), moveHeading: geo.moveHeading || 0, speed: geo.speed || 0 });
     markSprites(el, gl3d.stats);
@@ -2097,7 +2099,7 @@ function glFrame(el, cam) {
       gl3d.idle = still; if (gap && now - (gl3d.lastDraw || 0) < gap) return;
       gl3d.lastDraw = now; applyCamera();
     }, 85);
-  } catch (e) { gl3d.failed = true; artSettle(); console.warn("3D realm off:", e); el.classList.remove("gl-on", "gl-full"); return false; }
+  } catch (e) { gl3d.failed = true; artSettle(); enableUiArt(); console.warn("3D realm off:", e); el.classList.remove("gl-on", "gl-full"); return false; }
   if (!artGate.settled && gl3d.stats && gl3d.stats.roads > 0) setTimeout(artSettle, 1500); // first 3D streets drawn
   const a = Math.min(1, geo.pitch / 30);
   cv.style.opacity = a.toFixed(2);
@@ -2209,11 +2211,24 @@ function toggleStreetNames() {
 
 // Villager art (assets/npc-<id>.png) replaces the class art as soon as the file is present.
 const VILLAGER_OK = {};
-function figureOf(n) { return n && ((VILLAGER_OK[n.id] || VILLAGER_READY.has(n.id)) && n.villager ? n.villager : (n.figure || n.img)); }
+function figureOf(n) { return n && (uiArtReady() && (VILLAGER_OK[n.id] || VILLAGER_READY.has(n.id)) && n.villager ? n.villager : (n.figure || n.img)); }
 // Ids whose villager art has been added to assets/. Listed explicitly so missing files never cause 404s.
 const VILLAGER_READY = new Set(["sera", "brann", "warden", "moss", "ilya", "mara", "jon"]);
 function loadVillagers() {
   [...NPCS, ...FOLK].forEach((n) => { if (!n.villager || !VILLAGER_READY.has(n.id)) return; const im = new Image(); im.onload = () => { VILLAGER_OK[n.id] = true; if (document.querySelector("#world .marks")) paintMarks(); }; im.src = n.villager; });
+}
+// Lily: defer ~1.37 MB of HUD / ground / wanderer images until the 3D avatar is drawn, or until a
+// screen that needs them opens (sheet, talk, nav drawer). ?earlyUi=1 restores the old eager fetch.
+function uiArtReady() { return document.documentElement.classList.contains("lc-ui-art"); }
+function earlyUiArt() { try { return /(?:^|[?&])earlyUi=1(?:&|$)/.test(location.search); } catch { return false; } }
+function deferSrc(src) { const s = String(src || ""); return (uiArtReady() ? "src=\"" : "data-lc-defer=\"") + s + "\""; }
+function enableUiArt() {
+  if (uiArtReady()) return;
+  document.documentElement.classList.add("lc-ui-art");
+  if (typeof paintMarks === "function" && document.querySelector("#world .marks")) paintMarks();
+  document.querySelectorAll("img[data-lc-defer]").forEach((img) => { const s = img.getAttribute("data-lc-defer"); if (s && !img.getAttribute("src")) img.src = s; });
+  loadVillagers();
+  try { geoKick(); } catch {}
 }
 function cut(src) { return String(src || "").replace(/\.(png|jpg)$/, "-cut.png"); }
 function applyCamera() {
@@ -2263,6 +2278,7 @@ function applyCamera() {
   }
   if (pin) pin.style.opacity = lift > 0.35 ? 0 : 1;
   el.classList.toggle("avatar3d", !!(gl3d.full && gl3d.stats && gl3d.stats.avatar3d)); // 3D torch light replaces the DOM torch glow (it washed out the avatar)
+  if (gl3d.full && gl3d.stats && gl3d.stats.avatar3d) enableUiArt();
   placeSprites(el, cam, me);
   // World scale for the close view: px per metre, so a 1.8 m figure is ~22% of the screen at zoom 18.
   // Close view: the player is ~24% of the screen at z18 and grows ~6% per zoom step (chase camera).
@@ -2414,13 +2430,13 @@ function paintMarks() {
   const npcs = spaced.filter((i) => i.kind === "npc").map((i) => {
     const met = state.talks && state.talks[i.data.id];
     const phrase = standingPhrase(i.data);
-    return `<button class="npc bb ${met ? "met" : ""}" data-act="talk" data-id="${i.data.id}" data-mark="${esc((met && met.last) || "")}" title="${esc(phrase || i.data.role)}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><img src="${figureOf(i.data)}" alt="" decoding="async"><small>${esc(i.data.name)}</small></button>`;
+    return `<button class="npc bb ${met ? "met" : ""}" data-act="talk" data-id="${i.data.id}" data-mark="${esc((met && met.last) || "")}" title="${esc(phrase || i.data.role)}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><img ${deferSrc(figureOf(i.data))} alt="" decoding="async"><small>${esc(i.data.name)}</small></button>`;
   }).join("");
   const marks = LENS.map((p) => { const pt = project(p.lat, p.lng, z); return `<button class="node bb" data-act="lens-poi" data-id="${p.id}" style="left:${pt.x + ox}px;top:${pt.y + oy}px"><em></em><small>${esc(p.skin)}</small></button>`; }).join("");
-  const people = others().map((p) => { const pt = project(p.lat, p.lng, z); const who = speakerById(p.id); const fig = figureOf(who) || "assets/npc-friend.webp"; return `<button class="npc folk bb" data-act="talk" data-id="${esc(p.id)}" style="left:${pt.x + ox}px;top:${pt.y + oy}px;--s:${sc}"><img src="${fig}" alt="" decoding="async"><small>${esc(p.name)}</small></button>`; }).join("");
+  const people = others().map((p) => { const pt = project(p.lat, p.lng, z); const who = speakerById(p.id); const fig = figureOf(who) || "assets/npc-friend.webp"; return `<button class="npc folk bb" data-act="talk" data-id="${esc(p.id)}" style="left:${pt.x + ox}px;top:${pt.y + oy}px;--s:${sc}"><img ${deferSrc(fig)} alt="" decoding="async"><small>${esc(p.name)}</small></button>`; }).join("");
   const extra = [...EXTRA_MARKS.values()].map((m) => { const pt = project(m.lat, m.lng, z); return `<span class="extra-mark bb ${esc(m.className || "")}" data-kind="${esc(m.kind || "")}" data-mark-id="${esc(m.id)}" aria-hidden="true" style="left:${pt.x + ox}px;top:${pt.y + oy}px;--s:${sc}"><i></i></span>`; }).join("");
   const me = planePoint(stand().lat, stand().lng);
-  el.querySelector(".marks").innerHTML = `${houses}${caches}${hordes}${life}${npcs}${people}${extra}<i class="range" data-range style="left:${me.x}px;top:${me.y}px"></i><span class="player-pin char bb" data-pin data-cls="${esc(state.className || "Pathfinder")}" style="left:${me.x}px;top:${me.y}px"><img class="fig" src="${charArt(state.className, state.level, state.gender)}" alt=""><small>${esc(state.name)}</small></span>${marks}`;
+  el.querySelector(".marks").innerHTML = `${houses}${caches}${hordes}${life}${npcs}${people}${extra}<i class="range" data-range style="left:${me.x}px;top:${me.y}px"></i><span class="player-pin char bb" data-pin data-cls="${esc(state.className || "Pathfinder")}" style="left:${me.x}px;top:${me.y}px"><img class="fig" ${deferSrc(charArt(state.className, state.level, state.gender))} alt=""><small>${esc(state.name)}</small></span>${marks}`;
   buildSprites(el);
 }
 // Lily: minimal generic map markers (STALKERS-SPEC hook 2). Used only when Map Bot's LifeCraftMap has no addMarker of its own.
@@ -2609,7 +2625,7 @@ function viewArmory() {
   return `<section class="armory">
     <div class="panel">
       <div class="eyebrow">DRESS THE PATH</div>
-      <img class="char-portrait armory-portrait" data-cls="${esc(state.className || "")}" src="${portrait()}" alt="${esc(state.className || "")} figure">
+      <img class="char-portrait armory-portrait" data-cls="${esc(state.className || "")}" ${deferSrc(portrait())} alt="${esc(state.className || "")} figure">
       <h2>${esc(build)}</h2>
       <p>${statLine()}. Stats change the look of the build and tint a matching pillar. They never reduce a mismatched action, and they are not a diagnosis.</p>
       <div class="doll">${worn}${jewels}${sockets}</div>
@@ -2881,6 +2897,7 @@ function openAr(id) {
   const p = placeLens().find((item) => item.id === id) || placeLens()[0];
   const modal = document.getElementById("modal");
   modal.hidden = false;
+  enableUiArt();
   modal.innerHTML = `<div class="ar"><video autoplay playsinline muted></video><img src="${portrait()}" alt=""><div class="ar-card"><b>${p.skin}</b><span>${p.distance} m · ${p.cache}</span><div class="actions"><button class="ghost" data-act="close">Skip</button><button class="primary" data-act="claim-ar" data-id="${p.id}">Claim the cache</button></div></div></div>`;
   const video = modal.querySelector("video");
   if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
@@ -2909,7 +2926,7 @@ function viewSanctum() {
       </div>
       <aside class="figure-card ${glow()}">
         <div class="vials"><b>WILLPOWER</b><b>FOCUS</b></div>
-        <img class="char-portrait" data-cls="${esc(state.className || "")}" src="${portrait()}" alt="${esc(state.className || "Traveler")} figure" />
+        <img class="char-portrait" data-cls="${esc(state.className || "")}" ${deferSrc(portrait())} alt="${esc(state.className || "Traveler")} figure" />
         <div class="chip">ARMORY · COSMETIC</div>
         <div class="gear-row">${["head", "chest", "weapon"].map((slot) => {
           const item = GEAR.find((g) => g.id === state.equipped[slot]);
@@ -2927,7 +2944,7 @@ function viewSanctum() {
     <section class="panel voices">
       <div class="board-head"><div><div class="eyebrow">VOICES</div><h2>People in the hall</h2></div></div>
       <p class="note">Tap a name. Each line says what it changes: a quest, a memory, or nothing. Stepping back takes nothing.</p>
-      <div class="voice-row">${roster().map((npc) => `<button class="voice" data-act="talk" data-id="${npc.id}"><img class="hall-npc" src="${hallArt(npc)}" alt="" loading="lazy" decoding="async"><span><b>${esc(npc.name)}</b><small>${esc(npc.role)}${standingPhrase(npc) ? " · " + esc(standingPhrase(npc)) : ""}</small></span></button>`).join("")}</div>
+      <div class="voice-row">${roster().map((npc) => `<button class="voice" data-act="talk" data-id="${npc.id}"><img class="hall-npc" ${deferSrc(hallArt(npc))} alt="" loading="lazy" decoding="async"><span><b>${esc(npc.name)}</b><small>${esc(npc.role)}${standingPhrase(npc) ? " · " + esc(standingPhrase(npc)) : ""}</small></span></button>`).join("")}</div>
     </section>
     <section class="panel">
       <div class="board-head"><div><div class="eyebrow">ACTIVE BOARD</div><h2>Your quests</h2></div><div class="actions"><button class="ghost" data-act="offer">Another start</button><button class="primary" data-act="forge">+ Forge a quest</button></div></div>
@@ -3001,7 +3018,7 @@ function viewProfile() {
   const counts = Object.fromEntries(PILLARS.map((p) => [p, state.history.filter((h) => h.pillar === p).length]));
   return `<section class="panel compact-head"><div class="eyebrow">THE PLAYER</div><h2>Profile</h2></section>
     <div class="profile-grid">
-      <section class="identity panel"><div class="eyebrow">PATHFINDER PROFILE</div><div class="who"><img class="char-portrait profile-portrait" data-cls="${esc(state.className || "")}" src="${portrait()}" alt="${esc(state.className || "")} figure"><div class="lvl">${initials(state.name)}</div><div><strong>${esc(state.name)}</strong><br><span>Level ${state.level} ${esc(state.title)} · built through real actions</span></div></div>
+      <section class="identity panel"><div class="eyebrow">PATHFINDER PROFILE</div><div class="who"><img class="char-portrait profile-portrait" data-cls="${esc(state.className || "")}" ${deferSrc(portrait())} alt="${esc(state.className || "")} figure"><div class="lvl">${initials(state.name)}</div><div><strong>${esc(state.name)}</strong><br><span>Level ${state.level} ${esc(state.title)} · built through real actions</span></div></div>
         <div class="counts"><div><strong>${state.history.length}</strong><span>CLEARED</span></div><div><strong>${wins()}</strong><span>MOMENTUM</span></div><div><strong>${state.skills.length}</strong><span>SKILLS</span></div></div></section>
       <section class="panel"><div class="eyebrow">YOUR BALANCE</div><div class="balance">${PILLARS.map((p) => `<article><header><span>${p}</span></header><strong>${counts[p] || 0}</strong><span class="tag">quests cleared</span><i style="width:${Math.min(100, (counts[p] || 0) * 30)}%;background:var(--${p.toLowerCase()})"></i></article>`).join("")}</div></section>
     </div>
@@ -3184,7 +3201,7 @@ function onClick(e) {
   if (act === "sim-step") { simStep(id); return; } // movement pad: every player
   if (act === "dock") {
     if (id === "map") { sheetOpen(false); return; }
-    if (id === "menu") { document.body.classList.toggle("drawer-open"); return; }
+    if (id === "menu") { document.body.classList.toggle("drawer-open"); if (document.body.classList.contains("drawer-open")) enableUiArt(); return; }
     ui.view = id; location.hash = id; sheetOpen(true);
   }
   if (act === "zoom") { setZoom(world.zoom + (id === "in" ? 1 : -1)); return; }
@@ -3672,9 +3689,22 @@ function paintDev() {
 paintDev();
 buildShell();
 geoInit();
+if (earlyUiArt()) document.documentElement.classList.add("lc-ui-art"); // before first render, so CSS ground art and portraits fetch like they used to
 render();
 stride();
-(window.lcAfterBoot || ((f) => setTimeout(f, 0)))(loadVillagers); // Lily: villager art after boot; figureOf() falls back to class art until then
+if (earlyUiArt()) enableUiArt();
+else {
+  (window.lcAfterBoot || ((f) => setTimeout(f, 0)))(function () {
+    // 2D-first start: the ground overlay and marks are on screen, and we are not heading into 3D.
+    setTimeout(function () {
+      if (uiArtReady()) return;
+      const z = (typeof world !== "undefined" && world.zoom) || 16;
+      const going3d = typeof gl3d !== "undefined" && (gl3d.loading || gl3d.mod || gl3d.full || (typeof geo !== "undefined" && geo.pitch > 1) || z >= 18);
+      if (!going3d) enableUiArt();
+    }, 1200);
+  });
+  setTimeout(function () { try { enableUiArt(); } catch {} }, 15000);
+}
 if (!state.begun) openCreate();
 else if (!state.toured && !location.hash) openTour(0);
 if (location.hash === "#forge") openForge();
