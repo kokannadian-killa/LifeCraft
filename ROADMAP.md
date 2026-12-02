@@ -1,0 +1,66 @@
+# LifeCraft roadmap and known issues
+
+Status as of 1 Dec 2026, written from the repo, `docs/MASTER-CHECKLIST.md` (canonical feature list) and the latest QA/perf handoffs. The owner may reorder this list; ask in a PR or Issue if unsure. Rules for working on it are in `AGENTS.md`.
+
+Current state: the web build is feature-complete for the local Sanctum loop (classes, gear to L100, runes/rings/torcs, quests, caches, hordes, turn battle with no loss, guilds, haunts, stalkers, 3D map with 2.5D sprites). Core e2e is 33/33. Remaining work is **stability, performance, polish, art wiring and the native/engine track**, not new game ideas.
+
+## Priorities, in order
+
+### P0: Keep the game stable and honest (always first)
+- Fix crashes, JS errors, 404s and broken flows in the current build. Reproduce first, add a test where practical.
+- Never regress the guarantees: no loss of XP/gold/level/gear (inactivity, declined quest, lost battle); manual record beside sensors; no pay-to-win.
+- Keep all suites green on an idle machine. Reference counts from the last full runs (Oct-Nov 2026): e2e 33, haunts 31, battle 115, modals 55, audio 15, classes-dev 28, spawns 53, story 44, map 116 (e2e-map).
+
+### P1: Phone performance and smoothness
+- **Time-to-playable on phone** (profile: 4x CPU, Fast 4G, 390x844 DPR3, spot `lee_ridge`, cold; `tools/perf/loadprofile.py`, see `tools/perf/LOAD-PROFILE.md`): about 7.5 s median on a quiet machine after r16 (was about 8.7 s). Goal: stay at or below about 7.5 s and push lower. Latest UI-image deferral (about 1.4 MB moved after first playable) measured about 8.7 s on a busy machine; re-measure on an idle one.
+- **Draw calls**: mobile about 34-37 (cap 60). Desktop e2e was about 88 before the 2-per-mesh variant batching and has **not been re-measured**; re-measure and record.
+- **Perf gate**: the gate against the earlier baseline was skipped (machine load too high). Rerun on an idle machine (load below 1) with alternating A/B runs; small deltas under about 10% on a busy machine are noise.
+- Downtown GL buffer growth (+13% to +31% in earlier rounds) is unexplained; investigate before adding more map content.
+- Street-draw delay on the map has not been profiled.
+
+### P2: Test and QA hygiene
+- **Renderer crashes ("Target crashed")** in the sprites and buildings25d suites and some map runs on an overloaded or low-RAM machine. Not a regression, but reduce memory use if possible (smaller viewport, fewer simultaneous pages) so the suites run reliably; never report a crash as a pass.
+- **Stale visual baselines**: `tools/visual` baselines predate the class art (Wanderer). Regenerate with `--update` **on an idle machine only**, review the diffs by eye (known diffs: HUD, snow, avatar frame, tree sway), and attach them to the PR.
+- Re-run the Rust fixture on the authoring machine and add Rust unit tests (`cargo test`).
+- Decide and document: sensors "where possible, manual fallback" (current rule) versus an older "sensors only" note. **Owner decision pending; until then manual record always stays.**
+
+### P3: Art wiring and polish (add, never replace)
+- Wire the PBR texture sets in `art/textures` (cobblestone, dead grass, dirt path, marsh water, mossy stone wall, plank wall, shingle and thatch roof, boarded and candlelit windows) into `realm3d.js` in place of the procedural CanvasTextures. Fence, hedge, bark, ground, sidewalk and road sets are still missing.
+- Per-overlay (Lucifer / Beelzebub / Leviathan / Asmodeus) texture or tint variants on the map.
+- Check v26/v27 buildings and trees inside a live three.js scene.
+- Avatar back view is too dark; Moss/Warden lack 3/4 and back views; Leviathan lacks a side view.
+- Haunt FX not built: ghost wagon, red eyes, dust (only the wisp is usable).
+- Unique armor art for every level band (not only 10/50/100); 3D paper doll and animated equip; animated idle/strike/guard; sound bed beyond the chime; store icon set and feature graphic.
+- Any new art must follow the painted 2.5D style in `AGENTS.md` and arrive as new versioned files.
+
+### P4: Gameplay completion (from the master checklist, still open)
+- Random spawns for hordes, chests and caches (in progress).
+- Crafting recipes and materials.
+- Server-assigned daily/weekly reset; main story campaign and life goals.
+- Two phones seeing each other on one map; guild territory on a real map.
+- Accounts and cloud save; real guild membership on a server.
+
+### P5: Native engine track and release (owner-led, do not start unasked)
+- Order from the checklist: freeze the rules oracle (`engine.js` / `engine.rs`) and export the gear catalog; rename the two borrowed boss titles flagged in the checklist; open **one** engine project (Unity is the written path, Unreal only if that choice changes; never both); port rules and prove them against fixtures before any new screen; rebuild Sanctum, armory, world and battle with the existing art; player builds for Android, Windows, macOS; then accounts, release signing, store listing.
+- Android is a debug APK, Windows is unsigned, macOS is not notarized.
+
+### Not current features (do not build unasked)
+Autonomous companion that lives while you're away, wearable EEG/HRV spell casting, world boss from aggregated biometrics, generative weekly saga, physical loot lockers, companion corruption / absence penalties / Shadow Self nemesis as a punishment, real-money gems and receipt checks, creator marketplace. Items marked "Stays out" in the checklist stay out for good.
+
+## Known issues (summary)
+| Issue | Area | Notes |
+|---|---|---|
+| Chromium "Target crashed" under load | tests | Environment (OOM on busy box), not an assertion failure. Rerun idle. |
+| Visual baselines stale | tests/visual | Predate class art; update only on idle machine. |
+| Perf gate skipped | perf | Needs idle rerun with A/B. |
+| Desktop draw calls not re-measured | perf | After 2-per-mesh batching. |
+| Phone time-to-playable about 7.5 s (quiet) / about 8.7 s (busy) | perf | Target at or below about 7.5 s. |
+| Downtown GL buffer growth | perf | Unexplained. |
+| Street-draw delay | map | Not profiled. |
+| Procedural textures still in `realm3d.js` | art | PBR sets not wired. |
+| Missing views/FX (avatar back too dark, Moss/Warden views, Leviathan side, haunt FX) | art | See P3. |
+| Sensors-only vs manual-fallback wording conflict | design | Owner decision pending. |
+| No cargo tests for the Rust hall | native | Open. |
+| `tools/diag/*.jsonl` logs pile up in working copies | repo hygiene | Don't commit them. |
+
+Core tests currently pass (e2e 33/33). Add new findings here via a PR.
