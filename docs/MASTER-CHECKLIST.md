@@ -118,7 +118,7 @@ Rust, Android, Windows, and macOS host the same Sanctum. A feature that is done 
 
 ## 7. World, Lens, hordes, and battle
 
-- [x] Horadric Lens with a dark-land stain.
+- [x] Field Lens with a dark-land stain.
 - [x] Sixteen cottages on the field.
 - [x] Six loot caches you can walk up to.
 - [x] Four hordes: Ash Walkers, Bone File, Iron Shades, Moss Court.
@@ -182,7 +182,7 @@ During the integration:
 - [ ] A. Freeze engine.js and engine.rs as oracle-1.
 - [ ] A. Export GEAR to catalog.json.
 - [ ] A. Write oracle-fixtures.json.
-- [ ] A. Rename Horadric Ossuary and Horadric King before export.
+- [x] A. Rename leftover Necromancer set titles to original names (Sanctum Ossuary / Bone Unbroken) before export.
 - [ ] B. Create the Unity 6 URP project, bundle com.lifecraft.sanctum.
 - [ ] B. Folders, Input System, no ads, no loot-box SDK.
 - [ ] C. Port the rules as pure C# with no UnityEngine references.
