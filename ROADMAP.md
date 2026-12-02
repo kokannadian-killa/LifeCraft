@@ -41,7 +41,7 @@ Current state: the web build is feature-complete for the local Sanctum loop (cla
 - Accounts and cloud save; real guild membership on a server.
 
 ### P5: Native engine track and release (owner-led, do not start unasked)
-- Order from the checklist: freeze the rules oracle (`engine.js` / `engine.rs`) and export the gear catalog; rename the two borrowed boss titles flagged in the checklist; open **one** engine project (Unity is the written path, Unreal only if that choice changes; never both); port rules and prove them against fixtures before any new screen; rebuild Sanctum, armory, world and battle with the existing art; player builds for Android, Windows, macOS; then accounts, release signing, store listing.
+- Order from the checklist: freeze the rules oracle (`engine.js` / `engine.rs`) and export the gear catalog; leftover Necromancer set titles now use original names (Sanctum Ossuary / Bone Unbroken); open **one** engine project (Unity is the written path, Unreal only if that choice changes; never both); port rules and prove them against fixtures before any new screen; rebuild Sanctum, armory, world and battle with the existing art; player builds for Android, Windows, macOS; then accounts, release signing, store listing.
 - Android is a debug APK, Windows is unsigned, macOS is not notarized.
 
 ### Not current features (do not build unasked)

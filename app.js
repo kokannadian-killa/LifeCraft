@@ -177,6 +177,7 @@ function load() {
     next.friends = next.friends || [];
     next.guildId = next.guildId || "";
     next.playerId = next.playerId || ("p" + Math.random().toString(36).slice(2, 8));
+    if (LifeCraftEngine.refreshCatalogNames) LifeCraftEngine.refreshCatalogNames(next);
     return next;
   } catch { return defaultState(); }
 }

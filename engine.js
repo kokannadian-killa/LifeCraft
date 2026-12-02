@@ -12,7 +12,7 @@ const LifeCraftEngine = (() => {
   };
   const SLOTS = ["head", "chest", "hands", "weapon", "feet", "relic"];
   const LADDERS = {
-    Necromancer: { skill: "sight", stat: "Sight", side: "Craft", rune: "assets/rune-sight-sm.webp", imgs: { head: "assets/necro-shroud.jpg", chest: ["assets/necro-l10.jpg", "assets/necro-l50.jpg", "assets/necro-l100.jpg"], hands: "assets/necro-hands.jpg", weapon: "assets/necro-lantern.jpg", feet: "assets/necro-feet.jpg", relic: "assets/necro-relic.jpg" }, titles: ["Ash Thread", "Grave Shroud", "Mourning Veil", "Cold Phylactery", "Rune Ossuary", "Last Candle", "Magenta Reliquary", "Horadric Ossuary", "Bone Choir", "Horadric King"] },
+    Necromancer: { skill: "sight", stat: "Sight", side: "Craft", rune: "assets/rune-sight-sm.webp", imgs: { head: "assets/necro-shroud.jpg", chest: ["assets/necro-l10.jpg", "assets/necro-l50.jpg", "assets/necro-l100.jpg"], hands: "assets/necro-hands.jpg", weapon: "assets/necro-lantern.jpg", feet: "assets/necro-feet.jpg", relic: "assets/necro-relic.jpg" }, titles: ["Ash Thread", "Grave Shroud", "Mourning Veil", "Cold Phylactery", "Rune Ossuary", "Last Candle", "Magenta Reliquary", "Sanctum Ossuary", "Bone Choir", "Bone Unbroken"] },
     Sorcerer: { skill: "sight", stat: "Sight", side: "Craft", rune: "assets/rune-sight-sm.webp", imgs: { head: "assets/sorc-crown.jpg", chest: ["assets/sorc-l10.jpg", "assets/sorc-l50.jpg", "assets/sorc-l100.jpg"], hands: "assets/sorc-hands.jpg", weapon: "assets/sorc-staff.jpg", feet: "assets/sorc-feet.jpg", relic: "assets/sorc-relic.jpg" }, titles: ["Spark Band", "Storm Crown", "Storm Robe", "Tempest Clasp", "Azure Mantle", "Orb Cage", "Sovereign Circuit", "Eye of the Gale", "Storm Emperor", "Eye Unbroken"] },
     Assassin: { skill: "will", stat: "Craft", side: "Might", rune: "assets/rune-will-sm.webp", imgs: { head: "assets/sin-hood.jpg", chest: ["assets/sin-l10.jpg", "assets/sin-l50.jpg", "assets/sin-l100.jpg"], hands: "assets/sin-hands.jpg", weapon: "assets/sin-daggers.jpg", feet: "assets/sin-feet.jpg", relic: "assets/sin-relic.jpg" }, titles: ["Soft Step", "Shadow Hood", "Silent Wrap", "Night Latch", "Ink Mantle", "Second Fang", "Black Oath", "Unseen Crown", "Unseen Plate", "Final Stitch"] },
     Barbarian: { skill: "roots", stat: "Might", side: "Ward", rune: "assets/rune-roots-sm.webp", imgs: { head: "assets/barb-helm.jpg", chest: ["assets/barb-l10.jpg", "assets/barb-l50.jpg", "assets/barb-l100.jpg"], hands: "assets/barb-hands.jpg", weapon: "assets/barb-axe.jpg", feet: "assets/barb-feet.jpg", relic: "assets/barb-relic.jpg" }, titles: ["Hide Wrap", "Horned Rage Helm", "Fur Harness", "Iron Pauldron", "Rage Mantle", "Split Axe", "War Collar", "Last Horn", "War Horn", "Last Hide"] },
@@ -401,6 +401,21 @@ const LifeCraftEngine = (() => {
     return { success: true, updatedUser: next, gear };
   }
 
-  return { xpToNext, completeQuest, onComplete, spendTalent, equip, unequip, canWear, openChest, generateLoot, offerStarts, choose, setAside, claimGear, totals, GEAR, CLASSES, RUNES };
+  // Catalog titles can change (e.g. a rename); saves key gear by id, not by name.
+  // Refresh stored display names from the catalog so an old title never hides or drops a piece.
+  function refreshCatalogNames(user) {
+    if (!user) return user;
+    const rename = (item) => {
+      if (!item) return;
+      const id = item.baseItemID || item.id;
+      const gear = id && GEAR.find((g) => g.id === id);
+      if (gear && gear.name) item.name = gear.name;
+    };
+    Object.values(user.gearItems || {}).forEach(rename);
+    (user.inventory || []).forEach(rename);
+    return user;
+  }
+
+  return { xpToNext, completeQuest, onComplete, spendTalent, equip, unequip, canWear, openChest, generateLoot, offerStarts, choose, setAside, claimGear, refreshCatalogNames, totals, GEAR, CLASSES, RUNES };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = LifeCraftEngine;
