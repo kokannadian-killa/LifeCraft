@@ -1,8 +1,9 @@
 import json
+from lc_testpaths import SHOTS
 from playwright.sync_api import sync_playwright
 import os; U=os.environ.get('LC_URL','http://localhost:8765/').rstrip('/')+'/'  # serve this folder, or LC_URL=https://dev3.lifecraft.world/
 from PIL import Image, ImageDraw, ImageFont
-S='/workspace/lifecraft/shots/'; R=[]; errs=[]
+S=SHOTS; R=[]; errs=[]
 def ok(n,c,i=''): R.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n, i)
 CL=["Necromancer","Sorcerer","Assassin","Barbarian","Holy Knight"]
 def st(pg): return json.loads(pg.evaluate("localStorage.getItem('lifecraft.v1.sanctum')"))

@@ -20,7 +20,14 @@ def clear_modal(pg):
 
 
 import json as _json, re as _re, urllib.parse as _up
-_FIX = {k: _json.load(open(f'fixtures/overpass-{k}.json')) for k in ('leeridge', 'london')}
+from lc_testpaths import find_fixtures as _find_fixtures, SHOTS
+_FIXDIR = _find_fixtures('leeridge', 'london')
+if not _FIXDIR:
+    # The OSM fixtures are large and gitignored. Without them this suite cannot run offline, so skip rather than crash.
+    print('SKIP tests-e2e-map.py: fixtures/overpass-leeridge.json and overpass-london.json not found. '
+          'Copy them into ./fixtures/ or set LC_FIXTURES=<dir>.')
+    raise SystemExit(0)
+_FIX = {k: _json.load(open(os.path.join(_FIXDIR, f'overpass-{k}.json'))) for k in ('leeridge', 'london')}
 def realm_route(r):
     body = _up.unquote_plus(r.request.post_data or '')
     m = _re.search(r'\(([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)\)', body)
@@ -63,7 +70,7 @@ with sync_playwright() as p:
     wr = pg.evaluate("(()=>{const r=document.getElementById('world').getBoundingClientRect();return [r.x,r.y,r.width,r.height]})()")
     ok('mobile: map fills the viewport', wr[0] <= 1 and wr[1] <= 1 and wr[2] >= 389 and wr[3] >= 780, wr)
     ok('mobile: bottom dock visible', pg.is_visible('#dock'))
-    pg.screenshot(path='shots/map-mobile-default.png')
+    pg.screenshot(path=SHOTS+'map-mobile-default.png')
 
     def pin_center():
         return pg.evaluate("(()=>{const p=document.querySelector('[data-pin]').getBoundingClientRect(),w=document.getElementById('world').getBoundingClientRect();return [p.x+p.width/2-w.x,p.y+p.height-w.y]})()")
@@ -107,7 +114,7 @@ with sync_playwright() as p:
     # Dock opens/closes the sheet
     pg.click('#dock [data-act=dock][data-id=sanctum], #dock button:nth-child(2)'); pg.wait_for_timeout(500)
     ok('dock: opens the panel sheet', pg.evaluate("document.body.classList.contains('sheet-open')"))
-    pg.screenshot(path='shots/map-mobile-panel.png')
+    pg.screenshot(path=SHOTS+'map-mobile-panel.png')
     pg.click('#dock button:nth-child(1)'); pg.wait_for_timeout(500)
     ok('dock: map button closes the sheet', not pg.evaluate("document.body.classList.contains('sheet-open')"))
     # Zoom past threshold -> third-person
@@ -142,7 +149,7 @@ with sync_playwright() as p:
     vill = pg.evaluate("[...document.querySelectorAll('#world .sprites .npc img')].map(i=>[i.getAttribute('src'), i.naturalWidth>0, getComputedStyle(i.closest('.sprite')).opacity])")
     ok('villagers: every NPC uses villager art, loaded and fully opaque', len(vill) >= 1 and all(v[0] and v[0].startswith('assets/npc-') and v[1] and v[2] == '1' for v in vill), vill[:3])
     pg.evaluate("document.querySelectorAll('.toast,#toast').forEach(t=>t.hidden=true)")
-    pg.screenshot(path='shots/npc-villagers.png')
+    pg.screenshot(path=SHOTS+'npc-villagers.png')
     ok('3D scale: NPCs are player height (1.8 m x k)', npcs and all(abs(x['ih'] - 1.8*u*x['k']) < 3 for x in npcs), [(round(x['ih']), round(1.8*u*x['k'])) for x in npcs][:3])
     ch = [x for x in sp if 'field-cache' in x['cls']]; hs = [x for x in sp if 'cottage' in x['cls']]
     ok('3D scale: chests knee-to-waist (~0.8 m), houses several times taller', all(abs(x['ih'] - 0.8*u*x['k']) < 3 for x in ch) and all(abs(x['ih'] - 5.5*u*x['k']) < 4 for x in hs), (len(ch), len(hs)))
@@ -157,7 +164,7 @@ with sync_playwright() as p:
     if tgt:
         pass
     pg.evaluate("document.querySelectorAll('.toast,#toast').forEach(t=>t.hidden=true)")
-    pg.screenshot(path='shots/map-mobile-3d.png')
+    pg.screenshot(path=SHOTS+'map-mobile-3d.png')
     try: pg.wait_for_function("() => { const a=[...document.querySelectorAll('#world .marks .npc.folk img')]; return a.length>=2 && a.every(i => (i.getAttribute('src')||'').includes('npc-')); }", timeout=8000, polling=200)
     except Exception: pass
     folk = pg.evaluate("[...document.querySelectorAll('#world .marks .npc.folk img')].map(i=>i.getAttribute('src'))")
@@ -169,7 +176,7 @@ with sync_playwright() as p:
     ok('dialogue shows the villager figure', 'npc-sera' in dl[0] and dl[1] > 120, dl[:2])
     ok('choice lines in plain language', 'What happens' in dl[2] and 'Consequence' not in dl[2], dl[2][:80])
     pg.evaluate("document.querySelectorAll('.toast,#toast').forEach(t=>t.hidden=true)")
-    pg.screenshot(path='shots/npc-dialogue.png')
+    pg.screenshot(path=SHOTS+'npc-dialogue.png')
     pg.evaluate("document.getElementById('modal').hidden=true")
     pg.evaluate('setZoom(16)'); settle(pg)
     st = pg.evaluate("[document.getElementById('world').classList.contains('third'), geo.pitch]")
@@ -234,11 +241,11 @@ with sync_playwright() as p:
     s2 = pg.evaluate('stand()'); ok('dev: arrow key walks east', s2['lng'] > s1['lng'])
     pg.goto(URL + '?dev=0'); pg.wait_for_timeout(600)
     pg.evaluate("sheetOpen(false)"); pg.wait_for_timeout(300)
-    pg.screenshot(path='shots/map-desktop.png')
+    pg.screenshot(path=SHOTS+'map-desktop.png')
     pg.evaluate("sheetOpen(true)"); pg.wait_for_timeout(500)
     ch = pg.evaluate("(()=>{const a=document.querySelector('#world .world-chrome').getBoundingClientRect(),p=document.getElementById('pane').getBoundingClientRect();return [a.right,p.left]})()")
     ok('desktop: map controls not under the side pane', ch[0] <= ch[1] + 1, ch)
-    pg.screenshot(path='shots/map-desktop-panel.png')
+    pg.screenshot(path=SHOTS+'map-desktop-panel.png')
     c.close()
 
     # 4. Realm overlay from real OSM features: Lee Ridge Road (Mill Woods) and London
@@ -261,21 +268,21 @@ with sync_playwright() as p:
         ok(f'realm {tag}: street names can be hidden', pg.evaluate("document.querySelectorAll('#world .realm text.rl').length") == 0)
         pg.click('#world [data-act=street-names]'); pg.wait_for_timeout(600)
         pg.evaluate("document.querySelectorAll('.toast,#toast').forEach(t=>t.hidden=true)")
-        if tag == 'leeridge': pg.screenshot(path='shots/map-overlay-flat.png')
-        else: pg.screenshot(path='shots/map-overlay-flat-london.png')
+        if tag == 'leeridge': pg.screenshot(path=SHOTS+'map-overlay-flat.png')
+        else: pg.screenshot(path=SHOTS+'map-overlay-flat-london.png')
         pg.evaluate('setZoom(18)'); pg.wait_for_timeout(2000)
         pg.wait_for_function("gl3d.full && gl3d.stats", timeout=90000, polling=300)
         hs = pg.evaluate("gl3d.stats")
         ok(f'realm {tag}: houses stand up in 3D (WebGL extrusions)', hs['houses'] >= 3, hs)
         if tag == 'leeridge':
             pg.evaluate("document.querySelectorAll('.toast,#toast').forEach(t=>t.hidden=true)")
-            pg.screenshot(path='shots/map-overlay-3d.png')
+            pg.screenshot(path=SHOTS+'map-overlay-3d.png')
         c.close()
     # Desktop overlay
     c = b.new_context(viewport={'width': 1366, 'height': 860}, geolocation={'latitude': 53.46739, 'longitude': -113.44159}, permissions=['geolocation'])
     c.route('**/api/interpreter', realm_route)
     pg = c.new_page(); boot(pg); pg.wait_for_timeout(9000); pg.evaluate('setZoom(17)'); pg.wait_for_timeout(1500)
-    pg.screenshot(path='shots/map-overlay-desktop.png'); c.close()
+    pg.screenshot(path=SHOTS+'map-overlay-desktop.png'); c.close()
     # Fallback: proxy + Overpass unreachable outside the bundled area (Calgary: Edmonton cells are bundled since nov19) -> basic map + note, no errors
     c = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, geolocation={'latitude': 51.0447, 'longitude': -114.0719}, permissions=['geolocation'])
     c.route('**/api/interpreter', lambda r: r.abort()); c.route('**/api/osm*', lambda r: r.abort())
@@ -313,7 +320,7 @@ with sync_playwright() as p:
     # Chase camera (headless renders slowly, so wait for the camera animation to settle rather than a fixed time)
     def settle(pg, t=60000):
         pg.wait_for_function("!geo.raf && !geo.walk", timeout=t, polling=150); pg.wait_for_timeout(200)
-    for vw, vh, mob, shot in ((390, 844, True, 'shots/map-chase-cam.png'), (1366, 860, False, 'shots/map-chase-cam-desktop.png')):
+    for vw, vh, mob, shot in ((390, 844, True, SHOTS+'map-chase-cam.png'), (1366, 860, False, SHOTS+'map-chase-cam-desktop.png')):
         fresh(); c = b.new_context(viewport={'width': vw, 'height': vh}, is_mobile=mob, has_touch=mob, geolocation={'latitude': 53.46739, 'longitude': -113.44159}, permissions=['geolocation'])
         c.route('**/api/osm*', osm); c.route('**/api/interpreter', realm_route)
         pg = c.new_page(); pg.on('pageerror', lambda e: ERR.append(str(e)))
@@ -397,9 +404,9 @@ with sync_playwright() as p:
         ok(f'3D realm {tag}: player back view kept at life size', 0.18 <= hr[0] <= 0.3 and ('back-' in hr[1] or '/views/back/' in hr[1]), hr)  # 1e8ba4db: the DOM hero uses the class sprite's own back view
         pg.evaluate("document.querySelectorAll('.toast,#toast').forEach(t=>t.hidden=true)")
         clear_modal(pg); pg.evaluate("document.getElementById('modal').hidden=true")
-        pg.screenshot(path=f'shots/map3d-after-{tag}.png')
+        pg.screenshot(path=SHOTS+f'map3d-after-{tag}.png')
         pg.evaluate("setZoom(20)"); pg.wait_for_function("gl3d.full && !geo.raf", timeout=90000, polling=300); pg.wait_for_timeout(500)
-        pg.screenshot(path=f'shots/map3d-after-{tag}-z20.png')
+        pg.screenshot(path=SHOTS+f'map3d-after-{tag}-z20.png')
         # tap-to-move on the 3D ground still lands on the ground ahead of the player (free mode)
         pg.evaluate("setZoom(16)"); pg.wait_for_function("!geo.raf && geo.pitch < 1", timeout=60000, polling=300)
         back = pg.evaluate("[document.getElementById('world').classList.contains('gl-on'), getComputedStyle(document.querySelector('#world .ground')).visibility, getComputedStyle(document.querySelector('#world .ground')).display]")
@@ -415,7 +422,7 @@ with sync_playwright() as p:
     ok('intro: fullscreen overlay with the film over the app', st and st[0] == 390 and st[1] == 844 and 'intro-720.mp4' in st[3], st)
     ok('intro: autoplay with sound tried; blocked -> Tap to begin', st and st[4] is False and st[5] and st[7] == 'blocked', st)
     ok('intro: Skip shown for everyone', st and st[6])
-    pg.screenshot(path='shots/intro.png')
+    pg.screenshot(path=SHOTS+'intro.png')
     pg.evaluate("HTMLMediaElement.prototype.play=function(){return Promise.resolve()}")
     pg.click('#intro .intro-begin'); pg.wait_for_timeout(300)
     ok('intro: tap starts playback with sound', pg.evaluate("[document.getElementById('intro').dataset.state, document.querySelector('#intro video').muted]") == ['playing', False])

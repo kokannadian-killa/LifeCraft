@@ -1,7 +1,8 @@
 """2.5D buildings / trees (ArtBot v27): OSM type mapping, swap to instanced billboards, depth-only footprint boxes,
 CPU occlusion still on, views by camera angle. Run: ../.venv/bin/python tests-buildings25d.py (from the worktree)."""
 import sys, time, json
-sys.path.insert(0, '/workspace/lifecraft/tools/geo-harness')
+from lc_testpaths import HARNESS, SHOTS
+sys.path.insert(0, HARNESS)
 import harness; from harness import GeoGame, serve, SPOTS
 harness.FIXTURE_DIRS.insert(0, harness.ROOT / 'fixtures/mapbot')
 import os; WEB = os.path.dirname(os.path.abspath(__file__)); P = F = 0  # the checkout this test lives in (was the old web-mapbot worktree)
@@ -43,5 +44,5 @@ with serve(WEB) as port:
         st2 = pg.evaluate("(()=>{const h=gl3d.mod.api().R.bbHouses;return h?h.children.reduce((a,m)=>a+m.count,0):-1})()")
         ok('re-bucketed after moving, nothing dropped', st2 == pg.evaluate("gl3d.mod.api().R.stats.bb25.buildings"), st2)
         ok('no page errors', not g.errors, g.errors[:2])
-        pg.screenshot(path='/workspace/lifecraft/shots/round3-buildings25d-lee_ridge.png')
+        pg.screenshot(path=SHOTS+'round3-buildings25d-lee_ridge.png')
 print(f'tests-buildings25d.py: {P} pass / {F} fail'); sys.exit(1 if F else 0)

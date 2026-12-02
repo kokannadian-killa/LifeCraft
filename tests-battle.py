@@ -1,6 +1,7 @@
 # Battle/Horde e2e. Run: python tests-battle.py
 # Uses BASE_URL if set (e.g. BASE_URL=http://localhost:8765); otherwise serves this folder itself on a free port.
 import os, sys, threading, functools, http.server, socketserver
+from lc_testpaths import SHOTS
 from playwright.sync_api import sync_playwright
 errs=[]; res=[]
 BASE=os.environ.get('BASE_URL','').rstrip('/')
@@ -15,6 +16,19 @@ if not BASE:
   BASE=f'http://127.0.0.1:{srv.server_address[1]}'
 print('BASE', BASE)
 def ok(n,c,i=''): res.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n, i)
+# Route handlers can fire twice for one request when the page navigates or closes mid-request (more often on a loaded
+# machine); the second fulfill() raises "Route is already handled" and killed the whole run. Ignore only that error.
+import playwright.sync_api as _pw
+def _safe_route(handler):
+  def wrapped(route):
+    try: return handler(route)
+    except Exception as e:
+      if 'already handled' not in str(e): raise
+  return wrapped
+for _cls in (_pw.Page, _pw.BrowserContext):
+  _orig_route = _cls.route
+  def _route(self, url, handler, *a, _o=_orig_route, **k): return _o(self, url, _safe_route(handler), *a, **k)
+  _cls.route = _route
 with sync_playwright() as p:
   b=p.chromium.launch()
   for vp in [{'width':1366,'height':900},{'width':390,'height':844}]:
@@ -327,7 +341,7 @@ with sync_playwright() as p:
       base=pg.evaluate("new Promise(r=>{let f=0,s=performance.now();function k(n){f++;if(n-s<1500)requestAnimationFrame(k);else r(f/1.5)}requestAnimationFrame(k)})")
       t=pg.evaluate("""new Promise(r=>{let f=0,s=performance.now(),w=0,last=s;function k(n){f++;w=Math.max(w,n-last);last=n;if(n-s<1500)requestAnimationFrame(k);else r({fps:f/1.5,worst:w})}document.querySelector('[data-act=strike]').click();requestAnimationFrame(k)})""")
     t['map_only_fps']=base; ok(tag+' battle animation fps ok (>=20 or >=60% of map alone; headless/shared CPU)', t['fps']>=20 or t['fps']>=0.6*base, t)
-    pg.screenshot(path=f"/workspace/lifecraft/shots/battle-{vp['width']}.png")
+    pg.screenshot(path=SHOTS+f"battle-{vp['width']}.png")
     bsx=pg.evaluate("""(()=>{const st=LCBattle.battleStatsState();return {w:st.wins,l:st.losses,v:st.v,b:st.bosses,r:st.recent.length,xp:st.xp,rare:st.rarest&&st.rarest.rarity,best:st.best}})()""")
     ok(tag+' battle record tracks wins/losses/boss/xp/rarest', bsx['v']==1 and bsx['w']>=2 and bsx['l']>=1 and bsx['b']>=1 and bsx['xp']>0 and bsx['r']>=3 and bsx['rare'] and bsx['best']>=1, bsx)
     mg=pg.evaluate("""(()=>{const keep=state.battleStats;state.battleStats={wins:3,recent:'bad'};const s=LCBattle.battleStatsState();const r={wins:s.wins,losses:s.losses,arr:Array.isArray(s.recent),v:s.v};
