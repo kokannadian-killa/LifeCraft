@@ -140,7 +140,7 @@ Rust, Android, Windows, and macOS host the same Sanctum. A feature that is done 
 - [x] Shared quest progress. No ladder.
 - [x] Mark a friend by name.
 - [~] Market listings with a cash label.
-- [x] Gold buys at half the listed cash price.
+- [x] Stall lists a real-cash price and a separate in-game gold price. The button spends gold only. No card is charged.
 - [ ] A real charge between players.
 - [ ] Accounts, guild membership on a server.
 

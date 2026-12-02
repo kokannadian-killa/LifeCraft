@@ -158,14 +158,15 @@ function load() {
     // First visit: a clean, empty start behind the create sheet (no demo character).
     if (!raw) return blankState();
     const saved = JSON.parse(raw);
-    // Saves from the create flow carry `begun`. Older files used to merge the Alex Mercer
-    // demo (and its wardrobe) underneath. That card is dev-only now: a save without `begun`
-    // starts clean instead of wearing the leftover demo.
-    if (!saved || typeof saved !== "object" || !("begun" in saved)) return blankState();
+    // The base is a clean sheet so the Alex Mercer demo wardrobe is never filled in.
+    // Saved fields always win: a file from before `begun` existed keeps its name, level, and gold.
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) return blankState();
+    const hadBegun = Object.prototype.hasOwnProperty.call(saved, "begun");
     const base = blankState();
     const next = { ...base, ...saved };
     next.equipped = { ...base.equipped, ...(next.equipped || {}) };
     next.owned = Array.isArray(next.owned) ? next.owned : [];
+    if (!hadBegun) next.begun = !!(saved.name && saved.className);
     if (!(Number(next.level) >= 1)) next.level = 1;
     next.runes = next.runes || [];
     next.claims = next.claims || {};
@@ -1085,15 +1086,15 @@ const abyssCache = new Map();
 function abyssTone(r, g, b, x, y) {
   const n = ((x * 13 + y * 7) % 17) - 8;
   const clamp = (v) => Math.max(0, Math.min(255, v));
-  if (b > r + 12 && b > 100 && b > g) return [18, 28, 42];
-  if (g > r + 8 && g > b && g > 90) return [clamp(36 + n), clamp(52 + n / 2), 28];
+  if (b > r + 12 && b > 100 && b > g) return [22, 36, 54];
+  if (g > r + 8 && g > b && g > 90) return [clamp(44 + n), clamp(64 + n / 2), 30];
   const l = (r + g + b) / 3;
-  // Keep a dark-fantasy grade without crushing streets to near-black (the map read as a hole once tiles stained).
-  if (l > 214) return [clamp(118 + n), 86, 58];
-  if (l > 188) return [clamp(96 + n), 72, 50];
-  if (l > 160) return [clamp(78 + n / 2), 60, 44];
-  if (l > 110) return [clamp(64 + n / 3), 52, 40];
-  return [clamp(48 + n / 3), 40, 32];
+  // Land stays clearly lighter than the road casing (about 3:1). The floor is dark, not a black hole.
+  if (l > 214) return [clamp(148 + n), 108, 72];
+  if (l > 188) return [clamp(52 + n), 32, 22];
+  if (l > 160) return [clamp(86 + n / 2), 62, 42];
+  if (l > 110) return [clamp(58 + n / 3), 42, 30];
+  return [clamp(34 + n / 3), 26, 20];
 }
 // Tile staining runs in a Worker (ImageBitmap -> OffscreenCanvas, separable 5x5 box blur = the same clamped 25-tap
 // average, JPEG blob) so map tiles no longer cost ~100 ms of main thread each; the inline path below is the fallback.

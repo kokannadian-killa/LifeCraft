@@ -1784,9 +1784,9 @@ html.lc-ui-art #world .geo-overlay {
   background-image: image-set(url("assets/land-cracks.webp") type("image/webp"), url("assets/land-cracks.jpg") type("image/jpeg")), url("assets/sanctuary-mask.jpg"),
     linear-gradient(108deg, transparent 47%, rgba(255, 84, 24, 0.22) 50%, transparent 53%); /* WebP where image-set type() works, jpg above otherwise */
   background-repeat: repeat, repeat, repeat;
-  /* Multiply of the dark sanctuary mask crushed the street map to black once UI art loaded. */
+  /* Multiply of the dark sanctuary mask crushed the street map. Keep the texture light so land and road casing stay apart. */
   mix-blend-mode: soft-light;
-  opacity: 0.72;
+  opacity: 0.38;
 }
 /* Screen-space atmosphere only (vignette + weather). The ground texture lives in .geo-overlay. */
 #world .abyss { z-index: 2; }

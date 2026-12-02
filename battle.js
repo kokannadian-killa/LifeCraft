@@ -573,7 +573,8 @@ function noviceFight(playerLevel, horde) {
   if (!horde || horde.boss) return false;
   const pl = Math.max(1, playerLevel || 1);
   if (pl > 2) return false;
-  try { if (typeof state !== "undefined" && state && (state.history || []).length) return false; } catch (e) { return false; }
+  // Quest history is not a battle win. Protection lasts until the first recorded fight win.
+  try { if (typeof state !== "undefined" && state && state.battleStats && state.battleStats.wins > 0) return false; } catch (e) { return false; }
   return true;
 }
 function newBattle(horde, playerLevel, skills, creatureId, rng) {
