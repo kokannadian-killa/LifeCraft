@@ -13,7 +13,7 @@
   root.id = "intro"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "LifeCraft intro");
   root.innerHTML = '<video playsinline preload="auto" poster="assets/intro-poster.jpg?v=bf012cd"><source src="assets/intro-720.mp4?v=nov19a" type="video/mp4"></video>' +
     '<button type="button" class="intro-begin" hidden><span>Tap to begin</span><small>Sound on</small></button>' +
-    '<button type="button" class="intro-skip">Skip ›</button>';
+    '<button type="button" class="intro-skip">Skip</button>';
   document.documentElement.classList.add("intro-on");
   document.body.appendChild(root);
   var v = root.querySelector("video"), begin = root.querySelector(".intro-begin"), done = false;
@@ -22,8 +22,13 @@
     try { localStorage.setItem(SEEN, "1"); } catch (e) {}
     try { v.pause(); } catch (e) {}
     root.classList.add("out");
-    document.documentElement.classList.remove("intro-on");
-    setTimeout(function () { root.remove(); window.dispatchEvent(new Event("lifecraft:intro-done")); }, 700);
+    // Keep the shell hidden until the film is gone. Removing intro-on during the fade
+    // let the side menu and a leftover character card flash through the title.
+    setTimeout(function () {
+      root.remove();
+      document.documentElement.classList.remove("intro-on");
+      window.dispatchEvent(new Event("lifecraft:intro-done"));
+    }, 280);
   }
   window.lifecraftIntro = { finish: finish, root: root };
   // Sound option (Ko: "all playback respects the in-game sound option, never force audio"): a returning player who turned
@@ -41,6 +46,10 @@
   begin.addEventListener("click", function () { begin.hidden = true; play(); });
   var skip = root.querySelector(".intro-skip");
   if (skip) skip.addEventListener("click", function () { finish("skip"); });
+  window.addEventListener("keydown", function (e) {
+    if (done) return;
+    if (e.key === "Escape") { e.preventDefault(); finish("skip"); }
+  });
   v.addEventListener("ended", function () { finish("ended"); });
   v.addEventListener("error", function () { finish("error"); }, true);
   v.querySelector("source").addEventListener("error", function () { finish("error"); });

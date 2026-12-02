@@ -92,16 +92,15 @@ with sync_playwright() as p:
     after = pg.evaluate('stand()')
     ok('gps tap: walks the figure (no dev mode needed)', abs(after['lat'] - before['lat']) > 1e-5, (before, after))
     ok('gps tap: no leftover destination target', pg.evaluate('!geo.target'))
-    ok('no dev: movement pad visible', pg.is_visible('#world .dev-pad') and not pg.evaluate("document.body.classList.contains('dev')"))
-    s0 = pg.evaluate('stand()'); pg.tap('#world .dev-pad [data-id=n]'); pg.wait_for_timeout(600); settle(pg)
-    s1 = pg.evaluate('stand()'); ok('no dev: pad steps north', s1['lat'] > s0['lat'] + 5e-5, (s0, s1))
+    ok('no dev: movement pad hidden', (not pg.is_visible('#world .dev-pad')) and not pg.evaluate("document.body.classList.contains('dev')"))
+    s1 = pg.evaluate('stand()')
     c.set_geolocation({'latitude': 53.5488, 'longitude': -113.4895}); pg.wait_for_timeout(1500)  # a fix from the same real spot
     s1b = pg.evaluate('stand()'); ok('no dev: a same-spot GPS fix does not snap the pad walk back', abs(s1b['lat'] - s1['lat']) < 1e-6, (s1, s1b))
     pg.keyboard.down('ArrowRight'); pg.wait_for_timeout(600); pg.keyboard.up('ArrowRight'); pg.wait_for_timeout(200)
     s2 = pg.evaluate('stand()'); ok('no dev: arrow key walks east', s2['lng'] > s1b['lng'], (s1b, s2))
     ok('no dev: intro Skip / dev badge stay dev-only', pg.evaluate("geoMode()") == 'gps' and 'DEV' not in pg.evaluate("document.querySelector('[data-geo-note]').textContent"))
-    sat = pg.evaluate("(()=>{const a=document.getElementById('lc-satchel'),p=document.querySelector('#world .dev-pad');if(!a||!p)return null;const r=a.getBoundingClientRect(),q=p.getBoundingClientRect();return [r.bottom,q.top,getComputedStyle(a).display]})()")
-    ok('no dev: HP/potion chip clear of the pad', sat is None or sat[2] == 'none' or sat[0] <= sat[1], sat)
+    sat = pg.evaluate("(()=>{const p=document.querySelector('#world .dev-pad');return p?getComputedStyle(p).display:'missing'})()")
+    ok('no dev: HP/potion chip clear of the pad', sat == 'none', sat)
     c.set_geolocation({'latitude': 53.5500, 'longitude': -113.4870}); pg.wait_for_timeout(1200); settle(pg)  # walking for real still moves the figure
     s3 = pg.evaluate('stand()'); ok('no dev: a real GPS move still relocates the figure', abs(s3['lat'] - 53.5500) < 2e-4 and abs(s3['lng'] + 113.4870) < 2e-4, s3)
     # Dock opens/closes the sheet
@@ -192,8 +191,8 @@ with sync_playwright() as p:
         w = pg.evaluate("(()=>{const r=document.getElementById('world').getBoundingClientRect();const c=camera();return [r.x,r.y,c.ps.x,c.ps.y]})()")
         if pg.evaluate(f"!!(document.elementFromPoint({x},{y})||{{closest:()=>0}}).closest('.marks .node,.marks .npc,.marks .horde,.marks .field-cache,.marks .life,.marks .other-pin,[data-pin]')"):
             good += 1; continue  # tapping a mark opens it instead of walking
-        if pg.evaluate(f"!!(document.elementFromPoint({x},{y})||{{closest:()=>0}}).closest('#lc-satchel,#world .dev-pad,#world .world-chrome')"):
-            good += 1; ui.append((x, y)); continue  # map UI over that point (movement pad + HP/potion chip are on for every player now)
+        if pg.evaluate(f"!!(document.elementFromPoint({x},{y})||{{closest:()=>0}}).closest('#lc-satchel,#world .world-chrome')"):
+            good += 1; ui.append((x, y)); continue  # map UI over that point (HP/potion chip; the dev pad is dev-only)
         s0 = pg.evaluate('stand()')
         pg.touchscreen.tap(x, y); pg.wait_for_timeout(120)
         pg.evaluate('if(geo.walk){geo.walk.dur=60}')
