@@ -3046,7 +3046,7 @@ function viewOptions() {
       <label class="toggle"><input type="checkbox" data-act="sensor-pref" data-id="camera" ${state.sensors && state.sensors.camera === "granted" ? "checked" : ""}> Allow camera</label>
       <p class="note">A place fix or a motion seal finishes a quest cache. The compass reads magnetic north. Declining either still leaves a manual record, and nothing already earned is taken back.</p>
       <div class="eyebrow">ACCOUNT TOOLS</div>
-      <div class="actions"><button class="ghost" data-act="preview">Preview the app</button><button class="ghost" data-act="export-save">Export save</button><button class="ghost" data-act="clear-sensors">Clear sensor grants</button><button class="ghost" data-act="new-game">New game</button><button class="ghost" data-act="reset">Reset this character</button>${devUnlocked() ? `<button class="ghost dev-opt" data-act="dev-toggle" aria-pressed="${DEV}">Dev mode: ${DEV ? "ON" : "off"}</button>` : ""}</div><p class="note privacy-note">Camera, location and motion are optional; declining never costs progress. Saves stay in this browser only. <a href="privacy.html" target="_blank" rel="noopener">Read the privacy note</a>.</p>
+      <div class="actions"><button class="ghost" data-act="preview">Preview the app</button><button class="ghost" data-act="export-save">Export save</button><button class="ghost" data-act="import-save">Import save</button><button class="ghost" data-act="clear-sensors">Clear sensor grants</button><button class="ghost" data-act="new-game">New game</button><button class="ghost" data-act="reset">Reset this character</button>${devUnlocked() ? `<button class="ghost dev-opt" data-act="dev-toggle" aria-pressed="${DEV}">Dev mode: ${DEV ? "ON" : "off"}</button>` : ""}</div><p class="note privacy-note">Camera, location and motion are optional; declining never costs progress. Saves stay in this browser only. <a href="privacy.html" target="_blank" rel="noopener">Read the privacy note</a>.</p>
       <p class="note">New game and Reset both clear this browser save and return you to character creation at level 0. Nothing is kept.</p>
       <p class="note">V1.0 Sanctum is local. A place fix, a motion seal, guilds, the market, and the map hordes are in this build. Cash checkout is not collected. Nothing already earned is taken back.</p>
     </section>`;
@@ -3121,6 +3121,16 @@ function reveal() {
     const wear = document.querySelector(".cutscene");
     if (wear) wear.insertAdjacentHTML("beforeend", `<button class="ghost" data-act="wear" data-id="${gear.id}">Dress the character</button>`);
   }
+}
+function askImport(text) {
+  let data = null;
+  try { data = JSON.parse(text); } catch {}
+  if (!data || typeof data !== "object" || Array.isArray(data) || !(typeof data.name === "string" || typeof data.className === "string" || typeof data.level === "number")) return toast("That file is not a LifeCraft save.");
+  ui.pendingImport = data;
+  const modal = document.getElementById("modal");
+  modal.hidden = false;
+  const who = (d) => esc(d.name || "Traveler") + (d.className ? " the " + esc(d.className) : "") + ", level " + (Number(d.level) || 0);
+  modal.innerHTML = `<div class="cutscene"><div class="eyebrow">IMPORT SAVE</div><h2>Load ${who(data)}?</h2><p class="note">This replaces the character on this browser (${who(state)}). Export it first if you want to keep it.</p><div class="actions"><button class="ghost" data-act="close">Keep this character</button><button class="primary" data-act="confirm-import">Load the imported save</button></div></div>`;
 }
 function toast(text, undo) {
   const el = document.getElementById("toast");
@@ -3425,12 +3435,32 @@ function onClick(e) {
   }
   if (act === "preview") { window.open(location.href, "lifecraft-preview"); toast("Preview opened in a new window."); return; }
   if (act === "export-save") {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    // The last map fix rides along (it lives under its own key), so an import puts the character back where it stood.
+    const out = { ...state }; const fix = loadLastFix(); if (fix) out.__lastFix = fix;
+    const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "lifecraft-save.json";
     a.click();
     return toast("Save exported. It stays on this device.");
+  }
+  // Import save (Ko: exported saves must upload back): read the file, check it, confirm, then write it and reload so
+  // load() and the gearVer migration treat it exactly like a stored save (old-format saves included).
+  if (act === "import-save") {
+    const input = document.createElement("input");
+    input.type = "file"; input.accept = "application/json,.json"; input.hidden = true;
+    input.addEventListener("change", () => { const f = input.files && input.files[0]; input.remove(); if (f) f.text().then(askImport, () => toast("Could not read that file.")); });
+    document.body.appendChild(input); input.click();
+    return;
+  }
+  if (act === "confirm-import" && ui.pendingImport) {
+    const data = ui.pendingImport; ui.pendingImport = null;
+    const fix = data.__lastFix; delete data.__lastFix;
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { return toast("Could not save on this browser."); }
+    try { if (fix && isFinite(fix.lat) && isFinite(fix.lng)) localStorage.setItem(LASTFIX, JSON.stringify({ lat: +fix.lat, lng: +fix.lng, t: +fix.t || Date.now() })); } catch {}
+    toast("Save imported. Loading it now.");
+    setTimeout(() => location.reload(), 400);
+    return;
   }
   if (act === "clear-sensors") {
     state.sensors = { place: null, motion: null, camera: null };
