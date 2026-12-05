@@ -1,0 +1,49 @@
+--- /tmp/app-e4ec.js	2026-12-05 12:56:34.055529621 -0600
++++ /tmp/app-patched.js	2026-12-05 12:56:34.159527313 -0600
+@@ -3122,10 +3122,26 @@
+     if (wear) wear.insertAdjacentHTML("beforeend", `<button class="ghost" data-act="wear" data-id="${gear.id}">Dress the character</button>`);
+   }
+ }
++// Import check (QA dec5): a save must look like one (every save since 18 Oct has name, level, coins, quests) and carry sane
++// values. Refusing here keeps load()'s demo-character fallback from ever replacing a real save, and keeps tampered
++// numbers (NaN, negative, absurd) out of the game.
++function importProblem(d) {
++  const num = (v, max) => typeof v === "number" && isFinite(v) && v >= 0 && v <= max;
++  if (typeof d.name !== "string" || d.name.length > 200) return "no character name";
++  if (!num(d.level, 200)) return "level is missing or out of range";
++  if (!num(d.coins, 1e9)) return "gold is missing or out of range";
++  if (d.xp != null && !num(d.xp, 1e9)) return "xp is out of range";
++  if (!Array.isArray(d.quests)) return "no quest list";
++  for (const k of ["inventory", "owned", "runes", "trinkets", "questItems", "skills", "history", "friends"]) if (d[k] != null && !Array.isArray(d[k])) return k + " is not a list";
++  for (const k of ["equipped", "claims", "talks", "sensors", "spawnsUsed", "potions"]) if (d[k] != null && (typeof d[k] !== "object" || Array.isArray(d[k]))) return k + " is not an object";
++  return "";
++}
+ function askImport(text) {
+   let data = null;
+   try { data = JSON.parse(text); } catch {}
+-  if (!data || typeof data !== "object" || Array.isArray(data) || !(typeof data.name === "string" || typeof data.className === "string" || typeof data.level === "number")) return toast("That file is not a LifeCraft save.");
++  if (!data || typeof data !== "object" || Array.isArray(data)) return toast("That file is not a LifeCraft save.");
++  const why = importProblem(data);
++  if (why) return toast("That file is not a usable LifeCraft save (" + why + ").");
+   ui.pendingImport = data;
+   const modal = document.getElementById("modal");
+   modal.hidden = false;
+@@ -3449,14 +3465,16 @@
+   if (act === "import-save") {
+     const input = document.createElement("input");
+     input.type = "file"; input.accept = "application/json,.json"; input.hidden = true;
+-    input.addEventListener("change", () => { const f = input.files && input.files[0]; input.remove(); if (f) f.text().then(askImport, () => toast("Could not read that file.")); });
++    input.addEventListener("change", () => { const f = input.files && input.files[0]; input.remove(); if (!f) return; if (f.size > 3e6) return toast("That file is too large to be a LifeCraft save."); f.text().then(askImport, () => toast("Could not read that file.")); });
+     document.body.appendChild(input); input.click();
+     return;
+   }
+   if (act === "confirm-import" && ui.pendingImport) {
+     const data = ui.pendingImport; ui.pendingImport = null;
+     const fix = data.__lastFix; delete data.__lastFix;
+-    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { return toast("Could not save on this browser."); }
++    // keep the character being replaced: one backup slot, restorable from the console (lifecraft.v1.sanctum.backup)
++    try { const prev = localStorage.getItem(KEY); if (prev) localStorage.setItem(KEY + ".backup", prev); } catch {}
++    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { return toast("Could not save on this browser. Your current character is unchanged."); }
+     // the beforeunload/visibilitychange save() writes `state` on the way out, so state must already be the import
+     state = load(); migrateGear(state); save();
+     try { if (fix && isFinite(fix.lat) && isFinite(fix.lng)) localStorage.setItem(LASTFIX, JSON.stringify({ lat: +fix.lat, lng: +fix.lng, t: +fix.t || Date.now() })); } catch {}

@@ -25,7 +25,7 @@ def context(gps=True):
     return ctx, pg
 def raw(pg): return pg.evaluate(f"localStorage.getItem('{KEY}')")
 def st(pg): return pg.evaluate("""() => { const s = state; return { name: s.name, className: s.className, level: s.level, xp: s.xp, coins: s.coins,
-  inv: (s.inventory||[]).map(i => i && (i.id || i.name)), owned: (s.owned||[]).slice(), quests: (s.quests||[]).map(q => q && [q.id, q.status, q.title]),
+  inv: Array.isArray(s.inventory) ? s.inventory.map(i => i && (i.id || i.name)) : 'NOT-A-LIST:' + typeof s.inventory, owned: Array.isArray(s.owned) ? s.owned.slice() : 'NOT-A-LIST', quests: Array.isArray(s.quests) ? s.quests.map(q => q && [q.id, q.status, q.title]) : 'NOT-A-LIST:' + typeof s.quests,
   history: (s.history||[]).length, equipped: s.equipped, hpVer: s.hpVer, hp: s.hp, gearVer: s.gearVer, begun: s.begun,
   fix: JSON.parse(localStorage.getItem('lifecraft.lastFix') || 'null') }; }""")
 def seed(pg, save, fix=None, extra=None):
@@ -147,7 +147,7 @@ for label, patch in tamper:
                 try: view(pg, v)
                 except Exception as e: pg.errs.append('view ' + v + ': ' + str(e)[:100])
             s = st(pg); xss = pg.evaluate('window.__xss || 0'); pol = pg.evaluate('({}).polluted')
-            sane = isinstance(s['level'], (int, float)) and 0 <= s['level'] <= 100 and isinstance(s['coins'], (int, float)) and s['coins'] == s['coins'] and 0 <= s['coins'] < 1e9 \
+            sane = isinstance(s['quests'], list) and isinstance(s['inv'], list) and isinstance(s['owned'], list) and isinstance(s['level'], (int, float)) and 0 <= s['level'] <= 100 and isinstance(s['coins'], (int, float)) and s['coins'] == s['coins'] and 0 <= s['coins'] < 1e9 \
                    and isinstance(s['xp'], (int, float)) and s['xp'] >= 0
             ok(f'tampered {label}: loaded sanely', sane and not demo_graft(s) and not xss and not pol and not pg.errs,
                f"name={str(s['name'])[:40]!r} lvl={s['level']!r} xp={s['xp']!r} coins={s['coins']!r} demoGraft={demo_graft(s)} xss={xss} polluted={pol} fix={s['fix']} errs={pg.errs[:2]}")
