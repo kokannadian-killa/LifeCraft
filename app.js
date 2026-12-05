@@ -3134,7 +3134,7 @@ function sanitizeImport(d) {
   const level = num(d.level, 200, true);
   if (level == null) return { why: "level is missing or not a number" };
   out.name = d.name.trim().slice(0, 24); out.level = level;
-  for (const [k, max] of [["coins", 1e9], ["xp", 1e9], ["talents", 1000]]) if (d[k] != null) { const n = num(d[k], max, true); if (n == null) return { why: k + " is not a number" }; out[k] = n; }
+  for (const [k, max] of [["coins", 999999999], ["xp", 999999999], ["talents", 1000]]) if (d[k] != null) { const n = num(d[k], max, true); if (n == null) return { why: k + " is not a number" }; out[k] = n; }
   if (d.className != null) { if (typeof d.className !== "string") return { why: "className is not text" }; out.className = d.className.slice(0, 40); }
   for (const k of ["quests", "inventory", "owned", "runes", "trinkets", "questItems", "skills", "history", "friends"]) if (d[k] != null) {
     if (!Array.isArray(d[k])) return { why: k + " is not a list" };
