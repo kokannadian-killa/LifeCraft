@@ -1,0 +1,162 @@
+PASS export: file named lifecraft-save.json lifecraft-save.json
+PASS export: carries level/coins/inventory/quests/__lastFix ['__lastFix', 'begun', 'claims', 'className', 'coins', 'equipped', 'friends', 'gender', 'guildId', 'history', 'hp', 'hpVer', 'inventory', 'level', 'motion', 'name', 'owned', 'playerId', 'potions', 'qgTracked', 'questItems', 'quests', 'reminder', 'runes', 'sensors', 'shadowGates', 'skills', 'sound', 
+PASS import: confirm modal names the save IMPORT SAVE
+Load Base Keeper the Sorcerer, level 1?
+
+This replaces the character on this browser (Other One the Assassin, level 0). Export it first if you want to keep it.
+
+Keep this character
+Load th
+PASS round trip keeps name Base Keeper
+PASS round trip keeps className Sorcerer
+PASS round trip keeps level 1
+PASS round trip keeps xp 21
+PASS round trip keeps coins 357
+PASS round trip keeps inv ['Folded quest', 'item-1796498073648-719', 'First Light']
+PASS round trip keeps owned ['rune-light', 'item-1796498073648-719', 'item-1796498073649-426']
+PASS round trip keeps quests [['q1', 'done', 'Ten quiet minutes'], ['q2', 'done', 'A walk at your pace'], ['q3', 'done', 'One specific thanks']]
+PASS round trip keeps history 3
+PASS round trip keeps equipped {}
+PASS round trip keeps position (lastFix) {'lat': 53.46701, 'lng': -113.44012, 't': 1796498073649} -> {'lat': 53.46701, 'lng': -113.44012, 't': 1796498073649}
+PASS reload after import keeps the character Base Keeper
+PASS round trip: no page errors []
+PASS bad file refused: malformed JSON That file is not a LifeCraft save.
+PASS current save intact after: malformed JSON 
+PASS no page errors: malformed JSON []
+PASS bad file refused: not JSON at all That file is not a LifeCraft save.
+PASS current save intact after: not JSON at all 
+PASS no page errors: not JSON at all []
+PASS bad file refused: truncated export That file is not a LifeCraft save.
+PASS current save intact after: truncated export 
+PASS no page errors: truncated export []
+PASS bad file refused: empty file That file is not a LifeCraft save.
+PASS current save intact after: empty file 
+PASS no page errors: empty file []
+PASS bad file refused: JSON array That file is not a LifeCraft save.
+PASS current save intact after: JSON array 
+PASS no page errors: JSON array []
+PASS bad file refused: JSON null That file is not a LifeCraft save.
+PASS current save intact after: JSON null 
+PASS no page errors: JSON null []
+PASS bad file refused: JSON number That file is not a LifeCraft save.
+PASS current save intact after: JSON number 
+PASS no page errors: JSON number []
+PASS bad file refused: empty object That file is not a LifeCraft save.
+PASS current save intact after: empty object 
+PASS no page errors: empty object []
+PASS bad file refused: unrelated object That file is not a LifeCraft save.
+PASS current save intact after: unrelated object 
+PASS no page errors: unrelated object []
+PASS bad file refused: level as string only That file is not a LifeCraft save.
+PASS current save intact after: level as string only 
+PASS no page errors: level as string only []
+PASS bad file refused: wrong file type: PNG That file is not a LifeCraft save.
+PASS current save intact after: wrong file type: PNG 
+PASS no page errors: wrong file type: PNG []
+PASS bad file refused: wrong file type: PNG renamed .json That file is not a LifeCraft save.
+PASS current save intact after: wrong file type: PNG renamed .json 
+PASS no page errors: wrong file type: PNG renamed .json []
+PASS bad file refused: wrong file type: CSV That file is not a LifeCraft save.
+PASS current save intact after: wrong file type: CSV 
+PASS no page errors: wrong file type: CSV []
+FAIL bad file refused: wrong schema: name only {"name":"x"} ACCEPTED -> name='x' lvl=5 coins=419 demoGraft=True coreSame=False
+PASS no page errors: wrong schema: name only {"name":"x"} []
+FAIL bad file refused: wrong schema: package.json-like ACCEPTED -> name='lifecraft' lvl=5 coins=419 demoGraft=True coreSame=False
+PASS no page errors: wrong schema: package.json-like []
+FAIL bad file refused: huge file (12 MB valid JSON) ACCEPTED -> name='Base Keeper' lvl=1 coins=357 demoGraft=False coreSame=True
+PASS no page errors: huge file (12 MB valid JSON) []
+FAIL tampered coins negative: loaded sanely name='Base Keeper' lvl=1 xp=21 coins=-999999 demoGraft=False xss=0 polluted=None fix={'lat': 53.46739, 'lng': -113.44159, 't': 1796498544169} errs=[]
+FAIL tampered coins string NaN: loaded sanely name='Base Keeper' lvl=1 xp=21 coins='NaN' demoGraft=False xss=0 polluted=None fix={'lat': 53.46739, 'lng': -113.44159, 't': 1796498554926} errs=[]
+FAIL tampered coins huge: loaded sanely name='Base Keeper' lvl=1 xp=21 coins=1000000000000000 demoGraft=False xss=0 polluted=None fix={'lat': 53.46739, 'lng': -113.44159, 't': 1796498565310} errs=[]
+PASS tampered level 9999: loaded sanely name='Base Keeper' lvl=10 xp=0 coins=357 demoGraft=False xss=0 polluted=None fix={'lat': 53.46739, 'lng': -113.44159, 't': 1796498576208} errs=[]
+FAIL tampered level negative: loaded sanely name='Base Keeper' lvl=-5 xp=21 coins=357 demoGraft=False xss=0 polluted=None fix={'lat': 53.46739, 'lng': -113.44159, 't': 1796498587302} errs=[]
+FAIL tampered level string: loaded sanely name='Base Keeper' lvl='7' xp=21 coins=357 demoGraft=False xss=0 polluted=None fix={'lat': 53.46739, 'lng': -113.44159, 't': 1796498598373} errs=[]
+FAIL tampered xp negative: loaded sanely name='Base Keeper' lvl=1 xp=-50 coins=357 demoGraft=False xss=0 polluted=None fix={'lat': 53.46739, 'lng': -113.44159, 't': 1796498609281} errs=[]
+FAIL tampered quests not an array: loaded sanely name='Base Keeper' lvl=1 xp=21 coins=357 demoGraft=False xss=0 polluted=None fix={'lat': 53.46739, 'lng': -113.44159, 't': 1796498619984} errs=[]
+FAIL tampered inventory not an array: loaded sanely name='Alex Mercer' lvl=5 xp=240 coins=419 demoGraft=True xss=0 polluted=None fix={'lat': 53.46739, 'lng': -113.44159, 't': 1796498630841} errs=[]
+FAIL tampered owned not an array harness: Page.wait_for_function: Timeout 40000ms exceeded.
+PASS tampered equipped null: loaded sanely name='Base Keeper' lvl=1 xp=21 coins=357 demoGraft=False xss=0 polluted=None fix={'lat': 53.46739, 'lng': -113.44159, 't': 1796498686966} errs=[]
+PASS tampered HTML in name: loaded sanely name='<img src=x onerror="window.__xss=(window' lvl=1 xp=21 coins=357 demoGraft=False xss=0 polluted=None fix={'lat': 53.46739, 'lng': -113.44159, 't': 1796498697351} errs=[]
+PASS tampered HTML in quest title: loaded sanely name='Base Keeper' lvl=1 xp=21 coins=357 demoGraft=False xss=0 polluted=None fix={'lat': 53.46739, 'lng': -113.44159, 't': 1796498708118} errs=[]
+PASS tampered HTML in item name: loaded sanely name='Base Keeper' lvl=1 xp=21 coins=357 demoGraft=False xss=0 polluted=None fix={'lat': 53.46739, 'lng': -113.44159, 't': 1796498718811} errs=[]
+PASS tampered __lastFix bad: loaded sanely name='Base Keeper' lvl=1 xp=21 coins=357 demoGraft=False xss=0 polluted=None fix={'lat': 53.46739, 'lng': -113.44159, 't': 1796498729586} errs=[]
+PASS tampered __proto__ pollution: refused That file is not a LifeCraft save.
+PASS tampered __proto__ pollution: current save intact 
+PASS old save 017dcb4e (stored): level/gold/xp/name kept lvl 2 coins 813
+PASS old save 017dcb4e (stored): inventory, owned, quests kept inv True quests True owned True
+PASS old save 017dcb4e (stored): migrated (hpVer 2, hp set, no demo graft) hpVer 2 hp 94 gearVer 1
+PASS old save 017dcb4e (stored): no page errors []
+PASS old save 017dcb4e (import): level/gold/xp/name kept lvl 2 coins 813
+PASS old save 017dcb4e (import): inventory, owned, quests kept inv True quests True owned True
+PASS old save 017dcb4e (import): migrated (hpVer 2, hp set, no demo graft) hpVer 2 hp 94 gearVer 1
+PASS old save 017dcb4e (import): no page errors []
+PASS old save 2c19cbd6 (stored): level/gold/xp/name kept lvl 1 coins 813
+PASS old save 2c19cbd6 (stored): inventory, owned, quests kept inv True quests True owned True
+PASS old save 2c19cbd6 (stored): migrated (hpVer 2, hp set, no demo graft) hpVer 2 hp 80 gearVer 1
+PASS old save 2c19cbd6 (stored): position kept {'lat': 53.46739, 'lng': -113.44159, 't': 1796498758869}
+PASS old save 2c19cbd6 (stored): no page errors []
+PASS old save 2c19cbd6 (import): level/gold/xp/name kept lvl 1 coins 813
+PASS old save 2c19cbd6 (import): inventory, owned, quests kept inv True quests True owned True
+PASS old save 2c19cbd6 (import): migrated (hpVer 2, hp set, no demo graft) hpVer 2 hp 80 gearVer 1
+PASS old save 2c19cbd6 (import): position kept {'lat': 53.46739, 'lng': -113.44159, 't': 1796498766882}
+PASS old save 2c19cbd6 (import): no page errors []
+PASS old save 2d15b8eb (stored): level/gold/xp/name kept lvl 1 coins 813
+PASS old save 2d15b8eb (stored): inventory, owned, quests kept inv True quests True owned True
+PASS old save 2d15b8eb (stored): migrated (hpVer 2, hp set, no demo graft) hpVer 2 hp 80 gearVer 1
+PASS old save 2d15b8eb (stored): position kept {'lat': 53.46739, 'lng': -113.44159, 't': 1796498772393}
+PASS old save 2d15b8eb (stored): no page errors []
+PASS old save 2d15b8eb (import): level/gold/xp/name kept lvl 1 coins 813
+PASS old save 2d15b8eb (import): inventory, owned, quests kept inv True quests True owned True
+PASS old save 2d15b8eb (import): migrated (hpVer 2, hp set, no demo graft) hpVer 2 hp 80 gearVer 1
+PASS old save 2d15b8eb (import): position kept {'lat': 53.46739, 'lng': -113.44159, 't': 1796498780236}
+PASS old save 2d15b8eb (import): no page errors []
+PASS old save 46ed3293 (stored): level/gold/xp/name kept lvl 1 coins 813
+PASS old save 46ed3293 (stored): inventory, owned, quests kept inv True quests True owned True
+PASS old save 46ed3293 (stored): migrated (hpVer 2, hp set, no demo graft) hpVer 2 hp 80 gearVer 1
+PASS old save 46ed3293 (stored): position kept {'lat': 53.46739, 'lng': -113.44159, 't': 1796498785929}
+PASS old save 46ed3293 (stored): no page errors []
+PASS old save 46ed3293 (import): level/gold/xp/name kept lvl 1 coins 813
+PASS old save 46ed3293 (import): inventory, owned, quests kept inv True quests True owned True
+PASS old save 46ed3293 (import): migrated (hpVer 2, hp set, no demo graft) hpVer 2 hp 80 gearVer 1
+PASS old save 46ed3293 (import): position kept {'lat': 53.46739, 'lng': -113.44159, 't': 1796498793829}
+PASS old save 46ed3293 (import): no page errors []
+PASS old save 8c031ead (stored): level/gold/xp/name kept lvl 1 coins 813
+PASS old save 8c031ead (stored): inventory, owned, quests kept inv True quests True owned True
+PASS old save 8c031ead (stored): migrated (hpVer 2, hp set, no demo graft) hpVer 2 hp 80 gearVer 1
+PASS old save 8c031ead (stored): no page errors []
+PASS old save 8c031ead (import): level/gold/xp/name kept lvl 1 coins 813
+PASS old save 8c031ead (import): inventory, owned, quests kept inv True quests True owned True
+PASS old save 8c031ead (import): migrated (hpVer 2, hp set, no demo graft) hpVer 2 hp 80 gearVer 1
+PASS old save 8c031ead (import): no page errors []
+PASS old save 90e9df3f (stored): level/gold/xp/name kept lvl 1 coins 813
+PASS old save 90e9df3f (stored): inventory, owned, quests kept inv True quests True owned True
+PASS old save 90e9df3f (stored): migrated (hpVer 2, hp set, no demo graft) hpVer 2 hp 80 gearVer 1
+PASS old save 90e9df3f (stored): position kept {'lat': 53.46739, 'lng': -113.44159, 't': 1796498813151}
+PASS old save 90e9df3f (stored): no page errors []
+PASS old save 90e9df3f (import): level/gold/xp/name kept lvl 1 coins 813
+PASS old save 90e9df3f (import): inventory, owned, quests kept inv True quests True owned True
+PASS old save 90e9df3f (import): migrated (hpVer 2, hp set, no demo graft) hpVer 2 hp 80 gearVer 1
+PASS old save 90e9df3f (import): position kept {'lat': 53.46739, 'lng': -113.44159, 't': 1796498821031}
+PASS old save 90e9df3f (import): no page errors []
+PASS old save dfa30438 (stored): level/gold/xp/name kept lvl 1 coins 813
+PASS old save dfa30438 (stored): inventory, owned, quests kept inv True quests True owned True
+PASS old save dfa30438 (stored): migrated (hpVer 2, hp set, no demo graft) hpVer 2 hp 80 gearVer 1
+PASS old save dfa30438 (stored): position kept {'lat': 53.46739, 'lng': -113.44159, 't': 1796498826908}
+PASS old save dfa30438 (stored): no page errors []
+PASS old save dfa30438 (import): level/gold/xp/name kept lvl 1 coins 813
+PASS old save dfa30438 (import): inventory, owned, quests kept inv True quests True owned True
+PASS old save dfa30438 (import): migrated (hpVer 2, hp set, no demo graft) hpVer 2 hp 80 gearVer 1
+PASS old save dfa30438 (import): position kept {'lat': 53.46739, 'lng': -113.44159, 't': 1796498834750}
+PASS old save dfa30438 (import): no page errors []
+PASS old save f250ca33 (stored): level/gold/xp/name kept lvl 1 coins 813
+PASS old save f250ca33 (stored): inventory, owned, quests kept inv True quests True owned True
+PASS old save f250ca33 (stored): migrated (hpVer 2, hp set, no demo graft) hpVer 2 hp 80 gearVer 1
+PASS old save f250ca33 (stored): position kept {'lat': 53.46739, 'lng': -113.44159, 't': 1796498840441}
+PASS old save f250ca33 (stored): no page errors []
+PASS old save f250ca33 (import): level/gold/xp/name kept lvl 1 coins 813
+PASS old save f250ca33 (import): inventory, owned, quests kept inv True quests True owned True
+PASS old save f250ca33 (import): migrated (hpVer 2, hp set, no demo graft) hpVer 2 hp 80 gearVer 1
+PASS old save f250ca33 (import): position kept {'lat': 53.46739, 'lng': -113.44159, 't': 1796498848563}
+PASS old save f250ca33 (import): no page errors []
+
+142 passed, 12 failed

@@ -59,9 +59,10 @@ def open_import(pg, payload, name='save.json', mime='application/json'):
     toast = pg.evaluate("(document.getElementById('toast') || {}).innerText || ''")
     return modal, toast
 def confirm(pg):
-    with pg.expect_navigation(timeout=10000):
-        pg.evaluate("document.querySelector('[data-act=confirm-import]').click()")
-    pg.wait_for_timeout(2500)
+    # the app reloads ~400 ms after confirming; a window marker that disappears proves it (expect_navigation raced on slow runs)
+    pg.evaluate("window.__preReload = 1; document.querySelector('[data-act=confirm-import]').click()")
+    pg.wait_for_function("!window.__preReload", timeout=40000, polling=250)
+    pg.wait_for_function("typeof state !== 'undefined' && state && state.name !== undefined", timeout=30000, polling=250); pg.wait_for_timeout(2000)
 def core(pg):
     s = st(pg); return {k: s[k] for k in ('name', 'className', 'level', 'xp', 'coins', 'inv', 'owned', 'quests', 'history')}
 def demo_graft(s): return s.get('name') == 'Alex Mercer' or 'assassin-chest-5' in (s.get('owned') or [])
