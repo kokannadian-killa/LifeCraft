@@ -3457,6 +3457,8 @@ function onClick(e) {
     const data = ui.pendingImport; ui.pendingImport = null;
     const fix = data.__lastFix; delete data.__lastFix;
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { return toast("Could not save on this browser."); }
+    // the beforeunload/visibilitychange save() writes `state` on the way out, so state must already be the import
+    state = load(); migrateGear(state); save();
     try { if (fix && isFinite(fix.lat) && isFinite(fix.lng)) localStorage.setItem(LASTFIX, JSON.stringify({ lat: +fix.lat, lng: +fix.lng, t: +fix.t || Date.now() })); } catch {}
     toast("Save imported. Loading it now.");
     setTimeout(() => location.reload(), 400);
