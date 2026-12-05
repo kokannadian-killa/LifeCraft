@@ -1,0 +1,83 @@
+{
+ "first_visit": {
+  "state": "playing",
+  "end": "",
+  "src": "https://dev3.lifecraft.world/assets/intro-720.mp4?v=nov19a",
+  "muted": false,
+  "volume": 1,
+  "paused": false,
+  "ready": 4,
+  "t": 2.070059,
+  "h": 720,
+  "skip": true,
+  "begin": false,
+  "beginText": "Tap to beginSound on"
+ },
+ "after_skip": {
+  "intro_gone": true,
+  "seen": "1",
+  "game_visible": true
+ },
+ "second_visit_intro": null,
+ "replay_hook": {
+  "state": "playing",
+  "end": "",
+  "src": "https://dev3.lifecraft.world/assets/intro-720.mp4?v=nov19a",
+  "muted": false,
+  "volume": 1,
+  "paused": false,
+  "ready": 4,
+  "t": 2.462593,
+  "h": 720,
+  "skip": true,
+  "begin": false,
+  "beginText": "Tap to beginSound on"
+ },
+ "errors_1": [],
+ "blocked_autoplay": {
+  "state": "blocked",
+  "end": "",
+  "src": "https://dev3.lifecraft.world/assets/intro-720.mp4?v=nov19a",
+  "muted": false,
+  "volume": 1,
+  "paused": true,
+  "ready": 4,
+  "t": 0,
+  "h": 720,
+  "skip": true,
+  "begin": true,
+  "beginText": "TAP TO BEGIN\nSOUND ON"
+ },
+ "sound_off": {
+  "state": "blocked",
+  "end": "",
+  "src": "https://dev3.lifecraft.world/assets/intro-720.mp4?v=nov19a",
+  "muted": false,
+  "volume": 1,
+  "paused": true,
+  "ready": 4,
+  "t": 0,
+  "h": 720,
+  "skip": true,
+  "begin": true,
+  "beginText": "TAP TO BEGIN\nSOUND ON"
+ },
+ "slow4g": {
+  "skip_visible_s": 1.94,
+  "first_frame_s": 4.27,
+  "info": {
+   "state": "playing",
+   "end": "",
+   "src": "https://dev3.lifecraft.world/assets/intro-720.mp4?v=nov19a",
+   "muted": false,
+   "volume": 1,
+   "paused": false,
+   "ready": 4,
+   "t": 0.159661,
+   "h": 720,
+   "skip": true,
+   "begin": false,
+   "beginText": "Tap to beginSound on"
+  }
+ }
+}

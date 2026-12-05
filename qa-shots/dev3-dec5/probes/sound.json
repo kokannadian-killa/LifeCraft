@@ -1,0 +1,84 @@
+{
+ "url": "https://dev3.lifecraft.world/",
+ "part": "sound",
+ "build": null,
+ "intro_new": {
+  "muted": false,
+  "volume": 1,
+  "paused": true,
+  "state": "blocked",
+  "begin": "TAP TO BEGIN / SOUND ON"
+ },
+ "intro_sound_off": {
+  "muted": true,
+  "volume": 0,
+  "state": "playing",
+  "begin": null,
+  "stateSound": false
+ },
+ "intro_tap_err": "Page.click: Timeout 3000ms exceeded.\nCall log:\n  - waiting for locator(\"#intro .intro-begin\")\n    - ",
+ "before_gesture": {
+  "aud": [],
+  "unlocked": false,
+  "wanted": "hub"
+ },
+ "after_gesture": {
+  "aud": [
+   {
+    "src": "music/sanctum-hub-2.mp3",
+    "loop": true,
+    "t": 3022
+   }
+  ],
+  "st": {
+   "unlocked": true,
+   "track": "hub",
+   "wanted": "hub"
+  }
+ },
+ "toggle_found": true,
+ "toggle_checked_before": true,
+ "after_off": {
+  "sound": false,
+  "saved": false,
+  "st": {
+   "unlocked": true,
+   "track": null,
+   "wanted": "hub"
+  },
+  "musicPaused": null
+ },
+ "while_off": {
+  "aud": [],
+  "osc": 0
+ },
+ "reload_off": {
+  "sound": false,
+  "aud": [],
+  "st": {
+   "unlocked": true,
+   "track": null,
+   "wanted": "hub"
+  }
+ },
+ "back_on": {
+  "sound": true,
+  "aud": [
+   {
+    "src": "music/sanctum-hub.mp3",
+    "loop": true,
+    "t": 3655
+   }
+  ],
+  "st": {
+   "unlocked": true,
+   "track": "hub",
+   "wanted": "hub"
+  }
+ },
+ "defaults": {
+  "sfxMuteKey": null,
+  "vibrate": null
+ },
+ "errors": []
+}
