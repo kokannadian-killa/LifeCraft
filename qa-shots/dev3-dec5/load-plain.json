@@ -1,0 +1,699 @@
+[
+ {
+  "label": "cold",
+  "throttled": false,
+  "url": "https://dev3.lifecraft.world/",
+  "ttfb": 7,
+  "fcp": 420,
+  "lcp": 620,
+  "dcl": 539,
+  "load": 542,
+  "sync": [
+   "intro.js",
+   "engine.js",
+   "sound.js",
+   "battle.js",
+   "app.js",
+   "story.js",
+   "mapwalk.js",
+   "hauntloot.js",
+   "gearui.js",
+   "questguide.js",
+   "questcues.js",
+   "dev/levelTool.js"
+  ],
+  "css": [
+   "https://fonts.googleapis.com/css2",
+   "styles.css",
+   "battle.css",
+   "story.css",
+   "features.css"
+  ],
+  "lt": 24446,
+  "ltn": 23,
+  "ltmax": 6398,
+  "gl": {
+   "texMB": 86.8,
+   "texN": 292,
+   "calls": 37,
+   "sprites": {
+    "defs": 105,
+    "tex": 832,
+    "phone": true,
+    "disposed": 71,
+    "capped": 0,
+    "cap": 1024,
+    "near": false
+   }
+  },
+  "T": {
+   "shell": 0.27,
+   "shell_req": 53,
+   "shell_mb": 0.52,
+   "zoom_called": 0.27,
+   "ready": 2.86,
+   "ready_req": 91,
+   "ready_mb": 1.81,
+   "gl": 11.49,
+   "gl_req": 353,
+   "gl_mb": 8.78,
+   "av": 11.49,
+   "av_req": 465,
+   "av_mb": 11.89,
+   "spawns": 11.49,
+   "playable": 11.49
+  },
+  "final_state": {
+   "shell": true,
+   "fn": true,
+   "ready": true,
+   "spawns": 40,
+   "gl": true,
+   "av": true
+  },
+  "req_total": 354,
+  "mb_total": 11.89,
+  "from_cache": 74,
+  "errors": [],
+  "n4xx": [],
+  "biggest": [
+   [
+    305,
+    "assets/sprites/_packs/player/sorcerer.phone.8b02e11b54e2.bin",
+    "",
+    "public, max-age=86400, stale-while-reval"
+   ],
+   [
+    251,
+    "assets/sprites/_packs/haunts_ab2/dust_gust.phone.front.92433701287b.bin",
+    "",
+    "public, max-age=86400, stale-while-reval"
+   ],
+   [
+    238,
+    "assets/overlays/lucifer/phone/decal_ember_cracks.webp",
+    "",
+    "public, max-age=86400, stale-while-reval"
+   ],
+   [
+    207,
+    "assets/terrain/dead_grass/phone/normal.webp",
+    "",
+    "public, max-age=86400, stale-while-reval"
+   ],
+   [
+    205,
+    "assets/terrain/extra/phone/hedge_dead_normal.webp",
+    "",
+    "public, max-age=86400, stale-while-reval"
+   ],
+   [
+    203,
+    "assets/terrain/dark_water/phone/normal.webp",
+    "",
+    "public, max-age=86400, stale-while-reval"
+   ],
+   [
+    202,
+    "assets/terrain/mud_path/phone/normal.webp",
+    "",
+    "public, max-age=86400, stale-while-reval"
+   ],
+   [
+    199,
+    "assets/terrain/parking_lot/phone/normal.webp",
+    "",
+    "public, max-age=86400, stale-while-reval"
+   ],
+   [
+    199,
+    "assets/terrain/extra/phone/bark_dead_normal.webp",
+    "",
+    "public, max-age=86400, stale-while-reval"
+   ],
+   [
+    197,
+    "assets/terrain/snow_dusting/phone/albedo.webp",
+    "",
+    "public, max-age=86400, stale-while-reval"
+   ],
+   [
+    189,
+    "assets/terrain/gravel_range_road/phone/normal.webp",
+    "",
+    "public, max-age=86400, stale-while-reval"
+   ],
+   [
+    188,
+    "assets/terrain/cracked_asphalt_sidewalk/phone/normal.webp",
+    "",
+    "public, max-age=86400, stale-while-reval"
+   ],
+   [
+    187,
+    "assets/terrain/forest_floor/phone/normal.webp",
+    "",
+    "public, max-age=86400, stale-while-reval"
+   ],
+   [
+    176,
+    "assets/char-sorc-10.png",
+    "",
+    "public, max-age=86400, stale-while-reval"
+   ],
+   [
+    173,
+    "assets/terrain/cobblestone/phone/normal.webp",
+    "",
+    "public, max-age=86400, stale-while-reval"
+   ],
+   [
+    170,
+    "vendor/three.module.min.js",
+    "br",
+    "public, max-age=31536000, immutable"
+   ],
+   [
+    168,
+    "assets/terrain/dead_wheat_stubble/phone/normal.webp",
+    "",
+    "public, max-age=86400, stale-while-reval"
+   ],
+   [
+    160,
+    "assets/art3d/textures/picket_fence_normal.jpg",
+    "",
+    "public, max-age=86400, stale-while-reval"
+   ],
+   [
+    159,
+    "assets/tatter.webp",
+    "",
+    "public, max-age=86400, stale-while-reval"
+   ],
+   [
+    153,
+    "assets/art3d/models/market_stall.glb",
+    "",
+    "public, max-age=86400, stale-while-reval"
+   ]
+  ],
+  "by_dir": [
+   [
+    "assets/sprites/_packs",
+    181,
+    4.0
+   ],
+   [
+    "assets/art3d/textures",
+    22,
+    1.46
+   ],
+   [
+    "ext:tile.openstreetmap.org",
+    30,
+    0.74
+   ],
+   [
+    "assets/art3d/models",
+    5,
+    0.54
+   ],
+   [
+    "assets/terrain/extra",
+    5,
+    0.5
+   ],
+   [
+    "assets/art3d/props",
+    5,
+    0.35
+   ],
+   [
+    "assets/overlays/lucifer",
+    5,
+    0.33
+   ],
+   [
+    "assets/terrain/dead_grass",
+    2,
+    0.3
+   ],
+   [
+    "assets/terrain/dead_wheat_stubble",
+    2,
+    0.26
+   ],
+   [
+    "assets/terrain/forest_floor",
+    2,
+    0.24
+   ],
+   [
+    "assets/terrain/dark_water",
+    2,
+    0.22
+   ],
+   [
+    "assets/terrain/gravel_range_road",
+    2,
+    0.22
+   ],
+   [
+    "assets/terrain/mud_path",
+    2,
+    0.21
+   ],
+   [
+    "assets/terrain/parking_lot",
+    2,
+    0.2
+   ],
+   [
+    "vendor",
+    5,
+    0.2
+   ],
+   [
+    "assets/terrain/cobblestone",
+    2,
+    0.2
+   ],
+   [
+    "assets/terrain/cracked_asphalt_sidewalk",
+    2,
+    0.19
+   ],
+   [
+    "assets/terrain/snow_dusting",
+    1,
+    0.19
+   ],
+   [
+    "assets/char-sorc-10.png",
+    1,
+    0.17
+   ],
+   [
+    "assets/tatter.webp",
+    1,
+    0.16
+   ]
+  ],
+  "by_type": {
+   "Image": [
+    103,
+    5.98
+   ],
+   "Fetch": [
+    208,
+    5.17
+   ],
+   "Script": [
+    32,
+    0.57
+   ],
+   "Other": [
+    2,
+    0.07
+   ],
+   "Font": [
+    2,
+    0.06
+   ],
+   "Stylesheet": [
+    5,
+    0.05
+   ],
+   "Document": [
+    1,
+    0.0
+   ],
+   "XHR": [
+    1,
+    0.0
+   ]
+  },
+  "uncompressed_text": [],
+  "no_cache_assets": [
+   [
+    "assets/osm/15_6057_10602.json",
+    "public, max-age=86400, stale-while-revalidate=2592000, no-cache"
+   ],
+   [
+    "assets/osm/15_6057_10603.json",
+    "public, max-age=86400, stale-while-revalidate=2592000, no-cache"
+   ],
+   [
+    "assets/osm/15_6057_10604.json",
+    "public, max-age=86400, stale-while-revalidate=2592000, no-cache"
+   ],
+   [
+    "assets/osm/15_6058_10602.json",
+    "public, max-age=86400, stale-while-revalidate=2592000, no-cache"
+   ],
+   [
+    "assets/osm/15_6058_10603.json",
+    "public, max-age=86400, stale-while-revalidate=2592000, no-cache"
+   ]
+  ]
+ },
+ {
+  "label": "warm",
+  "throttled": false,
+  "url": "https://dev3.lifecraft.world/",
+  "ttfb": 22,
+  "fcp": 1648,
+  "lcp": 1648,
+  "dcl": 440,
+  "load": 460,
+  "sync": [
+   "intro.js",
+   "engine.js",
+   "sound.js",
+   "battle.js",
+   "app.js",
+   "story.js",
+   "mapwalk.js",
+   "hauntloot.js",
+   "gearui.js",
+   "questguide.js",
+   "questcues.js",
+   "dev/levelTool.js"
+  ],
+  "css": [
+   "https://fonts.googleapis.com/css2",
+   "styles.css",
+   "battle.css",
+   "story.css",
+   "features.css"
+  ],
+  "lt": 37596,
+  "ltn": 28,
+  "ltmax": 7315,
+  "gl": {
+   "texMB": 93.7,
+   "texN": 300,
+   "calls": 37,
+   "sprites": {
+    "defs": 102,
+    "tex": 823,
+    "phone": true,
+    "disposed": 77,
+    "capped": 0,
+    "cap": 1024,
+    "near": false
+   }
+  },
+  "T": {
+   "shell": 0.3,
+   "shell_req": 52,
+   "shell_mb": 0.0,
+   "zoom_called": 0.3,
+   "gl": 3.37,
+   "gl_req": 103,
+   "gl_mb": 0.0,
+   "ready": 14.92,
+   "ready_req": 294,
+   "ready_mb": 0.04,
+   "av": 14.92,
+   "av_req": 477,
+   "av_mb": 0.04,
+   "spawns": 14.92,
+   "playable": 14.92
+  },
+  "final_state": {
+   "shell": true,
+   "fn": true,
+   "ready": true,
+   "spawns": 40,
+   "gl": true,
+   "av": true
+  },
+  "req_total": 366,
+  "mb_total": 0.04,
+  "from_cache": 342,
+  "errors": [],
+  "n4xx": [],
+  "biggest": [
+   [
+    26,
+    "assets/sprites/_packs/props/shelterbelt_tree.phone.827e706b59ea.bin",
+    "",
+    "public, max-age=86400, stale-while-reval"
+   ],
+   [
+    6,
+    "assets/sprites/_packs/props/broken_fence.phone.7dd7250684e3.bin",
+    "",
+    "public, max-age=86400, stale-while-reval"
+   ],
+   [
+    4,
+    "assets/sprites/_packs/props/hay_bale.phone.7e7c7164cd35.bin",
+    "",
+    "public, max-age=86400, stale-while-reval"
+   ],
+   [
+    3,
+    "",
+    "br",
+    "no-cache"
+   ],
+   [
+    0,
+    "worldfx.js",
+    "br",
+    "public, max-age=31536000, immutable"
+   ],
+   [
+    0,
+    "vendor/three.module.min.js",
+    "br",
+    "public, max-age=31536000, immutable"
+   ],
+   [
+    0,
+    "vendor/SkeletonUtils.js",
+    "br",
+    "public, max-age=31536000, immutable"
+   ],
+   [
+    0,
+    "vendor/GLTFLoader.js",
+    "br",
+    "public, max-age=31536000, immutable"
+   ],
+   [
+    0,
+    "vendor/DRACOLoader.js",
+    "br",
+    "public, max-age=31536000, immutable"
+   ],
+   [
+    0,
+    "vendor/BufferGeometryUtils.js",
+    "br",
+    "public, max-age=31536000, immutable"
+   ],
+   [
+    0,
+    "terrain3d.js",
+    "br",
+    "public, max-age=31536000, immutable"
+   ],
+   [
+    0,
+    "styles.css",
+    "br",
+    "public, max-age=31536000, immutable"
+   ],
+   [
+    0,
+    "story.js",
+    "br",
+    "public, max-age=31536000, immutable"
+   ],
+   [
+    0,
+    "story.css",
+    "br",
+    "public, max-age=31536000, immutable"
+   ],
+   [
+    0,
+    "sprites25d.js",
+    "br",
+    "public, max-age=31536000, immutable"
+   ],
+   [
+    0,
+    "sound.js",
+    "br",
+    "public, max-age=31536000, immutable"
+   ],
+   [
+    0,
+    "rural3d.js",
+    "br",
+    "public, max-age=31536000, immutable"
+   ],
+   [
+    0,
+    "realm3d.js",
+    "br",
+    "public, max-age=31536000, immutable"
+   ],
+   [
+    0,
+    "ravens3d.js",
+    "br",
+    "public, max-age=31536000, immutable"
+   ],
+   [
+    0,
+    "questguide.js",
+    "br",
+    "public, max-age=31536000, immutable"
+   ]
+  ],
+  "by_dir": [
+   [
+    "assets/sprites/_packs",
+    184,
+    0.04
+   ],
+   [
+    "index",
+    1,
+    0.0
+   ],
+   [
+    "ext:tile.openstreetmap.org",
+    37,
+    0.0
+   ],
+   [
+    "assets/osm/index.json",
+    3,
+    0.0
+   ],
+   [
+    "assets/osm/15_6057_10602.json",
+    1,
+    0.0
+   ],
+   [
+    "assets/osm/15_6059_10602.json",
+    1,
+    0.0
+   ],
+   [
+    "cdn-cgi",
+    1,
+    0.0
+   ],
+   [
+    "assets/osm/15_6058_10604.json",
+    1,
+    0.0
+   ],
+   [
+    "assets/osm/15_6059_10603.json",
+    1,
+    0.0
+   ],
+   [
+    "assets/osm/15_6058_10602.json",
+    1,
+    0.0
+   ],
+   [
+    "assets/osm/15_6058_10603.json",
+    1,
+    0.0
+   ],
+   [
+    "assets/osm/15_6057_10604.json",
+    1,
+    0.0
+   ],
+   [
+    "assets/osm/15_6057_10603.json",
+    1,
+    0.0
+   ],
+   [
+    "assets/osm/15_6059_10604.json",
+    1,
+    0.0
+   ],
+   [
+    "ext:fonts.googleapis.com",
+    1,
+    0.0
+   ],
+   [
+    "styles.css",
+    1,
+    0.0
+   ],
+   [
+    "battle.css",
+    1,
+    0.0
+   ],
+   [
+    "story.css",
+    1,
+    0.0
+   ],
+   [
+    "intro.js",
+    1,
+    0.0
+   ],
+   [
+    "engine.js",
+    1,
+    0.0
+   ]
+  ],
+  "by_type": {
+   "Fetch": [
+    213,
+    0.04
+   ],
+   "Document": [
+    1,
+    0.0
+   ],
+   "Other": [
+    9,
+    0.0
+   ],
+   "XHR": [
+    1,
+    0.0
+   ],
+   "Stylesheet": [
+    5,
+    0.0
+   ],
+   "Script": [
+    32,
+    0.0
+   ],
+   "Font": [
+    2,
+    0.0
+   ],
+   "Image": [
+    103,
+    0.0
+   ]
+  },
+  "uncompressed_text": [],
+  "no_cache_assets": []
+ }
+]
