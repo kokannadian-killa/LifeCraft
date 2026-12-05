@@ -1,0 +1,33 @@
+BASE https://dev3.lifecraft.world
+PASS [1366] hauntloot.js loaded 
+PASS [1366] scare level applied on load (default Medium=2) [2, 2]
+PASS [1366] lootable haunt grants loot (lootable remembered from haunt event) (4, 5, 'Clear Sight')
+PASS [1366] loot ilvl at or below player level (4, 10)
+PASS [1366] themed toast shown 🧰 The mimic snaps shut and spits out its hoard. Clear Sight (+2% Attack)
+PASS [1366] duplicate claim ignored 
+PASS [1366] non-lootable haunt gives nothing 
+PASS [1366] lootable flag on the claim also works 
+PASS [1366] 40 haunt rolls all at or below player level 
+PASS [1366] battle.js rollGear used when present, ilvl clamped to player level 
+PASS [1366] claim survives reload 
+PASS [1366] Scares control in the Satchel (default Medium) 
+PASS [1366] choosing Off calls setScareLevel(0) and persists 
+PASS [1366] setting applied on load after reload (High=3) [3, 3]
+PASS [1366] Satchel shows the saved level 
+PASS [390] hauntloot.js loaded 
+PASS [390] scare level applied on load (default Medium=2) [2, 2]
+PASS [390] lootable haunt grants loot (lootable remembered from haunt event) (4, 5, 'Spark Band Weapon')
+PASS [390] loot ilvl at or below player level (10, 10)
+PASS [390] themed toast shown 🧰 The mimic snaps shut and spits out its hoard. Spark Band Weapon (+2% Attack)
+PASS [390] duplicate claim ignored 
+PASS [390] non-lootable haunt gives nothing 
+PASS [390] lootable flag on the claim also works 
+PASS [390] 40 haunt rolls all at or below player level 
+PASS [390] battle.js rollGear used when present, ilvl clamped to player level 
+PASS [390] claim survives reload 
+PASS [390] Scares control in the Satchel (default Medium) 
+PASS [390] choosing Off calls setScareLevel(0) and persists 
+PASS [390] setting applied on load after reload (High=3) [3, 3]
+PASS [390] Satchel shows the saved level 
+PASS no console/page errors []
+SUMMARY 31 / 31

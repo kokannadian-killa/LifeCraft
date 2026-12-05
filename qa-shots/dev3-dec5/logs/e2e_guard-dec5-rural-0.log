@@ -1,0 +1,20 @@
+lee_ridge {'hordes': 40, 'chests': 36, 'caches': 5, 'cells': 25, 'miss': 0, 'missing_cells': 0, 'served': 0}
+rural_farm_road {'hordes': 41, 'chests': 36, 'caches': 6, 'cells': 25, 'miss': 1, 'missing_cells': 2, 'served': 6}
+PASS rural_farm_road: farmland walkable, water/wetland not
+PASS rural_farm_road: rural 3D scenery built (instanced)
+rural_farm_road {'rural': {'wheat': 713, 'posts': 15, 'pumpjacks': 0, 'elevators': 0, 'bins': 0}, 'prairie': 436, 'draws': 9, 'calls': 21, 'tris': 3984, 'houses': 0, 'trees': 24}
+rural_qe2_midpoint {'hordes': 40, 'chests': 37, 'caches': 7, 'cells': 25, 'miss': 0, 'missing_cells': 3, 'served': 6}
+PASS rural_qe2_midpoint: farmland walkable, water/wetland not
+PASS rural_qe2_midpoint: rural 3D scenery built (instanced)
+rural_qe2_midpoint {'rural': {'wheat': 750, 'posts': 44, 'pumpjacks': 0, 'elevators': 0, 'bins': 0}, 'prairie': 520, 'draws': 10, 'calls': 24, 'tris': 5496, 'houses': 0, 'trees': 37}
+rural_dinosaur_park {'hordes': 42, 'chests': 36, 'caches': 6, 'cells': 25, 'miss': 0, 'missing_cells': 2, 'served': 6}
+PASS rural_dinosaur_park: farmland walkable, water/wetland not
+PASS rural_dinosaur_park: rural 3D scenery built (instanced)
+rural_dinosaur_park {'rural': {'wheat': 783, 'posts': 51, 'pumpjacks': 0, 'elevators': 0, 'bins': 0}, 'prairie': 640, 'draws': 8, 'calls': 20, 'tris': 6474, 'houses': 0, 'trees': 63}
+PASS rural_farm_road: spawn count within 30% of urban (83 vs 81)
+PASS rural_farm_road: hordes within 30% of urban
+PASS rural_qe2_midpoint: spawn count within 30% of urban (84 vs 81)
+PASS rural_qe2_midpoint: hordes within 30% of urban
+PASS rural_dinosaur_park: spawn count within 30% of urban (84 vs 81)
+PASS rural_dinosaur_park: hordes within 30% of urban
+tests-rural.py: 12 pass / 0 fail

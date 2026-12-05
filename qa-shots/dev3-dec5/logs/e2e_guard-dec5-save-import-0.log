@@ -1,0 +1,40 @@
+PASS export: file named lifecraft-save.json lifecraft-save.json
+PASS export: carries level/coins/inventory/quests/__lastFix ['__lastFix', 'begun', 'claims', 'className', 'coins', 'equipped', 'friends', 'gender', 'guildId', 'history', 'hp', 'hpVer', 'inventory', 'level', 'motion', 'name', 'owned', 'playerId', 'potions', 'qgTracked', 'questItems', 'quests', 'reminder', 'runes', 'sensors', 'shadowGates', 'skills', 'sound', 
+PASS import: confirm modal names the save IMPORT SAVE
+Load Base Keeper the Sorcerer, level 1?
+
+This replaces the character on this browser (Base Keeper the Sorcerer, level 1). Export it first if you want to keep it.
+
+Keep this character
+Load 
+PASS round trip keeps name Base Keeper
+PASS round trip keeps className Sorcerer
+PASS round trip keeps level 1
+PASS round trip keeps xp 21
+PASS round trip keeps coins 357
+PASS round trip keeps inv ['Way token', 'Sealed note', 'item-1796495496163-848']
+PASS round trip keeps owned ['rune-light', 'item-1796495496163-848', 'item-1796495496165-853', 'item-1796495496165-445']
+PASS round trip keeps quests [['q1', 'done', 'Ten quiet minutes'], ['q2', 'done', 'A walk at your pace'], ['q3', 'done', 'One specific thanks']]
+PASS round trip keeps history 3
+PASS round trip keeps equipped {}
+FAIL round trip keeps position (lastFix) {'lat': 53.46701, 'lng': -113.44012, 't': 1796495496166} -> {'lat': 53.46739, 'lng': -113.44159, 't': 1796495503706}
+PASS reload after import keeps the character Base Keeper
+PASS round trip: no page errors []
+PASS bad file refused: malformed JSON That file is not a LifeCraft save.
+FAIL current save intact after: malformed JSON 
+PASS no page errors: malformed JSON []
+PASS bad file refused: not JSON at all That file is not a LifeCraft save.
+FAIL current save intact after: not JSON at all 
+PASS no page errors: not JSON at all []
+PASS bad file refused: truncated export That file is not a LifeCraft save.
+FAIL current save intact after: truncated export 
+PASS no page errors: truncated export []
+PASS bad file refused: empty file That file is not a LifeCraft save.
+FAIL current save intact after: empty file 
+PASS no page errors: empty file []
+PASS bad file refused: JSON array That file is not a LifeCraft save.
+FAIL current save intact after: JSON array 
+PASS no page errors: JSON array []
+PASS bad file refused: JSON null That file is not a LifeCraft save.
+FAIL current save intact after: JSON null 
+PASS no page errors: JSON null []

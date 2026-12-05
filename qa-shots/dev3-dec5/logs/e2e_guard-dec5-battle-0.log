@@ -1,0 +1,250 @@
+/workspace/lifecraft/taskbot/tests-battle.py:99: SyntaxWarning: invalid escape sequence '\/'
+  ok(tag+' no manifest -> 2D art fallback', pg.evaluate("LCBattle.ART.manifest===null && LCBattle.artFor('fly_court','grunt').model===null && /assets\/horde-.*\.png/.test(LCBattle.artFor('fly_court','grunt').fallback)"))
+/workspace/lifecraft/taskbot/tests-battle.py:194: SyntaxWarning: invalid escape sequence '\+'
+  const fmt=out.every(g=>g.lines.every(l=>/^\+\d+(% (Attack|Crit|Dodge)| (Ward|Max HP))$/.test(l)));
+BASE https://dev3.lifecraft.world
+PASS [1366] new player max HP 80, starts full [80, 80]
+PASS [1366] spawn distance within 40-400 m (46, 394, 14)
+PASS [1366] min gap between hordes (72, 0)
+PASS [1366] walkable-only (stub) 
+PASS [1366] respawn obeys walkable + moves 
+PASS [1366] no walkable spot: graceful (dropped, no crash) 
+PASS [1366] roster has the 8 hordes ['ash_walkers', 'bone_file', 'iron_shades', 'moss_court', 'fallen_choir', 'fly_court', 'drowned_tide', 'velvet_masque']
+PASS [1366] each horde: 4 creatures, stats + 1-2 attacks 
+PASS [1366] 8 bands, one home horde each ['ash_walkers', 'bone_file', 'iron_shades', 'moss_court', 'fallen_choir', 'fly_court', 'drowned_tide', 'velvet_masque']
+PASS [1366] band + level scaling 
+PASS [1366] spawn weights: elite rarest {'caster': 1041, 'grunt': 1786, 'skirmisher': 822, 'elite': 351}
+PASS [1366] first fight shows tutorial (<=4 steps), horde auto-attack paused {'shown': True, 'steps': 4, 'paused': True, 'txt': 'HOW BATTLES WORK · 1/4Health barsThe bar under you is your health. The bar under the horde is theirs. Empty theirs first to win.SkipNext'}
+PASS [1366] no idle hit while tutorial open [0, 80, 80]
+PASS [1366] tutorial Next advances 
+PASS [1366] skip closes, resumes idle timer, saved (state + localStorage) 
+PASS [1366] replay from battle "?" button 
+PASS [1366] encounter exposes horde+creature (LCBattle.current + event) {'lordId': 'beelzebub', 'lordArt': {'dir': 'assets/lords/beelzebub/', 'title': None, 'sigil': 'assets/lords/beelzebub/sigil.png', 'banner': 'assets/lords/beelzebub/banner.webp', 'sprite': None, 'overlay': {'dir': 'assets/battle/boss_overlay/', 'atlas': 'assets/battle/boss_overlay/atlas.webp', 'frames': 'assets/battle/boss_overlay/frames.json'}, 'fromManifest': False}, 'boss': False, 'spawnId': 'h43', 'hordeId': 'bone_file', 'creatureId': 'grunt', 'creatureName': 'Skeleton Footman', 'band': 1, 'level': 1, 'art': {'dir': 'assets/sprites/hordes/bone_file/grunt/', 'model': None, 'animated': False, 'fallback': 'assets/horde-bone.png'}}
+PASS [1366] creature name shown in battle UI 
+PASS [1366] art manifest read (guarded) -> model path 
+PASS [1366] max HP still 80 (hpVer 2) 
+PASS [1366] elites stay tougher than grunts after tune-down 
+PASS [1366] 8 distinct traits with icon + tooltip [['ash_walkers', 'burn', True], ['bone_file', 'thorns', True], ['iron_shades', 'guardbreak', True], ['moss_court', 'regrow', True], ['fallen_choir', 'crescendo', True], ['fly_court', 'swarm', True], ['drowned_tide', 'undertow', True], ['velvet_masque', 'veil', True]]
+PASS [1366] each trait mechanic works (deterministic rng) {'burn': True, 'thorns': True, 'guardbreak': True, 'regrow': True, 'crescendo': True, 'swarm': True, 'undertow': True, 'veil': True}
+PASS [1366] trait chip shown in battle UI (icon + tooltip) ['guardbreak', 'Iron cuts through your Guard: guarding blocks less than usual.', '⛓️Guard Break']
+PASS [1366] haptics: short buzz on crit, pattern on victory ['[35]', '[40,40,90]']
+PASS [1366] haptics: pattern on defeat 
+PASS [1366] vibration toggle in Satchel turns haptics off ['0', False, 0]
+PASS [1366] unsupported vibrate: silently skipped 
+PASS [1366] reckless pressure: back-to-back strikes hurt only over-geared players {'a': [547, 712, 876], 'b': [547, 547, 547], 'n': [547, 547, 547]}
+PASS [1366] four lords rule two hordes each (lore, sigil, aura, boss) {'ok': True, 'own': True, 'rot': ['belial', 'leviathan', 'lucifer', 'beelzebub', 'belial'], 'art': 'assets/lords/belial/', 'ov': True}
+PASS [1366] lords rotate weekly (ISO week mod 4) ['belial', 'leviathan', 'lucifer', 'beelzebub', 'belial']
+PASS [1366] lord art path assets/lords/<lord>/ (ArtBot manifest, guarded) with overlay fallback {'ok': True, 'own': True, 'rot': ['belial', 'leviathan', 'lucifer', 'beelzebub', 'belial'], 'art': 'assets/lords/belial/', 'ov': True}
+PASS [1366] lord manifest: sigil/banner/frames resolved under assets/lords/<id>/ {'d': 'assets/lords/lucifer/', 's': 'assets/lords/lucifer/sigil.png', 'b': 'assets/lords/lucifer/banner.webp', 'f': 'assets/lords/lucifer/frames.json', 'h': 3.4, 'zs': 'assets/lords/belial/sigil.png'}
+PASS [1366] battle shows 'Legion of Beelzebub' banner; current.lordId {'lord': 'beelzebub', 'banner': 'LEGION OF BEELZEBUBGluttony', 'aura': 'gluttony'}
+PASS [1366] lord auras apply (Belial war hits harder, Beelzebub gluttony heals) {'war': [498, 484], 'feast': True}
+PASS [1366] bossWins migration keeps legacy weeks beaten {'a': {'t': 1760000000000, 'lordId': None}, 'b': {'t': 0, 'lordId': None}, 'bad': False, 'beat': True}
+PASS [1366] weekly boss deterministic per ISO week, varies across weeks {'a': {'week': '2026-W42', 'lordId': 'belial', 'hordeId': 'iron_shades', 'name': 'Belial, the Lawless'}, 'b': {'week': '2026-W42', 'lordId': 'belial', 'hordeId': 'iron_shades', 'name': 'Belial, the Lawless'}, 'c': {'week': '2026-W43', 'lordId': 'leviathan', 'hordeId': 'drowned_tide', 'name': 'Leviathan, Serpent of the Abyss'}, 'var': 4, 'iso': '2026-W01'}
+PASS [1366] boss spawns once, marked on the map, more HP {'h': True, 'id': 'boss-2026-W49', 'n': 1, 'n2': 1, 'name': '🜏 Beelzebub, Lord of Flies · Weekly Boss · Lvl 1', 'bigger': True, 'boss': True}
+PASS [1366] boss fight: boss stage, Epic+ reveal, recorded once/week, gone after win {'cur': {'lordId': 'beelzebub', 'lordArt': {'dir': 'assets/lords/beelzebub/', 'title': 'Beelzebub, Lord of the Flies', 'sigil': 'assets/lords/beelzebub/sigil.png', 'banner': 'assets/lords/beelzebub/banner.webp', 'sprite': {'dir': 'assets/lords/beelzebub/', 'frames': 'assets/lords/beelzebub/frames.json', 'atlas': None, 'clips': ['idle', 'attack', 'hit', 'death'], 'views': ['front', '34', 'side', 'back'], 'height_m': 3.686}, 'overlay': {'dir': 'assets/lords/beelzebub/', 'frames': 'assets/lords/beelzebub/frames.json', 'atlas': None, 'clips': ['idle', 'attack', 'hit', 'death'], 'views': ['front', '34', 'side', 'back'], 'height_m': 3.686}, 'fromManifest': True}, 'boss': True, 'spawnId': 'boss-2026-W49', 'hordeId': 'fly_court', 'creatureId': 'boss', 'creatureName': 'Beelzebub, Lord of Flies', 'band': 1, 'level': 1, 'art': {'dir': 'assets/sprites/hordes/fly_court/boss/', 'model': None, 'animated': False, 'fallback': 'assets/horde-moss.png'}}, 'boss': True, 'rar': 'epic', 'eyebrow': 'THE WEEKLY BOSS FALLS', 'beaten': True, 'left': False, 'again': False, 'gold': 36}
+PASS [1366] battle_ui manifest lookup (128px loot on phones) + default-path fallback {'f': 'art/battle/frame_epic.webp', 'b': 'art/battle/badge_epic.webp', 'i': 'art/battle/icon_crit.webp', 'l': {'dir': 'art/battle/loot_epic/', 'atlas': 'art/battle/loot_epic/atlas.webp', 'frames': 'art/battle/loot_epic/frames.json'}, 'o': {'dir': 'art/hordes/_boss_overlay/', 'atlas': 'art/hordes/_boss_overlay/atlas.webp', 'frames': 'art/hordes/_boss_overlay/frames.json'}, 'fb': 'assets/battle/frame_epic.webp', 'fl': {'dir': 'assets/battle/loot_mythic/', 'atlas': 'assets/battle/loot_mythic/atlas.webp', 'frames': 'assets/battle/loot_mythic/frames.json'}, 'small': False}
+PASS [1366] gear drop ilvl within player level -10..+10, clamped >=1, some above level {'above': True, 'lvOk': True, 'cOk': True, 'fmt': True, 'low': True, 'ilvls': 21, 'rars': 5, 'boss': True, 'sample': ['+17 Max HP']}
+PASS [1366] gear drop roll count by rarity, readable lines ['+17 Max HP']
+PASS [1366] minRarity option (boss) honoured 
+PASS [1366] randomized drop decorated; battle gear reads rolls (crit capped) {'d': True, 'b': {'atk': 0.07339181286549708, 'def': 0, 'main': 2, 'ward': 0, 'crit': 0.15, 'hp': 12, 'dodge': 0.03}, 'b0': {'atk': 0.023391812865497075, 'def': 0, 'main': 2, 'ward': 0, 'crit': 0, 'hp': 0, 'dodge': 0}}
+PASS [1366] rarity reveal classes + lines for all 6 tiers, distinct colours {'Common': [True, 2, 'rgb(201, 194, 178)'], 'Uncommon': [True, 2, 'rgb(111, 211, 106)'], 'Rare': [True, 2, 'rgb(95, 176, 255)'], 'Epic': [True, 2, 'rgb(195, 107, 255)'], 'Legendary': [True, 2, 'rgb(255, 165, 46)'], 'Mythic': [True, 2, 'rgb(255, 59, 71)']}
+PASS [1366] gear: none = no bonus; save not modified {'atk': 0, 'def': 0, 'main': 0, 'ward': 0, 'crit': 0, 'hp': 0, 'dodge': 0}
+PASS [1366] gear: bonuses capped by level curve {'atk': 0.1575, 'def': 0.08, 'main': 77, 'ward': 4, 'crit': 0, 'hp': 0, 'dodge': 0}
+PASS [1366] gear curve: ~+15% at L1-10, >+100% at L100, ward modest [[0.15, 0.08], [0.15, 0.1], [0.4984678585258291, 0.18888888888888888], [1.15, 0.3]]
+PASS [1366] hordes compensate for typical gear at high level [1029, 728]
+PASS [1366] gear: on-level set gives modest bonus {'atk': 0.15204678362573099, 'def': 0.07142857142857144, 'main': 13, 'ward': 1, 'crit': 0, 'hp': 0, 'dodge': 0}
+PASS [1366] gear applied in combat (more dealt, less taken) [10, 11, 37, 33]
+PASS [1366] prefers edgePoints, rules still hold 9
+PASS [1366] out-of-range edge points rejected 
+PASS [1366] randomWalkablePoint fallback fills hordes 14
+PASS [1366] mapdata event relocates unwalkable hordes (not near player) [5, True]
+PASS [1366] revalidate skips horde in battle 
+PASS [1366] no-hooks path: spawns + rules, revalidate no-op 
+PASS [1366] no repeats across reloads 
+PASS [1366] saved seed reproduces layout 
+PASS [1366] migration never lowers max, keeps HP % {'oldMax': 44, 'newMax': 121, 'hp1': 61, 'hp2': 61, 'r1': True, 'r2': False, 'ver': 2}
+PASS [1366] migration idempotent (version flag) {'oldMax': 44, 'newMax': 121, 'hp1': 61, 'hp2': 61, 'r1': True, 'r2': False, 'ver': 2}
+PASS [1366] regen +1 HP per 3 s outside battle (2, [False, 14, 14, False, 80])
+PASS [1366] no regen inside battle [10, 10]
+PASS [1366] spawn count == config 14
+PASS [1366] levels spread below/at/above [1, 1, 3, 3, 3, 1, 2, 1, 1, 1, 5, 4, 1, 4]
+PASS [1366] battle open with two HP bars 
+PASS [1366] 3D horde figures with ground shadows 0
+PASS [1366] strike lowers foe HP, foe answers [31, 58, 1]
+PASS [1366] buy potion costs gold 
+PASS [1366] heal potion used as turn {'action': 'heal', 'dealt': 0, 'healed': 36, 'taken': 1, 'youBefore': 5, 'youAfterAct': 41, 'turn': 2}
+PASS [1366] win gives loot+xp+gold ({'xp': 21, 'lvl': 0, 'coins': 85, 'inv': 10, 'id': 'h15', 'pos': [53.46984159084313, -113.43970345059495]}, 97, 13)
+PASS [1366] defeated horde respawns elsewhere 492
+PASS [1366] idle player is defeated 
+PASS [1366] defeat restores FULL HP [80, 80]
+PASS [1366] defeated horde still on the field 
+PASS [1366] fight again re-opens same horde at full HP ['h16', 'h16', 80, 80]
+PASS [1366] defeat loses nothing (xp/gold/items/potions) 
+PASS [1366] rest regenerates HP 80
+PASS [1366] battle sounds delegate to LifeCraftSound ['music:combat', 'play:strike', 'play:male-attack', 'music:hub', 'play:horde-answer', 'play:male-injured', 'music:hub', 'play:strike', 'music:hub', 'music:hub', 'play:quest-complete', 'play:loot']
+PASS [1366] combat music kept mid-fight (after app render) combat
+PASS [1366] hub music after win 
+PASS [1366] no unknown sound events ['music:combat', 'play:strike', 'play:male-attack', 'music:hub', 'play:horde-answer', 'play:male-injured', 'music:hub', 'play:strike', 'music:hub', 'music:hub', 'play:quest-complete', 'play:loot']
+PASS [1366] battle animation fps ok (>=20 or >=60% of map alone; headless/shared CPU) {'fps': 6, 'worst': 333.39999999999964, 'map_only_fps': 8.666666666666666}
+PASS [1366] battle record tracks wins/losses/boss/xp/rarest {'w': 4, 'l': 2, 'v': 1, 'b': 1, 'r': 6, 'xp': 189, 'rare': 'Epic', 'best': 2}
+PASS [1366] stats migration keeps data, fills fields; last 10 kept; streaks {'wins': 3, 'losses': 0, 'arr': True, 'v': 1, 'cap': 10, 'streak': 2, 'best': 2}
+PASS [1366] stats panel opens from Satchel with rarity-styled rarest drop {'tiles': 8, 'hordes': 12, 'recent': 6, 'rare': True}
+PASS [1366] tutorial replay from Satchel 
+PASS [1366] shadow gate at L10: levels/XP past the gate banked, not lost (versioned save) ({'v': 1, 'g': 10, 'banked': 3018, 'after': {'l': 10, 'x': 0, 't': 3, 'bank': 3018}, 'again': 0, 'bank2': 3058, 'keep': '{"l":0,"x":89,"t":1,"sg":{"cleared":{},"tries":{},"bank":0,"final":false,"v":1}}'}, 3018)
+PASS [1366] gate apply idempotent; later XP also banked {'v': 1, 'g': 10, 'banked': 3018, 'after': {'l': 10, 'x': 0, 't': 3, 'bank': 3018}, 'again': 0, 'bank2': 3058, 'keep': '{"l":0,"x":89,"t":1,"sg":{"cleared":{},"tries":{},"bank":0,"final":false,"v":1}}'}
+PASS [1366] 'Your Shadow awaits' banner shown 
+PASS [1366] shadow battle: mirrored avatar, mirror trait, taunt, current.shadow {'cur': {'shadow': True, 'gate': 10, 'final': False, 'lordId': None, 'hordeId': 'shadow', 'creatureId': 'shadow', 'creatureName': 'Shadow Tess', 'level': 11, 'art': {'dir': 'art/shadow/', 'fallback': 'css'}}, 'fig': True, 'tag': '🪞YOUR SHADOW · LEVEL 10 GATEMirror', 'trait': 'mirror', 'log': '“Every step you take, I take first.” Your Shadow blocks the way past level 10. A loss costs nothing.'}
+PASS [1366] shadow defeat: full HP, nothing lost, retry offered, taunts escalate (tries) {'hp': 204, 'max': 204, 'xp': True, 'c': True, 'bank': True, 'tries': 1, 'again': True, 'gate': 10}
+PASS [1366] shadow win: gate cleared, banked XP released (levels up), Epic+ reveal {'cleared': True, 'bank': 0, 'lvl': 12, 'banked': 3058, 'gate': None, 'rar': 'epic', 'eb': 'YOUR SHADOW FALLS'}
+PASS [1366] L100 final shadow: true final boss, Mythic reward + Shadowbane title {'g': 100, 'fin': True, 'title': 'Shadowbane', 'final': True, 'rar': 'mythic', 'eb': 'THE FINAL SHADOW FALLS'}
+PASS [1366] stalkers: 30 original entries with name/intro/weapon/trait/conditions/rarity, no banned names {'n': 30, 'bad': [], 'names': 30, 'banned': [], 'places': 7, 'rar': 5, 'req': True}
+PASS [1366] stalker conditions: Lantern Man dusk only, midnight wrap, place preference boosts weight {'dusk': True, 'noon': False, 'wrap': True, 'pk': True}
+PASS [1366] ambush gating: scares 0 never, cooldown 20-30 min, must be moving, never during battle; chance rises with scares {'off': None, 'cool': None, 'still': None, 'inb': None, 'ch': [0, 0.012, 0.03, 0.06], 'gap': [30, 25, 20], 'lvl': 3}
+PASS [1366] lurker: dread phase spawns, unease vignette intensifies as it nears {'r': 'lurk', 'd0': 0.6304347826086957, 'd1': 0.8405797101449275, 'vig': True, 'id': 'sister_hush'}
+PASS [1366] walking into the lurker: jump-scare entrance with name + intro, unease cleared {'jump': True, 'txt': "Sister HushSomeone behind you whispers 'shhh'. The birds stop singing.", 'met': 0, 'cx': False, 'unease': False}
+PASS [1366] stalker fight: dark arena, red eyes, grain, cannot flee on turn 1, level-scaled, codex discovered {'cur': 'sister_hush', 'eyes': True, 'grain': True, 'leave': True, 'tag': '🔪STALKER · UNCOMMON', 'trait': 'hush', 'lvl': 100, 'pl': 100, 'cx': True}
+PASS [1366] after turn 1 Leave unlocks; low HP adds blood vignette {'leave': True, 'low': True}
+PASS [1366] stalker win: Rare+ loot (better than hordes), defeated + codex counted {'def': 1, 'cx': 1, 'rar': 'legendary', 'eb': 'YOU SURVIVED'}
+PASS [1366] stalker loss costs nothing (no refight; counted as escaped) {'xp': True, 'c': True, 'surv': 1, 'hp': 1446, 'max': 1446, 'again': False}
+PASS [1366] battle record: stalker codex of 30 (discovered vs unknown) {'n': 30, 'found': 2, 'hordes': 12}
+PASS [1366] reduced-motion + Scares Low CSS present for stalker effects 
+PASS [1366] stalker art resolved via manifest under assets/stalkers/<id>/ {'d': 'assets/stalkers/grinning_gus/', 'p': 'assets/stalkers/grinning_gus/portrait.webp', 'f': 'assets/stalkers/grinning_gus/frames.json', 'h': 3}
+PASS [1366] stalker billboard animates the encountered stalker only (lazy, phone atlas on small screens), horror overlays kept ({'bg': 'url("assets/stalkers/grinning_gus/views/34/atlas_albedo.webp")', 'hm': '1.000', 'grain': True}, [])
+PASS [1366] codex portraits only for discovered stalkers, lazy-loaded ['assets/stalkers/grinning_gus/portrait.webp|lazy', 'assets/stalkers/sister_hush/portrait.webp|lazy', 'assets/stalkers/the_long_man/portrait.webp|lazy']
+PASS [1366] bestiary lore embedded: 4 lords, 30 stalkers, 32 horde enemies, every card has a weakness {'l': 4, 's': 30, 'h': 32, 'sOk': True, 'hOk': True, 'weak': True}
+PASS [1366] final horde names (NAMES.md) win; manifest names fill gaps only {'a': 'Skeleton Footman', 'b': 'Manifest Name|Skeleton Footman', 'elite': 'Asmoday, the Masque King'}
+PASS [1366] fighting marks the enemy + its lord as met; battle text uses the final name {'k': 'ash_walkers/caster', 'seen': True, 'lord': True, 'final': True, 'inText': True}
+PASS [1366] bestiary hordes tab: 32 cards, met = lazy portrait + lore, unmet = silhouette + ? ? ? (no image fetched) {'n': 32, 'met': 1, 'unText': '? ? ?', 'sil': True, 'lazy': 'lazy', 'src': 'assets/sprites/hordes/ash_walkers/caster/portrait.webp', 'lore': 3, 'unImg': False}
+PASS [1366] missing portrait falls back gracefully (emoji, name + lore kept) {'img': True, 'fb': False, 'name': 'Ember Speaker'}
+PASS [1366] bestiary tabs: 30 stalkers (codex met), 4 lords, counts in tabs, tap opens lore {'a': 30, 'ms': 3, 'l': 4, 'tabs': ['Demon Lords 1/4', 'Hordes 1/32', 'Stalkers 3/30'], 'open': True}
+PASS [1366] bestiary reachable from Satchel 
+PASS [1366] Satchel -> Bestiary opens 
+PASS [1366] lord boss billboard: assets/lords/<id>/views/34 (phone atlas on small screens), height_m scaled, cut-out + generic boss overlay hidden {'bg': 'url("assets/lords/lucifer/views/34/atlas_albedo.webp")', 'hm': 1.889, 'art': True, 'cut': 'none', 'ov': 'none', 'clip': 'idle'}
+PASS [1366] boss victory: lord death clip + sigil flare + shake + haptic before the reveal {'fx': True, 'sigil': True, 'dying': True, 'shake': True, 'reveal': False, 'clip': 'death', 'f0': 22, 'after': True, 'eb': 'THE WEEKLY BOSS FALLS', 'vib': ['[60,40,120,40,260]', '[40,40,90]']}
+PASS [1366] lord death without art: CSS burst + sigil over the cut-out, then reveal {'css': True, 'cut': True, 'reveal': True}
+PASS [1366] lord death honours reduced motion (no shake, no animation, short hold) {'shake': False, 'anim': 'none', 'ms': 1167}
+PASS [1366] v37 reroll art present: velvet_masque/fly_court (front+34, phone), Lucifer + butcher_hollow 3/4 (+phone) {'n': 72, 'bad': []}
+PASS [1366] velvet_masque reroll sprite loads in battle (phone atlas at 390) {'on': True, 'dir': 'assets/sprites/hordes/velvet_masque/elite/views/front/'}
+PASS [390] new player max HP 80, starts full [80, 80]
+PASS [390] spawn distance within 40-400 m (62, 382, 14)
+PASS [390] min gap between hordes (70, 0)
+PASS [390] walkable-only (stub) 
+PASS [390] respawn obeys walkable + moves 
+PASS [390] no walkable spot: graceful (dropped, no crash) 
+PASS [390] roster has the 8 hordes ['ash_walkers', 'bone_file', 'iron_shades', 'moss_court', 'fallen_choir', 'fly_court', 'drowned_tide', 'velvet_masque']
+PASS [390] each horde: 4 creatures, stats + 1-2 attacks 
+PASS [390] 8 bands, one home horde each ['ash_walkers', 'bone_file', 'iron_shades', 'moss_court', 'fallen_choir', 'fly_court', 'drowned_tide', 'velvet_masque']
+PASS [390] band + level scaling 
+PASS [390] spawn weights: elite rarest {'caster': 991, 'skirmisher': 844, 'grunt': 1828, 'elite': 337}
+PASS [390] first fight shows tutorial (<=4 steps), horde auto-attack paused {'shown': True, 'steps': 4, 'paused': True, 'txt': 'HOW BATTLES WORK · 1/4Health barsThe bar under you is your health. The bar under the horde is theirs. Empty theirs first to win.SkipNext'}
+PASS [390] no idle hit while tutorial open [0, 80, 80]
+PASS [390] tutorial Next advances 
+PASS [390] skip closes, resumes idle timer, saved (state + localStorage) 
+PASS [390] replay from battle "?" button 
+PASS [390] encounter exposes horde+creature (LCBattle.current + event) {'lordId': 'beelzebub', 'lordArt': {'dir': 'assets/lords/beelzebub/', 'title': None, 'sigil': 'assets/lords/beelzebub/sigil.png', 'banner': 'assets/lords/beelzebub/banner.webp', 'sprite': None, 'overlay': {'dir': 'assets/battle/boss_overlay/', 'atlas': 'assets/battle/boss_overlay/atlas.webp', 'frames': 'assets/battle/boss_overlay/frames.json'}, 'fromManifest': False}, 'boss': False, 'spawnId': 'h43', 'hordeId': 'bone_file', 'creatureId': 'skirmisher', 'creatureName': 'Marrow Crawler', 'band': 1, 'level': 4, 'art': {'dir': 'assets/sprites/hordes/bone_file/skirmisher/', 'model': None, 'animated': False, 'fallback': 'assets/horde-bone.png'}}
+PASS [390] creature name shown in battle UI 
+PASS [390] no manifest -> 2D art fallback 
+PASS [390] max HP still 80 (hpVer 2) 
+PASS [390] elites stay tougher than grunts after tune-down 
+PASS [390] 8 distinct traits with icon + tooltip [['ash_walkers', 'burn', True], ['bone_file', 'thorns', True], ['iron_shades', 'guardbreak', True], ['moss_court', 'regrow', True], ['fallen_choir', 'crescendo', True], ['fly_court', 'swarm', True], ['drowned_tide', 'undertow', True], ['velvet_masque', 'veil', True]]
+PASS [390] each trait mechanic works (deterministic rng) {'burn': True, 'thorns': True, 'guardbreak': True, 'regrow': True, 'crescendo': True, 'swarm': True, 'undertow': True, 'veil': True}
+PASS [390] trait chip shown in battle UI (icon + tooltip) ['guardbreak', 'Iron cuts through your Guard: guarding blocks less than usual.', '⛓️Guard Break']
+PASS [390] haptics: short buzz on crit, pattern on victory ['[35]', '[40,40,90]']
+PASS [390] haptics: pattern on defeat 
+PASS [390] vibration toggle in Satchel turns haptics off ['0', False, 0]
+PASS [390] unsupported vibrate: silently skipped 
+PASS [390] reckless pressure: back-to-back strikes hurt only over-geared players {'a': [547, 712, 876], 'b': [547, 547, 547], 'n': [547, 547, 547]}
+PASS [390] four lords rule two hordes each (lore, sigil, aura, boss) {'ok': True, 'own': True, 'rot': ['belial', 'leviathan', 'lucifer', 'beelzebub', 'belial'], 'art': 'assets/lords/belial/', 'ov': True}
+PASS [390] lords rotate weekly (ISO week mod 4) ['belial', 'leviathan', 'lucifer', 'beelzebub', 'belial']
+PASS [390] lord art path assets/lords/<lord>/ (ArtBot manifest, guarded) with overlay fallback {'ok': True, 'own': True, 'rot': ['belial', 'leviathan', 'lucifer', 'beelzebub', 'belial'], 'art': 'assets/lords/belial/', 'ov': True}
+PASS [390] lord manifest: sigil/banner/frames resolved under assets/lords/<id>/ {'d': 'assets/lords/lucifer/', 's': 'assets/lords/lucifer/sigil.png', 'b': 'assets/lords/lucifer/banner.webp', 'f': 'assets/lords/lucifer/frames.json', 'h': 3.4, 'zs': 'assets/lords/belial/sigil.png'}
+PASS [390] battle shows 'Legion of Beelzebub' banner; current.lordId {'lord': 'beelzebub', 'banner': 'LEGION OF BEELZEBUBGluttony', 'aura': 'gluttony'}
+PASS [390] lord auras apply (Belial war hits harder, Beelzebub gluttony heals) {'war': [498, 484], 'feast': True}
+PASS [390] bossWins migration keeps legacy weeks beaten {'a': {'t': 1760000000000, 'lordId': None}, 'b': {'t': 0, 'lordId': None}, 'bad': False, 'beat': True}
+PASS [390] weekly boss deterministic per ISO week, varies across weeks {'a': {'week': '2026-W42', 'lordId': 'belial', 'hordeId': 'iron_shades', 'name': 'Belial, the Lawless'}, 'b': {'week': '2026-W42', 'lordId': 'belial', 'hordeId': 'iron_shades', 'name': 'Belial, the Lawless'}, 'c': {'week': '2026-W43', 'lordId': 'leviathan', 'hordeId': 'drowned_tide', 'name': 'Leviathan, Serpent of the Abyss'}, 'var': 4, 'iso': '2026-W01'}
+PASS [390] boss spawns once, marked on the map, more HP {'h': True, 'id': 'boss-2026-W49', 'n': 1, 'n2': 1, 'name': '🜏 Beelzebub, Lord of Flies · Weekly Boss · Lvl 1', 'bigger': True, 'boss': True}
+PASS [390] boss fight: boss stage, Epic+ reveal, recorded once/week, gone after win {'cur': {'lordId': 'beelzebub', 'lordArt': {'dir': 'assets/lords/beelzebub/', 'title': 'Beelzebub, Lord of the Flies', 'sigil': 'assets/lords/beelzebub/sigil.png', 'banner': 'assets/lords/beelzebub/banner.webp', 'sprite': {'dir': 'assets/lords/beelzebub/', 'frames': 'assets/lords/beelzebub/frames.json', 'atlas': None, 'clips': ['idle', 'attack', 'hit', 'death'], 'views': ['front', '34', 'side', 'back'], 'height_m': 3.686}, 'overlay': {'dir': 'assets/lords/beelzebub/', 'frames': 'assets/lords/beelzebub/frames.json', 'atlas': None, 'clips': ['idle', 'attack', 'hit', 'death'], 'views': ['front', '34', 'side', 'back'], 'height_m': 3.686}, 'fromManifest': True}, 'boss': True, 'spawnId': 'boss-2026-W49', 'hordeId': 'fly_court', 'creatureId': 'boss', 'creatureName': 'Beelzebub, Lord of Flies', 'band': 1, 'level': 1, 'art': {'dir': 'assets/sprites/hordes/fly_court/boss/', 'model': None, 'animated': False, 'fallback': 'assets/horde-moss.png'}}, 'boss': True, 'rar': 'epic', 'eyebrow': 'THE WEEKLY BOSS FALLS', 'beaten': True, 'left': False, 'again': False, 'gold': 36}
+PASS [390] battle_ui manifest lookup (128px loot on phones) + default-path fallback {'f': 'art/battle/frame_epic.webp', 'b': 'art/battle/badge_epic.webp', 'i': 'art/battle/icon_crit.webp', 'l': {'dir': 'art/battle/loot_epic/', 'atlas': 'art/battle/loot_epic/atlas_128.webp', 'frames': 'art/battle/loot_epic/frames_128.json'}, 'o': {'dir': 'art/hordes/_boss_overlay/', 'atlas': 'art/hordes/_boss_overlay/atlas.webp', 'frames': 'art/hordes/_boss_overlay/frames.json'}, 'fb': 'assets/battle/frame_epic.webp', 'fl': {'dir': 'assets/battle/loot_mythic/', 'atlas': 'assets/battle/loot_mythic/atlas_128.webp', 'frames': 'assets/battle/loot_mythic/frames_128.json'}, 'small': True}
+PASS [390] gear drop ilvl within player level -10..+10, clamped >=1, some above level {'above': True, 'lvOk': True, 'cOk': True, 'fmt': True, 'low': True, 'ilvls': 21, 'rars': 5, 'boss': True, 'sample': ['+17 Max HP']}
+PASS [390] gear drop roll count by rarity, readable lines ['+17 Max HP']
+PASS [390] minRarity option (boss) honoured 
+PASS [390] randomized drop decorated; battle gear reads rolls (crit capped) {'d': True, 'b': {'atk': 0.07339181286549708, 'def': 0, 'main': 2, 'ward': 0, 'crit': 0.15, 'hp': 12, 'dodge': 0.03}, 'b0': {'atk': 0.023391812865497075, 'def': 0, 'main': 2, 'ward': 0, 'crit': 0, 'hp': 0, 'dodge': 0}}
+PASS [390] rarity reveal classes + lines for all 6 tiers, distinct colours {'Common': [True, 2, 'rgb(201, 194, 178)'], 'Uncommon': [True, 2, 'rgb(111, 211, 106)'], 'Rare': [True, 2, 'rgb(95, 176, 255)'], 'Epic': [True, 2, 'rgb(195, 107, 255)'], 'Legendary': [True, 2, 'rgb(255, 165, 46)'], 'Mythic': [True, 2, 'rgb(255, 59, 71)']}
+PASS [390] gear: none = no bonus; save not modified {'atk': 0, 'def': 0, 'main': 0, 'ward': 0, 'crit': 0, 'hp': 0, 'dodge': 0}
+PASS [390] gear: bonuses capped by level curve {'atk': 0.1575, 'def': 0.08, 'main': 77, 'ward': 4, 'crit': 0, 'hp': 0, 'dodge': 0}
+PASS [390] gear curve: ~+15% at L1-10, >+100% at L100, ward modest [[0.15, 0.08], [0.15, 0.1], [0.4984678585258291, 0.18888888888888888], [1.15, 0.3]]
+PASS [390] hordes compensate for typical gear at high level [1029, 728]
+PASS [390] gear: on-level set gives modest bonus {'atk': 0.15204678362573099, 'def': 0.07142857142857144, 'main': 13, 'ward': 1, 'crit': 0, 'hp': 0, 'dodge': 0}
+PASS [390] gear applied in combat (more dealt, less taken) [10, 11, 37, 33]
+PASS [390] prefers edgePoints, rules still hold 11
+PASS [390] out-of-range edge points rejected 
+PASS [390] randomWalkablePoint fallback fills hordes 14
+PASS [390] mapdata event relocates unwalkable hordes (not near player) [7, True]
+PASS [390] revalidate skips horde in battle 
+PASS [390] no-hooks path: spawns + rules, revalidate no-op 
+PASS [390] migration never lowers max, keeps HP % {'oldMax': 44, 'newMax': 121, 'hp1': 61, 'hp2': 61, 'r1': True, 'r2': False, 'ver': 2}
+PASS [390] migration idempotent (version flag) {'oldMax': 44, 'newMax': 121, 'hp1': 61, 'hp2': 61, 'r1': True, 'r2': False, 'ver': 2}
+PASS [390] regen +1 HP per 3 s outside battle (2, [False, 32, 32, False, 80])
+PASS [390] no regen inside battle [10, 10]
+PASS [390] spawn count == config 14
+PASS [390] levels spread below/at/above [4, 1, 1, 4, 4, 1, 4, 2, 1, 1, 5, 2, 1, 1]
+PASS [390] battle open with two HP bars 
+PASS [390] 3D horde figures with ground shadows 2
+PASS [390] strike lowers foe HP, foe answers [44, 34, 1]
+PASS [390] buy potion costs gold 
+PASS [390] heal potion used as turn {'action': 'heal', 'dealt': 0, 'healed': 36, 'taken': 1, 'youBefore': 5, 'youAfterAct': 41, 'turn': 2}
+PASS [390] win gives loot+xp+gold ({'xp': 16, 'lvl': 0, 'coins': 85, 'inv': 10, 'id': 'h137', 'pos': [53.4671706187473, -113.437841548637]}, 103, 13)
+PASS [390] defeated horde respawns elsewhere 444
+PASS [390] idle player is defeated 
+PASS [390] defeat restores FULL HP [80, 80]
+PASS [390] defeated horde still on the field 
+PASS [390] fight again re-opens same horde at full HP ['h138', 'h138', 80, 80]
+PASS [390] defeat loses nothing (xp/gold/items/potions) 
+PASS [390] rest regenerates HP 80
+PASS [390] battle sounds delegate to LifeCraftSound ['music:combat', 'play:strike', 'play:male-attack', 'music:hub', 'play:horde-answer', 'play:male-injured', 'music:hub', 'play:strike', 'music:hub', 'music:hub', 'play:quest-complete', 'play:xp-gain', 'play:gold-gain']
+PASS [390] combat music kept mid-fight (after app render) combat
+PASS [390] hub music after win 
+PASS [390] no unknown sound events ['music:combat', 'play:strike', 'play:male-attack', 'music:hub', 'play:horde-answer', 'play:male-injured', 'music:hub', 'play:strike', 'music:hub', 'music:hub', 'play:quest-complete', 'play:xp-gain', 'play:gold-gain']
+PASS [390] battle animation fps ok (>=20 or >=60% of map alone; headless/shared CPU) {'fps': 12, 'worst': 166.70000000000073, 'map_only_fps': 18.666666666666668}
+PASS [390] battle record tracks wins/losses/boss/xp/rarest {'w': 4, 'l': 2, 'v': 1, 'b': 1, 'r': 6, 'xp': 204, 'rare': 'Epic', 'best': 2}
+PASS [390] stats migration keeps data, fills fields; last 10 kept; streaks {'wins': 3, 'losses': 0, 'arr': True, 'v': 1, 'cap': 10, 'streak': 2, 'best': 2}
+PASS [390] stats panel opens from Satchel with rarity-styled rarest drop {'tiles': 8, 'hordes': 12, 'recent': 6, 'rare': True}
+PASS [390] tutorial replay from Satchel 
+PASS [390] shadow gate at L10: levels/XP past the gate banked, not lost (versioned save) ({'v': 1, 'g': 10, 'banked': 3018, 'after': {'l': 10, 'x': 0, 't': 3, 'bank': 3018}, 'again': 0, 'bank2': 3058, 'keep': '{"l":1,"x":4,"t":2,"sg":{"cleared":{},"tries":{},"bank":0,"final":false,"v":1}}'}, 3018)
+PASS [390] gate apply idempotent; later XP also banked {'v': 1, 'g': 10, 'banked': 3018, 'after': {'l': 10, 'x': 0, 't': 3, 'bank': 3018}, 'again': 0, 'bank2': 3058, 'keep': '{"l":1,"x":4,"t":2,"sg":{"cleared":{},"tries":{},"bank":0,"final":false,"v":1}}'}
+PASS [390] 'Your Shadow awaits' banner shown 
+PASS [390] shadow battle: mirrored avatar, mirror trait, taunt, current.shadow {'cur': {'shadow': True, 'gate': 10, 'final': False, 'lordId': None, 'hordeId': 'shadow', 'creatureId': 'shadow', 'creatureName': 'Shadow Tess', 'level': 11, 'art': {'dir': 'art/shadow/', 'fallback': 'css'}}, 'fig': True, 'tag': '🪞YOUR SHADOW · LEVEL 10 GATEMirror', 'trait': 'mirror', 'log': '“Every step you take, I take first.” Your Shadow blocks the way past level 10. A loss costs nothing.'}
+PASS [390] shadow defeat: full HP, nothing lost, retry offered, taunts escalate (tries) {'hp': 204, 'max': 204, 'xp': True, 'c': True, 'bank': True, 'tries': 1, 'again': True, 'gate': 10}
+PASS [390] shadow win: gate cleared, banked XP released (levels up), Epic+ reveal {'cleared': True, 'bank': 0, 'lvl': 12, 'banked': 3058, 'gate': None, 'rar': 'epic', 'eb': 'YOUR SHADOW FALLS'}
+PASS [390] L100 final shadow: true final boss, Mythic reward + Shadowbane title {'g': 100, 'fin': True, 'title': 'Shadowbane', 'final': True, 'rar': 'mythic', 'eb': 'THE FINAL SHADOW FALLS'}
+PASS [390] stalkers: 30 original entries with name/intro/weapon/trait/conditions/rarity, no banned names {'n': 30, 'bad': [], 'names': 30, 'banned': [], 'places': 7, 'rar': 5, 'req': True}
+PASS [390] stalker conditions: Lantern Man dusk only, midnight wrap, place preference boosts weight {'dusk': True, 'noon': False, 'wrap': True, 'pk': True}
+PASS [390] ambush gating: scares 0 never, cooldown 20-30 min, must be moving, never during battle; chance rises with scares {'off': None, 'cool': None, 'still': None, 'inb': None, 'ch': [0, 0.012, 0.03, 0.06], 'gap': [30, 25, 20], 'lvl': 3}
+PASS [390] lurker: dread phase spawns, unease vignette intensifies as it nears {'r': 'lurk', 'd0': 0.644927536231884, 'd1': 0.8405797101449275, 'vig': True, 'id': 'sister_hush'}
+PASS [390] walking into the lurker: jump-scare entrance with name + intro, unease cleared {'jump': True, 'txt': "Sister HushSomeone behind you whispers 'shhh'. The birds stop singing.", 'met': 0, 'cx': False, 'unease': False}
+PASS [390] stalker fight: dark arena, red eyes, grain, cannot flee on turn 1, level-scaled, codex discovered {'cur': 'sister_hush', 'eyes': True, 'grain': True, 'leave': True, 'tag': '🔪STALKER · UNCOMMON', 'trait': 'hush', 'lvl': 100, 'pl': 100, 'cx': True}
+PASS [390] after turn 1 Leave unlocks; low HP adds blood vignette {'leave': True, 'low': True}
+PASS [390] stalker win: Rare+ loot (better than hordes), defeated + codex counted {'def': 1, 'cx': 1, 'rar': 'rare', 'eb': 'YOU SURVIVED'}
+PASS [390] stalker loss costs nothing (no refight; counted as escaped) {'xp': True, 'c': True, 'surv': 1, 'hp': 1517, 'max': 1517, 'again': False}
+PASS [390] battle record: stalker codex of 30 (discovered vs unknown) {'n': 30, 'found': 2, 'hordes': 12}
+PASS [390] reduced-motion + Scares Low CSS present for stalker effects 
+PASS [390] stalker art resolved via manifest under assets/stalkers/<id>/ {'d': 'assets/stalkers/grinning_gus/', 'p': 'assets/stalkers/grinning_gus/portrait.webp', 'f': 'assets/stalkers/grinning_gus/frames.json', 'h': 3}
+PASS [390] stalker billboard animates the encountered stalker only (lazy, phone atlas on small screens), horror overlays kept ({'bg': 'url("assets/stalkers/grinning_gus/views/34/phone/atlas_albedo.webp")', 'hm': '1.000', 'grain': True}, [])
+PASS [390] phone: stalkers sized in proportion to the hero via height_m (1.8 m ~ hero, kid smaller, Long Man tall not dominant) {'grinning_gus': 128, 'hero': 120, 'grinning_gus_top': 298.87188720703125, 'ctop': 149.3125, 'the_quiet_kid': 90, 'the_quiet_kid_top': 333.2406005859375, 'the_long_man': 187, 'the_long_man_top': 245.8562469482422}
+PASS [390] codex portraits only for discovered stalkers, lazy-loaded ['assets/stalkers/grinning_gus/portrait.webp|lazy', 'assets/stalkers/sister_hush/portrait.webp|lazy', 'assets/stalkers/the_quiet_kid/portrait.webp|lazy', 'assets/stalkers/the_long_man/portrait.webp|lazy']
+PASS [390] bestiary lore embedded: 4 lords, 30 stalkers, 32 horde enemies, every card has a weakness {'l': 4, 's': 30, 'h': 32, 'sOk': True, 'hOk': True, 'weak': True}
+PASS [390] final horde names (NAMES.md) win; manifest names fill gaps only {'a': 'Skeleton Footman', 'b': 'Manifest Name|Skeleton Footman', 'elite': 'Asmoday, the Masque King'}
+PASS [390] fighting marks the enemy + its lord as met; battle text uses the final name {'k': 'ash_walkers/grunt', 'seen': True, 'lord': True, 'final': True, 'inText': True}
+PASS [390] bestiary hordes tab: 32 cards, met = lazy portrait + lore, unmet = silhouette + ? ? ? (no image fetched) {'n': 32, 'met': 1, 'unText': '? ? ?', 'sil': True, 'lazy': 'lazy', 'src': 'assets/sprites/hordes/ash_walkers/grunt/portrait.webp', 'lore': 3, 'unImg': False}
+PASS [390] missing portrait falls back gracefully (emoji, name + lore kept) {'img': True, 'fb': False, 'name': 'Cinder Husk'}
+PASS [390] bestiary tabs: 30 stalkers (codex met), 4 lords, counts in tabs, tap opens lore {'a': 30, 'ms': 4, 'l': 4, 'tabs': ['Demon Lords 1/4', 'Hordes 1/32', 'Stalkers 4/30'], 'open': True}
+PASS [390] bestiary reachable from Satchel 
+PASS [390] Satchel -> Bestiary opens 
+PASS [390] lord boss billboard: assets/lords/<id>/views/34 (phone atlas on small screens), height_m scaled, cut-out + generic boss overlay hidden {'bg': 'url("assets/lords/lucifer/views/34/phone/atlas_albedo.webp")', 'hm': 1.889, 'art': True, 'cut': 'none', 'ov': 'none', 'clip': 'idle'}
+PASS [390] boss victory: lord death clip + sigil flare + shake + haptic before the reveal {'fx': True, 'sigil': True, 'dying': True, 'shake': True, 'reveal': False, 'clip': 'death', 'f0': 22, 'after': True, 'eb': 'THE WEEKLY BOSS FALLS', 'vib': ['[60,40,120,40,260]', '[40,40,90]']}
+PASS [390] lord death without art: CSS burst + sigil over the cut-out, then reveal {'css': True, 'cut': True, 'reveal': True}
+PASS [390] lord death honours reduced motion (no shake, no animation, short hold) {'shake': False, 'anim': 'none', 'ms': 1133}
+PASS [390] v37 reroll art present: velvet_masque/fly_court (front+34, phone), Lucifer + butcher_hollow 3/4 (+phone) {'n': 72, 'bad': []}
+PASS [390] velvet_masque reroll sprite loads in battle (phone atlas at 390) {'on': True, 'dir': 'assets/sprites/hordes/velvet_masque/caster/views/front/phone/'}
+PASS no console/page errors []
+SUMMARY 244 / 244

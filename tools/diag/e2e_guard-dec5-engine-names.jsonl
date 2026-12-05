@@ -1,0 +1,5 @@
+{"ev": "preflight", "waited_s": 0, "avail_gb": 10.9, "load": 20.6, "ok": true, "t": "11:54:42"}
+{"ev": "mem", "attempt": 0, "total_mb": 2, "avail_gb": 10.9, "load": 20.6, "other": {"anon": 2, "shmem": 0, "n": 1}, "t": "11:54:42"}
+{"ev": "mem", "attempt": 0, "total_mb": 417, "avail_gb": 10.7, "load": 20.39, "other": {"anon": 112, "shmem": 0, "n": 2}, "chrome": {"anon": 48, "shmem": 0, "n": 4}, "renderer": {"anon": 69, "shmem": 110, "n": 1}, "gpu": {"anon": 42, "shmem": 36, "n": 1}, "t": "11:54:44"}
+{"ev": "result", "attempt": 0, "verdict": "PASS", "rc": 0, "passed": 9, "failed": 0, "oom_killed_pids": [], "min_avail_gb": 10.7, "peak_mb": {"total": 417, "other": [112, 0], "chrome": [48, 0], "renderer": [69, 110], "gpu": [42, 36]}, "log": "/tmp/e2e_guard-dec5-engine-names-0.log", "last": ["RESULT PASS 0 failures"], "t": "11:54:46"}
+{"ev": "final", "verdict": "PASS", "t": "11:54:46"}

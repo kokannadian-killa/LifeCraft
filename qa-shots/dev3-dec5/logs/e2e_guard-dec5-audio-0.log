@@ -1,0 +1,17 @@
+PASS api exposed 
+PASS locked before gesture []
+PASS hub music after gesture ['music/sanctum-hub-2.mp3']
+PASS hub music loops 
+PASS quest complete sfx ['sfx/quest-complete-2.mp3']
+PASS cache reveal + xp + gold ['sfx/cache-gold-reveal.mp3', 'sfx/xp-tick-gain.mp3', 'sfx/gold-gain.mp3']
+PASS guild hearth music ['music/guild-hearth-2.mp3']
+PASS strike variants {'sfx/user-strike-lunge-1.mp3', 'sfx/user-strike-lunge-2.mp3', 'sfx/user-strike-lunge-4.mp3', 'sfx/user-strike-lunge-3.mp3'}
+PASS combat music ['music/one-more-pull.mp3']
+PASS sound off gates everything []
+PASS silent during intro []
+PASS music resumes after intro ['music/sanctum-hub.mp3']
+PASS options label 
+PASS intro film muted when Sound and music is off (QA nov19) [True, 'Sound off']
+PASS files exist 
+PASS no page errors []
+16/16 passed

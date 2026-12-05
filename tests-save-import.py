@@ -41,9 +41,13 @@ def make_base(pg):
       state.coins = (state.coins||0) + 321; save(); document.getElementById('modal').hidden = true;
       localStorage.setItem('lifecraft.lastFix', JSON.stringify({ lat: 53.46701, lng: -113.44012, t: Date.now() })); }""")
     pg.wait_for_timeout(500)
+def open_options(pg):
+    pg.evaluate("document.getElementById('modal').hidden = true; ui.view = 'options'; location.hash = 'options'; sheetOpen(true); render()")
+    pg.wait_for_selector('[data-act=import-save]', state='attached', timeout=8000)
+def view(pg, v):
+    pg.evaluate("v => { document.getElementById('modal').hidden = true; ui.view = v; location.hash = v; sheetOpen(true); render(); }", v); pg.wait_for_timeout(600)
 def open_import(pg, payload, name='save.json', mime='application/json'):
-    pg.goto(U + '#options'); pg.wait_for_timeout(1500)
-    pg.evaluate("document.getElementById('modal').hidden = true")
+    open_options(pg)
     with pg.expect_file_chooser(timeout=8000) as fc:
         pg.evaluate("document.querySelector('[data-act=import-save]').click()")
     fc.value.set_files({'name': name, 'mimeType': mime, 'buffer': payload if isinstance(payload, bytes) else payload.encode()})
@@ -60,7 +64,7 @@ def demo_graft(s): return s.get('name') == 'Alex Mercer' or 'assassin-chest-5' i
 # ---- A. export -> import -> reload round trip
 ctx, pg = context()
 make_base(pg); before = st(pg)
-pg.goto(U + '#options'); pg.wait_for_timeout(1500); pg.evaluate("document.getElementById('modal').hidden = true")
+open_options(pg)
 with pg.expect_download(timeout=8000) as dl:
     pg.evaluate("document.querySelector('[data-act=export-save]').click()")
 exported = open(dl.value.path()).read(); ex = json.loads(exported)
@@ -135,7 +139,8 @@ for label, patch in tamper:
         else:
             confirm(pg)
             for v in ('options', 'sanctum', 'profile', 'armory'):
-                pg.goto(U + '#' + v); pg.wait_for_timeout(700)
+                try: view(pg, v)
+                except Exception as e: pg.errs.append('view ' + v + ': ' + str(e)[:100])
             s = st(pg); xss = pg.evaluate('window.__xss || 0'); pol = pg.evaluate('({}).polluted')
             sane = isinstance(s['level'], (int, float)) and 0 <= s['level'] <= 100 and isinstance(s['coins'], (int, float)) and s['coins'] == s['coins'] and 0 <= s['coins'] < 1e9 \
                    and isinstance(s['xp'], (int, float)) and s['xp'] >= 0

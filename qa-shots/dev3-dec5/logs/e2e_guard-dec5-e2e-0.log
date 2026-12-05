@@ -1,0 +1,37 @@
+PASS art loaded (html.art-ok) 
+PASS first visit has no demo character 
+PASS manifest + favicon linked 
+PASS privacy link on create sheet 
+PASS create sheet visible 
+PASS character saved ['lifecraft.story.v1', 'lifecraft.commons', 'lifecraft.scares', 'lifecraft.v1.sanctum']
+PASS tour completes Tour step 5 / 5 · A HALLOne click. You can leave later and keep what you earned. There is no ladder.Skip tour
+PASS tour coach bar hidden after tour 
+PASS forge sheet opens 
+PASS quest added 
+PASS quests completed done=5 history=5
+PASS xp/gold/level gained lvl 0->2 coins 0->58 xp=2 inv=5
+PASS armory has wearable gear 319 wear buttons
+wearable ids ['rune-light']
+DBG rune-light ['rune-light'] {'necklace': 'item-1796492802524-884'} 2
+PASS gear equipped rune-light toast: First Light set. The buff is on the sheet.
+PASS view skills renders 
+PASS view profile renders 
+PASS view guilds renders 
+PASS view market renders 
+PASS view lens renders 
+PASS view options renders 
+PASS npc dialogue opens 
+PASS persists after reload 
+PASS top bar shows character 
+PASS no loss after inactivity 
+PASS mobile loads saved character 
+PASS mobile no horizontal overflow scrollWidth=390
+PASS mobile text >=11px 0 tiny text nodes
+[]
+PASS no local 404s 
+PASS no JS errors 
+PASS privacy page 200 
+PASS manifest valid json 
+PASS all 236 referenced images served []
+PASS all 236 images decode []
+SUMMARY 33 / 33

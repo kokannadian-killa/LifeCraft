@@ -1,0 +1,56 @@
+PASS [390] battle.js own spawner yields to world spawns
+PASS [390] same cell+window -> same spawns; next window differs  [True, True]
+PASS [390] spawn points wait for their own OSM cell (then place anyway after cellWaitMs)  [True, False, True]
+PASS [390] leeridge: a few hordes and chests within 300 m  {'ok': True, 'how': 'live', 'h': 7, 'c': 9}
+PASS [390] tokyo: a few hordes and chests within 300 m  {'ok': True, 'how': 'live', 'h': 7, 'c': 5}
+PASS [390] london: a few hordes and chests within 300 m  {'ok': True, 'how': 'live', 'h': 8, 'c': 8}
+PASS [390] sydney: a few hordes and chests within 300 m  {'ok': True, 'how': 'live', 'h': 5, 'c': 8}
+PASS [390] reykjavik: a few hordes and chests within 300 m  {'ok': True, 'how': 'live', 'h': 7, 'c': 4}
+PASS [390] loot caches rare (~1 per 4-5 cells)  0.2525
+PASS [390] walking 100 m keeps spawns in place  (88, 84)
+PASS [390] no walkable spot -> nothing placed, no crash
+PASS [390] retried later: spawns appear, only on walkable ground
+PASS [390] mapdata re-plans cells that became unwalkable
+PASS [390] no horde pops in within 45 m  []
+PASS [390] found a loot cache by walking
+PASS [390] loot cache hidden beyond 40 m
+PASS [390] revealed within 40 m (violet loot cache drawn)
+PASS [390] reveal sound off when sound option off
+PASS [390] loot cache pays + loot sound with sound on
+PASS [390] opened chest saved as used
+PASS [390] consumed chest stays gone after reload
+PASS [390] spawned horde opens the battle
+PASS [390] spawned hordes use the 8-band roster
+PASS [390] LCBattle.current set for the spawned horde  {'spawnId': 'sh--30076_23803_166341-0', 'hordeId': 'ash_walkers', 'creatureId': 'skirmisher'}
+PASS [390] lifecraft:battlecreature fired
+PASS [390] win pays, horde gone and stays used
+PASS [390] won horde not re-spawned on sync
+PASS [1366] battle.js own spawner yields to world spawns
+PASS [1366] same cell+window -> same spawns; next window differs  [True, True]
+PASS [1366] spawn points wait for their own OSM cell (then place anyway after cellWaitMs)  [True, False, True]
+PASS [1366] leeridge: a few hordes and chests within 300 m  {'ok': True, 'how': 'live', 'h': 7, 'c': 9}
+PASS [1366] tokyo: a few hordes and chests within 300 m  {'ok': True, 'how': 'live', 'h': 7, 'c': 5}
+PASS [1366] london: a few hordes and chests within 300 m  {'ok': True, 'how': 'live', 'h': 8, 'c': 8}
+PASS [1366] sydney: a few hordes and chests within 300 m  {'ok': True, 'how': 'live', 'h': 5, 'c': 8}
+PASS [1366] reykjavik: a few hordes and chests within 300 m  {'ok': True, 'how': 'live', 'h': 7, 'c': 4}
+PASS [1366] loot caches rare (~1 per 4-5 cells)  0.2525
+PASS [1366] walking 100 m keeps spawns in place  (88, 84)
+PASS [1366] no walkable spot -> nothing placed, no crash
+PASS [1366] retried later: spawns appear, only on walkable ground
+PASS [1366] mapdata re-plans cells that became unwalkable
+PASS [1366] no horde pops in within 45 m  []
+PASS [1366] found a loot cache by walking
+PASS [1366] loot cache hidden beyond 40 m
+PASS [1366] revealed within 40 m (violet loot cache drawn)
+PASS [1366] reveal sound off when sound option off
+PASS [1366] loot cache pays + loot sound with sound on
+PASS [1366] opened chest saved as used
+PASS [1366] consumed chest stays gone after reload
+PASS [1366] spawned horde opens the battle
+PASS [1366] spawned hordes use the 8-band roster
+PASS [1366] LCBattle.current set for the spawned horde  {'spawnId': 'sh--30076_23803_166341-0', 'hordeId': 'ash_walkers', 'creatureId': 'elite'}
+PASS [1366] lifecraft:battlecreature fired
+PASS [1366] win pays, horde gone and stays used
+PASS [1366] won horde not re-spawned on sync
+PASS no page errors  []
+55/55 passed

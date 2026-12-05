@@ -1,0 +1,10 @@
+PASS no Horadric/Horadrim in shipped JS/HTML/CSS
+PASS node can load engine.js
+PASS Sanctum Ossuary covers 6 slots at level 80
+PASS Bone Unbroken covers 6 slots at level 100
+PASS catalog has no Horadric names
+PASS old Horadric Ossuary save refreshes name, keeps id
+PASS old Horadric King save refreshes name, keeps id
+PASS old-name piece is still wearable
+PASS browser load migrates old Horadric Ossuary Helm and keeps the piece
+RESULT PASS 0 failures

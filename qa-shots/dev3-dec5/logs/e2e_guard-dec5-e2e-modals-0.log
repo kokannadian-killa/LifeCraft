@@ -1,0 +1,62 @@
+PASS 360x640 create fits viewport + buttons reachable {"cls": "ref: <Node>", "box": [14, 12, 346, 588], "vw": 360, "vh": 640, "inside": true, "nbtn": 9, "bad": []}
+PASS 360x640 tour fits viewport + buttons reachable {"cls": "cutscene tour", "box": [12, 177, 348, 463], "vw": 360, "vh": 640, "inside": true, "nbtn": 1, "bad": []}
+PASS 360x640 forge fits viewport + buttons reachable {"cls": "sheet", "box": [14, 12, 346, 588], "vw": 360, "vh": 640, "inside": true, "nbtn": 12, "bad": []}
+PASS 360x640 seal fits viewport + buttons reachable {"cls": "cache", "box": [14, 12, 346, 588], "vw": 360, "vh": 640, "inside": true, "nbtn": 3, "bad": []}
+PASS 360x640 sensor fits viewport + buttons reachable {"cls": "cutscene", "box": [12, 194, 348, 446], "vw": 360, "vh": 640, "inside": true, "nbtn": 3, "bad": []}
+PASS 360x640 place-seal fits viewport + buttons reachable {"cls": "cache", "box": [14, 12, 346, 568], "vw": 360, "vh": 640, "inside": true, "nbtn": 3, "bad": []}
+PASS 360x640 cache-sealed fits viewport + buttons reachable {"cls": "cache sealed", "box": [14, 12, 346, 559], "vw": 360, "vh": 640, "inside": true, "nbtn": 1, "bad": []}
+PASS 360x640 cache-reveal fits viewport + buttons reachable {"cls": "cutscene ritual rush rarity-common lc-rarity lc-rarity-common lc-reveal lc-has-frame", "box": [12, 79, 348, 561], "vw": 360, "vh": 640, "inside": true, "nbtn": 1, "bad": []}
+PASS 360x640 reset fits viewport + buttons reachable {"cls": "cutscene", "box": [12, 206, 348, 434], "vw": 360, "vh": 640, "inside": true, "nbtn": 2, "bad": []}
+PASS 360x640 npc fits viewport + buttons reachable {"cls": "cache dialogue", "box": [14, 12, 346, 588], "vw": 360, "vh": 640, "inside": true, "nbtn": 5, "bad": []}
+PASS 360x640 horde fits viewport + buttons reachable {"cls": "cutscene hit gate lc3d phase-open ", "box": [12, 60, 348, 580], "vw": 360, "vh": 640, "inside": true, "nbtn": 9, "bad": []}
+PASS 360x640 ar fits viewport + buttons reachable {"cls": "ar", "box": [12, 70, 350, 570], "vw": 360, "vh": 640, "inside": true, "nbtn": 2, "bad": []}
+PASS 360x640 selfie fits viewport + buttons reachable {"cls": "ar", "box": [12, 70, 350, 570], "vw": 360, "vh": 640, "inside": true, "nbtn": 2, "bad": []}
+PASS 360x640 tour hint bar labeled Tour step 2 / 5 · PIN IT
+Press Choose on Ten quiet minutes. Pinning keeps it in reach. It pays nothing yet.
+Skip tour
+PASS 360x640 completion close button on top (not blocked) {"top": true, "by": "primary", "coach": false, "note": "+30 XP \u00b7 +10 gold. Quest item. No plate of this level was in the cache.", "scroll": "Sealed note\nQuest item. No plate of this level was in the cache.", "noteColor": "rgb(246, 231, 200)"}
+PASS 360x640 completion text visible + non-empty {"top": true, "by": "primary", "coach": false, "note": "+30 XP \u00b7 +10 gold. Quest item. No plate of this level was in the cache.", "scroll": "Sealed note\nQuest item. No plate of this level was in the cache.", "noteColor": "rgb(246, 231, 200)"}
+PASS 360x640 scroll reward shows its words {"text": "Iron nail\nQuest item. A small proof the work was finished.", "inview": true, "color": "rgb(42, 26, 12)", "closeTop": true}
+PASS 360x640 completion closes by click 
+PASS 390x844 create fits viewport + buttons reachable {"cls": "ref: <Node>", "box": [16, 12, 374, 772], "vw": 390, "vh": 844, "inside": true, "nbtn": 9, "bad": []}
+PASS 390x844 tour fits viewport + buttons reachable {"cls": "cutscene tour", "box": [12, 279, 378, 565], "vw": 390, "vh": 844, "inside": true, "nbtn": 1, "bad": []}
+PASS 390x844 forge fits viewport + buttons reachable {"cls": "sheet", "box": [16, 12, 374, 772], "vw": 390, "vh": 844, "inside": true, "nbtn": 12, "bad": []}
+PASS 390x844 seal fits viewport + buttons reachable {"cls": "cache", "box": [16, 12, 374, 568], "vw": 390, "vh": 844, "inside": true, "nbtn": 3, "bad": []}
+PASS 390x844 sensor fits viewport + buttons reachable {"cls": "cutscene", "box": [12, 308, 378, 536], "vw": 390, "vh": 844, "inside": true, "nbtn": 3, "bad": []}
+PASS 390x844 place-seal fits viewport + buttons reachable {"cls": "cache", "box": [16, 12, 374, 500], "vw": 390, "vh": 844, "inside": true, "nbtn": 3, "bad": []}
+PASS 390x844 cache-sealed fits viewport + buttons reachable {"cls": "cache sealed", "box": [16, 12, 374, 527], "vw": 390, "vh": 844, "inside": true, "nbtn": 1, "bad": []}
+PASS 390x844 cache-reveal fits viewport + buttons reachable {"cls": "cutscene ritual rush rarity-common lc-rarity lc-rarity-common lc-reveal lc-has-frame", "box": [12, 109, 378, 735], "vw": 390, "vh": 844, "inside": true, "nbtn": 1, "bad": []}
+PASS 390x844 reset fits viewport + buttons reachable {"cls": "cutscene", "box": [12, 308, 378, 536], "vw": 390, "vh": 844, "inside": true, "nbtn": 2, "bad": []}
+PASS 390x844 npc fits viewport + buttons reachable {"cls": "cache dialogue", "box": [16, 12, 374, 772], "vw": 390, "vh": 844, "inside": true, "nbtn": 5, "bad": []}
+PASS 390x844 horde fits viewport + buttons reachable {"cls": "cutscene hit gate lc3d phase-open ", "box": [12, 162, 378, 682], "vw": 390, "vh": 844, "inside": true, "nbtn": 9, "bad": []}
+PASS 390x844 ar fits viewport + buttons reachable {"cls": "ar", "box": [12, 102, 379, 742], "vw": 390, "vh": 844, "inside": true, "nbtn": 2, "bad": []}
+PASS 390x844 selfie fits viewport + buttons reachable {"cls": "ar", "box": [12, 102, 379, 742], "vw": 390, "vh": 844, "inside": true, "nbtn": 2, "bad": []}
+PASS 390x844 tour hint bar labeled Tour step 2 / 5 · PIN IT
+Press Choose on Ten quiet minutes. Pinning keeps it in reach. It pays nothing yet.
+Skip tour
+PASS 390x844 completion close button on top (not blocked) {"top": true, "by": "primary", "coach": false, "note": "+30 XP \u00b7 +10 gold. +13 Max HP \u00b7 +3% Attack \u00b7 +2 Ward. A random buff, not a change in worth.", "scroll": "n/a", "noteColor": "rgb(246, 231, 200)"}
+PASS 390x844 completion text visible + non-empty {"top": true, "by": "primary", "coach": false, "note": "+30 XP \u00b7 +10 gold. +13 Max HP \u00b7 +3% Attack \u00b7 +2 Ward. A random buff, not a change in worth.", "scroll": "n/a", "noteColor": "rgb(246, 231, 200)"}
+PASS 390x844 scroll reward shows its words {"text": "Iron nail\nQuest item. A small proof the work was finished.", "inview": true, "color": "rgb(42, 26, 12)", "closeTop": true}
+PASS 390x844 completion closes by click 
+PASS 1280x720 create fits viewport + buttons reachable {"cls": "ref: <Node>", "box": [380, 12, 900, 660], "vw": 1280, "vh": 720, "inside": true, "nbtn": 9, "bad": []}
+PASS 1280x720 tour fits viewport + buttons reachable {"cls": "cutscene tour", "box": [285, 240, 996, 480], "vw": 1280, "vh": 720, "inside": true, "nbtn": 1, "bad": []}
+PASS 1280x720 forge fits viewport + buttons reachable {"cls": "sheet", "box": [380, 12, 900, 660], "vw": 1280, "vh": 720, "inside": true, "nbtn": 12, "bad": []}
+PASS 1280x720 seal fits viewport + buttons reachable {"cls": "cache", "box": [380, 12, 900, 660], "vw": 1280, "vh": 720, "inside": true, "nbtn": 3, "bad": []}
+PASS 1280x720 sensor fits viewport + buttons reachable {"cls": "cutscene", "box": [128, 269, 1153, 451], "vw": 1280, "vh": 720, "inside": true, "nbtn": 3, "bad": []}
+PASS 1280x720 place-seal fits viewport + buttons reachable {"cls": "cache", "box": [380, 12, 900, 660], "vw": 1280, "vh": 720, "inside": true, "nbtn": 3, "bad": []}
+PASS 1280x720 cache-sealed fits viewport + buttons reachable {"cls": "cache sealed", "box": [380, 12, 900, 647], "vw": 1280, "vh": 720, "inside": true, "nbtn": 1, "bad": []}
+PASS 1280x720 cache-reveal fits viewport + buttons reachable {"cls": "cutscene ritual rush rarity-common lc-rarity lc-rarity-common lc-reveal lc-has-frame", "box": [400, 85, 880, 635], "vw": 1280, "vh": 720, "inside": true, "nbtn": 1, "bad": []}
+PASS 1280x720 reset fits viewport + buttons reachable {"cls": "cutscene", "box": [212, 269, 1068, 451], "vw": 1280, "vh": 720, "inside": true, "nbtn": 2, "bad": []}
+PASS 1280x720 npc fits viewport + buttons reachable {"cls": "cache dialogue", "box": [380, 12, 900, 660], "vw": 1280, "vh": 720, "inside": true, "nbtn": 5, "bad": []}
+PASS 1280x720 horde fits viewport + buttons reachable {"cls": "cutscene hit gate lc3d phase-open ", "box": [203, 126, 1077, 594], "vw": 1280, "vh": 720, "inside": true, "nbtn": 9, "bad": []}
+PASS 1280x720 ar fits viewport + buttons reachable {"cls": "ar", "box": [210, 79, 1070, 641], "vw": 1280, "vh": 720, "inside": true, "nbtn": 2, "bad": []}
+PASS 1280x720 selfie fits viewport + buttons reachable {"cls": "ar", "box": [210, 79, 1070, 641], "vw": 1280, "vh": 720, "inside": true, "nbtn": 2, "bad": []}
+PASS 1280x720 tour hint bar labeled Tour step 2 / 5 · PIN IT
+Press Choose on Ten quiet minutes. Pinning keeps it in reach. It pays nothing yet.
+Skip tour
+PASS 1280x720 completion close button on top (not blocked) {"top": true, "by": "primary", "coach": false, "note": "+30 XP \u00b7 +10 gold. Quest item. No plate of this level was in the cache.", "scroll": "Sealed note\nQuest item. No plate of this level was in the cache.", "noteColor": "rgb(246, 231, 200)"}
+PASS 1280x720 completion text visible + non-empty {"top": true, "by": "primary", "coach": false, "note": "+30 XP \u00b7 +10 gold. Quest item. No plate of this level was in the cache.", "scroll": "Sealed note\nQuest item. No plate of this level was in the cache.", "noteColor": "rgb(246, 231, 200)"}
+PASS 1280x720 scroll reward shows its words {"text": "Iron nail\nQuest item. A small proof the work was finished.", "inview": true, "color": "rgb(42, 26, 12)", "closeTop": true}
+PASS 1280x720 completion closes by click 
+PASS no JS errors []
+MODAL SUMMARY 55 / 55

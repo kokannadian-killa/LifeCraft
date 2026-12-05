@@ -1,0 +1,29 @@
+PASS picker thumbs distinct+loaded (male) ['assets/char-necro-10.png', 'assets/char-sorc-10.png', 'assets/char-assassin-10.png', 'assets/char-barb-10.png', 'assets/char-knight-10.png']
+PASS picker thumbs distinct+loaded (female) ['assets/char-necro-f-10.png', 'assets/char-sorc-f-10.png', 'assets/char-assassin-f-10.png', 'assets/char-barb-f-10.png', 'assets/char-knight-f-10.png']
+PASS Necromancer/male same art everywhere assets/char-necro-10.png
+PASS necro tiers use 40/60/80 art ['assets/char-necro-10.png', 'assets/char-necro-10.png', 'assets/char-necro-20.png', 'assets/char-necro-20.png', 'assets/char-necro-40.png', 'assets/char-necro-50.png', 'assets/char-necro-60.png', 'assets/char-necro-70.png', 'assets/char-necro-80.png', 'assets/char-necro.png']
+PASS Sorcerer/male same art everywhere assets/char-sorc-10.png
+PASS Assassin/male same art everywhere assets/char-assassin-10.png
+PASS Barbarian/male same art everywhere assets/char-barb-10.png
+PASS Holy Knight/male same art everywhere assets/char-knight-10.png
+PASS 5 distinct class portraits (male) {"Necromancer": "assets/char-necro-10.png", "Sorcerer": "assets/char-sorc-10.png", "Assassin": "assets/char-assassin-10.png", "Barbarian": "assets/char-barb-10.png", "Holy Knight": "assets/char-knight-10.png"}
+PASS Necromancer/female same art everywhere assets/char-necro-f-10.png
+PASS Sorcerer/female same art everywhere assets/char-sorc-f-10.png
+PASS Assassin/female same art everywhere assets/char-assassin-f-10.png
+PASS Barbarian/female same art everywhere assets/char-barb-f-10.png
+PASS Holy Knight/female same art everywhere assets/char-knight-f-10.png
+PASS 5 distinct class portraits (female) {"Necromancer": "assets/char-necro-f-10.png", "Sorcerer": "assets/char-sorc-f-10.png", "Assassin": "assets/char-assassin-f-10.png", "Barbarian": "assets/char-barb-f-10.png", "Holy Knight": "assets/char-knight-f-10.png"}
+PASS public visitor: no floating dev button 
+PASS public visitor: no Options dev toggle 
+PASS DEV badge shown 
+PASS dev: motion quest completes instantly, no sensors xp=52 lvl=0
+PASS dev: location quest completes with no location 
+PASS dev persists without ?dev 
+PASS floating toggle turns off 
+PASS Options toggle turns on 
+PASS ?dev=0 turns off and hides dev UI 
+PASS ?dev=0: Options toggle hidden 
+PASS dev UI stays hidden after reload 
+PASS normal mode: sensor seal still waits 
+PASS no JS errors []
+EXTRA SUMMARY 28 / 28

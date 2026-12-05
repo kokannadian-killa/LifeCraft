@@ -1,0 +1,135 @@
+PASS mobile: geo mode is gps
+PASS mobile: player stands at the emulated fix  {'lat': 53.5461, 'lng': -113.4938}
+PASS mobile: sheet closed by default
+PASS mobile: map unobstructed at 8 sample points  [True, True, True, True, True, True, True, True]
+PASS mobile: map fills the viewport  [0, 0, 390, 844]
+PASS mobile: bottom dock visible
+PASS mobile: pin at screen centre  [194.97802734375, 428.0029296875]
+PASS mobile: marker follows new GPS fix  {'lat': 53.5488, 'lng': -113.4895}
+PASS mobile: map follows (pin stays centred)  [194.96875, 428.02197265625]
+PASS mobile: overlay texture stays registered to the ground (pinned to world px)  [0, 0, 0]
+   overlay ['-376px -608px, -456px -48px, -436px -868px', '-2711px', '-7249px', 3101847, 5428817, 16]
+   tap hit DIV.tilt#
+PASS gps tap: walks the figure (no dev mode needed)  ({'lat': 53.5488, 'lng': -113.4895}, {'lat': 53.55086525787206, 'lng': -113.4895})
+PASS gps tap: no leftover destination target
+PASS no dev: movement pad visible
+PASS no dev: pad steps north  ({'lat': 53.55086525787206, 'lng': -113.4895}, {'lat': 53.55097305521306, 'lng': -113.4895})
+PASS no dev: a same-spot GPS fix does not snap the pad walk back  ({'lat': 53.55097305521306, 'lng': -113.4895}, {'lat': 53.55097305521306, 'lng': -113.4895})
+PASS no dev: arrow key walks east  ({'lat': 53.55097305521306, 'lng': -113.4895}, {'lat': 53.55097305521306, 'lng': -113.48931870700568})
+PASS no dev: intro Skip / dev badge stay dev-only
+PASS no dev: HP/potion chip clear of the pad  [628, 638, 'block']
+PASS no dev: a real GPS move still relocates the figure  {'lat': 53.55, 'lng': -113.487}
+PASS dock: opens the panel sheet
+PASS dock: map button closes the sheet
+PASS zoom>=18: third-person view  [True, 64]
+PASS 3D hero: 18-25% of screen height  [202.546875, 135.703125, '0', 666.4143676757812, 658.32, 0.44921875]
+PASS 3D hero: unsquashed proportions + visible  [202.546875, 135.703125, '0', 666.4143676757812, 658.32, 0.44921875]
+PASS 3D hero: feet at the ground point  [202.546875, 135.703125, '0', 666.4143676757812, 658.32, 0.44921875]
+   dbg [39, False, 40, ['left: 0px; top: 0px; --s: 1.6; display: none;', 'left: 0px; top: 0px; --s: 1.6; display: none;', 'left: 0px; top: 0px; --s: 1.6; display: none;']]
+   bad []
+PASS 3D icons: sprites shown (no squash: image keeps natural aspect)  1
+PASS 3D icons: upright (no plane rotation)
+PASS 3D icons: farther = smaller (k drops with screen height)
+PASS 3D icons: depth-sorted (nearer draws on top)
+PASS villagers: every NPC uses villager art, loaded and fully opaque  [['assets/npc-sera.webp', True, '1'], ['assets/npc-brann.webp', True, '1'], ['assets/npc-ilya.webp', True, '1']]
+PASS 3D scale: NPCs are player height (1.8 m x k)  [(93, 93)]
+PASS 3D scale: chests knee-to-waist (~0.8 m), houses several times taller  (0, 0)
+PASS 3D icons: tappable (hit-test reaches a sprite)  talk
+PASS Mara and Jon are cut-out figures, not badges  ['assets/npc-mara.webp', 'assets/npc-jon.webp']
+PASS dialogue shows the villager figure  ['assets/npc-sera.webp', 219.4375]
+PASS choice lines in plain language  What do you expect from me?
+What happens · She just explains. Nothing changes.
+I
+PASS zoom back: returns to flat map  [False, 0]
+PASS denied: fallback note shown  Mill Woods. Allow location to follow you live, or tap the map to walk.
+PASS denied: free mode
+PASS tap-to-move: 16/16 taps land where tapped  {'ui_points': [(70, 600)]}
+PASS 3D tap: walks forward along the view heading  (0, 0)
+PASS dev: sim mode
+PASS dev: movement pad visible
+PASS dev: pad steps north
+PASS dev: arrow key walks east
+PASS desktop: map controls not under the side pane  [742, 1376]
+PASS realm leeridge: houses and streets drawn from OSM  {'b': 900, 'r': 600, 'g': 120, 'w': 0, 'p': 17}
+PASS realm leeridge: caps respected
+PASS realm leeridge: cached by cell (or served from the bundled base set)
+PASS realm leeridge: geo-anchored in plane coords  [-95.81140622217208, 1.2599098607897758, 'M-95.8 1.3L-96.7 0.5L-98.6 2.0L-102.8 -1']
+PASS realm leeridge: street names readable  18
+PASS realm leeridge: street names can be hidden
+PASS realm leeridge: houses stand up in 3D (WebGL extrusions)  {'rural': {'wheat': 0, 'posts': 0, 'pumpjacks': 0, 'elevators': 0, 'bins': 0}, 'prairie': 0, 'houses': 203, 'roads': 52, 'trees': 62, 'props': 13, 'draws': 20, 'avgH': 6.3, 'avgFootprint': 156, 'kinds': ['grass', 'dirt', 'cobble', 'sidewalk', 'wall', 'lit', 'roof', 'trees', 'lamps'], 'skipped': '', 'fxTaps': [{'key': 'chest:sc--30071_23807_166342-1', 'kind': 'chest', 'id': 'sc--30071_23807_166342-1', 'x': None, 'y': None, 'occluded': False, 'meters': 134, 'tag': 'common'}, {'key': 'raven:rv-17-24232-42412', 'kind': 'raven', 'id': 'rv-17-24232-42412', 'x': -7060, 'y': 456, 'occluded': True, 'meters': 147, 'tag': 'perch'}, {'key': 'raven:rv-17-24233-42412', 'kind': 'raven', 'id': 'rv-17-24233-42412', 'x': None, 'y': None, 'occluded': False, 'meters': 146, 'tag': 'perch'}], 'fx': {'chests': 1, 'caches': 0, 'hordes': 0, 'ravens': 2, 'revealed': 0, 'staged': False, 'art': False, 'failed': 0, 'sprites': {'defs': 0, 'tex': 0, 'phone': True, 'disposed': 0, 'chests': 0, 'ravens': 0, 'hordes': 0, 'hero': False}}, 'fxOwned': ['field-cache:sc--30071_23807_166342-1'], 'bb25': {'buildings': 0, 'trees': 0, 'meshes': 0, 'mats': 0, 'held': 0, 'types': 0, 'pruned': 0, 'typeCounts': {'two_storey': 79, 'house': 124}}, 'avatar3d': False, 'sprites': {'avatarArt': 'loading', 'props': 0, 'decals': 0, 'npcs': 0}, 'ambient': {'season': 'snow', 'particles': 320, 'wisps': 0, 'crows': 0, 'puddles': 8}, 'juice': {'rings': 0, 'pops': 0, 'toasts': 0, 'pings': 0, 'areas': 0, 'auras': 0, 'flashes': 0, 'live': {'rings': 0, 'pops': 0, 'toasts': 0, 'circling': 0, 'trail': False}}, 'occluded': [], 'wallAhead': None, 'lut': False, 'overlayDecals': 0, 'dpr': 1, 'figures': 7, 'wanderers': 7, 'calls': 29, 'tris': 27917}
+PASS realm london: houses and streets drawn from OSM  {'b': 706, 'r': 600, 'g': 5, 'w': 0, 'p': 60}
+PASS realm london: caps respected
+PASS realm london: cached by cell (or served from the bundled base set)
+PASS realm london: geo-anchored in plane coords  [62.02630400005728, -191.43839624058455, 'M62.0 -191.4L61.1 -192.2L56.9 -196.7L56.']
+PASS realm london: street names readable  16
+PASS realm london: street names can be hidden
+PASS realm london: houses stand up in 3D (WebGL extrusions)  {'rural': {'wheat': 0, 'posts': 0, 'pumpjacks': 0, 'elevators': 0, 'bins': 0}, 'prairie': 0, 'houses': 305, 'roads': 412, 'trees': 36, 'props': 12, 'draws': 21, 'avgH': 10.8, 'avgFootprint': 326, 'kinds': ['grass', 'dirt', 'cobble', 'sidewalk', 'wall', 'lit', 'roof', 'fence', 'trees', 'lamps'], 'skipped': '51.51189,-0.12557', 'fxTaps': [{'key': 'chest:sl--35_22937_166342', 'kind': 'chest', 'id': 'sl--35_22937_166342', 'x': 51, 'y': 354, 'occluded': True, 'meters': 124, 'tag': 'common'}, {'key': 'raven:rv-17-65490-43581', 'kind': 'raven', 'id': 'rv-17-65490-43581', 'x': -229, 'y': 357, 'occluded': True, 'meters': 135, 'tag': 'perch'}, {'key': 'raven:rv-17-65491-43582', 'kind': 'raven', 'id': 'rv-17-65491-43582', 'x': 2325, 'y': 386, 'occluded': True, 'meters': 120, 'tag': 'perch'}], 'fx': {'chests': 1, 'caches': 0, 'hordes': 0, 'ravens': 2, 'revealed': 0, 'staged': False, 'art': False, 'failed': 0, 'sprites': {'defs': 0, 'tex': 0, 'phone': True, 'disposed': 0, 'chests': 0, 'ravens': 0, 'hordes': 0, 'hero': False}}, 'fxOwned': ['field-cache:sl--35_22937_166342'], 'bb25': {'buildings': 0, 'trees': 0, 'meshes': 0, 'mats': 0, 'held': 0, 'types': 0, 'pruned': 0, 'typeCounts': {'two_storey': 103, 'warehouse': 27, 'house': 48, 'shop': 104, 'apartment': 18, 'chapel': 3, 'school': 1}}, 'avatar3d': False, 'sprites': {'avatarArt': 'loading', 'props': 0, 'decals': 0, 'npcs': 0}, 'ambient': {'season': 'snow', 'particles': 320, 'wisps': 0, 'crows': 0, 'puddles': 8}, 'juice': {'rings': 0, 'pops': 0, 'toasts': 0, 'pings': 0, 'areas': 0, 'auras': 0, 'flashes': 0, 'live': {'rings': 0, 'pops': 0, 'toasts': 0, 'circling': 0, 'trail': False}}, 'occluded': [], 'wallAhead': None, 'lut': False, 'overlayDecals': 0, 'dpr': 1, 'figures': 7, 'wanderers': 7, 'calls': 29, 'tris': 30059}
+PASS realm fallback: basic map + note when data fails  Live GPS · within 0 m Map details couldn't load, so you see the basic map. Retrying soon./workspace/lifecraft/taskbot/tests-e2e-map.py:400: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  im = Image.open(io.BytesIO(pg.screenshot())).convert('L').resize((40, 40)); d = list(im.getdata())
+
+PASS realm fallback: tiles still drawn
+PASS realm fallback: 3D view never empty (placeholder village while retrying)  {'rural': {'wheat': 701, 'posts': 0, 'pumpjacks': 0, 'elevators': 0, 'bins': 0}, 'prairie': 524, 'houses': 65, 'roads': 13, 'trees': 123, 'props': 62, 'draws': 10, 'avgH': 6.3, 'avgFootprint': 127, 'kinds': ['grass', 'dirt', 'cobble', 'depth-wall', 'depth-roof', 'buildings25d', 'trees25d', 'props25d', 'rural-wheat'], 'skipped': '', 'fxTaps': [{'key': 'chest:sc--31935_22729_166342-0', 'kind': 'chest', 'id': 'sc--31935_22729_166342-0', 'x': -74, 'y': 393, 'occluded': False, 'meters': 45, 'tag': 'common'}, {'key': 'chest:sc--31935_22729_166342-1', 'kind': 'chest', 'id': 'sc--31935_22729_166342-1', 'x': -3934, 'y': 427, 'occluded': False, 'meters': 132, 'tag': 'common'}, {'key': 'chest:sc--31934_22729_166342-0', 'kind': 'chest', 'id': 'sc--31934_22729_166342-0', 'x': 2031, 'y': 393, 'occluded': True, 'meters': 138, 'tag': 'common'}, {'key': 'raven:rv-17-24003-43853', 'kind': 'raven', 'id': 'rv-17-24003-43853', 'x': 372, 'y': 373, 'occluded': False, 'meters': 190, 'tag': 'perch'}], 'fx': {'chests': 3, 'caches': 0, 'hordes': 0, 'ravens': 1, 'revealed': 0, 'staged': False, 'art': True, 'failed': 0, 'sprites': {'defs': 90, 'tex': 670, 'phone': True, 'disposed': 36, 'chests': 3, 'ravens': 1, 'hordes': 0, 'hero': False}}, 'fxOwned': ['field-cache:sc--31935_22729_166342-0', 'field-cache:sc--31935_22729_166342-1', 'field-cache:sc--31934_22729_166342-0'], 'bb25': {'buildings': 65, 'trees': 123, 'meshes': 5, 'treeDraws': 3, 'props': 62, 'mats': 13, 'held': 52, 'types': 4, 'pruned': 30, 'typeCounts': {'cottage_stone': 6, 'house': 46, 'cottage_timber': 11, 'plague_house': 2}}, 'avatar3d': True, 'sprites': {'avatarArt': 'sorcerer', 'props': 0, 'decals': 0, 'npcs': 0, 'avatar': {'dir': 'S', 'clip': 'idle', 'cls': 'Sorcerer', 'art': 'sorcerer', 'rate': 1, 'speed': 0}}, 'ambient': {'season': 'snow', 'particles': 320, 'wisps': 6, 'crows': 2, 'puddles': 8}, 'juice': {'rings': 2, 'pops': 0, 'toasts': 0, 'pings': 2, 'areas': 0, 'auras': 0, 'flashes': 0, 'live': {'rings': 0, 'pops': 0, 'toasts': 0, 'circling': 0, 'trail': False}}, 'occluded': [], 'wallAhead': None, 'lut': True, 'overlayDecals': 126, 'dpr': 1, 'figures': 2, 'wanderers': 2, 'calls': 30, 'tris': 5098}
+PASS bundled fallback: Lee Ridge overlay with proxy + mirrors down  ['bundled', True, 900]
+PASS proxy: /api/osm used first (cell not bundled), same-origin, bbox param  (['proxy', True], ['https://dev3.lifecraft.world/api/osm?bbox=53.46189,-113.44482,53.46843,-113.43384'])
+PASS proxy: direct mirrors not called when proxy works
+PASS chase: zoom past 19 allowed (ZMAX 21)
+PASS chase mobile: camera faces heading (bearing = -heading)  (-90, -90)
+PASS chase mobile: lower camera at closer zoom (pitch rises)  (64, 70)
+PASS chase mobile: player in lower-centre  {'zoom': 20, 'h': 303.828125, 'cx': 195, 'feet': 670.4656372070312, 'W': 390, 'H': 844, 'pitch': 70, 'bearing': -90, 'u': 168.8, 'tiles': ['16/12114/21203', False, '']}
+PASS chase mobile: player large (>=30% of height at z20, grows with zoom)  (203, 304)
+PASS chase mobile: life-size zoom skips raster tiles (3D world instead)
+PASS chase mobile: NPCs life size next to the player (1.8 m x k)
+PASS chase mobile: heading change is smoothed  (-130.9090909090909, -180)
+PASS chase: device compass drives the camera when present
+PASS chase mobile: flat view kept at lower zooms
+PASS chase desktop: camera faces heading (bearing = -heading)  (-90, -90)
+PASS chase desktop: lower camera at closer zoom (pitch rises)  (64, 70)
+PASS chase desktop: player in lower-centre  {'zoom': 20, 'h': 309.5937805175781, 'cx': 549, 'feet': 683.1806640625, 'W': 1098, 'H': 860, 'pitch': 70, 'bearing': -90, 'u': 172, 'tiles': ['16/12113/21203', False, '']}
+PASS chase desktop: player large (>=30% of height at z20, grows with zoom)  (206, 310)
+PASS chase desktop: life-size zoom skips raster tiles (3D world instead)
+PASS chase desktop: NPCs life size next to the player (1.8 m x k)
+PASS chase desktop: heading change is smoothed  (-130.9090909090909, -180)
+PASS chase desktop: flat view kept at lower zooms
+PASS isWalkable: false in a building, true on the street, true with no data, false in water  [False, True, True, False]
+PASS 3D realm mobile: flat view keeps tiles, no WebGL  [30, 'visible', False]
+PASS 3D realm mobile: WebGL world drawn over hidden tiles  ['none', '1']
+PASS 3D realm mobile: real OSM houses extruded (>100) with roads, trees, fences  {'rural': {'wheat': 0, 'posts': 0, 'pumpjacks': 0, 'elevators': 0, 'bins': 0}, 'prairie': 0, 'houses': 203, 'roads': 52, 'trees': 62, 'props': 107, 'draws': 10, 'avgH': 6.3, 'avgFootprint': 156, 'kinds': ['grass', 'dirt', 'cobble', 'sidewalk', 'depth-wall', 'depth-roof', 'buildings25d', 'trees25d', 'props25d'], 'skipped': '', 'fxTaps': [{'key': 'chest:sc--30071_23807_166342-1', 'kind': 'chest', 'id': 'sc--30071_23807_166342-1', 'x': None, 'y': None, 'occluded': False, 'meters': 134, 'tag': 'common'}, {'key': 'raven:rv-17-24232-42412', 'kind': 'raven', 'id': 'rv-17-24232-42412', 'x': -7002, 'y': 471, 'occluded': True, 'meters': 147, 'tag': 'perch'}, {'key': 'raven:rv-17-24233-42412', 'kind': 'raven', 'id': 'rv-17-24233-42412', 'x': None, 'y': None, 'occluded': False, 'meters': 146, 'tag': 'perch'}, {'key': 'horde:sh--30071_23807_166342-1', 'kind': 'horde', 'id': 'sh--30071_23807_166342-1', 'x': None, 'y': None, 'occluded': False, 'meters': 106, 'tag': ''}], 'fx': {'chests': 1, 'caches': 0, 'hordes': 1, 'ravens': 2, 'revealed': 0, 'staged': False, 'art': False, 'failed': 0, 'sprites': {'defs': 106, 'tex': 798, 'phone': True, 'disposed': 0, 'chests': 1, 'ravens': 2, 'hordes': 1, 'hero': False}}, 'fxOwned': ['field-cache:sc--30071_23807_166342-1', 'horde:sh--30071_23807_166342-1'], 'bb25': {'buildings': 203, 'trees': 62, 'meshes': 11, 'treeDraws': 3, 'props': 107, 'mats': 20, 'held': 79, 'types': 6, 'pruned': 0, 'typeCounts': {'two_storey': 37, 'cottage_timber': 24, 'manor': 42, 'house': 84, 'plague_house': 4, 'cottage_stone': 12}}, 'avatar3d': True, 'sprites': {'avatarArt': 'sorcerer', 'props': 0, 'decals': 0, 'npcs': 2, 'avatar': {'dir': 'S', 'clip': 'idle', 'cls': 'Sorcerer', 'art': 'sorcerer', 'rate': 1, 'speed': 0}}, 'ambient': {'season': 'snow', 'particles': 320, 'wisps': 6, 'crows': 2, 'puddles': 8}, 'juice': {'rings': 0, 'pops': 0, 'toasts': 0, 'pings': 0, 'areas': 0, 'auras': 0, 'flashes': 0, 'live': {'rings': 0, 'pops': 0, 'toasts': 0, 'circling': 0, 'trail': False}}, 'occluded': [], 'wallAhead': None, 'lut': True, 'overlayDecals': 126, 'dpr': 1, 'figures': 5, 'wanderers': 7, 'calls': 37, 'tris': 17811}
+PASS 3D realm mobile: roughly true heights (avg 4.5-9 m) and real footprints (avg 60-400 m2)  (6.3, 156)
+PASS 3D realm mobile: batched draw calls (<= 40 meshes, culled by quadrant)  (10, 37)
+PASS 3D realm mobile: figures drawn as depth-tested standees + ambient wanderers  (5, 7)
+PASS 3D realm mobile: DPR capped (<= 1.5)  1
+PASS 3D realm mobile: DOM sprite art hidden under GL standees
+PASS place lore: lingering 5 min reports one placeVisit({lat,lng,tags})  [0, 1, True]
+PASS map API: randomWalkablePoint in ring & walkable, nearestRoad/nearestPath, believableSpot, edgePoints walkable, dataReady + lifecraft:mapdata events  [20, True, True, True, True, True, True, 9]
+PASS 3D realm mobile: life-size scale (plane px/m == figure --u)  [23.322, 112.52949497707411, 112.53]
+PASS 3D realm mobile: rendered world has visible lit content  [638, 40.0]
+PASS 3D realm mobile: player back view kept at life size  [0.2399844490521327, 'assets/sprites/player/sorcerer/views/back/phone/sprite.webp']
+PASS 3D realm mobile: back to flat view restores tiles  [False, 'visible', 'block']
+PASS 3D realm desktop: flat view keeps tiles, no WebGL  [42, 'visible', False]
+PASS 3D realm desktop: WebGL world drawn over hidden tiles  ['none', '1']
+PASS 3D realm desktop: real OSM houses extruded (>100) with roads, trees, fences  {'rural': {'wheat': 0, 'posts': 0, 'pumpjacks': 0, 'elevators': 0, 'bins': 0}, 'prairie': 0, 'houses': 203, 'roads': 52, 'trees': 62, 'props': 13, 'draws': 23, 'avgH': 6.3, 'avgFootprint': 156, 'kinds': ['grass', 'dirt', 'cobble', 'sidewalk', 'wall', 'lit', 'roof', 'depth-wall', 'depth-roof', 'buildings25d', 'trees25d', 'lamps'], 'skipped': '', 'fxTaps': [{'key': 'chest:sc--30071_23807_166342-1', 'kind': 'chest', 'id': 'sc--30071_23807_166342-1', 'x': None, 'y': None, 'occluded': False, 'meters': 134, 'tag': 'common'}, {'key': 'raven:rv-17-24232-42412', 'kind': 'raven', 'id': 'rv-17-24232-42412', 'x': -6706, 'y': 482, 'occluded': True, 'meters': 147, 'tag': 'perch'}, {'key': 'raven:rv-17-24233-42412', 'kind': 'raven', 'id': 'rv-17-24233-42412', 'x': None, 'y': None, 'occluded': False, 'meters': 146, 'tag': 'perch'}, {'key': 'horde:sh--30071_23807_166342-1', 'kind': 'horde', 'id': 'sh--30071_23807_166342-1', 'x': None, 'y': None, 'occluded': False, 'meters': 106, 'tag': ''}], 'fx': {'chests': 1, 'caches': 0, 'hordes': 1, 'ravens': 2, 'revealed': 0, 'staged': False, 'art': True, 'failed': 0, 'sprites': {'defs': 105, 'tex': 751, 'phone': True, 'disposed': 118, 'chests': 1, 'ravens': 2, 'hordes': 1, 'hero': False}}, 'fxOwned': ['field-cache:sc--30071_23807_166342-1', 'horde:sh--30071_23807_166342-1'], 'bb25': {'buildings': 37, 'trees': 62, 'meshes': 1, 'treeDraws': 3, 'props': 107, 'mats': 5, 'held': 22, 'types': 1, 'pruned': 96, 'typeCounts': {'two_storey': 37, 'cottage_timber': 24, 'manor': 42, 'house': 84, 'plague_house': 4, 'cottage_stone': 12}}, 'avatar3d': True, 'sprites': {'avatarArt': 'sorcerer', 'props': 0, 'decals': 0, 'npcs': 2, 'avatar': {'dir': 'S', 'clip': 'idle', 'cls': 'Sorcerer', 'art': 'sorcerer', 'rate': 1, 'speed': 0}}, 'ambient': {'season': 'snow', 'particles': 320, 'wisps': 6, 'crows': 2, 'puddles': 8}, 'juice': {'rings': 0, 'pops': 0, 'toasts': 0, 'pings': 0, 'areas': 0, 'auras': 0, 'flashes': 0, 'live': {'rings': 0, 'pops': 0, 'toasts': 0, 'circling': 0, 'trail': False}}, 'occluded': [], 'wallAhead': None, 'lut': True, 'overlayDecals': 280, 'dpr': 0.85, 'figures': 5, 'wanderers': 7, 'calls': 41, 'tris': 18465}
+PASS 3D realm desktop: roughly true heights (avg 4.5-9 m) and real footprints (avg 60-400 m2)  (6.3, 156)
+PASS 3D realm desktop: batched draw calls (<= 40 meshes, culled by quadrant)  (23, 41)
+PASS 3D realm desktop: figures drawn as depth-tested standees + ambient wanderers  (5, 7)
+PASS 3D realm desktop: DPR capped (<= 1.5)  0.85
+PASS 3D realm desktop: DOM sprite art hidden under GL standees
+PASS 3D realm desktop: life-size scale (plane px/m == figure --u)  [23.349, 114.65531179186662, 114.67]
+PASS 3D realm desktop: rendered world has visible lit content  [464, 33.8]
+PASS 3D realm desktop: player back view kept at life size  [0.2399890988372093, 'assets/sprites/player/sorcerer/views/back/sprite.webp']
+PASS 3D realm desktop: back to flat view restores tiles  [False, 'visible', 'block']
+PASS intro: fullscreen overlay with the film over the app  [390, 844, '10000', 'https://dev3.lifecraft.world/assets/intro-720.mp4?v=nov19a', False, True, True, 'blocked']
+PASS intro: autoplay with sound tried; blocked -> Tap to begin  [390, 844, '10000', 'https://dev3.lifecraft.world/assets/intro-720.mp4?v=nov19a', False, True, True, 'blocked']
+PASS intro: Skip shown for everyone
+PASS intro: tap starts playback with sound
+PASS intro: fades out when the film ends
+PASS intro: removed, app usable after
+PASS intro: remembered as seen
+PASS intro: plays once only (not shown on the next visit)
+PASS intro: first visit (normal browser) shows it
+PASS intro: Skip button in dev mode
+PASS intro: Skip goes to the app
+PASS intro: video load failure goes straight to the app
+PASS intro: test hook skips it for automated runs
+PASS no page errors
+
+125/125 passed

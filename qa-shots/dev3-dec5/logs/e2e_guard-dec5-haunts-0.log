@@ -1,0 +1,23 @@
+PASS old lc.scareLevel migrates once to lifecraft.scares
+PASS scare level persists before 3D loads
+PASS 12 haunt types
+PASS scare level 0 = off (accessibility)
+PASS debugHaunt(sprint) payload {id,type,big,lootable,pos}
+PASS lifecraft:haunt event fired with same payload
+FAIL scare vignette: single fade, no flashing [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+PASS city haunts trigger (face/ravens/hands/eyes/whisper)
+PASS rural-only haunts report unavailable in the city (no error)
+PASS whisper shows at the screen edge
+PASS lantern is lootable
+PASS lantern claim fires lifecraft:hauntclaimed once
+PASS mimic: no loot before it snaps
+PASS mimic snaps when you get close
+PASS mimic loot after the snap
+PASS wisp trail -> hidden cache revealed
+PASS scheduler fires randomly (rng forced) within cooldown limits
+PASS no second BIG scare within 3 min
+PASS no haunts while battling
+PASS no haunts while a modal is open
+PASS payload pos is lat/lng near the player
+PASS no page errors
+tests-haunts.py: 21 pass / 1 fail

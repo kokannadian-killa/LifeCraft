@@ -1,0 +1,12 @@
+PASS OSM tags -> building type (22 cases)
+PASS ruin chance ~10-15%, abandoned higher, rubble for demolished/tiny (manifest kinds 38)
+PASS houses swapped to billboards (Lee Ridge >= 50)
+PASS trees swapped to billboards (>= 20)
+PASS every billboard instance placed (houses + trees)
+PASS instanced: one mesh per variant x view, shared materials
+PASS footprint boxes stay, depth-only (colorWrite false)
+PASS CPU footprint occlusion still fed (R.occ)
+PASS several views in use (camera angle picks front/34/side/back)
+PASS re-bucketed after moving, nothing dropped
+PASS no page errors
+tests-buildings25d.py: 11 pass / 0 fail

@@ -1,0 +1,52 @@
+PASS story API loaded 
+PASS arc templates cover >=10 goals + generic 
+PASS sanctum invites the interview (no auto-modal) 
+PASS Chronicle in More/nav 
+PASS interview opens with a villager 
+PASS interview fits mobile 
+PASS summary shows Calling + both arcs ORIGIN · 5 / 5
+Sera Voss
+
+Thank you. Here's how the village will tell it. Your Calling: Oathbearer of Iron, becoming stronger.
+
+The Iron Oath · Get fit · first chapter
+The Road Out of Ashford · Change
+PASS origin saved in localStorage {"leaving": "a job that wore me down", "become": "Stronger", "goals": ["fit", "career"], "free": "change my career", "calling": "Oathbearer of Iron, becoming st
+PASS first chapter seeded 2 Main quests on board [{"t": "Find your pace", "type": "Main", "from": "The Iron Oath \u00b7 Brann"}, {"t": "Ten minutes of moving", "type": "Main", "from": "The Iron Oath \u00b7 Brann"}]
+PASS origin page written Ko came to the village carrying a job that wore me down. Sera poured tea and listened. By the time the cup was empty, a Calling had a name: Oathbearer of Iron, becoming stronger. The first road was The Iron Oath.
+PASS recording stage quests counts on the chapter + Chronicle log {"id": "chmxapmbu22", "arcId": "fit", "custom": null, "title": "The Iron Oath", "goal": "Get fit", "stage": 0, "startAt": 1796493121130, "stageAt": 1796493121130, "status": "active", "count": 2, "places": [], "era": "", "turnAt": 0, "waiting": true}
+PASS waiting part shows a gentle open date 
+PASS dev +7 days opens the turning point with new quests 
+PASS ending part opened after two weeks 
+PASS chapter finished writes a Chronicle page with real milestones The Iron Oath is finished. Between Dec 5, 2026 and Dec 19, 2026, Ko the Barbarian kept 6 promises on this road. The turning point came on Dec 12, 2026. Nobody counted the hard days against it. They were part of the road.
+PASS next goal chapter (career) starts automatically 
+PASS Chronicle screen lists pages 
+PASS dev finish-chapter shortcut closes career chapter 
+PASS setting a chapter aside: kind mentor line, quests set aside, nothing lost You set The Lantern Library down. That's allowed. Putting a thing down is a choice you get to make. It'll keep.
+PASS rival remembers progress I'll be honest, I started my own version of your road after watching you. Want to swap notes sometime?
+PASS mentor mentions your road inside normal NPC chat MENTOR · AN OLD FRIEND NOW
+The Lantern Library is resting on the shelf. Nothing was lost. Everything you did on it still counts.
+PASS resume brings the quests back 
+PASS place lore off by default 
+PASS 3 visit days name the gym the Forge + lore page [{"lat": 53.46739, "lng": -113.44159, "days": ["2027-01-03", "2027-01-04", "2027-01-05"], "hours": [11, 11, 11], "kind": "gym", "osm": "", "name": "the Forge", "history": "Iron rang here long before t
+PASS NPCs mention named places 
+PASS quiet season: homecoming scene, no penalty words 
+PASS quiet season Chronicle page 
+PASS homecoming fits mobile 
+PASS gap detected on reload -> homecoming 
+PASS era recap page + new era + tint Here ends The first era: 31 days, 12 deeds, 2 chapter(s) closed. Ko turns toward The Toolhouse years. What was learned comes along.
+PASS quests take the era flavour 
+PASS legend export downloads JSON 
+PASS legend is anonymised 
+PASS legend import listed Legend imported: The Five K. | 1 view=chronicle
+PASS bad legend rejected kindly 
+PASS imported legend becomes a chapter with quests 
+PASS chapter card -> PNG via share/download fallback 
+PASS Hall of Deeds shows a relic per finished chapter, rooms by era 
+PASS relic opens its chapter page 
+FAIL Book of Your Year recap 
+PASS print CSS shows only the book ['visible', 'hidden']
+PASS no guilt words in Chronicle 
+PASS storyteller is swappable 
+PASS no page errors []
+43/44 passed

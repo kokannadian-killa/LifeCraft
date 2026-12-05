@@ -1,0 +1,22 @@
+PASS manifest: all 279 entries load (frames.json + atlases), additive flag respected
+PASS lazy views: horde loads front first, want() pulls a lazy view in
+PASS manifest: entries load with views (241) and without views (38)
+PASS manifest: categories hordes/ravens/chests/fx/haunts/player/npcs/props
+PASS chests + loot cache use ArtBot sprites
+PASS ravens use ArtBot sprites
+PASS horde (bone_file) uses ArtBot billboards
+PASS clips: chest closed, revealed cache found/found_loop, raven perch/fly
+PASS avatar: ArtBot 3D avatar drawn, DOM hero art hidden
+PASS avatar: walk clip while moving, 8-direction facing (views front/34/back; away=N, toward=S, sides 34 mirrored E/W)
+PASS avatar: idle when not moving
+PASS haunt: mimic uses chests/mimic sprite
+PASS haunt: shadow sprint uses haunts/shadow_runner
+PASS battle stage: ArtBot avatar hero + horde billboards + hit_spark fx
+FAIL memory: offscreen horde defs disposed by the sweep {"before": 0, "after": 0, "disposed": 280}
+PASS phone: hordes load views/<v>/phone/ atlases (<=128 px cells)
+PASS no sprite/texture errors
+rural road {'d': 0.0010489339307850158, 'lat': 52.699584, 'lng': -112.398411, 'n': 'Range Road 94'}
+PASS rural: ArtBot props placed (elevator/barn/bins/pumpjack/fence/belt/hay)
+PASS rural: gravel road decals
+PASS rural: haunt (cursed lantern) live for the shot
+SPRITES SUMMARY 19 / 20

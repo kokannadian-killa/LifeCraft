@@ -1,0 +1,51 @@
+PASS scripts loaded
+PASS features.css injected lazily
+PASS level-30+ armour wearable without a skill unlock
+PASS level gate still applies
+PASS drops landed as per-copy items
+PASS weaker drop did not replace a better worn chest
+PASS gear HP applies outside battle (playerMaxHp)
+PASS gearBonus grew with worn gear
+PASS inventory replaces the armory view
+PASS paper doll has every slot
+PASS backpack shows rarity frames and item levels
+PASS stats panel shows power and sources
+PASS old catalog folded away
+PASS a backpack item has a worn counterpart to compare
+PASS hover opens the tooltip
+PASS tooltip compares side by side
+PASS tooltip shows deltas
+PASS double-click equips
+PASS power changes by the compared amount
+PASS click pins the tooltip with an Equip button
+PASS Equip button wears the piece
+  bag: [["g:Thead0","head",20,false],["g:Tchest1","chest",20,false],["g:Tweapon3","weapon",20,false],["g:Thands9","hands",30,true],["c:rune-light","rune",1,false]]
+PASS take-off puts the piece back in the backpack
+PASS drag highlights the fitting slot
+PASS drag onto the doll equips
+PASS double-click a worn slot takes it off
+PASS above-level drop stays in the backpack marked too-high
+PASS above-level piece refuses to equip
+PASS battle start uses gearBonus
+PASS every active quest has its own map spot
+PASS spots placed by distance (Daily near, Main far)
+PASS spots are distinct
+PASS minimap present
+PASS tracker lists all quests
+PASS tracked quest beacon stands on screen ahead of the player
+PASS off-screen quests show edge arrows
+PASS edge arrows show distance
+PASS ground trail drawn to the tracked quest
+PASS trail follows roads when streets are loaded
+PASS tracker switches the tracked quest
+PASS switched quest beacon/edge highlighted
+PASS reaching the mark updates the quest marker
+PASS completed quest marker removed
+PASS markers also on the flat zoomed map
+PASS phone: minimap + tracker visible
+PASS phone: tracked quest beacon visible
+PASS phone: tap opens the item sheet
+PASS phone: Equip in the sheet wears it
+PASS no page errors
+
+ALL PASS
