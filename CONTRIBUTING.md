@@ -37,6 +37,12 @@ python3 tests-battle.py
 python3 tests-haunts.py
 node tests-worker.mjs           # Cloudflare worker (_worker.js)
 ```
+Test environment variables (all optional; see `lc_testpaths.py`):
+- `LC_SHOTS=<dir>`: where test screenshots are written (default `./test-output/`, gitignored).
+- `LC_FIXTURES=<dir>`: folder with `overpass-leeridge.json` and `overpass-london.json` (large OSM captures, gitignored). `tests-e2e-map.py` prints `SKIP` and exits 0 when they are missing, so a SKIP is **not** a pass. Ask the owner for the fixtures if you need that suite.
+- `LC_URL` / `BASE_URL`: test a server other than `http://localhost:8765/`.
+- `tests-e2e.py` checks every image in `missing-assets.txt` if that file exists; otherwise it checks all top-level images under `assets/`.
+
 Notes:
 - Map/3D suites are CPU/GPU hungry. A "Target crashed" from the Chromium renderer on a busy or low-RAM machine is an environment problem, not necessarily a regression; rerun on an idle machine.
 - Run the suites relevant to the files you changed, and report results in the PR.
