@@ -3122,10 +3122,47 @@ function reveal() {
     if (wear) wear.insertAdjacentHTML("beforeend", `<button class="ghost" data-act="wear" data-id="${gear.id}">Dress the character</button>`);
   }
 }
+// Import check (adapted from Taskbot's QA dec5 patch): refuse anything that does not look like a save, coerce/clamp numbers,
+// and keep only well-typed fields, so load()'s demo-character fallback and tampered values never reach the real save.
+// Returns { data } (cleaned copy) or { why } (reason it was refused).
+const IMPORT_MAX_BYTES = 3e6;
+function sanitizeImport(d) {
+  if (!d || typeof d !== "object" || Array.isArray(d)) return { why: "not a save object" };
+  if (typeof d.name !== "string" || !d.name.trim()) return { why: "no character name" };
+  const out = {};
+  const num = (v, max, int) => { const n = typeof v === "string" && v.trim() !== "" ? Number(v) : v; if (typeof n !== "number" || !isFinite(n)) return null; const c = Math.min(max, Math.max(0, n)); return int ? Math.floor(c) : c; };
+  const level = num(d.level, 200, true);
+  if (level == null) return { why: "level is missing or not a number" };
+  out.name = d.name.trim().slice(0, 24); out.level = level;
+  for (const [k, max] of [["coins", 1e9], ["xp", 1e9], ["talents", 1000]]) if (d[k] != null) { const n = num(d[k], max, true); if (n == null) return { why: k + " is not a number" }; out[k] = n; }
+  if (d.className != null) { if (typeof d.className !== "string") return { why: "className is not text" }; out.className = d.className.slice(0, 40); }
+  for (const k of ["quests", "inventory", "owned", "runes", "trinkets", "questItems", "skills", "history", "friends"]) if (d[k] != null) {
+    if (!Array.isArray(d[k])) return { why: k + " is not a list" };
+    out[k] = d[k].slice(0, 5000).filter((x) => typeof x === "string" || (x && typeof x === "object" && !Array.isArray(x)));
+  }
+  for (const k of ["equipped", "claims", "talks", "sensors", "spawnsUsed", "potions"]) if (d[k] != null) {
+    if (typeof d[k] !== "object" || Array.isArray(d[k])) return { why: k + " is not an object" };
+    out[k] = d[k];
+  }
+  // everything else the game stores (gender, begun, toured, playerId, gearVer, prefs...) passes through only as a plain value
+  for (const k of Object.keys(d)) if (!(k in out) && k !== "__lastFix" && k !== "__proto__" && k !== "constructor" && (d[k] == null || ["string", "number", "boolean", "object"].includes(typeof d[k]))) out[k] = typeof d[k] === "number" && !isFinite(d[k]) ? 0 : d[k];
+  if (d.__lastFix && isFinite(d.__lastFix.lat) && isFinite(d.__lastFix.lng)) out.__lastFix = { lat: +d.__lastFix.lat, lng: +d.__lastFix.lng, t: +d.__lastFix.t || Date.now() };
+  return { data: out };
+}
+// One backup slot for the character an import replaces. Console: lcRestoreSave() swaps the backup back in (and reloads).
+window.lcRestoreSave = function () {
+  const b = localStorage.getItem(KEY + ".backup"); if (!b) return "no backup";
+  const cur = localStorage.getItem(KEY); localStorage.setItem(KEY, b); if (cur) localStorage.setItem(KEY + ".backup", cur);
+  state = load(); save(); setTimeout(() => location.reload(), 200); return "restored";
+};
 function askImport(text) {
-  let data = null;
-  try { data = JSON.parse(text); } catch {}
-  if (!data || typeof data !== "object" || Array.isArray(data) || !(typeof data.name === "string" || typeof data.className === "string" || typeof data.level === "number")) return toast("That file is not a LifeCraft save.");
+  if (text.length > IMPORT_MAX_BYTES) return toast("That file is too large to be a LifeCraft save.");
+  let parsed = null;
+  try { parsed = JSON.parse(text); } catch {}
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return toast("That file is not a LifeCraft save.");
+  const chk = sanitizeImport(parsed);
+  if (chk.why) return toast("That file is not a usable LifeCraft save (" + chk.why + ").");
+  const data = chk.data;
   ui.pendingImport = data;
   const modal = document.getElementById("modal");
   modal.hidden = false;
@@ -3449,18 +3486,23 @@ function onClick(e) {
   if (act === "import-save") {
     const input = document.createElement("input");
     input.type = "file"; input.accept = "application/json,.json"; input.hidden = true;
-    input.addEventListener("change", () => { const f = input.files && input.files[0]; input.remove(); if (f) f.text().then(askImport, () => toast("Could not read that file.")); });
+    input.addEventListener("change", () => { const f = input.files && input.files[0]; input.remove(); if (!f) return; if (f.size > IMPORT_MAX_BYTES) return toast("That file is too large to be a LifeCraft save."); f.text().then(askImport, () => toast("Could not read that file.")); });
     document.body.appendChild(input); input.click();
     return;
   }
   if (act === "confirm-import" && ui.pendingImport) {
     const data = ui.pendingImport; ui.pendingImport = null;
     const fix = data.__lastFix; delete data.__lastFix;
-    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { return toast("Could not save on this browser."); }
+    // keep the character being replaced (one backup slot; console: lcRestoreSave())
+    const prev = (() => { try { return localStorage.getItem(KEY); } catch { return null; } })();
+    try { if (prev) localStorage.setItem(KEY + ".backup", prev); } catch {}
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { return toast("Could not save on this browser. Your current character is unchanged."); }
     // the beforeunload/visibilitychange save() writes `state` on the way out, so state must already be the import
-    state = load(); migrateGear(state); save();
+    const next = load();
+    if (next.name !== data.name || next.level !== data.level) { try { if (prev) localStorage.setItem(KEY, prev); else localStorage.removeItem(KEY); } catch {} return toast("That save could not be loaded. Your current character is unchanged."); }
+    state = next; migrateGear(state); save();
     try { if (fix && isFinite(fix.lat) && isFinite(fix.lng)) localStorage.setItem(LASTFIX, JSON.stringify({ lat: +fix.lat, lng: +fix.lng, t: +fix.t || Date.now() })); } catch {}
-    toast("Save imported. Loading it now.");
+    toast("Save imported. Your old character is kept as a backup (console: lcRestoreSave()). Loading now.");
     setTimeout(() => location.reload(), 400);
     return;
   }
