@@ -90,7 +90,7 @@ class GeoGame:
 
     def boot(self, name='Ko', cls='Sorcerer'):
         pg = self.page
-        pg.goto(f'http://127.0.0.1:{self.port}/'); pg.wait_for_timeout(500)
+        pg.goto(os.environ.get('LC_URL') or f'http://127.0.0.1:{self.port}/'); pg.wait_for_timeout(500)  # LC_URL: a deployed host (e2e_guard --url); OSM still from fixtures
         pg.fill('form.create input[name=name]', name); pg.click(f'.class-card[data-id={cls}]', force=True)
         pg.click('form.create button[type=submit]', force=True); pg.wait_for_timeout(400)
         pg.evaluate("state.toured=true;save();document.getElementById('modal').hidden=true;const k=document.getElementById('coach');if(k)k.hidden=true;sheetOpen(false)")
