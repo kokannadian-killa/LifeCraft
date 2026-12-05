@@ -15,9 +15,9 @@ def ok(n, c, i=''):
 
 pw = sync_playwright().start()
 br = pw.chromium.launch(headless=True, args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
-def context():
+def context(gps=True):
     ctx = br.new_context(viewport={'width': 412, 'height': 915}, is_mobile=True, has_touch=True, accept_downloads=True,
-                         geolocation={'latitude': 53.46739, 'longitude': -113.44159, 'accuracy': 5}, permissions=['geolocation'])
+                         **({'geolocation': {'latitude': 53.46739, 'longitude': -113.44159, 'accuracy': 5}, 'permissions': ['geolocation']} if gps else {}))
     ctx.route('**/api/osm*', lambda r: r.fulfill(status=200, content_type='application/json', body='{"f":[],"degraded":true}'))
     ctx.route('**/api/interpreter*', lambda r: r.abort())
     ctx.add_init_script("try{localStorage.setItem('lifecraft.introSeen','1')}catch(e){}")
@@ -29,9 +29,12 @@ def st(pg): return pg.evaluate("""() => { const s = state; return { name: s.name
   history: (s.history||[]).length, equipped: s.equipped, hpVer: s.hpVer, hp: s.hp, gearVer: s.gearVer, begun: s.begun,
   fix: JSON.parse(localStorage.getItem('lifecraft.lastFix') || 'null') }; }""")
 def seed(pg, save, fix=None, extra=None):
-    pg.goto(U); pg.wait_for_timeout(800)
-    pg.evaluate("([k, v, f, fx, ex]) => { localStorage.clear(); localStorage.setItem('lifecraft.introSeen','1'); localStorage.setItem(k, v); if (fx) localStorage.setItem(f, fx); for (const [a, b] of Object.entries(ex || {})) localStorage.setItem(a, b); }",
-                [KEY, save if isinstance(save, str) else json.dumps(save), FIX, json.dumps(fix) if isinstance(fix, dict) else fix, extra or {}])
+    # Seed through an init script (runs before the page's own scripts, once per tab). Seeding with evaluate() + goto() is
+    # wrong: the page being left saves its in-memory (blank) state on unload and overwrites the seed.
+    payload = json.dumps({'k': KEY, 'v': save if isinstance(save, str) else json.dumps(save), 'f': FIX,
+                          'fx': json.dumps(fix) if isinstance(fix, dict) else fix, 'ex': extra or {}})
+    pg.context.add_init_script("(() => { try { if (sessionStorage.getItem('__seeded')) return; sessionStorage.setItem('__seeded', '1'); const d = " + payload +
+        "; localStorage.clear(); localStorage.setItem('lifecraft.introSeen', '1'); localStorage.setItem(d.k, d.v); if (d.fx) localStorage.setItem(d.f, d.fx); for (const [a, b] of Object.entries(d.ex)) localStorage.setItem(a, b); } catch (e) {} })()")
     pg.goto(U); pg.wait_for_timeout(2500)
 def make_base(pg):
     pg.goto(U); pg.wait_for_timeout(1000); pg.evaluate("localStorage.clear(); localStorage.setItem('lifecraft.introSeen','1')"); pg.goto(U); pg.wait_for_timeout(1500)
@@ -59,10 +62,12 @@ def confirm(pg):
     with pg.expect_navigation(timeout=10000):
         pg.evaluate("document.querySelector('[data-act=confirm-import]').click()")
     pg.wait_for_timeout(2500)
+def core(pg):
+    s = st(pg); return {k: s[k] for k in ('name', 'className', 'level', 'xp', 'coins', 'inv', 'owned', 'quests', 'history')}
 def demo_graft(s): return s.get('name') == 'Alex Mercer' or 'assassin-chest-5' in (s.get('owned') or [])
 
-# ---- A. export -> import -> reload round trip
-ctx, pg = context()
+# ---- A. export -> import -> reload round trip (GPS off, so the stored last fix is the only position source)
+ctx, pg = context(gps=False)
 make_base(pg); before = st(pg)
 open_options(pg)
 with pg.expect_download(timeout=8000) as dl:
@@ -104,7 +109,7 @@ bad = [('malformed JSON', '{"name": "x", "level": 3,', 'save.json', 'application
        ('wrong schema: package.json-like', '{"name": "lifecraft", "version": "1.0.0", "scripts": {}}', 'save.json', 'application/json'),
        ('huge file (12 MB valid JSON)', big, 'lifecraft-save.json', 'application/json')]
 for label, payload, fname, mime in bad:
-    ctx, pg = context(); seed(pg, base_raw)
+    ctx, pg = context(); seed(pg, base_raw); base_core = core(pg)
     try:
         modal, toast = open_import(pg, payload, fname, mime)
         accepted = bool(modal)
@@ -112,10 +117,10 @@ for label, payload, fname, mime in bad:
             try: confirm(pg)
             except Exception: pg.wait_for_timeout(1500)
             s = st(pg)
-            ok(f'bad file refused: {label}', False, f'ACCEPTED -> name={s["name"]!r} lvl={s["level"]} coins={s["coins"]} demoGraft={demo_graft(s)} rawSame={raw(pg) == base_raw}')
+            ok(f'bad file refused: {label}', False, f'ACCEPTED -> name={s["name"]!r} lvl={s["level"]} coins={s["coins"]} demoGraft={demo_graft(s)} coreSame={core(pg) == base_core}')
         else:
             ok(f'bad file refused: {label}', True, toast)
-            ok(f'current save intact after: {label}', raw(pg) == base_raw and st(pg)['name'] == 'Base Keeper')
+            pg.reload(); pg.wait_for_timeout(1500); ok(f'current save intact after: {label}', core(pg) == base_core, core(pg) if core(pg) != base_core else '')
         ok(f'no page errors: {label}', not pg.errs, pg.errs[:2])
     except Exception as e: ok(f'bad file refused: {label}', False, 'harness: ' + str(e)[:200])
     ctx.close()
@@ -130,12 +135,12 @@ tamper = [('coins negative', {'coins': -999999}), ('coins string NaN', {'coins':
           ('HTML in item name', {'inventory': [{'id': 'evil', 'name': X, 'kind': 'quest-item', 'img': 'x" onerror="window.__xss=9'}]}),
           ('__lastFix bad', {'__lastFix': {'lat': 999, 'lng': 'x'}}), ('__proto__ pollution', {'__proto__': {'polluted': 1}})]
 for label, patch in tamper:
-    ctx, pg = context(); seed(pg, base_raw)
+    ctx, pg = context(); seed(pg, base_raw); base_core = core(pg)
     try:
         payload = json.dumps({**{k: v for k, v in ex.items()}, **patch}) if label != '__proto__ pollution' else exported[:-1].rstrip().rstrip('}') + ', "__proto__": {"polluted": 1}}'
         modal, toast = open_import(pg, payload)
         if not modal:
-            ok(f'tampered {label}: refused', True, toast); ok(f'tampered {label}: current save intact', raw(pg) == base_raw)
+            ok(f'tampered {label}: refused', True, toast); pg.reload(); pg.wait_for_timeout(1500); ok(f'tampered {label}: current save intact', core(pg) == base_core)
         else:
             confirm(pg)
             for v in ('options', 'sanctum', 'profile', 'armory'):
