@@ -454,10 +454,6 @@ function init(canvas) {
   const dpr = Math.min(window.devicePixelRatio || 1, (canvas.clientWidth || innerWidth) < 700 ? 1.25 : 1.5);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: dpr < 1.4, alpha: false, powerPreference: "high-performance" });
   renderer.setPixelRatio(dpr); renderer.setClearColor(FOG, 1); renderer.localClippingEnabled = true;
-  // perf/smooth-play: three.js checks every new program with getProgramParameter/getShaderInfoLog right after linking, a
-  // synchronous GPU round trip that stalled the main thread 100-300 ms per new material in the phone trace (ANGLE/D3D on
-  // Intel laptops compiles slowest). Our shaders are fixed; ?glcheck=1 turns the check back on for debugging.
-  renderer.debug.checkShaderErrors = /[?&]glcheck=1(&|$)/.test(location.search);
   GLT = trackGL(renderer.getContext());
   const scene = new THREE.Scene(); scene.onBeforeRender = () => { try { flushShadows(scene); } catch (e) {} }; // all contact shadows: 1 draw
   scene.fog = new THREE.Fog(FOG, 1000, 2000);
