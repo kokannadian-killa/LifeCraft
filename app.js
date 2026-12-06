@@ -63,10 +63,20 @@ const SHARED = [
 
 // Dev mode: ?dev=1 turns it on (kept in localStorage), ?dev=0 turns it off.
 // While on, sensor/location/camera checks auto-pass and any quest can be recorded instantly.
+// Live (non-LC_DEV3) never honors the URL or leftover localStorage flags. Only a dev3 build
+// (window.LC_DEV3) or localhost (tests / local work) can open the console, badge, or cheats.
 const DEV_KEY = "lifecraft.dev";
-const DEV_UNLOCK = "lifecraft.devUnlocked"; // dev UI exists only after ?dev=1
-function devUnlocked() { try { return localStorage.getItem(DEV_UNLOCK) === "1"; } catch { return false; } }
+const DEV_UNLOCK = "lifecraft.devUnlocked"; // dev UI exists only after ?dev=1, and only when allowed
+function devConsoleAllowed() {
+  if (window.LC_DEV3 === true) return true;
+  try { return /^(localhost|127\.0\.0\.1)$/i.test(location.hostname); } catch (e) { return false; }
+}
+function devUnlocked() {
+  if (!devConsoleAllowed()) return false;
+  try { return localStorage.getItem(DEV_UNLOCK) === "1"; } catch { return false; }
+}
 let DEV = (() => {
+  if (!devConsoleAllowed()) return false;
   try {
     const q = new URLSearchParams(location.search).get("dev");
     if (q === "1") { localStorage.setItem(DEV_KEY, "1"); localStorage.setItem(DEV_UNLOCK, "1"); }
