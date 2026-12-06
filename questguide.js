@@ -261,13 +261,16 @@
   }
   function trackedQuest(qs) { return (qs || active()).find((q) => q.id === state.qgTracked && q.spot) || null; }
   function currentPath(q) {
+    if (q.spot && q.spot.reached) { QG.path = null; QG.pathKey = ""; return { pts: [], roads: false }; }
     const me = stand(), key = q.id + ":" + q.spot.lat + "," + q.spot.lng + ":" + QG.graphKey;
     const moved = QG.pathFrom ? meters(me, QG.pathFrom) : Infinity, now = performance.now();
-    if (!QG.path || QG.pathKey !== key || moved > 15 || (now - QG.pathAt > 4000 && moved > 2)) {
+    if (!QG.path || QG.pathKey !== key || moved > 12 || (now - QG.pathAt > 4000 && moved > 2)) {
       graph(); QG.path = route({ lat: me.lat, lng: me.lng }, q.spot); QG.pathKey = q.id + ":" + q.spot.lat + "," + q.spot.lng + ":" + QG.graphKey; QG.pathFrom = { lat: me.lat, lng: me.lng }; QG.pathAt = now;
     }
-    // the first point always follows the live player
-    QG.path.pts[0] = { lat: me.lat, lng: me.lng };
+    const pts = QG.path.pts;
+    // Drop waypoints already reached. Leaving pts[0] stuck on an old start drew a stale line back across the map.
+    while (pts.length > 2 && meters(me, pts[1]) < 22) pts.splice(1, 1);
+    pts[0] = { lat: me.lat, lng: me.lng };
     return QG.path;
   }
 

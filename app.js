@@ -78,6 +78,7 @@ let DEV = (() => {
 let state = load();
 let ui = { view: "sanctum", pillar: "All", type: "All", status: "Active", undo: null };
 
+// Old Alex Mercer demo. Nothing loads this. A save without `begun` starts clean (see load()).
 function defaultState() {
   return {
     name: "Alex Mercer",
@@ -118,7 +119,7 @@ function freshState(name, cls) {
     title: "Unproven",
     className: cls || "Assassin",
     gender: "male",
-    level: 0,
+    level: 1,
     xp: 0,
     xpToNext: 100,
     coins: 0,
@@ -157,11 +158,16 @@ function load() {
     // First visit: a clean, empty start behind the create sheet (no demo character).
     if (!raw) return blankState();
     const saved = JSON.parse(raw);
-    // Saves made by the create flow carry `begun`; only very old saves fall back to the demo base.
-    const base = saved && "begun" in saved ? blankState() : defaultState();
+    // The base is a clean sheet so the Alex Mercer demo wardrobe is never filled in.
+    // Saved fields always win: a file from before `begun` existed keeps its name, level, and gold.
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) return blankState();
+    const hadBegun = Object.prototype.hasOwnProperty.call(saved, "begun");
+    const base = blankState();
     const next = { ...base, ...saved };
     next.equipped = { ...base.equipped, ...(next.equipped || {}) };
-    next.owned = next.owned || defaultState().owned;
+    next.owned = Array.isArray(next.owned) ? next.owned : [];
+    if (!hadBegun) next.begun = !!(saved.name && saved.className);
+    if (!(Number(next.level) >= 1)) next.level = 1;
     next.runes = next.runes || [];
     next.claims = next.claims || {};
     next.spawnsUsed = next.spawnsUsed || {};
@@ -179,7 +185,7 @@ function load() {
     next.playerId = next.playerId || ("p" + Math.random().toString(36).slice(2, 8));
     if (LifeCraftEngine.refreshCatalogNames) LifeCraftEngine.refreshCatalogNames(next);
     return next;
-  } catch { return defaultState(); }
+  } catch { return blankState(); }
 }
 function save() {
   shadowHold();
@@ -242,6 +248,8 @@ function sheetOpen(open) {
   document.body.classList.remove("drawer-open");
   if (ui.sheet) enableUiArt();
   if (!ui.sheet && isPhone() && location.hash) history.replaceState(null, "", location.pathname + location.search);
+  const top = document.getElementById("top");
+  if (top) top.innerHTML = mast();
   document.querySelectorAll("#dock button").forEach((b) => b.classList.toggle("on", ui.sheet ? b.dataset.id === ui.view : b.dataset.id === "map"));
   window.LifeCraftSound && LifeCraftSound.music(ui.sheet && ui.view === "guilds" ? "guild" : "hub");
 }
@@ -261,7 +269,7 @@ function render() {
   } catch (error) {
     document.getElementById("view").innerHTML = `<section class="panel"><h2>The scroll snagged.</h2><p>${esc(error.message)}</p></section>`;
   }
-  const names = { sanctum: "Sanctum", lens: "Field Lens", armory: "Armory", guilds: "Guilds", market: "Market", skills: "Skill tree", profile: "Profile", options: "Options" }; Object.assign(names, window.LifeCraftStory ? LifeCraftStory.names : {}); // story hook
+  const names = viewNames();
   const title = document.querySelector("[data-pane-title]");
   if (title) title.textContent = names[ui.view] || "";
   document.querySelectorAll("#dock button").forEach((b) => b.classList.toggle("on", ui.sheet ? b.dataset.id === ui.view : b.dataset.id === "map"));
@@ -269,14 +277,14 @@ function render() {
 }
 function side() {
   const items = [
-    ["sanctum", "Sanctum", "Choose your next action"],
-    ["lens", "Field Lens", "Place and sensor seals"],
-    ["armory", "Armory", "Five classes, one figure"],
-    ["guilds", "Guilds", "Join a hall, share a quest"],
-    ["market", "Market", "Trade gear, gold at half"],
-    ["skills", "Skill tree", "Shape your build"],
-    ["profile", "Profile", "Your progress"],
-    ["options", "Options", "Tune the interface"],
+    ["sanctum", "Sanctum", "Your quests and next step"],
+    ["lens", "Field", "Where you are"],
+    ["armory", "Armory", "Gear you own"],
+    ["guilds", "Guilds", "Join a hall"],
+    ["market", "Market", "Gold buys, cash is listed"],
+    ["skills", "Skill tree", "Spend talent points"],
+    ["profile", "Profile", "Name, class, and record"],
+    ["options", "Options", "Sound, motion, and reset"],
     ...(window.LifeCraftStory ? LifeCraftStory.navItems : []) // story hook
   ];
   const icons = { sanctum: "◎", lens: "⌖", armory: "▣", guilds: "⚑", market: "◈", skills: "✧", profile: "☺", options: "⚙", ...(window.LifeCraftStory ? LifeCraftStory.icons : {}) };
@@ -286,14 +294,23 @@ function side() {
       <div class="nav-label">NAVIGATE</div>
       <nav class="nav">${items.map(([id, name, sub]) => `<button class="${ui.view === id ? "on" : ""}" data-act="view" data-id="${id}"><span class="ico">${icons[id]}</span><span>${name}<small>${sub}</small></span></button>`).join("")}</nav>
     </div>
-    <button class="player" data-act="view" data-id="profile"><span class="avatar-sm">${state.begun && state.className ? `<img class="char-portrait" data-cls="${esc(state.className)}" ${deferSrc(portrait())} alt="">` : initials(state.name)}</span><span>${esc(state.name)}<small>Level ${state.level} ${esc(state.title)}</small><i class="lvl" style="width:${Math.min(100, Math.round((state.xp % Math.max(1, state.xpToNext || 100)) / Math.max(1, state.xpToNext || 100) * 100))}%"></i></span></button>`;
+    ${state.begun ? `<button class="player" data-act="view" data-id="profile"><span class="avatar-sm">${state.className ? `<img class="char-portrait" data-cls="${esc(state.className)}" ${deferSrc(portrait())} alt="">` : initials(state.name)}</span><span>${esc(state.name)}<small>Level ${state.level} ${esc(state.title)}</small><i class="lvl" style="width:${xpProgress().pct}%"></i></span></button>` : ""}`;
+}
+function viewNames() {
+  const names = { sanctum: "Sanctum", lens: "Field", armory: "Armory", guilds: "Guilds", market: "Market", skills: "Skill tree", profile: "Profile", options: "Options" };
+  Object.assign(names, window.LifeCraftStory ? LifeCraftStory.names : {});
+  return names;
+}
+function xpProgress() {
+  const nxt = Math.max(1, need(state.level));
+  const into = ((state.xp || 0) % nxt + nxt) % nxt;
+  return { nxt, into, pct: Math.min(100, Math.round(into / nxt * 100)) };
 }
 function mast() {
-  const names = { sanctum: "Sanctum", lens: "Field Lens", armory: "Armory", guilds: "Guilds", market: "Market", skills: "Skill tree", profile: "Profile", options: "Options" }; Object.assign(names, window.LifeCraftStory ? LifeCraftStory.names : {}); // story hook
-  const nxt = Math.max(1, state.xpToNext || need(state.level));
-  const into = state.xp % nxt;
-  const pct = Math.min(100, Math.round(into / nxt * 100));
-  return `<div class="crumb">Sanctum > <b>${names[ui.view]}</b></div><div class="hud"><span class="levelbar" title="${into} / ${nxt} XP"><b>Lv ${state.level}</b><span class="track"><i style="width:${pct}%"></i></span><small>${into}/${nxt}</small></span><span>✦ ${wins()} wins recorded</span><span>◎ ${state.coins}</span><span id="saved">Saved</span></div>`;
+  const names = viewNames();
+  const bar = xpProgress();
+  const crumb = ui.sheet ? `Sanctum > <b>${names[ui.view] || "Sanctum"}</b>` : `<b>Map</b>`;
+  return `<div class="crumb">${crumb}</div><div class="hud"><span class="levelbar" title="${bar.into} / ${bar.nxt} XP"><b>Lv ${state.level}</b><span class="track"><i style="width:${bar.pct}%"></i></span><small>${bar.into}/${bar.nxt}</small></span><span>✦ ${wins()} wins recorded</span><span>◎ ${state.coins}</span><span id="saved">Saved</span></div>`;
 }
 const HERE = { lat: 53.46739, lng: -113.44159, label: "Mill Woods", accuracy: null }; // Lee Ridge Road NW, Mill Woods, Edmonton
 const world = { zoom: 16, panX: 0, panY: 0, follow: true, key: "", stand: null, gated: "" };
@@ -877,21 +894,23 @@ function viewGuilds() {
   const seals = { hearth: "assets/guild-hearth.jpg", forge: "assets/guild-forge.jpg", road: "assets/guild-road.jpg" };
   const open = board.guilds.map((g) => `<button class="quest hall-card" data-act="join-guild" data-id="${g.id}"><img class="seal" src="${seals[g.id] || "assets/guild-road.jpg"}" alt=""><div><b>${esc(g.name)}</b><small>${g.members.length} in the hall · ${g.open ? "Open join" : "Closed"} · ${esc(g.quest.title)}</small></div><em>${g.id === state.guildId ? "Yours" : "Join"}</em></button>`).join("");
   const quest = mine ? `<div class="hall-banner"><img src="${seals[mine.id] || "assets/guild-road.jpg"}" alt=""><div><span>${esc(mine.quest.title)}</span><b>${mine.quest.progress} / ${mine.quest.need} · ${mine.quest.xp} XP to every member</b><i class="molten" style="width:${Math.min(100, Math.round(mine.quest.progress / mine.quest.need * 100))}%"></i></div></div><button class="primary" data-act="guild-act">Add one real action</button>` : `<p class="note">Join an open hall. One click. Leaving later costs nothing.</p>`;
-  const examples = GUILD_QUESTS.map((q) => `<button class="quest hall-card" data-act="pick-guild-quest" data-id="${q.id}"><div><b>${esc(q.title)}</b><small>${esc(q.pillar)} · ${q.need} acts · ${q.xp} XP</small></div><em>${mine ? "Set" : "Example"}</em></button>`).join("");
+  const showSamples = !!(mine || DEV);
+  const examples = showSamples ? GUILD_QUESTS.map((q) => `<button class="quest hall-card" data-act="pick-guild-quest" data-id="${q.id}"><div><b>${esc(q.title)}</b><small>${esc(q.pillar)} · ${q.need} acts · ${q.xp} XP</small></div><em>${mine ? "Set" : "Dev"}</em></button>`).join("") : "";
   const friends = (state.friends || []).map((name) => `<button class="voice" data-act="talk" data-id="friend-${personSlug(name)}"><img src="assets/figure.jpg" alt=""><span><b>${esc(name)}</b><small>Someone you know</small></span></button>`).join("") || `<p class="note">No friends marked yet. A name you add can be talked to. Stepping back takes nothing.</p>`;
-  return `<section class="hero"><div class="panel"><div class="eyebrow">OPEN HALLS</div><h2>Join before you found.</h2><p>Open guilds are one click. A shared quest pays every member. A member who does not add an action is not penalized. There is no ladder.</p>${quest}<div class="board">${open}</div><div class="actions"><button class="ghost" data-act="make-guild">Found a hall</button>${mine ? `<button class="ghost" data-act="leave-guild">Leave</button>` : ""}</div></div><aside class="panel"><div class="eyebrow">GROUP QUESTS</div><h2>Examples the hall can run</h2><div class="board">${examples}</div><div class="eyebrow">FRIENDS</div><h2>People you know</h2>${friends}<div class="actions"><button class="primary" data-act="add-friend">Add a friend</button></div></aside></section>`;
+  const sampleBlock = showSamples ? `<div class="eyebrow">${mine ? "GROUP QUESTS" : "DEV SAMPLES"}</div><h2>${mine ? "Quests this hall can run" : "Sample quests"}</h2><div class="board">${examples}</div>` : `<p class="note">Join a hall to share a quest. A member who sits one out is not penalized.</p>`;
+  return `<section class="hero"><div class="panel"><div class="eyebrow">OPEN HALLS</div><h2>Join before you found.</h2><p>Open guilds are one click. A shared quest pays every member. A member who does not add an action is not penalized. There is no ladder.</p>${quest}<div class="board">${open}</div><div class="actions"><button class="ghost" data-act="make-guild">Found a hall</button>${mine ? `<button class="ghost" data-act="leave-guild">Leave</button>` : ""}</div></div><aside class="panel">${sampleBlock}<div class="eyebrow">FRIENDS</div><h2>People you know</h2>${friends}<div class="actions"><button class="primary" data-act="add-friend">Add a friend</button></div></aside></section>`;
 }
 function viewMarket() {
   const board = hall();
   const stalls = board.listings.map((item) => {
     const gold = Math.round(item.cash * 50);
-    return `<div class="market-card"><img src="${item.img}" alt=""><div><strong>${esc(item.name)}</strong><small>${esc(item.seller)}</small><em>$${item.cash.toFixed(2)} cash · ${gold} gold</em></div><button class="primary" data-act="buy-gold" data-id="${item.id}">Buy with gold</button></div>`;
+    return `<div class="market-card"><img src="${item.img}" alt=""><div><strong>${esc(item.name)}</strong><small>${esc(item.seller)}</small><em>Real cash listed: $${item.cash.toFixed(2)}<br>In-game gold: ${gold}</em></div><button class="primary" data-act="buy-gold" data-id="${item.id}">Buy with gold (${gold})</button></div>`;
   }).join("") || `<p class="note">The stall is empty. List a piece from your pack.</p>`;
   const mine = (state.owned || []).slice(0, 6).map((id) => {
     const gear = GEAR.find((item) => item.id === id);
     return gear ? `<div class="market-card mine"><img src="${gear.img}" alt=""><div><strong>${esc(gear.name)}</strong><small>From your pack</small></div><button class="ghost" data-act="list-gear" data-id="${gear.id}">List it</button></div>` : "";
   }).join("");
-  return `<section class="market-wrap"><div class="panel"><div class="eyebrow">PLAYER STALL</div><h2>Gear between players</h2><p>A listing shows a cash price. Gold buys it at half. No card is asked here. Buying never changes your worth.</p><div class="market-grid">${stalls}</div></div><aside class="panel"><div class="eyebrow">YOUR PACK</div><h2>List a piece</h2><p class="note">Choose one you own. Set a cash price in the next step. Gold buyers pay half.</p><div class="market-grid">${mine || `<p class="note">Own a piece first.</p>`}</div></aside></section>`;
+  return `<section class="market-wrap"><div class="panel"><div class="eyebrow">PLAYER STALL</div><h2>Gear between players</h2><p>Two prices, and they are not the same thing. <b>Real cash</b> is the dollar amount a player listed. This screen never charges a card. <b>In-game gold</b> is the only price the button spends. Buying never changes your worth.</p><div class="market-grid">${stalls}</div></div><aside class="panel"><div class="eyebrow">YOUR PACK</div><h2>List a piece</h2><p class="note">Set a real-cash price for other players. Buyers in this stall still pay in-game gold only. No card is charged.</p><div class="market-grid">${mine || `<p class="note">Own a piece first.</p>`}</div></aside></section>`;
 }
 const LENS = [
   { id: "grove", kind: "Glade", skin: "Daly Grove", quest: "Walk the tainted glade", cache: "Soul Lantern", gear: "necromancer-10-1", xp: 45, coins: 14, lat: 53.44888, lng: -113.39963, lore: "Daly Grove has lost its lawn. The grass is sickly moss, and the paths are packed mud under a leaden sky. A pale light filters through unnatural cloud. Somewhere past the trees a beast howls, too far to be a demand." },
@@ -1068,13 +1087,15 @@ const abyssCache = new Map();
 function abyssTone(r, g, b, x, y) {
   const n = ((x * 13 + y * 7) % 17) - 8;
   const clamp = (v) => Math.max(0, Math.min(255, v));
-  if (b > r + 12 && b > 100 && b > g) return [6, 10, 18];
-  if (g > r + 8 && g > b && g > 90) return [clamp(12 + n), clamp(18 + n / 2), 10];
+  if (b > r + 12 && b > 100 && b > g) return [22, 36, 54];
+  if (g > r + 8 && g > b && g > 90) return [clamp(44 + n), clamp(64 + n / 2), 30];
   const l = (r + g + b) / 3;
-  if (l > 214) return [clamp(58 + n), 30, 16];
-  if (l > 188) return [clamp(24 + n), 15, 11];
-  if (l > 160) return [clamp(14 + n / 2), 10, 8];
-  return [clamp(7 + n / 3), 5, 4];
+  // Land stays clearly lighter than the road casing (about 3:1). The floor is dark, not a black hole.
+  if (l > 214) return [clamp(148 + n), 108, 72];
+  if (l > 188) return [clamp(52 + n), 32, 22];
+  if (l > 160) return [clamp(86 + n / 2), 62, 42];
+  if (l > 110) return [clamp(58 + n / 3), 42, 30];
+  return [clamp(34 + n / 3), 26, 20];
 }
 // Tile staining runs in a Worker (ImageBitmap -> OffscreenCanvas, separable 5x5 box blur = the same clamped 25-tap
 // average, JPEG blob) so map tiles no longer cost ~100 ms of main thread each; the inline path below is the fallback.
@@ -2906,8 +2927,9 @@ function openAr(id) {
   }
 }
 function viewSanctum() {
-  const n = need(state.level);
-  const pct = Math.round((state.xp / n) * 100);
+  const bar = xpProgress();
+  const n = bar.nxt;
+  const pct = bar.pct;
   const active = state.quests.filter((q) => q.status === "active" && (ui.pillar === "All" || q.pillar === ui.pillar) && (ui.type === "All" || q.type === ui.type));
   const shown = ui.status === "Recorded" ? [] : active;
   return `
@@ -2917,9 +2939,9 @@ function viewSanctum() {
         <p>Choose an action that belongs to you. A real step becomes progress. Leaving the board unpinned is allowed.</p>
         <div class="who"><div class="lvl">${state.level}<small>LVL</small></div><div><strong>${esc(state.name)}</strong><br><span>${esc(state.title)} · ${wins()} wins recorded</span></div></div>
         <div class="forge-card">
-          <header><span>SOUL FORGE</span><span>${state.xp} / ${n} XP</span></header>
+          <header><span>SOUL FORGE</span><span>${bar.into} / ${n} XP</span></header>
           <h3>Toward level <em>${state.level + 1}</em></h3>
-          <div class="track" role="meter" aria-valuenow="${state.xp}" aria-valuemax="${n}"><i style="width:${pct}%"></i></div>
+          <div class="track" role="meter" aria-valuenow="${bar.into}" aria-valuemax="${n}"><i style="width:${pct}%"></i></div>
           <div class="fine"><span>EARNED EXPERIENCE</span><span>${pct}% FORGED</span></div>
         </div>
         ${nextMove()}
@@ -2938,7 +2960,7 @@ function viewSanctum() {
     </section>
     <section class="stats">
       <article class="stat"><header><span>MOMENTUM</span><span>✦</span></header><strong>${wins()} wins</strong><p>Every return counts</p></article>
-      <article class="stat"><header><span>XP EARNED</span><span>⚡</span></header><strong>${state.xp}</strong><p>${pct}% toward next level</p></article>
+      <article class="stat"><header><span>XP EARNED</span><span>⚡</span></header><strong>${bar.into}</strong><p>${pct}% toward next level</p></article>
       <article class="stat"><header><span>LAST CACHE</span><span>▣</span></header><strong>${esc((state.inventory && state.inventory[0] && state.inventory[0].name) || "None")}</strong><p>${state.inventory && state.inventory[0] ? state.inventory[0].rarity + " cosmetic" : "Record a quest to forge one"}</p></article>
       <article class="stat"><header><span>ON THE BOARD</span><span>○</span></header><strong>${active.length} quests</strong><p>${active.length ? "Ready when you are" : "You cleared the board"}</p></article>
     </section>
@@ -3220,7 +3242,7 @@ function onClick(e) {
       toast(mark.note + " +8 XP. Skipping it would have kept the same worth.");
     } else toast(mark.note);
   }
-  if (act === "horde") openBattle(id);
+  if (act === "horde") { if (typeof requestBattle === "function") requestBattle(id); else openBattle(id); return; }
   if (act === "field-cache") { if (!state.toured) { toast("A real cache pays. This touch only shows the motion."); return advanceTour("lens"); } openFieldCache(id); }
   if (act === "strike") strike();
   if (act === "guard") guardTurn();
@@ -3302,12 +3324,12 @@ function onClick(e) {
     const item = board.listings.find((row) => row.id === id);
     if (!item) return;
     const gold = Math.round(item.cash * 50);
-    if (state.coins < gold) return toast("Not enough gold. The cash price is $" + item.cash.toFixed(2) + ". Gold is half, and no card is taken.");
+    if (state.coins < gold) return toast("Not enough in-game gold (" + gold + "). The $" + item.cash.toFixed(2) + " is a real-cash listing and is not charged.");
     state.coins -= gold;
     if (!(state.owned || []).includes(item.gearId)) state.owned.push(item.gearId);
     board.listings = board.listings.filter((row) => row.id !== id);
     saveHall(board); save();
-    toast(item.name + " bought for " + gold + " gold, half of $" + item.cash.toFixed(2) + ".");
+    toast(item.name + " bought for " + gold + " in-game gold. No real cash was charged.");
   }
   if (act === "list-gear") { burst(b, "red");
     const gear = GEAR.find((item) => item.id === id);
@@ -3316,7 +3338,7 @@ function onClick(e) {
     const board = hall();
     board.listings.unshift({ id: "list-" + Date.now(), seller: state.name, gearId: gear.id, name: gear.name, img: gear.img, cash: Math.max(1, cash) });
     saveHall(board); window.LifeCraftSound && LifeCraftSound.play("item-sold");
-    toast(gear.name + " listed at $" + cash.toFixed(2) + ". Gold buyers pay half.");
+    toast(gear.name + " listed at $" + cash.toFixed(2) + " real cash. Buyers in the stall pay in-game gold only.");
   }
   if (act === "seal") openSeal(id);
   if (act === "seal-place") openPlaceSeal(id);
@@ -3574,7 +3596,7 @@ function openCreate() {
   const modal = document.getElementById("modal");
   modal.hidden = false;
   const cards = CLASSES_UI.map((c) => `<button type="button" class="class-card" data-act="pick-class" data-id="${c.id}"><img class="class-thumb" data-cls="${c.id}" src="${charArt(c.id, 0, (openCreate.draft || {}).gender || "male")}" alt="${c.id}"><b>${c.id}</b><small>${c.line}</small></button>`).join("");
-  modal.innerHTML = `<form class="sheet create" data-act="save-create"><div class="eyebrow">A NEW TRAVELER</div><h2>Name yourself. Choose a path.</h2><p class="note">You begin at level 0, with nothing worn and nothing owed. A class tints a matching action. It never reduces another. After this, a short tour. Then the Sanctum opens.</p><label class="field">Name<input name="name" required maxlength="24" placeholder="Your name"></label><div class="gender-row"><button type="button" class="ghost" data-act="pick-gender" data-id="male">Male</button><button type="button" class="ghost" data-act="pick-gender" data-id="female">Female</button></div><input type="hidden" name="gender" value="male"><div class="class-grid">${cards}</div><input type="hidden" name="className" value=""><div class="actions"><button type="button" class="ghost" data-act="selfie">Add your face</button><button class="primary" type="submit">Begin the tour</button></div><p class="note">A face is optional. Skip leaves the iron portrait. Nothing is taken either way.</p><p class="note privacy-note">Camera, location and motion are always optional. Your save stays in this browser. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p></form>`;
+  modal.innerHTML = `<form class="sheet create" data-act="save-create"><div class="eyebrow">A NEW TRAVELER</div><h2>Name yourself. Choose a path.</h2><p class="note">You begin at level 1, with nothing worn and nothing owed. A class tints a matching action. It never reduces another. After this, a short tour. Then the Sanctum opens.</p><label class="field">Name<input name="name" required maxlength="24" placeholder="Your name"></label><div class="gender-row"><button type="button" class="ghost" data-act="pick-gender" data-id="male">Male</button><button type="button" class="ghost" data-act="pick-gender" data-id="female">Female</button></div><input type="hidden" name="gender" value="male"><div class="class-grid">${cards}</div><input type="hidden" name="className" value=""><div class="actions"><button type="button" class="ghost" data-act="selfie">Add your face</button><button class="primary" type="submit">Begin the tour</button></div><p class="note">A face is optional. Skip leaves the iron portrait. Nothing is taken either way.</p><p class="note privacy-note">Camera, location and motion are always optional. Your save stays in this browser. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p></form>`;
   const d = { gender: "male", ...(openCreate.draft || {}) };
   if (d.name) modal.querySelector("input[name=name]").value = d.name;
   if (d.gender) { modal.querySelector("input[name=gender]").value = d.gender; const g = modal.querySelector(`[data-act=pick-gender][data-id="${d.gender}"]`); if (g) g.classList.add("on"); }

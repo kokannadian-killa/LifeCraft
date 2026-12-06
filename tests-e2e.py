@@ -37,7 +37,7 @@ with sync_playwright() as p:
     pg.click('[data-act=pick-gender][data-id=female]')
     pg.click('.class-card[data-id=Necromancer]')
     pg.click('form.create button[type=submit]'); pg.wait_for_timeout(500)
-    s=st(pg); ok('character saved', s and s.get('name')=='Ko' and s.get('className')=='Necromancer' and s.get('gender')=='female' and s.get('level')==0, str(keys(pg)))
+    s=st(pg); ok('character saved', s and s.get('name')=='Ko' and s.get('className')=='Necromancer' and s.get('gender')=='female' and s.get('level')==1, str(keys(pg)))
     pg.screenshot(path=S+'02-tour.png')
     # tour: run through
     for i in range(12):

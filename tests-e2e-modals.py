@@ -16,7 +16,7 @@ POPS=[
  ('cache-reveal', "record(state.quests.find(q=>q.status==='active').id); reveal()"),
  ('reset', "document.querySelector('[data-act=new-game]')?.click() || (ui.view='options',render(),document.querySelector('[data-act=new-game]').click())"),
  ('npc', "document.querySelector('#view [data-act=talk]').click()"),
- ('horde', "document.querySelector('[data-act=horde]').click()"),
+ ('horde', "(()=>{const h=document.querySelector('[data-act=horde]');const horde=FIELD.hordes.find(x=>x.id===h.dataset.id);if(horde)geo.pos={lat:horde.lat,lng:horde.lng};battle=null;h.click();})()"),
  ('ar', "openAr(placeLens()[0].id)"),
  ('selfie', "takeSelfie()"),
 ]

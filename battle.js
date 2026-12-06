@@ -569,8 +569,18 @@ function battleStats(playerLevel, skills, foeLevel) {
     youMax: Math.round(C.youHpBase + playerLevel * C.youHpPerLvl + skills * C.youHpPerSkill)
   };
 }
+function noviceFight(playerLevel, horde) {
+  if (!horde || horde.boss) return false;
+  const pl = Math.max(1, playerLevel || 1);
+  if (pl > 2) return false;
+  // Quest history is not a battle win. Protection lasts until the first recorded fight win.
+  try { if (typeof state !== "undefined" && state && state.battleStats && state.battleStats.wins > 0) return false; } catch (e) { return false; }
+  return true;
+}
 function newBattle(horde, playerLevel, skills, creatureId, rng) {
-  const level = horde.level || playerLevel;
+  let level = horde.level || playerLevel;
+  const novice = noviceFight(playerLevel, horde);
+  if (novice) level = Math.min(level, Math.max(1, playerLevel || 1));
   const s = battleStats(playerLevel, skills, level);
   const hordeId = horde.hordeId || horde.kind || "ash_walkers";
   const cid = horde.boss ? "elite" : (creatureId || pickCreature(rng));
@@ -578,8 +588,14 @@ function newBattle(horde, playerLevel, skills, creatureId, rng) {
   // High-level elites ease off a little so ungeared-but-engaged players keep a real chance (gear.eliteEase).
   const ease = cid === "elite" ? 1 - (HORDE_CONFIG.gear.eliteEase || 0) * Math.max(0, Math.min(1, (level - 30) / 70)) : 1;
   const BB = HORDE_CONFIG.boss;
-  const foeMax = Math.round(s.foeMax * cr.hp * (horde.boss ? BB.hpMult * (1 + (BB.hpPerLvl || 0) * level) : ease));
-  const dmgScale = s.dmgScale * (horde.boss ? BB.atkMult : 1);
+  let foeMax = Math.round(s.foeMax * cr.hp * (horde.boss ? BB.hpMult * (1 + (BB.hpPerLvl || 0) * level) : ease));
+  let dmgScale = s.dmgScale * (horde.boss ? BB.atkMult : 1);
+  if (novice) {
+    // First horde for a brand-new player. Strike-only still wins most equal fights;
+    // guarding makes it safer. Later wins use the normal curve.
+    foeMax = Math.max(8, Math.round(foeMax * 0.78));
+    dmgScale *= 0.66;
+  }
   const lordId = horde.lordId || lordOf(hordeId), lord = lordId ? HORDE_CONFIG.lords[lordId] : null;
   const trait = horde.boss && lord ? lord.boss.trait : (HORDE_CONFIG.traits[hordeId] || null);
   const aura = !horde.boss && lord ? lord.aura : null;
@@ -855,6 +871,21 @@ function openBattle(id) {
   armIdle();
   fanfare("gate");
   if (!tutorialSeen()) openTutorial(0);
+}
+// Map taps and the 3D horde tag come through here. Walking into range still uses openBattle
+// (checkHorde already measured the distance). A tap from across the map must not start a fight.
+function requestBattle(id) {
+  initHordes();
+  const horde = (FIELD.hordes || []).find((item) => item.id === id);
+  if (!horde) return false;
+  const need = HORDE_CONFIG.triggerRange;
+  const d = meters(stand(), horde);
+  if (d >= need) {
+    if (typeof toast === "function") toast("Too far (" + d + " m). Come within " + need + " m to fight. Leaving them costs nothing.");
+    return false;
+  }
+  openBattle(id);
+  return true;
 }
 function armIdle() {
   const b = battle;

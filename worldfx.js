@@ -563,7 +563,7 @@ function tapLayer() {
     const kind = b.dataset.fx, id = b.dataset.id;
     if (kind === "chest") { const o = F.chests.get(id); if (o) openBox(o); }
     else if (kind === "cache") { const o = F.caches.get(id); if (o) openBox(o); }
-    else if (kind === "horde") { emit("hordetapped", { id }); if (typeof window.openBattle === "function") try { window.openBattle(id); } catch {} }
+    else if (kind === "horde") { emit("hordetapped", { id }); const go = window.requestBattle || window.openBattle; if (typeof go === "function") try { go(id); } catch {} }
     else if (kind === "raven") ravenMenu(id, b);
     else if (kind === "raven-feed") { closeMenu(); feedRaven(id); }
     else if (kind === "raven-scout") { closeMenu(); scoutRaven(id); }
