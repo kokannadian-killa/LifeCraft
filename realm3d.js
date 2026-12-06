@@ -451,8 +451,11 @@ setInterval(() => { if (R && R.lastFrameAt && !R.suspended && !document.hidden &
 // ---------- scene ----------
 function init(canvas) {
   // DPR cap: 1.25 on phones, 1.5 on bigger screens; lowered further at runtime if frames get slow.
-  const dpr = Math.min(window.devicePixelRatio || 1, (canvas.clientWidth || innerWidth) < 700 ? 1.25 : 1.5);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: dpr < 1.4, alpha: false, powerPreference: "high-performance" });
+  // Antialias is 4x MSAA. The old test (dpr < 1.4) turned it ON for phones, because their cap is 1.25.
+  // Phones leave it off. Wider screens keep it only while the capped ratio is still under 1.4.
+  const narrow = (canvas.clientWidth || innerWidth) < 700;
+  const dpr = Math.min(window.devicePixelRatio || 1, narrow ? 1.25 : 1.5);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !narrow && dpr < 1.4, alpha: false, powerPreference: "high-performance" });
   renderer.setPixelRatio(dpr); renderer.setClearColor(FOG, 1); renderer.localClippingEnabled = true;
   GLT = trackGL(renderer.getContext());
   const scene = new THREE.Scene(); scene.onBeforeRender = () => { try { flushShadows(scene); } catch (e) {} }; // all contact shadows: 1 draw
