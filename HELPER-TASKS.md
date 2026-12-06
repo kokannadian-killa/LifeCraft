@@ -84,3 +84,30 @@
 - 🟢 Dev console locked to dev3 only.
 - 🟢 Save import hardened, with validation, backups and rollback.
 - 🟢 Horrifying full-body art done for all 30 Stalkers.
+
+---
+
+## ♻️ Always-on work (when the list above is done or blocked)
+
+Pick any of these at any time, with no need to ask. They only help: they make the game faster, more stable and safer, and never change how it plays. Use the same flow as above: a branch, tests, then a PR. Don't tick boxes for these; list them in the PR title as `[always-on]`.
+
+1. 🔴 **Failing tests.** Run every `tests-*.py` and `tests-*.mjs`. Fix whatever fails, or make flaky tests reliable.
+2. 🔴 **Console errors.** Load the game in a phone-sized Chrome window and play for 10 minutes. Fix any JavaScript errors or warnings.
+3. 🔴 **Speed.** Profile a cold phone load (4x CPU slowdown, Fast 4G). Shave startup time or download size, and post before-and-after numbers.
+4. 🔴 **Frame drops.** Profile walking, battles and map panning. Fix long frames, memory leaks and objects that are never cleaned up.
+5. 🔴 **Bugs.** Fix any open GitHub issue labeled `bug` or `helper`.
+6. 🟦 **Tests.** Add tests for code that has none (story, battle, gear, saves, Stalkers).
+7. 🟦 **Accessibility.** Make buttons at least 48 px, add readable contrast and missing labels, and make sure everything works with keyboard or gamepad.
+8. 🟦 **Code health.** Remove dead code, add comments to confusing parts, and keep files tidy, without any behavior change.
+9. 🟦 **Docs.** Keep `README.md`, `AGENTS.md` and this file accurate.
+
+## 🚫 Never do on your own (open a GitHub issue and ask Lily instead)
+
+- Change game rules, balance, rewards, XP, gold, drop rates or the story.
+- Add, remove or rename features, Stalkers, characters or quests.
+- Add new art, voices or any adult content.
+- Add servers, logins, payments, chat, ads or tracking.
+- Change save formats without a migration and a test.
+- Make any PR over about 400 lines. Split it into smaller PRs instead.
+
+**Ideas are welcome.** Write them up as a GitHub issue titled `Idea: ...`, and Lily and Ko will decide.
