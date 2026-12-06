@@ -254,7 +254,7 @@
         b.edge.style.zIndex = on ? "5" : "4";
       }
     });
-    dodgeLabels();
+    dodgeLabels(force === true);
     for (const [id, b] of QG.beacons) if (!seen.has(id)) { b.beacon.remove(); b.edge.remove(); QG.beacons.delete(id); }
     drawTrail(cam, me, qs);
     drawMini(qs, cam);
@@ -273,9 +273,14 @@
 
   // Shift a visible beacon's title off the tracker / minimap (screen-space, then /scale).
   // Never leave the world: if a left dodge would clip the edge, go up/down instead.
-  function dodgeLabels() {
+  function dodgeLabels(force) {
     const world = document.getElementById("world");
     if (!world || !QG.el) return;
+    // perf/smooth-play: measuring forces a synchronous layout (the top main-thread cost while playing). Measure at most
+    // every 150 ms (labels keep their last dodge in between, and the 1 s resting tick still settles them).
+    const now = performance.now();
+    if (force !== true && now - (QG.dodgeAt || 0) < 150) return;
+    QG.dodgeAt = now;
     const wr = world.getBoundingClientRect();
     const huds = [QG.el.querySelector(".qg-tracker"), QG.el.querySelector(".qg-mini")].filter((el) => el && !el.hidden);
     if (!huds.length) return;
@@ -285,25 +290,27 @@
       return x * y;
     };
     const pad = 4; // probe allows 1 px past the world edge
+    // perf/smooth-play: read every rect first, then write once per beacon. The old loop reset --dodge-x/y and re-read
+    // getBoundingClientRect up to 10 times per beacon, forcing a synchronous layout on each read (twice per frame, since
+    // questcues reruns it): the top main-thread cost in the steady-state profile. Same geometry: the label's rect without
+    // its current dodge (stored unscaled px times the current scale) is the base, then the shifts are pure arithmetic.
+    const hr = huds.map((el) => el.getBoundingClientRect()), jobs = [];
     for (const [, b] of QG.beacons) {
       if (b.beacon.style.display === "none") continue;
       const lab = b.beacon.querySelector("small");
       if (!lab) continue;
       const sc = +(/scale\(([\d.]+)\)/.exec(b.beacon.style.transform) || [0, 1])[1] || 1;
-      b.beacon.style.setProperty("--dodge-x", "0px");
-      b.beacon.style.setProperty("--dodge-y", "0px");
+      const r0 = lab.getBoundingClientRect(), px = (b.ddx || 0) * sc, py = (b.ddy || 0) * sc;
+      jobs.push({ b, sc, a: { left: r0.left - px, right: r0.right - px, top: r0.top - py, bottom: r0.bottom - py } });
+    }
+    for (const { b, sc, a } of jobs) {
       let dx = 0, dy = 0;
-      const apply = () => {
-        b.beacon.style.setProperty("--dodge-x", (dx / sc).toFixed(1) + "px");
-        b.beacon.style.setProperty("--dodge-y", (dy / sc).toFixed(1) + "px");
-      };
       for (let n = 0; n < 10; n++) {
-        const a = lab.getBoundingClientRect();
         let ox = 0, oy = 0;
-        for (const el of huds) {
-          const r = el.getBoundingClientRect();
-          if (overlap({ left: a.left + ox, right: a.right + ox, top: a.top + oy, bottom: a.bottom + oy }, r) < 80) continue;
-          const left = a.left + ox, right = a.right + ox, top = a.top + oy, bottom = a.bottom + oy;
+        const L0 = a.left + dx, R0 = a.right + dx, T0 = a.top + dy, B0 = a.bottom + dy;
+        for (const r of hr) {
+          if (overlap({ left: L0 + ox, right: R0 + ox, top: T0 + oy, bottom: B0 + oy }, r) < 80) continue;
+          const left = L0 + ox, right = R0 + ox, top = T0 + oy, bottom = B0 + oy;
           const roomLeft = left - wr.left - pad;
           const needLeft = right - r.left + 8;
           if (needLeft > 1 && needLeft <= roomLeft) ox += -needLeft;
@@ -320,23 +327,27 @@
           }
         }
         // Clamp to the world so a scale/rounding overshoot cannot clip the edge.
-        const nl = a.left + ox, nr = a.right + ox, nt = a.top + oy, nb = a.bottom + oy;
+        const nl = L0 + ox, nr = R0 + ox, nt = T0 + oy, nb = B0 + oy;
         if (nl < wr.left + pad) ox += (wr.left + pad) - nl;
         if (nr > wr.right - pad) ox += (wr.right - pad) - nr;
         if (nt < wr.top + pad) oy += (wr.top + pad) - nt;
         if (nb > wr.bottom - pad) oy += (wr.bottom - pad) - nb;
         if (!ox && !oy) break;
         dx += ox; dy += oy;
-        apply();
       }
+      const ux = +(dx / sc).toFixed(1), uy = +(dy / sc).toFixed(1);
+      if (ux !== b.ddx || b.ddx === undefined) { b.ddx = ux; b.beacon.style.setProperty("--dodge-x", ux.toFixed(1) + "px"); }
+      if (uy !== b.ddy || b.ddy === undefined) { b.ddy = uy; b.beacon.style.setProperty("--dodge-y", uy.toFixed(1) + "px"); }
     }
   }
   function drawTrail(cam, me, qs) {
     const cv = QG.trail; if (!cv) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1), W = cam.W, H = cam.H;
-    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + "px"; cv.style.height = H + "px"; }
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + "px"; cv.style.height = H + "px"; QG.trailBlank = false; }
+    const q = trackedQuest(qs);
+    if (!q && QG.trailBlank) return; // perf/smooth-play: nothing tracked and already blank: skip the full-screen clear each frame
     const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    const q = trackedQuest(qs); if (!q) return;
+    QG.trailBlank = !q; if (!q) return;
     const path = currentPath(q), col = color(q).base;
     // project with near-plane clipping (den > 40 => v1 < (PERSP-40)/s)
     const pts = path.pts.map((p) => proj(p.lat, p.lng, cam, me));
@@ -399,7 +410,7 @@
     g.beginPath(); g.moveTo(0, -9); g.lineTo(6, 7); g.lineTo(0, 3); g.lineTo(-6, 7); g.closePath(); g.fill(); g.stroke();
     g.restore();
     g.strokeStyle = "#c9a24a"; g.lineWidth = 2; g.beginPath(); g.arc(R, R, R - 2, 0, Math.PI * 2); g.stroke();
-    const n = QG.el.querySelector(".qg-mini-n"); if (n) { const [nx, ny] = xy(shift(me.lat, me.lng, 0, range * 0.8)); const f = (QG.el.querySelector(".qg-mini").clientWidth || S) / S; n.style.left = (nx * f) + "px"; n.style.top = (ny * f) + "px"; }
+    const n = QG.el.querySelector(".qg-mini-n"); if (n) { const [nx, ny] = xy(shift(me.lat, me.lng, 0, range * 0.8)); if (!QG.miniWAt || now - QG.miniWAt > 1000) { QG.miniWAt = now; QG.miniW = QG.el.querySelector(".qg-mini").clientWidth; } const f = (QG.miniW || S) / S; /* perf/smooth-play: width read once a second, not a forced layout per draw */ n.style.left = (nx * f) + "px"; n.style.top = (ny * f) + "px"; }
   }
 
   // ---------- Install: after every app.js camera update ----------

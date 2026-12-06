@@ -1742,6 +1742,15 @@ function setZoom(z) {
   paintWorld();
   geoKick();
 }
+// perf/smooth-play: one heading filter for both compass listeners. Phones fire orientation ~60 times a second with
+// +-1-3 deg of sensor noise; the raw value kept the chase camera chasing noise (a constant wobble) and the render loop
+// never rested. Low-pass it (circular) and only report a change once the smoothed heading moved more than a degree.
+function feedCompass(h) {
+  const prev = geo.compassRaw == null ? h : geo.compassRaw, d = ((h - prev + 540) % 360) - 180;
+  geo.compassRaw = (prev + d * 0.2 + 360) % 360;
+  if (geo.compass != null && Math.abs(((geo.compassRaw - geo.compass + 540) % 360) - 180) < 1) return false;
+  geo.compass = geo.compassRaw; return true;
+}
 function startHeading() {
   if (startHeading.bound || !window.DeviceOrientationEvent) return;
   // Only listen; iOS needs the compass button (a user gesture) to grant permission.
@@ -1750,7 +1759,7 @@ function startHeading() {
   const apply = (e) => {
     const h = typeof e.webkitCompassHeading === "number" ? e.webkitCompassHeading : (e.absolute && typeof e.alpha === "number" ? (360 - e.alpha) % 360 : null);
     if (h == null) return;
-    geo.compass = h; if (geo.third) geoKick();
+    if (feedCompass(h) && geo.third) geoKick();
   };
   window.addEventListener("deviceorientationabsolute", apply, true);
   window.addEventListener("deviceorientation", apply, true);
@@ -2517,13 +2526,17 @@ function askCompass() {
     if (askCompass.bound) return;
     askCompass.bound = true;
     const apply = (e) => {
-      const heading = typeof e.webkitCompassHeading === "number" ? e.webkitCompassHeading : (typeof e.alpha === "number" ? (360 - e.alpha + 360) % 360 : null);
+      // perf/smooth-play: only real compass headings. Android Chrome also fires plain "deviceorientation" with a RELATIVE
+      // alpha (absolute=false, arbitrary zero); taking it too made geo.compass flip between two headings every event,
+      // so the chase camera swung back and forth once the compass was turned on.
+      const heading = typeof e.webkitCompassHeading === "number" ? e.webkitCompassHeading : (typeof e.alpha === "number" && (e.absolute || e.type === "deviceorientationabsolute") ? (360 - e.alpha + 360) % 360 : null);
       if (heading == null) return;
-      geo.compass = heading; if (geo.third) geoKick();
+      if (!feedCompass(heading)) return; if (geo.third) geoKick();
+      const shown = geo.compass;
       const needle = document.querySelector(".nordic-compass .needle");
       const label = document.querySelector("[data-head]");
-      if (needle) needle.style.transform = "rotate(" + (-heading) + "deg)";
-      if (label) label.textContent = Math.round(heading) + "°";
+      if (needle) needle.style.transform = "rotate(" + (-shown) + "deg)";
+      if (label) label.textContent = Math.round(shown) + "°";
     };
     window.addEventListener("deviceorientationabsolute", apply, true);
     window.addEventListener("deviceorientation", apply, true);
