@@ -1761,18 +1761,41 @@ function feedCompass(h) {
   if (geo.compass != null && Math.abs(((geo.compassRaw - geo.compass + 540) % 360) - 180) < 1) return false;
   geo.compass = geo.compassRaw; return true;
 }
+// webkitCompassHeading is iOS. Android Chrome's deviceorientationabsolute event can arrive with
+// absolute=false; a plain deviceorientation alpha is a relative zero and must be ignored.
+function compassHeading(e) {
+  if (!e) return null;
+  if (typeof e.webkitCompassHeading === "number") return e.webkitCompassHeading;
+  if (typeof e.alpha !== "number" || !(e.absolute || e.type === "deviceorientationabsolute")) return null;
+  return (360 - e.alpha + 360) % 360;
+}
+// iOS is the only browser that must open the system dialog from the compass button.
+// Chrome also has requestPermission now; treating that as iOS meant Android never auto-started.
+function iosCompassAsk() {
+  try { return /iPad|iPhone|iPod/.test(navigator.userAgent || "") && typeof DeviceOrientationEvent.requestPermission === "function"; }
+  catch (e) { return false; }
+}
 function startHeading() {
-  if (startHeading.bound || !window.DeviceOrientationEvent) return;
-  // Only listen; iOS needs the compass button (a user gesture) to grant permission.
-  if (typeof DeviceOrientationEvent.requestPermission === "function") return;
-  startHeading.bound = true;
-  const apply = (e) => {
-    const h = typeof e.webkitCompassHeading === "number" ? e.webkitCompassHeading : (e.absolute && typeof e.alpha === "number" ? (360 - e.alpha) % 360 : null);
-    if (h == null) return;
-    if (feedCompass(h) && geo.third) geoKick();
+  if (startHeading.bound || !window.DeviceOrientationEvent || iosCompassAsk()) return;
+  const arm = () => {
+    if (startHeading.listening) return;
+    startHeading.listening = true;
+    const apply = (e) => {
+      const h = compassHeading(e);
+      if (h == null) return;
+      if (feedCompass(h) && geo.third) geoKick();
+    };
+    window.addEventListener("deviceorientationabsolute", apply, true);
+    window.addEventListener("deviceorientation", apply, true);
   };
-  window.addEventListener("deviceorientationabsolute", apply, true);
-  window.addEventListener("deviceorientation", apply, true);
+  startHeading.bound = true;
+  // Chrome on Android withholds orientation until a user gesture. A saved camera can enter
+  // the 3D view with no activation, so the listen waits for the first tap in that case.
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) {
+    window.addEventListener("pointerdown", arm, { once: true, capture: true });
+    return;
+  }
+  arm();
 }
 function camera() {
   const el = document.getElementById("world"), ws = worldSize();
@@ -2539,7 +2562,7 @@ function askCompass() {
       // perf/smooth-play: only real compass headings. Android Chrome also fires plain "deviceorientation" with a RELATIVE
       // alpha (absolute=false, arbitrary zero); taking it too made geo.compass flip between two headings every event,
       // so the chase camera swung back and forth once the compass was turned on.
-      const heading = typeof e.webkitCompassHeading === "number" ? e.webkitCompassHeading : (typeof e.alpha === "number" && (e.absolute || e.type === "deviceorientationabsolute") ? (360 - e.alpha + 360) % 360 : null);
+      const heading = compassHeading(e);
       if (heading == null) return;
       if (!feedCompass(heading)) return; if (geo.third) geoKick();
       const shown = geo.compass;
@@ -2551,9 +2574,8 @@ function askCompass() {
     window.addEventListener("deviceorientationabsolute", apply, true);
     window.addEventListener("deviceorientation", apply, true);
   };
-  const Absolute = window.DeviceOrientationEvent;
-  if (Absolute && typeof Absolute.requestPermission === "function") {
-    Absolute.requestPermission().then((ok) => ok === "granted" ? start() : toast("Compass declined. Magnetic north stays unmarked.")).catch(() => toast("Compass declined. Magnetic north stays unmarked."));
+  if (iosCompassAsk()) {
+    DeviceOrientationEvent.requestPermission().then((ok) => ok === "granted" ? start() : toast("Compass declined. Magnetic north stays unmarked.")).catch(() => toast("Compass declined. Magnetic north stays unmarked."));
     return;
   }
   start();
