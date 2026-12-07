@@ -77,6 +77,16 @@ with sync_playwright() as p:
     pg = c.new_page(); pg.on('pageerror', lambda e: ERR.append(str(e)))
     boot(pg)
     ok('scripts loaded', pg.evaluate("!!window.LCGear && !!window.LCQuestGuide"))
+    sw = pg.context.request.get(URL + 'sw.js')
+    sw_body = sw.text()
+    ok('service worker script is served, caches static files, and leaves /api/ alone', sw.status == 200 and 'lifecraft-static' in sw_body and '/api/' in sw_body)
+    idb = pg.evaluate("""async () => {
+      const rec = { at: Date.now(), f: [{ t: 'r', k: 'path' }] };
+      const put = await realmOsmPut('test-cell', rec);
+      const got = await realmOsmGet('test-cell');
+      return { put, n: got && got.f && got.f.length, k: got && got.f && got.f[0].k };
+    }""")
+    ok('map cells round-trip through IndexedDB', idb.get('put') is True and idb.get('n') == 1 and idb.get('k') == 'path', idb)
     ok('features.css injected lazily', pg.evaluate("!!document.getElementById('lc-features-css')"))
     # a level-30+ piece no longer needs a skill unlock
     lvl30 = pg.evaluate("""(()=>{const g=LifeCraftEngine.GEAR.find(x=>x.class===state.className&&x.level>=30&&x.kind!=='rune');

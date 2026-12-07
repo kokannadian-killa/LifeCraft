@@ -1867,6 +1867,39 @@ function placeSprites(el, cam, me) {
 // localStorage), throttled to one request at a time, culled to the view.
 // ---------------------------------------------------------------------------
 const REALM_Z = 15, REALM_TTL = 7 * 864e5, REALM_KEY = "lifecraft.realm2.";
+// Repeat visits: localStorage fills up and drops cells. IndexedDB keeps the same 7-day copies.
+function realmOsmDb() {
+  if (realmOsmDb.p) return realmOsmDb.p;
+  realmOsmDb.p = new Promise((res) => {
+    try {
+      const r = indexedDB.open("lifecraft-osm", 1);
+      r.onupgradeneeded = () => { const db = r.result; if (!db.objectStoreNames.contains("cells")) db.createObjectStore("cells"); };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => res(null);
+    } catch (e) { res(null); }
+  });
+  return realmOsmDb.p;
+}
+function realmOsmGet(key) {
+  return realmOsmDb().then((db) => new Promise((res) => {
+    if (!db) return res(null);
+    try {
+      const q = db.transaction("cells").objectStore("cells").get(key);
+      q.onsuccess = () => res(q.result || null);
+      q.onerror = () => res(null);
+    } catch (e) { res(null); }
+  }));
+}
+function realmOsmPut(key, rec) {
+  return realmOsmDb().then((db) => new Promise((res) => {
+    if (!db) return res(false);
+    try {
+      const q = db.transaction("cells", "readwrite").objectStore("cells").put(rec, key);
+      q.onsuccess = () => res(true);
+      q.onerror = () => res(false);
+    } catch (e) { res(false); }
+  }));
+}
 // Fallback mirrors for Canadian players: reliable public instances first; maps.mail.ru dropped (RU-hosted).
 const REALM_ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
 const realm = { cells: new Map(), busy: false, last: 0, failUntil: 0, ver: 0, drawKey: "", failed: false, names: true };
@@ -1939,7 +1972,9 @@ function realmLoadCell(key) {
 }
 function realmStore(key, feats) {
   realm.cells.set(key, { status: "ok", feats });
-  const body = JSON.stringify({ at: Date.now(), f: feats });
+  const rec = { at: Date.now(), f: feats };
+  try { realmOsmPut(key, rec); } catch (e) {}
+  const body = JSON.stringify(rec);
   for (let tries = 0; tries < 6; tries++) {
     try { localStorage.setItem(REALM_KEY + key, body); return; } catch {
       // Storage full: drop the oldest cached cell and retry.
@@ -1976,6 +2011,13 @@ async function realmFetch(key, cx, cy) {
     const id0 = REALM_Z + "/" + key;
     if (realm.bundled.includes(id0)) { const j = await (await timed(`assets/osm/${id0.replace(/\//g, "_")}.json`, {}, 15000)).json(); if (j && Array.isArray(j.f)) { realm.cells.set(key, { status: "ok", feats: j.f }); ok = true; realm.source = "bundled"; } }
   } catch {}
+  // IndexedDB copy from an earlier visit, when localStorage has already dropped the cell.
+  if (!ok) {
+    try {
+      const cached = await realmOsmGet(key);
+      if (cached && Date.now() - cached.at < REALM_TTL && Array.isArray(cached.f)) { realm.cells.set(key, { status: "ok", feats: cached.f }); ok = true; realm.source = "idb"; }
+    } catch (e) {}
+  }
   // 1) Same-origin proxy (Cloudflare Pages _worker.js): cached, mirror failover, no CORS.
   if (!ok && (!realm.noProxy || Date.now() > (realm.noProxyUntil || 0))) {
     try {
@@ -3845,3 +3887,11 @@ if (typeof paintBattle === "function") {
 }
 
 document.addEventListener("DOMContentLoaded", () => { try { if (typeof state !== "undefined" && state && !(state.gearVer >= 1)) { migrateGear(state); save(); } } catch {} });
+// Repeat visits. Playwright sets webdriver, and a worker there would cache the page under test, so tests stay on the network.
+(function registerSw() {
+  if (!("serviceWorker" in navigator)) return;
+  let force = false;
+  try { force = /(?:^|[?&])sw=1(?:&|$)/.test(location.search); if (navigator.webdriver && !force) return; } catch (e) { return; }
+  const go = () => { navigator.serviceWorker.register("sw.js").catch(() => {}); };
+  if (document.readyState === "complete") go(); else window.addEventListener("load", go);
+})();
