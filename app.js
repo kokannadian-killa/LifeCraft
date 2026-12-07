@@ -1461,12 +1461,22 @@ function syncSpawns(force) {
   if (!SPAWN.on || typeof FIELD === "undefined" || !spawnMapReady()) return false;
   const me = stand(), w = spawnWindow();
   const want = [];
+  let plannedNew = 0, morePlans = false;
   spawnCellsAround(me).forEach((cell) => {
     const key = cell.cx + "_" + cell.cy + "_" + w;
     let plan = spawnState.placed.get(key);
-    if (!plan) { plan = planCell(cell, w); if (!plan) return; spawnState.placed.set(key, plan); } // null: retry next sync
+    if (!plan) {
+      // Planning a cell walks the street graph. One new cell per idle pass, unless the caller asked for the lot (tests).
+      if (!force && plannedNew >= 1) { morePlans = true; return; }
+      plan = planCell(cell, w); if (!plan) return; spawnState.placed.set(key, plan); plannedNew++;
+    }
     plan.forEach((s) => { if (!spawnUsed(s.id) && meters(me, s) <= SPAWN.dropM) want.push(s); });
   });
+  if (morePlans && !spawnState.more) {
+    spawnState.more = true;
+    const again = () => { spawnState.more = false; if (!document.hidden) syncSpawns(); };
+    if (window.requestIdleCallback) requestIdleCallback(again, { timeout: 700 }); else setTimeout(again, 40);
+  }
   // forget plans of old windows / far cells
   spawnState.placed.forEach((plan, key) => { if (+key.split("_")[2] !== w || (plan[0] && meters(me, plan[0]) > SPAWN.dropM * 2)) spawnState.placed.delete(key); });
   let changed = false;

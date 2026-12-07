@@ -510,15 +510,25 @@ function topUpHordes(quiet) {
   if (!quiet && typeof paintWorld === "function") try { paintWorld(); } catch (e) {}
 }
 // When map data arrives, re-check placed hordes (not in battle, not near the player); relocate unwalkable ones.
-function revalidateHordes() {
+function revalidateHordes(sliced) {
   if (typeof FIELD === "undefined" || !initHordes.done) return 0;
-  let moved = 0;
-  FIELD.hordes.slice().forEach((h) => {
-    if (battle && battle.id === h.id) return;
-    if (meters(stand(), h) < HORDE_CONFIG.revalidateSafeRange) return;
-    if (walkable(h)) return;
+  const list = FIELD.hordes.slice();
+  const t0 = performance.now();
+  const start = sliced ? (revalidateHordes.i || 0) : 0;
+  let moved = 0, i = 0;
+  for (; i < list.length; i++) {
+    // A full walkable() pass was ~880 ms on a throttled phone. Cell bursts only spend 8 ms, then continue on idle.
+    if (sliced && i > 0 && performance.now() - t0 > 8) break;
+    const h = list[(start + i) % list.length];
+    if (battle && battle.id === h.id) continue;
+    if (meters(stand(), h) < HORDE_CONFIG.revalidateSafeRange) continue;
+    if (walkable(h)) continue;
     respawnHorde(h.id); moved++;
-  });
+  }
+  if (sliced) {
+    revalidateHordes.i = list.length ? (start + i) % list.length : 0;
+    if (i < list.length) revalidateHordesSoon();
+  }
   revalidateHordes.last = moved;
   if (moved && typeof paintWorld === "function") try { paintWorld(); } catch (e) {}
   return moved;
@@ -527,7 +537,7 @@ function revalidateHordes() {
 // throttled phone per event. Map-data events from realm fetches (detail.cell) coalesce into one pass when the main thread
 // is idle (<= ~1.6 s later); any other mapdata event still revalidates at once. Same result on the latest data.
 function lcCoalesce(fn) { let t = 0; return () => { if (t) return; t = setTimeout(() => { const run = () => { t = 0; fn(); }; window.requestIdleCallback ? requestIdleCallback(run, { timeout: 1200 }) : run(); }, 400); }; }
-const revalidateHordesSoon = lcCoalesce(() => revalidateHordes());
+const revalidateHordesSoon = lcCoalesce(() => revalidateHordes(true));
 window.addEventListener("lifecraft:mapdata", (e) => (e && e.detail && e.detail.cell ? revalidateHordesSoon() : revalidateHordes()));
 (function watchReady() {
   // Also catch dataReady flipping without an event (poll briefly, cheap).
