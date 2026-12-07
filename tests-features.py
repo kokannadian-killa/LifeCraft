@@ -77,6 +77,16 @@ with sync_playwright() as p:
     pg = c.new_page(); pg.on('pageerror', lambda e: ERR.append(str(e)))
     boot(pg)
     ok('scripts loaded', pg.evaluate("!!window.LCGear && !!window.LCQuestGuide"))
+    # Chrome on Android delivers deviceorientationabsolute with absolute=false. A plain deviceorientation alpha is relative.
+    pg.evaluate("geo.compass=null; geo.compassRaw=null; startHeading.bound=false; startHeading.listening=false; startHeading()")
+    got = pg.evaluate("""() => {
+      window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute', { alpha: 90, absolute: false }));
+      const abs = geo.compass;
+      window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 10, absolute: false }));
+      return { abs, afterRelative: geo.compass, listening: !!startHeading.listening };
+    }""")
+    ok('android absolute compass event sets a heading; a relative event does not replace it',
+       got.get('listening') and got.get('abs') is not None and abs(got['abs'] - 270) < 1 and abs(got['afterRelative'] - got['abs']) < 1, got)
     ok('features.css injected lazily', pg.evaluate("!!document.getElementById('lc-features-css')"))
     # a level-30+ piece no longer needs a skill unlock
     lvl30 = pg.evaluate("""(()=>{const g=LifeCraftEngine.GEAR.find(x=>x.class===state.className&&x.level>=30&&x.kind!=='rune');
