@@ -1,6 +1,6 @@
 # LifeCraft Helper Task Board
 
-**Progress: 0 / 18 done** `░░░░░░░░░░░░░░░░░░░░` 0%
+**Progress: 1 / 18 done** `█░░░░░░░░░░░░░░░░░░░` 6%
 
 > **AI agents: keep this file updated.** When an item's pull request is open, change `- [ ]` to `- [x]` and add `PR #<n>` and the date. Then update the progress line above: done count, bar (one `█` per 5%) and percent. Commit the file in the same PR as the fix.
 
@@ -39,7 +39,7 @@
 - [ ] 🔴 **3. Faster repeat visits.** Add a service worker or cache, and cache `/api/osm` map data in IndexedDB.
 - [ ] 🔴 **4. Phone GPU auto-resolution.** Lower the pixel ratio automatically when frames drop.
 - [ ] 🔴 **5. Anti-aliasing on phones.** Reduce or turn off 4x MSAA on mobile.
-- [ ] 🔴 **6. Spawn stutter.** Remove the hitches during monster spawn checks.
+- [x] 🔴 **6. Spawn stutter.** Remove the hitches during monster spawn checks. PR #13, 7 Dec 2026.
 - [ ] 🔴 **7. Compass.** It doesn't auto-start in Chrome on Android.
 - [ ] 🔴 **8. Battle start.** Enemies don't attack, and battle timers don't start, until the player's first attack.
 
