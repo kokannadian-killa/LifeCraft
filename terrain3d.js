@@ -54,8 +54,10 @@ function deferNormals(jobs) {
 // Load albedos first (ground usable), then attach normals afterwards. Resolves true when albedo set is usable.
 export function init(phone) {
   if (T.p) return T.p; T.phone = !!phone;
-  // Lily perf: normal maps at 512 px everywhere unless hi detail is pinned (?sprites=hi) - the 1024 px normals were ~6 MB of a cold load for a detail the tiled ground hides
-  const pn = phone || !(window.__lcSprites && window.__lcSprites.force === "hi");
+  // Lily perf: skip normals on phones (unless ?sprites=hi); on desktop/hi, delay attach after idle/timeout
+  const forceHi = !!(window.__lcSprites && window.__lcSprites.force === "hi");
+  const skipNormals = !!phone && !forceHi;
+  const pn = phone || !forceHi;
   T.p = (async () => {
     try { const r = await fetch("assets/terrain/manifest.json"); if (!r.ok) return false; T.man = await r.json(); } catch { return false; }
     const want = new Set(Object.values(KIND_TEX)); T.snowOn = season() === "snow";
@@ -65,7 +67,7 @@ export function init(phone) {
       const f = e.files;
       const a = await load("assets/terrain/" + (phone && f.phone_albedo ? f.phone_albedo : f.albedo), true);
       if (a) T.tex.set(e.name, { a, n: null, tile: e.tile_m || 4, alpha: !!e.alpha });
-      if (a && !e.alpha && f.normal) {
+      if (!skipNormals && a && !e.alpha && f.normal) {
         normalJobs.push({ name: e.name, url: "assets/terrain/" + (pn && f.phone_normal ? f.phone_normal : f.normal) });
       }
     }));
@@ -78,12 +80,17 @@ export function init(phone) {
         if (a) T.tex.set(n, { a, n: null, tile: (e.tile_m || [2])[0], extra: true });
         // Especially defer hedge_dead_normal.webp and bark_dead_normal.webp (large, not needed for first paint)
         const nSrc = (pn && e.phone ? e.phone : src);
-        if (a && nSrc && nSrc.normal) normalJobs.push({ name: n, url: "assets/terrain/extra/" + nSrc.normal });
+        if (!skipNormals && a && nSrc && nSrc.normal) normalJobs.push({ name: n, url: "assets/terrain/extra/" + nSrc.normal });
       }));
     } catch (_) {}
     T.snow = T.snowOn ? T.tex.get("snow_dusting") || null : null;
     T.ready = [...want].every((n) => T.tex.has(n)) || T.tex.size >= 6;
-    deferNormals(normalJobs);
+    if (!skipNormals) {
+      let ran = false;
+      const run = () => { if (ran) return; ran = true; deferNormals(normalJobs); };
+      if (typeof requestIdleCallback === "function") requestIdleCallback(run, { timeout: 2500 });
+      setTimeout(run, 2500);
+    }
     return T.ready;
   })();
   return T.p;

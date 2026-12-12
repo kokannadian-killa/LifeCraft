@@ -86,8 +86,13 @@
   function fits(it, slot) { return it.kind === "rune" ? String(slot).startsWith("rune:") : it.slot === slot; }
 
   // ---------- Wear / take off on a save object (pure; the UI applies it to state) ----------
+  // Shallow-copy only equipped / gearEquip / runes (sorting used to deep-clone the whole save per compare).
   function wearOn(u, it, slot) {
-    const next = clone(u); next.equipped = next.equipped || {}; next.gearEquip = next.gearEquip || {}; next.runes = next.runes || [];
+    const next = Object.assign({}, u, {
+      equipped: Object.assign({}, u.equipped || {}),
+      gearEquip: Object.assign({}, u.gearEquip || {}),
+      runes: (u.runes || []).slice()
+    });
     slot = slot || targetSlot(it, null, next);
     if (it.kind === "jewel") { next.equipped[it.slot] = it.id; return next; }
     if (it.kind === "rune") {
@@ -135,7 +140,20 @@
     const st = {}; for (const k of STAT_KEYS) st[k] = (then.stats[k] || 0) - (now.stats[k] || 0);
     return { now, then, cur, diff, stats: st, slot };
   }
-  function powerDelta(key) { try { const it = find(key); if (!it || it.worn || it.tooHigh) return 0; return compare(it).diff.power; } catch (e) { return 0; } }
+  function powerDelta(key) {
+    if (ui.deltas && ui.deltas.has(key)) return ui.deltas.get(key);
+    try { const it = find(key); if (!it || it.worn || it.tooHigh) return 0; return compare(it).diff.power; } catch (e) { return 0; }
+  }
+  // One Map of power deltas per backpack render so sort + cell badges do not re-run compare() per item.
+  function cacheDeltas(bag) {
+    const m = new Map();
+    for (const it of bag) {
+      if (it.worn) { m.set(it.key, 0); continue; }
+      try { m.set(it.key, compare(it).diff.power); } catch (e) { m.set(it.key, 0); }
+    }
+    ui.deltas = m;
+    return m;
+  }
 
   // ---------- Actions ----------
   function equipKey(key, slot) {
@@ -168,7 +186,7 @@
   function cellHtml(it, opts) {
     opts = opts || {};
     const tier = String(it.rarity || "Common").toLowerCase();
-    const up = !it.worn && !it.tooHigh ? (() => { try { return compare(it).diff.power; } catch (e) { return 0; } })() : 0;
+    const up = !it.worn && !it.tooHigh ? (ui.deltas && ui.deltas.has(it.key) ? ui.deltas.get(it.key) : powerDelta(it.key)) : 0;
     return `<button type="button" class="gi-cell ${rc(it.rarity)} ${it.worn ? "worn" : ""} ${it.tooHigh ? "too-high" : ""} ${ui.sel === it.key ? "sel" : ""}" data-gi="${h(it.key)}" data-tier="${tier}" draggable="true" aria-label="${h(it.name)}, ${h(it.rarity)}, item level ${it.ilvl}">
       <img src="${h(it.img)}" alt="" loading="lazy" decoding="async"><i class="gi-frame" aria-hidden="true"></i>
       <b class="gi-ilvl">${it.ilvl}</b>${it.worn ? `<em class="gi-e" title="Worn">E</em>` : up > 0 ? `<em class="gi-up" title="Upgrade: +${up} Power">▲</em>` : up < 0 ? `<em class="gi-down" title="${up} Power">▼</em>` : ""}
@@ -224,12 +242,30 @@
       <ul class="gi-eff">${eff}</ul>${ef.attune ? `<p class="note">${h(ef.attune)} attuned: +15% XP on ${h(ef.attune)} quests.</p>` : ""}
       <div class="gi-stats">${rows}${rr}</div>`;
   }
-  function viewInventory() {
-    const all = items(), bag = all.filter((i) => !i.worn);
+  function bagCellsHtml(bag) {
     const F = { all: () => true, armor: (i) => i.kind === "armor", weapon: (i) => i.kind === "weapon", jewel: (i) => i.kind === "jewel", rune: (i) => i.kind === "rune" };
     const S = { new: (a, b) => b.at - a.at, power: (a, b) => (b.tooHigh - a.tooHigh) || (powerOf(b) - powerOf(a)), rarity: (a, b) => rank(b.rarity) - rank(a.rarity) || b.ilvl - a.ilvl, slot: (a, b) => String(a.slot).localeCompare(String(b.slot)) };
+    cacheDeltas(bag);
     const shown = bag.filter(F[ui.filter] || F.all).sort(S[ui.sort] || S.new);
     const cells = shown.map((i) => cellHtml(i)).join("") + Array.from({ length: Math.max(0, (shown.length < 20 ? 20 : Math.ceil(shown.length / 5) * 5) - shown.length) }, () => `<span class="gi-cell blank" aria-hidden="true"></span>`).join("");
+    return { shown, cells, bag };
+  }
+  function renderBag() {
+    const grid = document.querySelector("[data-gi-root] [data-gi-bag]");
+    if (!grid) { try { if (typeof render === "function") render(); } catch (e) {} return; }
+    const bag = items().filter((i) => !i.worn);
+    const { shown, cells } = bagCellsHtml(bag);
+    grid.innerHTML = cells;
+    const note = grid.parentElement && grid.parentElement.querySelector(":scope > p.note");
+    const want = shown.length ? "" : (bag.length ? "Nothing of that kind in the backpack." : "Your backpack is empty. Caches, quests and fights drop gear here.");
+    if (want) {
+      if (note) note.textContent = want;
+      else grid.insertAdjacentHTML("afterend", `<p class="note">${want}</p>`);
+    } else if (note) note.remove();
+  }
+  function viewInventory() {
+    const all = items(), bag = all.filter((i) => !i.worn);
+    const { shown, cells } = bagCellsHtml(bag);
     const legacy = (typeof viewInventory.legacy === "function" ? viewInventory.legacy() : "");
     const qi = (state.questItems || []).map((item) => `<div class="win"><span>${h(item.name)}</span><b>${h(item.text)}</b></div>`).join("");
     return `<section class="armory gi" data-gi-root>
@@ -254,7 +290,7 @@
   }
   const RANKS = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"];
   function rank(r) { return Math.max(0, RANKS.indexOf(r)); }
-  function powerOf(it) { try { return compare(it).diff.power; } catch (e) { return 0; } }
+  function powerOf(it) { return (ui.deltas && ui.deltas.has(it.key)) ? ui.deltas.get(it.key) : powerDelta(it.key); }
 
   // ---------- Tooltip ----------
   function tipEl() { let t = document.getElementById("gi-tip"); if (!t) { t = document.createElement("div"); t.id = "gi-tip"; t.className = "gi-tip"; t.hidden = true; document.body.appendChild(t); } return t; }
@@ -368,7 +404,7 @@
   document.addEventListener("focusin", onFocus);
   document.addEventListener("dragstart", (e) => { if (root(e) && e.target.closest("[data-gi]")) e.preventDefault(); }); // pointer drag owns it
   document.addEventListener("contextmenu", (e) => { if (root(e) && e.target.closest("[data-gi]")) e.preventDefault(); }); // long-press on phones
-  document.addEventListener("change", (e) => { if (e.target.matches && e.target.matches("[data-gi-sort]")) { ui.sort = e.target.value; render(); } });
+  document.addEventListener("change", (e) => { if (e.target.matches && e.target.matches("[data-gi-sort]")) { ui.sort = e.target.value; renderBag(); } });
 
   // ---------- Install over app.js ----------
   function loadCss() {

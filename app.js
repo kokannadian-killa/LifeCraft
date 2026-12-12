@@ -1087,11 +1087,18 @@ function openFieldCache(id) {
   }
   if (cache.spawn) { const i = FIELD.caches.indexOf(cache); if (i >= 0) FIELD.caches.splice(i, 1); }
   if (loot && state.sound !== false && window.LifeCraftSound) try { LifeCraftSound.play("loot"); } catch {}
-  save();
+  // Defer the disk write so the loot burst stays smooth; still guarantee a save.
+  const persist = () => { try { save(); } catch (e) {} };
+  if (typeof requestIdleCallback === "function") requestIdleCallback(persist, { timeout: 1000 });
+  else setTimeout(persist, 750);
   const drop = result.success ? result.chest : null;
   revealRitual(drop ? drop.name : cache.name, (drop && drop.img) || "assets/cache-burst.jpg", `+${quest.xp} XP · +${quest.coins} gold. ${drop ? esc(drop.name) + " · " + esc(drop.buff || "") : "A note."} The drop stays at or under your level.`, loot ? "LOOT CACHE" : "FIELD CACHE", quest.xp, drop && drop.rarity, drop && drop.text);
   decorateDrop(drop);
-  paintWorld();
+  // Drop only this claimed marker; avoid a full paintWorld() hitch.
+  try {
+    const btn = document.querySelector(`#world .marks .field-cache[data-id="${CSS.escape(String(id))}"]`);
+    if (btn) btn.remove();
+  } catch (e) {}
 }
 const abyssCache = new Map();
 function abyssTone(r, g, b, x, y) {

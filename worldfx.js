@@ -117,13 +117,40 @@ function chestModel() {
   if (F.models.chest !== undefined) return F.models.chest;
   F.models.chest = null;
   const e = (manifest().models || {}).cache_chest;
-  if (art.ready && e) loadGLB(e.file, e.size_m && e.size_m.y_up).then((m) => { F.models.chest = m; for (const c of [...F.chests.values(), ...F.caches.values()]) c.rebuild = true; });
+  if (art.ready && e) loadGLB(e.file, e.size_m && e.size_m.y_up).then((m) => { F.models.chest = m; for (const c of [...F.chests.values(), ...F.caches.values()]) patchChestView(c, c.kind === "cache"); });
   else if (!art.loading) delete F.models.chest; // try again once the manifest is in
   return null;
 }
+// Fade-swap chest art in place when GLB / sprite atlases finish (avoid destroy+rebuild of every chest).
+// Scale the body only — glow/pillar/wood/iron materials are shared across chests.
+function patchChestView(o, cache) {
+  if (!F.R || !o || !o.v || o._patching) return;
+  o._patching = true; o.rebuild = false;
+  const old = o.v, next = buildChest(o, !!cache);
+  next.root.position.copy(old.root.position);
+  F.R.world.add(next.root); o.v = next;
+  const opening = F.opening.get(o.id); if (opening && opening.v === old) { opening.v = next; opening.sp = 0; }
+  const oldS = old.body && old.body.userData.s0 != null ? old.body.userData.s0 : (old.body ? old.body.scale.x : 1);
+  const nextS = next.body && next.body.userData.s0 != null ? next.body.userData.s0 : (next.body ? next.body.scale.x : 1);
+  if (next.body) next.body.scale.setScalar(0.01);
+  if (next.glow) next.glow.visible = false; if (next.pillar) next.pillar.visible = false;
+  const t0 = performance.now();
+  const step = () => {
+    const k = Math.min(1, (performance.now() - t0) / 280);
+    if (next.body) next.body.scale.setScalar(Math.max(0.01, nextS * k));
+    if (old.body) old.body.scale.setScalar(Math.max(0.01, oldS * (1 - k)));
+    if (k < 1) { requestAnimationFrame(step); return; }
+    if (old.root.parent) F.R.world.remove(old.root);
+    if (old.sp) old.sp.release(); freeTree(old.root, shared());
+    if (next.body) next.body.scale.setScalar(nextS);
+    if (next.glow) next.glow.visible = true;
+    o._patching = false;
+  };
+  requestAnimationFrame(step);
+}
 function buildChest(o, cache) {
   const S = shared(), g = new THREE.Group(); let lid = null, lidPivot = new THREE.Group(), sp = null;
-  const m = F.models.chest, sdef = peek("chests", cache ? "loot_cache" : CHEST_ART[o.rarity] || "chest_common", () => { o.rebuild = true; });
+  const m = F.models.chest, sdef = peek("chests", cache ? "loot_cache" : CHEST_ART[o.rarity] || "chest_common", () => { patchChestView(o, cache); });
   if (sdef) { // ArtBot 2.5D chest / loot cache (closed -> opening -> open + loot_burst; cache hidden -> found -> found_loop -> sealing)
     // Lily r7b: ~1.1× the old on-map size (cache 0.85→0.95, common 1.0→1.1, epic 1.1→1.2); manifest height_m is 0.5/0.6.
     const want = cache ? 0.95 : (o.rarity === "epic" || o.rarity === "legendary" ? 1.2 : 1.1);
@@ -164,16 +191,22 @@ function syncBoxes(list, map, cache) {
     if (Math.hypot(x - me[0], y - me[1]) > CFG.chestDraw && !F.opening.has(id)) continue;
     seen.add(id);
     let o = map.get(id);
-    if (!o || o.rebuild) {
-      if (o) { R.world.remove(o.v.root); if (o.v.sp) o.v.sp.release(); freeTree(o.v.root, shared()); }
-      const was = o; o = { id, kind: cache ? "cache" : "chest", rarity: String(p.rarity || "common").toLowerCase(), seed: hashId(id), lat: p.lat, lng: p.lng, key: (p.key || (cache ? "loot-cache:" : "field-cache:") + id) };
-      o.v = buildChest(o, cache); R.world.add(o.v.root); map.set(id, o); void was;
+    if (!o) {
+      o = { id, kind: cache ? "cache" : "chest", rarity: String(p.rarity || "common").toLowerCase(), seed: hashId(id), lat: p.lat, lng: p.lng, key: (p.key || (cache ? "loot-cache:" : "field-cache:") + id) };
+      o.v = buildChest(o, cache); R.world.add(o.v.root); map.set(id, o);
+    } else if (o.rebuild) {
+      patchChestView(o, cache);
     }
     o.x = x; o.y = y; o.lat = p.lat; o.lng = p.lng; o.v.root.position.set(x, y, 0);
     F.owned.add(o.key);
     animateBox(o, cache);
   }
-  for (const [id, o] of map) if (!seen.has(id)) { R.world.remove(o.v.root); if (o.v.sp) o.v.sp.release(); freeTree(o.v.root, shared()); map.delete(id); }
+  // Keep a claimed chest in the scene until its opening / burst finishes.
+  for (const [id, o] of map) {
+    if (seen.has(id)) continue;
+    if (F.opening.has(id)) { animateBox(o, cache); continue; }
+    R.world.remove(o.v.root); if (o.v.sp) o.v.sp.release(); freeTree(o.v.root, shared()); map.delete(id);
+  }
 }
 function hashId(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; }
 function animateBox(o, cache) {
@@ -237,10 +270,22 @@ function tickBursts(dt) {
     a.needsUpdate = true; b.p.material.opacity = 1 - k;
   }
 }
+// ~3 m hysteresis on the reach check (enter at need, leave at need+3) so "Walk closer" does not flicker at the edge.
+const REACH_SLACK = 3;
+function withinReach(o, need) {
+  const d = distMe(o);
+  if (o._near) {
+    if (d > need + REACH_SLACK) { o._near = false; return { ok: false, d, need }; }
+    return { ok: true, d, need };
+  }
+  if (d <= need) { o._near = true; return { ok: true, d, need }; }
+  return { ok: false, d, need };
+}
 function openBox(o) {
   if (F.opening.has(o.id)) return;
-  const need = o.kind === "cache" ? (F.revealed.has(o.id) ? CFG.cacheRevealedRange : CFG.cacheRange) : CFG.chestRange, d = distMe(o);
-  if (d > need) { emit("toofar", { id: o.id, kind: o.kind, meters: Math.round(d), need }); say(`Walk closer: ${Math.round(d - need)} m more to reach the ${o.kind === "cache" ? "cache" : "chest"}.`); return; }
+  const need = o.kind === "cache" ? (F.revealed.has(o.id) ? CFG.cacheRevealedRange : CFG.cacheRange) : CFG.chestRange;
+  const reach = withinReach(o, need), d = reach.d;
+  if (!reach.ok) { emit("toofar", { id: o.id, kind: o.kind, meters: Math.round(d), need }); say(`Walk closer: ${Math.round(d - need)} m more to reach the ${o.kind === "cache" ? "cache" : "chest"}.`); return; }
   const col = o.kind === "cache" ? 0xb01020 : (CFG.rarity[o.rarity] || CFG.rarity.common);
   F.opening.set(o.id, { t0: performance.now(), ms: o.kind === "cache" ? 1300 : 1000, col, finish: () => {
     const detail = { id: o.id, kind: o.kind, rarity: o.rarity, lat: o.lat, lng: o.lng, meters: Math.round(d), revealed: F.revealed.has(o.id) };
