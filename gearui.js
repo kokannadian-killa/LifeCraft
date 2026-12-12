@@ -144,12 +144,16 @@
     if (ui.deltas && ui.deltas.has(key)) return ui.deltas.get(key);
     try { const it = find(key); if (!it || it.worn || it.tooHigh) return 0; return compare(it).diff.power; } catch (e) { return 0; }
   }
-  // One Map of power deltas per backpack render so sort + cell badges do not re-run compare() per item.
+  // One Map of power deltas per backpack render. compare() also calls wornIn(), which
+  // rebuilds the whole item list, so a 200-item sort used to do that once per item and freeze.
+  // Power only needs one shared "worn now" score, then effective(wearOn) per item.
   function cacheDeltas(bag) {
     const m = new Map();
+    let nowP = null;
+    const base = () => (nowP == null ? (nowP = effective(state).power) : nowP);
     for (const it of bag) {
       if (it.worn) { m.set(it.key, 0); continue; }
-      try { m.set(it.key, compare(it).diff.power); } catch (e) { m.set(it.key, 0); }
+      try { m.set(it.key, effective(wearOn(state, it)).power - base()); } catch (e) { m.set(it.key, 0); }
     }
     ui.deltas = m;
     return m;
