@@ -2,8 +2,10 @@
 // Classic script loaded before app.js; shares the global scope. Uses app.js globals at
 // call time: state, FIELD, world, geo, FIELD_BASE, HERE, shift, meters, stand, esc, charArt,
 // fanfare, revealRitual, keepDrop, save, paintWorld, toast, TREES, LifeCraftEngine.
-// app.js hooks: checkHorde() (walk/geo tick), openBattle()/strike()/guardTurn()/specialTurn()
-// from the click handler, and `battle = null` on leave/close.
+// Pure turn math lives in combat-sim.js (CombatSim); this file owns field/UI/DOM.
+// app.js hooks: checkHorde() (walk/geo tick; no longer auto-opens), openBattle()/strike()/
+// guardTurn()/specialTurn() from the click handler, and `battle = null` on leave/close.
+// Battles start only on the player's first attack: no walk-in auto-battle, no pre-attack idle strikes.
 
 // ---- Tunables. Everything about Hordes and combat balance lives here. ----
 const HORDE_CONFIG = {
@@ -544,31 +546,20 @@ function wanderHorde() {
 document.addEventListener("DOMContentLoaded", initHordes);
 
 function checkHorde() {
+  // Approach only: keep the field topped up. Never auto-open a fight (CombatSim.proximityAutoBattle).
+  // The player chooses to engage via requestBattle (map tap / horde tag).
   initHordes();
-  if (battle || !document.getElementById("modal").hidden) return;
-  const near = FIELD.hordes.find((horde) => meters(stand(), horde) < HORDE_CONFIG.triggerRange);
-  if (!near || world.gated === near.id) return;
-  world.gated = near.id;
-  if (typeof geo !== "undefined" && geo.walk) geo.walk = null; // stop a tap-to-move glide here; it must not carry on under the gate
-  openBattle(near.id);
 }
 
-// ---- Engine (pure; no DOM). rng defaults to Math.random. ----
+// ---- Engine (pure math via CombatSim; no DOM). rng defaults to Math.random. ----
 function scale() {
   const name = state.level >= 70 ? "Deep" : state.level >= 30 ? "Rising" : "Calm";
   return { name };
 }
-function atkCurve(L) { const G = HORDE_CONFIG.gear, x = Math.max(0, Math.min(1, (L - 10) / 90)); return G.atkLow + (G.atkHigh - G.atkLow) * Math.pow(x, G.atkPow); }
-function defCurve(L) { const G = HORDE_CONFIG.gear, x = Math.max(0, Math.min(1, (L - 1) / 99)); return G.defLow + (G.defHigh - G.defLow) * x; }
-function typicalGear(L) { const t = HORDE_CONFIG.gear.typical; return { atk: atkCurve(L) * t, def: defCurve(L) * t }; }
-function battleStats(playerLevel, skills, foeLevel) {
-  const C = HORDE_CONFIG, tg = typicalGear(foeLevel);
-  return {
-    foeMax: Math.round((C.foeHpBase + foeLevel * C.foeHpPerLvl) * (1 + C.gear.hpComp * tg.atk)),
-    dmgScale: 1 + C.gear.dmgComp * tg.def,
-    youMax: Math.round(C.youHpBase + playerLevel * C.youHpPerLvl + skills * C.youHpPerSkill)
-  };
-}
+function atkCurve(L) { return CombatSim.atkCurve(L, HORDE_CONFIG.gear); }
+function defCurve(L) { return CombatSim.defCurve(L, HORDE_CONFIG.gear); }
+function typicalGear(L) { return CombatSim.typicalGear(L, HORDE_CONFIG.gear); }
+function battleStats(playerLevel, skills, foeLevel) { return CombatSim.battleStats(playerLevel, skills, foeLevel, HORDE_CONFIG); }
 function noviceFight(playerLevel, horde) {
   if (!horde || horde.boss) return false;
   const pl = Math.max(1, playerLevel || 1);
@@ -602,94 +593,23 @@ function newBattle(horde, playerLevel, skills, creatureId, rng) {
   let creature = cr;
   if (horde.boss && lord) creature = { ...cr, id: "boss", name: lord.boss.name, attacks: lord.boss.attacks };
   return { dmgScale, trait, aura, lordId, burn: 0, foeTurns: 0, id: horde.id, name: horde.name, count: horde.count, img: horde.img, level, hordeId, creatureId: horde.boss && lord ? "boss" : cid, creature,
-    boss: !!horde.boss, week: horde.week || null, pl: playerLevel, skills, foe: foeMax, foeMax, you: s.youMax, youMax: s.youMax, turn: 0, focus: false, cd: 0, fury: 0 };
+    boss: !!horde.boss, week: horde.week || null, pl: playerLevel, skills, foe: foeMax, foeMax, you: s.youMax, youMax: s.youMax, turn: 0, focus: false, cd: 0, fury: 0, playerAttacked: false };
 }
 // action: "strike" | "special" | "guard" | "idle". Returns { dealt, taken, over: "win"|"lose"|null }
+// Delegates to CombatSim; restores morning-star fall name from the lord table when needed.
 function battleStep(b, action, rng) {
-  rng = rng || Math.random;
-  const C = HORDE_CONFIG;
-  let crit = false;
-  const T = b.trait, ev = []; let thorns = 0, burnDmg = 0, regrow = 0;
-  if (action === "special" && b.cd > 0) action = "strike";
-  let dealt = 0, taken = 0;
-  if (action === "strike" || action === "special") {
-    let hit = (C.strikeBase + b.pl * C.strikePerLvl + Math.floor(rng() * C.strikeRand)) * (1 + b.skills * C.strikePerSkill);
-    if (action === "special") { hit *= C.specialMult; b.cd = C.specialEvery + (T && T.id === "hush" ? T.cdAdd : 0); }
-    if (b.focus) { hit *= C.guardFocus; b.focus = false; }
-    if (b.fury > 0) { hit *= C.furyMult; b.fury--; }
-    if (rng() < C.critChance + ((b.gear && b.gear.crit) || 0)) { hit *= 1.5; crit = true; }
-    if (b.creature) hit *= 1 - b.creature.def;
-    if (b.gear) hit *= 1 + b.gear.atk;
-    const A0 = b.aura;
-    if (A0 && A0.id === "pride" && b.foe > b.foeMax * A0.above) hit *= A0.dmgTaken;
-    dealt = Math.round(hit);
-    if (crit) b.critRiled = true;
-    if (T && T.id === "veil" && !crit && rng() < T.dodge) { dealt = 0; ev.push("dodge"); }
-    b.foe -= dealt;
-    if (T && T.id === "thorns" && dealt > 0) { thorns = Math.max(1, Math.round(dealt * T.thornsFrac)); b.you -= thorns; ev.push("thorns"); }
+  const r = CombatSim.battleStep(b, action, rng, HORDE_CONFIG);
+  if (r && r.events && r.events.indexOf("morningstar") >= 0 && b.lordId) {
+    const L = HORDE_CONFIG.lords[b.lordId];
+    if (L && L.boss && L.boss.fall) r.atkName = L.boss.fall;
   }
-  let healed = 0;
-  if (action === "heal") { healed = Math.min(b.youMax - b.you, Math.round(b.youMax * C.potionHeal * (T && (T.id === "undertow" || T.id === "coils") ? T.healMult : 1))); b.you += healed; if (T && T.id === "undertow") ev.push("undertow"); }
-  if (action === "fury") b.fury = C.furyTurns;
-  if (action !== "special" && b.cd > 0) b.cd--;
-  b.turn++;
-  const tx = () => ({ events: ev, thorns, burn: burnDmg, regrow });
-  if (b.foe <= 0) return { dealt, taken, healed, crit, over: "win", action, ...tx() };
-  if (b.you <= 0) return { dealt, taken, healed, crit, over: "lose", action, ...tx() }; // thorns can finish you
-  const diff = b.level - b.pl;
-  let back = (C.foeDmgBase + b.level * C.foeDmgPerLvl + Math.floor(rng() * C.foeDmgRand)) * Math.max(0.4, 1 + diff * C.foeDmgPerLvlDiff);
-  let atkName = null;
-  back *= b.dmgScale || 1;
-  // Over-geared pressure: attack bonus above the typical-gear level makes hordes hit back harder (gear.overPress).
-  // No effect without gear or at typical gear; engaged players absorb it by guarding.
-  // Reckless pressure: back-to-back plain strikes (no guard/move between) let the horde read you; it scales with
-  // gear attack above typical, so it only bites over-geared button-mashers (no gear / typical gear: no effect).
-  b.strikeRun = action === "strike" ? (b.strikeRun || 0) + 1 : 0;
-  if (b.strikeRun >= 2 && b.gear && b.gear.atk && b.level) { const over = Math.max(0, b.gear.atk - typicalGear(b.level).atk) / Math.max(0.01, atkCurve(b.level)); back *= 1 + (HORDE_CONFIG.gear.overPress || 0) * over * Math.min(3, b.strikeRun - 1); }
-  if (b.creature) {
-    const atk = weighted(b.creature.attacks.map((a) => [a, a.w == null ? 1 : a.w]), rng);
-    back *= b.creature.atk * atk.mult; atkName = atk.name;
-    if (rng() < Math.max(0, (b.creature.speed - 1) * 0.5)) back *= 1.5; // quick follow-up hit at half damage
-  }
-  const A = b.aura; b.foeTurns = (b.foeTurns || 0) + 1;
-  if (A && A.id === "war") back *= A.atk;
-  if (A && A.id === "envy" && b.critRiled) { back *= A.afterCrit; ev.push("envy"); }
-  b.critRiled = false;
-  if (T && T.id === "mirror" && b.foeTurns % T.every === 0) { back *= T.mult; ev.push("mirror"); atkName = T.move; }
-  if (T && T.id === "morningstar" && b.foeTurns % T.every === 0) { back *= T.mult; ev.push("morningstar"); const L = HORDE_CONFIG.lords[b.lordId]; if (L && L.boss.fall) atkName = L.boss.fall; }
-  if (T && T.id === "ambush" && b.foeTurns === 1) { back *= T.mult; ev.push("ambush"); }
-  if (T && T.id === "crescendo" && b.foe < b.foeMax * T.below) { back *= T.atkMult; ev.push("crescendo"); }
-  if (T && T.id === "swarm" && rng() < T.chance) { back *= 1 + T.mult; ev.push("swarm"); }
-  if (action === "guard") { back *= (T && (T.id === "guardbreak" || T.id === "coils")) ? T.guardTaken : C.guardTaken; b.focus = true; if (T && T.id === "guardbreak") ev.push("guardbreak"); }
-  if (b.gear) back *= 1 - b.gear.def;
-  if (b.gear && b.gear.dodge && back > 0 && rng() < b.gear.dodge) { back = 0; ev.push("dodge"); }
-  taken = Math.max(1, Math.round(back));
-  b.you -= taken;
-  const steal = (A && A.id === "gluttony" ? A.steal : 0) + (T && (T.id === "plaguefeast" || T.id === "feast") ? T.steal : 0);
-  if (steal && b.foe < b.foeMax) { const h = Math.min(b.foeMax - b.foe, Math.round(taken * steal)); b.foe += h; regrow += h; if (h) ev.push("feast"); }
-  if (T && (T.id === "burn" || T.id === "hellfire")) {
-    if (b.burn > 0) { burnDmg = Math.max(1, Math.round(b.youMax * T.burnFrac)); b.you -= burnDmg; b.burn--; ev.push("burn"); }
-    b.burn = T.burnTurns;
-  }
-  if (T && T.id === "regrow" && b.foe < b.foeMax) { regrow = Math.min(b.foeMax - b.foe, Math.round(b.foeMax * T.healFrac)); b.foe += regrow; if (regrow) ev.push("regrow"); }
-  if (T && T.id === "undertow" && b.fury > 0) { b.fury = Math.max(0, b.fury - T.furyDrain); ev.push("undertow"); }
-  return { dealt, taken, healed, crit, atkName, over: b.you <= 0 ? "lose" : null, action, ...tx() };
+  return r;
 }
 // Headless sim for tuning: policy(b) -> action. Returns win rate.
 function simBattles(playerLevel, foeLevel, policy, n, out, hordeId, creatureId) {
-  let wins = 0, turns = 0;
-  for (let i = 0; i < (n || 500); i++) {
-    const b = newBattle({ id: "sim", level: foeLevel, hordeId: hordeId || "ash_walkers" }, playerLevel, 0, creatureId || "grunt");
-    for (let t = 0; t < 200; t++) { const r = battleStep(b, policy(b)); if (r.over) { if (r.over === "win") { wins++; turns += b.turn; } break; } }
-  }
-  if (out) out.turns = wins ? turns / wins : 0;
-  return wins / (n || 500);
+  return CombatSim.simBattles(() => newBattle({ id: "sim", level: foeLevel, hordeId: hordeId || "ash_walkers" }, playerLevel, 0, creatureId || "grunt"), policy, n, out, HORDE_CONFIG);
 }
-const POLICIES = {
-  idle: () => "idle",
-  strikeOnly: () => "strike",
-  smart: (b) => b.cd === 0 ? "special" : (b.focus ? "strike" : (b.turn % 2 ? "guard" : "strike"))
-};
+const POLICIES = CombatSim.POLICIES;
 
 function gearBonus(user) {
   // Read-only: equipped gear stats via LifeCraftEngine.totals, scaled by level curves. Ratio 1 = a full
@@ -866,14 +786,14 @@ function openBattle(id) {
   try { markSeen(battle); save(); } catch (e) {}
   battle.current = cur; LCCurrent.v = cur;
   try { window.dispatchEvent(new CustomEvent("lifecraft:battlecreature", { detail: cur })); } catch (e) {}
-  battle.log = battle.creature.name + " leads the " + horde.name + ". Strike, guard, or use your move. Standing idle invites a blow. A loss takes nothing.";
+  battle.log = battle.creature.name + " leads the " + horde.name + ". Strike first when you are ready. They will not swing until you attack. A loss takes nothing.";
   paintBattle();
-  armIdle();
+  // Do not armIdle() here: enemies never strike before the player's first attack.
   fanfare("gate");
   if (!tutorialSeen()) openTutorial(0);
 }
-// Map taps and the 3D horde tag come through here. Walking into range still uses openBattle
-// (checkHorde already measured the distance). A tap from across the map must not start a fight.
+// Map taps and the 3D horde tag come through here. Walk-in proximity no longer auto-opens
+// (checkHorde is approach-only). A tap from across the map must not start a fight.
 function requestBattle(id) {
   initHordes();
   const horde = (FIELD.hordes || []).find((item) => item.id === id);
@@ -891,12 +811,14 @@ function armIdle() {
   const b = battle;
   if (!b) return;
   clearTimeout(b.idleTimer);
+  // First-attack-only: no idle auto-strikes until the player has attacked (CombatSim.idleStrikesAllowed).
+  if (!CombatSim.idleStrikesAllowed(b)) return;
   if (b.paused) return; // tutorial open: the horde waits; re-armed (full idleMs) when it closes
   b.idleTimer = setTimeout(() => {
     if (battle !== b) return;
     const m = document.getElementById("modal");
     if (m.hidden || !m.querySelector(".lc3d")) { battle = null; lcSound("music", "hub"); return; } // battle screen was closed elsewhere
-    if (!b.busy && !b.paused) battleAct("idle");
+    if (!b.busy && !b.paused && CombatSim.idleStrikesAllowed(b)) battleAct("idle");
   }, HORDE_CONFIG.idleMs);
 }
 function battleAct(action) {
@@ -919,6 +841,8 @@ function battleAct(action) {
   state.hp = Math.max(0, b.you);
   paintBattle();
   if (r.over === "win") return setTimeout(() => { if (battle === b) winBattle(); }, HORDE_CONFIG.animMs);
+  // No enemy swing until the player has attacked (guard/potion/idle alone end without a counterbeat).
+  if (!CombatSim.enemyMayStrike(b)) { b.busy = false; return; }
   setTimeout(() => {
     if (battle !== b) return;
     b.phase = "answer"; b.lastHit = r.taken; state.hp = Math.max(0, b.you);
@@ -1230,7 +1154,7 @@ document.addEventListener("DOMContentLoaded", () => { setInterval(() => { try { 
 // replayable from the battle "?" button or the Satchel. The horde's idle auto-attack is paused while it's open.
 const TUTORIAL = [
   { t: "Health bars", b: "The bar under you is your health. The bar under the horde is theirs. Empty theirs first to win." },
-  { t: "Strike or Guard", b: "Strike hits the horde. Guard blocks most of the next blow and makes your next attack stronger. Standing idle lets the horde hit you for free." },
+  { t: "Strike or Guard", b: "Strike hits the horde. Guard blocks most of the next blow and makes your next attack stronger. They wait for your first attack; after that, standing idle lets them hit back." },
   { t: "Your class move", b: "The gold button is your class move. It hits much harder and is ready every 3 turns." },
   { t: "Potions, and no risk", b: "Heal and Fury potions use a turn. Buy more with gold in the shop row or the Satchel. Losing costs nothing: you're healed and can try again." }
 ];
