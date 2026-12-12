@@ -238,12 +238,43 @@ function uiArt(key) {
   if ((mt = /^loot_(\w+)$/.exec(key))) { const d = U.root + key + "/", sm = smallScreen(); return { dir: d, atlas: d + (sm ? "atlas_128.webp" : "atlas.webp"), frames: d + (sm ? "frames_128.json" : "frames.json") }; }
   return U.root + key + ".webp";
 }
+// One requestAnimationFrame clock for battle clip frames and turn beats (replaces per-clip timers).
+const BCLK = { raf: 0, jobs: [], clips: [] };
+function battleNow() { return (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now(); }
+function battleClockFrame(now) {
+  BCLK.raf = 0;
+  const t = typeof now === "number" ? now : battleNow();
+  for (let i = BCLK.clips.length - 1; i >= 0; i--) {
+    const c = BCLK.clips[i];
+    if (!c.host || c.host.isConnected === false) { BCLK.clips.splice(i, 1); continue; }
+    if (c.next > t) continue;
+    try { c.step(t); } catch (e) { c.dead = true; }
+    if (c.dead) BCLK.clips.splice(i, 1);
+  }
+  for (let i = BCLK.jobs.length - 1; i >= 0; i--) {
+    if (BCLK.jobs[i].at <= t) { const fn = BCLK.jobs.splice(i, 1)[0].fn; try { fn(); } catch (e) {} }
+  }
+  if (typeof battle !== "undefined" && !battle && revalidateHordes.defer) { revalidateHordes.defer = false; try { revalidateHordes(); } catch (e) {} }
+  if (BCLK.clips.length || BCLK.jobs.length) battleClockKick();
+}
+function battleClockKick() {
+  if (BCLK.raf) return;
+  if (typeof requestAnimationFrame === "function") BCLK.raf = requestAnimationFrame(battleClockFrame);
+  else BCLK.raf = setTimeout(() => { BCLK.raf = 0; battleClockFrame(battleNow()); }, 16);
+}
+function battleAfter(ms, fn) { BCLK.jobs.push({ at: battleNow() + ms, fn }); battleClockKick(); }
+function battleUnclip(host) {
+  if (!host) return;
+  for (let i = BCLK.clips.length - 1; i >= 0; i--) if (BCLK.clips[i].host === host) BCLK.clips.splice(i, 1);
+  if (host._t) { clearInterval(host._t); host._t = 0; }
+}
 // Sprite-sheet player: reveal clip once, then loop clip; additive via mix-blend-mode. Uses frames.json from the dir.
 function spriteSheet(el, spec, clipOrder) {
-  if (!el || !spec || typeof fetch !== "function") return;
+  if (!el || !spec || typeof fetch !== "function" || el._btlSheet) return;
   if (typeof spec === "string") spec = { dir: spec, frames: spec + "frames.json" };
+  el._btlSheet = "pending";
   const use = (fj) => {
-    if (!fj || !el.isConnected) return;
+    if (!fj || !el.isConnected) { el._btlSheet = ""; return; }
     const cols = fj.cols || 8, rows = fj.rows || 4;
     const atlas = spec.atlas || (spec.dir + ((fj.maps && fj.maps.albedo) || "atlas.webp"));
     el.style.backgroundImage = `url("${atlas}")`; el.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
@@ -251,20 +282,31 @@ function spriteSheet(el, spec, clipOrder) {
     const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
     const clips = (clipOrder || ["reveal", "loop"]).map((k) => (fj.clips || {})[k]).filter(Boolean);
     if (!clips.length) clips.push({ start: 0, count: cols * rows, fps: 12, loop: true });
-    let ci = 0, f = 0;
-    const show = (n) => { el.style.backgroundPosition = `${(n % cols) / (cols - 1) * 100}% ${Math.floor(n / cols) / (rows - 1) * 100}%`; };
-    const tick = () => {
-      if (!el.isConnected) return;
-      const c = clips[ci]; show(c.start + (reduce ? c.count - 1 : f));
-      if (reduce) return;
-      f++; if (f >= c.count) { if (ci < clips.length - 1) { ci++; f = 0; } else if (c.loop) f = 0; else return; }
-      setTimeout(tick, 1000 / (clips[ci].fps || 12));
+    let ci = 0, f = 0, acc = 0, last = battleNow();
+    const show = (n) => { el.style.backgroundPosition = `${(n % cols) / Math.max(1, cols - 1) * 100}% ${Math.floor(n / cols) / Math.max(1, rows - 1) * 100}%`; };
+    show(clips[0].start + (reduce ? clips[0].count - 1 : 0));
+    if (reduce) { el._btlSheet = "on"; return; }
+    const job = { host: el, next: 0, dead: false };
+    job.step = (t) => {
+      if (!el.isConnected) { job.dead = true; el._btlSheet = ""; return; }
+      acc += Math.min(80, Math.max(0, t - last)); last = t;
+      let frameMs = 1000 / (clips[ci].fps || 12);
+      if (acc < frameMs) return;
+      f += Math.floor(acc / frameMs); acc %= frameMs;
+      while (f >= clips[ci].count) {
+        const cur = clips[ci];
+        if (ci < clips.length - 1) { ci++; f = 0; break; }
+        if (cur.loop) f %= cur.count;
+        else { show(cur.start + cur.count - 1); job.dead = true; return; }
+      }
+      show(clips[ci].start + f);
     };
-    tick();
+    el._btlSheet = "on";
+    BCLK.clips.push(job); battleClockKick();
   };
   const key = spec.frames || spec.dir;
   if (ART.frames[key]) return use(ART.frames[key]);
-  try { fetch(spec.frames || spec.dir + "frames.json").then((r) => r.ok ? r.json() : null).then((j) => { if (j) { ART.frames[key] = j; use(j); } }).catch(() => {}); } catch (e) {}
+  try { fetch(spec.frames || spec.dir + "frames.json").then((r) => r.ok ? r.json() : null).then((j) => { if (j) { ART.frames[key] = j; use(j); } else el._btlSheet = ""; }).catch(() => { el._btlSheet = ""; }); } catch (e) { el._btlSheet = ""; }
 }
 // ---- Weekly boss ----
 function isoWeek(d) {
@@ -513,6 +555,7 @@ function topUpHordes(quiet) {
 }
 // When map data arrives, re-check placed hordes (not in battle, not near the player); relocate unwalkable ones.
 function revalidateHordes(sliced) {
+  if (typeof battle !== "undefined" && battle) { revalidateHordes.defer = true; return 0; } // map work waits until the fight closes
   if (typeof FIELD === "undefined" || !initHordes.done) return 0;
   const list = FIELD.hordes.slice();
   const t0 = performance.now();
@@ -544,7 +587,11 @@ window.addEventListener("lifecraft:mapdata", (e) => (e && e.detail && e.detail.c
 (function watchReady() {
   // Also catch dataReady flipping without an event (poll briefly, cheap).
   let was = !!(window.LifeCraftMap && window.LifeCraftMap.dataReady);
-  setInterval(() => { const now = !!(window.LifeCraftMap && window.LifeCraftMap.dataReady); if (now && !was) revalidateHordes(); was = now; }, 2000);
+  setInterval(() => {
+    if (typeof battle !== "undefined" && battle) return; // pause map revalidation during a fight
+    if (revalidateHordes.defer) { revalidateHordes.defer = false; try { revalidateHordes(); } catch (e) {} return; }
+    const now = !!(window.LifeCraftMap && window.LifeCraftMap.dataReady); if (now && !was) revalidateHordes(); was = now;
+  }, 2000);
 })();
 function wanderHorde() {
   if (battle) return;
@@ -860,10 +907,10 @@ function battleAct(action) {
   else { b.phase = r.action === "guard" ? "guard" : "open"; b.log = verb; if (r.action === "idle") SFX.play("miss"); }
   state.hp = Math.max(0, b.you);
   paintBattle();
-  if (r.over === "win") return setTimeout(() => { if (battle === b) winBattle(); }, HORDE_CONFIG.animMs);
+  if (r.over === "win") return battleAfter(HORDE_CONFIG.animMs, () => { if (battle === b) winBattle(); });
   // No enemy swing until the player has attacked (guard/potion/idle alone end without a counterbeat).
   if (!CombatSim.enemyMayStrike(b)) { const q = b.queued; b.queued = null; b.busy = false; if (q) battleAct(q); return; }
-  setTimeout(() => {
+  battleAfter(HORDE_CONFIG.animMs, () => {
     if (battle !== b) return;
     b.phase = "answer"; b.lastHit = r.taken; state.hp = Math.max(0, b.you);
     const extra = (r.events || []).map((e) => ({ dodge: "Dodged!", thorns: "Thorns sting for " + r.thorns + ".", burn: "You burn for " + r.burn + ".", regrow: "They regrow " + r.regrow + ".", crescendo: "Crescendo!", swarm: "The swarm bites again.", guardbreak: "Your guard cracks.", undertow: "The undertow drains your potion." }[e])).filter(Boolean);
@@ -871,9 +918,9 @@ function battleAct(action) {
     b.crit = false;
     SFX.play("hit"); if (r.taken >= Math.max(1, b.youMax * 0.15) || r.over === "lose") setTimeout(() => SFX.play("injured"), 250);
     paintBattle();
-    if (r.over === "lose") { b.busy = false; return setTimeout(() => { if (battle === b) loseBattle(); }, HORDE_CONFIG.animMs); }
+    if (r.over === "lose") { b.busy = false; return battleAfter(HORDE_CONFIG.animMs, () => { if (battle === b) loseBattle(); }); }
     flushBattleQueue(b);
-  }, HORDE_CONFIG.animMs);
+  });
 }
 function strike() { battleAct("strike"); }
 function guardTurn() { battleAct("guard"); }
@@ -918,6 +965,25 @@ function battleShellClass() {
   const fx = (battle.crit ? " crit" : "") + (battle.phase === "potion" ? " potion-" + battle.potion : "");
   return `cutscene hit gate lc3d${battle.boss ? " lc-boss" : ""}${fx} phase-${phase} ${battle.struck && battle.phase !== "potion" ? "shake" : ""}`;
 }
+function battleBeat() {
+  return [battle.phase || "", battle.turn || 0, battle.lastHit || 0, battle.healed || 0, battle.crit ? 1 : 0, battle.potion || ""].join(":");
+}
+// Toggle only the shell classes that changed so idle CSS animations are not restarted.
+const BTL_SHELL = /^(cutscene|hit|gate|lc3d|lc-boss|crit|shake|phase-[\w-]+|potion-[\w-]+)$/;
+function syncShellClass(root) {
+  const want = battleShellClass().split(/\s+/).filter(Boolean), have = new Set(want);
+  const drop = [];
+  root.classList.forEach((c) => { if (BTL_SHELL.test(c) && !have.has(c)) drop.push(c); });
+  drop.forEach((c) => root.classList.remove(c));
+  want.forEach((c) => { if (!root.classList.contains(c)) root.classList.add(c); });
+}
+function holdMapPaint() {
+  if (typeof paintWorld !== "function" || paintWorld._btlHold) return;
+  const base = paintWorld;
+  const held = function () { if (battle) { held.pending = true; return; } held.pending = false; return base.apply(this, arguments); };
+  held._btlHold = true;
+  try { paintWorld = held; } catch (e) {}
+}
 function battleFxHtml() {
   const dmg = battle.lastHit ? `<b class="dmg ${battle.phase === "answer" ? "foe" : ""}" data-btl-dmg>-${battle.lastHit}</b>` : "";
   const atk = attackFor(state.className, state.level);
@@ -927,18 +993,7 @@ function battleFxHtml() {
   const heal = battle.phase === "potion" && battle.healed ? `<b class="dmg heal" data-btl-heal>+${battle.healed}</b>` : "";
   return { dmg, sparks, burst, heal, atk };
 }
-function patchBattleDom(root) {
-  const youPct = Math.max(0, battle.you) / battle.youMax * 100;
-  const foePct = Math.max(0, battle.foe) / battle.foeMax * 100;
-  const fx = battleFxHtml();
-  root.className = battleShellClass();
-  root.dataset.cls = state.className || "";
-  root.dataset.gender = state.gender || "male";
-  const youHp = root.querySelector("[data-you-hp]"); if (youHp) youHp.textContent = Math.max(0, battle.you) + " / " + battle.youMax;
-  const youBar = root.querySelector(".duelist.you > i"); if (youBar) youBar.style.width = youPct + "%";
-  const foeHp = root.querySelector("[data-foe-hp]"); if (foeHp) foeHp.textContent = Math.max(0, battle.foe) + " / " + battle.foeMax;
-  const foeBar = root.querySelector(".duelist.foe > i"); if (foeBar) foeBar.style.width = foePct + "%";
-  const note = root.querySelector("p.note"); if (note) note.textContent = battle.log || "";
+function patchBattleFx(root, fx) {
   const stage = root.querySelector(".lc-stage");
   if (stage) {
     stage.querySelectorAll("[data-btl-burst],[data-btl-heal]").forEach((n) => n.remove());
@@ -957,6 +1012,21 @@ function patchBattleDom(root) {
       if (fx.sparks) wrap.insertAdjacentHTML("beforeend", fx.sparks);
     }
   }
+}
+function patchBattleDom(root) {
+  const youPct = Math.max(0, battle.you) / battle.youMax * 100;
+  const foePct = Math.max(0, battle.foe) / battle.foeMax * 100;
+  const fx = battleFxHtml();
+  syncShellClass(root);
+  root.dataset.cls = state.className || "";
+  root.dataset.gender = state.gender || "male";
+  const youHp = root.querySelector("[data-you-hp]"); if (youHp) youHp.textContent = Math.max(0, battle.you) + " / " + battle.youMax;
+  const youBar = root.querySelector(".duelist.you > i"); if (youBar) youBar.style.width = youPct + "%";
+  const foeHp = root.querySelector("[data-foe-hp]"); if (foeHp) foeHp.textContent = Math.max(0, battle.foe) + " / " + battle.foeMax;
+  const foeBar = root.querySelector(".duelist.foe > i"); if (foeBar) foeBar.style.width = foePct + "%";
+  const note = root.querySelector("p.note"); if (note) note.textContent = battle.log || "";
+  const beat = battleBeat();
+  if (root.dataset.beat !== beat) { root.dataset.beat = beat; patchBattleFx(root, fx); }
   const spBtn = root.querySelector('[data-act="special"]');
   if (spBtn) { spBtn.disabled = battle.cd > 0; spBtn.textContent = battle.cd > 0 ? fx.atk.name + " (" + battle.cd + ")" : fx.atk.name; }
   const healBtn = root.querySelector('[data-act="potion"][data-id="heal"]');
@@ -975,6 +1045,7 @@ function paintBattle() {
   const modal = document.getElementById("modal");
   modal.hidden = false;
   if (!battle) return;
+  holdMapPaint();
   const root = modal.querySelector(".cutscene.gate.lc3d");
   // Patch in place when the same battle shell is still mounted; rebuild only if missing or the fight changed.
   if (root && paintBattle.for === battle && root.querySelector("[data-you-hp]") && root.querySelector(".pack-wrap") && root.querySelector("p.note")) {
@@ -985,7 +1056,7 @@ function paintBattle() {
   const foePct = Math.max(0, battle.foe) / battle.foeMax * 100;
   const fx = battleFxHtml();
   const sp = battle.cd > 0 ? `${esc(fx.atk.name)} (${battle.cd})` : esc(fx.atk.name);
-  modal.innerHTML = `<div class="${battleShellClass()}" data-cls="${esc(state.className)}" data-gender="${esc(state.gender || "male")}"><img class="backdrop" src="assets/battle-gate.jpg" alt=""><div class="flash"></div>${lordBanner(battle)}<h2>${esc(battle.name)}</h2><div class="lc-stage"><div class="lc-floor"></div><div class="lc-fog"></div>${fx.burst}${fx.heal}<div class="duel"><div class="duelist you"><img src="${charArt(state.className, state.level, state.gender)}" alt=""><b>You</b><small data-you-hp>${Math.max(0, battle.you)} / ${battle.youMax}</small><i style="width:${youPct}%"></i></div><div class="pack-wrap">${battle.boss ? `<div class="lc-boss-aura"></div><div class="lc-sprite lc-boss-overlay" aria-hidden="true"></div>` : ""}${fx.dmg}${fx.sparks}${hordeFigures(battle)}</div><div class="duelist foe"><b>${esc(battle.name)}</b>${battle.trait ? `<span class="lc-trait" data-trait="${battle.trait.id}" title="${esc(battle.trait.tip)}" aria-label="${esc(battle.trait.name + ": " + battle.trait.tip)}"><b class="lc-ticon">${battle.trait.icon}</b>${esc(battle.trait.name)}</span>` : ""}<small>${esc(battle.creature ? battle.creature.name : "")} · ${battle.count} figure${battle.count === 1 ? "" : "s"} · <span data-foe-hp>${Math.max(0, battle.foe)} / ${battle.foeMax}</span></small><i style="width:${foePct}%"></i></div></div></div><p class="note">${esc(battle.log)}</p><div class="actions"><button class="primary" data-act="special" ${battle.cd > 0 ? "disabled" : ""}>${sp}</button><button class="ghost" data-act="strike">Strike</button><button class="ghost" data-act="guard">Guard</button><button class="ghost lc-chip lc-rarity lc-rarity-uncommon" data-act="potion" data-id="heal" ${potions().heal > 0 ? "" : "disabled"}>Heal ×${potions().heal || 0}</button><button class="ghost lc-chip lc-rarity lc-rarity-rare" data-act="potion" data-id="fury" ${potions().fury > 0 ? "" : "disabled"}>Fury ×${potions().fury || 0}</button><button class="ghost" data-act="leave-battle">Leave</button><button class="ghost lc-tut-btn" data-tut aria-label="How battles work">?</button></div><div class="lc-shop"><small>${battle.gear && (battle.gear.atk || battle.gear.def) ? `<span class="lc-gear" title="From equipped gear">Gear +${Math.round(battle.gear.atk * 100)}% atk · -${Math.round(battle.gear.def * 100)}% dmg</span> · ` : ""}Turn ${battle.turn + 1}${battle.fury ? " · fury " + battle.fury : ""}${battle.focus ? " · focused" : ""} · Gold ${state.coins || 0}</small><button class="ghost" data-buy="heal">Buy heal ${HORDE_CONFIG.potionPrice.heal}g</button><button class="ghost" data-buy="fury">Buy fury ${HORDE_CONFIG.potionPrice.fury}g</button></div></div>`;
+  modal.innerHTML = `<div class="${battleShellClass()}" data-cls="${esc(state.className)}" data-gender="${esc(state.gender || "male")}" data-beat="${battleBeat()}"><img class="backdrop" src="assets/battle-gate.jpg" alt=""><div class="flash"></div>${lordBanner(battle)}<h2>${esc(battle.name)}</h2><div class="lc-stage"><div class="lc-floor"></div><div class="lc-fog"></div>${fx.burst}${fx.heal}<div class="duel"><div class="duelist you"><img src="${charArt(state.className, state.level, state.gender)}" alt=""><b>You</b><small data-you-hp>${Math.max(0, battle.you)} / ${battle.youMax}</small><i style="width:${youPct}%"></i></div><div class="pack-wrap">${battle.boss ? `<div class="lc-boss-aura"></div><div class="lc-sprite lc-boss-overlay" aria-hidden="true"></div>` : ""}${fx.dmg}${fx.sparks}${hordeFigures(battle)}</div><div class="duelist foe"><b>${esc(battle.name)}</b>${battle.trait ? `<span class="lc-trait" data-trait="${battle.trait.id}" title="${esc(battle.trait.tip)}" aria-label="${esc(battle.trait.name + ": " + battle.trait.tip)}"><b class="lc-ticon">${battle.trait.icon}</b>${esc(battle.trait.name)}</span>` : ""}<small>${esc(battle.creature ? battle.creature.name : "")} · ${battle.count} figure${battle.count === 1 ? "" : "s"} · <span data-foe-hp>${Math.max(0, battle.foe)} / ${battle.foeMax}</span></small><i style="width:${foePct}%"></i></div></div></div><p class="note">${esc(battle.log)}</p><div class="actions"><button class="primary" data-act="special" ${battle.cd > 0 ? "disabled" : ""}>${sp}</button><button class="ghost" data-act="strike">Strike</button><button class="ghost" data-act="guard">Guard</button><button class="ghost lc-chip lc-rarity lc-rarity-uncommon" data-act="potion" data-id="heal" ${potions().heal > 0 ? "" : "disabled"}>Heal ×${potions().heal || 0}</button><button class="ghost lc-chip lc-rarity lc-rarity-rare" data-act="potion" data-id="fury" ${potions().fury > 0 ? "" : "disabled"}>Fury ×${potions().fury || 0}</button><button class="ghost" data-act="leave-battle">Leave</button><button class="ghost lc-tut-btn" data-tut aria-label="How battles work">?</button></div><div class="lc-shop"><small>${battle.gear && (battle.gear.atk || battle.gear.def) ? `<span class="lc-gear" title="From equipped gear">Gear +${Math.round(battle.gear.atk * 100)}% atk · -${Math.round(battle.gear.def * 100)}% dmg</span> · ` : ""}Turn ${battle.turn + 1}${battle.fury ? " · fury " + battle.fury : ""}${battle.focus ? " · focused" : ""} · Gold ${state.coins || 0}</small><button class="ghost" data-buy="heal">Buy heal ${HORDE_CONFIG.potionPrice.heal}g</button><button class="ghost" data-buy="fury">Buy fury ${HORDE_CONFIG.potionPrice.fury}g</button></div></div>`;
   paintBattle.for = battle;
   if (battle.boss) paintBossOverlay();
   if (battle.stalker) dressStalker();
@@ -1381,7 +1452,11 @@ function loadStalkerFrames(id, cb) { const a = stalkerArt(id); if (!a.frames) re
 // onEnd fires when a non-looping clip finishes (or at once under reduced motion / missing art: onEnd(false)).
 function playBillboard(host, dir, key, heightM, clip, onEnd) {
   if (!host) return onEnd && onEnd(false);
+  // Same clip already advancing on the shared clock: do not restart it between paints.
+  if (host.dataset.clip === clip && host._btlLive) return;
+  const token = (host._btlTok = (host._btlTok || 0) + 1);
   loadSheet(dir, key, (F) => {
+    if (host._btlTok !== token) return;
     if (!F || !host.isConnected) return onEnd && onEnd(false);
     const C = F.clips[clip] || F.clips.idle; if (!C) return onEnd && onEnd(false);
     let bb = host.querySelector(".lc-s-bb");
@@ -1389,10 +1464,29 @@ function playBillboard(host, dir, key, heightM, clip, onEnd) {
     host.classList.add("lc-s-art"); host.style.setProperty("--hm", ((heightM || 1.8) / 1.8).toFixed(3)); host.dataset.clip = clip;
     const [cw, ch] = F.cell, [aw, ah] = F.atlas || [cw * F.cols, ch * F.rows];
     bb.style.cssText = `background-image:url('${F.src}');aspect-ratio:${cw}/${ch};`;
-    const show = (i) => { const n = C.start + i, x = n % F.cols, y = Math.floor(n / F.cols); bb.style.backgroundSize = `${aw / cw * 100}% ${ah / ch * 100}%`; bb.style.backgroundPosition = `${F.cols > 1 ? x / (F.cols - 1) * 100 : 0}% ${F.rows > 1 ? y / (F.rows - 1) * 100 : 0}%`; host.dataset.frame = n; };
-    clearInterval(host._t); let i = 0; show(0);
+    const show = (i) => { const n = C.start + Math.max(0, Math.min(C.count - 1, i)), x = n % F.cols, y = Math.floor(n / F.cols); bb.style.backgroundSize = `${aw / cw * 100}% ${ah / ch * 100}%`; bb.style.backgroundPosition = `${F.cols > 1 ? x / (F.cols - 1) * 100 : 0}% ${F.rows > 1 ? y / (F.rows - 1) * 100 : 0}%`; host.dataset.frame = n; };
+    battleUnclip(host); let i = 0; show(0); host._btlLive = false;
     if (reducedMotion()) { show(clip === "death" ? C.count - 1 : 0); if (!C.loop && onEnd) onEnd(true); return; }
-    host._t = setInterval(() => { if (!host.isConnected) return clearInterval(host._t); i++; if (i >= C.count) { if (C.loop) i = 0; else { clearInterval(host._t); if (clip === "death") { show(C.count - 1); return onEnd && onEnd(true); } if (onEnd) onEnd(true); else playBillboard(host, dir, key, heightM, "idle"); return; } } show(i); }, 1000 / (C.fps || 8));
+    const stepMs = 1000 / (C.fps || 8);
+    const job = { host, next: battleNow() + stepMs, dead: false };
+    job.step = (t) => {
+      if (!host.isConnected) { job.dead = true; host._btlLive = false; return; }
+      const adv = 1 + Math.floor(Math.max(0, t - job.next) / stepMs);
+      job.next += adv * stepMs; i += adv;
+      if (i >= C.count) {
+        if (C.loop) i %= C.count;
+        else {
+          job.dead = true; host._btlLive = false;
+          if (clip === "death") { show(C.count - 1); return onEnd && onEnd(true); }
+          if (onEnd) return onEnd(true);
+          host.dataset.clip = "";
+          return playBillboard(host, dir, key, heightM, "idle");
+        }
+      }
+      show(i);
+    };
+    host._btlLive = true; host._btlJob = job;
+    BCLK.clips.push(job); battleClockKick();
   });
 }
 function mountStalkerBillboard(host, id, clip) { const a = stalkerArt(id); if (!a.frames) return; playBillboard(host, a.dir, "stalker:" + id, a.height_m, clip); }

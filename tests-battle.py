@@ -103,7 +103,7 @@ with sync_playwright() as p:
     # --- horde traits ---
     tr=pg.evaluate("Object.keys(LCBattle.HORDE_ROSTER).map(h=>{const t=LCBattle.HORDE_CONFIG.traits[h];return [h,t&&t.id,!!(t&&t.icon&&t.tip&&t.tip.length>20)]})")
     ok(tag+' 8 distinct traits with icon + tooltip', len(set(x[1] for x in tr))==8 and all(x[2] for x in tr), tr)
-    T=pg.evaluate('''(()=>{const C=LCBattle.HORDE_CONFIG,cc=C.critChance;C.critChance=0;const mk=(h)=>{const b=LCBattle.newBattle({id:'t',level:5,hordeId:h},5,0,'grunt');b.you=b.youMax-1;return b};
+    T=pg.evaluate('''(()=>{const C=LCBattle.HORDE_CONFIG,cc=C.critChance;C.critChance=0;const mk=(h)=>{const b=LCBattle.newBattle({id:'t',level:5,hordeId:h},5,0,'grunt');b.you=b.youMax-1;b.playerAttacked=true;return b};
       const hi=()=>0.99,lo=()=>0.01,out={};
       let b=mk('ash_walkers');LCBattle.battleStep(b,'strike',hi);out.burn=LCBattle.battleStep(b,'strike',hi).burn>0;
       out.thorns=LCBattle.battleStep(mk('bone_file'),'strike',hi).thorns>0;
@@ -127,7 +127,7 @@ with sync_playwright() as p:
     pg.wait_for_function("LCBattle.HAPTICS.log.includes('victory')", timeout=20000)
     v=pg.evaluate("__vib")
     ok(tag+' haptics: short buzz on crit, pattern on victory', v[:1]==['[35]'] and '[40,40,90]' in v, v)
-    pg.evaluate("LCBattle.HORDE_CONFIG.critChance=0.12; document.getElementById('modal').hidden=true; LCBattle.HORDE_CONFIG.idleMs=200; openBattle(FIELD.hordes[3].id); battle.you=1")
+    pg.evaluate("LCBattle.HORDE_CONFIG.critChance=0.12; document.getElementById('modal').hidden=true; LCBattle.HORDE_CONFIG.idleMs=1e6; openBattle(FIELD.hordes[3].id); battle.you=1; battle.busy=false; document.querySelector('[data-act=strike]').click()")
     pg.wait_for_function("LCBattle.HAPTICS.log.includes('defeat')", timeout=20000)
     ok(tag+' haptics: pattern on defeat', '[90,60,90,60,180]' in pg.evaluate("__vib"))
     pg.evaluate("LCBattle.HORDE_CONFIG.idleMs=1e6; document.getElementById('modal').hidden=true; __vib.length=0; LCBattle.openSatchel()")
@@ -157,7 +157,7 @@ with sync_playwright() as p:
     ok(tag+" battle shows 'Legion of Beelzebub' banner; current.lordId", lb['lord']=='beelzebub' and 'LEGION OF BEELZEBUB' in (lb['banner'] or '') and lb['aura']=='gluttony', lb)
     pg.evaluate("document.querySelector('[data-act=leave-battle]').click()"); pg.wait_for_timeout(150)
     au=pg.evaluate("""(()=>{const C=LCBattle.HORDE_CONFIG,cc=C.critChance;C.critChance=0;const r=()=>0.5;
-      const mk=(h)=>{const b=LCBattle.newBattle({id:'t',level:90,hordeId:h},90,0,'grunt');b.trait=null;b.you=b.youMax=1e6;return b};
+      const mk=(h)=>{const b=LCBattle.newBattle({id:'t',level:90,hordeId:h},90,0,'grunt');b.trait=null;b.you=b.youMax=1e6;b.playerAttacked=true;return b};
       const w=mk('iron_shades'),w0=mk('iron_shades');w0.aura=null;const tw=LCBattle.battleStep(w,'idle',r).taken,tw0=LCBattle.battleStep(w0,'idle',r).taken;
       const g=mk('fly_court');g.foe=g.foeMax-50;const f0=g.foe;LCBattle.battleStep(g,'guard',r);C.critChance=cc;return {war:[tw,tw0],feast:g.foe>f0}})()""")
     ok(tag+' lord auras apply (Belial war hits harder, Beelzebub gluttony heals)', au['war'][0]>au['war'][1] and au['feast'], au)
@@ -303,8 +303,10 @@ with sync_playwright() as p:
     ok(tag+' win gives loot+xp+gold', after['coins']>before['coins'] and after['inv']>before['inv'] and (after['xp']>before['xp'] or after['lvl']>before['lvl']), (before,after['coins'],after['inv']))
     moved=pg.evaluate(f"meters({{lat:{before['pos'][0]},lng:{before['pos'][1]}}}, FIELD.hordes[0])")
     ok(tag+' defeated horde respawns elsewhere', before['id'] not in after['ids'] and moved>60 and len(after['ids'])==n, moved)
-    # defeat by idling: nothing lost
-    pg.evaluate("document.getElementById('modal').hidden=true; LCBattle.HORDE_CONFIG.idleMs=300; window.__lostId=FIELD.hordes[1].id; openBattle(FIELD.hordes[1].id); battle.you=1")
+    # defeat by idling after the first attack (the horde does not swing before that): nothing lost
+    pg.evaluate("document.getElementById('modal').hidden=true; LCBattle.HORDE_CONFIG.idleMs=300; window.__lostId=FIELD.hordes[1].id; openBattle(FIELD.hordes[1].id); battle.you=battle.youMax; battle._ds=battle.dmgScale; battle.dmgScale=1e-9; battle.busy=false; document.querySelector('[data-act=strike]').click()")
+    pg.wait_for_function("battle && battle.playerAttacked && !battle.busy", timeout=8000)
+    pg.evaluate("battle.dmgScale=battle._ds; battle.you=1; state.hp=1")
     snap=pg.evaluate("JSON.stringify({x:state.xp,l:state.level,c:state.coins,i:state.inventory,t:state.trinkets,e:state.equipped,p:state.potions})")
     try: pg.wait_for_function("battle===null && !!document.querySelector('#modal [data-battle-refight]')", timeout=10000)  # idleMs + answer + lose anims: slow under load
     except Exception: pass
@@ -484,7 +486,7 @@ with sync_playwright() as p:
         const seen={fx:!!document.querySelector('#modal .lc-lord-death'),sigil:!!document.querySelector('#modal .lc-ld-sigil'),dying:!!(el&&el.classList.contains('lc-lord-dying')),shake:document.body.classList.contains('lc-lordfall-shake'),reveal:!!document.querySelector('#modal .cutscene.ritual')};
         __until(()=>s&&s.dataset.clip==='death',()=>{seen.clip=s&&s.dataset.clip;seen.f0=s&&+s.dataset.frame;__until(()=>!!document.querySelector('#modal .cutscene.ritual'),()=>{seen.after=!!document.querySelector('#modal .cutscene.ritual');seen.eb=(document.querySelector('#modal .cutscene.ritual .eyebrow')||{}).textContent;seen.vib=__vib.slice();r(seen)})})}))})()""")
     ok(tag+' boss victory: lord death clip + sigil flare + shake + haptic before the reveal', ld['fx'] and ld['sigil'] and ld['dying'] and ld['shake'] and not ld['reveal'] and ld['clip']=='death' and ld['f0']>=22 and ld['after'] and 'BOSS' in (ld['eb'] or '') and '[60,40,120,40,260]' in ld['vib'], ld)
-    nf=pg.evaluate("""(()=>{const M=LCBattle._lordArt.m;const keep=M&&M.belial;if(M)M.belial={...keep,dir:'lords/__missing__/'};const id=__lb('belial');battle.foe=1;battle.cd=0;battle.busy=false;document.querySelector('[data-act=special]').click();
+    nf=pg.evaluate("""(()=>{const M=LCBattle._lordArt.m;const keep=M&&M.belial;if(M)M.belial={...keep,dir:'lords/__missing__/'};const A=LCBattle._stalkerArt;Object.keys(A.frames||{}).forEach(k=>{if(String(k).indexOf('belial')>=0)delete A.frames[k]});Object.keys(A.pending||{}).forEach(k=>{if(String(k).indexOf('belial')>=0)delete A.pending[k]});const id=__lb('belial');battle.foe=1;battle.cd=0;battle.busy=false;document.querySelector('[data-act=special]').click();
       return new Promise(r=>__until(()=>!!document.querySelector('#modal .lc3d.lc-ld-noart')||!!document.querySelector('#modal .cutscene.ritual'),()=>{const css=!!document.querySelector('#modal .lc3d.lc-ld-noart .lc-ld-ring'),cut=!!document.querySelector('#modal .lc-lord-cut');
         __until(()=>!!document.querySelector('#modal .cutscene.ritual'),()=>{if(M)M.belial=keep;r({css,cut,reveal:!!document.querySelector('#modal .cutscene.ritual')})})}))})()""")
     ok(tag+' lord death without art: CSS burst + sigil over the cut-out, then reveal', nf['css'] and nf['cut'] and nf['reveal'], nf)
