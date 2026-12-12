@@ -95,11 +95,39 @@ with sync_playwright() as p:
             pg.evaluate(f"openFieldCache('{cache['id']}')")
             ok(tag + ' loot cache pays + loot sound with sound on', pg.evaluate("state.xp+state.level*1e6") > xp0 and 'loot' in pg.evaluate("__plays"))
             pg.evaluate("document.getElementById('modal').hidden=true")
-        # chest consumed for its window, persisted across reload
+        # chest consumed for its window, persisted across reload.
+        # J2: the pickup frame must not save or repaint the whole map; the save lands on idle.
         go(pg, *SPOTS['leeridge'])
         chest = pg.evaluate("FIELD.caches.find(x=>x.spawn&&!x.loot).id")
-        pg.evaluate(f"openFieldCache('{chest}'); document.getElementById('modal').hidden=true")
-        ok(tag + ' opened chest saved as used', pg.evaluate(f"JSON.parse(localStorage.getItem(KEY)).spawnsUsed['{chest}']") == pg.evaluate("LifeCraftSpawns.window()"))
+        snap = pg.evaluate("""(id) => {
+          const before = localStorage.getItem(KEY);
+          const sel = '#world .marks .field-cache[data-id="' + CSS.escape(String(id)) + '"]';
+          paintWorld();
+          const had = !!document.querySelector(sel);
+          let paints = 0;
+          const pw = paintWorld;
+          paintWorld = function () { paints++; return pw.apply(this, arguments); };
+          let snap;
+          try {
+            openFieldCache(id);
+            snap = {
+              had,
+              paints,
+              savedNow: localStorage.getItem(KEY) !== before,
+              marker: !!document.querySelector(sel),
+              modal: !document.getElementById('modal').hidden
+            };
+          } finally {
+            paintWorld = pw;
+            document.getElementById('modal').hidden = true;
+          }
+          return snap;
+        }""", chest)
+        ok(tag + ' pickup does not repaint the map', snap['had'] is True and snap['paints'] == 0, snap)
+        ok(tag + ' pickup drops only the claimed marker', snap['marker'] is False, snap)
+        ok(tag + ' pickup shows the reward without saving on that frame', snap['modal'] is True and snap['savedNow'] is False, snap)
+        pg.wait_for_function("""(id) => { try { return JSON.parse(localStorage.getItem(KEY)).spawnsUsed[id] != null; } catch (e) { return false; } }""", arg=chest, timeout=4000)
+        ok(tag + ' opened chest saved as used', pg.evaluate("""(id) => JSON.parse(localStorage.getItem(KEY)).spawnsUsed[id]""", chest) == pg.evaluate("LifeCraftSpawns.window()"))
         pg.reload(); pg.wait_for_timeout(600)
         pg.evaluate(f"LifeCraftSpawns.SPAWN.noDataMs=0; geo.pos={{lat:{SPOTS['leeridge'][0]},lng:{SPOTS['leeridge'][1]}}}; LifeCraftSpawns.sync(true)")
         ok(tag + ' consumed chest stays gone after reload', pg.evaluate(f"!FIELD.caches.some(x=>x.id==='{chest}') && FIELD.caches.some(x=>x.spawn)"))

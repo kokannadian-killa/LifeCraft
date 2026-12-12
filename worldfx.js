@@ -199,6 +199,7 @@ function syncBoxes(list, map, cache) {
     }
     o.x = x; o.y = y; o.lat = p.lat; o.lng = p.lng; o.v.root.position.set(x, y, 0);
     F.owned.add(o.key);
+    trackReach(o, Math.hypot(x - me[0], y - me[1]));
     animateBox(o, cache);
   }
   // Keep a claimed chest in the scene until its opening / burst finishes.
@@ -244,7 +245,8 @@ function animateBox(o, cache) {
     v.pillar.visible = true; v.pillar.scale.z = 3 + 10 * ease(k); v.glow.scale.setScalar((cache ? 1.4 : 2.4) * (1 + 1.5 * k));
     if (!op.burst && k > 0.35) { op.burst = burst(o.x, o.y, 0.7, op.col, 70); fxSprite("loot_sparkle", o.x, o.y, 0.2, 1.6); sparks(o.x, o.y, o.rarity === "legendary" ? 0xffe08a : 0xffc070, cache ? 24 : 40); try { JU.chestBurst(o, op.col); } catch (e) {} }
     if (op.burst) { const kb = Math.min(1, (k - 0.35) / 0.3), c1 = kb - 1, eb = 1 + 2.7 * c1 * c1 * c1 + 1.7 * c1 * c1, w = Math.sin(kb * Math.PI), b0 = v.body.userData.s0; v.body.scale.set(b0 * (1.1 - 0.1 * eb - 0.08 * w), b0 * (1.1 - 0.1 * eb - 0.08 * w), b0 * (0.86 + 0.14 * eb + 0.18 * w)); } // squash -> stretch pop
-    if (k >= 1 && !op.done) { op.done = true; op.finish(); }
+    // Reward card waits until the burst clip finishes (a stalled clip cannot hold the drop).
+    if (k >= 1 && !op.done && burstSettled(op, v, cache)) { op.done = true; op.finish(); }
   }
 }
 // One shared point light for chest-opening bursts (moved to the chest, fades out).
@@ -270,22 +272,31 @@ function tickBursts(dt) {
     a.needsUpdate = true; b.p.material.opacity = 1 - k;
   }
 }
-// ~3 m hysteresis on the reach check (enter at need, leave at need+3) so "Walk closer" does not flicker at the edge.
+// ~3 m hysteresis on the 25 m reach check (enter at need, leave at need+3) so "Walk closer" does not flicker at the edge.
 const REACH_SLACK = 3;
+function reachNeed(o) { return o.kind === "cache" ? (F.revealed.has(o.id) ? CFG.cacheRevealedRange : CFG.cacheRange) : CFG.chestRange; }
+function trackReach(o, d) {
+  const need = reachNeed(o);
+  if (o._near) { if (d > need + REACH_SLACK) o._near = false; }
+  else if (d <= need) o._near = true;
+  return need;
+}
 function withinReach(o, need) {
   const d = distMe(o);
-  if (o._near) {
-    if (d > need + REACH_SLACK) { o._near = false; return { ok: false, d, need }; }
-    return { ok: true, d, need };
-  }
-  if (d <= need) { o._near = true; return { ok: true, d, need }; }
-  return { ok: false, d, need };
+  trackReach(o, d);
+  return { ok: !!o._near, d, need: need == null ? reachNeed(o) : need };
 }
-function openBox(o) {
-  if (F.opening.has(o.id)) return;
-  const need = o.kind === "cache" ? (F.revealed.has(o.id) ? CFG.cacheRevealedRange : CFG.cacheRange) : CFG.chestRange;
-  const reach = withinReach(o, need), d = reach.d;
-  if (!reach.ok) { emit("toofar", { id: o.id, kind: o.kind, meters: Math.round(d), need }); say(`Walk closer: ${Math.round(d - need)} m more to reach the ${o.kind === "cache" ? "cache" : "chest"}.`); return; }
+// Lid timer can end before the sprite burst clip. Wait for that clip; a stall still releases the reward.
+function burstSettled(op, v, cache) {
+  if (op.el > op.ms + 1800) return true;
+  const sp = v && v.sp;
+  if (!sp) return true;
+  if (cache) return op.sp >= 1 && sp.curAnim === "sealing" && !!sp.done;
+  return op.sp >= 3;
+}
+function armOpening(o) {
+  if (F.opening.has(o.id)) return false;
+  const d = distMe(o);
   const col = o.kind === "cache" ? 0xb01020 : (CFG.rarity[o.rarity] || CFG.rarity.common);
   F.opening.set(o.id, { t0: performance.now(), ms: o.kind === "cache" ? 1300 : 1000, col, finish: () => {
     const detail = { id: o.id, kind: o.kind, rarity: o.rarity, lat: o.lat, lng: o.lng, meters: Math.round(d), revealed: F.revealed.has(o.id) };
@@ -295,6 +306,14 @@ function openBox(o) {
     setTimeout(() => F.opening.delete(o.id), 2500);
   } });
   try { window.LifeCraftSound && window.LifeCraftSound.play && window.LifeCraftSound.play("loot"); } catch {}
+  return true;
+}
+function openBox(o) {
+  if (F.opening.has(o.id)) return;
+  const need = reachNeed(o);
+  const reach = withinReach(o, need), d = reach.d;
+  if (!reach.ok) { emit("toofar", { id: o.id, kind: o.kind, meters: Math.round(d), need }); say(`Walk closer: ${Math.round(d - need)} m more to reach the ${o.kind === "cache" ? "cache" : "chest"}.`); return; }
+  armOpening(o);
 }
 
 // ---------- hordes: camp + creatures ----------
@@ -675,6 +694,8 @@ export function owns(key) { return F.stage ? true : F.owned.has(key); }
 export function state() { return F; }
 
 export function openById(id) { const o = F.chests.get(String(id)) || F.caches.get(String(id)); if (!o) return false; openBox(o); return true; }
+// Claim already paid (map button). Play the burst even when the walk-up check would say "too far".
+export function openClaimed(id) { const o = F.chests.get(String(id)) || F.caches.get(String(id)); if (!o) return false; return armOpening(o); }
 // Procedural placeholder billboards for every horde (dev / tests; ArtBot atlases replace it as they land).
 export function spriteDemo(on = true) {
   setDemo(on); for (const k of Object.keys(F.models)) if (k.startsWith("sprites:") || k.startsWith("horde:")) delete F.models[k];
@@ -682,4 +703,4 @@ export function spriteDemo(on = true) {
 }
 // Does the 3D layer need continuous frames? (stage, reveals, particles, flying ravens, visible hordes)
 export function animating() { return !!(F.stage || F.opening.size || bursts.length || fxLive.length || F.hordes.size || F.ravens.size || (window.__lcHaunt && window.__lcHaunt.live.length)); }
-window.__lcFxApi = { fxSprite, animating, spriteDemo, openById, stageBattle, endStage, feedRaven, scoutRaven, revealCaches, staged, CFG, state: () => F, stage: F.stageApi };
+window.__lcFxApi = { fxSprite, animating, spriteDemo, openById, openClaimed, stageBattle, endStage, feedRaven, scoutRaven, revealCaches, staged, CFG, state: () => F, stage: F.stageApi };

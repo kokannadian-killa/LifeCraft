@@ -1073,6 +1073,49 @@ function tickXp(n) {
     if (i >= n) clearInterval(timer);
   }, 42);
 }
+// Disk write stays off the pickup frame. pagehide still flushes so a claimed drop is not lost.
+function saveLootIdle() {
+  if (saveLootIdle.pending) return;
+  saveLootIdle.pending = true;
+  const persist = () => {
+    if (!saveLootIdle.pending) return;
+    saveLootIdle.pending = false;
+    try { save(); } catch (e) {}
+  };
+  if (typeof requestIdleCallback === "function") requestIdleCallback(persist, { timeout: 1000 });
+  else setTimeout(persist, 750);
+  if (!saveLootIdle.armed) {
+    saveLootIdle.armed = true;
+    window.addEventListener("pagehide", persist);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") persist(); });
+  }
+}
+function dropClaimedMarker(id) {
+  try {
+    const btn = document.querySelector(`#world .marks .field-cache[data-id="${CSS.escape(String(id))}"]`);
+    if (btn) btn.remove();
+  } catch (e) {}
+}
+// Map-button claims already paid. If the 3D chest is in the scene, play its burst and show the card when that finishes.
+function holdRevealForBurst(id, show) {
+  const api = window.__lcFxApi, fx = window.__lcFx;
+  if (!api || !fx || typeof api.openClaimed !== "function") return false;
+  const sid = String(id);
+  let op = fx.opening.get(sid);
+  if (op && op.done) return false;
+  if (!op) {
+    if (!api.openClaimed(sid)) return false;
+    op = fx.opening.get(sid);
+  }
+  if (!op || op.done || op._card) return false;
+  op._card = true;
+  const prev = op.finish;
+  op.finish = () => {
+    try { if (prev) prev(); } catch (e) {}
+    try { show(); } catch (e) {}
+  };
+  return true;
+}
 function openFieldCache(id) {
   const cache = FIELD.caches.find((item) => item.id === id);
   if (!cache || state.claims["field-" + id] || spawnUsed(id) || cache.tour) return;
@@ -1086,19 +1129,16 @@ function openFieldCache(id) {
     else state.claims = { ...(state.claims || {}), ["field-" + id]: true };
   }
   if (cache.spawn) { const i = FIELD.caches.indexOf(cache); if (i >= 0) FIELD.caches.splice(i, 1); }
-  if (loot && state.sound !== false && window.LifeCraftSound) try { LifeCraftSound.play("loot"); } catch {}
-  // Defer the disk write so the loot burst stays smooth; still guarantee a save.
-  const persist = () => { try { save(); } catch (e) {} };
-  if (typeof requestIdleCallback === "function") requestIdleCallback(persist, { timeout: 1000 });
-  else setTimeout(persist, 750);
+  saveLootIdle();
+  dropClaimedMarker(id);
   const drop = result.success ? result.chest : null;
-  revealRitual(drop ? drop.name : cache.name, (drop && drop.img) || "assets/cache-burst.jpg", `+${quest.xp} XP · +${quest.coins} gold. ${drop ? esc(drop.name) + " · " + esc(drop.buff || "") : "A note."} The drop stays at or under your level.`, loot ? "LOOT CACHE" : "FIELD CACHE", quest.xp, drop && drop.rarity, drop && drop.text);
-  decorateDrop(drop);
-  // Drop only this claimed marker; avoid a full paintWorld() hitch.
-  try {
-    const btn = document.querySelector(`#world .marks .field-cache[data-id="${CSS.escape(String(id))}"]`);
-    if (btn) btn.remove();
-  } catch (e) {}
+  const show = () => {
+    revealRitual(drop ? drop.name : cache.name, (drop && drop.img) || "assets/cache-burst.jpg", `+${quest.xp} XP · +${quest.coins} gold. ${drop ? esc(drop.name) + " · " + esc(drop.buff || "") : "A note."} The drop stays at or under your level.`, loot ? "LOOT CACHE" : "FIELD CACHE", quest.xp, drop && drop.rarity, drop && drop.text);
+    decorateDrop(drop);
+  };
+  if (result.success && holdRevealForBurst(id, show)) return;
+  if (loot && state.sound !== false && window.LifeCraftSound) try { LifeCraftSound.play("loot"); } catch {}
+  show();
 }
 const abyssCache = new Map();
 function abyssTone(r, g, b, x, y) {

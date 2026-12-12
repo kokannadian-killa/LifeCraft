@@ -1,6 +1,6 @@
 # LifeCraft Helper Task Board
 
-**JackieSaid's Cursor queue (J1–J14) progress: 0 / 14 done** `░░░░░░░░░░░░░░░░░░░░` 0%
+**JackieSaid's Cursor queue (J1–J14) progress: 1 / 14 done** `█░░░░░░░░░░░░░░░░░░░` 7%
 
 > **AI agents: keep this file updated.** When an item's pull request is open, change `- [ ]` to `- [x]` and add `PR #<n>` and the date. Then update the progress line above: done count, bar (one `█` per 5%) and percent. Commit the file in the same PR as the fix.
 
@@ -54,7 +54,7 @@
 ## 🔴 Bugs & Speed: JackieSaid's Cursor queue (do these first, in order)
 
 - [ ] 🔴 **J1. Armoury sort without freezing.** Files: `gearui.js`. Compute each item's power delta once per render into a Map; make `wearOn` copy only `equipped`/`gearEquip`/runes instead of the whole save; sort on the cached numbers; a sort change re-renders only the inventory grid, not the app-wide `render()`. **Done when:** sorting 200 items stays under 50 ms, the page never freezes, and only the grid re-renders.
-- [ ] 🔴 **J2. Loot pickup without hitches or glitches.** Files: `worldfx.js`, `app.js` `openFieldCache` only. Keep a claimed chest in the scene until its burst ends (track the opening state in `syncBoxes`); play the animation now, save on idle (`requestIdleCallback`), show the reveal card after the burst, and update only the claimed marker instead of a full `paintWorld()`; swap chest art with a fade, not a rebuild; add about 3 m of hysteresis to the 25 m range check so "Walk closer" stops flickering. **Done when:** the chest stays until the burst ends, there is no full map repaint on pickup, and the save happens on idle.
+- [x] 🔴 **J2. Loot pickup without hitches or glitches.** Files: `worldfx.js`, `app.js` `openFieldCache` only. Keep a claimed chest in the scene until its burst ends (track the opening state in `syncBoxes`); play the animation now, save on idle (`requestIdleCallback`), show the reveal card after the burst, and update only the claimed marker instead of a full `paintWorld()`; swap chest art with a fade, not a rebuild; add about 3 m of hysteresis to the 25 m range check so "Walk closer" stops flickering. **Done when:** the chest stays until the burst ends, there is no full map repaint on pickup, and the save happens on idle. PR #17 (Dec 12, 2026).
 - [ ] 🔴 **J3. Battle screen patched in place (fixes glitchy battles).** Files: `battle.js` `paintBattle` only, `battle.css`. Build the battle screen once, then update HP bars, numbers, log and classes in place; move clip playback and turn timing to one `requestAnimationFrame` clock; queue one buffered tap instead of silently dropping taps; pause map intervals while in battle. **Respect the scope boundaries:** no changes to the battle-start rule, idle timer or combat maths. **Done when:** no animation restarts between turns, and taps during animations are queued, not lost.
 - [ ] 🟡 **J4. Defer normal maps and scripts.** Files: `terrain3d.js`, `index.html`. **Reserved for Lily's Cursor Cloud Agent (map-load speedups).** Don't start it.
 - [ ] 🟡 **J5. Lazy-load `battle.js`, `story.js`, `questguide.js`.** Files: `app.js`, `index.html`. **Reserved for Lily's Cursor Cloud Agent (map-load speedups).** Don't start it.

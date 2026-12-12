@@ -47,6 +47,21 @@ with serve(WEB) as port:
         lid = pg.evaluate("__lid")
         ok('chest: lid-open animation runs (3D lid or sprite opening clip)', lid is not None and lid > 0.05, [lid, pg.evaluate('__lidLog.slice(0,12)'), pg.evaluate('__ev.map(e=>e[0]+":"+(e[1]&&e[1].id))')])
         ok('chest: lifecraft:chestopened fired with rarity (no reward granted by map)', pg.evaluate("__ev.some(e=>e[0]==='chestopened'&&e[1].id==='tc-near'&&e[1].rarity==='epic')"), pg.evaluate("__ev"))
+        ok('chest: stays in the scene when the burst ends', pg.evaluate("__lcFx.chests.has('tc-near') && __lcFx.opening.has('tc-near')"))
+        # 3 m hysteresis: 26 m is out until the player has been inside 25 m, then 27 m still opens.
+        pg.evaluate("""(()=>{const me=stand(),k=1/111320,kl=1/(111320*Math.cos(me.lat*Math.PI/180));
+          window.__edgeAt=(dx,dy)=>({lat:me.lat+dy*k,lng:me.lng+dx*kl});
+          __testProps.chests.push(Object.assign({id:'tc-hyst',rarity:'common'}, __edgeAt(26,0)));})()""")
+        pg.wait_for_function("""()=>{const o=__lcFx.chests.get('tc-hyst'),me=__lcFx.R&&__lcFx.R.me;if(!o||!me)return false;const d=Math.hypot(o.x-me[0],o.y-me[1]);return d>25&&d<28}""", timeout=10000)
+        pg.evaluate("window.__ev=[];LifeCraftMap.openChest('tc-hyst')")
+        ok('hysteresis: 26 m rejects before entering 25 m', pg.evaluate("__ev.some(e=>e[0]==='toofar'&&e[1].id==='tc-hyst')&&!__lcFx.opening.has('tc-hyst')"))
+        pg.evaluate("__testProps.chests=__testProps.chests.map(c=>c.id==='tc-hyst'?Object.assign({},c,__edgeAt(20,0)):c)")
+        pg.wait_for_function("""()=>{const o=__lcFx.chests.get('tc-hyst'),me=__lcFx.R.me;if(!o||!o._near||!me)return false;return Math.hypot(o.x-me[0],o.y-me[1])<=25}""", timeout=10000)
+        pg.evaluate("__testProps.chests=__testProps.chests.map(c=>c.id==='tc-hyst'?Object.assign({},c,__edgeAt(27,0)):c)")
+        pg.wait_for_function("""()=>{const o=__lcFx.chests.get('tc-hyst'),me=__lcFx.R.me;if(!o||!o._near||!me)return false;const d=Math.hypot(o.x-me[0],o.y-me[1]);return d>25&&d<=28}""", timeout=10000)
+        pg.evaluate("window.__ev=[];LifeCraftMap.openChest('tc-hyst')")
+        ok('hysteresis: 27 m still opens after the player has been inside 25 m', pg.evaluate("__lcFx.opening.has('tc-hyst')&&!__ev.some(e=>e[0]==='toofar'&&e[1].id==='tc-hyst')"))
+        pg.evaluate("__lcFx.opening.delete('tc-hyst');__testProps.chests=__testProps.chests.filter(c=>c.id!=='tc-hyst')")
         pg.evaluate("LifeCraftMap.openChest('tk-near')"); pg.wait_for_function("__ev.some(e=>e[0]==='cacheopened')", timeout=30000, polling=300)
         ok('loot cache: lifecraft:cacheopened fired', pg.evaluate("__ev.some(e=>e[0]==='cacheopened'&&e[1].id==='tk-near')"))
         # ravens
