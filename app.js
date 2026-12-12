@@ -63,10 +63,20 @@ const SHARED = [
 
 // Dev mode: ?dev=1 turns it on (kept in localStorage), ?dev=0 turns it off.
 // While on, sensor/location/camera checks auto-pass and any quest can be recorded instantly.
+// Live (non-LC_DEV3) never honors the URL or leftover localStorage flags. Only a dev3 build
+// (window.LC_DEV3) or localhost (tests / local work) can open the console, badge, or cheats.
 const DEV_KEY = "lifecraft.dev";
-const DEV_UNLOCK = "lifecraft.devUnlocked"; // dev UI exists only after ?dev=1
-function devUnlocked() { try { return localStorage.getItem(DEV_UNLOCK) === "1"; } catch { return false; } }
+const DEV_UNLOCK = "lifecraft.devUnlocked"; // dev UI exists only after ?dev=1, and only when allowed
+function devConsoleAllowed() {
+  if (window.LC_DEV3 === true) return true;
+  try { return /^(localhost|127\.0\.0\.1)$/i.test(location.hostname); } catch (e) { return false; }
+}
+function devUnlocked() {
+  if (!devConsoleAllowed()) return false;
+  try { return localStorage.getItem(DEV_UNLOCK) === "1"; } catch { return false; }
+}
 let DEV = (() => {
+  if (!devConsoleAllowed()) return false;
   try {
     const q = new URLSearchParams(location.search).get("dev");
     if (q === "1") { localStorage.setItem(DEV_KEY, "1"); localStorage.setItem(DEV_UNLOCK, "1"); }
@@ -1763,6 +1773,15 @@ function setZoom(z) {
   paintWorld();
   geoKick();
 }
+// perf/smooth-play: one heading filter for both compass listeners. Phones fire orientation ~60 times a second with
+// +-1-3 deg of sensor noise; the raw value kept the chase camera chasing noise (a constant wobble) and the render loop
+// never rested. Low-pass it (circular) and only report a change once the smoothed heading moved more than a degree.
+function feedCompass(h) {
+  const prev = geo.compassRaw == null ? h : geo.compassRaw, d = ((h - prev + 540) % 360) - 180;
+  geo.compassRaw = (prev + d * 0.2 + 360) % 360;
+  if (geo.compass != null && Math.abs(((geo.compassRaw - geo.compass + 540) % 360) - 180) < 1) return false;
+  geo.compass = geo.compassRaw; return true;
+}
 function startHeading() {
   if (startHeading.bound || !window.DeviceOrientationEvent) return;
   // Only listen; iOS needs the compass button (a user gesture) to grant permission.
@@ -1771,7 +1790,7 @@ function startHeading() {
   const apply = (e) => {
     const h = typeof e.webkitCompassHeading === "number" ? e.webkitCompassHeading : (e.absolute && typeof e.alpha === "number" ? (360 - e.alpha) % 360 : null);
     if (h == null) return;
-    geo.compass = h; if (geo.third) geoKick();
+    if (feedCompass(h) && geo.third) geoKick();
   };
   window.addEventListener("deviceorientationabsolute", apply, true);
   window.addEventListener("deviceorientation", apply, true);
@@ -2538,13 +2557,17 @@ function askCompass() {
     if (askCompass.bound) return;
     askCompass.bound = true;
     const apply = (e) => {
-      const heading = typeof e.webkitCompassHeading === "number" ? e.webkitCompassHeading : (typeof e.alpha === "number" ? (360 - e.alpha + 360) % 360 : null);
+      // perf/smooth-play: only real compass headings. Android Chrome also fires plain "deviceorientation" with a RELATIVE
+      // alpha (absolute=false, arbitrary zero); taking it too made geo.compass flip between two headings every event,
+      // so the chase camera swung back and forth once the compass was turned on.
+      const heading = typeof e.webkitCompassHeading === "number" ? e.webkitCompassHeading : (typeof e.alpha === "number" && (e.absolute || e.type === "deviceorientationabsolute") ? (360 - e.alpha + 360) % 360 : null);
       if (heading == null) return;
-      geo.compass = heading; if (geo.third) geoKick();
+      if (!feedCompass(heading)) return; if (geo.third) geoKick();
+      const shown = geo.compass;
       const needle = document.querySelector(".nordic-compass .needle");
       const label = document.querySelector("[data-head]");
-      if (needle) needle.style.transform = "rotate(" + (-heading) + "deg)";
-      if (label) label.textContent = Math.round(heading) + "°";
+      if (needle) needle.style.transform = "rotate(" + (-shown) + "deg)";
+      if (label) label.textContent = Math.round(shown) + "°";
     };
     window.addEventListener("deviceorientationabsolute", apply, true);
     window.addEventListener("deviceorientation", apply, true);
@@ -3068,7 +3091,7 @@ function viewOptions() {
       <label class="toggle"><input type="checkbox" data-act="sensor-pref" data-id="camera" ${state.sensors && state.sensors.camera === "granted" ? "checked" : ""}> Allow camera</label>
       <p class="note">A place fix or a motion seal finishes a quest cache. The compass reads magnetic north. Declining either still leaves a manual record, and nothing already earned is taken back.</p>
       <div class="eyebrow">ACCOUNT TOOLS</div>
-      <div class="actions"><button class="ghost" data-act="preview">Preview the app</button><button class="ghost" data-act="export-save">Export save</button><button class="ghost" data-act="clear-sensors">Clear sensor grants</button><button class="ghost" data-act="new-game">New game</button><button class="ghost" data-act="reset">Reset this character</button>${devUnlocked() ? `<button class="ghost dev-opt" data-act="dev-toggle" aria-pressed="${DEV}">Dev mode: ${DEV ? "ON" : "off"}</button>` : ""}</div><p class="note privacy-note">Camera, location and motion are optional; declining never costs progress. Saves stay in this browser only. <a href="privacy.html" target="_blank" rel="noopener">Read the privacy note</a>.</p>
+      <div class="actions"><button class="ghost" data-act="preview">Preview the app</button><button class="ghost" data-act="export-save">Export save</button><button class="ghost" data-act="import-save">Import save</button><button class="ghost" data-act="clear-sensors">Clear sensor grants</button><button class="ghost" data-act="new-game">New game</button><button class="ghost" data-act="reset">Reset this character</button>${devUnlocked() ? `<button class="ghost dev-opt" data-act="dev-toggle" aria-pressed="${DEV}">Dev mode: ${DEV ? "ON" : "off"}</button>` : ""}</div><p class="note privacy-note">Camera, location and motion are optional; declining never costs progress. Saves stay in this browser only. <a href="privacy.html" target="_blank" rel="noopener">Read the privacy note</a>.</p>
       <p class="note">New game and Reset both clear this browser save and return you to character creation at level 0. Nothing is kept.</p>
       <p class="note">V1.0 Sanctum is local. A place fix, a motion seal, guilds, the market, and the map hordes are in this build. Cash checkout is not collected. Nothing already earned is taken back.</p>
     </section>`;
@@ -3143,6 +3166,53 @@ function reveal() {
     const wear = document.querySelector(".cutscene");
     if (wear) wear.insertAdjacentHTML("beforeend", `<button class="ghost" data-act="wear" data-id="${gear.id}">Dress the character</button>`);
   }
+}
+// Import check (adapted from Taskbot's QA dec5 patch): refuse anything that does not look like a save, coerce/clamp numbers,
+// and keep only well-typed fields, so load()'s demo-character fallback and tampered values never reach the real save.
+// Returns { data } (cleaned copy) or { why } (reason it was refused).
+const IMPORT_MAX_BYTES = 3e6;
+function sanitizeImport(d) {
+  if (!d || typeof d !== "object" || Array.isArray(d)) return { why: "not a save object" };
+  if (typeof d.name !== "string" || !d.name.trim()) return { why: "no character name" };
+  const out = {};
+  const num = (v, max, int) => { const n = typeof v === "string" && v.trim() !== "" ? Number(v) : v; if (typeof n !== "number" || !isFinite(n)) return null; const c = Math.min(max, Math.max(0, n)); return int ? Math.floor(c) : c; };
+  const level = num(d.level, 200, true);
+  if (level == null) return { why: "level is missing or not a number" };
+  out.name = d.name.trim().slice(0, 24); out.level = level;
+  for (const [k, max] of [["coins", 999999999], ["xp", 999999999], ["talents", 1000]]) if (d[k] != null) { const n = num(d[k], max, true); if (n == null) return { why: k + " is not a number" }; out[k] = n; }
+  if (d.className != null) { if (typeof d.className !== "string") return { why: "className is not text" }; out.className = d.className.slice(0, 40); }
+  for (const k of ["quests", "inventory", "owned", "runes", "trinkets", "questItems", "skills", "history", "friends"]) if (d[k] != null) {
+    if (!Array.isArray(d[k])) return { why: k + " is not a list" };
+    out[k] = d[k].slice(0, 5000).filter((x) => typeof x === "string" || (x && typeof x === "object" && !Array.isArray(x)));
+  }
+  for (const k of ["equipped", "claims", "talks", "sensors", "spawnsUsed", "potions"]) if (d[k] != null) {
+    if (typeof d[k] !== "object" || Array.isArray(d[k])) return { why: k + " is not an object" };
+    out[k] = d[k];
+  }
+  // everything else the game stores (gender, begun, toured, playerId, gearVer, prefs...) passes through only as a plain value
+  for (const k of Object.keys(d)) if (!(k in out) && k !== "__lastFix" && k !== "__proto__" && k !== "constructor" && (d[k] == null || ["string", "number", "boolean", "object"].includes(typeof d[k]))) out[k] = typeof d[k] === "number" && !isFinite(d[k]) ? 0 : d[k];
+  if (d.__lastFix && isFinite(d.__lastFix.lat) && isFinite(d.__lastFix.lng)) out.__lastFix = { lat: +d.__lastFix.lat, lng: +d.__lastFix.lng, t: +d.__lastFix.t || Date.now() };
+  return { data: out };
+}
+// One backup slot for the character an import replaces. Console: lcRestoreSave() swaps the backup back in (and reloads).
+window.lcRestoreSave = function () {
+  const b = localStorage.getItem(KEY + ".backup"); if (!b) return "no backup";
+  const cur = localStorage.getItem(KEY); localStorage.setItem(KEY, b); if (cur) localStorage.setItem(KEY + ".backup", cur);
+  state = load(); save(); setTimeout(() => location.reload(), 200); return "restored";
+};
+function askImport(text) {
+  if (text.length > IMPORT_MAX_BYTES) return toast("That file is too large to be a LifeCraft save.");
+  let parsed = null;
+  try { parsed = JSON.parse(text); } catch {}
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return toast("That file is not a LifeCraft save.");
+  const chk = sanitizeImport(parsed);
+  if (chk.why) return toast("That file is not a usable LifeCraft save (" + chk.why + ").");
+  const data = chk.data;
+  ui.pendingImport = data;
+  const modal = document.getElementById("modal");
+  modal.hidden = false;
+  const who = (d) => esc(d.name || "Traveler") + (d.className ? " the " + esc(d.className) : "") + ", level " + (Number(d.level) || 0);
+  modal.innerHTML = `<div class="cutscene"><div class="eyebrow">IMPORT SAVE</div><h2>Load ${who(data)}?</h2><p class="note">This replaces the character on this browser (${who(state)}). Export it first if you want to keep it.</p><div class="actions"><button class="ghost" data-act="close">Keep this character</button><button class="primary" data-act="confirm-import">Load the imported save</button></div></div>`;
 }
 function toast(text, undo) {
   const el = document.getElementById("toast");
@@ -3447,12 +3517,39 @@ function onClick(e) {
   }
   if (act === "preview") { window.open(location.href, "lifecraft-preview"); toast("Preview opened in a new window."); return; }
   if (act === "export-save") {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    // The last map fix rides along (it lives under its own key), so an import puts the character back where it stood.
+    const out = { ...state }; const fix = loadLastFix(); if (fix) out.__lastFix = fix;
+    const blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "lifecraft-save.json";
     a.click();
     return toast("Save exported. It stays on this device.");
+  }
+  // Import save (Ko: exported saves must upload back): read the file, check it, confirm, then write it and reload so
+  // load() and the gearVer migration treat it exactly like a stored save (old-format saves included).
+  if (act === "import-save") {
+    const input = document.createElement("input");
+    input.type = "file"; input.accept = "application/json,.json"; input.hidden = true;
+    input.addEventListener("change", () => { const f = input.files && input.files[0]; input.remove(); if (!f) return; if (f.size > IMPORT_MAX_BYTES) return toast("That file is too large to be a LifeCraft save."); f.text().then(askImport, () => toast("Could not read that file.")); });
+    document.body.appendChild(input); input.click();
+    return;
+  }
+  if (act === "confirm-import" && ui.pendingImport) {
+    const data = ui.pendingImport; ui.pendingImport = null;
+    const fix = data.__lastFix; delete data.__lastFix;
+    // keep the character being replaced (one backup slot; console: lcRestoreSave())
+    const prev = (() => { try { return localStorage.getItem(KEY); } catch { return null; } })();
+    try { if (prev) localStorage.setItem(KEY + ".backup", prev); } catch {}
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { return toast("Could not save on this browser. Your current character is unchanged."); }
+    // the beforeunload/visibilitychange save() writes `state` on the way out, so state must already be the import
+    const next = load();
+    if (next.name !== data.name || next.level !== data.level) { try { if (prev) localStorage.setItem(KEY, prev); else localStorage.removeItem(KEY); } catch {} return toast("That save could not be loaded. Your current character is unchanged."); }
+    state = next; migrateGear(state); save();
+    try { if (fix && isFinite(fix.lat) && isFinite(fix.lng)) localStorage.setItem(LASTFIX, JSON.stringify({ lat: +fix.lat, lng: +fix.lng, t: +fix.t || Date.now() })); } catch {}
+    toast("Save imported. Your old character is kept as a backup (console: lcRestoreSave()). Loading now.");
+    setTimeout(() => location.reload(), 400);
+    return;
   }
   if (act === "clear-sensors") {
     state.sensors = { place: null, motion: null, camera: null };

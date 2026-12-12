@@ -96,7 +96,7 @@ export function lutActive() { return !!(O.lut && O.lut.image && window.__lcLut !
 // Call instead of renderer.render(scene, cam). Returns false (caller renders directly) when no LUT is in play.
 export function post(renderer, scene, cam, frameMs) {
   if (!lutActive()) return false;
-  if (frameMs > 45) { P.slow = (P.slow || 0) + 1; if (P.slow > 30) { P.off = performance.now() + 10000; P.slow = 0; return false; } } else P.slow = 0; // over budget for ~30 frames: grade off for 10 s
+  if (frameMs > 45) { P.slow = (P.slow || 0) + 1; if (P.slow > 30) { P.trips = (P.trips || 0) + 1; P.off = P.trips >= 2 ? Infinity : performance.now() + 10000; P.slow = 0; return false; } } else P.slow = 0; // over budget for ~30 frames: grade off for 10 s; a second trip keeps it off for the session (perf/smooth-play: on a slow phone it popped on and off every ~10 s, a visible colour flicker)
   const sz = renderer.getDrawingBufferSize(new THREE.Vector2());
   if (!P.rt) {
     P.rt = new THREE.WebGLRenderTarget(sz.x, sz.y, { depthBuffer: true, stencilBuffer: false, samples: renderer.capabilities.isWebGL2 && renderer.getPixelRatio() < 1.4 ? 4 : 0 });
