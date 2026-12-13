@@ -156,7 +156,9 @@ function freshState(name, cls) {
     begun: true,
     toured: false,
     sensors: { place: null, motion: null, camera: null },
-    talks: {}
+    talks: {},
+    karma: 0,
+    act1: { v: 1, act: 1, karma: 0, kmTravelled: 0, started: false, firstPoi: null, quests: {}, counters: { chests: 0, defeats: 0, byKind: {} }, localOnly: true }
   };
 }
 function blankState() {
@@ -190,6 +192,20 @@ function load() {
     // Painted icons (ArtBot v44) replace the svgs; saves that stored the svg move to the webp (svg stays as the load-error fallback).
     [next.trinkets, next.inventory || [], next.questItems || []].forEach((list) => list.forEach((it) => { if (it && typeof it.img === "string") { const m = /^assets\/(charm-ward|way-token)\.svg$/.exec(it.img); if (m) it.img = "assets/" + m[1] + ".webp"; } }));
     next.talks = next.talks || {};
+    if (next.karma == null || !isFinite(Number(next.karma))) next.karma = 0;
+    else next.karma = Math.max(-100, Math.min(100, Math.round(Number(next.karma))));
+    if (!next.act1 || typeof next.act1 !== "object" || Array.isArray(next.act1)) {
+      next.act1 = { v: 1, act: 1, karma: next.karma, kmTravelled: 0, started: false, firstPoi: null, quests: {}, counters: { chests: 0, defeats: 0, byKind: {} }, localOnly: true };
+    } else {
+      const ak = Number(next.act1.karma);
+      next.act1.karma = next.karma;
+      if (isFinite(ak) && next.karma === 0 && ak !== 0) { next.karma = Math.max(-100, Math.min(100, Math.round(ak))); next.act1.karma = next.karma; }
+      next.act1.kmTravelled = Math.max(0, Number(next.act1.kmTravelled) || 0);
+      if (!next.act1.quests || typeof next.act1.quests !== "object") next.act1.quests = {};
+      next.act1.counters = next.act1.counters && typeof next.act1.counters === "object" ? next.act1.counters : { chests: 0, defeats: 0, byKind: {} };
+      next.act1.localOnly = true;
+    }
+    if (window.LifeCraftStoryEngine) LifeCraftStoryEngine.ensureAct(next);
     next.friends = next.friends || [];
     next.guildId = next.guildId || "";
     next.playerId = next.playerId || ("p" + Math.random().toString(36).slice(2, 8));
@@ -284,6 +300,7 @@ function render() {
   if (title) title.textContent = names[ui.view] || "";
   document.querySelectorAll("#dock button").forEach((b) => b.classList.toggle("on", ui.sheet ? b.dataset.id === ui.view : b.dataset.id === "map"));
   paintWorld();
+  if (window.LifeCraftStoryEngine) LifeCraftStoryEngine.applyLook(state);
 }
 function side() {
   const items = [
@@ -320,7 +337,7 @@ function mast() {
   const names = viewNames();
   const bar = xpProgress();
   const crumb = ui.sheet ? `Sanctum > <b>${names[ui.view] || "Sanctum"}</b>` : `<b>Map</b>`;
-  return `<div class="crumb">${crumb}</div><div class="hud"><span class="levelbar" title="${bar.into} / ${bar.nxt} XP"><b>Lv ${state.level}</b><span class="track"><i style="width:${bar.pct}%"></i></span><small>${bar.into}/${bar.nxt}</small></span><span>✦ ${wins()} wins recorded</span><span>◎ ${state.coins}</span><span id="saved">Saved</span></div>`;
+  return `<div class="crumb">${crumb}</div><div class="hud">${window.LifeCraftStoryEngine ? LifeCraftStoryEngine.meterHtml(state) : `<span id="karma-slot"></span>`}<span class="levelbar" title="${bar.into} / ${bar.nxt} XP"><b>Lv ${state.level}</b><span class="track"><i style="width:${bar.pct}%"></i></span><small>${bar.into}/${bar.nxt}</small></span><span>✦ ${wins()} wins recorded</span><span>◎ ${state.coins}</span><span id="saved">Saved</span></div>`;
 }
 const HERE = { lat: 53.46739, lng: -113.44159, label: "Mill Woods", accuracy: null }; // Lee Ridge Road NW, Mill Woods, Edmonton
 const world = { zoom: 16, panX: 0, panY: 0, follow: true, key: "", stand: null, gated: "" };
@@ -455,6 +472,7 @@ function buildNpc(spec) {
 }
 function npcById(id) { return NPCS.find((npc) => npc.id === id); }
 function openTalk(id) {
+  if (window.LifeCraftAct1Runtime && typeof LifeCraftAct1Runtime.openTalk === "function" && LifeCraftAct1Runtime.openTalk(id)) return;
   const npc = speakerById(id);
   if (!npc) return;
   state.talks = state.talks || {};
@@ -823,6 +841,8 @@ function speakerById(id) {
   if (!id) return null;
   const known = npcById(id) || FOLK.find((npc) => npc.id === id);
   if (known) return known;
+  const act1 = (window.__act1Npcs || []).find((n) => n.id === id) || (window.LifeCraftAct1 && (LifeCraftAct1.npcs || []).find((n) => n.id === id));
+  if (act1) return act1;
   if (String(id).indexOf("friend-") === 0) {
     const named = (state.friends || []).find((name) => "friend-" + personSlug(name) === id);
     if (named) return friendSpeaker(named);
@@ -837,7 +857,8 @@ function speakerById(id) {
 const HALL_ART = { warden: "assets/sprites/npcs/warden/thumb.webp", moss: "assets/sprites/npcs/moss/thumb.webp", brann: "assets/sprites/npcs/blacksmith/thumb.webp" };
 function hallArt(npc) { return (npc && HALL_ART[npc.id]) || (npc && npc.villager && VILLAGER_READY.has(npc.id) ? npc.villager : (npc && (npc.figure || npc.img)) || "assets/figure.jpg"); }
 function roster() {
-  return NPCS.concat(FOLK, (state.friends || []).map(friendSpeaker));
+  const extra = (window.__act1Npcs || []).filter((n) => !NPCS.some((x) => x.id === n.id) && !FOLK.some((x) => x.id === n.id));
+  return NPCS.concat(FOLK, extra, (state.friends || []).map(friendSpeaker));
 }
 const HALL = "lifecraft.commons";
 function hall() {
@@ -2565,7 +2586,7 @@ function paintMarks() {
   FIELD.caches.filter((c) => !state.claims["field-" + c.id] && !spawnUsed(c.id) && spawnVisible(c)).forEach((cache) => { const pt = project(cache.lat, cache.lng, z); icons.push({ kind: "cache", x: pt.x, y: pt.y, data: cache }); });
   FIELD.hordes.filter((h) => !state.claims["horde-" + h.id]).forEach((horde) => { const pt = project(horde.lat, horde.lng, z); icons.push({ kind: "horde", x: pt.x, y: pt.y, data: horde }); });
   (FIELD.life || []).forEach((mark) => { const pt = project(mark.lat, mark.lng, z); icons.push({ kind: "life", x: pt.x, y: pt.y, data: mark }); });
-  NPCS.forEach((npc) => { const pt = project(npc.lat, npc.lng, z); icons.push({ kind: "npc", x: pt.x, y: pt.y, data: npc }); });
+  NPCS.concat((window.__act1Npcs || []).filter((n) => !NPCS.some((x) => x.id === n.id))).forEach((npc) => { const pt = project(npc.lat, npc.lng, z); icons.push({ kind: "npc", x: pt.x, y: pt.y, data: npc }); });
   const spaced = spread(icons, minDist);
   const houses = spaced.filter((i) => i.kind === "house").map((i) => `<img class="cottage deep bb" alt="" ${asrc(i.i % 2 ? "assets/cottage-iron-cut.png" : "assets/cottage-ash-cut.png")} style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}">`).join("");
   const caches = spaced.filter((i) => i.kind === "cache").map((i) => `<button class="field-cache deep bb${i.data.loot ? " loot" : ""}${i.data.tour ? " tour" : ""}" data-act="field-cache" data-id="${i.data.id}" style="left:${i.x + ox}px;top:${i.y + oy}px;--s:${sc}"><i class="glow"></i><img ${asrc("assets/cache-deep-cut.png")} alt=""><small>${esc(i.data.name)}</small></button>`).join("");
@@ -3102,6 +3123,7 @@ function viewSanctum() {
         </div>
         ${nextMove()}
         ${window.LifeCraftStory ? LifeCraftStory.sanctumCard() : ""}
+        ${window.LifeCraftStoryEngine ? `<div class="sanctum-karma">${LifeCraftStoryEngine.meterHtml(state)}<p class="note">Good/Evil is flavour and lane gates only. It never takes XP, gold, levels, skills or gear.</p></div>` : ""}
       </div>
       <aside class="figure-card ${glow()}">
         <div class="vials"><b>WILLPOWER</b><b>FOCUS</b></div>
@@ -3130,6 +3152,7 @@ function viewSanctum() {
       <div class="filters">${["All", ...PILLARS].map((p) => `<button class="${ui.pillar === p ? "on" : ""}" data-act="pillar" data-id="${p}">${p}</button>`).join("")}</div>
       <div class="filters"><span class="tag">TYPE</span>${["All", "Daily", "Weekly", "Main", "Personal"].map((t) => `<button class="${ui.type === t ? "on" : ""}" data-act="type" data-id="${t}">${t}</button>`).join("")}<span class="tag">STATUS</span><button class="on">Active</button></div>
       <div class="quest-list">${shown.length ? shown.map(questCard).join("") : `<div class="empty"><strong>The board is clear.</strong><p>That is a win, not an empty score. Forge the next action that fits today, or leave it until you want one.</p></div>`}</div>
+      ${window.LifeCraftAct1Runtime && LifeCraftAct1Runtime.logHtml ? LifeCraftAct1Runtime.logHtml(state) : ""}
     </section>`;
 }
 function nextMove() {
@@ -3139,7 +3162,9 @@ function nextMove() {
 }
 function questCard(q) {
   const pinned = state.chosen === q.id;
-  return `<article class="quest ${q.pillar.toLowerCase()} ${pinned ? "pinned" : ""}"><div class="rail"></div><div class="q-body"><div class="tag">${q.pillar} · ${q.type}${q.effort ? " · " + q.effort : ""}${q.from ? " · " + esc(q.from) : ""}${pinned ? " · PINNED" : ""}</div><h3>${esc(q.title)}</h3><p>${esc(q.text)}</p><div class="q-pay"><b class="gold">+${q.xp} XP</b><b class="gold">+${q.coins || 0} gold</b><small>${q.reward === "Gold" ? "Gold-weighted" : "XP-weighted"} · Not today keeps both.</small></div></div><div class="actions"><button class="ghost" data-act="choose" data-id="${q.id}">${pinned ? "Pinned" : "Choose"}</button><button class="ghost" data-act="skip" data-id="${q.id}">Not today</button><button class="primary" data-act="seal" data-id="${q.id}">Seal cache</button></div></article>`;
+  const done = q.status === "done";
+  const storyTag = q.act1Id ? (q.storyKind === "main" ? " · Story" : " · Side") : "";
+  return `<article class="quest ${q.pillar.toLowerCase()} ${pinned ? "pinned" : ""} ${done ? "done" : ""}"><div class="rail"></div><div class="q-body"><div class="tag">${q.pillar} · ${q.type}${storyTag}${q.effort ? " · " + q.effort : ""}${q.from ? " · " + esc(q.from) : ""}${q.km ? " · " + q.km + " km" : ""}${pinned ? " · PINNED" : ""}${done ? " · DONE" : ""}</div><h3${done ? ' style="text-decoration:line-through"' : ""}>${esc(q.title)}</h3><p>${esc(q.text)}</p><div class="q-pay"><b class="gold">+${q.xp} XP</b><b class="gold">+${q.coins || 0} gold</b><small>${q.reward === "Gold" ? "Gold-weighted" : "XP-weighted"} · Not today keeps both.${q.localOnly ? " · Local-only." : ""}</small></div></div><div class="actions"><button class="ghost" data-act="choose" data-id="${q.id}">${pinned ? "Pinned" : "Choose"}</button><button class="ghost" data-act="skip" data-id="${q.id}">Not today</button><button class="primary" data-act="seal" data-id="${q.id}">Seal cache</button></div></article>`;
 }
 function classTree() { return TREES[state.className] || TREES.Necromancer; }
 
@@ -3198,6 +3223,7 @@ function viewProfile() {
   return `<section class="panel compact-head"><div class="eyebrow">THE PLAYER</div><h2>Profile</h2></section>
     <div class="profile-grid">
       <section class="identity panel"><div class="eyebrow">PATHFINDER PROFILE</div><div class="who"><img class="char-portrait profile-portrait" data-cls="${esc(state.className || "")}" ${deferSrc(portrait())} alt="${esc(state.className || "")} figure"><div class="lvl">${initials(state.name)}</div><div><strong>${esc(state.name)}</strong><br><span>Level ${state.level} ${esc(state.title)} · built through real actions</span></div></div>
+        ${window.LifeCraftStoryEngine ? `<div class="sanctum-karma">${LifeCraftStoryEngine.meterHtml(state)}</div>` : ""}
         <div class="counts"><div><strong>${state.history.length}</strong><span>CLEARED</span></div><div><strong>${wins()}</strong><span>MOMENTUM</span></div><div><strong>${state.skills.length}</strong><span>SKILLS</span></div></div></section>
       <section class="panel"><div class="eyebrow">YOUR BALANCE</div><div class="balance">${PILLARS.map((p) => `<article><header><span>${p}</span></header><strong>${counts[p] || 0}</strong><span class="tag">quests cleared</span><i style="width:${Math.min(100, (counts[p] || 0) * 30)}%;background:var(--${p.toLowerCase()})"></i></article>`).join("")}</div></section>
     </div>
@@ -3313,6 +3339,16 @@ function sanitizeImport(d) {
   if (level == null) return { why: "level is missing or not a number" };
   out.name = d.name.trim().slice(0, 24); out.level = level;
   for (const [k, max] of [["coins", 999999999], ["xp", 999999999], ["talents", 1000]]) if (d[k] != null) { const n = num(d[k], max, true); if (n == null) return { why: k + " is not a number" }; out[k] = n; }
+  if (d.karma != null) {
+    const kn = typeof d.karma === "string" && d.karma.trim() !== "" ? Number(d.karma) : d.karma;
+    if (typeof kn !== "number" || !isFinite(kn)) return { why: "karma is not a number" };
+    out.karma = Math.max(-100, Math.min(100, Math.round(kn)));
+  }
+  if (d.act1 != null) {
+    if (typeof d.act1 !== "object" || Array.isArray(d.act1)) return { why: "act1 is not an object" };
+    out.act1 = window.LifeCraftStoryEngine ? LifeCraftStoryEngine.sanitizeAct(d.act1) : d.act1;
+    if (out.karma == null && out.act1 && isFinite(out.act1.karma)) out.karma = out.act1.karma;
+  }
   if (d.className != null) { if (typeof d.className !== "string") return { why: "className is not text" }; out.className = d.className.slice(0, 40); }
   for (const k of ["quests", "inventory", "owned", "runes", "trinkets", "questItems", "skills", "history", "friends"]) if (d[k] != null) {
     if (!Array.isArray(d[k])) return { why: k + " is not a list" };

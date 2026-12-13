@@ -647,6 +647,7 @@ window.LifeCraftStory = (function () {
     navItems: [["chronicle", "Chronicle", "Your life story"], ["hall", "Hall of Deeds", "Relics of finished chapters"]],
     icons: { chronicle: "❦", hall: "♜", book: "❧" },
     sanctumCard: sanctumCard, npcAside: npcAside,
+    acts: {},
     placeVisit: placeVisit, // map hook: LifeCraftStory.placeVisit({ lat, lng, tags?, name?, feature? })
     openInterview: openInterview, startChapter: startChapter, markEra: markEra, importLegend: importLegend, exportLegend: exportLegend, legendOf: legendOf,
     checkQuiet: checkQuiet, openHomecoming: openHomecoming, dev: dev, drawCard: drawCard, now: now,

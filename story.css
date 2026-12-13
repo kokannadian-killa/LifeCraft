@@ -62,3 +62,58 @@ body.era-iron .main::after { background: rgba(110,130,150,0.16); }
   .book .no-print { display: none !important; }
   .book::before, .book::after { display: none !important; }
 }
+
+/* Act 1 Good/Evil meter (HUD + Sanctum). Compact, safe-area, does not cover map controls. */
+.karma-meter { position: relative; flex: 0 0 auto; min-width: 88px; max-width: 140px; gap: 4px !important; padding: 4px 8px !important; }
+.karma-meter .karma-label { font: 700 10px/1 Outfit, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #f6e7b2; }
+.karma-track { display: block; position: relative; width: 92px; height: 8px; border-radius: 99px; overflow: visible;
+  background: linear-gradient(90deg, #7a1a12 0%, #c45a2a 28%, #c9a24a 50%, #e8d48a 72%, #f6e7b2 100%);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,0.45); }
+.karma-fill { display: none; }
+.karma-mark { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
+  background: #fff8e4; border: 1px solid #1a1208; box-shadow: 0 0 6px rgba(246,231,178,0.8); transition: left 0.45s ease; }
+.karma-pulse { position: absolute; right: 4px; top: -10px; font: 700 11px Outfit, sans-serif; color: #f6e7b2; pointer-events: none; }
+.karma-pulse.on { animation: karma-pop 0.8s ease; }
+@keyframes karma-pop { from { opacity: 1; transform: translateY(4px); } to { opacity: 0; transform: translateY(-10px); } }
+html[data-karma-motion="reduce"] .karma-mark { transition: none; }
+html[data-karma-motion="reduce"] .karma-pulse.on { animation: none; }
+@media (max-width: 980px) {
+  .karma-meter { min-width: 72px; max-width: 110px; }
+  .karma-track { width: 72px; height: 7px; }
+}
+.act1-log { list-style: none; padding: 0; margin: 0 0 12px; }
+.act1-log li { padding: 6px 0; border-bottom: 1px solid rgba(138,112,68,0.35); font-size: 14px; }
+.act1-log li.done { text-decoration: line-through; opacity: 0.72; }
+.act1-dialogue { max-width: min(440px, calc(100vw - 24px)); overflow-wrap: anywhere; }
+.act1-dialogue .note, .act1-dialogue .stake { overflow-wrap: anywhere; }
+.sanctum-karma { margin: 10px 0 0; }
+
+/* Fable-style look: CSS filters/overlays only. Tiny particle via pseudo. */
+html[data-karma-stage="kind"] .hero-fig, html[data-karma-stage="kind"] .player-pin img.fig, html[data-karma-stage="kind"] .char-portrait {
+  filter: brightness(1.08) saturate(1.05) drop-shadow(0 0 8px rgba(246,231,178,0.45)); }
+html[data-karma-stage="good"] .hero-fig, html[data-karma-stage="good"] .player-pin img.fig, html[data-karma-stage="good"] .char-portrait {
+  filter: brightness(1.14) saturate(1.08) drop-shadow(0 0 12px rgba(246,231,178,0.7)); }
+html[data-karma-stage="saintly"] .hero-fig, html[data-karma-stage="saintly"] .player-pin img.fig, html[data-karma-stage="saintly"] .char-portrait {
+  filter: brightness(1.22) saturate(1.12) drop-shadow(0 0 16px rgba(255,236,180,0.9)); }
+html[data-karma-stage="shady"] .hero-fig, html[data-karma-stage="shady"] .player-pin img.fig, html[data-karma-stage="shady"] .char-portrait {
+  filter: brightness(0.92) saturate(0.9) drop-shadow(0 0 8px rgba(80,20,12,0.5)); }
+html[data-karma-stage="wicked"] .hero-fig, html[data-karma-stage="wicked"] .player-pin img.fig, html[data-karma-stage="wicked"] .char-portrait {
+  filter: brightness(0.82) saturate(0.85) contrast(1.08) drop-shadow(0 0 10px rgba(160,24,12,0.7)); }
+html[data-karma-stage="villainous"] .hero-fig, html[data-karma-stage="villainous"] .player-pin img.fig, html[data-karma-stage="villainous"] .char-portrait {
+  filter: brightness(0.72) saturate(0.8) contrast(1.12) drop-shadow(0 0 14px rgba(180,16,8,0.85)); }
+html[data-karma-eyes="red"] .hero3d::after, html[data-karma-eyes="ember"] .hero3d::after,
+html[data-karma-eyes="red"] .player-pin.char::after, html[data-karma-eyes="ember"] .player-pin.char::after {
+  content: ""; position: absolute; left: 50%; top: 28%; width: 28%; height: 8%; transform: translateX(-50%);
+  background: radial-gradient(circle, #ff6a3a 0%, transparent 70%); pointer-events: none; mix-blend-mode: screen; opacity: 0.85; }
+html[data-karma-aura="gold-strong"] .hero3d::before, html[data-karma-aura="gold"] .hero3d::before,
+html[data-karma-aura="ember-strong"] .hero3d::before, html[data-karma-aura="ember"] .hero3d::before {
+  content: ""; position: absolute; inset: -8% -12% -4%; border-radius: 50%; pointer-events: none; z-index: -1; }
+html[data-karma-aura="gold-strong"] .hero3d::before, html[data-karma-aura="gold"] .hero3d::before {
+  box-shadow: 0 0 18px 6px rgba(246,231,178,0.35); }
+html[data-karma-aura="ember-strong"] .hero3d::before, html[data-karma-aura="ember"] .hero3d::before {
+  box-shadow: 0 0 18px 6px rgba(160,24,12,0.4); }
+html[data-karma-outline="halo"] .char-portrait, html[data-karma-outline="soft-halo"] .char-portrait {
+  box-shadow: 0 0 16px rgba(246,231,178,0.45); }
+html[data-karma-outline="shadow"] .char-portrait, html[data-karma-outline="shadow-strong"] .char-portrait,
+html[data-karma-outline="shadow-soft"] .char-portrait { box-shadow: 0 0 16px rgba(40,8,8,0.55); }
+html[data-karma-motion="reduce"] .hero3d::before, html[data-karma-motion="reduce"] .hero3d::after { animation: none !important; }
