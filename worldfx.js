@@ -622,17 +622,43 @@ function theme(level) {
   const hemi = R.scene.children.find((o) => o.isHemisphereLight); if (hemi) { hemi.color.setHex(th[2]); hemi.groundColor.setHex(th[3]); }
 }
 
+function startHordeTap(id) {
+  if (!id) return;
+  emit("hordetapped", { id });
+  const go = window.requestBattle || window.openBattle;
+  if (typeof go === "function") try { go(id); } catch {}
+}
+function nearestHordeTapEl(e, radius) {
+  const L = F.taps; if (!L || !e) return null;
+  const x = e.clientX, y = e.clientY;
+  let best = null, bestD = radius == null ? 56 : radius;
+  for (const b of L.querySelectorAll(".fx-tap.fx-horde")) {
+    if (b.hidden || b.classList.contains("occluded")) continue;
+    const r = b.getBoundingClientRect();
+    if (r.width < 2 && r.height < 2) continue;
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const inside = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+    const d = inside ? 0 : Math.hypot(x - cx, y - cy);
+    if (d <= bestD) { bestD = d; best = b; }
+  }
+  return best;
+}
 // ---------- tap layer (DOM buttons over 3D things; hidden when occluded or out of view) ----------
 function tapLayer() {
   const host = F.s.canvas && F.s.canvas.parentElement; if (!host) return null;
   if (F.taps && F.taps.isConnected) return F.taps;
   const d = document.createElement("div"); d.className = "fx-taps"; host.appendChild(d); F.taps = d;
   d.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-fx]")) {
+      const near = nearestHordeTapEl(e, 56);
+      if (near) { e.stopPropagation(); e.preventDefault(); startHordeTap(near.dataset.id); }
+      return;
+    }
     const b = e.target.closest("[data-fx]"); if (!b) return; e.stopPropagation(); e.preventDefault();
     const kind = b.dataset.fx, id = b.dataset.id;
     if (kind === "chest") { const o = F.chests.get(id); if (o) openBox(o); }
     else if (kind === "cache") { const o = F.caches.get(id); if (o) openBox(o); }
-    else if (kind === "horde") { emit("hordetapped", { id }); const go = window.requestBattle || window.openBattle; if (typeof go === "function") try { go(id); } catch {} }
+    else if (kind === "horde") { startHordeTap(id); }
     else if (kind === "raven") ravenMenu(id, b);
     else if (kind === "raven-feed") { closeMenu(); feedRaven(id); }
     else if (kind === "raven-scout") { closeMenu(); scoutRaven(id); }
@@ -665,6 +691,7 @@ function paintTaps(occludedAt) {
     const k = kind + ":" + o.id; keep.add(k);
     let b = L.querySelector(`[data-k="${CSS.escape(k)}"]`);
     if (!b) { b = document.createElement("button"); b.type = "button"; b.dataset.k = k; b.dataset.fx = kind; b.dataset.id = o.id; b.className = "fx-tap fx-" + kind; /* fx- prefix: a global .cache panel style would paint parchment */ b.innerHTML = `<small>${kind === "chest" ? (o.rarity[0].toUpperCase() + o.rarity.slice(1)) + " chest" : kind === "cache" ? "Loot cache" : kind === "raven" ? "Raven" : "Horde"}</small>`; L.appendChild(b); }
+    if (kind === "horde") { b.style.width = "112px"; b.style.height = "120px"; b.style.margin = "-100px 0 0 -56px"; }
     const p = F.stage ? null : screenOf(o.x, o.y, z);
     const occ = !!(p && !(kind === "raven" && o.z > 2) && occludedAt(o.x, o.y, z + 0.3));
     b.hidden = !p; b.classList.toggle("occluded", occ); b.dataset.tag = tag;

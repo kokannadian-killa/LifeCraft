@@ -21,7 +21,7 @@ const HORDE_CONFIG = {
   edgeRadius: 400,           // radius passed to edgePoints
   revalidateSafeRange: 120,  // on map-data ready, don't relocate hordes this close to the player
   seed: null, seedKey: "lifecraft.hordeSeed", // optional saved seed reproduces layouts
-  triggerRange: 10,          // tap-to-engage within this (must stay < spawnMin so spawns never ambush)
+  triggerRange: 10,          // unused for taps (any visible horde tap starts a fight); kept < spawnMin so walk-in never ambushes
   levelOffsets: [-3, -2, -1, 0, 0, 1, 2, 3, 4], // picked uniformly, added to player level
   wanderMs: 6 * 60 * 1000,   // timer: one untouched horde (out of sight range) relocates
   wanderSafeRange: 150,      // never relocate a horde the player is standing near
@@ -802,18 +802,12 @@ function openBattle(id) {
   fanfare("gate");
   if (!tutorialSeen()) openTutorial(0);
 }
-// Map taps and the 3D horde tag come through here. Walk-in proximity no longer auto-opens
-// (checkHorde is approach-only). A tap from across the map must not start a fight.
+// Map taps, 3D horde tags, overhead/minimap markers come through here. Walk-in proximity
+// never auto-opens (checkHorde is approach-only). A tap on a visible horde always starts the fight.
 function requestBattle(id) {
   initHordes();
   const horde = (FIELD.hordes || []).find((item) => item.id === id);
   if (!horde) return false;
-  const need = HORDE_CONFIG.triggerRange;
-  const d = meters(stand(), horde);
-  if (d >= need) {
-    if (typeof toast === "function") toast("Walk closer: " + Math.max(1, Math.round(d - need)) + " m more to fight. Leaving them costs nothing.");
-    return false;
-  }
   openBattle(id);
   return true;
 }
@@ -1610,4 +1604,4 @@ function lordDeath(b, done) {
   setTimeout(finish, rm ? 2500 : 4500); // safety: never strand the player
   return true;
 }
-window.LCBattle = { lordDeath, playBillboard, loadSheet, BESTIARY_LORE, bestiaryState, bestiaryEntries, openBestiary, finalCreatureName, markSeen, loadStalkerFrames, _stalkerArt: STALKER_ART, _lordArt: LORD_ART, loadLordManifest, STALKERS, STALKER_CFG, stalkerStats, newStalkerBattle, stalkerTick, stalkerAmbush, openStalker, pickStalker, eligibleStalkers, inHours, scareLevel, uneaseLevel, stalkerArt, _stalk: STALK, shadowState, activeGate, shadowGateApply, shadowRelease, newShadowBattle, openShadow, shadowTaunt, lordOf, lordArt, bossWinsState, openStats, recordFight, battleStatsState, openTutorial, closeTutorial, tutorialSeen, TUTORIAL, weeklyBoss, isoWeek, ensureBoss, bossBeaten, uiArt, spriteSheet, rollGear, randomizeDrop, equippedRolls, rarityClass, decorateReveal, RARITY_ORDER, atkCurve, defCurve, typicalGear, battleStats, gearBonus, HAPTICS, get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes };
+window.LCBattle = { lordDeath, playBillboard, loadSheet, BESTIARY_LORE, bestiaryState, bestiaryEntries, openBestiary, finalCreatureName, markSeen, loadStalkerFrames, _stalkerArt: STALKER_ART, _lordArt: LORD_ART, loadLordManifest, STALKERS, STALKER_CFG, stalkerStats, newStalkerBattle, stalkerTick, stalkerAmbush, openStalker, pickStalker, eligibleStalkers, inHours, scareLevel, uneaseLevel, stalkerArt, _stalk: STALK, shadowState, activeGate, shadowGateApply, shadowRelease, newShadowBattle, openShadow, shadowTaunt, lordOf, lordArt, bossWinsState, openStats, recordFight, battleStatsState, openTutorial, closeTutorial, tutorialSeen, TUTORIAL, weeklyBoss, isoWeek, ensureBoss, bossBeaten, uiArt, spriteSheet, rollGear, randomizeDrop, equippedRolls, rarityClass, decorateReveal, RARITY_ORDER, atkCurve, defCurve, typicalGear, battleStats, gearBonus, HAPTICS, get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes, requestBattle, openBattle, checkHorde };

@@ -1893,7 +1893,7 @@ function buildSprites(el) {
   if (!layer) return;
   const src = [...el.querySelectorAll(".marks .bb:not([data-pin])")];
   layer.innerHTML = "";
-  src.forEach((m) => { const c = m.cloneNode(true); c.classList.remove("bb"); c.classList.add("sprite"); c.style.left = "0px"; c.style.top = "0px"; c._gx = parseFloat(m.style.left) || 0; c._gy = parseFloat(m.style.top) || 0; spotFor(c); layer.appendChild(c); });
+  src.forEach((m) => { const c = m.cloneNode(true); c.classList.remove("bb"); c.classList.add("sprite"); c.style.left = "0px"; c.style.top = "0px"; if (c.classList.contains("horde")) { c.style.minWidth = "72px"; c.style.minHeight = "96px"; c.style.padding = "16px"; } c._gx = parseFloat(m.style.left) || 0; c._gy = parseFloat(m.style.top) || 0; spotFor(c); layer.appendChild(c); });
   buildSprites.ver = realm.ver;
 }
 // Villagers never stand inside a house or a pond in the close view: move them to the street edge.
@@ -2625,7 +2625,11 @@ function bindWorld(el) {
   const end = (e) => {
     pts.delete(e.pointerId);
     if (pts.size < 2) pinch = null;
-    if (drag && !dragged && !e.target.closest("button, a, input")) tapMap(e);
+    if (drag && !dragged && !e.target.closest("button, a, input")) {
+      const hid = nearestHordeTap(e);
+      if (hid) engageHorde(hid);
+      else tapMap(e);
+    }
     drag = null;
   };
   el.addEventListener("pointerup", end);
@@ -2634,6 +2638,33 @@ function bindWorld(el) {
 }
 // Tap anywhere on the map. Free/dev mode: walk there. Live GPS: mark a destination
 // and draw the path; the real position still drives the character.
+function engageHorde(id) {
+  if (!id) return false;
+  if (typeof requestBattle === "function") return requestBattle(id);
+  if (typeof openBattle === "function") { openBattle(id); return true; }
+  return false;
+}
+const HORDE_TAP_PX = 56;
+function nearestHordeTap(e, radius) {
+  if (!e) return null;
+  radius = radius == null ? HORDE_TAP_PX : radius;
+  const x = e.clientX, y = e.clientY;
+  let best = null, bestD = radius;
+  const consider = (el, id) => {
+    if (!el || !id || el.hidden || el.classList.contains("occluded") || el.classList.contains("fx-owned")) return;
+    if (el.style && el.style.display === "none") return;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 && r.height < 2) return;
+    const vis = typeof getComputedStyle === "function" ? getComputedStyle(el) : null;
+    if (vis && (vis.visibility === "hidden" || vis.pointerEvents === "none")) return;
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const inside = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+    const d = inside ? 0 : Math.hypot(x - cx, y - cy);
+    if (d <= bestD) { bestD = d; best = id; }
+  };
+  document.querySelectorAll("#world .fx-tap.fx-horde, #world .sprites .sprite.horde, #world .marks .horde").forEach((el) => consider(el, el.dataset && el.dataset.id));
+  return best;
+}
 function tapMap(e) {
   const el = document.getElementById("world");
   const rect = el.getBoundingClientRect();
@@ -3414,7 +3445,7 @@ function onClick(e) {
       toast(mark.note + " +8 XP. Skipping it would have kept the same worth.");
     } else toast(mark.note);
   }
-  if (act === "horde") { if (typeof requestBattle === "function") requestBattle(id); else openBattle(id); return; }
+  if (act === "horde") { engageHorde(id); return; }
   if (act === "field-cache") { if (!state.toured) { toast("A real cache pays. This touch only shows the motion."); return advanceTour("lens"); } openFieldCache(id); }
   if (act === "strike") strike();
   if (act === "guard") guardTurn();

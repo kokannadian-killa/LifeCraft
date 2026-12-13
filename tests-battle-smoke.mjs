@@ -41,7 +41,7 @@ const ctx = {
   console,
   CombatSim,
   HORDE_CONFIG: undefined,
-  state: { className: "Barbarian", gender: "male", level: 5, skills: [], hp: 80, coins: 10, potions: { heal: 1, fury: 0 }, claims: {}, battleStats: { wins: 0 } },
+  state: { className: "Barbarian", gender: "male", level: 5, skills: [], hp: 80, coins: 10, potions: { heal: 1, fury: 0 }, claims: {}, battleStats: { wins: 0 }, battleTutorial: 1 },
   FIELD: { hordes: [{ id: "h1", name: "Ash Walkers", count: 4, img: "assets/horde-ash.png", level: 5, kind: "ash_walkers", hordeId: "ash_walkers", lat: 53.46, lng: -113.45 }], caches: [] },
   world: { gated: "" },
   geo: {},
@@ -92,6 +92,7 @@ vm.runInNewContext(fs.readFileSync(path.join(root, "battle.js"), "utf8") + "\n;t
 if (ctx.LCBattle && ctx.LCBattle.HORDE_CONFIG) ctx.LCBattle.HORDE_CONFIG.idleMs = 1e9;
 ok("LCBattle exports HORDE_CONFIG", !!(ctx.LCBattle && ctx.LCBattle.HORDE_CONFIG));
 ok("HORDE_CONFIG.triggerRange is 10 m", ctx.LCBattle.HORDE_CONFIG.triggerRange === 10);
+ok("LCBattle exports requestBattle", typeof ctx.LCBattle.requestBattle === "function");
 ok("newBattle inits busy/queued", ctx.LCBattle.newBattle(ctx.FIELD.hordes[0], 5, 0).busy === false);
 
 let openErr = null;
@@ -115,6 +116,28 @@ ok("first strike marks playerAttacked", !!(fight && fight.playerAttacked));
 ok("foe HP dropped after strike", !!(fight && fight.foe < foe0), fight && ("foe " + fight.foe + " from " + foe0));
 ok("log updated after strike", !!(fight && fight.log && fight.log !== log0), fight && fight.log);
 ok("second paint after strike has damage/log", /You land a blow|CRITICAL/.test(modal.innerHTML) || /data-you-hp/.test(modal.innerHTML));
+
+if (ctx.LCBattle && ctx.LCBattle.HORDE_CONFIG) ctx.LCBattle.HORDE_CONFIG.idleMs = 1e9;
+if (typeof ctx.initHordes === "function") ctx.initHordes.done = true;
+const toasts = [];
+ctx.toast = (t) => toasts.push(String(t));
+ctx.meters = () => 200;
+ctx.__setBattle(null);
+modal.hidden = true;
+modal.innerHTML = "";
+const farTap = ctx.LCBattle.requestBattle("h1");
+const farFight = ctx.__getBattle && ctx.__getBattle();
+ok("horde tap from 200 m starts a battle", farTap === true && !!(farFight && farFight.id === "h1"), farTap + " " + (farFight && farFight.id));
+ok("far tap does not toast Walk closer", !toasts.some((t) => /Walk closer/.test(t)), toasts.join(" | "));
+ok("far tap paints battle UI", modal.hidden === false && /data-act="strike"/.test(modal.innerHTML));
+ok("first-attack-only after far tap", !!(farFight && farFight.playerAttacked === false));
+
+ctx.__setBattle(null);
+modal.hidden = true;
+modal.innerHTML = "";
+ctx.meters = () => 2;
+ctx.LCBattle.checkHorde();
+ok("proximity alone does not start a battle", ctx.__getBattle() == null && modal.hidden === true);
 
 if (ctx.LCBattle && ctx.LCBattle.HORDE_CONFIG) ctx.LCBattle.HORDE_CONFIG.idleMs = 1e9;
 console.log(pass + "/" + (pass + fail) + " passed");

@@ -173,7 +173,15 @@
     const t = e.target;
     const tr = t.closest("[data-qg-track]"); if (tr) { track(tr.dataset.qgTrack); return; }
     if (t.closest("[data-qg-collapse]")) { QG.collapsed = !QG.collapsed; try { localStorage.setItem("lifecraft.qgCollapsed", QG.collapsed ? "1" : "0"); } catch (x) {} paintTracker(); return; }
-    if (t.closest("[data-qg-mini]")) { try { setZoom(geo.third ? 16 : 18); } catch (x) {} return; }
+    if (t.closest("[data-qg-mini]")) {
+      const hid = pickMiniHorde(e);
+      if (hid) {
+        try { if (typeof requestBattle === "function") requestBattle(hid); else if (typeof openBattle === "function") openBattle(hid); } catch (x) {}
+        return;
+      }
+      try { setZoom(geo.third ? 16 : 18); } catch (x) {}
+      return;
+    }
     const rec = t.closest("[data-qg-seal]"); if (rec) { try { openSeal(rec.dataset.qgSeal); } catch (x) {} return; }
   }
   function paintTracker() {
@@ -377,6 +385,19 @@
     g.setLineDash([]);
   }
   function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
+  function pickMiniHorde(e) {
+    const list = QG.miniHordes || [], cv = QG.mini;
+    if (!e || !cv || !list.length) return null;
+    const box = cv.getBoundingClientRect();
+    if (!box.width || !box.height) return null;
+    const x = (e.clientX - box.left) * (cv.width / box.width), y = (e.clientY - box.top) * (cv.height / box.height);
+    let best = null, bestD = 22;
+    for (const h of list) {
+      const d = Math.hypot(x - h.x, y - h.y);
+      if (d <= bestD) { bestD = d; best = h.id; }
+    }
+    return best;
+  }
   function drawMini(qs, cam) {
     const cv = QG.mini; if (!cv) return;
     const now = performance.now(); if (now - (QG.miniAt || 0) < 180) return; QG.miniAt = now;
@@ -398,6 +419,18 @@
     }
     const tq = trackedQuest(qs);
     if (tq && QG.path) { g.strokeStyle = hexA(color(tq).base, 0.95); g.lineWidth = 2.5; g.setLineDash([4, 4]); g.beginPath(); QG.path.pts.forEach((p, j) => { const [x, y] = xy(p); j ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.setLineDash([]); }
+    const hs = [];
+    try {
+      (typeof FIELD !== "undefined" && FIELD.hordes ? FIELD.hordes : []).forEach((h) => {
+        if (!h || (typeof state !== "undefined" && state.claims && state.claims["horde-" + h.id])) return;
+        let [x, y] = xy(h); const dx = x - R, dy = y - R, Lh = Math.hypot(dx, dy), maxH = R - 8;
+        if (Lh > maxH) { x = R + dx / Lh * maxH; y = R + dy / Lh * maxH; }
+        g.fillStyle = "#c42828"; g.strokeStyle = "rgba(0,0,0,0.8)"; g.lineWidth = 1.2;
+        g.beginPath(); g.arc(x, y, 5.5, 0, Math.PI * 2); g.fill(); g.stroke();
+        hs.push({ id: h.id, x, y });
+      });
+    } catch (err) {}
+    QG.miniHordes = hs;
     qs.forEach((q, i) => {
       if (!q.spot) return; let [x, y] = xy(q.spot); const dx = x - R, dy = y - R, L = Math.hypot(dx, dy), max = R - 10;
       const out = L > max; if (out) { x = R + dx / L * max; y = R + dy / L * max; }
