@@ -195,7 +195,7 @@ const RUN = {
   lantern() { // a cursed lantern drifts away at walking pace; chase it (within 6 m) or tap it close
     const c = ctx(), S = sh(), root = billboardOr("lantern", 0.6, () => { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.4), S.ember)); const l = new THREE.PointLight(0xffa040, 18, 12, 1.5); g.add(l); return g; });
     let [x, y] = c.ahead(14, 3); const dir = [c.f[0], c.f[1]];
-    return { root, x, y, dur: 60, shift(dx, dy) { x += dx; y += dy; }, big: false, scareAt: -1, loot: true, chase: 6, tap: 25,
+    return { root, x, y, dur: 60, shift(dx, dy) { x += dx; y += dy; }, big: false, scareAt: -1, loot: true, chase: 6, tap: 50,
       tick(e, k, ev) { const d = Math.hypot(x - H.R.me[0], y - H.R.me[1]); const sp = d < 20 ? 1.1 : 0.2; x += dir[0] * sp * H.dt + Math.sin(e * 0.7) * 0.02; y += dir[1] * sp * H.dt + Math.cos(e * 0.6) * 0.02; ev.x = x; ev.y = y; root.position.set(x, y, 1.6 + Math.sin(e * 2) * 0.3); } };
   },
   mimic() { // a chest waits ahead; walk within 5 m and it snaps (then it can be looted)
@@ -258,7 +258,7 @@ export function claim(id, how) {
 function tapFor(ev) {
   const layer = document.querySelector("#world .fx-taps") || document.getElementById("world"); if (!layer) return;
   const b = document.createElement("button"); b.className = "fx-tap haunt-tap"; b.type = "button"; b.textContent = { lantern: "Cursed lantern", wisp: "Wisp trail", mimic: "Mimic", ravens: "Dropped trinket", rider: "Rider's toll", pumpjack: "Oil-black relic" }[ev.type] || "Haunt";
-  b.dataset.haunt = ev.id; b.addEventListener("click", (e) => { e.stopPropagation(); emit("haunttap", { id: ev.id, type: ev.type, lootable: !!ev.lootable, pos: posOf(ev.x, ev.y) }); const d = Math.hypot(ev.x - H.R.me[0], ev.y - H.R.me[1]); if (d <= (ev.tap || 25)) claim(ev.id, "tap"); else emit("toofar", { id: ev.id, kind: "haunt", meters: Math.round(d), need: ev.tap || 25 }); });
+  b.dataset.haunt = ev.id; b.addEventListener("click", (e) => { e.stopPropagation(); emit("haunttap", { id: ev.id, type: ev.type, lootable: !!ev.lootable, pos: posOf(ev.x, ev.y) }); const d = Math.hypot(ev.x - H.R.me[0], ev.y - H.R.me[1]); const need = ev.tap || 50; if (d <= need) claim(ev.id, "tap"); else emit("toofar", { id: ev.id, kind: "haunt", meters: Math.round(d), need }); });
   b.style.visibility = "hidden"; layer.appendChild(b); ev.btn = b;
 }
 const V = new THREE.Vector3();
@@ -288,6 +288,10 @@ export function update(R, s, dt, cam) {
     try { ev.tick && ev.tick(e, k, ev); } catch (err) { console.warn("haunt", ev.type, err); finish(ev); continue; }
     if (ev.scareAt > 0 && !ev.scared && k >= ev.scareAt) { ev.scared = true; scare(TYPES[ev.type].big ? 0.9 : (ev.soft || 0.4)); }
     if (ev.lootable && ev.chase && !ev.claimed && Math.hypot(ev.x - R.me[0], ev.y - R.me[1]) < ev.chase) claim(ev.id, "chase");
+    if (ev.lootable && !ev.claimed && !ev.needSnap && now - (H.autoPickAt || 0) >= 500) {
+      const d = Math.hypot(ev.x - R.me[0], ev.y - R.me[1]);
+      if (d <= 50 && claim(ev.id, "reach")) H.autoPickAt = now;
+    }
     paintTap(ev);
     if (k >= 1 && !ev.claimed) finish(ev);
   }

@@ -11,7 +11,7 @@ import { mergeGeometries } from "./vendor/BufferGeometryUtils.js";
 import { manifest as spriteManifest, hordeCreature, makeBillboard, setDemo, sprites, peek, hordeNames, freeTree, packText, packTexture } from "./sprites25d.js";
 
 export const CFG = {
-  chestRange: 25, cacheRange: 18, cacheRevealedRange: 25, ravenFeedRange: 30, ravenScoutRange: 60, scoutRadius: 250,
+  chestRange: 50, cacheRange: 50, cacheRevealedRange: 50, ravenFeedRange: 30, ravenScoutRange: 60, scoutRadius: 250,
   cacheSpotRange: 25,  // an unrevealed loot cache stays subtle; inside this range a rune pulse shows
   hordeNear: 110, hordeAnimated: 3, maxCreatures: 3, chestDraw: 140, ravenDraw: 230,
   rarity: { common: 0x9c9890, uncommon: 0x9c9890, rare: 0x2f6bff, epic: 0x9b4dff, legendary: 0xffb020 }, // r8 (Ko): grey, blue, purple, gold
@@ -281,6 +281,30 @@ function withinReach(o, need) {
   if (d <= need) { o._near = true; return { ok: true, d, need }; }
   return { ok: false, d, need };
 }
+function pickupBlocked() {
+  if (F.stage) return true;
+  if (F.opening.size) return true;
+  try { if (typeof battle !== "undefined" && battle) return true; } catch {}
+  const m = typeof document !== "undefined" && document.getElementById("modal");
+  if (m && !m.hidden && m.childElementCount) return true;
+  return false;
+}
+function autoPickupBoxes() {
+  const now = performance.now();
+  if (now - (F.autoPickAt || 0) < 500) return;
+  if (pickupBlocked()) return;
+  F.autoPickAt = now;
+  const need = Math.max(CFG.chestRange, CFG.cacheRange, CFG.cacheRevealedRange);
+  let best = null, bestD = need;
+  const consider = (o) => {
+    if (!o || F.opening.has(o.id)) return;
+    const d = distMe(o);
+    if (d <= need && d <= bestD) { best = o; bestD = d; }
+  };
+  for (const o of F.chests.values()) consider(o);
+  for (const o of F.caches.values()) consider(o);
+  if (best) openBox(best);
+}
 function openBox(o) {
   if (F.opening.has(o.id)) return;
   const need = o.kind === "cache" ? (F.revealed.has(o.id) ? CFG.cacheRevealedRange : CFG.cacheRange) : CFG.chestRange;
@@ -291,7 +315,7 @@ function openBox(o) {
     const detail = { id: o.id, kind: o.kind, rarity: o.rarity, lat: o.lat, lng: o.lng, meters: Math.round(d), revealed: F.revealed.has(o.id) };
     const e = emit(o.kind === "cache" ? "cacheopened" : "chestopened", detail);
     // Legacy bridge until reward listeners take over: an un-prevented chest event falls back to app.js openFieldCache.
-    if (o.kind === "chest" && !e.defaultPrevented && typeof window.openFieldCache === "function") try { window.openFieldCache(o.id); } catch {}
+    if (!e.defaultPrevented && typeof window.openFieldCache === "function") try { window.openFieldCache(o.id); } catch {}
     setTimeout(() => F.opening.delete(o.id), 2500);
   } });
   try { window.LifeCraftSound && window.LifeCraftSound.play && window.LifeCraftSound.play("loot"); } catch {}
@@ -668,6 +692,7 @@ export function update(R, s, dt) {
   if (F.stage) stageTick(F.stage);
   GLINT.value = F.t; if (BEAM.strip) BEAM.strip.offset.x = (Math.floor(F.t * 16) % 8) / 8; tickBursts(dt); tickFx(dt); tickFlash();
   if (!F.tapAt || performance.now() - F.tapAt > 90) { F.tapAt = performance.now(); if (occFn) paintTaps(occFn); }
+  autoPickupBoxes();
   R.stats.fx = { chests: F.chests.size, caches: F.caches.size, hordes: F.hordes.size, ravens: F.ravens.size, revealed: F.revealed.size, staged: !!F.stage, art: art.ready, failed: art.failed.length, sprites: { defs: sprites.defs.size, tex: sprites.tex.size, phone: sprites.phone, disposed: sprites.disposed, chests: [...F.chests.values(), ...F.caches.values()].filter((o) => o.v.sp).length, ravens: [...F.ravens.values()].filter((o) => o.m.sp).length, hordes: [...F.hordes.values()].filter((o) => o.crs.some((c) => c.sprite)).length, hero: !!(F.stage && F.stage.heroSp) } };
   R.stats.fxOwned = [...F.owned];
 }

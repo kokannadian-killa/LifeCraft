@@ -1100,6 +1100,27 @@ function openFieldCache(id) {
     if (btn) btn.remove();
   } catch (e) {}
 }
+window.openFieldCache = openFieldCache;
+function autoPickupFieldCaches() {
+  const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+  if (now - (autoPickupFieldCaches.at || 0) < 500) return;
+  if (typeof battle !== "undefined" && battle) return;
+  try { if (window.__lcFx && __lcFx.opening && __lcFx.opening.size) return; } catch (e) {}
+  try { if (window.__lcFxApi && __lcFxApi.staged && __lcFxApi.staged()) return; } catch (e) {}
+  const m = document.getElementById("modal");
+  if (m && !m.hidden && m.childElementCount) return;
+  if (state && state.toured === false) return;
+  autoPickupFieldCaches.at = now;
+  const me = typeof stand === "function" ? stand() : null;
+  if (!me) return;
+  let best = null, bestD = 50;
+  for (const c of (FIELD.caches || [])) {
+    if (!c || c.tour || (state.claims && state.claims["field-" + c.id]) || (typeof spawnUsed === "function" && spawnUsed(c.id))) continue;
+    const d = meters(me, c);
+    if (d <= 50 && d < bestD) { best = c; bestD = d; }
+  }
+  if (best) openFieldCache(best.id);
+}
 const abyssCache = new Map();
 function abyssTone(r, g, b, x, y) {
   const n = ((x * 13 + y * 7) % 17) - 8;
@@ -1775,7 +1796,7 @@ function geoFrame(t) {
   let diff = ((wantBearing - geo.bearing + 540) % 360) - 180;
   if (Math.abs(diff) > 0.3) { geo.bearing += diff * Math.min(1, dt / 220); busy = true; } else geo.bearing = wantBearing;
   applyCamera();
-  if (t - geo.lastCheck > 350) { geo.lastCheck = t; checkHordeGraced(); checkStartle(); }
+  if (t - geo.lastCheck > 350) { geo.lastCheck = t; checkHordeGraced(); checkStartle(); try { autoPickupFieldCaches(); } catch (e) {} }
   if (busy) geo.raf = requestAnimationFrame(geoFrame);
   // Ambient 3D life (hordes idling, ravens, battle stage, chest reveals): keep drawing, capped at ~30 fps for phones.
   else fxAmbient();
