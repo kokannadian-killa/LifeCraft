@@ -2,3 +2,88 @@ shots/
 fixtures
 __pycache__/
 test-output/
+
+# ============================================================
+# Added 2026-12-17: secrets, OS/editor junk, logs and stack rules
+# (existing project rules above are preserved unchanged)
+# ============================================================
+
+# --- Secrets & credentials (never commit) ---
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+keystore.properties
+signing.properties
+local.properties
+secrets/
+.secrets/
+*.secret
+credentials.json
+credentials*.json
+service-account*.json
+*_rsa
+*_ed25519
+.netrc
+
+# --- OS / editor junk ---
+.DS_Store
+.AppleDouble
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+.#*
+\#*\#
+
+# --- Logs & temp files ---
+*.log
+logs/
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+tmp/
+temp/
+.cache/
+
+# --- Python ---
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# --- Node / JS / TS ---
+node_modules/
+dist/
+.vite/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Web build output ---
+.wrangler/
+
+# Keep intentionally tracked log files visible
+!assets/3d-archive/v4-v6_template/template/out/bone_file_grunt.log
+!tools/perf/results/nothrottle.log
