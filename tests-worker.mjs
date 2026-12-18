@@ -1,8 +1,15 @@
 // Unit tests for web/_worker.js (Node 20, no deps).
 import fs from "fs";
-const W = await import((process.env.WEB || "./web") + "/_worker.js");
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+// J19: resolve _worker.js next to this test (web/) or under ./web from the repo root, whatever the working directory.
+const { existsSync } = fs;
+const here = new URL(".", import.meta.url);
+const workerUrl = process.env.WEB ? pathToFileURL(path.resolve(process.cwd(), process.env.WEB, "_worker.js"))
+  : existsSync(new URL("./_worker.js", here)) ? new URL("./_worker.js", here) : new URL("./web/_worker.js", here);
+const W = await import(workerUrl.href);
 const { default: worker, handleOsm, snapCell, MIRRORS, realmQuery, realmCellBox } = W;
-const raw = fs.readFileSync("fixtures/overpass-leeridge.json", "utf8");
+const raw = fs.readFileSync(existsSync("fixtures/overpass-leeridge.json") ? "fixtures/overpass-leeridge.json" : new URL("../fixtures/overpass-leeridge.json", here), "utf8");
 let pass = 0, fail = 0;
 const ok = (name, cond, info = "") => { cond ? pass++ : fail++; console.log((cond ? "PASS " : "FAIL ") + name + (info ? "  " + info : "")); };
 class MemCache { constructor() { this.m = new Map(); } async match(req) { const r = this.m.get(req.url); return r ? r.clone() : undefined; } async put(req, res) { this.m.set(req.url, res.clone()); } }

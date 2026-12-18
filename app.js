@@ -2647,9 +2647,9 @@ function bindWorld(el) {
     pts.delete(e.pointerId);
     if (pts.size < 2) pinch = null;
     if (drag && !dragged && !e.target.closest("button, a, input")) {
-      const hid = nearestHordeTap(e);
-      if (hid) engageHorde(hid);
-      else tapMap(e);
+      // J16 (Ko, Dec 13): only a direct tap on a horde sprite/button or its red mini-map dot starts a battle.
+      // Horde sprites/buttons handle their own taps; a ground tap here always walks.
+      tapMap(e);
     }
     drag = null;
   };
@@ -3448,7 +3448,7 @@ function onClick(e) {
   if (act === "sensor-yes") { state.sensors[id] = "granted"; save(); document.getElementById("modal").hidden = true; if (askSensor.pending) askSensor.pending(true); return; }
   if (act === "sensor-no") { state.sensors[id] = "declined"; save(); document.getElementById("modal").hidden = true; if (askSensor.pending) askSensor.pending(false); return; }
   if (act === "tour-next") return openTour(Number(id));
-  if (act === "tour-skip") { state.toured = true; save(); document.getElementById("modal").hidden = true; const cb = document.getElementById("coach"); if (cb) cb.hidden = true; return render(); }
+  if (act === "tour-skip") { state.toured = true; act1TourDone(); save(); document.getElementById("modal").hidden = true; const cb = document.getElementById("coach"); if (cb) cb.hidden = true; return render(); }
   if (act === "close") {
     const modal = document.getElementById("modal");
     modal.hidden = true;
@@ -3868,10 +3868,12 @@ function openCreate() {
   if (d.gender) { modal.querySelector("input[name=gender]").value = d.gender; const g = modal.querySelector(`[data-act=pick-gender][data-id="${d.gender}"]`); if (g) g.classList.add("on"); }
   if (d.className) { modal.querySelector("input[name=className]").value = d.className; const c = modal.querySelector(`.class-card[data-id="${d.className}"]`); if (c) c.classList.add("on"); }
 }
+// J15: Act 1 only starts once the tour is done; tell it the tour just ended (ready() is idempotent).
+function act1TourDone() { try { window.dispatchEvent(new Event("lifecraft:tour-done")); } catch (e) {} }
 function openTour(step) {
   tourStep = step || 0;
   const card = TOUR[tourStep];
-  if (!card) { state.toured = true; save(); const m = document.getElementById("modal"); m.hidden = true; m.innerHTML = ""; return render(); }
+  if (!card) { state.toured = true; act1TourDone(); save(); const m = document.getElementById("modal"); m.hidden = true; m.innerHTML = ""; return render(); }
   ui.view = card.view;
   sheetOpen(card.need !== "lens");
   render();

@@ -24,9 +24,9 @@
   }
 
   var npcs = [
-    { id: "warden", name: "Warden Ash", role: "Quest giver", lane: "good", art: "assets/npc-warden.webp", token: "Road chalk",
+    { id: "alden", name: "Alden Reed", role: "Quest giver", lane: "good", art: "assets/npc-warden.webp", token: "Road chalk",
       dialogue: {
-        good: L("Hey, traveler. I'm Warden Ash. I look after the roads, the lights... and the GOSSIP. Mostly the gossip.",
+        good: L("Hey, traveler. I'm Alden Reed. I look after the roads, the lights... and the GOSSIP. Mostly the gossip.",
           "Got a job for you. Walk a road you already know. ANY safe route. ANY speed. Slowly counts. Dramatically... also counts.",
           "Good. It's on your board. No deadline. The road isn't going anywhere... believe me, I've CHECKED.",
           "No walk today? Fair. Roads are patient. Nothing lost, nothing owed. Go put your feet up, traveler.",
@@ -48,7 +48,7 @@
             goodbye: "Back already? Your road's right where you left it." })
       }
     },
-    { id: "sera", name: "Sera Voss", role: "Mentor and guide", lane: "good", art: "assets/npc-sera.webp", token: "Hearth ember",
+    { id: "maren", name: "Maren Quill", role: "Mentor and guide", lane: "good", art: "assets/npc-sera.webp", token: "Hearth ember",
       dialogue: {
         good: L("Come in, come in. Sit. The fire's lit and the tea is... mostly tea.",
           "Tell me about one kind thing you saw someone do. Say it once, out loud or on a page. Nobody has to answer.",
@@ -73,7 +73,7 @@
             goodbye: "You're back! Your seat's still warm. I may have sat in it. Briefly." })
       }
     },
-    { id: "brann", name: "Brann Hale", role: "Gear vendor (blacksmith)", lane: "good", art: "assets/npc-brann.webp", token: "Warm rivet",
+    { id: "dorran", name: "Dorran Pike", role: "Gear vendor (blacksmith)", lane: "good", art: "assets/npc-brann.webp", token: "Warm rivet",
       dialogue: {
         good: L("Hey. Forge is hot. Don't touch anything glowing. That's the whole safety talk.",
           "Make one small thing. A note. A sketch. A meal. A mend. Ugly's fine. FINISHED is the point.",
@@ -298,17 +298,17 @@
       objective: { type: "reach", radiusM: 80 },
       next: "g-m2",
       choices: [ch("g-m1-go", "I'll walk there (any safe pace)", 8, "accept"), ch("g-m1-skip", "Not today — nothing lost", 0, "decline")] }),
-    Q({ id: "g-m2", title: "Walk the road you already know", kind: "main", lane: "good", npc: "warden", km: 9, pillar: "Body", xp: 55, coins: 14, karma: 8,
+    Q({ id: "g-m2", title: "Walk the road you already know", kind: "main", lane: "good", npc: "alden", km: 9, pillar: "Body", xp: 55, coins: 14, karma: 8,
       text: "Any safe route you already know. Any speed. Slowly counts. Dramatically also counts.",
       objective: { type: "manual" },
       next: "g-m3",
       choices: [ch("g-m2-go", "Put it on my board", 6, "accept"), ch("g-m2-skip", "Roads are patient", 0, "decline")] }),
-    Q({ id: "g-m3", title: "Name one kindness", kind: "main", lane: "good", npc: "sera", km: 6.5, pillar: "Connect", xp: 50, coins: 12, karma: 10,
-      text: "Tell Sera about one kind thing you saw. Say it out loud or on a page. Nobody has to answer.",
+    Q({ id: "g-m3", title: "Name one kindness", kind: "main", lane: "good", npc: "maren", km: 6.5, pillar: "Connect", xp: 50, coins: 12, karma: 10,
+      text: "Tell Maren about one kind thing you saw. Say it out loud or on a page. Nobody has to answer.",
       objective: { type: "manual" },
       next: "g-m4",
       choices: [ch("g-m3-kind", "I'll name a kindness", 10, "accept"), ch("g-m3-sit", "I'll just sit by the fire", 4, "accept"), ch("g-m3-skip", "Not today", 0, "decline")] }),
-    Q({ id: "g-m4", title: "Shape one rough thing", kind: "main", lane: "good", npc: "brann", km: 8, pillar: "Skills", xp: 55, coins: 14, karma: 6,
+    Q({ id: "g-m4", title: "Shape one rough thing", kind: "main", lane: "good", npc: "dorran", km: 8, pillar: "Skills", xp: 55, coins: 14, karma: 6,
       text: "Make one small thing: a note, a sketch, a meal, a mend. Ugly is fine. Finished is the point.",
       objective: { type: "manual" },
       next: "g-m5",
@@ -353,7 +353,7 @@
       objective: { type: "talk", npc: "ixara" },
       choices: [ch("e-m6-burn", "Approach. Do not kneel", -12, "accept"), ch("e-m6-wait", "Intermission. Nothing lost", 0, "decline")] }),
 
-    Q({ id: "g-s1", title: "Open three caches", kind: "side", lane: "good", npc: "warden", km: 2, pillar: "Skills", xp: 35, coins: 10, karma: 3,
+    Q({ id: "g-s1", title: "Open three caches", kind: "side", lane: "good", npc: "alden", km: 2, pillar: "Skills", xp: 35, coins: 10, karma: 3,
       text: "Gold chests are good. Open three when you like. Skipping keeps the same worth.",
       objective: { type: "chests", n: 3 },
       choices: [ch("g-s1-go", "I'll look for chests", 3, "accept"), ch("g-s1-skip", "Not today", 0, "decline")] }),
@@ -365,11 +365,11 @@
       text: "Talk to Pennywhistle. Jokes in the news; safety and saves stay straight. Local-only crier.",
       objective: { type: "talk", npc: "pennywhistle" },
       choices: [ch("g-s3-go", "Heeeear yeee", 1, "accept"), ch("g-s3-skip", "I'll linger later", 0, "decline")] }),
-    Q({ id: "g-s4", title: "Sit with no task", kind: "side", lane: "good", npc: "sera", km: 1, pillar: "Mind", xp: 30, coins: 8, karma: 8,
-      text: "Sit with Sera. No list. Rest counts. Use I did it · record when you have.",
+    Q({ id: "g-s4", title: "Sit with no task", kind: "side", lane: "good", npc: "maren", km: 1, pillar: "Mind", xp: 30, coins: 8, karma: 8,
+      text: "Sit with Maren. No list. Rest counts. Use I did it · record when you have.",
       objective: { type: "manual" },
       choices: [ch("g-s4-go", "I'll sit", 8, "accept"), ch("g-s4-skip", "The fire will be here", 0, "decline")] }),
-    Q({ id: "g-s5", title: "Find a named hall or library", kind: "side", lane: "good", npc: "brann", km: 3, pillar: "Mind", xp: 35, coins: 10, karma: 4,
+    Q({ id: "g-s5", title: "Find a named hall or library", kind: "side", lane: "good", npc: "dorran", km: 3, pillar: "Mind", xp: 35, coins: 10, karma: 4,
       text: "Reach a library, school or hall on the map, or the Broken Village lantern if none is near.",
       objective: { type: "reach", radiusM: 80 },
       choices: [ch("g-s5-go", "I'll find the hall", 4, "accept"), ch("g-s5-skip", "Another night", 0, "decline")] }),
@@ -550,6 +550,7 @@
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
     else setTimeout(ready, 0);
     g.addEventListener("lifecraft:intro-done", function () { setTimeout(ready, 400); });
+    g.addEventListener("lifecraft:tour-done", function () { setTimeout(ready, 0); });
   }
 
   if (typeof module !== "undefined" && module.exports) module.exports = pack;
@@ -558,5 +559,5 @@
     g.LifeCraftStory.acts = g.LifeCraftStory.acts || {};
     g.LifeCraftStory.acts[1] = pack;
   }
-  try { boot(); } catch (x) {}
+  try { boot(); } catch (x) { try { console.error("Act1 boot failed", x); } catch (y) {} }
 })(typeof globalThis !== "undefined" ? globalThis : this);

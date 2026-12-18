@@ -649,11 +649,8 @@ function tapLayer() {
   if (F.taps && F.taps.isConnected) return F.taps;
   const d = document.createElement("div"); d.className = "fx-taps"; host.appendChild(d); F.taps = d;
   d.addEventListener("click", (e) => {
-    if (!e.target.closest("[data-fx]")) {
-      const near = nearestHordeTapEl(e, 56);
-      if (near) { e.stopPropagation(); e.preventDefault(); startHordeTap(near.dataset.id); }
-      return;
-    }
+    // J16 (Ko, Dec 13): no near-tap fallback; only a direct tap on the horde's own tap button starts a battle.
+    if (!e.target.closest("[data-fx]")) return;
     const b = e.target.closest("[data-fx]"); if (!b) return; e.stopPropagation(); e.preventDefault();
     const kind = b.dataset.fx, id = b.dataset.id;
     if (kind === "chest") { const o = F.chests.get(id); if (o) openBox(o); }

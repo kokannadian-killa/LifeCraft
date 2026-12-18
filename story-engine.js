@@ -208,6 +208,8 @@
   function visibleQuest(q, lane, karma) {
     if (!q) return false;
     var k = clampKarma(karma);
+    // J20 (Ko, Dec 13): main-lane story quests show at any karma; the +/-20 gate is only for optional (side) content.
+    if (q.kind === "main") return true;
     if (q.lane === "good" && k < LANE_GOOD) return false;
     if (q.lane === "evil" && k > LANE_EVIL) return false;
     if (q.lane === "both" || q.lane === "shared") return true;
@@ -216,10 +218,7 @@
   }
   function visibleNpc(npc, karma) {
     if (!npc) return false;
-    var k = clampKarma(karma);
-    if (npc.lane === "both" || npc.lane === "shared") return true;
-    if (npc.lane === "good") return k >= LANE_GOOD;
-    if (npc.lane === "evil") return k <= LANE_EVIL;
+    // J20 (Ko, Dec 13): main-lane story NPCs are visible at any karma. Optional side content stays gated in visibleQuest.
     return true;
   }
 

@@ -43,8 +43,8 @@ pack.quests.forEach((q) => {
   (q.choices || []).forEach((c) => ok(q.id + " " + c.id + " integer karma", Number.isInteger(c.karma)));
 });
 
-const wardenG = E.dialogueFor(E.npcById(pack, "warden"), "good").offer;
-const wardenE = E.dialogueFor(E.npcById(pack, "warden"), "evil").offer;
+const wardenG = E.dialogueFor(E.npcById(pack, "alden"), "good").offer;
+const wardenE = E.dialogueFor(E.npcById(pack, "alden"), "evil").offer;
 ok("warden dialogue differs by lane", wardenG !== wardenE && /Walk a road/i.test(wardenG));
 
 const vexaG = E.dialogueFor(E.npcById(pack, "vexa"), "good").greeting;
@@ -95,13 +95,93 @@ const u3 = fresh();
 E.startAct(u3, pack, { here, pois: [], gpsOff: true });
 ok("start with no POI still labels a landmark", u3.act1.firstPoi && u3.act1.firstPoi.fallback);
 
-ok("gating hides evil mains at karma 0", E.visibleQuest(E.questById(pack, "e-m2"), "both", 0) === false);
+ok("J20: evil mains visible at karma 0 (main quests show at any karma)", E.visibleQuest(E.questById(pack, "e-m2"), "both", 0) === true);
 ok("gating shows good mains at +20", E.visibleQuest(E.questById(pack, "g-m2"), "good", 20) === true);
 ok("shared quest visible at 0", E.visibleQuest(E.questById(pack, "g-s3"), "both", 0) === true);
 
 const srcEngine = await import("node:fs").then((fs) => fs.readFileSync(new URL("./story-engine.js", import.meta.url), "utf8"));
 const srcPack = await import("node:fs").then((fs) => fs.readFileSync(new URL("./story-act1.js", import.meta.url), "utf8"));
 ok("no speechSynthesis / Audio() for NPCs", !/speechSynthesis/.test(srcEngine + srcPack) && !/\bnew Audio\b/.test(srcEngine + srcPack) && !/LifeCraftSound/.test(srcPack));
+
+// ---- Wave 1 debug fixes (J15, J16, J17, J18, J20) ----
+{
+  const fs = await import("node:fs");
+  const vm = await import("node:vm");
+  const src = (f) => fs.readFileSync(new URL(f, import.meta.url), "utf8");
+  // J20: main quests + main-lane NPCs visible at neutral karma; optional side content still gated at +/-20.
+  for (const k of [-100, -20, -19, 0, 19, 20, 100]) {
+    const lane = E.laneFromKarma(k);
+    const mains = pack.quests.filter((q) => q.kind === "main");
+    ok("J20 main quests visible at karma " + k, mains.every((q) => E.visibleQuest(q, lane, k)), "n=" + mains.length);
+    ok("J20 all story NPCs visible at karma " + k, pack.npcs.every((n) => E.visibleNpc(n, k)));
+  }
+  const goodSide = pack.quests.filter((q) => q.kind !== "main" && q.lane === "good");
+  const evilSide = pack.quests.filter((q) => q.kind !== "main" && q.lane === "evil");
+  ok("J20 optional good side quests hidden below +20", goodSide.length > 0 && goodSide.every((q) => !E.visibleQuest(q, "both", 0) && !E.visibleQuest(q, "both", 19)));
+  ok("J20 optional good side quests shown at +20", goodSide.every((q) => E.visibleQuest(q, "good", 20)));
+  ok("J20 optional evil side quests hidden above -20", evilSide.length > 0 && evilSide.every((q) => !E.visibleQuest(q, "both", 0) && !E.visibleQuest(q, "both", -19)));
+  ok("J20 optional evil side quests shown at -20", evilSide.every((q) => E.visibleQuest(q, "evil", -20)));
+  const u0 = fresh(); E.startAct(u0, pack, { here, pois: [], gpsOff: true });
+  const placed0 = E.placeNpcs(pack, here, 0).map((n) => n.id);
+  ok("J20 karma 0 places both lanes' story NPCs", ["alden", "maren", "dorran", "tamsin", "malvane", "vexa", "ixara", "pennywhistle"].every((id) => placed0.includes(id)), placed0.join(","));
+  const log0 = E.logModel(u0, pack);
+  ok("J20 karma 0 story log lists main quests", log0.groups.story.length >= 1, "story=" + log0.groups.story.length);
+
+  // J17: story NPCs are different people from the old villagers.
+  const appSrc = src("./app.js");
+  const ids = pack.npcs.map((n) => n.id), names = pack.npcs.map((n) => n.name);
+  ok("J17 story ids alden/maren/dorran replace warden/sera/brann", ["alden", "maren", "dorran"].every((i) => ids.includes(i)) && !["warden", "sera", "brann"].some((i) => ids.includes(i)));
+  ok("J17 story names differ from old villagers", !["Warden Ash", "Sera Voss", "Brann Hale"].some((n) => names.includes(n)) && ["warden", "sera", "brann"].every((i) => new RegExp('id: "' + i + '"').test(appSrc)));
+  ok("J17 old villager ids are unknown to Act 1 (openTalk falls through)", ["warden", "sera", "brann"].every((i) => !E.npcById(pack, i)));
+  ok("J17 no leftover old names in story text", !/Warden Ash|Sera\b|Brann\b/.test(src("./story-act1.js")));
+
+  // J18: boot errors are logged, not swallowed.
+  const a1 = src("./story-act1.js");
+  ok("J18 boot catch logs the error", /try \{ boot\(\); \} catch \(x\) \{[^}]*console\.(error|warn)\(/.test(a1) && !/try \{ boot\(\); \} catch \(x\) \{\}/.test(a1));
+
+  // J15: tour end fires lifecraft:tour-done and Act 1 listens for it.
+  ok("J15 app.js signals tour end on skip and last step", (appSrc.match(/state\.toured = true; act1TourDone\(\);/g) || []).length === 2 && /lifecraft:tour-done/.test(appSrc));
+  ok("J15 story-act1 listens for lifecraft:tour-done", /addEventListener\("lifecraft:tour-done"/.test(a1));
+
+  // Runtime check in a tiny fake DOM: new player finishes the tour -> Act 1 starts without reload; tour-done again is idempotent.
+  const listeners = {};
+  const fakeDoc = { readyState: "complete", documentElement: { setAttribute() {}, removeAttribute() {} }, querySelector() { return null; }, querySelectorAll() { return []; }, addEventListener() {}, getElementById() { return null; } };
+  const st = { begun: true, toured: false, quests: [], sensors: {} };
+  const ctx = {
+    console, setTimeout: (f) => f(), document: fakeDoc, state: st, save() {},
+    addEventListener(t, f) { (listeners[t] = listeners[t] || []).push(f); },
+    dispatchEvent(e) { (listeners[e.type] || []).forEach((f) => f(e)); return true; },
+    Event: class { constructor(t) { this.type = t; } },
+    stand() { return here; }
+  };
+  ctx.window = ctx; ctx.globalThis = ctx;
+  vm.createContext(ctx);
+  vm.runInContext("var state = globalThis.state;", ctx); // app.js declares state with let: a global lexical, not a window property
+  vm.runInContext(src("./story-engine.js"), ctx);
+  vm.runInContext(a1, ctx);
+  const R = ctx.LifeCraftAct1Runtime;
+  ok("J15 runtime boots in fake DOM", !!R && typeof R.ready === "function");
+  ok("J15 Act 1 not started before the tour", !(st.act1 && st.act1.started));
+  st.toured = true; ctx.dispatchEvent(new ctx.Event("lifecraft:tour-done"));
+  ok("J15 Act 1 starts when the tour ends (no reload)", !!(st.act1 && st.act1.started));
+  ok("J15 first Act 1 quest added to the board", (st.quests || []).some((q) => q.act1Id === "g-m1" || q.id === "act1-g-m1"), JSON.stringify((st.quests || []).map((q) => q.id)));
+  const n0 = (st.quests || []).length; ctx.dispatchEvent(new ctx.Event("lifecraft:tour-done")); R.ready();
+  ok("J15 repeat tour-done / ready is idempotent", (st.quests || []).length === n0);
+  ok("J15 story NPCs placed after tour", Array.isArray(ctx.__act1Npcs) && ctx.__act1Npcs.length >= 10, "n=" + (ctx.__act1Npcs || []).length);
+}
+
+// ---- J16: battles start only on a direct horde tap ----
+{
+  const fs = await import("node:fs");
+  const src = (f) => fs.readFileSync(new URL(f, import.meta.url), "utf8");
+  const appSrc = src("./app.js"), fx = src("./worldfx.js"), qg = src("./questguide.js");
+  const up = appSrc.slice(appSrc.indexOf("const end = (e) => {"), appSrc.indexOf('el.addEventListener("pointerup", end);'));
+  ok("J16 ground pointerup no longer uses the 56 px near-tap fallback", up.length > 0 && !/nearestHordeTap\(/.test(up) && /tapMap\(e\);/.test(up));
+  ok("J16 3D tap layer no longer uses the 56 px near-tap fallback", !/nearestHordeTapEl\(e, 56\)/.test(fx));
+  ok("J16 direct horde button tap still starts a battle", /if \(act === "horde"\) \{ engageHorde\(id\); return; \}/.test(appSrc) && /kind === "horde"\) \{ startHordeTap\(id\); \}/.test(fx));
+  ok("J16 red mini-map horde dot tap still starts a battle", /const hid = pickMiniHorde\(e\);/.test(qg));
+  ok("J16 bigger horde tap buttons kept", /b\.style\.width = "112px"; b\.style\.height = "120px"/.test(fx));
+}
 
 console.log(fail ? "FAIL " + fail + " / " + (pass + fail) : "ok " + pass);
 process.exit(fail ? 1 : 0);
