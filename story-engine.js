@@ -85,6 +85,8 @@
       kmTravelled: isFinite(Number(raw.kmTravelled)) ? Math.max(0, Number(raw.kmTravelled)) : 0,
       started: !!raw.started,
       firstPoi: raw.firstPoi && typeof raw.firstPoi === "object" ? raw.firstPoi : null,
+      // J21: saved anchor for Act 1 NPC positions (kept across reloads; dropped if malformed).
+      npcAnchor: raw.npcAnchor && isFinite(Number(raw.npcAnchor.lat)) && isFinite(Number(raw.npcAnchor.lng)) ? { lat: Number(raw.npcAnchor.lat), lng: Number(raw.npcAnchor.lng) } : null,
       quests: raw.quests && typeof raw.quests === "object" && !Array.isArray(raw.quests) ? raw.quests : {},
       counters: raw.counters && typeof raw.counters === "object" ? raw.counters : b.counters,
       localOnly: true

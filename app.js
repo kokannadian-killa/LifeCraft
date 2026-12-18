@@ -2231,7 +2231,8 @@ const gl3d = { mod: null, loading: false, failed: false, full: false, stats: nul
     const mods = ["realm3d.js", "vendor/three.module.min.js", "overlay3d.js", "worldfx.js", "rural3d.js", "haunts.js", "mapsprites.js", "ambient3d.js", "sprites25d.js", "buildings25d.js", "terrain3d.js", "backdrop3d.js", "art3d.js", "juice3d.js", "ravens3d.js", "vendor/BufferGeometryUtils.js"]
       .map((m) => (m.startsWith("vendor/") ? m : m + v));
     for (const m of mods) { const l = document.createElement("link"); l.rel = "modulepreload"; l.href = m; document.head.appendChild(l); }
-    for (const f of ["assets/sprites/manifest.json", "assets/sprites/packs.json"]) { const j = document.createElement("link"); j.rel = "preload"; j.as = "fetch"; j.crossOrigin = "anonymous"; j.href = f; document.head.appendChild(j); } // r16: + the v72 pack index (the player's pack waits on it)
+    // J23: dropped the manifest.json / packs.json preloads. sprites25d.js reads them through packGet/fetch later, and the
+    // preload (as=fetch, crossorigin) went unused and was warned about on every load, costing phone bandwidth.
   } catch {} };
   gl3d.preload = go; // r16: glFrame calls it the moment the 3D import starts (a returning player tilts in ~1.2 s, before idle)
   if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1200 }); else setTimeout(go, 600);

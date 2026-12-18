@@ -455,7 +455,15 @@
     function placeMarks() {
       var u = user();
       E.ensureAct(u);
-      var placed = E.placeNpcs(pack, here(), u.act1.karma);
+      // J21: anchor Act 1 NPCs once (story start spot), saved in act1.npcAnchor, so they don't move with the player or on reload.
+      var anchor = u.act1.npcAnchor;
+      if (!anchor) {
+        var fp = u.act1.firstPoi, h0 = here();
+        anchor = fp && isFinite(Number(fp.lat)) && isFinite(Number(fp.lng)) ? { lat: Number(fp.lat), lng: Number(fp.lng) } : { lat: h0.lat, lng: h0.lng };
+        u.act1.npcAnchor = anchor;
+        saveU();
+      }
+      var placed = E.placeNpcs(pack, anchor, u.act1.karma);
       try {
         var M = g.LifeCraftMap;
         if (M && typeof M.addMarker === "function") {

@@ -183,5 +183,36 @@ ok("no speechSynthesis / Audio() for NPCs", !/speechSynthesis/.test(srcEngine + 
   ok("J16 bigger horde tap buttons kept", /b\.style\.width = "112px"; b\.style\.height = "120px"/.test(fx));
 }
 
+// ---- Wave 2: J21 anchored NPC positions, J23 unused preloads, J24 build stamp ----
+{
+  const fs = await import("node:fs");
+  const src = (f) => fs.readFileSync(new URL(f, import.meta.url), "utf8");
+  const u = fresh();
+  E.startAct(u, pack, { here, pois: [], gpsOff: true });
+  const poi = u.act1.firstPoi;
+  u.act1.npcAnchor = { lat: Number(poi.lat), lng: Number(poi.lng) };
+  const a1 = E.placeNpcs(pack, u.act1.npcAnchor, 0).map((n) => [n.id, n.lat, n.lng]);
+  const saved = JSON.parse(JSON.stringify(u));
+  const re = { act1: E.sanitizeAct(saved.act1) };
+  ok("J21 npcAnchor survives save sanitize (reload)", re.act1.npcAnchor && re.act1.npcAnchor.lat === u.act1.npcAnchor.lat && re.act1.npcAnchor.lng === u.act1.npcAnchor.lng);
+  const a2 = E.placeNpcs(pack, re.act1.npcAnchor, 0).map((n) => [n.id, n.lat, n.lng]);
+  ok("J21 NPC positions identical after reload", JSON.stringify(a1) === JSON.stringify(a2) && a1.length >= 10, "n=" + a1.length);
+  const moved = E.placeNpcs(pack, { lat: here.lat + 0.01, lng: here.lng + 0.01 }, 0);
+  ok("J21 (control) placing around a moved spot would move NPCs", moved[0].lat !== a1[0][1]);
+  ok("J21 malformed anchor dropped by sanitize", E.sanitizeAct({ npcAnchor: { lat: "x", lng: 1 } }).npcAnchor === null);
+  const a1src = src("./story-act1.js");
+  ok("J21 placeMarks uses the saved anchor, not here()", /u\.act1\.npcAnchor/.test(a1src) && /E\.placeNpcs\(pack, anchor, u\.act1\.karma\)/.test(a1src) && !/E\.placeNpcs\(pack, here\(\)/.test(a1src));
+  ok("J23 unused manifest/packs preloads removed", !/rel = "preload"[^\n]*assets\/sprites/.test(src("./app.js")) && !/j\.rel = "preload"/.test(src("./app.js")));
+  // J24: source keeps the ?v=BUILD placeholder that the build replaces; the staged dev3 build must never ship it.
+  const idx = src("./index.html");
+  ok("J24 index.html versions code with ?v=", /\?v=/.test(idx));
+  const staged = new URL("/workspace/lifecraft-dev3-build/deploy-355f9452/index.html", "file://");
+  if (fs.existsSync(staged)) {
+    const st = fs.readFileSync(staged, "utf8");
+    ok("J24 staged dev3 index.html has no ?v=BUILD left", !/v=BUILD/.test(st) && /\?v=[0-9a-f]{7,}/.test(st));
+  } else ok("J24 staged dev3 folder absent (skipped)", true);
+  ok("J24 sw.js cache-first only for versioned URLs (stamp must change per build)", /searchParams\.has\("v"\)/.test(src("./sw.js")));
+}
+
 console.log(fail ? "FAIL " + fail + " / " + (pass + fail) : "ok " + pass);
 process.exit(fail ? 1 : 0);
