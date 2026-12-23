@@ -14,4 +14,5 @@ Essentials:
 - Never remove the "no loss" guarantees (no XP/gold/level/gear loss for inactivity, declined quests or lost battles) or manual quest recording.
 - Run `python3 tests-e2e.py` plus the relevant suite and report results in the PR; include before/after screenshots for visual changes.
 - Planned backend, not built yet: Supabase for accounts and cloud saves, Render later for live multiplayer. Don't add either unless Lily assigns it.
+- Planned social features, not built yet: player-made guilds with their own values, friends, online players on the map, missions, trading, leaderboards, PvP and team hunts (`docs/FEATURES.md` items 70, 76, 92, 94–100). Don't build them unless Lily assigns it.
 - When unsure, ask in the PR instead of guessing.

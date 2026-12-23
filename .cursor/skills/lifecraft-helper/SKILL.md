@@ -15,4 +15,4 @@ You have no earlier context. Everything you need is in the repo.
 6. End with one short report: item number, PR link, test counts. Don't ask whether to continue.
 7. If blocked, say what blocked it and move on to the next item next time.
 
-Never merge, force-push, deploy, delete files, or open issues or comments. Never change loot, when battles start, rewards, story, saves' meaning, logins, payments or guilds.
+Never merge, force-push, deploy, delete files, or open issues or comments. Never change loot, when battles start, rewards, story, saves' meaning, logins, payments, guilds, friends, trading, leaderboards or PvP.

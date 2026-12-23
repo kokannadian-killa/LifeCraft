@@ -15,7 +15,7 @@ This section is written for a helper who starts with **no background**. If you w
 7. **If the item is blocked** (merge conflict, unclear, needs a decision, or touches a "Never do" rule): don't force it. Write what blocked it in the PR or in your report, and move to the next item.
 8. **When every queued item is done or blocked,** take one item from **Always-on work** at the bottom and open a PR titled `[always-on] ...`.
 
-**Never** merge, force-push, deploy, delete files, or open GitHub issues or comments unless Lily asks. **Never** change loot (loot is frozen), when a battle starts, rewards, the story, logins, payments or guilds.
+**Never** merge, force-push, deploy, delete files, or open GitHub issues or comments unless Lily asks. **Never** change loot (loot is frozen), when a battle starts, rewards, the story, logins, payments, guilds, friends, trading, leaderboards or PvP.
 
 
 > **AI agents: keep this file updated.** When an item's pull request is open, change `- [ ]` to `- [x]` and add `PR #<n>` and the date. Then update the progress line above: done count, bar (one `█` per 5%) and percent. Commit the file in the same PR as the fix.
@@ -126,6 +126,20 @@ Small, safe items that only add tests, checks or accessibility, or fix clearly b
 - [ ] 🟦 **J34. Conflict report for old helper PRs.** No code changes. **Steps:** for open PRs #17 (J2) and #18 (J3), list which files conflict with master (`git merge-tree` or the GitHub PR page) in **one** PR comment draft written into your report to Lily. Don't rebase, push to those branches, or comment on GitHub. PR #19 (J1) conflicts too, but its change is already on master, so just note it. **Done when:** the report lists the conflicting files for #17 and #18.
 
 ## 🗓️ Dec 23, 2026 plans (for reference; helpers don't build these)
+
+**Where each plan is written.** The item number is the same everywhere. Full details are in [`docs/FEATURES.md`](docs/FEATURES.md), order in [`ROADMAP.md`](ROADMAP.md), and Ko's pages are the [master plan](https://cursor.com/canvas/store-5a778266-1eda-42ae-be30-e6209c193ced/24f897c1-35fe-42ac-b493-5a690c36076a) and the [story build map](https://cursor.com/canvas/store-5a778266-1eda-42ae-be30-e6209c193ced/c8dd2864-5e40-42d3-b220-25576e61e900) (Phases 12 and 13).
+
+| Order | Plan | FEATURES item | Waits for |
+|---|---|---|---|
+| 1 | 🔴 Loading speed | see its Speed section | nothing, Lily is on it |
+| 2 | 🟦 Logins and cloud saves (Supabase) | 81 | loading fix |
+| 3 | 🟦 Friends, online players on the map | 92, 94 | logins |
+| 4 | 🟦 Leaderboards and stats | 95, 96 | logins |
+| 5 | 🟦 Player-made guilds with their own values | 70 | logins |
+| 6 | 🟦 Guild and friend missions | 99 | guilds and friends |
+| 7 | 🟦 Player market, trading and selling | 76, 100 | logins and server-tracked items |
+| 8 | 🟦 PvP and team horde hunts | 97, 98 | guilds, live server, loot freeze lifted for extra loot |
+
 
 - 🟢 **Area control (on dev3).** Beat all spawned hordes in a 250 m spawn square to control it; the square fills with your color and shows your name; 6 colors; saved in `state.lcAreas`. Solo and local-only for now; the owner record is shaped for guilds later. Lily owns this code.
 - 🟢 **Ko-fi tip link (on dev3).** "Support LifeCraft on Ko-fi" in Options and on `privacy.html`.

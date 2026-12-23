@@ -40,6 +40,7 @@ A **location-based dark-fantasy RPG** that turns real-life effort into an advent
 **Safety and privacy**
 - No telemetry, analytics, tracking pixels, remote logging, third-party scripts or network calls to new hosts.
 - **Planned backend, not built yet:** player accounts and cloud saves will use **Supabase** (sign in with Google or email); **Render** comes later, for live multiplayer (Ko, Dec 23, 2026). This is Lily's work. Don't add either service, or any other backend, unless Lily assigns it.
+- **Planned social features, not built yet (Ko, Dec 23, 2026):** players create every guild, each with its own priorities and team values, and guild tasks and rewards follow them, with good and evil in mind. Also friends, everyone online visible on the map, guild and friend missions, trading and selling, leaderboards and stats, and later PvP and team horde hunts. Details: `docs/FEATURES.md` items 70, 76, 92 and 94–100. This is Lily's work; don't build any of it unless Lily assigns it.
 - No secrets, tokens, API keys, personal data, local absolute paths or private hostnames in code, docs, logs, PR text or screenshots.
 - Do not touch `_worker.js`, `_headers`, `manifest.webmanifest`, deploy files or any deployment config unless the task is specifically about them. **Do not deploy anything.**
 
