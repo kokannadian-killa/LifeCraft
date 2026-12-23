@@ -80,4 +80,85 @@ ok("no loot or reward code touched by area control; loader has no doubled v", ()
   const h = fs.readFileSync(new URL("./index.html", import.meta.url), "utf8");
   assert.ok(h.indexOf('world-extras.js' + String.fromCharCode(34) + ' +') < 0);
 });
+
+function decodeEsc2(s) {
+  return String(s).replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+}
+function zoneLabelHtml(html) {
+  const m = /<span class="lcx-zone-label bb">([\s\S]*?)<\/span>/.exec(html);
+  assert.ok(m, "area square should show an owner label");
+  return m[1];
+}
+function bootDrawn(ownerName) {
+  const ls = new Map();
+  const cssChunks = [];
+  const plane = {
+    _zones: null,
+    querySelector(sel) { return sel === ".lcx-zones" ? this._zones : null; },
+    appendChild(el) { if (el && el.className === "lcx-zones") this._zones = el; return el; },
+    insertBefore(el) { return this.appendChild(el); },
+  };
+  const layer = { className: "", innerHTML: "", setAttribute() {} };
+  const ctx = {
+    console, Date, Math, JSON, isFinite, setTimeout, setInterval: () => 0,
+    localStorage: { getItem: (k) => (ls.has(k) ? ls.get(k) : null), setItem: (k, v) => ls.set(k, String(v)), key: (i) => [...ls.keys()][i], get length() { return ls.size; } },
+    state: {
+      name: ownerName, playerId: "pko", coins: 50, xp: 10, spawnsUsed: {},
+      lcAreas: { v: 1, color: "#3d8bfd", areas: { "6_10": { owner: { type: "player", id: "pko", name: ownerName, color: "#3d8bfd" }, at: 1, w: 100 } }, progress: {} },
+    },
+    stand: () => ({ lat: 53.4585, lng: -113.432 }),
+    planePoint: (lat, lng) => ({ x: lng * 8000, y: -lat * 8000 }),
+    LifeCraftSpawns: { state: { placed: new Map() }, window: () => 100 },
+    realm: { cells: new Map() }, FIELD: { hordes: [] },
+    document: {
+      getElementById: () => null,
+      createElement: (tag) => {
+        if (tag === "div") return layer;
+        if (tag === "style") {
+          const st = { id: "", textContent: "", style: { setProperty() {} } };
+          Object.defineProperty(st, "textContent", { get() { return cssChunks.join(""); }, set(v) { cssChunks.push(String(v)); } });
+          return st;
+        }
+        return { style: { setProperty() {} }, setAttribute() {}, appendChild() {} };
+      },
+      head: { appendChild() {} },
+      body: { appendChild() {} },
+      querySelector: (sel) => (sel === "#world .plane" ? plane : null),
+      addEventListener() {},
+    },
+    addEventListener() {},
+  };
+  ctx.save = () => {};
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(src, ctx);
+  ctx.LCWorldExtras.drawZones(true);
+  return { html: layer.innerHTML, css: cssChunks.join(""), name: ownerName };
+}
+
+ok("owner names with <b> or quotes are shown as plain escaped text", () => {
+  const htmlName = '<b>Ko</b> "Ace" O\'Neil';
+  const drawn = bootDrawn(htmlName);
+  const label = zoneLabelHtml(drawn.html);
+  assert.equal(decodeEsc2(label), htmlName, "label text should match the owner name");
+  assert.ok(!label.includes("<b>"), "raw <b> must not be rendered as HTML");
+  assert.ok(label.includes("&lt;b&gt;"), "<b> should be escaped via esc2");
+  assert.ok(label.includes("&quot;"), 'double quotes should be escaped via esc2');
+  assert.ok(label.includes("O'Neil"), "single quotes stay plain text in the label");
+  assert.ok(!drawn.html.includes("<b>Ko</b>"), "the area square must not contain a live <b> tag");
+});
+ok("a very long owner name is truncated with an ellipsis inside the square", () => {
+  const longName = "VeryLongOwnerNameWithoutSpaces_" + "W".repeat(80);
+  const drawn = bootDrawn(longName);
+  const label = zoneLabelHtml(drawn.html);
+  assert.equal(decodeEsc2(label), longName, "the stored name is unchanged; truncation is visual");
+  const rule = /\.lcx-zone-label\{[^}]+\}/.exec(drawn.css);
+  assert.ok(rule, "area label CSS should be injected");
+  assert.ok(/max-width:\s*90%/.test(rule[0]), "label width stays inside the area square");
+  assert.ok(/overflow:\s*hidden/.test(rule[0]), "overflowing label text is clipped");
+  assert.ok(/text-overflow:\s*ellipsis/.test(rule[0]), "clipped names end with an ellipsis");
+  assert.ok(/white-space:\s*nowrap/.test(rule[0]), "the label stays on one line so ellipsis can apply");
+  const zone = /class="lcx-zone"[^>]*style="[^"]*width:([0-9.]+)px/.exec(drawn.html);
+  assert.ok(zone && Number(zone[1]) > 0, "the area square has a drawn width");
+});
 console.log("areas: " + pass + " passed");
