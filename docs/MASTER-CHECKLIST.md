@@ -1,5 +1,7 @@
 # LifeCraft Master Checklist
 
+> **Dec 23, 2026: the full, current feature list is [FEATURES.md](FEATURES.md).** It covers every option, feature and idea discussed from October to December 2026, with status tags (🟢 done on dev3 or live, 🟦 planned, 🟡 waiting on Ko or proposed, 🔴 bug or slow, ⛔ rejected or replaced), guardrails, build order and a decisions log. This checklist is kept as the October 14 snapshot of the original Sanctum and the Unity/Unreal tracks. Some of its rows are out of date: loot may now be up to 10 levels above the player (Oct 18), battles start only on a direct horde tap (Dec 13), guilds and the market are local mocks, and Shadow Self gates are in the game while the punitive "Shadow Self nemesis" stays out.
+
 Features, functions, artwork, quests, Unity, and Unreal — start to finish.
 Status date: 14 October 2026. Boxes are marked from the tree that exists, not from the vision.
 

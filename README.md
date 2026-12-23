@@ -6,3 +6,6 @@ Tests: `python tests-e2e.py` (Playwright, server on :8765).
 
 ## Contributing
 See [CONTRIBUTING.md](CONTRIBUTING.md): clone `master`, work on a branch, open a PR (no direct pushes to `master`).
+
+## Feature list
+Full feature catalog (every option and feature, with status): [docs/FEATURES.md](docs/FEATURES.md). Older checklist: [docs/MASTER-CHECKLIST.md](docs/MASTER-CHECKLIST.md).
