@@ -6,7 +6,7 @@ This file is written for human collaborators **and their AI bots (e.g. Grok Bot)
 ## Golden rules
 1. **Never push directly to `master`** (or any shared branch). Work on your own branch and open a Pull Request. The owner (Ko) reviews and merges.
 2. `master` is the canonical branch. (The GitHub default branch may still show an older branch, so always clone/check out `master` explicitly.)
-3. Keep the repo **private**. Do not paste repo contents, saves or keys anywhere public.
+3. Treat repo contents with care. Do not paste saves, keys or anyone's personal details anywhere, and never put personal or health details about team members in the repo, issues or PRs.
 4. Do not commit secrets, API keys or personal data. Do not commit big generated output (traces, screenshots, `tools/perf/results/`, `tools/diag/*.jsonl`).
 5. Do not rewrite shared history (no force-push to shared branches, no rebase of pushed commits).
 6. Keep individual files well under 100 MB (GitHub hard limit). Ask before adding large binaries.
@@ -67,6 +67,8 @@ PR checklist (put it in the PR description, see `HANDOFF-TEMPLATE` style):
 Keep PRs small, one bug per PR. Do not edit unrelated files; other contributors and bots work in parallel.
 
 ## Where to look first
+- `HELPER-TASKS.md` **START HERE** section, for helpers (hands-off setup: `HELPER-SETUP.md`)
+- `docs/FEATURES.md` full list of every feature and option ever discussed
 - `README.md` quick start
 - `MAP-NOTES.md`, `QA-NOTES.md`, `STALKERS-SPEC.md`, `SHADOW-SPEC.md`, `GEAR-RANDOM-SPEC.md` design and QA notes
 - `docs/`, `tools/perf/LOAD-PROFILE.md` performance profiling

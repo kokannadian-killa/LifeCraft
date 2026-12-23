@@ -3,11 +3,14 @@ description: LifeCraft project rules (read AGENTS.md before any change)
 alwaysApply: true
 ---
 
-Before making any change in this repo, read `AGENTS.md`, `CONTRIBUTING.md` and `ROADMAP.md` at the repo root and follow them.
+Before making any change in this repo, read `AGENTS.md`, `CONTRIBUTING.md` and `ROADMAP.md` at the repo root and follow them. `docs/FEATURES.md` is the full list of every feature and option ever discussed.
+
+If the user only says "continue", "start" or "next", follow the **START HERE** section of `HELPER-TASKS.md`: do the next open helper item, open a PR, report in one short message, and don't ask whether to continue. The `lifecraft-helper` skill (if present) has the same steps.
 
 Essentials:
 - Work only on `ROADMAP.md` items or clearly scoped bug fixes. One focused change per branch/PR. Never push to `master`; open a PR using `.github/pull_request_template.md`.
 - Never delete, overwrite, rename or regenerate assets or art unless explicitly asked. Keep the existing architecture and style; add no frameworks, build steps, telemetry or secrets.
+- Loot is frozen: don't change loot, the 50 m auto-pickup or the loot popup. Battles start only on a direct tap on a horde.
 - Never remove the "no loss" guarantees (no XP/gold/level/gear loss for inactivity, declined quests or lost battles) or manual quest recording.
 - Run `python3 tests-e2e.py` plus the relevant suite and report results in the PR; include before/after screenshots for visual changes.
 - When unsure, ask in the PR instead of guessing.

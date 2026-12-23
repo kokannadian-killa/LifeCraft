@@ -3,6 +3,10 @@
 Read this file fully before changing anything. It applies to every human and AI agent (Grok Bot, Cursor, Claude, etc.) working on this repo.
 Also read `CONTRIBUTING.md` (how to clone/run/test/PR) and `ROADMAP.md` (what to work on, known issues).
 
+**Full scope list:** `docs/FEATURES.md` lists every feature and option ever discussed, built or planned, in full detail. Check it before saying something is out of scope.
+
+**Helpers (including JackieSaid's Cursor):** start at the **START HERE** section of `HELPER-TASKS.md`, which explains the next item and the steps with no background needed. Hands-off setup: `HELPER-SETUP.md`.
+
 ## 1. What LifeCraft is
 A **location-based dark-fantasy RPG** that turns real-life effort into an adventure. Web build (static site, vanilla JS ES modules + three.js, no build step) is canonical.
 - The player picks one of five classes (Barbarian, Holy Knight, Necromancer, Sorcerer, Assassin; male/female) and plays quests across four life pillars: **Mind, Body, Skills, Connect**.
@@ -19,7 +23,7 @@ A **location-based dark-fantasy RPG** that turns real-life effort into an advent
 
 ## 2. Non-negotiable rules for bots
 **Scope and direction**
-- Work **only** on items in `ROADMAP.md`, items in `docs/MASTER-CHECKLIST.md` that the roadmap lists, or a clearly scoped bug fix. If you have a new idea, open a GitHub Issue or ask in a PR comment. Do not build it unasked.
+- Work **only** on items in `ROADMAP.md`, items in `docs/MASTER-CHECKLIST.md` that the roadmap lists, items on `HELPER-TASKS.md`, or a clearly scoped bug fix. If you have a new idea, open a GitHub Issue or ask in a PR comment. Do not build it unasked.
 - **Do not change the game's direction, rules, vision or design guardrails** (section 1). Items in the checklist's "Design only, not a current feature" section stay out unless the owner asks.
 - **One focused change per PR**, on its own branch (`fix/...`, `feat/...`, `perf/...`, `docs/...`). No drive-by refactors, reformatting, renames, mass edits or dependency churn. Small diffs the owner can review in minutes.
 - Keep the existing architecture, file layout and code style. **No new frameworks, bundlers, build steps, transpilers or runtime dependencies.** Do not rewrite working modules.
