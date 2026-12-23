@@ -131,6 +131,7 @@ Small, safe items that only add tests, checks or accessibility, or fix clearly b
 - 🟢 **Ko-fi tip link (on dev3).** "Support LifeCraft on Ko-fi" in Options and on `privacy.html`.
 - 🟡 **Guild redesign.** Ko said the guilds so far are "completely wrong" and asked for a full rethink. Lily's new guild plan is **waiting on Ko's yes**. Don't build guild features.
 - 🟦 **Logins and cloud saves (queued, after the loading fix).** Sign in with **Google or email**; saves tied to the account. Built on Supabase; Render comes later for live multiplayer. Dev3 only.
+- 🟦 **Friends, other players on the map, leaderboards and stats (queued, after logins).** Lily owns this; don't build it. Details: `docs/FEATURES.md` items 92 and 94–96.
 - 🟦 **Player market, pet looks and supporter pass (queued, after logins).** Real money can buy pet looks, a monthly supporter pass, and store items posted by the game or by players. On the player market, the seller **sets the price for each listing** and **chooses in-game gold or real cash for each listing** (there is no fixed price). Listings show on a player market visible to everyone. The regular market stays for regular items and for selling items back to the game for gold. Players may sell rare items for real cash. The developers keep **15–25%** of each player sale. Approved safety rules: gold listings open first; cash only after server-tracked item ownership plus Stripe and legal approval; $1 minimum cash listing; sellers cover the card fee; real money never buys a chance at loot.
 
 ## Earlier board items (from before Dec 12)
