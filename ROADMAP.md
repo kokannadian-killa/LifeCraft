@@ -1,10 +1,36 @@
 # LifeCraft roadmap and known issues
 
+> **Full scope list:** `docs/FEATURES.md` lists every feature and option ever discussed, built or planned, in full detail. `docs/MASTER-CHECKLIST.md` stays the older checklist. Helpers: start at the **START HERE** section of `HELPER-TASKS.md`.
+
+## 🗓️ Status update, Dec 23, 2026
+
+Tags: 🔴 bugs · 🟦 features · 🟡 waiting on Ko · 🟢 done
+
+- 🟢 **Area control (dev3).** Beat all spawned hordes in a 250 m spawn square to control it. The square fills with the player's color and shows their name; 6 colors; saved in `state.lcAreas`. Solo and local-only for now. The owner record (`type: "player" | "guild"`) is shaped so guilds can own areas later. 🔴 Known: the 🚩 color button overlaps the zoom-out button (fix in progress; helper item J25 adds a test).
+- 🟢 **Ko-fi tip link (dev3).** "Support LifeCraft on Ko-fi" (`https://ko-fi.com/ko_kannadian`) in Options and on `privacy.html`.
+- 🟢 **World extras (dev3):** campfires, traveling merchant, territory marks (`world-extras.js`, lazy-loaded).
+- 🟡 **Loading time.** Still to fix. Plan: in the `app.js` tile loop, load on-screen tiles first and hold the rest until the first real map data or a short timeout; request the first `assets/osm` cell early; keep only if it measurably helps.
+- 🟡 **Guild redesign.** Ko said the guilds so far are "completely wrong" and asked for a full rethink based on widely used guild systems and upcoming trends. The new guild plan is **waiting on Ko's yes or changes**. Don't build guild features until then.
+- 🟦 **Logins and cloud saves (queued, dev3 only).** Sign in with **Google or email**; each player's save is tied to their account. Needed before shared areas, guilds and the marketplace can be real. Until then, saves stay local and anything multiplayer is labelled local-only.
+- 🟦 **Player market, pet looks and supporter pass (queued, after logins).**
+  - Real money can buy **pet looks**, a **monthly supporter pass**, and **store items posted by the game or by players**.
+  - **Player market:** when a player posts an item, they **set that listing's price** and **choose in-game gold or real cash, each time**. There is no fixed price (this replaces the earlier $3.00 CAD / 600 gold idea). Listings appear on a player market **visible to everybody**. Players may choose to sell rare or other items for real cash and earn from the game.
+  - **Regular market** stays for regular items and for players selling items back to the game for gold.
+  - The developers keep **15–25%** of every item players sell for real money.
+  - Approved safety rules: gold listings open first; real cash turns on only after server-tracked item ownership plus Stripe and legal approval; **$1 minimum** cash listing; **sellers cover the card fee**; **real money never buys a chance at loot**.
+  - No pay-to-win: paid items are looks and supporter perks, never stats or drop advantages.
+- 🟡 **Open helper PRs.** #17 (J2 loot pickup) and #18 (J3 battle screen) conflict with master; J2 is also under the loot freeze. #19 (J1) conflicts, but its change is already on master. #7 conflicts. #9–#13 are mergeable and waiting for review. #14 goes against the battle-start rule.
+
+Standing rules that still apply: loot is frozen; battles start only on a direct tap on a horde; dev3 first, live only with Ko's yes; never delete files without Ko's yes.
+
+## Earlier roadmap (as of 1 Dec 2026)
+
+
 Status as of 1 Dec 2026, written from the repo, `docs/MASTER-CHECKLIST.md` (canonical feature list) and the latest QA/perf handoffs. The owner may reorder this list; ask in a PR or Issue if unsure. Rules for working on it are in `AGENTS.md`.
 
 Current state: the web build is feature-complete for the local Sanctum loop (classes, gear to L100, runes/rings/torcs, quests, caches, hordes, turn battle with no loss, guilds, haunts, stalkers, 3D map with 2.5D sprites). Core e2e is 33/33. Remaining work is **stability, performance, polish, art wiring and the native/engine track**, not new game ideas.
 
-## Priorities, in order
+## Priorities, in order (Dec 1 list)
 
 ### P0: Keep the game stable and honest (always first)
 - Fix crashes, JS errors, 404s and broken flows in the current build. Reproduce first, add a test where practical.
@@ -45,7 +71,7 @@ Current state: the web build is feature-complete for the local Sanctum loop (cla
 - Android is a debug APK, Windows is unsigned, macOS is not notarized.
 
 ### Not current features (do not build unasked)
-Autonomous companion that lives while you're away, wearable EEG/HRV spell casting, world boss from aggregated biometrics, generative weekly saga, physical loot lockers, companion corruption / absence penalties / Shadow Self nemesis as a punishment, real-money gems and receipt checks, creator marketplace. Items marked "Stays out" in the checklist stay out for good.
+Autonomous companion that lives while you're away, wearable EEG/HRV spell casting, world boss from aggregated biometrics, generative weekly saga, physical loot lockers, companion corruption / absence penalties / Shadow Self nemesis as a punishment, real-money gems and receipt checks. (The creator marketplace line is superseded: Ko approved a player market on Dec 23, 2026; see the status update above.) Items marked "Stays out" in the checklist stay out for good.
 
 ## Known issues (summary)
 | Issue | Area | Notes |
