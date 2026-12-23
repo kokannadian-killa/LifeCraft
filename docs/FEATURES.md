@@ -144,8 +144,10 @@ Status is for **dev3** unless marked live. Live has only what was in `cada1bbd` 
 | 96 | Player stats page | Character | 🟦 own stats can come before logins |
 | 97 | Player vs player battles | Multiplayer | 🟦 later, needs live server |
 | 98 | Co-op and guild horde hunts, extra loot | Multiplayer | 🟦 later, needs live server |
+| 99 | Guild and friend tasks and missions | Multiplayer | 🟦 after logins |
+| 100 | Trading and selling with friends and guildmates | Multiplayer | 🟦 after logins, with the market |
 
-Counts (98 rows, by first tag): 🟢 53 · 🟦 26 · 🟡 13 · 🔴 3 · ⛔ 3. Row 65 (area control) had a flag-button overlap, now fixed on dev3. A row can carry a second tag for a bug or open detail.
+Counts (100 rows, by first tag): 🟢 53 · 🟦 28 · 🟡 13 · 🔴 3 · ⛔ 3. Row 65 (area control) had a flag-button overlap, now fixed on dev3. A row can carry a second tag for a bug or open detail.
 
 ## 1. Platform and releases
 
@@ -464,6 +466,14 @@ Counts (98 rows, by first tag): 🟢 53 · 🟦 26 · 🟡 13 · 🔴 3 · ⛔ 3
 - Ko (Dec 23): co-op horde killing, and guilds team up to hunt hordes for extra loot. Later, after logins, the guild redesign and live play.
 - **Lily's proposal:** players near the same horde can join one fight, still started by a direct tap; everyone who helps gets their own loot, plus a team bonus; guild hunts count toward guild areas and missions. The extra loot waits until Ko lifts the loot freeze.
 
+### 99. Guild and friend tasks and missions 🟦
+- Ko (Dec 23): guilds and friends have options for tasks and missions.
+- **Lily's proposal:** guild leaders and officers pick missions from a board (real-life quests, horde hunts, taking areas) and every member who helps is rewarded; friends can send each other a task or take one on together. Players choose from ready-made tasks, so nobody can send a stranger or a younger player somewhere unsafe. Nothing is lost for skipping one.
+
+### 100. Trading and selling with friends and guildmates 🟦
+- Ko (Dec 23): guilds and friends can trade and sell.
+- **Lily's proposal:** swap items and gold on one screen where both players confirm; sell to just friends or just the guild, as well as on the public player market (76); a shared guild chest with a log of who took what. Real-cash sales go only through the player market and its rules. Needs server-tracked item ownership so items can't be copied.
+
 ## 14. Pets and mounts
 
 ### 73. 50 familiar pets 🟦
@@ -550,9 +560,9 @@ Other suggestions on the story map, not decided: safety rules for real places, q
 1. 🔴 Bugs and speed first: loading fix, loot and battle glitches (PRs #17, #18). (The flag-button overlap is fixed on dev3 🟢.)
 2. 🟡 Ko's phone test of dev3 (Act 1, hordes, area control).
 3. 🟦 Logins and cloud saves (dev3 only).
-4. 🟦 Friends, stats and leaderboards, then other players on the map (live movement with Render).
+4. 🟦 Friends, friend tasks, stats and leaderboards, then other players on the map (live movement with Render).
 5. 🟡 Guild redesign, after Ko's yes.
-6. 🟦 Pet looks, supporter pass and player market, after logins.
+6. 🟦 Pet looks, supporter pass, trading and player market, after logins.
 7. 🟦 Pets, festivals, third-person battle work, D-pad options, Stalker art, helper queue J6 to J14.
 8. 🟦 Later: PvP and co-op horde hunts, living world, real-world dungeons, native/engine track.
 
@@ -569,7 +579,7 @@ Other suggestions on the story map, not decided: safety rules for real places, q
 | Dec 12 | Turn-based stays an option. Hordes tap-to-engage. Pets help in battle, health bars, level 50; other players visible. |
 | Dec 13 | Battles only on direct horde tap, any distance. Loot frozen. Story NPCs renamed. Act 1 text only. Good/Evil meter in all choices. |
 | Dec 17 | Debug fixes J15 to J24 and J1 landed on master. |
-| Dec 23 | Campfires, traveling merchant, territory marks. Area control with colour and name. Ko-fi link. Guilds to be redesigned. Logins with Google or email and cloud saves, on Supabase now with Render later for live multiplayer. Real money for pet looks, supporter pass and store items; 15 to 25% cut. Seller sets price and gold or cash per listing (fixed $3/600 replaced). Player market plan approved. Other players visible on the map, friends, leaderboards and stats. Everyone sees everyone who is online. Later: PvP and co-op/guild horde hunts for extra loot. |
+| Dec 23 | Campfires, traveling merchant, territory marks. Area control with colour and name. Ko-fi link. Guilds to be redesigned. Logins with Google or email and cloud saves, on Supabase now with Render later for live multiplayer. Real money for pet looks, supporter pass and store items; 15 to 25% cut. Seller sets price and gold or cash per listing (fixed $3/600 replaced). Player market plan approved. Other players visible on the map, friends, leaderboards and stats. Everyone sees everyone who is online. Later: PvP and co-op/guild horde hunts for extra loot. Guild and friend missions, trading and selling. |
 
 ## Not confirmed
 
