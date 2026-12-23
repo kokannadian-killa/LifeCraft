@@ -203,14 +203,24 @@ ok("no speechSynthesis / Audio() for NPCs", !/speechSynthesis/.test(srcEngine + 
   const a1src = src("./story-act1.js");
   ok("J21 placeMarks uses the saved anchor, not here()", /u\.act1\.npcAnchor/.test(a1src) && /E\.placeNpcs\(pack, anchor, u\.act1\.karma\)/.test(a1src) && !/E\.placeNpcs\(pack, here\(\)/.test(a1src));
   ok("J23 unused manifest/packs preloads removed", !/rel = "preload"[^\n]*assets\/sprites/.test(src("./app.js")) && !/j\.rel = "preload"/.test(src("./app.js")));
-  // J24: source keeps the ?v=BUILD placeholder that the build replaces; the staged dev3 build must never ship it.
+  // J24/J32: source keeps the ?v=BUILD placeholder that the build replaces; a built or deployed index.html must never ship it.
+  // A missing staged folder is not a pass: fall through to the live dev3 index.html.
   const idx = src("./index.html");
   ok("J24 index.html versions code with ?v=", /\?v=/.test(idx));
+  ok("J32 source index.html keeps ?v=BUILD placeholders", (idx.match(/\?v=BUILD/g) || []).length >= 16);
   const staged = new URL("/workspace/lifecraft-dev3-build/deploy-355f9452/index.html", "file://");
+  let builtHtml = "", builtFrom = "";
   if (fs.existsSync(staged)) {
-    const st = fs.readFileSync(staged, "utf8");
-    ok("J24 staged dev3 index.html has no ?v=BUILD left", !/v=BUILD/.test(st) && /\?v=[0-9a-f]{7,}/.test(st));
-  } else ok("J24 staged dev3 folder absent (skipped)", true);
+    builtHtml = fs.readFileSync(staged, "utf8");
+    builtFrom = "staged";
+  } else {
+    try {
+      const res = await fetch("https://dev3.lifecraft.world/");
+      if (res.ok) { builtHtml = await res.text(); builtFrom = "deployed-dev3"; }
+      else builtFrom = "deployed-dev3 HTTP " + res.status;
+    } catch (e) { builtFrom = "deployed-dev3 fetch failed"; }
+  }
+  ok("J24 built/deployed index.html has no ?v=BUILD left", !!builtHtml && !/v=BUILD/.test(builtHtml) && /\?v=[0-9a-f]{7,}/.test(builtHtml), builtFrom);
   ok("J24 sw.js cache-first only for versioned URLs (stamp must change per build)", /searchParams\.has\("v"\)/.test(src("./sw.js")));
 }
 
