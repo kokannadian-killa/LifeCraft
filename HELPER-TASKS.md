@@ -1,6 +1,6 @@
 # LifeCraft Helper Task Board
 
-**Helper queue (J1–J34) progress: 11 / 34 done** `██████░░░░░░░░░░░░░░` 32%
+**Helper queue (J1–J35) progress: 11 / 35 done** `██████░░░░░░░░░░░░░░` 31%
 
 ## ▶️ START HERE (helper: read this first, every time)
 
@@ -13,7 +13,7 @@ This section is written for a helper who starts with **no background**. If you w
 5. **Open a PR into `master`** titled `J<n>: <short title>`, with what changed, files touched and test counts. In the same PR, tick the item on this board (`- [x]`, add `PR #<n>` and the date) and update the progress line.
 6. **Report in one short message:** the item number, the PR link, and the test counts. Then stop. **Do not ask "should I continue?"** The next "continue" (or the automatic follow-up, see `HELPER-SETUP.md`) starts again at step 1.
 7. **If the item is blocked** (merge conflict, unclear, needs a decision, or touches a "Never do" rule): don't force it. Write what blocked it in the PR or in your report, and move to the next item.
-8. **When every queued item is done or blocked,** take one item from **Always-on work** at the bottom and open a PR titled `[always-on] ...`.
+8. **When J25–J35 are all done or blocked,** don't go back to J2–J14 (they wait for Lily). Take one item from **Always-on work** at the bottom and open a PR titled `[always-on] ...`.
 
 **Never** merge, force-push, deploy, delete files, or open GitHub issues or comments unless Lily asks. **Never** change loot (loot is frozen), when a battle starts, rewards, the story, logins, payments, guilds, friends, trading, leaderboards or PvP.
 
@@ -22,7 +22,9 @@ This section is written for a helper who starts with **no background**. If you w
 
 **Tags:** 🔴 Bugs & Speed · 🟦 Features · 🟡 Waiting on Ko or Lily · 🟢 Done
 
-> **Updated Dec 23, 2026.** Added the START HERE section, the Dec 23 plans and the J25–J34 queue. Setup for hands-off runs: `HELPER-SETUP.md`.
+> **Updated Dec 23, 2026 (afternoon).** The loading speed-up is on `master` and dev3 (`e431eae01`), J35 is new, and the old instructions that clashed with START HERE are fixed. If anything below disagrees with START HERE, follow START HERE.
+>
+> **Updated Dec 23, 2026.** Added the START HERE section, the Dec 23 plans and the J25–J35 queue. Setup for hands-off runs: `HELPER-SETUP.md`.
 >
 > **Updated Dec 12, 2026.** PR #6 (`perf/smooth-play` → `master`) is merged, so `master` now has the helper board and the speed fixes. **Branch off `master`** from now on. This board now carries JackieSaid's 14-PR Cursor queue (J1–J14) from the LifeCraft Master Plan of Attack.
 
@@ -35,9 +37,9 @@ This section is written for a helper who starts with **no background**. If you w
 - **Flow for every item:**
   1. Branch off **`master`** (up to date with `origin/master`), named `fix/j<n>-...`, `perf/j<n>-...` or `feat/j<n>-...`.
   2. Do the work with a Cursor agent. First have it read `AGENTS.md`, `CONTRIBUTING.md`, `ROADMAP.md` and this file.
-  3. Run the tests: the `tests-*.py` scripts (Playwright) and the `tests-*.mjs` scripts. All must pass.
+  3. Run the tests the item names, plus the ones in START HERE step 4. All must pass.
   4. Open a PR into `master` with what changed, the test results, and before-and-after numbers for speed work.
-  5. Tick the item here, then send Lily the PR link. Lily deploys it to the **dev3** test site, and Ko tries it there.
+  5. Tick the item here and put the PR link in your short report. Nothing else to send. Lily reviews the PR and deploys it to the **dev3** test site, and Ko tries it there.
   6. **Never merge, force-push or deploy.** Only Ko approves the live site, lifecraft.world.
 - **Keep each PR under about 400 lines.** Split bigger items into smaller PRs (for example `J6a`, `J6b`).
 - **Never** delete files or remove features without Ko's OK.
@@ -59,27 +61,27 @@ This section is written for a helper who starts with **no background**. If you w
 
 ## ⚠️ Scope boundaries (avoid collisions)
 
-**Lily's Cursor Cloud Agent is working in parallel on:**
-- **Map-load speedups**: deferring normal maps and scripts, and lazy-loading `battle.js`, `story.js` and `questguide.js` (`terrain3d.js`, `index.html`, startup loading in `app.js`).
-- **The battle-start rule** (hordes wait for the player's first attack) and **extracting the combat maths** in `battle.js` into a pure combat-sim module.
+**Reserved for Lily (don't change these unless an item names the exact function):**
+- **Startup and map loading**: script loading, normal maps and lazy-loading (`terrain3d.js`, `index.html`, startup code and `buildTiles()` in `app.js`). The Dec 23 speed-up is on `master` (`e431eae01`).
+- **When a battle starts** and the combat maths in `battle.js`.
 
 **So, for your Cursor agents:**
-- **Skip J4 and J5** (marked 🟡 reserved below). They belong to Lily's map-load work.
+- **Skip J4 and J5** (marked 🟡 reserved below). They belong to Lily.
 - In `battle.js`, J3 only touches `paintBattle` and the battle DOM/CSS. **Do not** change `checkHorde`, `armIdle`, `openBattle`, the idle timer, when a battle starts, or `battleStep` / `gearBonus` combat maths.
 - In `app.js`, J2 only touches `openFieldCache` (loot pickup). Don't change script loading or startup code.
 - Before starting any item, run `git fetch origin` and check open PRs. If an open PR already changes the same function, pick the next J item and tell Lily.
 
 ---
 
-## 🔴 Bugs & Speed: JackieSaid's Cursor queue (do these first, in order)
+## 🔴 Bugs & Speed: first queue, J1–J5 (J1 done; skip J2–J5)
 
 - [x] 🟢 **J1. Armoury sort without freezing.** Files: `gearui.js`. Compute each item's power delta once per render into a Map; make `wearOn` copy only `equipped`/`gearEquip`/runes instead of the whole save; sort on the cached numbers; a sort change re-renders only the inventory grid, not the app-wide `render()`. **Done when:** sorting 200 items stays under 50 ms, the page never freezes, and only the grid re-renders. 🟢 Done: PR #19 speedup brought onto master by Lily Dec 17 (tests-gearui-sort 12/12).
 - [ ] 🟡 **J2. Loot pickup without hitches or glitches.** **Loot is frozen and PR #17 conflicts with master: skip J2** unless Lily reopens it. Files: `worldfx.js`, `app.js` `openFieldCache` only. Keep a claimed chest in the scene until its burst ends (track the opening state in `syncBoxes`); play the animation now, save on idle (`requestIdleCallback`), show the reveal card after the burst, and update only the claimed marker instead of a full `paintWorld()`; swap chest art with a fade, not a rebuild; add about 3 m of hysteresis to the 25 m range check so "Walk closer" stops flickering. **Done when:** the chest stays until the burst ends, there is no full map repaint on pickup, and the save happens on idle.
 - [ ] 🟡 **J3. Battle screen patched in place (fixes glitchy battles).** **PR #18 conflicts with master: skip J3** until Lily says how to handle it. Files: `battle.js` `paintBattle` only, `battle.css`. Build the battle screen once, then update HP bars, numbers, log and classes in place; move clip playback and turn timing to one `requestAnimationFrame` clock; queue one buffered tap instead of silently dropping taps; pause map intervals while in battle. **Respect the scope boundaries:** no changes to the battle-start rule, idle timer or combat maths. **Done when:** no animation restarts between turns, and taps during animations are queued, not lost.
-- [ ] 🟡 **J4. Defer normal maps and scripts.** Files: `terrain3d.js`, `index.html`. **Reserved for Lily's Cursor Cloud Agent (map-load speedups).** Don't start it.
-- [ ] 🟡 **J5. Lazy-load `battle.js`, `story.js`, `questguide.js`.** Files: `app.js`, `index.html`. **Reserved for Lily's Cursor Cloud Agent (map-load speedups).** Don't start it.
+- [ ] 🟡 **J4. Defer normal maps and scripts.** Files: `terrain3d.js`, `index.html`. **Reserved for Lily.** Don't start it.
+- [ ] 🟡 **J5. Lazy-load `battle.js`, `story.js`, `questguide.js`.** Files: `app.js`, `index.html`. **Reserved for Lily.** Don't start it.
 
-## 🟦 Features: JackieSaid's Cursor queue (after J1–J3, in order)
+## 🟦 Features: J6–J14 (waiting for Lily, don't start these)
 
 - [ ] 🟦 **J6. Shared marker list + full mini-map.** Files: `questguide.js`, new `markers.js`. One shared marker list (chests, caches, hordes, haunts, ravens, NPCs, landmarks, pets, secrets) feeds both the overhead view and the 3rd-person mini-map in the top corner, with the same colours as the light beams; range zooms 150–600 m; edge arrows for off-map markers. **Done when:** every marker visible on the overhead view appears on the mini-map.
 - [ ] 🟦 **J7. Bigger chests, colour glows, tall see-through beams.** Files: `worldfx.js`. Chests about 2x size in 3rd person; glow colour shows what is inside (gear by rarity, gold, potion, rune, quest item, secret); translucent beams 20–60 m tall, visible from 400 m+, drawn as one `InstancedMesh` with a shared shader. Do this after J2 lands. **Done when:** beams are visible from 400 m and all beams/chests cost one draw call.
@@ -110,9 +112,9 @@ Ko says the game is "buggy as hell", so these come after the open J1–J3 fixes 
 
 ---
 
-## 📋 Helper queue: next items, in strict order (J25–J34, added Dec 23, 2026)
+## 📋 Helper queue: next items, in strict order (J25–J35, added Dec 23, 2026)
 
-Small, safe items that only add tests, checks or accessibility, or fix clearly broken behavior. Do them **top to bottom**. Each one lists its files, the steps and "Done when". None of them changes loot, battle starts, rewards, story, saves' meaning, logins, payments or guilds. Line numbers are from master `416f9600` and may drift; search for the function name.
+Small, safe items that only add tests, checks or accessibility, or fix clearly broken behavior. Do them **top to bottom**. Each one lists its files, the steps and "Done when". None of them changes loot, battle starts, rewards, story, saves' meaning, logins, payments or guilds. Search by function name first: `app.js` lines moved on Dec 23. Line numbers are from master `416f9600` and may drift; search for the function name.
 
 - [ ] 🟦 **J25. Test that the area color button never covers other map buttons.** Files: new `tests-hud.mjs`; `world-extras.js` (the `.lcx-area-btn` style) only if the test finds an overlap. **Why:** the round 🚩 territory-color button used to sit on top of the map's zoom-out button on phones. 🟢 Lily moved it on Dec 23 (commit `bcb0d5451`, on master and dev3), so only the test is left. **Steps:** (1) Start from the latest `master`. Don't move the button back. (2) Check it against the zoom buttons, the D-pad, the mini-map, the quest tracker and the karma meter at 360x740 and 412x915. If it overlaps one of those, move it by the smallest amount that clears all of them. (3) Add `tests-hud.mjs` (Playwright or a static CSS check) that opens the map and asserts the 🚩 button's rectangle doesn't overlap those controls. **Done when:** nothing overlaps at both sizes, the color picker still opens, and the new test passes. Don't change the loot popup.
 - [ ] 🟦 **J26. Test that captured areas survive save export and import.** Files: new checks in `tests-areas.mjs` or `tests-save-import.py`; read `app.js` `sanitizeImport` (about line 3337). **Why:** areas are saved in `state.lcAreas`. `sanitizeImport` passes unknown keys through, but nothing tests that an exported save brings the areas and chosen color back. **Steps:** export a save with at least one captured area and a chosen color, import it, reload, and check the areas, owner names and color are unchanged. Also check that a broken `lcAreas` (a string, a list, or areas with missing cells) doesn't crash the map; if it does, make `areasState()` in `world-extras.js` repair it to the default shape without deleting valid areas. **Done when:** the round trip keeps areas and color, and a broken `lcAreas` never breaks the map. Never remove a player's captured areas.
@@ -124,6 +126,7 @@ Small, safe items that only add tests, checks or accessibility, or fix clearly b
 - [ ] 🟦 **J32. Keep the build stamp check honest.** Files: `sw.js`, `index.html`, the J24 test. **Steps:** run the J24 build-stamp test and confirm the deployed dev3 `index.html` has no `?v=BUILD`. If a lazy-loaded file such as `world-extras.js` is requested without the build stamp, report it in the PR; don't change caching behavior without Lily. **Done when:** results are reported with the URLs checked.
 - [ ] 🟦 **J33. Helper docs check.** Files: `HELPER-TASKS.md` only. **Steps:** compare this board with open and merged PRs. Tick items whose work is on master, add PR numbers, and fix the progress line. Don't edit `README.md`, `docs/FEATURES.md` or `docs/MASTER-CHECKLIST.md` (Lily maintains them). **Done when:** every ticked item names a PR or commit that is on master.
 - [ ] 🟦 **J34. Conflict report for old helper PRs.** No code changes. **Steps:** for open PRs #17 (J2) and #18 (J3), list which files conflict with master (`git merge-tree` or the GitHub PR page) in **one** PR comment draft written into your report to Lily. Don't rebase, push to those branches, or comment on GitHub. PR #19 (J1) conflicts too, but its change is already on master, so just note it. **Done when:** the report lists the conflicting files for #17 and #18.
+- [ ] 🟦 **J35. Test that held map squares always load.** Files: new `tests-tile-hold.py` only. **Why:** since Dec 23 (`e431eae01`) the map loads the squares on screen first. Squares just off screen wait, marked with `data-hold`, until the first real map data arrives or 4 seconds pass. Nothing tests that they always load afterwards. **Steps:** at 390x844, load the game twice: once normally, and once with road and building data blocked (`/api/osm` and `assets/osm`). Wait 6 seconds after the map starts, then count the map images that still have `data-hold`. Don't change `app.js`; if the test finds a stuck square, put that in your report. **Done when:** the count is 0 in both cases, there are no page errors, and the test passes twice in a row.
 
 ## 🗓️ Dec 23, 2026 plans (for reference; helpers don't build these)
 
@@ -131,8 +134,8 @@ Small, safe items that only add tests, checks or accessibility, or fix clearly b
 
 | Order | Plan | FEATURES item | Waits for |
 |---|---|---|---|
-| 1 | 🔴 Loading speed | see its Speed section | nothing, Lily is on it |
-| 2 | 🟦 Logins and cloud saves (Supabase) | 81 | loading fix |
+| 1 | 🔴 Loading speed (faster since Dec 23, more to do) | 87 | nothing, Lily owns it |
+| 2 | 🟦 Logins and cloud saves (Supabase) | 81 | starts after Dec 24, 5:30 PM Edmonton time |
 | 3 | 🟦 Friends, online players on the map | 92, 94 | logins |
 | 4 | 🟦 Leaderboards and stats | 95, 96 | logins |
 | 5 | 🟦 Player-made guilds with their own values | 70 | logins |
@@ -144,7 +147,7 @@ Small, safe items that only add tests, checks or accessibility, or fix clearly b
 - 🟢 **Area control (on dev3).** Beat all spawned hordes in a 250 m spawn square to control it; the square fills with your color and shows your name; 6 colors; saved in `state.lcAreas`. Solo and local-only for now; the owner record is shaped for guilds later. Lily owns this code.
 - 🟢 **Ko-fi tip link (on dev3).** "Support LifeCraft on Ko-fi" in Options and on `privacy.html`.
 - 🟦 **Guild redesign (queued, after logins).** Players create all guilds, each with its own priorities and team values, and each guild's tasks and rewards follow those values, with good and evil in mind (Ko, Dec 23). The made-up guilds go away. Lily owns this; don't build it. Details: `docs/FEATURES.md` item 70.
-- 🟦 **Logins and cloud saves (queued, after the loading fix).** Sign in with **Google or email**; saves tied to the account. Built on Supabase; Render comes later for live multiplayer. Dev3 only.
+- 🟦 **Logins and cloud saves (queued, next up; starts after Dec 24, 5:30 PM).** Sign in with **Google or email**; saves tied to the account. Built on Supabase; Render comes later for live multiplayer. Dev3 only.
 - 🟦 **Friends, other players on the map, leaderboards and stats (queued, after logins).** Everyone sees everyone who is online. Lily owns this; don't build it. Details: `docs/FEATURES.md` items 92 and 94–96.
 - 🟦 **PvP battles and co-op/guild horde hunts (later).** Lily owns this; don't build it. Details: `docs/FEATURES.md` items 97 and 98.
 - 🟦 **Guild and friend missions, trading and selling (queued, after logins).** Lily owns this; don't build it. Details: `docs/FEATURES.md` items 99 and 100.
@@ -154,7 +157,7 @@ Small, safe items that only add tests, checks or accessibility, or fix clearly b
 
 Kept for reference. Items marked 🟡 already have an open PR from earlier helper work; don't redo them.
 
-- 🟡 **1–3, 5–7. Speed, repeat visits, MSAA, spawn stutter, compass.** PRs #10–#13 are already on master and were closed on Dec 23 🟢. PRs #7 and #9 are open and conflict with master. Map-load work continues with Lily's Cursor.
+- 🟡 **1–3, 5–7. Speed, repeat visits, MSAA, spawn stutter, compass.** PRs #10–#13 are already on master and were closed on Dec 23 🟢. PRs #7 and #9 are open and conflict with master. Map loading is Lily's.
 - 🟡 **4. Phone GPU auto-resolution.** Not started.
 - 🟡 **8. Battle start.** Open PR #14 makes the horde's idle strike clock start when the battle opens. That goes against Ko's rule that battles start only on the player's first attack, and Lily's Cursor is handling the battle-start rule. Don't build on PR #14.
 - [ ] 🟦 **9. Movement pad options.** Six styles, size, opacity, hand and dead-zone settings. Full spec in `DPAD-OPTIONS-SPEC.md`.
@@ -184,7 +187,7 @@ Pick any of these at any time, with no need to ask. They only help: they make th
 
 1. 🔴 **Failing tests.** Run every `tests-*.py` and `tests-*.mjs`. Fix whatever fails, or make flaky tests reliable.
 2. 🔴 **Console errors.** Load the game in a phone-sized Chrome window and play for 10 minutes. Fix any JavaScript errors or warnings.
-3. 🔴 **Speed.** Profile a cold phone load (4x CPU slowdown, Fast 4G). Shave startup time or download size, and post before-and-after numbers. Leave `terrain3d.js` and startup loading alone while Lily's map-load work is in progress.
+3. 🔴 **Speed.** Profile a cold phone load (4x CPU slowdown, Fast 4G). Shave startup time or download size, and post before-and-after numbers. Leave `terrain3d.js` and startup loading alone (Lily's); report what you find instead.
 4. 🔴 **Frame drops.** Profile walking, battles and map panning. Fix long frames, memory leaks and objects that are never cleaned up.
 5. 🔴 **Bugs.** Fix any open GitHub issue labeled `bug` or `helper`.
 6. 🟦 **Tests.** Add tests for code that has none (story, battle, gear, saves, Stalkers).
@@ -192,7 +195,7 @@ Pick any of these at any time, with no need to ask. They only help: they make th
 8. 🟦 **Code health.** Remove dead code, add comments to confusing parts, and keep files tidy, without any behavior change. Removing dead code never means deleting files.
 9. 🟦 **Docs.** Keep `README.md`, `AGENTS.md` and this file accurate.
 
-## 🚫 Never do on your own (open a GitHub issue and ask Lily instead)
+## 🚫 Never do on your own (write it in your report for Lily instead)
 
 - Change game rules, balance, rewards, XP, gold, drop rates or the story.
 - Change when a battle starts or how hordes attack (Lily's Cursor owns the battle-start rule).
@@ -203,4 +206,4 @@ Pick any of these at any time, with no need to ask. They only help: they make th
 - Make any PR over about 400 lines. Split it into smaller PRs instead.
 - Delete files, merge, force-push or deploy.
 
-**Ideas are welcome.** Write them up as a GitHub issue titled `Idea: ...`, and Lily and Ko will decide.
+**Ideas are welcome.** Add one line starting with `Idea:` to your report or PR description, and Lily and Ko will decide.

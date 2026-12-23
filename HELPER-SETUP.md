@@ -3,7 +3,7 @@
 For the helper (JackieSaid) and her Cursor. Goal: start once, and Cursor keeps working through `HELPER-TASKS.md` one item at a time without needing "continue" taps. Every item is self-contained, and the **START HERE** section of `HELPER-TASKS.md` explains the steps from zero.
 
 Files in this repo that support it:
-- `HELPER-TASKS.md`: the START HERE steps and the ordered queue (J25–J34, then always-on work).
+- `HELPER-TASKS.md`: the START HERE steps and the ordered queue (J25–J35, then always-on work).
 - `.cursor/rules/lifecraft.mdc`: always-on rule. If the message is only "continue", "start" or "next", it follows START HERE.
 - `.cursor/skills/lifecraft-helper/SKILL.md`: the same steps as a skill.
 - `tools/helper/lifecraft-continue.mjs`: an optional stop hook that sends the next "continue" automatically. It is **not** switched on by the repo. Each person turns it on only on their own computer (below), so it never affects anyone else's agents or cloud agents.

@@ -540,7 +540,8 @@ Counts (100 rows, by first tag): 🟢 53 · 🟦 29 · 🟡 12 · 🔴 3 · ⛔ 
 - Oct 22: load much faster. Dec 6: loading is "unbearable", performance is the number one priority. Dec 23: fix loading time at the lowest usage.
 - Done so far: deferred scripts, phone normals skipped, cache-first service worker, IndexedDB map cells, lean load pass (intro preload metadata, hold 2D UI art until map data).
 - Reference: phone time-to-playable about 7.5 s on Dec 6. The Wave 1 plan target was under 3 s.
-- Planned next (Thursday): load on-screen tiles first and hold the rest until the first map data or a short timeout; request the first map cell early; keep only if it measurably helps.
+- Dec 23, `e431eae01`, on dev3: on-screen tiles load first, the rest wait for the first map data or 4 s, and the first map cell is requested early. Local slow-phone tests: returning player 15.5 → 12.8 s (median of 3 runs each); new player 23.2 → 20.3 s (1 run before, 3 after, so less certain).
+- Still 🔴: it is not yet near the under-3-second target.
 
 ## 19. Later phases and ideas
 
@@ -560,7 +561,7 @@ Other suggestions on the story map, not decided: safety rules for real places, q
 
 ## Build order (current)
 
-1. 🔴 Bugs and speed first: loading fix, loot and battle glitches (PRs #17, #18). (The flag-button overlap is fixed on dev3 🟢.)
+1. 🔴 Bugs and speed first: more loading speed (first gain on dev3 Dec 23), loot and battle glitches (PRs #17, #18). (The flag-button overlap is fixed on dev3 🟢.)
 2. 🟡 Ko's phone test of dev3 (Act 1, hordes, area control).
 3. 🟦 Logins and cloud saves (dev3 only).
 4. 🟦 Friends, friend tasks, stats and leaderboards, then other players on the map (live movement with Render).
@@ -590,4 +591,4 @@ Other suggestions on the story map, not decided: safety rules for real places, q
 - Pennywhistle cameo timing and off option.
 - Stalker collection cross-offs and "Ready to fight?" prompt.
 - Current state of native hosts (Rust, Android, Windows, macOS).
-- Loading time on dev3 after the Dec 23 lean load pass (not re-measured here).
+- New-player loading time: only one timing exists from before the Dec 23 change.
