@@ -6,7 +6,7 @@
 
 Tags: 🔴 bugs · 🟦 features · 🟡 waiting on Ko · 🟢 done
 
-- 🟢 **Area control (dev3).** Beat all spawned hordes in a 250 m spawn square to control it. The square fills with the player's color and shows their name; 6 colors; saved in `state.lcAreas`. Solo and local-only for now. The owner record (`type: "player" | "guild"`) is shaped so guilds can own areas later. 🔴 Known: the 🚩 color button overlaps the zoom-out button (fix in progress; helper item J25 adds a test).
+- 🟢 **Area control (dev3).** Beat all spawned hordes in a 250 m spawn square to control it. The square fills with the player's color and shows their name; 6 colors; saved in `state.lcAreas`. Solo and local-only for now. The owner record (`type: "player" | "guild"`) is shaped so guilds can own areas later. 🟢 The 🚩 color button no longer covers the zoom-out button (fixed on dev3, build `468ef4a4`, Dec 23; helper item J25 adds a test).
 - 🟢 **Ko-fi tip link (dev3).** "Support LifeCraft on Ko-fi" (`https://ko-fi.com/ko_kannadian`) in Options and on `privacy.html`.
 - 🟢 **World extras (dev3):** campfires, traveling merchant, territory marks (`world-extras.js`, lazy-loaded).
 - 🟡 **Loading time.** Still to fix. Plan: in the `app.js` tile loop, load on-screen tiles first and hold the rest until the first real map data or a short timeout; request the first `assets/osm` cell early; keep only if it measurably helps.
