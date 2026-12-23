@@ -1,3 +1,4 @@
 shots/
 fixtures
 __pycache__/
+test-output/

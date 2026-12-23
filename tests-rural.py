@@ -2,8 +2,9 @@
 the live 5x5 cells) within ~30% of an urban spot, rural walkability, rural 3D scenery. Uses fixtures/mapbot (rural-aware
 query) ahead of the shared fixtures. Run: /workspace/lifecraft/.venv/bin/python tests-rural.py [spot ...]"""
 import sys, json, math
+from lc_testpaths import HARNESS, SHOTS
 from pathlib import Path
-sys.path.insert(0, '/workspace/lifecraft/tools/geo-harness')
+sys.path.insert(0, HARNESS)
 import harness
 from harness import GeoGame, serve, SPOTS, ROOT
 harness.FIXTURE_DIRS.insert(0, ROOT / 'fixtures/mapbot')
@@ -40,7 +41,7 @@ with serve(WEB) as port:
                     pg.wait_for_timeout(2500)
                     st = pg.evaluate("gl3d.stats")
                     ok(f'{name}: rural 3D scenery built (instanced)', bool(st.get('rural')) and sum(st['rural'].values()) > 0 and st['draws'] <= 70, {k: st.get(k) for k in ['rural', 'prairie', 'draws', 'calls', 'roads', 'houses', 'trees']}); print(name, {k: st.get(k) for k in ['rural', 'prairie', 'draws', 'calls', 'tris', 'houses', 'trees']})
-                    pg.screenshot(path=f'/workspace/lifecraft/shots/rural-{name}.png')
+                    pg.screenshot(path=SHOTS+f'rural-{name}.png')
             except Exception as e:
                 print('EXC', name, type(e).__name__, str(e)[:200]); res[name] = None
 u = res.get(URBAN)
