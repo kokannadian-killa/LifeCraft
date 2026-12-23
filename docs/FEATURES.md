@@ -1,7 +1,7 @@
 # LifeCraft feature catalog
 
 Every LifeCraft option, feature and idea that has been discussed, with what exists in the code today.
-Updated Dec 23, 2026 (Edmonton time). Checked against `master` at commit `416f9600` (plus the local flag-button fix `bcb0d545`), the dev3 test site (build `416f9600`) and the live site (build `cada1bbd`, Dec 6, 2026).
+Updated Dec 23, 2026 (Edmonton time). Checked against `master` at commit `416f9600` (plus the flag-button fix, merged to `master` as `468ef4a4`), the dev3 test site (build `468ef4a4`, flag-button overlap fixed) and the live site (build `cada1bbd`, Dec 6, 2026).
 
 Related docs: [MASTER-CHECKLIST.md](MASTER-CHECKLIST.md) (older checklist, now points here), [../ROADMAP.md](../ROADMAP.md), [../HELPER-TASKS.md](../HELPER-TASKS.md) (helper PR queue J1 onward), the spec files in the repo root (GEAR-RANDOM, SHADOW, STALKERS, DPAD-OPTIONS). Where this catalog and an older doc disagree, this catalog is newer.
 
@@ -22,7 +22,7 @@ Related docs: [MASTER-CHECKLIST.md](MASTER-CHECKLIST.md) (older checklist, now p
 LifeCraft is a location-based dark-fantasy RPG that runs in the browser (web first; native and engine ports are a later track). The real map is the game board: the player walks the real streets of their town, mostly in Alberta and Canada's larger cities, with rural areas treated as equal to cities. Real buildings, parks and landmarks appear as painted 2.5D dark-fantasy objects. Real-life actions (walks, rest, practice, kindness) become quests that earn XP, gold and gear. Hordes, chests, loot caches, haunts and Stalker ambushes appear on the map around the player. Zooming in switches to a third-person view behind the player, in the style of Pokémon GO. Battles are turn-based today. The Good and Evil story (Act 1) started in December 2026.
 
 - Live: https://lifecraft.world (build `cada1bbd`, Dec 6, 2026).
-- Test site: https://dev3.lifecraft.world (build `416f9600`, Dec 23, 2026). Every change goes to dev3 first. Live changes only when Ko says yes.
+- Test site: https://dev3.lifecraft.world (build `468ef4a4`, Dec 23, 2026; includes the flag-button overlap fix). Every change goes to dev3 first. Live changes only when Ko says yes.
 - Dev console and level-up tool: dev3 only.
 
 ## Guardrails (apply to every feature)
@@ -110,7 +110,7 @@ Status is for **dev3** unless marked live. Live has only what was in `cada1bbd` 
 | 62 | Loot drops, caches, reward ritual | Loot | 🟢 live |
 | 63 | 50 m auto-pickup | Loot | 🟢 dev3 (frozen) |
 | 64 | Glitchy loot pickup | Loot | 🔴 PR #17 open |
-| 65 | Area control (250 m squares, colour, owner name) | Territory | 🟢 dev3; 🔴 flag button overlap |
+| 65 | Area control (250 m squares, colour, owner name) | Territory | 🟢 dev3; flag button overlap fixed on dev3 🟢 |
 | 66 | Territory marks on landmarks | Territory | 🟢 dev3 |
 | 67 | Campfire cooking | World extras | 🟢 dev3 |
 | 68 | Secret traveling merchant | World extras | 🟢 dev3 |
@@ -140,7 +140,7 @@ Status is for **dev3** unless marked live. Live has only what was in `cada1bbd` 
 | 92 | Other players visible on the map | Multiplayer | 🟦 needs server |
 | 93 | Native hosts, Unity, Unreal | Platform | 🟡 owner-led |
 
-Counts (93 rows, by first tag): 🟢 53 · 🟦 21 · 🟡 13 · 🔴 3 · ⛔ 3. Row 65 (area control) is also 🔴 for the flag-button overlap. A row can carry a second tag for a bug or open detail.
+Counts (93 rows, by first tag): 🟢 53 · 🟦 21 · 🟡 13 · 🔴 3 · ⛔ 3. Row 65 (area control) had a flag-button overlap, now fixed on dev3. A row can carry a second tag for a bug or open detail.
 
 ## 1. Platform and releases
 
@@ -403,11 +403,11 @@ Counts (93 rows, by first tag): 🟢 53 · 🟦 21 · 🟡 13 · 🔴 3 · ⛔ 3
 
 ## 12. Territory and world extras (Dec 23)
 
-### 65. Area control 🟢 dev3, 🔴 flag button
+### 65. Area control 🟢 dev3, flag button overlap fixed 🟢
 - **Ko (Dec 23):** players kill the spawned hordes of an area and gain control of it, shown on the map with a colour and name. "Guilds and players alike."
 - **How it works:** the map is split into the 250 m spawn squares. Beat every spawned horde in a square (1 or 2) to control it; partial progress shows as "1/2". The square fills with the player's colour and shows the owner's name. A flag button opens "Your territory" with 6 colours (Azure, Crimson, Emerald, Gold, Violet, Teal) and the count of controlled areas. Up to 30 nearby areas are drawn. Saved in `state.lcAreas`; survives reload.
 - **Limits:** solo and local only. The owner record already allows a guild owner later. If a square has 2 hordes, both must be beaten before the 3-hour respawn.
-- 🔴 The flag button overlapped the zoom-out button on dev3 (build `416f9600`). A position fix (`bcb0d545`, 12:37 PM Dec 23) is committed locally but was not pushed or deployed at the time of writing, so dev3 still has the overlap. Helper item J25 adds a test.
+- 🟢 The flag button overlapped the zoom-out button on dev3 (build `416f9600`). Fixed: the button moved to right:64px, bottom +296px (`bcb0d545`, merged to `master` as `468ef4a4`) and deployed to dev3 (build `468ef4a4`, 12:39 PM Dec 23). Checked on dev3 at 412x915: a real zoom-out click worked and zoom went from 16 to 15. Helper item J25 adds a test.
 - **Where:** `world-extras.js` (area control section), `tests-areas.mjs`.
 
 ### 66. Territory marks on landmarks 🟢 dev3
@@ -519,7 +519,7 @@ Other suggestions on the story map, not decided: safety rules for real places, q
 
 ## Build order (current)
 
-1. 🔴 Bugs and speed first: loading fix, loot and battle glitches (PRs #17, #18), flag-button overlap.
+1. 🔴 Bugs and speed first: loading fix, loot and battle glitches (PRs #17, #18). (The flag-button overlap is fixed on dev3 🟢.)
 2. 🟡 Ko's phone test of dev3 (Act 1, hordes, area control).
 3. 🟦 Logins and cloud saves (dev3 only).
 4. 🟦 Pet looks, supporter pass and player market, after logins.
