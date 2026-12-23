@@ -950,6 +950,7 @@ function winBattle() {
   }
   state.hp = Math.max(1, b.you);
   try { recordFight(b, "win", { xp: quest.xp, gold: quest.coins, drop: result.success ? result.chest : null }); } catch (e) {}
+  try { if (result.success && window.LCWorldExtras && LCWorldExtras.bonus) LCWorldExtras.bonus(quest.xp, quest.coins); } catch (e) {} // world-extras short buffs
   let potion = null;
   if (Math.random() < C.potionDropChance) { potion = Math.random() < 0.6 ? "heal" : "fury"; potions()[potion]++; }
   save();

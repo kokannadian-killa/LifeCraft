@@ -2600,7 +2600,7 @@ function paintMarks() {
   }).join("");
   const marks = LENS.map((p) => { const pt = project(p.lat, p.lng, z); return `<button class="node bb" data-act="lens-poi" data-id="${p.id}" style="left:${pt.x + ox}px;top:${pt.y + oy}px"><em></em><small>${esc(p.skin)}</small></button>`; }).join("");
   const people = others().map((p) => { const pt = project(p.lat, p.lng, z); const who = speakerById(p.id); const fig = figureOf(who) || "assets/npc-friend.webp"; return `<button class="npc folk bb" data-act="talk" data-id="${esc(p.id)}" style="left:${pt.x + ox}px;top:${pt.y + oy}px;--s:${sc}"><img ${deferSrc(fig)} alt="" decoding="async"><small>${esc(p.name)}</small></button>`; }).join("");
-  const extra = [...EXTRA_MARKS.values()].map((m) => { const pt = project(m.lat, m.lng, z); return `<span class="extra-mark bb ${esc(m.className || "")}" data-kind="${esc(m.kind || "")}" data-mark-id="${esc(m.id)}" aria-hidden="true" style="left:${pt.x + ox}px;top:${pt.y + oy}px;--s:${sc}"><i></i></span>`; }).join("");
+  const extra = [...EXTRA_MARKS.values()].map((m) => { const pt = project(m.lat, m.lng, z); return `<span class="extra-mark bb ${esc(m.className || "")}" data-kind="${esc(m.kind || "")}" data-mark-id="${esc(m.id)}" aria-hidden="true" style="left:${pt.x + ox}px;top:${pt.y + oy}px;--s:${sc}">${m.html ? esc(m.html) : "<i></i>"}</span>`; }).join("");
   const me = planePoint(stand().lat, stand().lng);
   el.querySelector(".marks").innerHTML = `${houses}${caches}${hordes}${life}${npcs}${people}${extra}<i class="range" data-range style="left:${me.x}px;top:${me.y}px"></i><span class="player-pin char bb" data-pin data-cls="${esc(state.className || "Pathfinder")}" style="left:${me.x}px;top:${me.y}px"><img class="fig" ${deferSrc(charArt(state.className, state.level, state.gender))} alt=""><small>${esc(state.name)}</small></span>${marks}`;
   buildSprites(el);
@@ -3992,8 +3992,19 @@ else {
       if (uiArtReady()) return;
       const z = (typeof world !== "undefined" && world.zoom) || 16;
       const going3d = typeof gl3d !== "undefined" && (gl3d.loading || gl3d.mod || gl3d.full || (typeof geo !== "undefined" && geo.pitch > 1) || z >= 18);
-      if (!going3d) enableUiArt();
+      if (!going3d && /(?:^|[?&])earlyUi=1(?:&|$)/.test(location.search)) enableUiArt(); // Dec 23: otherwise wait for map data below
     }, 1200);
+    // Lean load pass (Dec 23): on the 2D start, hold the decorative UI art until the first real map data
+    // arrives (or 6 s), so it does not compete with map cells and tiles on a slow connection.
+    window.addEventListener("lifecraft:mapdata", function onMapArt(e) {
+      if (uiArtReady()) { window.removeEventListener("lifecraft:mapdata", onMapArt); return; }
+      if (!(e.detail && e.detail.real)) return;
+      window.removeEventListener("lifecraft:mapdata", onMapArt);
+      const z = (typeof world !== "undefined" && world.zoom) || 16;
+      const going3d = typeof gl3d !== "undefined" && (gl3d.loading || gl3d.mod || gl3d.full || (typeof geo !== "undefined" && geo.pitch > 1) || z >= 18);
+      if (!going3d) setTimeout(function () { try { enableUiArt(); } catch (x) {} }, 300);
+    });
+    setTimeout(function () { try { if (!uiArtReady()) { const z = (typeof world !== "undefined" && world.zoom) || 16; const g3 = typeof gl3d !== "undefined" && (gl3d.loading || gl3d.mod || gl3d.full || z >= 18); if (!g3) enableUiArt(); } } catch (x) {} }, 6000);
   });
   setTimeout(function () { try { enableUiArt(); } catch {} }, 15000);
 }

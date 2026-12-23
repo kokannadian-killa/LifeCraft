@@ -1,6 +1,7 @@
 // Intro film: plays fullscreen before the game ONCE per browser (lifecraft.introSeen, set when it ends, is skipped or
 // fails; ?intro=1 replays it). Autoplay with sound is tried first; if the browser blocks it, a "Tap to begin" button
 // starts it with sound. Skip is shown to everyone (QA nov19). Automated browsers skip it unless ?intro=1 (test hook).
+// preload="metadata": the 5 MB film only downloads once it plays (after Tap to begin), so it does not starve the map on slow connections.
 // The film is the 720p re-encode assets/intro-720.mp4 (5.0 MB; the 1080p original assets/intro.mp4 is kept).
 (function () {
   var q = new URLSearchParams(location.search);
@@ -11,7 +12,7 @@
   try { if (localStorage.getItem(SEEN) === "1" && q.get("intro") !== "1") return; } catch (e) {}
   var root = document.createElement("div");
   root.id = "intro"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "LifeCraft intro");
-  root.innerHTML = '<video playsinline preload="auto" poster="assets/intro-poster.jpg?v=bf012cd"><source src="assets/intro-720.mp4?v=nov19a" type="video/mp4"></video>' +
+  root.innerHTML = '<video playsinline preload="metadata" poster="assets/intro-poster.jpg?v=bf012cd"><source src="assets/intro-720.mp4?v=nov19a" type="video/mp4"></video>' +
     '<button type="button" class="intro-begin" hidden><span>Tap to begin</span><small>Sound on</small></button>' +
     '<button type="button" class="intro-skip">Skip</button>';
   document.documentElement.classList.add("intro-on");
