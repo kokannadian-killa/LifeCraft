@@ -2482,6 +2482,24 @@ function applyCamera() {
     placeSprites(el, cam, me);
   }
 }
+// Loading pass (Dec 23): on the first load only, off-screen tiles wait until the first real map data (or 4 s),
+// so the visible tiles and the assets/osm cells get the slow connection first. Tiles built after release load normally.
+const lcHeldTiles = new Set();
+const lcTileHold = { released: false };
+function lcTilesHolding() { return !lcTileHold.released; }
+function lcTileVisible(left, top, tile, wx0, wx1, wy0, wy1) {
+  // buildTiles pads the visible range by one tile on each side; the inner box is what the camera can see.
+  return left + tile > wx0 + tile && left < wx1 - tile && top + tile > wy0 + tile && top < wy1 - tile;
+}
+function lcReleaseTile(img) { const src = img.dataset.hold; delete img.dataset.hold; lcHeldTiles.delete(img); if (src && img.isConnected) img.src = src; }
+function lcReleaseTiles() {
+  if (lcTileHold.released) return;
+  lcTileHold.released = true;
+  lcHeldTiles.forEach((img) => { const src = img.dataset.hold; delete img.dataset.hold; if (src && img.isConnected) img.src = src; });
+  lcHeldTiles.clear();
+}
+window.addEventListener("lifecraft:mapdata", function lcOnMapData(e) { if (e.detail && e.detail.real) { lcReleaseTiles(); window.removeEventListener("lifecraft:mapdata", lcOnMapData); } });
+setTimeout(lcReleaseTiles, 4000);
 function buildTiles(wx0, wx1, wy0, wy1) {
   const el = document.getElementById("world"), zz = zp(), z = Math.min(Math.floor(zz), TILEZ), tile = 256 * 2 ** (zz - z), n = 2 ** z;
   let x0 = Math.floor(wx0 / tile) - 1, x1 = Math.floor(wx1 / tile) + 1, y0 = Math.floor(wy0 / tile) - 1, y1 = Math.floor(wy1 / tile) + 1;
@@ -2497,7 +2515,7 @@ function buildTiles(wx0, wx1, wy0, wy1) {
     for (let y = y0; y <= y1; y += 1) {
       if (y < 0 || y >= n) continue;
       const wx = ((x % n) + n) % n, k = z + "/" + x + "/" + y;
-      if (have.has(k)) { have.delete(k); continue; }
+      if (have.has(k)) { const kept = have.get(k); have.delete(k); if (kept.dataset.hold && lcTileVisible(x * tile, y * tile, tile, wx0, wx1, wy0, wy1)) lcReleaseTile(kept); continue; }
       const remote = `https://tile.openstreetmap.org/${z}/${wx}/${y}.png`;
       const local = LOCAL_TILES.has(`${z}/${wx}_${y}`) ? `assets/tiles/${z}/${wx}_${y}.png` : remote;
       const img = document.createElement("img");
@@ -2507,7 +2525,10 @@ function buildTiles(wx0, wx1, wy0, wy1) {
       img.dataset.stained = abyssCache.has(local) ? "1" : "";
       img.onerror = function () { if (this.dataset.remote) { this.dataset.raw = this.dataset.remote; this.src = this.dataset.remote; this.dataset.remote = ""; } };
       img.style.left = (x * tile - geo.anchor.x) + "px"; img.style.top = (y * tile - geo.anchor.y) + "px";
-      img.src = abyssCache.get(local) || local;
+      const tileSrc = abyssCache.get(local) || local;
+      const tileVis = lcTileVisible(x * tile, y * tile, tile, wx0, wx1, wy0, wy1);
+      if (lcTilesHolding() && !tileVis) { img.dataset.hold = tileSrc; lcHeldTiles.add(img); } // first load: off-screen ring waits for map data
+      else { img.src = tileSrc; if (lcTilesHolding() && tileVis) img.fetchPriority = "high"; }
       frag.appendChild(img);
     }
   }
@@ -3984,6 +4005,8 @@ function paintDev() {
 paintDev();
 buildShell();
 geoInit();
+// Loading pass: ask for the player's own bundled OSM cell right away, through realmFetch so the later queue reuses it.
+try { const p0 = stand(); const [cx0, cy0] = realmCellOf(p0.lat, p0.lng); const k0 = cx0 + "/" + cy0; if (!realm.cells.has(k0) && !realmLoadCell(k0)) realmFetch(k0, cx0, cy0); } catch (e) {}
 if (earlyUiArt()) document.documentElement.classList.add("lc-ui-art"); // before first render, so CSS ground art and portraits fetch like they used to
 render();
 stride();
