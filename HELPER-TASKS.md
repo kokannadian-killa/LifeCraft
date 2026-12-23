@@ -137,7 +137,7 @@ Small, safe items that only add tests, checks or accessibility, or fix clearly b
 
 Kept for reference. Items marked 🟡 already have an open PR from earlier helper work; don't redo them.
 
-- 🟡 **1–3, 5–7. Speed, repeat visits, MSAA, spawn stutter, compass.** PRs #10–#13 are already on master 🟢 and only need closing (Ko's yes). PRs #7 and #9 are open and conflict with master. Map-load work continues with Lily's Cursor.
+- 🟡 **1–3, 5–7. Speed, repeat visits, MSAA, spawn stutter, compass.** PRs #10–#13 are already on master and were closed on Dec 23 🟢. PRs #7 and #9 are open and conflict with master. Map-load work continues with Lily's Cursor.
 - 🟡 **4. Phone GPU auto-resolution.** Not started.
 - 🟡 **8. Battle start.** Open PR #14 makes the horde's idle strike clock start when the battle opens. That goes against Ko's rule that battles start only on the player's first attack, and Lily's Cursor is handling the battle-start rule. Don't build on PR #14.
 - [ ] 🟦 **9. Movement pad options.** Six styles, size, opacity, hand and dead-zone settings. Full spec in `DPAD-OPTIONS-SPEC.md`.

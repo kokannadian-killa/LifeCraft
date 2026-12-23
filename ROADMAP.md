@@ -19,7 +19,7 @@ Tags: 🔴 bugs · 🟦 features · 🟡 waiting on Ko · 🟢 done
   - The developers keep **15–25%** of every item players sell for real money.
   - Approved safety rules: gold listings open first; real cash turns on only after server-tracked item ownership plus Stripe and legal approval; **$1 minimum** cash listing; **sellers cover the card fee**; **real money never buys a chance at loot**.
   - No pay-to-win: paid items are looks and supporter perks, never stats or drop advantages.
-- 🟡 **Open helper PRs.** #17 (J2 loot pickup) and #18 (J3 battle screen) conflict with master; J2 is also under the loot freeze. #19 (J1) conflicts, but its change is already on master. #7 and #9 conflict with master. 🟢 The changes in #10–#13 are already on master (checked Dec 23), so those four only need closing, with Ko's yes. #14 goes against the battle-start rule.
+- 🟡 **Open helper PRs.** #17 (J2 loot pickup) and #18 (J3 battle screen) conflict with master; J2 is also under the loot freeze. #19 (J1) conflicts, but its change is already on master. #7 and #9 conflict with master. 🟢 The changes in #10–#13 are already on master, and Ko had those four closed on Dec 23. #14 goes against the battle-start rule.
 
 Standing rules that still apply: loot is frozen; battles start only on a direct tap on a horde; dev3 first, live only with Ko's yes; never delete files without Ko's yes.
 
