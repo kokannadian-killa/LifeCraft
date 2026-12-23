@@ -1,0 +1,6 @@
+{"ev": "preflight", "waited_s": 40, "avail_gb": 4.8, "load": 15.34, "ok": true, "t": "22:47:46"}
+{"ev": "mem", "attempt": 0, "total_mb": 4, "avail_gb": 4.9, "load": 15.34, "other": {"anon": 4, "shmem": 0, "n": 1}, "t": "22:47:47"}
+{"ev": "mem", "attempt": 0, "total_mb": 225, "avail_gb": 4.3, "load": 15.34, "other": {"anon": 137, "shmem": 0, "n": 2}, "chrome": {"anon": 40, "shmem": 0, "n": 4}, "renderer": {"anon": 21, "shmem": 6, "n": 1}, "gpu": {"anon": 16, "shmem": 5, "n": 1}, "t": "22:47:49"}
+{"ev": "mem", "attempt": 0, "total_mb": 779, "avail_gb": 4.2, "load": 15.72, "other": {"anon": 147, "shmem": 0, "n": 2}, "chrome": {"anon": 69, "shmem": 0, "n": 5}, "renderer": {"anon": 136, "shmem": 226, "n": 1}, "gpu": {"anon": 51, "shmem": 150, "n": 1}, "t": "22:47:51"}
+{"ev": "result", "attempt": 0, "verdict": "FAIL", "rc": 1, "passed": 2, "failed": 0, "oom_killed_pids": [], "min_avail_gb": 4.2, "peak_mb": {"total": 779, "other": [147, 0], "chrome": [69, 0], "renderer": [136, 226], "gpu": [51, 150]}, "log": "/tmp/e2e_guard-r11d-tests-features-0.log", "last": ["    at UtilityScript.<anonymous> (<anonymous>:1:44)"], "t": "22:47:53"}
+{"ev": "final", "verdict": "FAIL", "t": "22:47:53"}
