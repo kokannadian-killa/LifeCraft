@@ -142,8 +142,10 @@ Status is for **dev3** unless marked live. Live has only what was in `cada1bbd` 
 | 94 | Add each other as friends | Multiplayer | 🟦 after logins |
 | 95 | Leaderboards | Multiplayer | 🟦 after logins |
 | 96 | Player stats page | Character | 🟦 own stats can come before logins |
+| 97 | Player vs player battles | Multiplayer | 🟦 later, needs live server |
+| 98 | Co-op and guild horde hunts, extra loot | Multiplayer | 🟦 later, needs live server |
 
-Counts (96 rows, by first tag): 🟢 53 · 🟦 24 · 🟡 13 · 🔴 3 · ⛔ 3. Row 65 (area control) had a flag-button overlap, now fixed on dev3. A row can carry a second tag for a bug or open detail.
+Counts (98 rows, by first tag): 🟢 53 · 🟦 26 · 🟡 13 · 🔴 3 · ⛔ 3. Row 65 (area control) had a flag-button overlap, now fixed on dev3. A row can carry a second tag for a bug or open detail.
 
 ## 1. Platform and releases
 
@@ -440,7 +442,8 @@ Counts (96 rows, by first tag): 🟢 53 · 🟦 24 · 🟡 13 · 🔴 3 · ⛔ 3
 ### 92. Other players on the map 🟦
 - Ko (Dec 12): other players should see each other and interact with pets and players. Needs a real server; local-only until then.
 - Ko (Dec 23): "Make sure other players are visible on the map and add each other". Real players replace the sample people. After logins (81); smooth live movement comes with Render.
-- **Lily's proposed safety rules (who can see whom is waiting on Ko):** off until each player turns it on, with a quick hide switch; never an exact position for strangers; hidden near home; block and report; no trail or location history kept.
+- **Ko's decision (Dec 23):** everyone sees everyone who is online. Offline players disappear from the map.
+- **Lily's safety defaults:** each player agrees once at sign-up before being shown, with a quick hide switch; people who aren't friends see the hero near, not on, the player's exact spot; hidden near home; block and report; no trail or location history kept.
 
 ### 94. Friends 🟦
 - Ko (Dec 23): players add each other. Today "mark a friend" only stores a typed name on the phone.
@@ -452,6 +455,14 @@ Counts (96 rows, by first tag): 🟢 53 · 🟦 24 · 🟡 13 · 🔴 3 · ⛔ 3
 
 ### 96. Player stats page 🟦
 - Ko (Dec 23): "Leaderboards and stats". **Lily's proposal:** one page with quests finished, hordes beaten, battles won, areas controlled, distance walked, pets, and the Good/Evil meter. A player's own stats can be built before logins; friends' stats come after.
+
+### 97. Player vs player battles 🟦
+- Ko (Dec 23): "Eventually pvp battling options". Later, after logins and live play.
+- **Lily's proposal:** tap a player to challenge them, and the fight starts only if they accept. Friendly duels first, then ranked and guild vs guild. The loser never loses XP, gold, levels or gear.
+
+### 98. Co-op and guild horde hunts 🟦
+- Ko (Dec 23): co-op horde killing, and guilds team up to hunt hordes for extra loot. Later, after logins, the guild redesign and live play.
+- **Lily's proposal:** players near the same horde can join one fight, still started by a direct tap; everyone who helps gets their own loot, plus a team bonus; guild hunts count toward guild areas and missions. The extra loot waits until Ko lifts the loot freeze.
 
 ## 14. Pets and mounts
 
@@ -543,7 +554,7 @@ Other suggestions on the story map, not decided: safety rules for real places, q
 5. 🟡 Guild redesign, after Ko's yes.
 6. 🟦 Pet looks, supporter pass and player market, after logins.
 7. 🟦 Pets, festivals, third-person battle work, D-pad options, Stalker art, helper queue J6 to J14.
-8. 🟦 Later: living world, real-world dungeons, native/engine track.
+8. 🟦 Later: PvP and co-op horde hunts, living world, real-world dungeons, native/engine track.
 
 ## Decisions log
 
@@ -558,7 +569,7 @@ Other suggestions on the story map, not decided: safety rules for real places, q
 | Dec 12 | Turn-based stays an option. Hordes tap-to-engage. Pets help in battle, health bars, level 50; other players visible. |
 | Dec 13 | Battles only on direct horde tap, any distance. Loot frozen. Story NPCs renamed. Act 1 text only. Good/Evil meter in all choices. |
 | Dec 17 | Debug fixes J15 to J24 and J1 landed on master. |
-| Dec 23 | Campfires, traveling merchant, territory marks. Area control with colour and name. Ko-fi link. Guilds to be redesigned. Logins with Google or email and cloud saves, on Supabase now with Render later for live multiplayer. Real money for pet looks, supporter pass and store items; 15 to 25% cut. Seller sets price and gold or cash per listing (fixed $3/600 replaced). Player market plan approved. Other players visible on the map, friends, leaderboards and stats. |
+| Dec 23 | Campfires, traveling merchant, territory marks. Area control with colour and name. Ko-fi link. Guilds to be redesigned. Logins with Google or email and cloud saves, on Supabase now with Render later for live multiplayer. Real money for pet looks, supporter pass and store items; 15 to 25% cut. Seller sets price and gold or cash per listing (fixed $3/600 replaced). Player market plan approved. Other players visible on the map, friends, leaderboards and stats. Everyone sees everyone who is online. Later: PvP and co-op/guild horde hunts for extra loot. |
 
 ## Not confirmed
 

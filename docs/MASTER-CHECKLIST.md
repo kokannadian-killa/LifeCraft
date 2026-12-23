@@ -141,6 +141,7 @@ Rust, Android, Windows, and macOS host the same Sanctum. A feature that is done 
 - [x] Found a hall and leave it. Leaving costs nothing.
 - [x] Shared quest progress.
 - [ ] Friends, other players on the map, leaderboards and player stats (Ko, Dec 23, 2026; replaces the old "no ladder" note).
+- [ ] Later: PvP battles, and co-op and guild horde hunts for extra loot (Ko, Dec 23, 2026).
 - [x] Mark a friend by name.
 - [~] Market listings with a cash label.
 - [x] Stall lists a real-cash price and a separate in-game gold price. The button spends gold only. No card is charged.
