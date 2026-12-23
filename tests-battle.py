@@ -278,8 +278,9 @@ with sync_playwright() as p:
     n=pg.evaluate("FIELD.hordes.length"); ok(tag+' spawn count == config', n==pg.evaluate("LCBattle.HORDE_CONFIG.count"), n)
     lv=pg.evaluate("FIELD.hordes.map(h=>h.level-state.level)"); ok(tag+' levels spread below/at/above', min(lv)<0 or max(lv)>0, lv)
     # turn flow
-    pg.evaluate("world.gated='x'; LCBattle.HORDE_CONFIG.idleMs=60000; openBattle(FIELD.hordes[0].id)")
+    pg.evaluate("world.gated='x'; state.battleTutorial=1; try{localStorage.setItem('lifecraft.battleTutorial','1')}catch(e){}; LCBattle.HORDE_CONFIG.idleMs=60000; openBattle(FIELD.hordes[0].id)")
     ok(tag+' battle open with two HP bars', pg.locator('.duelist i').count()==2)
+    ok(tag+' enemy timer starts before the first attack', pg.evaluate("battle && !battle.paused && battle.idleDue > Date.now() && document.querySelector('[data-idle]') && /strike in/.test(document.querySelector('[data-idle]').textContent)"))
     ok(tag+' 3D horde figures with ground shadows', pg.locator('.lc-horde .lc-fig .lc-shadow').count()>=1 and (pg.locator('.lc-horde .lc-fig img:visible').count()>=1 or pg.locator('.lc-horde .lc-fig .lc-enemy-sprite.on').count()>=1), pg.locator('.lc-fig img:visible').count())  # cut-out or ArtBot sprite
     hp0=pg.evaluate("battle.foe"); pg.evaluate("document.querySelector('[data-act=strike]').click()"); pg.wait_for_timeout(900)
     ok(tag+' strike lowers foe HP, foe answers', pg.evaluate("battle.foe")<hp0 and pg.evaluate("battle.you<battle.youMax"), pg.evaluate("[battle.foe,battle.you,battle.turn]"))
