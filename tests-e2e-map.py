@@ -20,7 +20,14 @@ def clear_modal(pg):
 
 
 import json as _json, re as _re, urllib.parse as _up
-_FIX = {k: _json.load(open(f'fixtures/overpass-{k}.json')) for k in ('leeridge', 'london')}
+from lc_testpaths import find_fixtures as _find_fixtures
+_FIXDIR = _find_fixtures('leeridge', 'london')
+if not _FIXDIR:
+    # The OSM fixtures are large and gitignored. Without them this suite cannot run offline, so skip rather than crash.
+    print('SKIP tests-e2e-map.py: fixtures/overpass-leeridge.json and overpass-london.json not found. '
+          'Copy them into ./fixtures/ or set LC_FIXTURES=<dir>.')
+    raise SystemExit(0)
+_FIX = {k: _json.load(open(os.path.join(_FIXDIR, f'overpass-{k}.json'))) for k in ('leeridge', 'london')}
 def realm_route(r):
     body = _up.unquote_plus(r.request.post_data or '')
     m = _re.search(r'\(([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)\)', body)

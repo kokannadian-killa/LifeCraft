@@ -1,7 +1,8 @@
 # LifeCraft life-story suite. Server: python3 -m http.server 8765 (or BASE=http://localhost:PORT).
 import json, os
+from lc_testpaths import SHOTS
 from playwright.sync_api import sync_playwright
-BASE=os.environ.get('BASE','http://localhost:8765'); S='/workspace/lifecraft/shots/'; R=[]; errs=[]
+BASE=os.environ.get('BASE','http://localhost:8765'); S=SHOTS; R=[]; errs=[]
 def ok(n,c,i=''): R.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n, i)
 def ss(pg): return pg.evaluate("JSON.parse(localStorage.getItem('lifecraft.story.v1')||'null')")
 def clear_modal(pg): pg.evaluate("(()=>{const m=document.getElementById('modal');m.hidden=true;m.innerHTML='';})()")

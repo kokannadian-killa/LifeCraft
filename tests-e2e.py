@@ -1,7 +1,9 @@
 import json, sys
+from lc_testpaths import SHOTS, asset_list
 from playwright.sync_api import sync_playwright
 import os; U=os.environ.get('LC_URL','http://localhost:8765/').rstrip('/')+'/'  # serve this folder, or LC_URL=https://dev3.lifecraft.world/
-S='/workspace/lifecraft/shots/'
+S=SHOTS
+ASSETS=asset_list()
 errs=[]; results=[]
 def ok(name, cond, info=''):
     results.append((name, bool(cond), info)); print(('PASS ' if cond else 'FAIL ')+name, info)
@@ -136,9 +138,9 @@ with sync_playwright() as p:
     pr=b.new_page(); r=pr.goto(U+'privacy.html'); ok('privacy page 200', r.status==200 and 'optional' in pr.inner_text('body'))
     r=pr.goto(U+'manifest.webmanifest'); ok('manifest valid json', r.status==200 and json.loads(pr.evaluate('document.body.innerText'))['name']=='LifeCraft')
     pr.goto(U); pr.wait_for_timeout(300)
-    allbad=pr.evaluate("""Promise.all(%s.map(f=>fetch(f,{method:'HEAD'}).then(r=>r.ok?null:f)))""" % json.dumps([l.strip() for l in open('/workspace/lifecraft/missing-assets.txt')]))
-    allbad=[x for x in allbad if x]; ok('all 135 referenced images served', not allbad, str(allbad[:10]))
-    imgs=pr.evaluate("""Promise.all(%s.map(f=>new Promise(res=>{const i=new Image();i.onload=()=>res(i.naturalWidth>0?null:f);i.onerror=()=>res(f);i.src=f})))""" % json.dumps([l.strip() for l in open('/workspace/lifecraft/missing-assets.txt')]))
-    imgs=[x for x in imgs if x]; ok('all 135 images decode', not imgs, str(imgs[:10]))
+    allbad=pr.evaluate("""Promise.all(%s.map(f=>fetch(f,{method:'HEAD'}).then(r=>r.ok?null:f)))""" % json.dumps(ASSETS))
+    allbad=[x for x in allbad if x]; ok(f'all {len(ASSETS)} referenced images served', not allbad, str(allbad[:10]))
+    imgs=pr.evaluate("""Promise.all(%s.map(f=>new Promise(res=>{const i=new Image();i.onload=()=>res(i.naturalWidth>0?null:f);i.onerror=()=>res(f);i.src=f})))""" % json.dumps(ASSETS))
+    imgs=[x for x in imgs if x]; ok(f'all {len(ASSETS)} images decode', not imgs, str(imgs[:10]))
     b.close()
 print('SUMMARY', sum(r[1] for r in results), '/', len(results))

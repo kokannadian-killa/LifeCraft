@@ -1,8 +1,9 @@
 """Map Bot 3D map features (render + events only). Uses tools/geo-harness (GPS spoof, local OSM fixtures).
 Run from anywhere: /workspace/lifecraft/.venv/bin/python tests-map3d.py [spot]"""
 import sys, json, math
+from lc_testpaths import HARNESS, SHOTS_DIR
 from pathlib import Path
-sys.path.insert(0, '/workspace/lifecraft/tools/geo-harness')
+sys.path.insert(0, HARNESS)
 from harness import GeoGame, serve, SPOTS, meters
 WEB = Path(__file__).resolve().parent
 P = F = 0
@@ -11,7 +12,7 @@ def ok(name, cond, info=''):
     if cond: P += 1; print('PASS', name)
     else: F += 1; print('FAIL', name, json.dumps(info, default=str)[:400])
 spot = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in SPOTS else 'lee_ridge'
-SHOTS = Path('/workspace/lifecraft/shots')
+SHOTS = Path(SHOTS_DIR)
 with serve(WEB) as port:
     s = SPOTS[spot]
     with GeoGame(port, s['lat'], s['lng'], web_root=WEB) as g:

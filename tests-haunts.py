@@ -1,8 +1,9 @@
 """Map Bot haunts (haunts.js): deterministic triggers, payloads, cooldowns, blocks, loot claims, no strobe.
 Run: /workspace/lifecraft/.venv/bin/python tests-haunts.py"""
 import sys, json
+from lc_testpaths import HARNESS, SHOTS
 from pathlib import Path
-sys.path.insert(0, '/workspace/lifecraft/tools/geo-harness')
+sys.path.insert(0, HARNESS)
 from harness import GeoGame, serve, SPOTS
 WEB = Path(__file__).resolve().parent
 P = F = 0
@@ -76,7 +77,7 @@ with serve(WEB) as port:
         ok('no haunts while a modal is open', pg.evaluate("LifeCraftMap.debugHaunt('sprint')") == {'blocked': 'modal'})
         pg.evaluate("document.getElementById('modal').hidden=true")
         ok('payload pos is lat/lng near the player', all(abs(e['pos']['lat'] - s['lat']) < 0.01 for e in pg.evaluate("LifeCraftMap.hauntState().log") if e.get('pos')))
-        pg.screenshot(path='/workspace/lifecraft/shots/haunt-lee_ridge.png')
+        pg.screenshot(path=SHOTS+'haunt-lee_ridge.png')
         ok('no page errors', not g.errors and not pg.evaluate("gl3d.mod && gl3d.mod.api().R.hauntErr"), g.errors[:3])
 print(f'tests-haunts.py: {P} pass / {F} fail')
 sys.exit(1 if F else 0)

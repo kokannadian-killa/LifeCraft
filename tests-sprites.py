@@ -3,13 +3,14 @@ atlases), and the map uses them: hordes, chests, loot caches, ravens, mimic + ha
 walking, NPCs, rural props, gravel decals, offscreen disposal. Screenshots (after the streets render) for city + rural.
 Run: /workspace/lifecraft/.venv/bin/python tests-sprites.py [--no-rural]"""
 import sys, json, time
+from lc_testpaths import HARNESS, SHOTS_DIR
 from pathlib import Path
-sys.path.insert(0, '/workspace/lifecraft/tools/geo-harness')
+sys.path.insert(0, HARNESS)
 import harness
 from harness import GeoGame, serve, SPOTS, ROOT
 harness.FIXTURE_DIRS.insert(0, ROOT / 'fixtures/mapbot')
 WEB = Path(__file__).resolve().parent
-SHOTS = Path('/workspace/lifecraft/shots'); SHOTS.mkdir(exist_ok=True)
+SHOTS = Path(SHOTS_DIR); SHOTS.mkdir(exist_ok=True)
 P = F = 0
 def ok(name, cond, info=''):
     global P, F

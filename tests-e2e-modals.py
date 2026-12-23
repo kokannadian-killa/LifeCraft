@@ -1,7 +1,8 @@
 import json
+from lc_testpaths import SHOTS
 from playwright.sync_api import sync_playwright
 import os; U=os.environ.get('LC_URL','http://localhost:8765/').rstrip('/')+'/'  # serve this folder, or LC_URL=https://dev3.lifecraft.world/
-S='/workspace/lifecraft/shots/'; R=[]; errs=[]
+S=SHOTS; R=[]; errs=[]
 def ok(n,c,i=''): R.append(bool(c)); print(('PASS ' if c else 'FAIL ')+n, i)
 SIZES=[(360,640,True),(390,844,True),(1280,720,False)]
 POPS=[
