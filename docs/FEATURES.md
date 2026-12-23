@@ -475,6 +475,7 @@ Counts (93 rows, by first tag): 🟢 53 · 🟦 21 · 🟡 13 · 🔴 3 · ⛔ 3
 
 ### 81. Logins and cloud saves 🟦
 - Ko (Dec 23): players' games need to save and players need logins; sign in with Google or email, saves tied to the account. Queued after current work, dev3 only. Ko will need to set up a free Google developer login.
+- Ko (Dec 23): accounts and saves run on Supabase; Render comes later, for live multiplayer (92).
 
 ### 82. Options and privacy 🟢 live
 - Options: name, sound and music, motion and glow, reminder preference, sensor toggles, export/import, clear sensor grants, new game, reset, Ko-fi link. Privacy page: saves stay in the browser, camera/location/motion optional, no ads, no tracking.
@@ -540,7 +541,7 @@ Other suggestions on the story map, not decided: safety rules for real places, q
 | Dec 12 | Turn-based stays an option. Hordes tap-to-engage. Pets help in battle, health bars, level 50; other players visible. |
 | Dec 13 | Battles only on direct horde tap, any distance. Loot frozen. Story NPCs renamed. Act 1 text only. Good/Evil meter in all choices. |
 | Dec 17 | Debug fixes J15 to J24 and J1 landed on master. |
-| Dec 23 | Campfires, traveling merchant, territory marks. Area control with colour and name. Ko-fi link. Guilds to be redesigned. Logins with Google or email and cloud saves. Real money for pet looks, supporter pass and store items; 15 to 25% cut. Seller sets price and gold or cash per listing (fixed $3/600 replaced). Player market plan approved. |
+| Dec 23 | Campfires, traveling merchant, territory marks. Area control with colour and name. Ko-fi link. Guilds to be redesigned. Logins with Google or email and cloud saves, on Supabase now with Render later for live multiplayer. Real money for pet looks, supporter pass and store items; 15 to 25% cut. Seller sets price and gold or cash per listing (fixed $3/600 replaced). Player market plan approved. |
 
 ## Not confirmed
 
