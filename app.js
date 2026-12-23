@@ -3253,6 +3253,9 @@ function viewOptions() {
       <div class="eyebrow">ACCOUNT TOOLS</div>
       <div class="actions"><button class="ghost" data-act="preview">Preview the app</button><button class="ghost" data-act="export-save">Export save</button><button class="ghost" data-act="import-save">Import save</button><button class="ghost" data-act="clear-sensors">Clear sensor grants</button><button class="ghost" data-act="new-game">New game</button><button class="ghost" data-act="reset">Reset this character</button>${devUnlocked() ? `<button class="ghost dev-opt" data-act="dev-toggle" aria-pressed="${DEV}">Dev mode: ${DEV ? "ON" : "off"}</button>` : ""}</div><p class="note privacy-note">Camera, location and motion are optional; declining never costs progress. Saves stay in this browser only. <a href="privacy.html" target="_blank" rel="noopener">Read the privacy note</a>.</p>
       <p class="note">New game and Reset both clear this browser save and return you to character creation at level 0. Nothing is kept.</p>
+      <div class="eyebrow">SUPPORT</div>
+      <p class="note"><a class="ghost kofi-tip" href="https://ko-fi.com/ko_kannadian" target="_blank" rel="noopener noreferrer">☕ Support LifeCraft on Ko-fi</a></p>
+      <p class="note">Tips are optional and never change anything in the game.</p>
       <p class="note">V1.0 Sanctum is local. A place fix, a motion seal, guilds, the market, and the map hordes are in this build. Cash checkout is not collected. Nothing already earned is taken back.</p>
     </section>`;
 }

@@ -247,5 +247,169 @@
   setInterval(function () { checkWins(); refresh(); }, 5000);
   refresh();
 
-  window.LCWorldExtras = { parks: parks, landmarks: landmarks, merchantSpot: merchantSpot, merchantSide: merchantSide, territorySide: territorySide, claimedLandmarks: claimedLandmarks, dayKey: dayKey, karma: karma, cook: cook, buy: buy, openCampfire: openCampfire, openMerchant: openMerchant, refresh: refresh, bonus: bonus, KEY: KEY, CAP_MARKS: CAP_MARKS };
+
+  // ===== Area control (Ko, Dec 23): beat the spawned hordes of a 250 m spawn cell to control that area. Solo player only, local only. =====
+  var AREA_M = 250, ZONE_CAP = 30;
+  var PALETTE = [
+    { id: "azure", hex: "#3d8bfd", name: "Azure" }, { id: "crimson", hex: "#e5484d", name: "Crimson" },
+    { id: "emerald", hex: "#30a46c", name: "Emerald" }, { id: "gold", hex: "#f5b700", name: "Gold" },
+    { id: "violet", hex: "#8e4ec6", name: "Violet" }, { id: "teal", hex: "#12a594", name: "Teal" }
+  ];
+  function areasState() {
+    var s = S(); if (!s) return null;
+    if (!s.lcAreas || typeof s.lcAreas !== "object") s.lcAreas = { v: 1, color: PALETTE[0].hex, areas: {}, progress: {} };
+    var a = s.lcAreas; a.areas = a.areas || {}; a.progress = a.progress || {}; a.color = a.color || PALETTE[0].hex;
+    return a;
+  }
+  function saveState() { try { if (typeof save === "function") save(); } catch (e) {} }
+  function playerOwner() {
+    var s = S() || {}, a = areasState();
+    if (!s.playerId) s.playerId = "p" + Math.random().toString(36).slice(2, 8);
+    // Owner record is shaped for a future guild owner: type "player" | "guild", id, name, color.
+    return { type: "player", id: s.playerId, name: String(s.name || "Traveler"), color: a ? a.color : PALETTE[0].hex };
+  }
+  // Spawn horde ids look like "sh-<cx>_<cy>_<window>-<i>".
+  function parseSpawnId(id) {
+    var m = /^sh-(-?\d+)_(-?\d+)_(\d+)-(\d+)$/.exec(String(id || ""));
+    return m ? { cx: +m[1], cy: +m[2], w: +m[3], i: +m[4], cell: m[1] + "_" + m[2] } : null;
+  }
+  function curWindow() { try { if (window.LifeCraftSpawns && LifeCraftSpawns.window) return LifeCraftSpawns.window(); } catch (e) {} return Math.floor(Date.now() / (3 * 3600 * 1000)); }
+  // How many spawned hordes this cell has in window w: from the spawn plan when known, else from what we saw.
+  function cellHordeIds(cx, cy, w) {
+    try {
+      var st = window.LifeCraftSpawns && LifeCraftSpawns.state;
+      var plan = st && st.placed && st.placed.get(cx + "_" + cy + "_" + w);
+      if (plan && plan.length != null) return plan.filter(function (p) { return p && p.type === "horde"; }).map(function (p) { return p.id; });
+    } catch (e) {}
+    return null;
+  }
+  function usedSet() { var s = S(); return (s && s.spawnsUsed) || {}; }
+  // Record a beaten spawned horde. Returns {captured, cell, beaten, need} or null.
+  function recordSpawnWin(hordeId) {
+    var p = parseSpawnId(hordeId); if (!p) return null;
+    var a = areasState(); if (!a) return null;
+    if (a.areas[p.cell]) return { captured: false, already: true, cell: p.cell };
+    var pr = a.progress[p.cell];
+    if (!pr || pr.w !== p.w) pr = a.progress[p.cell] = { w: p.w, beaten: [], need: 1 };
+    if (pr.beaten.indexOf(hordeId) < 0) pr.beaten.push(hordeId);
+    var ids = cellHordeIds(p.cx, p.cy, p.w);
+    if (ids && ids.length) pr.need = ids.length;
+    else pr.need = Math.max(pr.need || 1, pr.beaten.length, p.i + 1);
+    // Also count hordes of this cell already marked used by the game (e.g. beaten before this file loaded).
+    var used = usedSet();
+    if (ids) ids.forEach(function (id) { if (used[id] != null && pr.beaten.indexOf(id) < 0) pr.beaten.push(id); });
+    var beaten = pr.beaten.length;
+    if (beaten >= pr.need) {
+      a.areas[p.cell] = { owner: playerOwner(), at: Date.now(), w: p.w };
+      delete a.progress[p.cell];
+      saveState();
+      return { captured: true, cell: p.cell, beaten: beaten, need: pr.need };
+    }
+    saveState();
+    return { captured: false, cell: p.cell, beaten: beaten, need: pr.need };
+  }
+  function onWin() {
+    var r = recordSpawnWin(pendingSpawnId); pendingSpawnId = "";
+    if (!r || r.already) return;
+    if (r.captured) { toastMsg("\uD83C\uDFF4 Area captured! " + playerOwner().name + " controls this area."); drawZones(true); }
+    else toastMsg("Area progress: " + r.beaten + "/" + r.need + " hordes beaten. Beat them all to control this area.");
+  }
+  var pendingSpawnId = "";
+  (function hookWin() {
+    if (typeof winBattle !== "function" || winBattle.__lcAreas) return;
+    var base = winBattle;
+    var wrapped = function () {
+      try { pendingSpawnId = typeof battle !== "undefined" && battle ? String(battle.id || "") : ""; } catch (e) { pendingSpawnId = ""; }
+      var r = base.apply(this, arguments);
+      try { onWin(); } catch (e) { try { console.warn("area control:", e); } catch (x) {} }
+      return r;
+    };
+    wrapped.__lcAreas = true; winBattle = wrapped;
+  })();
+
+  function cellCorners(cx, cy) {
+    var south = cy * AREA_M / 111320, north = (cy + 1) * AREA_M / 111320, mid = (cy + 0.5) * AREA_M / 111320;
+    var kx = 111320 * Math.cos(mid * Math.PI / 180);
+    var west = cx * AREA_M / kx, east = (cx + 1) * AREA_M / kx;
+    return [{ lat: north, lng: west }, { lat: north, lng: east }, { lat: south, lng: east }, { lat: south, lng: west }];
+  }
+  function pp(lat, lng) { try { if (typeof planePoint === "function") return planePoint(lat, lng); } catch (e) {} return null; }
+  function zoneLayer() {
+    var plane = document.querySelector("#world .plane"); if (!plane) return null;
+    var l = plane.querySelector(".lcx-zones");
+    if (!l) { l = document.createElement("div"); l.className = "lcx-zones"; l.setAttribute("aria-hidden", "true"); var mk = plane.querySelector(".marks"); if (mk) plane.insertBefore(l, mk); else plane.appendChild(l); }
+    return l;
+  }
+  var zoneKey = "";
+  function drawZones(force) {
+    var a = areasState(); if (!a) return;
+    var l = zoneLayer(); if (!l) return;
+    var keys = Object.keys(a.areas);
+    var anchor = ""; try { anchor = geo.anchor ? geo.anchor.x + "," + geo.anchor.y + "," + geo.anchor.z : ""; } catch (e) {}
+    var key = keys.map(function (k) { var o = a.areas[k].owner || {}; return k + ":" + o.name + ":" + (o.color || ""); }).join("|") + "#" + anchor + "#" + a.color + "#" + Object.keys(a.progress).map(function (k) { var p = a.progress[k]; return k + p.beaten.length + "/" + p.need; }).join("|");
+    if (!force && key === zoneKey) return;
+    zoneKey = key;
+    var from = me();
+    var near = keys.map(function (k) { var c = k.split("_"); var cc = cellCorners(+c[0], +c[1]); var mid = { lat: (cc[0].lat + cc[2].lat) / 2, lng: (cc[0].lng + cc[1].lng) / 2 }; return { k: k, d: from ? dist(from, mid) : 0, c: cc }; })
+      .sort(function (x, y) { return x.d - y.d; }).slice(0, ZONE_CAP);
+    var html = "";
+    near.forEach(function (z) {
+      var pts = z.c.map(function (p) { return pp(p.lat, p.lng); }); if (pts.some(function (p) { return !p; })) return;
+      var o = a.areas[z.k].owner || {}; var col = o.color || a.color;
+      var x0 = Math.min(pts[0].x, pts[2].x), x1 = Math.max(pts[0].x, pts[2].x), y0 = Math.min(pts[0].y, pts[2].y), y1 = Math.max(pts[0].y, pts[2].y);
+      var label = (o.type === "guild" ? "\u2691 " : "") + esc2(o.name || "Traveler");
+      html += '<div class="lcx-zone" data-area="' + esc2(z.k) + '" style="left:' + x0 + "px;top:" + y0 + "px;width:" + (x1 - x0) + "px;height:" + (y1 - y0) + "px;--zc:" + esc2(col) + '"><span class="lcx-zone-label bb">' + label + "</span></div>";
+    });
+    // Progress badges for partly beaten cells in the current window.
+    var w = curWindow();
+    Object.keys(a.progress).forEach(function (k) {
+      var p = a.progress[k]; if (!p || p.w !== w || a.areas[k]) return;
+      var c = k.split("_"), cc = cellCorners(+c[0], +c[1]); var mid = pp((cc[0].lat + cc[2].lat) / 2, (cc[0].lng + cc[1].lng) / 2); if (!mid) return;
+      html += '<span class="lcx-prog bb" style="left:' + mid.x + "px;top:" + mid.y + 'px">\u2694 ' + p.beaten.length + "/" + p.need + "</span>";
+    });
+    l.innerHTML = html;
+  }
+  function areaCss() {
+    if (document.getElementById("lcx-area-css")) return;
+    var st = document.createElement("style"); st.id = "lcx-area-css";
+    st.textContent = "#world .plane .lcx-zones{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:1}" +
+      ".lcx-zone{position:absolute;box-sizing:border-box;pointer-events:none;background:color-mix(in srgb, var(--zc) 26%, transparent);border:2px solid var(--zc);border-radius:6px;box-shadow:inset 0 0 18px color-mix(in srgb, var(--zc) 35%, transparent)}" +
+      ".lcx-zone-label{position:absolute;left:50%;top:6px;transform:translateX(-50%);max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 12px Outfit,system-ui,sans-serif;color:#fff;background:color-mix(in srgb, var(--zc) 80%, #000);border:1px solid rgba(255,255,255,.6);border-radius:9px;padding:1px 7px;text-shadow:0 1px 2px #000;pointer-events:none}" +
+      ".lcx-prog{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font:600 11px Outfit,system-ui,sans-serif;color:#fff;background:rgba(20,14,8,.75);border-radius:8px;padding:1px 6px}" +
+      ".lcx-area-btn{position:fixed;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 236px);z-index:35;width:38px;height:38px;border-radius:50%;border:2px solid #fff;font-size:17px;background:var(--zc,#3d8bfd);box-shadow:0 2px 6px rgba(0,0,0,.5)}" +
+      ".lcx-swatches{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.lcx-swatches button{width:44px;height:44px;border-radius:50%;border:3px solid transparent}.lcx-swatches button.on{border-color:#fff}";
+    document.head.appendChild(st);
+  }
+  function areaButton() {
+    var main = document.body;
+    var b = document.getElementById("lcx-area-btn");
+    if (!b) { b = document.createElement("button"); b.id = "lcx-area-btn"; b.type = "button"; b.className = "lcx-area-btn"; b.title = "Your territory color"; b.setAttribute("aria-label", "Your territory color"); b.textContent = "\uD83C\uDFF4"; main.appendChild(b); }
+    var a = areasState(); if (a) b.style.setProperty("--zc", a.color);
+  }
+  function openAreaSheet() {
+    var a = areasState(); if (!a) return;
+    var n = Object.keys(a.areas).length;
+    var sw = PALETTE.map(function (p) { return '<button type="button" data-lcx="color" data-id="' + p.hex + '" title="' + p.name + '" aria-label="' + p.name + '" class="' + (a.color === p.hex ? "on" : "") + '" style="background:' + p.hex + '"></button>'; }).join("");
+    openSheet('<div class="eyebrow">\uD83C\uDFF4 YOUR TERRITORY</div><h2>' + esc2(playerOwner().name) + '</h2><p class="note">Beat every spawned horde in an area (a 250 m square) to control it. Areas with two hordes show progress like 1/2.</p><p class="note">Areas controlled: <b>' + n + '</b></p><div class="lcx-swatches">' + sw + '</div><p class="note">Local only: control is saved on this device. Guild and other-player control will come with the new guild system.</p>');
+  }
+  function setColor(hex) {
+    if (!PALETTE.some(function (p) { return p.hex === hex; })) return false;
+    var a = areasState(); if (!a) return false;
+    a.color = hex;
+    Object.keys(a.areas).forEach(function (k) { var o = a.areas[k].owner; if (o && o.type === "player") o.color = hex; });
+    saveState(); try { drawZones(true); areaButton(); } catch (e) {}
+    var on = document.querySelectorAll ? document.querySelectorAll('.lcx-swatches [data-lcx="color"]') : []; for (var i = 0; i < on.length; i++) on[i].classList.toggle("on", on[i].getAttribute("data-id") === hex);
+    return true;
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    if (t.closest("#lcx-area-btn")) { e.stopPropagation(); openAreaSheet(); return; }
+    var c = t.closest('[data-lcx="color"]'); if (c) setColor(c.getAttribute("data-id"));
+  }, true);
+  try { if (typeof document.createElement === "function" && document.head && document.head.appendChild) { areaCss(); areaButton(); } } catch (e) {}
+  setInterval(function () { drawZones(false); }, 1500);
+  window.addEventListener("lifecraft:mapdata", function () { drawZones(true); });
+  drawZones(true);
+
+  window.LCWorldExtras = { parks: parks, landmarks: landmarks, merchantSpot: merchantSpot, merchantSide: merchantSide, territorySide: territorySide, claimedLandmarks: claimedLandmarks, dayKey: dayKey, karma: karma, cook: cook, buy: buy, openCampfire: openCampfire, openMerchant: openMerchant, refresh: refresh, bonus: bonus, parseSpawnId: parseSpawnId, recordSpawnWin: recordSpawnWin, cellCorners: cellCorners, setColor: setColor, areasState: areasState, drawZones: drawZones, PALETTE: PALETTE, KEY: KEY, CAP_MARKS: CAP_MARKS };
 })();
