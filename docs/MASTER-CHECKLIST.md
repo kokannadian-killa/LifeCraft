@@ -144,7 +144,7 @@ Rust, Android, Windows, and macOS host the same Sanctum. A feature that is done 
 - [~] Market listings with a cash label.
 - [x] Stall lists a real-cash price and a separate in-game gold price. The button spends gold only. No card is charged.
 - [ ] A real charge between players.
-- [ ] Accounts, guild membership on a server.
+- [ ] Accounts and cloud saves on Supabase, guild membership on a server; Render later for live multiplayer (Ko, Dec 23, 2026).
 
 ## 9. Artwork
 

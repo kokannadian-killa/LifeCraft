@@ -13,4 +13,5 @@ Essentials:
 - Loot is frozen: don't change loot, the 50 m auto-pickup or the loot popup. Battles start only on a direct tap on a horde.
 - Never remove the "no loss" guarantees (no XP/gold/level/gear loss for inactivity, declined quests or lost battles) or manual quest recording.
 - Run `python3 tests-e2e.py` plus the relevant suite and report results in the PR; include before/after screenshots for visual changes.
+- Planned backend, not built yet: Supabase for accounts and cloud saves, Render later for live multiplayer. Don't add either unless Lily assigns it.
 - When unsure, ask in the PR instead of guessing.
