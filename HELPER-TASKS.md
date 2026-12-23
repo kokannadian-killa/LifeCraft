@@ -129,7 +129,7 @@ Small, safe items that only add tests, checks or accessibility, or fix clearly b
 
 - 🟢 **Area control (on dev3).** Beat all spawned hordes in a 250 m spawn square to control it; the square fills with your color and shows your name; 6 colors; saved in `state.lcAreas`. Solo and local-only for now; the owner record is shaped for guilds later. Lily owns this code.
 - 🟢 **Ko-fi tip link (on dev3).** "Support LifeCraft on Ko-fi" in Options and on `privacy.html`.
-- 🟡 **Guild redesign.** Ko said the guilds so far are "completely wrong" and asked for a full rethink. Lily's new guild plan is **waiting on Ko's yes**. Don't build guild features.
+- 🟦 **Guild redesign (queued, after logins).** Players create all guilds, each with its own priorities and team values, and each guild's tasks and rewards follow those values, with good and evil in mind (Ko, Dec 23). The made-up guilds go away. Lily owns this; don't build it. Details: `docs/FEATURES.md` item 70.
 - 🟦 **Logins and cloud saves (queued, after the loading fix).** Sign in with **Google or email**; saves tied to the account. Built on Supabase; Render comes later for live multiplayer. Dev3 only.
 - 🟦 **Friends, other players on the map, leaderboards and stats (queued, after logins).** Everyone sees everyone who is online. Lily owns this; don't build it. Details: `docs/FEATURES.md` items 92 and 94–96.
 - 🟦 **PvP battles and co-op/guild horde hunts (later).** Lily owns this; don't build it. Details: `docs/FEATURES.md` items 97 and 98.

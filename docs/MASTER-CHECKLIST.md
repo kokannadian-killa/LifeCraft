@@ -141,6 +141,7 @@ Rust, Android, Windows, and macOS host the same Sanctum. A feature that is done 
 - [x] Found a hall and leave it. Leaving costs nothing.
 - [x] Shared quest progress.
 - [ ] Friends, other players on the map, leaderboards and player stats (Ko, Dec 23, 2026; replaces the old "no ladder" note).
+- [ ] Player-made guilds with their own priorities and values; tasks and rewards follow them, good and evil included (Ko, Dec 23, 2026).
 - [ ] Guild and friend missions, trading and selling (Ko, Dec 23, 2026).
 - [ ] Later: PvP battles, and co-op and guild horde hunts for extra loot (Ko, Dec 23, 2026).
 - [x] Mark a friend by name.

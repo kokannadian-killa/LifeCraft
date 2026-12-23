@@ -115,7 +115,7 @@ Status is for **dev3** unless marked live. Live has only what was in `cada1bbd` 
 | 67 | Campfire cooking | World extras | 🟢 dev3 |
 | 68 | Secret traveling merchant | World extras | 🟢 dev3 |
 | 69 | Guilds (halls, shared quests, friends) | Guilds | 🟢 live, local mock |
-| 70 | Complete guild redesign | Guilds | 🟡 plan waiting on Ko |
+| 70 | Complete guild redesign: player-made guilds with their own values | Guilds | 🟦 after logins |
 | 71 | Guild festivals and festive sets | Guilds | 🟦 |
 | 72 | Third-person, interactive guilds with buffs and chat | Guilds | 🟡 |
 | 73 | 50 familiar pets | Pets | 🟦 |
@@ -147,7 +147,7 @@ Status is for **dev3** unless marked live. Live has only what was in `cada1bbd` 
 | 99 | Guild and friend tasks and missions | Multiplayer | 🟦 after logins |
 | 100 | Trading and selling with friends and guildmates | Multiplayer | 🟦 after logins, with the market |
 
-Counts (100 rows, by first tag): 🟢 53 · 🟦 28 · 🟡 13 · 🔴 3 · ⛔ 3. Row 65 (area control) had a flag-button overlap, now fixed on dev3. A row can carry a second tag for a bug or open detail.
+Counts (100 rows, by first tag): 🟢 53 · 🟦 29 · 🟡 12 · 🔴 3 · ⛔ 3. Row 65 (area control) had a flag-button overlap, now fixed on dev3. A row can carry a second tag for a bug or open detail.
 
 ## 1. Platform and releases
 
@@ -432,8 +432,11 @@ Counts (100 rows, by first tag): 🟢 53 · 🟦 28 · 🟡 13 · 🔴 3 · ⛔ 
 - Open halls (Hearth, Forge, Road), one click to join, found a hall, leave at no cost, shared guild quest that pays every member, no ladder, mark a friend by name. Sample players (Mara Voss, Jon Hale) are marked as samples. Stored in `lifecraft.commons` in the browser.
 - **Where:** `app.js` (`viewGuilds`, `hall()`).
 
-### 70. Complete guild redesign 🟡
-- Ko (Dec 23): "the whole guilds thing is completely wrong so far and needs to be revisited entirely", exploring widely used guild systems and upcoming trends. A redesign plan was written and waits for Ko's yes or changes.
+### 70. Complete guild redesign 🟦
+- Ko (Dec 23): "the whole guilds thing is completely wrong so far and needs to be revisited entirely", exploring widely used guild systems and upcoming trends. A redesign plan was written.
+- **Ko's direction (Dec 23):** all guilds are created by players, each with its own priorities and team values, like real life. A guild's tasks and rewards are based on those values, with good and evil in mind.
+- **Lily's proposal for how it works:** the founder picks up to three priorities from a list (fitness and walking, helping others, horde hunting, holding territory, exploring, trading and crafting, learning, creativity, friends and family), a Good, Evil or Neutral side, and a motto. The mission board fills with ready-made tasks that match. Each task moves the Good/Evil meter, and Evil tasks are in-game mischief only, never real-life harm. Rewards match the values too: XP, gold, titles, banner pieces and guild perks; any loot waits for the loot freeze to end. The leader can change priorities once a month. Anyone can join a guild whatever their own meter says.
+- **Rest of the plan (Lily's):** the made-up halls and members and the tap-for-XP button go away; join by code or QR; leader, officers and members; banner and colour; shared territory with a monthly reset; ready-made chat phrases, name filter, report and block. Going ahead on this basis unless Ko changes it.
 
 ### 71. Guild festivals 🟦
 - Ko (Dec 8): real-calendar festival events for guilds; finishing them unlocks freshly generated full festive armour sets with matching weapons and items; wearing the full set and finishing all of that holiday's quests grants super buffs. Queued as J9. Guild progress is local-only until a server exists.
@@ -468,7 +471,7 @@ Counts (100 rows, by first tag): 🟢 53 · 🟦 28 · 🟡 13 · 🔴 3 · ⛔ 
 
 ### 99. Guild and friend tasks and missions 🟦
 - Ko (Dec 23): guilds and friends have options for tasks and missions.
-- **Lily's proposal:** guild leaders and officers pick missions from a board (real-life quests, horde hunts, taking areas) and every member who helps is rewarded; friends can send each other a task or take one on together. Players choose from ready-made tasks, so nobody can send a stranger or a younger player somewhere unsafe. Nothing is lost for skipping one.
+- **Lily's proposal:** guild leaders and officers pick missions from a board that matches the guild's own values and Good/Evil side, see 70 (real-life quests, horde hunts, taking areas) and every member who helps is rewarded; friends can send each other a task or take one on together. Players choose from ready-made tasks, so nobody can send a stranger or a younger player somewhere unsafe. Nothing is lost for skipping one.
 
 ### 100. Trading and selling with friends and guildmates 🟦
 - Ko (Dec 23): guilds and friends can trade and sell.
@@ -561,7 +564,7 @@ Other suggestions on the story map, not decided: safety rules for real places, q
 2. 🟡 Ko's phone test of dev3 (Act 1, hordes, area control).
 3. 🟦 Logins and cloud saves (dev3 only).
 4. 🟦 Friends, friend tasks, stats and leaderboards, then other players on the map (live movement with Render).
-5. 🟡 Guild redesign, after Ko's yes.
+5. 🟦 Guild redesign: player-made guilds with their own values, after logins.
 6. 🟦 Pet looks, supporter pass, trading and player market, after logins.
 7. 🟦 Pets, festivals, third-person battle work, D-pad options, Stalker art, helper queue J6 to J14.
 8. 🟦 Later: PvP and co-op horde hunts, living world, real-world dungeons, native/engine track.
@@ -579,7 +582,7 @@ Other suggestions on the story map, not decided: safety rules for real places, q
 | Dec 12 | Turn-based stays an option. Hordes tap-to-engage. Pets help in battle, health bars, level 50; other players visible. |
 | Dec 13 | Battles only on direct horde tap, any distance. Loot frozen. Story NPCs renamed. Act 1 text only. Good/Evil meter in all choices. |
 | Dec 17 | Debug fixes J15 to J24 and J1 landed on master. |
-| Dec 23 | Campfires, traveling merchant, territory marks. Area control with colour and name. Ko-fi link. Guilds to be redesigned. Logins with Google or email and cloud saves, on Supabase now with Render later for live multiplayer. Real money for pet looks, supporter pass and store items; 15 to 25% cut. Seller sets price and gold or cash per listing (fixed $3/600 replaced). Player market plan approved. Other players visible on the map, friends, leaderboards and stats. Everyone sees everyone who is online. Later: PvP and co-op/guild horde hunts for extra loot. Guild and friend missions, trading and selling. |
+| Dec 23 | Campfires, traveling merchant, territory marks. Area control with colour and name. Ko-fi link. Guilds to be redesigned. Logins with Google or email and cloud saves, on Supabase now with Render later for live multiplayer. Real money for pet looks, supporter pass and store items; 15 to 25% cut. Seller sets price and gold or cash per listing (fixed $3/600 replaced). Player market plan approved. Other players visible on the map, friends, leaderboards and stats. Everyone sees everyone who is online. Later: PvP and co-op/guild horde hunts for extra loot. Guild and friend missions, trading and selling. Players create all guilds, each with its own priorities and values; guild tasks and rewards follow those values, with good and evil in mind. |
 
 ## Not confirmed
 
