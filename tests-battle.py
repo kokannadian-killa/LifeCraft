@@ -107,12 +107,12 @@ with sync_playwright() as p:
       const hi=()=>0.99,lo=()=>0.01,out={};
       let b=mk('ash_walkers');LCBattle.battleStep(b,'strike',hi);out.burn=LCBattle.battleStep(b,'strike',hi).burn>0;
       out.thorns=LCBattle.battleStep(mk('bone_file'),'strike',hi).thorns>0;
-      const g1=LCBattle.battleStep(mk('iron_shades'),'guard',hi).taken, b0=mk('iron_shades');b0.trait=null;const g0=LCBattle.battleStep(b0,'guard',hi).taken;out.guardbreak=g1>g0;
+      let gb=mk('iron_shades');LCBattle.battleStep(gb,'strike',hi);const g1=LCBattle.battleStep(gb,'guard',hi).taken, b0=mk('iron_shades');b0.trait=null;LCBattle.battleStep(b0,'strike',hi);const g0=LCBattle.battleStep(b0,'guard',hi).taken;out.guardbreak=g1>g0;
       b=mk('moss_court');out.regrow=LCBattle.battleStep(b,'strike',hi).regrow>0;
-      b=mk('fallen_choir');b.foe=Math.floor(b.foeMax*0.3);out.crescendo=LCBattle.battleStep(b,'guard',hi).events.includes('crescendo');
-      out.swarm=LCBattle.battleStep(mk('fly_court'),'guard',lo).events.includes('swarm');
+      b=mk('fallen_choir');LCBattle.battleStep(b,'strike',hi);b.foe=Math.floor(b.foeMax*0.3);out.crescendo=LCBattle.battleStep(b,'guard',hi).events.includes('crescendo');
+      b=mk('fly_court');LCBattle.battleStep(b,'strike',lo);out.swarm=LCBattle.battleStep(b,'guard',lo).events.includes('swarm');
       b=mk('drowned_tide');b.you=10;const h1=LCBattle.battleStep(b,'heal',hi).healed;b=mk('drowned_tide');b.trait=null;b.you=10;const h0=LCBattle.battleStep(b,'heal',hi).healed;
-      b=mk('drowned_tide');b.fury=3;LCBattle.battleStep(b,'guard',hi);out.undertow=h1<h0&&b.fury===2;
+      b=mk('drowned_tide');LCBattle.battleStep(b,'strike',hi);b.fury=3;LCBattle.battleStep(b,'guard',hi);out.undertow=h1<h0&&b.fury===2;
       b=mk('velvet_masque');const f=b.foe;const r=LCBattle.battleStep(b,'strike',lo);out.veil=r.dealt===0&&r.events.includes('dodge')&&b.foe===f;
       C.critChance=cc;return out})()''')
     ok(tag+' each trait mechanic works (deterministic rng)', all(T.values()), T)
@@ -127,7 +127,7 @@ with sync_playwright() as p:
     pg.wait_for_function("LCBattle.HAPTICS.log.includes('victory')", timeout=20000)
     v=pg.evaluate("__vib")
     ok(tag+' haptics: short buzz on crit, pattern on victory', v[:1]==['[35]'] and '[40,40,90]' in v, v)
-    pg.evaluate("LCBattle.HORDE_CONFIG.critChance=0.12; document.getElementById('modal').hidden=true; LCBattle.HORDE_CONFIG.idleMs=200; openBattle(FIELD.hordes[3].id); battle.you=1")
+    pg.evaluate("LCBattle.HORDE_CONFIG.critChance=0.12; document.getElementById('modal').hidden=true; LCBattle.HORDE_CONFIG.idleMs=200; openBattle(FIELD.hordes[3].id); battle.foe=battle.foeMax=1e6; battle.busy=false; document.querySelector('[data-act=strike]').click(); battle.busy=false; battle.you=1")
     pg.wait_for_function("LCBattle.HAPTICS.log.includes('defeat')", timeout=20000)
     ok(tag+' haptics: pattern on defeat', '[90,60,90,60,180]' in pg.evaluate("__vib"))
     pg.evaluate("LCBattle.HORDE_CONFIG.idleMs=1e6; document.getElementById('modal').hidden=true; __vib.length=0; LCBattle.openSatchel()")
@@ -158,8 +158,8 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelector('[data-act=leave-battle]').click()"); pg.wait_for_timeout(150)
     au=pg.evaluate("""(()=>{const C=LCBattle.HORDE_CONFIG,cc=C.critChance;C.critChance=0;const r=()=>0.5;
       const mk=(h)=>{const b=LCBattle.newBattle({id:'t',level:90,hordeId:h},90,0,'grunt');b.trait=null;b.you=b.youMax=1e6;return b};
-      const w=mk('iron_shades'),w0=mk('iron_shades');w0.aura=null;const tw=LCBattle.battleStep(w,'idle',r).taken,tw0=LCBattle.battleStep(w0,'idle',r).taken;
-      const g=mk('fly_court');g.foe=g.foeMax-50;const f0=g.foe;LCBattle.battleStep(g,'guard',r);C.critChance=cc;return {war:[tw,tw0],feast:g.foe>f0}})()""")
+      const w=mk('iron_shades'),w0=mk('iron_shades');w0.aura=null;LCBattle.battleStep(w,'strike',r);LCBattle.battleStep(w0,'strike',r);const tw=LCBattle.battleStep(w,'idle',r).taken,tw0=LCBattle.battleStep(w0,'idle',r).taken;
+      const g=mk('fly_court');g.foe=g.foeMax-50;LCBattle.battleStep(g,'strike',r);const f0=g.foe;LCBattle.battleStep(g,'guard',r);C.critChance=cc;return {war:[tw,tw0],feast:g.foe>f0}})()""")
     ok(tag+' lord auras apply (Belial war hits harder, Beelzebub gluttony heals)', au['war'][0]>au['war'][1] and au['feast'], au)
     mg2=pg.evaluate("""(()=>{const keep=state.bossWins;state.bossWins={'2026-W40':1760000000000,'2026-W41':true,'bad':null};const w=LCBattle.bossWinsState();
       const r={a:w['2026-W40'],b:w['2026-W41'],bad:'bad' in w,beat:LCBattle.bossBeaten('2026-W40')&&LCBattle.bossBeaten('2026-W41')};state.bossWins=keep;return r})()""")
@@ -304,7 +304,7 @@ with sync_playwright() as p:
     moved=pg.evaluate(f"meters({{lat:{before['pos'][0]},lng:{before['pos'][1]}}}, FIELD.hordes[0])")
     ok(tag+' defeated horde respawns elsewhere', before['id'] not in after['ids'] and moved>60 and len(after['ids'])==n, moved)
     # defeat by idling: nothing lost
-    pg.evaluate("document.getElementById('modal').hidden=true; LCBattle.HORDE_CONFIG.idleMs=300; window.__lostId=FIELD.hordes[1].id; openBattle(FIELD.hordes[1].id); battle.you=1")
+    pg.evaluate("document.getElementById('modal').hidden=true; LCBattle.HORDE_CONFIG.idleMs=300; window.__lostId=FIELD.hordes[1].id; openBattle(FIELD.hordes[1].id); battle.foe=battle.foeMax=1e6; battle.busy=false; document.querySelector('[data-act=strike]').click(); battle.busy=false; battle.you=1")
     snap=pg.evaluate("JSON.stringify({x:state.xp,l:state.level,c:state.coins,i:state.inventory,t:state.trinkets,e:state.equipped,p:state.potions})")
     try: pg.wait_for_function("battle===null && !!document.querySelector('#modal [data-battle-refight]')", timeout=10000)  # idleMs + answer + lose anims: slow under load
     except Exception: pass

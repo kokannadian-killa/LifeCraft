@@ -10,7 +10,27 @@ def ok(name, cond, info=''):
 def st(pg): return pg.evaluate("JSON.parse(localStorage.getItem('lifecraft.v1.sanctum')||'null')")
 def keys(pg): return pg.evaluate("Object.keys(localStorage)")
 def modal_close(pg):
-    pg.evaluate("document.getElementById('modal').hidden=true"); 
+    pg.evaluate("document.getElementById('modal').hidden=true");
+def dismiss_unexpected_modal(pg):
+    # After the tour, 50 m auto-pickup can open a field-cache / loot reveal that intercepts later clicks.
+    # Close that popup in the harness only; loot behaviour and the loot popup stay unchanged.
+    for _ in range(8):
+        blocking = pg.evaluate("""() => {
+          const m = document.getElementById('modal');
+          if (!m || m.hidden || !m.childElementCount) return false;
+          const t = (m.innerText || '');
+          return /FIELD CACHE|LOOT CACHE|REVEAL/i.test(t);
+        }""")
+        if not blocking and not pg.is_visible('#modal'):
+            return
+        c = pg.query_selector('#modal [data-act=close]')
+        if c and c.is_visible():
+            try: c.click()
+            except Exception: modal_close(pg)
+        else:
+            modal_close(pg)
+        pg.wait_for_timeout(200)
+    modal_close(pg) 
 with sync_playwright() as p:
     b=p.chromium.launch()
     ctx=b.new_context(viewport={'width':1366,'height':900})
@@ -57,9 +77,12 @@ with sync_playwright() as p:
     ok('tour completes', st(pg).get('toured'), pg.inner_text('#coach') if pg.query_selector('#coach') else '')
     ok('tour coach bar hidden after tour', not pg.is_visible('#coach'))
     modal_close(pg)
+    pg.wait_for_timeout(700)  # auto-pickup runs on a 500 ms gate once toured
+    dismiss_unexpected_modal(pg)
     pg.click('[data-act=view][data-id=sanctum] >> nth=0'); pg.wait_for_timeout(400)
     pg.screenshot(path=S+'03-sanctum-desktop.png', full_page=True)
     # forge a quest
+    dismiss_unexpected_modal(pg)
     pg.click('[data-act=forge] >> nth=0'); pg.wait_for_timeout(400)
     ok('forge sheet opens', pg.is_visible('[data-act=save-forge]'))
     pg.screenshot(path=S+'04-forge.png')

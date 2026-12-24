@@ -65,7 +65,7 @@ body.era-iron .main::after { background: rgba(110,130,150,0.16); }
 
 /* Act 1 Good/Evil meter (HUD + Sanctum). Compact, safe-area, does not cover map controls. */
 .karma-meter { position: relative; flex: 0 0 auto; min-width: 88px; max-width: 140px; gap: 4px !important; padding: 4px 8px !important; }
-.karma-meter .karma-label { font: 700 10px/1 Outfit, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #f6e7b2; }
+.karma-meter .karma-label { font: 700 11px/1 Outfit, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: #f6e7b2; }
 .karma-track { display: block; position: relative; width: 92px; height: 8px; border-radius: 99px; overflow: visible;
   background: linear-gradient(90deg, #7a1a12 0%, #c45a2a 28%, #c9a24a 50%, #e8d48a 72%, #f6e7b2 100%);
   box-shadow: inset 0 0 0 1px rgba(0,0,0,0.45); }

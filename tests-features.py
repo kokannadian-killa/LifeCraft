@@ -62,9 +62,16 @@ GIVE = """(([lvl, specs]) => {
   save(); return out;
 })"""
 def open_inv(pg):
+    pg.evaluate("(()=>{const m=document.getElementById('modal'); if(m){ m.hidden=true; }})()")  # loot popup can cover the dock; loot stays frozen
     pg.evaluate("sheetOpen && sheetOpen(true)") if pg.evaluate("typeof sheetOpen==='function'") else None
-    pg.evaluate("(()=>{const b=document.querySelector('[data-act=view][data-id=armory]'); if(b) b.click(); else { state.view='armory'; render(); }})()")
+    pg.evaluate("(()=>{const b=document.querySelector('[data-act=view][data-id=armory]'); if(b) b.click(); else { ui.view='armory'; render(); }})()")
+    # plate-in uses fill-mode both, so a stalled entrance animation leaves opacity 0 and Playwright treats the inventory as hidden.
+    pg.wait_for_selector('[data-gi-root]', state='attached', timeout=8000)
+    pg.evaluate("(()=>{const v=document.getElementById('view'); if(v) v.classList.remove('enter');})()")
     pg.wait_for_selector('[data-gi-root]', timeout=8000); pg.wait_for_timeout(300)
+def dismiss_loot_modal(pg):
+    # 50 m auto-pickup can open the loot popup over later clicks. Harness only; loot stays frozen.
+    pg.evaluate("(()=>{const m=document.getElementById('modal'); if(m){ m.hidden=true; }})()")
 def center(pg, sel):
     r = pg.evaluate(f"(()=>{{const e=document.querySelector({json.dumps(sel)}); e.scrollIntoView({{block:'center'}}); const r=e.getBoundingClientRect(); return [r.x+r.width/2, r.y+r.height/2]}})()")
     return r
@@ -111,6 +118,7 @@ with sync_playwright() as p:
     ok('weaker drop did not replace a better worn chest', worn_chest == uids[1], [worn_chest, uids])
     ok('gear HP applies outside battle (playerMaxHp)', pg.evaluate("playerMaxHp()") >= hp0 + pg.evaluate("gearBonus(state).hp") - 1 and pg.evaluate("gearBonus(state).hp") >= 0)
     ok('gearBonus grew with worn gear', pg.evaluate("JSON.stringify(gearBonus(state))") != gb0)
+    pg.evaluate("(()=>{const m=document.getElementById('modal'); if(m){ m.hidden=true; }})()")  # auto-pickup popup can cover inventory; loot stays frozen
     open_inv(pg)
     ok('inventory replaces the armory view', pg.is_visible('.gi-doll') and pg.is_visible('.gi-grid[data-gi-bag]'))
     slots = pg.evaluate("[...document.querySelectorAll('.gi-doll .gi-slot')].map(s=>s.dataset.slot)")
@@ -122,6 +130,7 @@ with sync_playwright() as p:
     key = pg.evaluate(f"'g:{uids[7]}'")  # Mythic head in the bag (or worn if it was an upgrade)
     bagkey = pg.evaluate("(()=>{const c=[...document.querySelectorAll('.gi-cell[data-gi]')].find(x=>!x.classList.contains('too-high')&&LCGear.find(x.dataset.gi)&&LCGear.find(x.dataset.gi).slot!=='rune'&&LCGear.wornIn(LCGear.find(x.dataset.gi).slot)); return c&&c.dataset.gi})()")
     ok('a backpack item has a worn counterpart to compare', bool(bagkey), bagkey)
+    pg.evaluate("(()=>{const m=document.getElementById('modal'); if(m){ m.hidden=true; }})()")
     x, y = center(pg, f'.gi-cell[data-gi="{bagkey}"]'); pg.mouse.move(x, y); pg.wait_for_timeout(250)
     ok('hover opens the tooltip', pg.is_visible('#gi-tip'))
     ok('tooltip compares side by side', pg.evaluate("document.querySelectorAll('#gi-tip .gi-card').length===2"))
@@ -131,11 +140,13 @@ with sync_playwright() as p:
     # double-click equips
     it = pg.evaluate(f"LCGear.find({json.dumps(bagkey)})")
     p0 = pg.evaluate("LCGear.effective(state).power"); d = pg.evaluate(f"LCGear.compare(LCGear.find({json.dumps(bagkey)})).diff.power")
+    pg.evaluate("(()=>{const m=document.getElementById('modal'); if(m){ m.hidden=true; }})()")
     x, y = center(pg, f'.gi-cell[data-gi="{bagkey}"]'); pg.mouse.click(x, y); pg.mouse.click(x, y); pg.wait_for_timeout(300)
     ok('double-click equips', pg.evaluate(f"LCGear.find({json.dumps(bagkey)}).worn"), it['slot'])
     ok('power changes by the compared amount', abs(pg.evaluate("LCGear.effective(state).power") - (p0 + d)) <= 1, [p0, d])
     # Equip button in the pinned tooltip
     k2 = pg.evaluate("(()=>{const c=[...document.querySelectorAll('.gi-cell[data-gi]')].find(x=>!x.classList.contains('too-high')&&LCGear.find(x.dataset.gi).kind==='armor'); return c&&c.dataset.gi})()")
+    pg.evaluate("(()=>{const m=document.getElementById('modal'); if(m){ m.hidden=true; }})()")
     x, y = center(pg, f'.gi-cell[data-gi="{k2}"]'); pg.mouse.click(x, y); pg.wait_for_timeout(450)
     ok('click pins the tooltip with an Equip button', pg.is_visible('#gi-tip [data-gi-equip]'))
     pg.click('#gi-tip [data-gi-equip]'); pg.wait_for_timeout(300)
@@ -207,6 +218,7 @@ with sync_playwright() as p:
     ok('ground trail drawn to the tracked quest', trail > 50, trail)
     ok('trail follows roads when streets are loaded', pg.evaluate("!!(LCQuestGuide._.path && (LCQuestGuide._.path.roads || LCQuestGuide.graph().nodes.length===0))"))
     shot(pg, 'feat-quest-third.png', until='.qg-tracker')
+    dismiss_loot_modal(pg)
     pg.click('.qg-tracker li[data-q="qc"] [data-qg-track]'); pg.wait_for_timeout(300)
     ok('tracker switches the tracked quest', pg.evaluate("state.qgTracked") == 'qc' and pg.evaluate("document.querySelector('.qg-tracker li.on').dataset.q") == 'qc')
     ok('switched quest beacon/edge highlighted', pg.evaluate("LCQuestGuide._.beacons.get('qc').edge.classList.contains('on')||LCQuestGuide._.beacons.get('qc').beacon.classList.contains('on')"))
@@ -245,10 +257,12 @@ with sync_playwright() as p:
     open_inv(pg)
     bagkey = pg.evaluate("(()=>{const c=[...document.querySelectorAll('.gi-cell[data-gi]')].find(x=>!x.classList.contains('too-high')&&LCGear.find(x.dataset.gi).kind==='armor'&&LCGear.wornIn(LCGear.find(x.dataset.gi).slot)); return c&&c.dataset.gi})()")
     pg.evaluate("window.__ev=[]; ['pointerdown','pointerup','pointercancel','click'].forEach(t=>document.addEventListener(t,e=>{if(window.__ev.length<30) window.__ev.push(t+':'+(e.pointerType||'')+':'+Math.round(e.timeStamp)+':'+String(e.target.className||e.target.id||e.target.tagName).slice(0,24))},true))")
+    dismiss_loot_modal(pg)
     pg.locator(f'.gi-cell[data-gi="{bagkey}"]').tap(); pg.wait_for_timeout(450)
     ok('phone: tap opens the item sheet', pg.evaluate("document.getElementById('gi-tip').classList.contains('sheet') && !document.getElementById('gi-tip').hidden"),
        pg.evaluate("JSON.stringify({key:" + json.dumps(bagkey) + ", ev:window.__ev, tip:(t=>t&&[t.hidden,t.className])(document.getElementById('gi-tip')), drag:document.body.classList.contains('gi-dragging'), mq:matchMedia('(max-width: 980px)').matches})"))
     shot(pg, 'feat-compare-tooltip-phone.png')
+    dismiss_loot_modal(pg)
     pg.locator('#gi-tip [data-gi-equip]').tap(); pg.wait_for_timeout(300)
     ok('phone: Equip in the sheet wears it', pg.evaluate(f"LCGear.find({json.dumps(bagkey)}).worn"))
     pg.evaluate("document.querySelector('.gi-doll-panel').scrollIntoView({block:'start'})"); pg.wait_for_timeout(200)

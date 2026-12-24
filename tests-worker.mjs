@@ -9,7 +9,15 @@ const workerUrl = process.env.WEB ? pathToFileURL(path.resolve(process.cwd(), pr
   : existsSync(new URL("./_worker.js", here)) ? new URL("./_worker.js", here) : new URL("./web/_worker.js", here);
 const W = await import(workerUrl.href);
 const { default: worker, handleOsm, snapCell, MIRRORS, realmQuery, realmCellBox } = W;
-const raw = fs.readFileSync(existsSync("fixtures/overpass-leeridge.json") ? "fixtures/overpass-leeridge.json" : new URL("../fixtures/overpass-leeridge.json", here), "utf8");
+const fixtureCandidates = [
+  process.env.LC_FIXTURES && path.join(process.env.LC_FIXTURES, "overpass-leeridge.json"),
+  "fixtures/overpass-leeridge.json",
+  new URL("./fixtures/overpass-leeridge.json", here),
+  new URL("../fixtures/overpass-leeridge.json", here),
+].filter(Boolean);
+const fixturePath = fixtureCandidates.find((p) => existsSync(p));
+// Large OSM captures are gitignored. The worker tests only need a pass-through body.
+const raw = fixturePath ? fs.readFileSync(fixturePath, "utf8") : JSON.stringify({ version: 0.6, generator: "lifecraft-worker-test-stub", elements: [] });
 let pass = 0, fail = 0;
 const ok = (name, cond, info = "") => { cond ? pass++ : fail++; console.log((cond ? "PASS " : "FAIL ") + name + (info ? "  " + info : "")); };
 class MemCache { constructor() { this.m = new Map(); } async match(req) { const r = this.m.get(req.url); return r ? r.clone() : undefined; } async put(req, res) { this.m.set(req.url, res.clone()); } }

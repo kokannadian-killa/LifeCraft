@@ -60,8 +60,12 @@ def city(port):
         ok('chests + loot cache use ArtBot sprites', sp['chests'] >= 4, sp)
         ok('ravens use ArtBot sprites', sp['ravens'] >= 1, sp)
         ok('horde (bone_file) uses ArtBot billboards', sp['hordes'] >= 1, sp)
+        pg.evaluate("(()=>{const m=document.getElementById('modal'); if(m){ m.hidden=false; if(!m.childElementCount) m.innerHTML='<div></div>'; }})()")  # hold auto-pickup so the revealed cache stays on found/found_loop; loot stays frozen
+        try: pg.wait_for_function("(()=>{const c=__lcFx.caches.get('sk-1'); const a=c&&c.v&&c.v.sp&&c.v.sp.curAnim; return a==='found'||a==='found_loop'})()", timeout=8000, polling=200)
+        except Exception: pass
         cl = pg.evaluate("(()=>{const F=__lcFx,c=F.caches.get('sk-1'),e=F.chests.get('sc-1'),r=F.ravens.get('sr-1');return {cache:c&&c.v.sp&&c.v.sp.curAnim, chest:e&&e.v.sp&&e.v.sp.curAnim, raven:r&&r.m.sp&&r.m.sp.curAnim, hv:[...F.hordes.values()][0]?.crs[0]?.view}})()")
         ok('clips: chest closed, revealed cache found/found_loop, raven perch/fly', cl['chest'] == 'closed' and cl['cache'] in ('found', 'found_loop') and cl['raven'] in ('perch_idle', 'peck', 'fly', 'glide', 'land', 'take_off'), cl)
+        pg.evaluate("(()=>{const m=document.getElementById('modal'); if(m){ m.hidden=true; m.innerHTML=''; }})()")
         # avatar
         try: pg.wait_for_function("gl3d.stats.avatar3d===true && getComputedStyle(document.querySelector('.hero3d')).opacity==='0'", timeout=30000, polling=400)  # 0.25 s fade
         except Exception: pass
