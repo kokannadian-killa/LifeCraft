@@ -255,10 +255,28 @@
     { id: "emerald", hex: "#30a46c", name: "Emerald" }, { id: "gold", hex: "#f5b700", name: "Gold" },
     { id: "violet", hex: "#8e4ec6", name: "Violet" }, { id: "teal", hex: "#12a594", name: "Teal" }
   ];
+  function plainObj(o) { return !!o && typeof o === "object" && !Array.isArray(o); }
   function areasState() {
     var s = S(); if (!s) return null;
-    if (!s.lcAreas || typeof s.lcAreas !== "object") s.lcAreas = { v: 1, color: PALETTE[0].hex, areas: {}, progress: {} };
-    var a = s.lcAreas; a.areas = a.areas || {}; a.progress = a.progress || {}; a.color = a.color || PALETTE[0].hex;
+    var defColor = PALETTE[0].hex;
+    // Broken saves (string, list, missing cells) must not crash the map. Repair the shape; keep every valid captured area.
+    if (!plainObj(s.lcAreas)) s.lcAreas = { v: 1, color: defColor, areas: {}, progress: {} };
+    var a = s.lcAreas;
+    if (!plainObj(a.areas)) a.areas = {};
+    else Object.keys(a.areas).forEach(function (k) {
+      var cell = a.areas[k];
+      if (!plainObj(cell)) { delete a.areas[k]; return; }
+      if (!plainObj(cell.owner)) cell.owner = { type: "player", id: String(s.playerId || ""), name: String(s.name || "Traveler"), color: (typeof a.color === "string" && a.color) || defColor };
+    });
+    if (!plainObj(a.progress)) a.progress = {};
+    else Object.keys(a.progress).forEach(function (k) {
+      var p = a.progress[k];
+      if (!plainObj(p)) { delete a.progress[k]; return; }
+      if (!Array.isArray(p.beaten)) p.beaten = [];
+      if (p.need == null || !isFinite(p.need)) p.need = 1;
+    });
+    if (typeof a.color !== "string" || !a.color) a.color = defColor;
+    if (a.v == null) a.v = 1;
     return a;
   }
   function saveState() { try { if (typeof save === "function") save(); } catch (e) {} }
