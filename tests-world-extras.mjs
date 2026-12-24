@@ -110,4 +110,15 @@ ok("index.html loads world-extras lazily", () => {
   assert.ok(h.includes("world-extras.js"));
   assert.ok(!/<script[^>]+src="world-extras\.js/.test(h));
 });
+ok("area controls have accessible names and 48 px targets", () => {
+  const compact = src.replace(/\s+/g, "");
+  assert.ok(src.includes('setAttribute("aria-label", "Your territory color")'));
+  assert.ok(/\.lcx-area-btn\{[^}]*width:48px;height:48px/.test(compact));
+  assert.ok(/\.lcx-swatchesbutton\{[^}]*width:48px;height:48px/.test(compact));
+  assert.ok(src.includes('p.name + " territory color"'));
+  assert.ok(src.includes('aria-label="\' + lab + \'"'));
+  const { X } = boot();
+  assert.equal(X.PALETTE.length, 6);
+  assert.ok(X.PALETTE.every((p) => p.name && p.hex));
+});
 console.log("world-extras: " + pass + " passed");

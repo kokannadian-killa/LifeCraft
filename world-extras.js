@@ -394,20 +394,21 @@
       ".lcx-zone{position:absolute;box-sizing:border-box;pointer-events:none;background:color-mix(in srgb, var(--zc) 26%, transparent);border:2px solid var(--zc);border-radius:6px;box-shadow:inset 0 0 18px color-mix(in srgb, var(--zc) 35%, transparent)}" +
       ".lcx-zone-label{position:absolute;left:50%;top:6px;transform:translateX(-50%);max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 12px Outfit,system-ui,sans-serif;color:#fff;background:color-mix(in srgb, var(--zc) 80%, #000);border:1px solid rgba(255,255,255,.6);border-radius:9px;padding:1px 7px;text-shadow:0 1px 2px #000;pointer-events:none}" +
       ".lcx-prog{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font:600 11px Outfit,system-ui,sans-serif;color:#fff;background:rgba(20,14,8,.75);border-radius:8px;padding:1px 6px}" +
-      ".lcx-area-btn{position:fixed;right:64px;bottom:calc(env(safe-area-inset-bottom,0px) + 68px);z-index:35;width:38px;height:38px;border-radius:50%;border:2px solid #fff;font-size:17px;background:var(--zc,#3d8bfd);box-shadow:0 2px 6px rgba(0,0,0,.5)}" +
-      ".lcx-swatches{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.lcx-swatches button{width:44px;height:44px;border-radius:50%;border:3px solid transparent}.lcx-swatches button.on{border-color:#fff}";
+      ".lcx-area-btn{position:fixed;right:64px;bottom:calc(env(safe-area-inset-bottom,0px) + 68px);z-index:35;width:48px;height:48px;min-width:48px;min-height:48px;border-radius:50%;border:2px solid #fff;font-size:20px;background:var(--zc,#3d8bfd);box-shadow:0 2px 6px rgba(0,0,0,.5)}" +
+      ".lcx-swatches{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.lcx-swatches button{width:48px;height:48px;min-width:48px;min-height:48px;border-radius:50%;border:3px solid transparent}.lcx-swatches button.on{border-color:#fff}";
     document.head.appendChild(st);
   }
   function areaButton() {
     var main = document.body;
     var b = document.getElementById("lcx-area-btn");
-    if (!b) { b = document.createElement("button"); b.id = "lcx-area-btn"; b.type = "button"; b.className = "lcx-area-btn"; b.title = "Your territory color"; b.setAttribute("aria-label", "Your territory color"); b.textContent = "\uD83C\uDFF4"; main.appendChild(b); }
+    if (!b) { b = document.createElement("button"); b.id = "lcx-area-btn"; b.type = "button"; b.className = "lcx-area-btn"; b.textContent = "\uD83C\uDFF4"; main.appendChild(b); }
+    b.title = "Your territory color"; b.setAttribute("aria-label", "Your territory color");
     var a = areasState(); if (a) b.style.setProperty("--zc", a.color);
   }
   function openAreaSheet() {
     var a = areasState(); if (!a) return;
     var n = Object.keys(a.areas).length;
-    var sw = PALETTE.map(function (p) { return '<button type="button" data-lcx="color" data-id="' + p.hex + '" title="' + p.name + '" aria-label="' + p.name + '" class="' + (a.color === p.hex ? "on" : "") + '" style="background:' + p.hex + '"></button>'; }).join("");
+    var sw = PALETTE.map(function (p) { var lab = p.name + " territory color"; return '<button type="button" data-lcx="color" data-id="' + p.hex + '" title="' + lab + '" aria-label="' + lab + '" class="' + (a.color === p.hex ? "on" : "") + '" style="background:' + p.hex + '"></button>'; }).join("");
     openSheet('<div class="eyebrow">\uD83C\uDFF4 YOUR TERRITORY</div><h2>' + esc2(playerOwner().name) + '</h2><p class="note">Beat every spawned horde in an area (a 250 m square) to control it. Areas with two hordes show progress like 1/2.</p><p class="note">Areas controlled: <b>' + n + '</b></p><div class="lcx-swatches">' + sw + '</div><p class="note">Local only: control is saved on this device. Guild and other-player control will come with the new guild system.</p>');
   }
   function setColor(hex) {
