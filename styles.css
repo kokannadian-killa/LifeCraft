@@ -1748,10 +1748,68 @@ body:has(#modal:not([hidden])) .toast { top: max(10px, env(safe-area-inset-top))
    and the reward line under the art is bright and readable. */
 .loot-scroll { position: relative; display: block; width: min(560px, 100%); margin: 8px auto; }
 .loot-scroll img { display: block; width: 100%; height: auto; max-height: 42dvh; object-fit: contain; }
-.loot-scroll .scroll-text { position: absolute; inset: 18% 22%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; color: #2a1a0c; text-shadow: 0 1px 0 rgba(255,244,214,.75); overflow: hidden; }
+.loot-scroll .scroll-text { position: absolute; inset: 16% 20%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; color: #2a1a0c; text-shadow: 0 1px 0 rgba(255,244,214,.75); overflow: hidden; }
 .loot-scroll .scroll-text b { font-family: Cinzel, Georgia, serif; font-size: clamp(15px, 3.6vw, 24px); line-height: 1.15; }
-.loot-scroll .scroll-text span { font-size: clamp(12px, 2.6vw, 16px); line-height: 1.35; font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.loot-scroll .scroll-text span { font-size: clamp(12px, 2.6vw, 16px); line-height: 1.35; font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; overflow-wrap: anywhere; }
 .cutscene .reward-note { color: #f6e7c8 !important; font-size: 15px; line-height: 1.45; position: relative; z-index: 2; text-shadow: 0 1px 3px #000; }
+/* Loot reveal sits above map HUD (tracker 4000, area colour 35, dock 4) so the reward line and Keep stay readable. */
+body:has(#modal:not([hidden]) .cutscene.ritual) #modal {
+  z-index: 5000;
+  background: rgba(4, 3, 6, 0.94);
+}
+body:has(#modal:not([hidden]) .cutscene.ritual) .qg-tracker,
+body:has(#modal:not([hidden]) .cutscene.ritual) .qg-mini,
+body:has(#modal:not([hidden]) .cutscene.ritual) #lcx-area-btn,
+body:has(#modal:not([hidden]) .cutscene.ritual) #dock,
+body:has(#modal:not([hidden]) .cutscene.ritual) #top,
+body:has(#modal:not([hidden]) .cutscene.ritual) #lc-satchel,
+body:has(#modal:not([hidden]) .cutscene.ritual) #world .world-chrome,
+body:has(#modal:not([hidden]) .cutscene.ritual) #world .nordic-compass,
+body:has(#modal:not([hidden]) .cutscene.ritual) #side,
+body:has(#modal:not([hidden]) .cutscene.ritual) #pane,
+body:has(#modal:not([hidden]) .cutscene.ritual) #world .dev-pad,
+body:has(#modal:not([hidden]) .cutscene.ritual) #toast {
+  visibility: hidden;
+}
+.modal > .cutscene.ritual {
+  width: min(560px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 10px 12px 14px;
+  background: rgba(8, 6, 10, 0.55);
+}
+.modal > .cutscene.ritual img.loot-pop,
+.modal > .cutscene.ritual img.lc-r-item {
+  min-width: min(168px, 52vw);
+  min-height: 120px;
+  object-fit: contain;
+  background: #120c08;
+}
+.modal > .cutscene.ritual .reward-note {
+  max-width: min(42ch, 100%);
+  width: 100%;
+  margin: 8px 6px 10px;
+  padding: 0 4px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.modal > .cutscene.ritual [data-act="close"] {
+  position: relative;
+  z-index: 5;
+  margin-top: 4px;
+}
+@media (max-height: 760px) {
+  .modal > .cutscene.ritual img.loot-pop,
+  .modal > .cutscene.ritual img.lc-r-item,
+  .modal > .cutscene.ritual .loot-scroll img {
+    max-height: min(26dvh, 190px) !important;
+    min-height: 0;
+  }
+  .modal > .cutscene.ritual .xp-count { font-size: 34px; }
+}
 /* Tour hint bar ("Tour step 2 / 5"): sits under popups and hides while any popup is open, so it never blocks a popup button. */
 #coach { z-index: 4 !important; max-width: calc(100vw - 24px); box-sizing: border-box; bottom: max(12px, env(safe-area-inset-bottom)) !important; flex-wrap: wrap; }
 body:has(#modal:not([hidden])) #coach { display: none !important; }

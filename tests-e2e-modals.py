@@ -63,6 +63,38 @@ with sync_playwright() as p:
         pg.screenshot(path=S+f'fit-{w}x{h}-completion.png')
         pg.evaluate("(()=>{const q=state.quests.find(q=>q.status==='active');record(q.id);reveal();})()"); pg.wait_for_timeout(1500)
         pg.click('#modal [data-act=close]'); pg.wait_for_timeout(300); ok(f'{w}x{h} completion closes by click', pg.evaluate("document.getElementById('modal').hidden"))
+        # Loot popup presentation: jewel art, readable reward line, scroll words, HUD stays behind the card.
+        pg.evaluate("(()=>{ui.view='sanctum'; if(typeof sheetOpen==='function') sheetOpen(false); render();})()"); pg.wait_for_timeout(400)
+        pg.evaluate("""() => { window.__lcGold=14; revealRitual('Oath Ring','','+45 XP · class tint +7 · +14 gold. +2 Ward · +1% Crit. A random buff, not a change in worth.','RARE REVEAL',45,'Rare'); decorateDrop({name:'Oath Ring',kind:'ring',slot:'ring',rarity:'Rare',ilvl:11,lines:['+2 Ward','+1% Crit'],buff:'+2 Ward · +1% Crit'}); }"""); pg.wait_for_timeout(1200)
+        ring=pg.evaluate("""(()=>{const pop=document.querySelector('#modal img.loot-pop, #modal img.lc-r-item'); const note=document.querySelector('#modal .reward-note'); const close=document.querySelector('#modal [data-act=close]');
+          const hit=(el)=>{if(!el)return null; const r=el.getBoundingClientRect(); const t=document.elementFromPoint(Math.min(innerWidth-1,Math.max(0,r.left+r.width/2)), Math.min(innerHeight-1,Math.max(0,r.top+r.height/2))); return t&&(el===t||el.contains(t));};
+          const src=(pop&& (pop.currentSrc||pop.src))||'';
+          return {src, missing:!!(pop&&pop.classList.contains('art-missing')), nat:pop&&pop.naturalWidth, note:note&&note.innerText.trim(), noteTop:hit(note), closeTop:hit(close), modalZ:getComputedStyle(document.getElementById('modal')).zIndex};})()""")
+        ok(f'{w}x{h} oath ring reveal shows ring art', ring['nat'] and ring['nat']>64 and not ring['missing'] and 'ring-rune' in ring['src'], json.dumps(ring))
+        ok(f'{w}x{h} oath ring reward line and Keep stay on top', ring['noteTop'] and ring['closeTop'] and len(ring['note'] or '')>10, json.dumps(ring))
+        pg.screenshot(path=S+f'fit-{w}x{h}-oath-ring.png')
+        pg.evaluate("""() => { window.__lcGold=10; revealRitual('Sealed note','assets/scroll.jpg','+30 XP · +10 gold. Quest item. No plate of this level was in the cache.','COMMON REVEAL',30,'Common','No plate of this level was in the cache.'); decorateDrop({name:'Sealed note',kind:'quest-item',rarity:'Common',img:'assets/scroll.jpg',text:'No plate of this level was in the cache.',buff:'Quest item'}); }"""); pg.wait_for_timeout(1200)
+        note=pg.evaluate("""(()=>{const scroll=document.querySelector('#modal .loot-scroll'); const img=scroll&&scroll.querySelector('img'); const text=document.querySelector('#modal .scroll-text'); const frame=document.querySelector('#modal .lc-r-frame');
+          const span=text&&text.querySelector('span'); const box=text&&text.getBoundingClientRect();
+          return {scrolls:document.querySelectorAll('#modal .loot-scroll img').length, src:img&&(img.currentSrc||img.src), frame:!!frame, words:text&&text.innerText.trim(), clipped:!!(span&&span.scrollWidth>span.clientWidth+1), textW:box&&Math.round(box.width), scrollW:scroll&&Math.round(scroll.getBoundingClientRect().width)};})()""")
+        ok(f'{w}x{h} sealed note shows one scroll with unclipped words', note['scrolls']==1 and note['src'] and 'scroll.jpg' in note['src'] and not note['frame'] and 'No plate of this level was in the cache.' in (note['words'] or '') and not note['clipped'], json.dumps(note))
+        pg.screenshot(path=S+f'fit-{w}x{h}-sealed-note.png')
+        pg.evaluate("""() => { window.__lcGold=8; revealRitual('First Light','assets/rune-light-sm.webp','+20 XP · +8 gold. First Light · +1% Dodge · +1% Crit. The drop stays at or under your level.','FIELD CACHE',20,'Common'); decorateDrop({name:'First Light',kind:'rune',slot:'rune',rarity:'Common',ilvl:1,img:'assets/rune-light-sm.webp',lines:['+1% Dodge','+1% Crit'],buff:'+1% Dodge · +1% Crit'}); }"""); pg.wait_for_timeout(1200)
+        light=pg.evaluate("""(()=>{const note=document.querySelector('#modal .reward-note'); const close=document.querySelector('#modal [data-act=close]');
+          const hit=(el)=>{if(!el)return null; const r=el.getBoundingClientRect(); const t=document.elementFromPoint(Math.min(innerWidth-1,Math.max(0,r.left+r.width/2)), Math.min(innerHeight-1,Math.max(0,r.top+r.height/2))); return t&&(el===t||el.contains(t));};
+          const r=note&&note.getBoundingClientRect();
+          return {text:note&&note.innerText.trim(), clipped:!!(note&&(note.scrollWidth>note.clientWidth+1||r.left<0||r.right>innerWidth||r.bottom>innerHeight)), noteTop:hit(note), closeTop:hit(close), closeBottom:close&&Math.round(close.getBoundingClientRect().bottom), vh:innerHeight};})()""")
+        ok(f'{w}x{h} first light reward line stays fully readable', light['text'] and 'The drop stays at or under your level.' in light['text'] and not light['clipped'] and light['noteTop'] and light['closeTop'] and light['closeBottom']<=light['vh']+1, json.dumps(light))
+        pg.screenshot(path=S+f'fit-{w}x{h}-first-light.png')
+        pg.evaluate("""() => { window.__lcGold=14; toast('Recorded. The next good action is easier to begin.', true); revealRitual('Storm Torc','assets/torc-bone.jpg','+55 XP · class tint +8 · +14 gold. +2 Ward. A random buff, not a change in worth.','COMMON REVEAL',55,'Common'); decorateDrop({name:'Storm Torc',kind:'torc',slot:'torc',rarity:'Common',ilvl:11,img:'assets/torc-bone.jpg',lines:['+2 Ward'],buff:'+2 Ward'}); }"""); pg.wait_for_timeout(1200)
+        torc=pg.evaluate("""(()=>{const note=document.querySelector('#modal .reward-note'); const close=document.querySelector('#modal [data-act=close]'); const toast=document.getElementById('toast'); const pop=document.querySelector('#modal img.loot-pop, #modal img.lc-r-item');
+          const hit=(el)=>{if(!el)return null; const r=el.getBoundingClientRect(); const t=document.elementFromPoint(Math.min(innerWidth-1,Math.max(0,r.left+r.width/2)), Math.min(innerHeight-1,Math.max(0,r.top+r.height/2))); return t&&(el===t||el.contains(t));};
+          const r=note&&note.getBoundingClientRect(); const tr=toast&&toast.getBoundingClientRect();
+          const toastHit=tr&&document.elementFromPoint(Math.min(innerWidth-1,Math.max(0,tr.left+tr.width/2)), Math.min(innerHeight-1,Math.max(0,tr.top+Math.max(1,tr.height/2))));
+          return {src:pop&&(pop.currentSrc||pop.src), text:note&&note.innerText.trim(), clipped:!!(note&&(note.scrollWidth>note.clientWidth+1||r.left<0||r.right>innerWidth||r.bottom>innerHeight)), noteTop:hit(note), closeTop:hit(close), toastHidden:!!(toast&&(toast.hidden||getComputedStyle(toast).visibility==='hidden')), toastOnTop:!!(toastHit&&(toast===toastHit||toast.contains(toastHit)))};})()""")
+        ok(f'{w}x{h} storm torc reveal keeps art, reward line, and Keep clear of the record toast', torc['src'] and 'torc-bone' in torc['src'] and torc['text'] and 'A random buff, not a change in worth.' in torc['text'] and not torc['clipped'] and torc['noteTop'] and torc['closeTop'] and torc['toastHidden'] and not torc['toastOnTop'], json.dumps(torc))
+        pg.screenshot(path=S+f'fit-{w}x{h}-storm-torc.png')
+        pg.evaluate("document.getElementById('modal').hidden=true; document.getElementById('modal').innerHTML=''")
         c.close()
     ok('no JS errors', not errs, str(errs[:5]))
     b.close()

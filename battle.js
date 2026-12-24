@@ -990,11 +990,12 @@ function decorateReveal(drop) {
     el.dataset.rarity = k;
     const art = rarityArt(rar);
     const pop0 = el.querySelector(".loot-pop");
-    if (pop0 && art.frame) { const fr = new Image(); fr.onload = () => { if (pop0.isConnected) { const w = document.createElement("span"); w.className = "lc-r-wrap"; pop0.replaceWith(w); w.appendChild(pop0); w.insertAdjacentHTML("beforeend", `<img class="lc-r-frame" src="${art.frame}" alt="">`); el.classList.add("lc-has-frame"); } }; fr.src = art.frame; }
+    // Scrolls already have rollers; a square rarity frame sits on top of the parchment and clips the words.
+    if (pop0 && art.frame && !pop0.classList.contains("loot-scroll")) { const fr = new Image(); fr.onload = () => { if (pop0.isConnected) { const w = document.createElement("span"); w.className = "lc-r-wrap"; pop0.replaceWith(w); w.appendChild(pop0); w.insertAdjacentHTML("beforeend", `<img class="lc-r-frame" src="${art.frame}" alt="">`); el.classList.add("lc-has-frame"); } }; fr.src = art.frame; }
     if (art.loot) { el.insertAdjacentHTML("beforeend", `<div class="lc-sprite lc-r-sprite" aria-hidden="true"></div>`); spriteSheet(el.querySelector(".lc-r-sprite"), art.loot); }
     const h2 = el.querySelector("h2");
     if (h2) { h2.classList.add("lc-r-name"); h2.insertAdjacentHTML("afterend", `<div class="lc-r-badge"><img src="${art.badge}" alt="" onerror="this.remove()"><span>${esc(rar)}</span>${drop.ilvl ? `<small>Item level ${drop.ilvl}</small>` : ""}</div>${drop.lines ? `<ul class="lc-r-lines">${drop.lines.map((l, i) => lineHtml(drop, i, l)).join("")}</ul>` : ""}`); }
-    const pop = el.querySelector(".loot-pop"); if (pop) pop.classList.add("lc-r-item");
+    const pop = el.querySelector(".loot-pop"); if (pop && !pop.classList.contains("loot-scroll")) pop.classList.add("lc-r-item");
     if (RARITY_ORDER.indexOf(rar) >= 4) el.insertAdjacentHTML("beforeend", `<div class="lc-r-edge">${Array.from({ length: 10 }, (_, i) => `<i style="--i:${i}"></i>`).join("")}</div>`);
     if (k === "mythic") { el.insertAdjacentHTML("beforeend", `<div class="lc-r-bolt"></div><div class="lc-r-bolt b2"></div>`); document.body.classList.add("lc-mythic-shake"); setTimeout(() => document.body.classList.remove("lc-mythic-shake"), 700); setTimeout(() => SFX.play("mythic"), 200); HAPTICS.buzz("defeat"); }
     else if (k === "legendary") setTimeout(() => SFX.play("crit"), 200);

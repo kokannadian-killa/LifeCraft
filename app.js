@@ -1055,16 +1055,47 @@ function fanfare(kind) {
 }
 // Painted icons fall back to the original svg if the webp can't load (any <img>, any screen).
 document.addEventListener("error", (e) => { const t = e.target; if (!t || t.tagName !== "IMG") return; const m = /assets\/(charm-ward|way-token)\.webp(\?.*)?$/.exec(t.getAttribute("src") || ""); if (m) t.src = "assets/" + m[1] + ".svg"; }, true);
+// Existing jewel / scroll files, used only when a reveal image is missing or fails to load.
+function lootFallbackArt(title) {
+  const t = String(title || "");
+  if (/ring|band/i.test(t)) return "assets/ring-rune.jpg";
+  if (/torc|necklace/i.test(t)) return "assets/torc-bone.jpg";
+  if (/note|scroll|parchment|token|wick|nail|quest/i.test(t)) return "assets/scroll.jpg";
+  return "assets/cache-open.jpg";
+}
+function lootRevealArt(title, img) {
+  const src = String(img == null ? "" : img).trim();
+  if (src && src !== "undefined" && src !== "null") return src;
+  return lootFallbackArt(title);
+}
+function bindLootArtFallback(modal, title) {
+  const fallback = lootFallbackArt(title);
+  modal.querySelectorAll("img.loot-pop, .loot-scroll > img").forEach((pic) => {
+    const recover = () => {
+      if (pic.dataset.lootFb) return;
+      const cur = pic.getAttribute("src") || "";
+      if (cur === fallback) return;
+      pic.dataset.lootFb = "1";
+      pic.classList.remove("art-missing");
+      pic.src = fallback;
+    };
+    pic.addEventListener("error", recover);
+    if (pic.classList.contains("art-missing") || (pic.complete && pic.naturalWidth === 0)) recover();
+    setTimeout(() => { if (pic.classList.contains("art-missing")) recover(); }, 0);
+  });
+}
 function revealRitual(title, img, note, eyebrow, xp, rarity, words) {
   // Scroll drops carry their own words (the item's flavour), not a second copy of the reward line printed below.
-  const scrollWords = words ? esc(words) : String(note || "").replace(/^\s*\+\d+ XP · \+\d+ gold\.\s*/, "");
+  const art = lootRevealArt(title, img);
+  const scrollWords = words ? esc(words) : String(note || "").replace(/^\s*\+\d+ XP(?: · class tint \+\d+)? · \+\d+ gold\.\s*/, "");
   const modal = document.getElementById("modal");
   modal.hidden = false;
   const rank = rarity || "Common";
   const backdrop = eyebrow && String(eyebrow).indexOf("HORDE") >= 0 ? "assets/battle-break.jpg" : "assets/cache-burst.jpg";
   const count = rank === "Epic" ? 22 : rank === "Rare" ? 16 : 10;
   const motes = Array.from({ length: count }, (_, i) => `<i class="mote" style="--d:${i}"></i>`).join("");
-  modal.innerHTML = `<div class="cutscene ritual rush rarity-${rank.toLowerCase()}"><img class="backdrop" src="${backdrop}" alt=""><img class="surge" src="assets/gold-metal.jpg" alt=""><div class="flash"></div><div class="flash late"></div>${motes}<b class="xp-count" data-xp>+0 XP</b><b class="gold-count" data-gold></b><div class="eyebrow">${esc(eyebrow || "REWARD")}</div><h2>${esc(title)}</h2>${/scroll|parchment/.test(String(img)) ? `<div class="loot-scroll loot-pop"><img src="${img}" alt=""><div class="scroll-text"><b>${esc(title)}</b>${scrollWords ? `<span>${scrollWords}</span>` : ""}</div></div>` : `<img class="loot-pop" src="${img}" alt="">`}<p class="note reward-note">${note}</p><button class="primary" data-act="close">Keep the reward</button></div>`;
+  modal.innerHTML = `<div class="cutscene ritual rush rarity-${rank.toLowerCase()}"><img class="backdrop" src="${backdrop}" alt=""><img class="surge" src="assets/gold-metal.jpg" alt=""><div class="flash"></div><div class="flash late"></div>${motes}<b class="xp-count" data-xp>+0 XP</b><b class="gold-count" data-gold></b><div class="eyebrow">${esc(eyebrow || "REWARD")}</div><h2>${esc(title)}</h2>${/scroll|parchment/.test(String(art)) ? `<div class="loot-scroll loot-pop"><img src="${art}" alt=""><div class="scroll-text"><b>${esc(title)}</b>${scrollWords ? `<span>${scrollWords}</span>` : ""}</div></div>` : `<img class="loot-pop" src="${art}" alt="">`}<p class="note reward-note">${note}</p><button class="primary" data-act="close">Keep the reward</button></div>`;
+  bindLootArtFallback(modal, title);
   fanfare(rank === "Epic" || (eyebrow && String(eyebrow).indexOf("HORDE") >= 0) || (window.__lcLevels > 0) ? "level" : "win");
   tickXp(xp || 0);
   tickGold(window.__lcGold || 0);
@@ -1113,7 +1144,7 @@ function openFieldCache(id) {
   if (typeof requestIdleCallback === "function") requestIdleCallback(persist, { timeout: 1000 });
   else setTimeout(persist, 750);
   const drop = result.success ? result.chest : null;
-  revealRitual(drop ? drop.name : cache.name, (drop && drop.img) || "assets/cache-burst.jpg", `+${quest.xp} XP · +${quest.coins} gold. ${drop ? esc(drop.name) + " · " + esc(drop.buff || "") : "A note."} The drop stays at or under your level.`, loot ? "LOOT CACHE" : "FIELD CACHE", quest.xp, drop && drop.rarity, drop && drop.text);
+  revealRitual(drop ? drop.name : cache.name, (drop && (drop.img || lootFallbackArt(drop.name))) || "assets/cache-burst.jpg", `+${quest.xp} XP · +${quest.coins} gold. ${drop ? esc(drop.name) + " · " + esc(drop.buff || "") : "A note."} The drop stays at or under your level.`, loot ? "LOOT CACHE" : "FIELD CACHE", quest.xp, drop && drop.rarity, drop && drop.text);
   decorateDrop(drop);
   // Drop only this claimed marker; avoid a full paintWorld() hitch.
   try {
@@ -3340,11 +3371,11 @@ function reveal() {
   const drop = opened.itemGained;
   keepDrop(drop);
   save();
-  const img = (gear && gear.img) || drop.img || "assets/cache-open.jpg";
+  const img = (gear && gear.img) || drop.img || lootFallbackArt(drop.name);
   const title = drop.kind === "quest" && drop.quest ? drop.quest.title : drop.name;
   window.__lcLevels = grant.levels || 0;
   window.__lcGold = grant.coins || 0;
-  revealRitual(title, img, `+${grant.xp} XP${grant.bonus ? " · class tint +" + grant.bonus : ""} · +${grant.coins} gold. ${esc(drop.buff || "")}. ${esc(drop.text || "")}`, (grant.levels ? "LEVEL " + (state.level) + " · " : "") + (drop.rarity || "CACHE") + " REVEAL", grant.xp, drop.rarity);
+  revealRitual(title, img, `+${grant.xp} XP${grant.bonus ? " · class tint +" + grant.bonus : ""} · +${grant.coins} gold. ${esc(drop.buff || "")}. ${esc(drop.text || "")}`, (grant.levels ? "LEVEL " + (state.level) + " · " : "") + (drop.rarity || "CACHE") + " REVEAL", grant.xp, drop.rarity, drop.text);
   decorateDrop(drop);
   if (gear) {
     const wear = document.querySelector(".cutscene");
