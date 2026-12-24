@@ -163,6 +163,7 @@ body.lc-mythic-shake #modal { animation: lc-mshake .6s cubic-bezier(.36,.07,.19,
 .lc-has-frame .lc-r-wrap { margin: 26px auto 22px; }
 .lc-has-frame .lc-r-wrap > img.lc-r-item { max-height: calc(42dvh - 48px); }
 .lc-has-frame .lc-r-wrap > .loot-scroll { width: min(480px, calc(100vw - 90px)); }
+.lc-reveal .loot-scroll { border: 0; box-shadow: none; background: none; }
 .lc-r-icon { width: 18px; height: 18px; vertical-align: -4px; margin-right: 4px; }
 .lc-r-badge img { width: 20px; height: 20px; }
 /* ===== Weekly boss: bigger stage presence + aura; optional ArtBot overlay sprite on top ===== */
