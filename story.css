@@ -1,6 +1,6 @@
 /* LifeCraft life story: Chronicle, Hall of Deeds, Book of Your Year, interview chips, era tints, print. */
 .story-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0; }
-.chip-pick { border: 1px solid #8a7044; background: rgba(255,248,236,0.5); color: #2a2116; border-radius: 99px; padding: 8px 12px; font: 520 13px Outfit, sans-serif; cursor: pointer; min-height: 36px; }
+.chip-pick { border: 1px solid #8a7044; background: rgba(255,248,236,0.5); color: #2a2116; border-radius: 99px; padding: 8px 12px; font: 520 13px Outfit, sans-serif; cursor: pointer; min-height: 48px; }
 .chip-pick.on { background: #2a2116; color: #f6e7b2; border-color: #2a2116; }
 .story-modal .story-list, .story .story-list { text-align: left; margin: 8px 0; padding-left: 18px; line-height: 1.5; }
 .story-modal .field input { width: 100%; }

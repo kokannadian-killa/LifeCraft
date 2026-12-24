@@ -687,7 +687,7 @@ function paintTaps(occludedAt) {
   for (const [kind, o, z, tag] of items) {
     const k = kind + ":" + o.id; keep.add(k);
     let b = L.querySelector(`[data-k="${CSS.escape(k)}"]`);
-    if (!b) { b = document.createElement("button"); b.type = "button"; b.dataset.k = k; b.dataset.fx = kind; b.dataset.id = o.id; b.className = "fx-tap fx-" + kind; /* fx- prefix: a global .cache panel style would paint parchment */ b.innerHTML = `<small>${kind === "chest" ? (o.rarity[0].toUpperCase() + o.rarity.slice(1)) + " chest" : kind === "cache" ? "Loot cache" : kind === "raven" ? "Raven" : "Horde"}</small>`; L.appendChild(b); }
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.dataset.k = k; b.dataset.fx = kind; b.dataset.id = o.id; b.className = "fx-tap fx-" + kind; /* fx- prefix: a global .cache panel style would paint parchment */ const lab = kind === "chest" ? (o.rarity[0].toUpperCase() + o.rarity.slice(1)) + " chest" : kind === "cache" ? "Loot cache" : kind === "raven" ? "Raven" : "Horde"; b.setAttribute("aria-label", lab); b.innerHTML = `<small>${lab}</small>`; L.appendChild(b); }
     if (kind === "horde") { b.style.width = "112px"; b.style.height = "120px"; b.style.margin = "-100px 0 0 -56px"; }
     const p = F.stage ? null : screenOf(o.x, o.y, z);
     const occ = !!(p && !(kind === "raven" && o.z > 2) && occludedAt(o.x, o.y, z + 0.3));
