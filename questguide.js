@@ -160,7 +160,7 @@
     const el = document.createElement("div"); el.className = "qg-layer";
     el.innerHTML = `<div class="qg-beacons" aria-hidden="true"></div><div class="qg-edges" aria-hidden="true"></div>
       <button type="button" class="qg-mini" data-qg-mini aria-label="Minimap: tap for the full map"><canvas width="160" height="160"></canvas><i class="qg-mini-n">N</i></button>
-      <section class="qg-tracker" aria-label="Quest tracker"><header><button type="button" data-qg-collapse aria-expanded="true"><span>QUESTS</span><b data-qg-count></b><i>▾</i></button></header><ol data-qg-list></ol></section>`;
+      <section class="qg-tracker" aria-label="Quest tracker"><header><button type="button" data-qg-collapse aria-expanded="true" aria-label="Collapse or expand quests"><span>QUESTS</span><b data-qg-count></b><i aria-hidden="true">▾</i></button></header><ol data-qg-list></ol></section>`;
     w.appendChild(el);
     ["pointerdown", "pointerup", "wheel", "click"].forEach((ev) => el.addEventListener(ev, (e) => { if (e.target.closest(".qg-tracker,.qg-mini,.qg-beacon,.qg-edge")) e.stopPropagation(); }, ev === "wheel" ? { passive: true } : false));
     el.addEventListener("click", onClick);
@@ -198,7 +198,7 @@
       return `<li class="${on ? "on" : ""} ${pr.kind}" style="--qc:${c.base};--qh:${c.hue}deg" data-q="${h(q.id)}">
         <button type="button" class="qg-row" data-qg-track="${h(q.id)}" aria-pressed="${on}"><span class="qg-ico"><img src="${h(iconFor(q))}" alt="" loading="lazy"><b>${n}</b></span>
         <span class="qg-txt"><b>${h(q.title)}</b><small>${glyph(q)} ${h(q.pillar)} · ${h(q.type)} · <em data-qg-dist>${status}</em></small></span></button>
-        ${on ? `<button type="button" class="qg-rec" data-qg-seal="${h(q.id)}">${pr.kind === "reached" ? "Record" : "Seal"}</button>` : ""}</li>`;
+        ${on ? `<button type="button" class="qg-rec" data-qg-seal="${h(q.id)}" aria-label="${pr.kind === "reached" ? "Record" : "Seal"} ${h(q.title)}">${pr.kind === "reached" ? "Record" : "Seal"}</button>` : ""}</li>`;
     }).join("");
     if (html !== QG.listHtml) { QG.listHtml = html; list.innerHTML = html; } // untouched rows stay put (taps never land on a replaced node)
   }

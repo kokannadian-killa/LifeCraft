@@ -756,6 +756,7 @@ setInterval(restTick, 1000);
 function paintSatchelBtn() {
   let b = document.getElementById("lc-satchel");
   if (!b) { if (!document.body) return; b = document.createElement("button"); b.id = "lc-satchel"; b.type = "button"; b.addEventListener("click", openSatchel); document.body.appendChild(b); }
+  b.setAttribute("aria-label", "Open satchel");
   if (typeof state === "undefined") return;
   const p = potions();
   b.textContent = `♥ ${playerHp()}/${playerMaxHp()} · ⚗ ${p.heal || 0}/${p.fury || 0}` + (isResting() ? " · resting" : "");
@@ -1544,7 +1545,7 @@ function bestiaryEntries() {
 function bestiaryCard(e) {
   if (!e.met) return `<li class="lc-bx-card unmet" data-bx="${esc(e.id)}"><span class="lc-bx-pic"><i class="lc-bx-sil"></i></span><b>? ? ?</b><small>Not yet met</small></li>`;
   const L = e.lore, fb = esc(e.sigil || (e.group === "stalkers" ? "🔪" : "👹"));
-  return `<li class="lc-bx-card met${e.rarity ? " " + rarityClass(e.rarity) : ""}" data-bx="${esc(e.id)}" tabindex="0"><span class="lc-bx-pic"><i class="lc-bx-sil"></i><img loading="lazy" src="${esc(e.img)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'lc-bx-fb',textContent:'${fb}'}))"></span>
+  return `<li class="lc-bx-card met${e.rarity ? " " + rarityClass(e.rarity) : ""}" data-bx="${esc(e.id)}" tabindex="0" role="button" aria-label="${esc(e.name)}"><span class="lc-bx-pic"><i class="lc-bx-sil"></i><img loading="lazy" src="${esc(e.img)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'lc-bx-fb',textContent:'${fb}'}))"></span>
     <b class="lc-bx-name">${esc(e.name)}</b>${L ? `<small class="lc-bx-title">${esc(L.title)}${L.sub ? " · " + esc(L.sub) : ""}</small><ul class="lc-bx-lore">${L.lines.map((l) => `<li${/^Weakness:/.test(l) ? ' class="lc-bx-weak"' : ""}>${esc(l)}</li>`).join("")}</ul>` : ""}</li>`;
 }
 function openBestiary(tab) {
@@ -1568,6 +1569,13 @@ document.addEventListener("click", (e) => {
   if (t.closest("[data-bestiary]")) { e.stopPropagation(); const m = document.getElementById("modal"); m.hidden = true; m.innerHTML = ""; openBestiary(); return; }
   const c = t.closest(".lc-bx-card.met"); if (c) c.classList.toggle("open");
 }, true);
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const c = e.target && e.target.closest && e.target.closest(".lc-bx-card.met");
+  if (!c) return;
+  e.preventDefault();
+  c.classList.toggle("open");
+});
 // ---- Lord boss billboard + death sequence (ArtBot v36/v37: death clip has the burst + sigil flare baked in). ----
 // Art: lords.<id> -> assets/lords/<id>/views/34[/phone]/; the horde cut-out stays underneath as fallback.
 function lordFigure(b) {
