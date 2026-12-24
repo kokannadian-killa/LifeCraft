@@ -1767,7 +1767,8 @@ body:has(#modal:not([hidden]) .cutscene.ritual) #world .world-chrome,
 body:has(#modal:not([hidden]) .cutscene.ritual) #world .nordic-compass,
 body:has(#modal:not([hidden]) .cutscene.ritual) #side,
 body:has(#modal:not([hidden]) .cutscene.ritual) #pane,
-body:has(#modal:not([hidden]) .cutscene.ritual) #world .dev-pad {
+body:has(#modal:not([hidden]) .cutscene.ritual) #world .dev-pad,
+body:has(#modal:not([hidden]) .cutscene.ritual) #toast {
   visibility: hidden;
 }
 .modal > .cutscene.ritual {

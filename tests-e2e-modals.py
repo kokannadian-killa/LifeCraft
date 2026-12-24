@@ -86,6 +86,14 @@ with sync_playwright() as p:
           return {text:note&&note.innerText.trim(), clipped:!!(note&&(note.scrollWidth>note.clientWidth+1||r.left<0||r.right>innerWidth||r.bottom>innerHeight)), noteTop:hit(note), closeTop:hit(close), closeBottom:close&&Math.round(close.getBoundingClientRect().bottom), vh:innerHeight};})()""")
         ok(f'{w}x{h} first light reward line stays fully readable', light['text'] and 'The drop stays at or under your level.' in light['text'] and not light['clipped'] and light['noteTop'] and light['closeTop'] and light['closeBottom']<=light['vh']+1, json.dumps(light))
         pg.screenshot(path=S+f'fit-{w}x{h}-first-light.png')
+        pg.evaluate("""() => { window.__lcGold=14; toast('Recorded. The next good action is easier to begin.', true); revealRitual('Storm Torc','assets/torc-bone.jpg','+55 XP · class tint +8 · +14 gold. +2 Ward. A random buff, not a change in worth.','COMMON REVEAL',55,'Common'); decorateDrop({name:'Storm Torc',kind:'torc',slot:'torc',rarity:'Common',ilvl:11,img:'assets/torc-bone.jpg',lines:['+2 Ward'],buff:'+2 Ward'}); }"""); pg.wait_for_timeout(1200)
+        torc=pg.evaluate("""(()=>{const note=document.querySelector('#modal .reward-note'); const close=document.querySelector('#modal [data-act=close]'); const toast=document.getElementById('toast'); const pop=document.querySelector('#modal img.loot-pop, #modal img.lc-r-item');
+          const hit=(el)=>{if(!el)return null; const r=el.getBoundingClientRect(); const t=document.elementFromPoint(Math.min(innerWidth-1,Math.max(0,r.left+r.width/2)), Math.min(innerHeight-1,Math.max(0,r.top+r.height/2))); return t&&(el===t||el.contains(t));};
+          const r=note&&note.getBoundingClientRect(); const tr=toast&&toast.getBoundingClientRect();
+          const toastHit=tr&&document.elementFromPoint(Math.min(innerWidth-1,Math.max(0,tr.left+tr.width/2)), Math.min(innerHeight-1,Math.max(0,tr.top+Math.max(1,tr.height/2))));
+          return {src:pop&&(pop.currentSrc||pop.src), text:note&&note.innerText.trim(), clipped:!!(note&&(note.scrollWidth>note.clientWidth+1||r.left<0||r.right>innerWidth||r.bottom>innerHeight)), noteTop:hit(note), closeTop:hit(close), toastHidden:!!(toast&&(toast.hidden||getComputedStyle(toast).visibility==='hidden')), toastOnTop:!!(toastHit&&(toast===toastHit||toast.contains(toastHit)))};})()""")
+        ok(f'{w}x{h} storm torc reveal keeps art, reward line, and Keep clear of the record toast', torc['src'] and 'torc-bone' in torc['src'] and torc['text'] and 'A random buff, not a change in worth.' in torc['text'] and not torc['clipped'] and torc['noteTop'] and torc['closeTop'] and torc['toastHidden'] and not torc['toastOnTop'], json.dumps(torc))
+        pg.screenshot(path=S+f'fit-{w}x{h}-storm-torc.png')
         pg.evaluate("document.getElementById('modal').hidden=true; document.getElementById('modal').innerHTML=''")
         c.close()
     ok('no JS errors', not errs, str(errs[:5]))
