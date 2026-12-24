@@ -395,6 +395,7 @@
       ".lcx-zone-label{position:absolute;left:50%;top:6px;transform:translateX(-50%);max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 12px Outfit,system-ui,sans-serif;color:#fff;background:color-mix(in srgb, var(--zc) 80%, #000);border:1px solid rgba(255,255,255,.6);border-radius:9px;padding:1px 7px;text-shadow:0 1px 2px #000;pointer-events:none}" +
       ".lcx-prog{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font:600 11px Outfit,system-ui,sans-serif;color:#fff;background:rgba(20,14,8,.75);border-radius:8px;padding:1px 6px}" +
       ".lcx-area-btn{position:fixed;right:64px;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);z-index:35;width:48px;height:48px;min-width:48px;min-height:48px;border-radius:50%;border:2px solid #fff;font-size:20px;background:var(--zc,#3d8bfd);box-shadow:0 2px 6px rgba(0,0,0,.5)}" +
+      "body:has(#modal:not([hidden])) .lcx-area-btn{visibility:hidden;pointer-events:none}" +
       ".lcx-swatches{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.lcx-swatches button{width:48px;height:48px;min-width:48px;min-height:48px;border-radius:50%;border:3px solid transparent}.lcx-swatches button.on{border-color:#fff}";
     document.head.appendChild(st);
   }

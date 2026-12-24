@@ -38,12 +38,14 @@ with serve(WEB) as port:
         pk = vs.index(max(vs)); ok('scare vignette: single fade, no flashing', max(vs) > 0.05 and all(vs[i] >= vs[i + 1] - 1e-3 for i in range(pk, len(vs) - 1)), vs)
         got = {}
         for t in ['face', 'ravens', 'hands', 'eyes', 'whisper', 'rider', 'elevator', 'pumpjack']:
+            pg.evaluate("(()=>{const m=document.getElementById('modal'); if(m){ m.hidden=true; }})()")  # field-cache auto-pickup can open a modal; loot stays frozen
             got[t] = pg.evaluate(f"LifeCraftMap.debugHaunt('{t}')"); pg.wait_for_timeout(300)
             if t == 'whisper': wh = pg.evaluate("!!document.querySelector('.haunt-whisper')")  # lives 4 s; slow SwiftShader evaluates of the next haunts can outlast it
         ok('city haunts trigger (face/ravens/hands/eyes/whisper)', all(got[t].get('type') == t for t in ['ravens', 'hands', 'eyes', 'whisper']) and (got['face'].get('type') == 'face' or 'unavailable' in got['face']), got)
         ok('rural-only haunts report unavailable in the city (no error)', all(got[t].get('type') == t or 'unavailable' in got[t] for t in ['rider', 'elevator', 'pumpjack']), {t: got[t] for t in ['rider', 'elevator', 'pumpjack']})
         ok('whisper shows at the screen edge', wh)
         # loot: lantern (tap within 25 m) -> hauntclaimed; second claim refused
+        pg.evaluate("(()=>{const m=document.getElementById('modal'); if(m){ m.hidden=true; }})()")
         ln = pg.evaluate("LifeCraftMap.debugHaunt('lantern')")
         ok('lantern is lootable', ln.get('lootable') is True, ln)
         c1 = pg.evaluate(f"LifeCraftMap.claimHaunt('{ln['id']}')"); c2 = pg.evaluate(f"LifeCraftMap.claimHaunt('{ln['id']}')")
@@ -63,7 +65,9 @@ with serve(WEB) as port:
         ok('wisp trail -> hidden cache revealed', wp.get('cacheId') == 'hc1' and pg.evaluate("__lcFx.revealed.has('hc1')"), wp)
         # cooldowns: rng forced to always fire; after a big scare no other big one, and <=1 new event per small cooldown
         pg.evaluate("__lcHauntApi._setRng(()=>0.001); window.__n0=LifeCraftMap.hauntState().log.length; __lcHauntApi.HCFG.smallCooldownMs=3000; window.__tc=__lcHauntApi.HCFG.typeCooldownMs; __lcHauntApi.HCFG.typeCooldownMs=0")
-        pg.wait_for_timeout(9000)
+        for _ in range(18):
+            pg.evaluate("(()=>{const m=document.getElementById('modal'); if(m && !m.hidden){ m.hidden=true; }})()")  # auto-pickup loot popup blocks haunts; loot itself stays frozen
+            pg.wait_for_timeout(500)
         log = pg.evaluate("LifeCraftMap.hauntState().log.slice(__n0)")
         auto = [e for e in log if not e.get('forced')]
         ok('scheduler fires randomly (rng forced) within cooldown limits', 1 <= len(auto) <= 4, auto)

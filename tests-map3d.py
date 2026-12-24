@@ -42,9 +42,13 @@ with serve(WEB) as port:
         # chest: too far, then open near
         pg.evaluate("LifeCraftMap.openChest('tc-far')")
         ok('chest: walk-up range check fires lifecraft:toofar', pg.evaluate("__ev.some(e=>e[0]==='toofar'&&e[1].id==='tc-far')"), pg.evaluate("__ev"))
-        pg.evaluate("window.__lid=0;LifeCraftMap.openChest('tc-near');(function f(){const o=__lcFx.chests.get('tc-near');(window.__lidLog=window.__lidLog||[]).push([Math.round(performance.now()),!!o,!!(o&&o.v),o&&o.v&&o.v.sp?o.v.sp.curAnim:null,__lcFx.opening.has('tc-near'),__ev.length]);if(o&&o.v){__lid=Math.max(__lid,Math.abs(o.v.lidPivot.rotation.x)); if(o.v.sp&&/opening|loot_burst|open/.test(o.v.sp.curAnim))__lid=1;}if(!__ev.some(e=>e[0]==='chestopened'))requestAnimationFrame(f)})()")
+        pg.evaluate("(()=>{const m=document.getElementById('modal'); if(m){ m.hidden=false; if(!m.childElementCount) m.innerHTML='<div></div>'; }})()")  # keep auto-pickup from claiming the nearby cache before the explicit open; loot stays frozen
+        pg.evaluate("window.__lid=0;LifeCraftMap.openChest('tc-near');(function f(){const o=__lcFx.chests.get('tc-near');(window.__lidLog=window.__lidLog||[]).push([Math.round(performance.now()),!!o,!!(o&&o.v),o&&o.v&&o.v.sp?o.v.sp.curAnim:null,__lcFx.opening.has('tc-near'),__ev.length]);if(o&&o.v){__lid=Math.max(__lid,Math.abs(o.v.lidPivot.rotation.x)); if(o.v.sp&&/opening|loot_burst|open/.test(o.v.sp.curAnim))__lid=1;}if(!__ev.some(e=>e[0]==='chestopened') || __lid<=0.05)requestAnimationFrame(f)})()")
         pg.wait_for_function("__ev.some(e=>e[0]==='chestopened')", timeout=30000, polling=300)
+        try: pg.wait_for_function("__lid>0.05", timeout=8000, polling=100)
+        except Exception: pass
         lid = pg.evaluate("__lid")
+        pg.evaluate("(()=>{const m=document.getElementById('modal'); if(m){ m.hidden=true; m.innerHTML=''; }})()")
         ok('chest: lid-open animation runs (3D lid or sprite opening clip)', lid is not None and lid > 0.05, [lid, pg.evaluate('__lidLog.slice(0,12)'), pg.evaluate('__ev.map(e=>e[0]+":"+(e[1]&&e[1].id))')])
         ok('chest: lifecraft:chestopened fired with rarity (no reward granted by map)', pg.evaluate("__ev.some(e=>e[0]==='chestopened'&&e[1].id==='tc-near'&&e[1].rarity==='epic')"), pg.evaluate("__ev"))
         pg.evaluate("LifeCraftMap.openChest('tk-near')"); pg.wait_for_function("__ev.some(e=>e[0]==='cacheopened')", timeout=30000, polling=300)
