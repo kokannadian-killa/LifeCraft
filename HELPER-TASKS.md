@@ -43,7 +43,7 @@ This section is written for a helper who starts with **no background**. If you w
   6. **Never merge, force-push or deploy.** Only Ko approves the live site, lifecraft.world.
 - **Keep each PR under about 400 lines.** Split bigger items into smaller PRs (for example `J6a`, `J6b`).
 - **Never** delete files or remove features without Ko's OK.
-- **Usage:** Ko's plan usage must stay under **75%** for the week. That is why your own Cursor agents carry this queue. Keep each agent on one J item, avoid re-running big suites more than needed, and don't start work that is reserved for Lily (see scope boundaries below).
+- **Usage:** All bots stop when Ko's weekly plan usage reaches **70%** (Ko, Dec 24, 2026). For small jobs use the `/lifecraft-saver` agent, which reads and tests as little as it safely can. That is why your own Cursor agents carry this queue. Keep each agent on one J item, avoid re-running big suites more than needed, and don't start work that is reserved for Lily (see scope boundaries below).
 
 ## Game rules (must keep)
 
