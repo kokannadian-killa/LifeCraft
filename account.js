@@ -93,16 +93,15 @@
   function hasProgress(snap) {
     var m = mainOf(snap);
     if (!m || typeof m !== "object") return false;
-    if (m.begun) return true;
+    // a freshly created character (begun, level 1, nothing earned) counts as no progress
     if ((m.history || []).length) return true;
-    if ((Number(m.xp) || 0) > 0 || (Number(m.gold) || 0) > 0 || (Number(m.level) || 0) > 1) return true;
-    if ((m.owned || []).length || (m.inventory || []).length) return true;
-    return false;
+    if ((Number(m.xp) || 0) > 0 || (Number(m.coins) || 0) > 0 || (Number(m.level) || 0) > 1) return true;
+    return false; // starter gear is owned from the start, so it doesn't count as progress
   }
   function summary(snap, when) {
     var m = mainOf(snap) || {};
     var last = when || (snap && snap.savedAt) || null;
-    return { name: m.name || "Traveler", level: Number(m.level) || 0, gold: Number(m.gold) || 0, xp: Number(m.xp) || 0,
+    return { name: m.name || "Traveler", level: Number(m.level) || 0, gold: Number(m.coins) || 0, xp: Number(m.xp) || 0,
       last: last ? new Date(last).toLocaleString() : "unknown" };
   }
   function backup(label, snap) {
@@ -111,6 +110,12 @@
     list = list.slice(0, 3);
     if (!lsSet(BACKUP, JSON.stringify(list))) { list = list.slice(0, 1); lsSet(BACKUP, JSON.stringify(list)); }
   }
+  // The game writes its in-memory state on beforeunload/visibilitychange, which would undo a replaced save.
+  // While a chosen save is being loaded, ignore writes to the synced keys.
+  var holdWrites = false;
+  var protoSet = Storage.prototype.setItem, protoRemove = Storage.prototype.removeItem;
+  Storage.prototype.setItem = function (k, v) { if (holdWrites && this === window.localStorage && SAVE_KEYS.indexOf(k) >= 0) return; return protoSet.call(this, k, v); };
+  Storage.prototype.removeItem = function (k) { if (holdWrites && this === window.localStorage && SAVE_KEYS.indexOf(k) >= 0) return; return protoRemove.call(this, k); };
   function applySnapshot(snap) {
     // Keep whatever is on this phone first, then write the chosen save and reload so the game loads it normally.
     backup("Before loading the account save", snapshot());
@@ -124,6 +129,7 @@
         lsSet(k, v);
       }
     });
+    holdWrites = true;
     window.__lcAccountReloading = true;
     setTimeout(function () { location.reload(); }, 300);
   }
@@ -286,6 +292,7 @@
     backup("Before restoring a backup", snapshot());
     SAVE_KEYS.forEach(function (k) { if (snap.keys && snap.keys[k] != null) lsSet(k, snap.keys[k]); });
     var m = meta(); m.fp = ""; setMeta(m);   // next sync compares again instead of silently uploading
+    holdWrites = true;
     window.__lcAccountReloading = true;
     location.reload();
   }
@@ -294,7 +301,7 @@
   function css() {
     if (document.getElementById("lc-account-css")) return;
     var s = document.createElement("style"); s.id = "lc-account-css";
-    s.textContent = "#lc-account{margin:10px 0}#lc-account .lc-acc-box{border:1px solid #8a6420;background:#1a140e;padding:12px;border-radius:6px}" +
+    s.textContent = "#lc-account{margin:10px 0;color:#f6e7c8}#lc-account p,#lc-account label,#lc-account b,#lc-account .eyebrow{color:#f6e7c8 !important}#lc-account .note{color:#e6d3ad !important}#lc-account .lc-acc-box{border:1px solid #8a6420;background:#1a140e;padding:12px;border-radius:6px}" +
       "#lc-account button,#lc-acc-modal button{min-height:48px;min-width:48px}" +
       "#lc-account input{min-height:48px;width:100%;box-sizing:border-box;font-size:16px;margin:4px 0 10px;padding:6px 10px}" +
       "#lc-account .lc-acc-status{min-height:1.4em}#lc-account .actions{display:flex;flex-wrap:wrap;gap:8px}" +
