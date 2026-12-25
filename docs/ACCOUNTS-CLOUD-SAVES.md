@@ -1,6 +1,6 @@
 # LifeCraft accounts and cloud saves (Supabase)
 
-Status: built on branch `lily/logins-dec24` for review. Not deployed. Live site unchanged.
+Status: on dev3 since Dec 24, 2026 for testing. Live site unchanged.
 
 ## Backend
 - Supabase project `lifecraft` (ref `uefeiyormazjkezkvldj`), region `ca-central-1` (Canada), free plan, $0/month.

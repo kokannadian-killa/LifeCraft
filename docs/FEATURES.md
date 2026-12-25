@@ -126,7 +126,7 @@ Status is for **dev3** unless marked live. Live has only what was in `cada1bbd` 
 | 78 | Ko-fi tip link | Payments | 🟢 dev3 |
 | 79 | Pet looks, monthly supporter pass | Payments | 🟦 after logins |
 | 80 | Local save, export and import | Saves | 🟢 live |
-| 81 | Logins (Google or email) and cloud saves | Saves | 🟦 |
+| 81 | Logins (Google or email) and cloud saves | Saves | 🟡 email sign-in on dev3; Ko to turn off "Confirm email" in Supabase; Google later |
 | 82 | Options and privacy page | Options | 🟢 live |
 | 83 | Personal music option | Audio | 🟡 |
 | 84 | Sound and music | Audio | 🟢 live |
@@ -137,7 +137,7 @@ Status is for **dev3** unless marked live. Live has only what was in `cada1bbd` 
 | 89 | Real-world dungeons | Later | 🟦 |
 | 90 | Bard ballads, footprint trails, history bosses, NPC memory, co-op lantern walks | Ideas | 🟦 queued as J11 to J13 and more |
 | 91 | Fishing, bounties and statues, daily riddle | Ideas | 🟡 |
-| 92 | Other players visible on the map | Multiplayer | 🟦 needs server |
+| 92 | Other players visible on the map | Multiplayer | 🟦 next, on Supabase Realtime |
 | 93 | Native hosts, Unity, Unreal | Platform | 🟡 owner-led |
 | 94 | Add each other as friends | Multiplayer | 🟦 after logins |
 | 95 | Leaderboards | Multiplayer | 🟦 after logins |
@@ -147,7 +147,7 @@ Status is for **dev3** unless marked live. Live has only what was in `cada1bbd` 
 | 99 | Guild and friend tasks and missions | Multiplayer | 🟦 after logins |
 | 100 | Trading and selling with friends and guildmates | Multiplayer | 🟦 after logins, with the market |
 
-Counts (100 rows, by first tag): 🟢 53 · 🟦 29 · 🟡 12 · 🔴 3 · ⛔ 3. Row 65 (area control) had a flag-button overlap, now fixed on dev3. A row can carry a second tag for a bug or open detail.
+Counts (100 rows, by first tag): 🟢 53 · 🟦 28 · 🟡 13 · 🔴 3 · ⛔ 3. Row 65 (area control) had a flag-button overlap, now fixed on dev3. A row can carry a second tag for a bug or open detail.
 
 ## 1. Platform and releases
 
@@ -584,6 +584,7 @@ Other suggestions on the story map, not decided: safety rules for real places, q
 | Dec 13 | Battles only on direct horde tap, any distance. Loot frozen. Story NPCs renamed. Act 1 text only. Good/Evil meter in all choices. |
 | Dec 17 | Debug fixes J15 to J24 and J1 landed on master. |
 | Dec 23 | Campfires, traveling merchant, territory marks. Area control with colour and name. Ko-fi link. Guilds to be redesigned. Logins with Google or email and cloud saves, on Supabase now with Render later for live multiplayer. Real money for pet looks, supporter pass and store items; 15 to 25% cut. Seller sets price and gold or cash per listing (fixed $3/600 replaced). Player market plan approved. Other players visible on the map, friends, leaderboards and stats. Everyone sees everyone who is online. Later: PvP and co-op/guild horde hunts for extra loot. Guild and friend missions, trading and selling. Players create all guilds, each with its own priorities and values; guild tasks and rewards follow those values, with good and evil in mind. |
+| Dec 24 | Live site updated to match dev3 (PRs #20 to #33). Live multiplayer starts on Supabase Realtime instead of waiting for Render. Email sign-in and cloud saves are on dev3. Known bug: a second loot popup opens right after Keep. Work paused at 70% weekly usage. |
 
 ## Not confirmed
 

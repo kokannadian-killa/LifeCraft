@@ -18,6 +18,9 @@
 # >>> code: root .js/.css. no-cache in the repo (safe if ever served unstamped); build-dev3.sh stamps every reference
 # (index.html + module imports) with ?v=<HEAD>, verifies none is left unstamped, then rewrites this block to
 # "public, max-age=31536000, immutable" - a new build is new URLs, so nothing stale can ever be served.
+/account.js
+  Cache-Control: no-cache
+
 /ambient3d.js
   Cache-Control: no-cache
 
