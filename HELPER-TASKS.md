@@ -142,6 +142,9 @@ Small, safe items that only add tests, checks or accessibility, or fix clearly b
 | 6 | 🟦 Guild and friend missions | 99 | guilds and friends |
 | 7 | 🟦 Player market, trading and selling | 76, 100 | logins and server-tracked items |
 | 8 | 🟦 PvP and team horde hunts | 97, 98 | guilds, live server, loot freeze lifted for extra loot |
+| 9 | 🟦 Overlay Bridge Trolls (approved Dec 25) | 101 | loot freeze lifted for the bonus loot |
+| 10 | 🟦 Talking Gear (approved Dec 25) | 102 | nothing set yet |
+| 11 | 🟦 Traveler Blessing Stones and Prank Capsules (approved Dec 25) | 103 | loot freeze lifted for the gold stash |
 
 
 - 🟢 **Area control (on dev3).** Beat all spawned hordes in a 250 m spawn square to control it; the square fills with your color and shows your name; 6 colors; saved in `state.lcAreas`. Solo and local-only for now; the owner record is shaped for guilds later. Lily owns this code.

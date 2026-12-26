@@ -146,8 +146,11 @@ Status is for **dev3** unless marked live. Live has only what was in `cada1bbd` 
 | 98 | Co-op and guild horde hunts, extra loot | Multiplayer | 🟦 later, needs live server |
 | 99 | Guild and friend tasks and missions | Multiplayer | 🟦 after logins |
 | 100 | Trading and selling with friends and guildmates | Multiplayer | 🟦 after logins, with the market |
+| 101 | Overlay Bridge Trolls | Map and world | 🟦 approved Dec 25; 🟡 bonus loot waits on loot unfreeze |
+| 102 | Talking Gear | Gear | 🟦 approved Dec 25 |
+| 103 | Traveler Blessing Stones and Prank Capsules | Map and world | 🟦 approved Dec 25; 🟡 gold stash waits on loot unfreeze |
 
-Counts (100 rows, by first tag): 🟢 53 · 🟦 28 · 🟡 13 · 🔴 3 · ⛔ 3. Row 65 (area control) had a flag-button overlap, now fixed on dev3. A row can carry a second tag for a bug or open detail.
+Counts (103 rows, by first tag): 🟢 53 · 🟦 31 · 🟡 13 · 🔴 3 · ⛔ 3. Row 65 (area control) had a flag-button overlap, now fixed on dev3. A row can carry a second tag for a bug or open detail.
 
 ## 1. Platform and releases
 
@@ -477,6 +480,20 @@ Counts (100 rows, by first tag): 🟢 53 · 🟦 28 · 🟡 13 · 🔴 3 · ⛔ 
 - Ko (Dec 23): guilds and friends can trade and sell.
 - **Lily's proposal:** swap items and gold on one screen where both players confirm; sell to just friends or just the guild, as well as on the public player market (76); a shared guild chest with a log of who took what. Real-cash sales go only through the player market and its rules. Needs server-tracked item ownership so items can't be copied.
 
+### 101. Overlay Bridge Trolls 🟦 (🟡 bonus loot waits on loot unfreeze)
+- Ko approved (Dec 25, 2026), from the Dec 25 brainstorm. Real public footbridges and walkways on the map can spawn goofy, overlay-themed bridge trolls, for example a mud-splattered grump in the broken village or a sunburned crab-troll on the beach.
+- Players can charm a troll for a Good-life blessing, or shove it off the bridge for Bad-life bonus loot. Playable in person or with the arrows.
+- 🟡 The Bad-life bonus loot waits until Ko unfreezes loot. Each choice carries its good or evil karma change.
+
+### 102. Talking Gear 🟦
+- Ko approved (Dec 25, 2026), from the Dec 25 brainstorm. Rare sentient weapons and trinkets drop short, funny one-liners during fights and walks, for example a righteous golden sword scolding Bad-life choices, or a sarcastic skull-staff groaning when you help someone.
+- Text only, no voice-overs.
+
+### 103. Traveler Blessing Stones and Prank Capsules 🟦 (🟡 gold stash waits on loot unfreeze)
+- Ko approved (Dec 25, 2026), from the Dec 25 brainstorm. At any public park, trailhead or monument, players can leave a safe preset note for the next traveler.
+- Good-life players plant a blessing stone that heals whoever finds it. Bad-life players bury a prank capsule that turns the finder's head into a glowing pumpkin for five minutes, with a small gold stash inside.
+- 🟡 The gold stash waits until Ko unfreezes loot. Notes are preset choices only, so nothing unsafe or personal is left for others.
+
 ## 14. Pets and mounts
 
 ### 73. 50 familiar pets 🟦
@@ -585,6 +602,7 @@ Other suggestions on the story map, not decided: safety rules for real places, q
 | Dec 17 | Debug fixes J15 to J24 and J1 landed on master. |
 | Dec 23 | Campfires, traveling merchant, territory marks. Area control with colour and name. Ko-fi link. Guilds to be redesigned. Logins with Google or email and cloud saves, on Supabase now with Render later for live multiplayer. Real money for pet looks, supporter pass and store items; 15 to 25% cut. Seller sets price and gold or cash per listing (fixed $3/600 replaced). Player market plan approved. Other players visible on the map, friends, leaderboards and stats. Everyone sees everyone who is online. Later: PvP and co-op/guild horde hunts for extra loot. Guild and friend missions, trading and selling. Players create all guilds, each with its own priorities and values; guild tasks and rewards follow those values, with good and evil in mind. |
 | Dec 24 | Live site updated to match dev3 (PRs #20 to #33). Live multiplayer starts on Supabase Realtime instead of waiting for Render. Email sign-in and cloud saves are on dev3. Known bug: a second loot popup opens right after Keep. Work paused at 70% weekly usage. |
+| Dec 25 | Ko approved all three Dec 25 brainstorm ideas: Overlay Bridge Trolls (101), Talking Gear (102), Traveler Blessing Stones and Prank Capsules (103). The loot and gold parts of 101 and 103 wait until the loot freeze ends. |
 
 ## Not confirmed
 

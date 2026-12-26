@@ -24,6 +24,7 @@ Tags: 🔴 bugs · 🟦 features · 🟡 waiting on Ko · 🟢 done
   - No pay-to-win: paid items are looks and supporter perks, never stats or drop advantages.
 - 🟡 **Open helper PRs.** #17 (J2 loot pickup) and #18 (J3 battle screen) conflict with master; J2 is also under the loot freeze. #19 (J1) conflicts, but its change is already on master. #7 and #9 conflict with master. 🟢 The changes in #10–#13 are already on master, and Ko had those four closed on Dec 23. #14 goes against the battle-start rule.
 
+- 🟦 **Dec 25 brainstorm ideas, approved by Ko (Dec 25).** 🟦 Overlay Bridge Trolls (101): goofy overlay-themed trolls on real footbridges; charm one for a Good-life blessing or shove it off for Bad-life bonus loot (🟡 bonus loot waits on loot unfreeze). 🟦 Talking Gear (102): rare sentient weapons and trinkets with short, funny text-only one-liners. 🟦 Traveler Blessing Stones and Prank Capsules (103): preset notes at public parks, trailheads and monuments; blessing stones heal, prank capsules turn the finder's head into a glowing pumpkin for five minutes (🟡 gold stash waits on loot unfreeze). Details: `docs/FEATURES.md` items 101 to 103.
 Standing rules that still apply: loot is frozen; battles start only on a direct tap on a horde; dev3 first, live only with Ko's yes; never delete files without Ko's yes.
 
 ## Earlier roadmap (as of 1 Dec 2026)
