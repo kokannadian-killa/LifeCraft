@@ -146,6 +146,18 @@ Small, safe items that only add tests, checks or accessibility, or fix clearly b
 | 10 | 🟦 Talking Gear (approved Dec 25) | 102 | nothing set yet |
 | 11 | 🟦 Traveler Blessing Stones and Prank Capsules (approved Dec 25) | 103 | loot freeze lifted for the gold stash |
 
+**🟦 Next priority wave (Ko, Dec 25, 2026, 6:31 PM).** These five come before the rows above. Plans only for now; helpers don't start them unless Lily assigns one.
+
+| Priority | Plan | FEATURES item | Notes |
+|---|---|---|---|
+| 1 | 🟦 Story implemented next, text only, even without voices | 104 | Story changes stay with Lily |
+| 2 | 🟦 More visible loot chests in third person | 105 | Visual only; loot stays frozen |
+| 3 | 🟦 Third-person light beams slightly taller than the houses: goldish for loot, purple/reddish for hordes | 106 | Look only; loot stays frozen |
+| 4 | 🟦 True hordes with much larger numbers | 107 | Battles still start only on a direct tap on the horde |
+| 5 | 🟦 Skill tree overhaul: more options and usable unlockable attacks for every player, shown visually and physically | 108 | Larger job; split into small pieces |
+
+Small pieces, such as third-person chest visibility (105) or the light beams (106), can be done with `/lifecraft-saver` if JackieSaid runs it on her own Cursor.
+
 
 - 🟢 **Area control (on dev3).** Beat all spawned hordes in a 250 m spawn square to control it; the square fills with your color and shows your name; 6 colors; saved in `state.lcAreas`. Solo and local-only for now; the owner record is shaped for guilds later. Lily owns this code.
 - 🟢 **Ko-fi tip link (on dev3).** "Support LifeCraft on Ko-fi" in Options and on `privacy.html`.

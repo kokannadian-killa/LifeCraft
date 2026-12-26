@@ -6,6 +6,16 @@
 
 Tags: 🔴 bugs · 🟦 features · 🟡 waiting on Ko · 🟢 done
 
+### 🟦 Top priority next (Ko, Dec 25, 2026, 6:31 PM)
+
+Plans only so far; no code built. Details: `docs/FEATURES.md` items 104 to 108.
+
+1. 🟦 **Story implemented next, text only (104).** Implement the story even without voices, so the game has a real purpose. NPC dialogue stays text only.
+2. 🟦 **More visible loot chests in third person (105).** Visual only; loot drops, the 50 m auto-pickup and the loot popup stay frozen.
+3. 🟦 **Third-person light beams on loot and hordes (106).** Beams of light emanate from loot and hordes, slightly taller than the visuals of the houses: goldish for loot, purple/reddish for hordes.
+4. 🟦 **True hordes with much larger numbers (107).** Hordes can be real HORDES. Battles still start only on a direct tap on the horde.
+5. 🟦 **Skill tree overhaul (108).** Way more options and gainable attacks for every player; each unlocked attack visually and physically shows and can actually be used, a brand-new dopamine rush when gained.
+
 - 🟢 **Area control (dev3).** Beat all spawned hordes in a 250 m spawn square to control it. The square fills with the player's color and shows their name; 6 colors; saved in `state.lcAreas`. Solo and local-only for now. The owner record (`type: "player" | "guild"`) is shaped so guilds can own areas later. 🟢 The 🚩 color button no longer covers the zoom-out button (fixed on dev3, build `468ef4a4`, Dec 23; helper item J25 adds a test).
 - 🟢 **Ko-fi tip link (dev3).** "Support LifeCraft on Ko-fi" (`https://ko-fi.com/ko_kannadian`) in Options and on `privacy.html`.
 - 🟢 **World extras (dev3):** campfires, traveling merchant, territory marks (`world-extras.js`, lazy-loaded).

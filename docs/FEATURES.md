@@ -149,8 +149,13 @@ Status is for **dev3** unless marked live. Live has only what was in `cada1bbd` 
 | 101 | Overlay Bridge Trolls | Map and world | 🟦 approved Dec 25; 🟡 bonus loot waits on loot unfreeze |
 | 102 | Talking Gear | Gear | 🟦 approved Dec 25 |
 | 103 | Traveler Blessing Stones and Prank Capsules | Map and world | 🟦 approved Dec 25; 🟡 gold stash waits on loot unfreeze |
+| 104 | Story implemented next, text only | Story | 🟦 top priority next (Dec 25, 6:31 PM) |
+| 105 | More visible loot chests in third person | Map | 🟦 top priority next (visual only; loot frozen) |
+| 106 | Third-person light beams on loot and hordes | Map | 🟦 top priority next |
+| 107 | True hordes with much larger numbers | Battle | 🟦 top priority next |
+| 108 | Skill tree overhaul with usable unlockable attacks | Character | 🟦 top priority next |
 
-Counts (103 rows, by first tag): 🟢 53 · 🟦 31 · 🟡 13 · 🔴 3 · ⛔ 3. Row 65 (area control) had a flag-button overlap, now fixed on dev3. A row can carry a second tag for a bug or open detail.
+Counts (108 rows, by first tag): 🟢 53 · 🟦 36 · 🟡 13 · 🔴 3 · ⛔ 3. Row 65 (area control) had a flag-button overlap, now fixed on dev3. A row can carry a second tag for a bug or open detail.
 
 ## 1. Platform and releases
 
@@ -494,6 +499,28 @@ Counts (103 rows, by first tag): 🟢 53 · 🟦 31 · 🟡 13 · 🔴 3 · ⛔ 
 - Good-life players plant a blessing stone that heals whoever finds it. Bad-life players bury a prank capsule that turns the finder's head into a glowing pumpkin for five minutes, with a small gold stash inside.
 - 🟡 The gold stash waits until Ko unfreezes loot. Notes are preset choices only, so nothing unsafe or personal is left for others.
 
+### 104. Story implemented next, text only 🟦 top priority next
+- Ko (Dec 25, 2026, 6:31 PM): the story needs to be implemented next, even without voices, so the game has a real purpose. NPC dialogue stays text only, no voice-overs (36 stays off).
+- Builds on Act 1 (30, on dev3) and continues with Acts 2 to 4 (33). Every quest choice keeps its good/evil karma value.
+
+### 105. More visible loot chests in third person 🟦 top priority next
+- Ko (Dec 25, 2026, 6:31 PM): loot chests need to be more visible in third person. Visual visibility only: loot drops, the 50 m auto-pickup and the loot popup stay as they are (loot is frozen).
+- Extends 46 (bigger chests, colour glows, tall beams).
+
+### 106. Third-person light beams on loot and hordes 🟦 top priority next
+- Ko (Dec 25, 2026, 6:31 PM): in third person, beams of light emanate from loot and from hordes, slightly taller than the visuals of the houses.
+- Loot beams: goldish. Horde beams: purple/reddish.
+- Extends 46. Beam look only; loot itself stays frozen.
+
+### 107. True hordes with much larger numbers 🟦 top priority next
+- Ko (Dec 25, 2026, 6:31 PM): hordes must be allowed to be HORDES, with much larger numbers of enemies.
+- Battles still start only on a direct tap on the horde. Extends 55 (bigger patrolling hordes).
+
+### 108. Skill tree overhaul with usable unlockable attacks 🟦 top priority next
+- Ko (Dec 25, 2026, 6:31 PM): the skill tree needs a major overhaul, with way more options and gainable attacks for every player.
+- Each unlocked attack visually and physically shows in combat and the world, and the player can actually use it, so gaining it feels like a brand-new dopamine rush.
+- Builds on 9 (skill tree today) and 10 (branching skill tree and reworked moves).
+
 ## 14. Pets and mounts
 
 ### 73. 50 familiar pets 🟦
@@ -578,6 +605,7 @@ Other suggestions on the story map, not decided: safety rules for real places, q
 
 ## Build order (current)
 
+0. 🟦 **Top priority next (Ko, Dec 25, 6:31 PM):** implement the story, text only (104); more visible loot chests in third person (105); third-person light beams slightly taller than the houses, goldish for loot and purple/reddish for hordes (106); true hordes with much larger numbers (107); skill tree overhaul with usable unlockable attacks for every player (108).
 1. 🔴 Bugs and speed first: more loading speed (first gain on dev3 Dec 23), loot and battle glitches (PRs #17, #18). (The flag-button overlap is fixed on dev3 🟢.)
 2. 🟡 Ko's phone test of dev3 (Act 1, hordes, area control).
 3. 🟦 Logins and cloud saves (dev3 only).
@@ -603,6 +631,7 @@ Other suggestions on the story map, not decided: safety rules for real places, q
 | Dec 23 | Campfires, traveling merchant, territory marks. Area control with colour and name. Ko-fi link. Guilds to be redesigned. Logins with Google or email and cloud saves, on Supabase now with Render later for live multiplayer. Real money for pet looks, supporter pass and store items; 15 to 25% cut. Seller sets price and gold or cash per listing (fixed $3/600 replaced). Player market plan approved. Other players visible on the map, friends, leaderboards and stats. Everyone sees everyone who is online. Later: PvP and co-op/guild horde hunts for extra loot. Guild and friend missions, trading and selling. Players create all guilds, each with its own priorities and values; guild tasks and rewards follow those values, with good and evil in mind. |
 | Dec 24 | Live site updated to match dev3 (PRs #20 to #33). Live multiplayer starts on Supabase Realtime instead of waiting for Render. Email sign-in and cloud saves are on dev3. Known bug: a second loot popup opens right after Keep. Work paused at 70% weekly usage. |
 | Dec 25 | Ko approved all three Dec 25 brainstorm ideas: Overlay Bridge Trolls (101), Talking Gear (102), Traveler Blessing Stones and Prank Capsules (103). The loot and gold parts of 101 and 103 wait until the loot freeze ends. |
+| Dec 25, 6:31 PM | Top priority next: implement the story even without voices, text only (104), plus four upgrades: more visible loot chests in third person (105), third-person light beams from loot (goldish) and hordes (purple/reddish), slightly taller than the houses (106), true hordes with much larger numbers (107), and a skill tree overhaul with more options and usable unlockable attacks for every player that show visually and physically (108). Plans only so far; loot stays frozen. |
 
 ## Not confirmed
 
