@@ -57,7 +57,7 @@ Status is for **dev3** unless marked live. Live has only what was in `cada1bbd` 
 | 9 | Skill tree and talents | Character | 🟢 live |
 | 10 | Branching skill tree and reworked moves | Character | 🟡 |
 | 11 | XP curve and levels to 100 | Character | 🟢 live |
-| 12 | Shadow Self gates, being replaced by Mirror Duels (111) at levels 25/50/75 | Character | 🟢 live; 🟦 Mirror Duels (Ko, Jan 1, 2027) |
+| 12 | Shadow Self gates; every gate (levels 10/25/40/60/80/100) is being replaced by a Mirror Duel (111) | Character | 🟢 live; 🟦 Mirror Duels (Ko, Jan 1, 2027) |
 | 13 | Free-roam HP and potions (Satchel) | Character | 🟢 live |
 | 14 | Dev console and level-up tool (dev3 only) | Character | 🟢 dev3 |
 | 15 | Gear slots, ladders, runes, rings, torcs | Gear | 🟢 live |
@@ -156,7 +156,7 @@ Status is for **dev3** unless marked live. Live has only what was in `cada1bbd` 
 | 108 | Skill tree overhaul with usable unlockable attacks | Character | 🟦 top priority next |
 | 109 | Library Spellbooks and Forbidden Tomes | Map and world | 🟦 approved Jan 1, 2027 |
 | 110 | Transit Caravan Stops | Map and world | 🟦 approved Jan 1, 2027 |
-| 111 | Mirror Duels (replacing shadow-self battles) | Story and battles | 🟦 approved Jan 1, 2027; replaces 12 at levels 25/50/75 |
+| 111 | Mirror Duels (replacing shadow-self battles) | Story and battles | 🟦 approved Jan 1, 2027; replaces every Shadow Self gate (12) at levels 10/25/40/60/80/100 |
 | 112 | Escort quests | Quests | 🟦 approved Jan 1, 2027 |
 | 113 | Walk-forged weapons with rune level-ups | Gear | 🟦 approved Jan 1, 2027 |
 | 114 | Monster hockey | Map and world | 🟦 approved Jan 1, 2027; 🟡 bonus gold waits on loot unfreeze |
@@ -219,8 +219,8 @@ Counts (114 rows, by first tag): 🟢 53 · 🟦 42 · 🟡 13 · 🔴 3 · ⛔ 
 - **Where:** `engine.js`.
 
 ### 12. Shadow Self gates 🟢 live; 🟦 being replaced by Mirror Duels (111)
-- At levels 10/25/40/60/80/100 level-ups pause at an uncleared gate, XP past it is banked, and beating your Shadow (a mirror fight) releases it. Nothing is lost.
-- 🟦 **Plan change (Ko, Jan 1, 2027):** the shadow-self battles at levels 25, 50 and 75 are being replaced by Mirror Duels (111). The currently documented and implemented Shadow Self gates are at levels 10/25/40/60/80/100, not 25/50/75; the other existing gates are unchanged by this plan. This is a plan only: the current game still has Shadow Self. Keep saved progress and banked XP; nothing is lost. The duel starts only when the player taps.
+- Current game: at levels 10/25/40/60/80/100 level-ups pause at an uncleared gate, XP past it is banked, and beating your Shadow (a mirror fight) releases it. Nothing is lost.
+- 🟦 **Plan change (Ko, Jan 1, 2027):** every Shadow Self gate, at levels 10/25/40/60/80/100, is being replaced by a Mirror Duel (111). This is a plan only: the current game still has Shadow Self. Keep saved progress and banked XP; nothing is lost. The duel starts only when the player taps.
 - **Note:** the October checklist also lists "Shadow Self nemesis" as "stays out". The gate version is in the game; the punitive nemesis idea stays out.
 - **Where:** `battle.js`, `SHADOW-SPEC.md`.
 
@@ -314,7 +314,7 @@ Counts (114 rows, by first tag): 🟢 53 · 🟦 42 · 🟡 13 · 🔴 3 · ⛔ 
 
 ### 33. Acts 2 to 4, finale, after level 100 🟦
 - Act 1 levels 1 to 24, Act 2 25 to 49, Act 3 50 to 74, Act 4 75 and up, finale in the player's real surroundings in 3D. Both lanes written to level 100, then a harder replayable continuation. Main quests spread over real places, about 50 km of travel in total.
-- 🟦 At the act milestones (levels 25, 50 and 75), the shadow-self battles are being replaced by Mirror Duels (111) (Ko, Jan 1, 2027). The duel starts only when the player taps.
+- 🟦 Every Shadow Self gate is being replaced by a Mirror Duel (111) (Ko, Jan 1, 2027): level 10 in Act 1, 25 and 40 in Act 2, 60 in Act 3, and 80 and 100 in Act 4. The duel starts only when the player taps.
 
 ### 34. Login spawn choice 🟦
 - On login: continue where you left off, random spot on the map, random teleporter in your region, or anywhere in the world. Needs logins (81).
@@ -540,7 +540,7 @@ Counts (114 rows, by first tag): 🟢 53 · 🟦 42 · 🟡 13 · 🔴 3 · ⛔ 
 - Needs accurate animations and its own fun little mini-game (Ko, Jan 1, 2027).
 
 ### 111. Mirror Duels (replacing shadow-self battles) 🟦
-- Ko approved (Jan 1, 2027), from the Dec 26 brainstorm. Replaces the level 25, 50 and 75 shadow-self battles (Ko, Jan 1, 2027; see 12). At each act milestone (levels 25, 50 and 75), a glowing mirror portal opens at a nearby public fountain or plaza. The player duels their opposite-morality twin: a haloed hero if the player is Bad, or a horned menace if the player is Good.
+- Ko approved (Jan 1, 2027), from the Dec 26 brainstorm. Every Shadow Self gate (levels 10/25/40/60/80/100) is being replaced by a Mirror Duel (Ko, Jan 1, 2027; see 12). At each of levels 10/25/40/60/80/100, a glowing mirror portal opens at a nearby public fountain or plaza. The player duels their opposite-morality twin: a haloed hero if the player is Bad, or a horned menace if the player is Good.
 - Reward: a unique title and a cosmetic aura. The battle starts only when the player taps. Keep turn-based mode as an option; nothing is lost on defeat. Every quest choice carries a good/evil karma change.
 - Needs accurate animations and its own fun little mini-game (Ko, Jan 1, 2027).
 
@@ -670,7 +670,7 @@ Other suggestions on the story map, not decided: safety rules for real places, q
 | Dec 24 | Live site updated to match dev3 (PRs #20 to #33). Live multiplayer starts on Supabase Realtime instead of waiting for Render. Email sign-in and cloud saves are on dev3. Known bug: a second loot popup opens right after Keep. Work paused at 70% weekly usage. |
 | Dec 25 | Ko approved all three Dec 25 brainstorm ideas: Overlay Bridge Trolls (101), Talking Gear (102), Traveler Blessing Stones and Prank Capsules (103). The loot and gold parts of 101 and 103 wait until the loot freeze ends. |
 | Dec 25, 6:31 PM | Top priority next: implement the story even without voices, text only (104), plus four upgrades: more visible loot chests in third person (105), third-person light beams from loot (goldish) and hordes (purple/reddish), slightly taller than the houses (106), true hordes with much larger numbers (107), and a skill tree overhaul with more options and usable unlockable attacks for every player that show visually and physically (108). Plans only so far; loot stays frozen. |
-| Jan 1, 2027 | Ko approved six ideas from Dec 26 and Jan 1: Library Spellbooks and Forbidden Tomes with a steal-the-book or pick-a-book mini-game (109); Transit Caravan Stops (110); Mirror Duels replacing the level 25/50/75 shadow-self battles (111); merged Escort quests with ghosts or baby dragons, free baby companion pets, and mini Stalkers that lead to a tapped Stalker battle (112); Walk-forged weapons with rune level-ups (113); Monster hockey against goblins or any current monsters (114). Ko asked for accurate animations and a fun little mini-game for every one. Loot and new bonus gold stay frozen. Battles start only on a tap. |
+| Jan 1, 2027 | Ko approved six ideas from Dec 26 and Jan 1: Library Spellbooks and Forbidden Tomes with a steal-the-book or pick-a-book mini-game (109); Transit Caravan Stops (110); Mirror Duels replacing every Shadow Self gate at levels 10/25/40/60/80/100 (111); merged Escort quests with ghosts or baby dragons, free baby companion pets, and mini Stalkers that lead to a tapped Stalker battle (112); Walk-forged weapons with rune level-ups (113); Monster hockey against goblins or any current monsters (114). Ko asked for accurate animations and a fun little mini-game for every one. Loot and new bonus gold stay frozen. Battles start only on a tap. |
 
 ## Not confirmed
 

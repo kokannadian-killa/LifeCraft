@@ -147,7 +147,7 @@ Small, safe items that only add tests, checks or accessibility, or fix clearly b
 | 11 | 🟦 Traveler Blessing Stones and Prank Capsules (approved Dec 25) | 103 | loot freeze lifted for the gold stash |
 | 12 | 🟦 Library Spellbooks and Forbidden Tomes: steal-the-book or pick-a-book mini-game (approved Jan 1, 2027); accurate animations and its own mini-game | 109 | nothing set yet |
 | 13 | 🟦 Transit Caravan Stops with surprise road encounters (approved Jan 1, 2027); accurate animations and its own mini-game | 110 | nothing set yet |
-| 14 | 🟦 Mirror Duels, replacing the level 25/50/75 shadow-self battles (12); starts only on a tap (approved Jan 1, 2027); accurate animations and its own mini-game | 111 | nothing set yet |
+| 14 | 🟦 Mirror Duels, every Shadow Self gate (12), at levels 10/25/40/60/80/100, is being replaced by a Mirror Duel (Ko, Jan 1, 2027); starts only on a tap (approved Jan 1, 2027); accurate animations and its own mini-game | 111 | nothing set yet |
 | 15 | 🟦 Escort quests: ghosts, baby dragons, free baby companion pets, and mini Stalkers; Stalker battle starts only on a tap (approved Jan 1, 2027); accurate animations and its own mini-game | 112 | only if it adds new loot drops: loot freeze lifted |
 | 16 | 🟦 Walk-forged weapons with rune level-ups and a name engraved at 10 km (approved Jan 1, 2027); accurate animations and its own mini-game | 113 | only if it adds new loot drops: loot freeze lifted |
 | 17 | 🟦 Monster hockey against goblins or any current monsters, themed to each overlay (approved Jan 1, 2027); accurate animations and its own mini-game | 114 | loot freeze lifted for the bonus gold |
