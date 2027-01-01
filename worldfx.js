@@ -13,7 +13,7 @@ import { manifest as spriteManifest, hordeCreature, makeBillboard, setDemo, spri
 export const CFG = {
   chestRange: 50, cacheRange: 50, cacheRevealedRange: 50, ravenFeedRange: 30, ravenScoutRange: 60, scoutRadius: 250,
   cacheSpotRange: 25,  // an unrevealed loot cache stays subtle; inside this range a rune pulse shows
-  hordeNear: 110, hordeAnimated: 3, maxCreatures: 3, chestDraw: 155, ravenDraw: 230, // 105: slightly wider 3D chest draw (loot range stays 50 m)
+  hordeNear: 110, hordeAnimated: 3, maxCreatures: 8, chestDraw: 155, ravenDraw: 230, // 107: packs of up to 8; 105: slightly wider 3D chest draw (loot range stays 50 m)
   rarity: { common: 0x9c9890, uncommon: 0x9c9890, rare: 0x2f6bff, epic: 0x9b4dff, legendary: 0xffb020 }, // r8 (Ko): grey, blue, purple, gold
   // 106: loot beams goldish and slightly taller than houses (walls ~5–9 m + roof); hordes purple/red ~22 m
   beamH: { common: 18, uncommon: 18, rare: 20, epic: 23, legendary: 26 }, beamW: { common: 1.15, uncommon: 1.15, rare: 1.35, epic: 1.55, legendary: 1.85 },
@@ -368,6 +368,11 @@ function creaturesFor(kind, n) {
   const out = []; for (let i = 0; i < n; i++) { const c = makeCreature(ms[i % ms.length], i); if (c) out.push(c); }
   return out;
 }
+// 107: staggered multi-row pack around the horde centre (3 per rank, odd ranks offset).
+function packSlot(i, n) {
+  const cols = 3, row = Math.floor(i / cols), col = i % cols, rowN = Math.min(cols, n - row * cols);
+  return [(col - (rowN - 1) / 2) * 1.35 + (row % 2) * 0.5, -row * 1.2];
+}
 function syncHordes(list) {
   const seen = new Set(), R = F.R, me = R.me;
   const near = (list || []).map((h) => { const [x, y] = toWorld(h.lat, h.lng); return { h, x, y, d: Math.hypot(x - me[0], y - me[1]) }; }).filter((q) => q.d < CFG.hordeNear).sort((a, b) => a.d - b.d).slice(0, 6);
@@ -377,14 +382,14 @@ function syncHordes(list) {
     let o = F.hordes.get(id);
     if (!o || o.rebuild) {
       if (o) { R.world.remove(o.root); o.crs.forEach((c) => c.release && c.release()); freeTree(o.root, shared()); }
-      const crs = creaturesFor(h.kind || "ash", Math.min(CFG.maxCreatures, h.count || 3));
+      const crs = creaturesFor(h.kind || "ash", Math.min(CFG.maxCreatures, h.count || 6));
       if (!crs) { if (o) F.hordes.delete(id); continue; } // models still loading: the billboard standee stays
       const root = new THREE.Group(), S = shared();
       if (F.models.camp) { const c = cloneModel(F.models.camp); c.position.set(-3.2, 2.4, 0); c.rotation.z = hashId(id) * 6.28; root.add(c); }
       const aura = new THREE.Mesh(S.disc, glowMat(0x9a0a10)); aura.scale.setScalar(7); aura.position.z = 0.05; root.add(aura);
       // 106: cheap 3rd-person horde beam (shared pillarGeo + pillarMat, additive, unfogged); lives on root so freeTree cleans it
       const beam = new THREE.Mesh(S.pillarGeo, pillarMat(CFG.hordeBeam, 0.32)); beam.scale.set(1.2, 1.2, CFG.hordeBeamH); beam.renderOrder = 2; root.add(beam);
-      crs.forEach((c, i) => { c.node.position.set((i - (crs.length - 1) / 2) * 1.3, -Math.abs(i - 1) * 0.9, 0); root.add(c.node); });
+      crs.forEach((c, i) => { const p = packSlot(i, crs.length); c.node.position.set(p[0], p[1], 0); root.add(c.node); });
       o = { id, kind: h.kind, root, crs, aura, beam, key: "horde:" + id };
       R.world.add(root); F.hordes.set(id, o);
     }
@@ -511,7 +516,7 @@ export function stageBattle(opts) {
   // each a camera on either side at 9.5 / 7 / 5 m; pick the first where the horde line and the camera sightline are clear.
   const lay = stageLayout(me, Math.atan2(dy, dx));
   dx = Math.cos(lay.a); dy = Math.sin(lay.a);
-  const st = { hordeId: String(h.id || ""), kind: h.kind || "ash", count: Math.min(CFG.maxCreatures, h.count || 3), level: h.level, p: [me[0], me[1]], dir: [dx, dy], hx: me[0] + dx * 6.5, hy: me[1] + dy * 6.5, camDist: lay.dist, camSide: lay.sgn, root: new THREE.Group(), t0: F.t, shake: 0, fx: [], hero: null, fallen: 0, victory: 0, red: 0, heroSrc: opts && opts.heroSrc };
+  const st = { hordeId: String(h.id || ""), kind: h.kind || "ash", count: Math.min(CFG.maxCreatures, h.count || 6), level: h.level, p: [me[0], me[1]], dir: [dx, dy], hx: me[0] + dx * 6.5, hy: me[1] + dy * 6.5, camDist: lay.dist, camSide: lay.sgn, root: new THREE.Group(), t0: F.t, shake: 0, fx: [], hero: null, fallen: 0, victory: 0, red: 0, heroSrc: opts && opts.heroSrc };
   R.world.add(st.root);
   st.bd = new THREE.Group(); R.world.add(st.bd); st.backdropOff = BD.attach(st.bd, /* own group: the stage rebuild clears st.root */ (me[0] + st.hx) / 2, (me[1] + st.hy) / 2, (opts && opts.biome) || R.biome || "suburb", !!(window.__lcSprites && window.__lcSprites.lowGPU)); st.biome = (opts && opts.biome) || R.biome || "suburb"; // ArtBot backdrop by biome
   F.stage = st; st.rebuild = true;
@@ -540,9 +545,9 @@ function stageBuild(st) {
   const ring = new THREE.Mesh(S.disc, glowMat(0x8a0a0c)); ring.scale.setScalar(16); ring.position.set((st.p[0] + st.hx) / 2, (st.p[1] + st.hy) / 2, 0.05); st.root.add(ring);
   st.crs = creaturesFor(st.kind, st.count) || [];
   const face = Math.atan2(-st.dir[1], -st.dir[0]) + FACE, side = [-st.dir[1], st.dir[0]];
-  st.crs.forEach((c, i) => { const o = (i - (st.crs.length - 1) / 2) * 1.5, back = Math.abs(i - (st.crs.length - 1) / 2) * 0.8; c.home = [st.hx + side[0] * o + st.dir[0] * back, st.hy + side[1] * o + st.dir[1] * back]; c.node.position.set(c.home[0], c.home[1], 0); c.node.rotation.z = face; st.root.add(c.node); });
+  st.crs.forEach((c, i) => { const p = packSlot(i, st.crs.length); c.home = [st.hx + side[0] * p[0] - st.dir[0] * p[1], st.hy + side[1] * p[0] - st.dir[1] * p[1]]; c.node.position.set(c.home[0], c.home[1], 0); c.node.rotation.z = face; st.root.add(c.node); });
   if (!st.crs.length) { // procedural fallback: ember-eyed shades
-    for (let i = 0; i < st.count; i++) { const g = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.9, 6).rotateX(Math.PI / 2).translate(0, 0, 0.95), new THREE.MeshLambertMaterial({ color: 0x1a0d0c, emissive: 0x2a0404 })); const o = (i - (st.count - 1) / 2) * 1.4; g.position.set(st.hx + side[0] * o, st.hy + side[1] * o, 0); st.root.add(g); st.crs.push({ node: g, mixer: null, play: () => null, home: [g.position.x, g.position.y], entry: {} }); }
+    for (let i = 0; i < st.count; i++) { const g = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.9, 6).rotateX(Math.PI / 2).translate(0, 0, 0.95), new THREE.MeshLambertMaterial({ color: 0x1a0d0c, emissive: 0x2a0404 })); const p = packSlot(i, st.count); g.position.set(st.hx + side[0] * p[0] - st.dir[0] * p[1], st.hy + side[1] * p[0] - st.dir[1] * p[1], 0); st.root.add(g); st.crs.push({ node: g, mixer: null, play: () => null, home: [g.position.x, g.position.y], entry: {} }); }
   }
   // the hero as a camera-facing sprite (class art)
   const MSx = window.__lcMapSprites, cdef = MSx && MSx.avatarDef ? MSx.avatarDef() : null; // the player's class art (mapsprites), else the Wanderer

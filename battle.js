@@ -69,7 +69,7 @@ const HORDE_CONFIG = {
   // 3D art manifest URL. Ko's art lives in /workspace/lifecraft/art (not under the site root yet), so this stays
   // null (no request, no 404) until it's served; then set "art/manifest.json". Falls back to 2D art either way.
   artManifest: "art/manifest.json", artRoot: "assets/sprites/hordes/", // site-root manifest (battle_ui art under assets/battle/)
-  figures: [3, 6],
+  figures: [6, 12],           // 107: true hordes, 6–12 figures, band-scaled in makeHorde
   // combat
   foeHpBase: 28, foeHpPerLvl: 7,
   youHpBase: 60.7, youHpPerLvl: 13.8, youHpPerSkill: 5.5, // new player = 80 (was 22/5/2 = 29), x2.76
@@ -90,7 +90,7 @@ const HORDE_CONFIG = {
   restMoveMeters: 8,
   restRegenPerMin: 0.2,      // fraction of max HP regained per minute of rest
   animMs: 380,
-  battleFigures: 3,          // max figures drawn in the battle arena
+  battleFigures: 6,          // 107: max echo ranks drawn in the battle arena
   critChance: 0.12,               // snappy turn animations
   // Randomized battle gear drops. Item level = player level + randint(ilvlBelow..ilvlAbove), min 1.
   // Ko decided (2026-10-18): drops range player level -10..+10 (min 1). MASTER-CHECKLIST §6 still says "at or under
@@ -481,7 +481,8 @@ function makeHorde(skip) {
   const pickBand = hordeRng() < C.bandMix ? C.bands[Math.max(0, Math.min(C.bands.length - 1, bi + (hordeRng() < 0.5 ? -1 : 1)))] : C.bands[bi];
   const R = HORDE_ROSTER[pickBand.horde];
   const k = { kind: pickBand.horde, name: R.name, img: R.img };
-  const count = C.figures[0] + Math.floor(hordeRng() * (C.figures[1] - C.figures[0] + 1));
+  const band = bandFor(level).band, lo = Math.min(C.figures[1] - 2, C.figures[0] + Math.floor((band - 1) / 2)), hi = Math.min(C.figures[1], lo + 3);
+  const count = lo + Math.floor(hordeRng() * (hi - lo + 1));
   const spot = hordeSpot(skip);
   if (!spot) return null;
   return { id: "h" + (++hordeSeq), kind: k.kind, hordeId: k.kind, band: bandFor(level).band, base: k.name, name: k.name + " · Lvl " + level, level, count, img: k.img, ...spot };
@@ -902,9 +903,9 @@ function hordeFigures(b) {
   if (b.stalker) return `<div class="lc-horde lc-stalker-fig"><span class="lc-fig" style="--x:0%;--z:0px;--s:1;--d:0s">${stalkerFigure(b.stalker)}</span></div>`;
   if (b.shadow) return `<div class="lc-horde lc-shadow-fig"><span class="lc-fig" style="--x:0%;--z:0px;--s:1;--d:0s"><i class="lc-shadow"></i><i class="lc-shadow-aura"></i><img src="${typeof charArt === "function" ? charArt(state.className, state.level, state.gender) : ""}" alt=""></span><i class="lc-embers"></i></div>`;
   const src = String(b.img || "assets/horde-ash.png").replace(/(-cut)?\.png$/, "-cut.png");
-  const n = Math.max(1, Math.min(HORDE_CONFIG.battleFigures, Math.ceil((b.count || 3) / 2)));
+  const n = Math.max(1, Math.min(HORDE_CONFIG.battleFigures, Math.ceil((b.count || 6) / 2)));
   // Horde art is a 16:9 group cut-out: one life-size front rank plus darker echo ranks behind for depth.
-  const slots = [[0, 0, 1], [-22, -70, 0.78], [24, -90, 0.72], [-40, -150, 0.6], [42, -170, 0.56]];
+  const slots = [[0, 0, 1], [-22, -70, 0.78], [24, -90, 0.72], [-40, -150, 0.6], [42, -170, 0.56], [-8, -200, 0.5], [18, -220, 0.46]];
   const figs = slots.slice(0, n).map(([x, z, s], i) => `<span class="lc-fig" style="--x:${x}%;--z:${z}px;--s:${s};--d:${(i * 0.37).toFixed(2)}s;z-index:${10 - i}"><i class="lc-shadow"></i><img src="${src}" alt=""></span>`).reverse().join("");
   return `<div class="lc-horde">${figs}<i class="lc-embers"></i></div>`;
 }
