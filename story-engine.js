@@ -463,6 +463,61 @@
     return { ok: false, error: "not a recordable objective" };
   }
 
+  // Story purpose (feature 104, Jan 1 2027): opening chapter, a beat after each main quest, and the Act 1 ending.
+  // Derived from saved quest rows, so old saves get it too and nothing new needs sanitizing.
+  var PURPOSE = {
+    good: {
+      open: "Pennywhistle rings the bell over the Broken Village. The Dimmer, Malvane, is snuffing the lanterns one by one, and the east road is going dark. Your purpose: follow the lantern road, keep the village lit, and choose who you become. Every choice moves your Good/Evil meter. Declining never takes XP, gold, levels or gear.",
+      beats: {
+        "g-m1": "The first lantern is lit at a real place. The village notices you.",
+        "g-m2": "Alden chalks your road on his map. The road remembers kind boots.",
+        "g-m3": "Maren keeps the kindness you named beside the hearth.",
+        "g-m4": "Dorran hangs your rough-made thing by the forge. Finished beats perfect.",
+        "g-m5": "Tam admits, loudly, that you both won the dare.",
+        "g-m6": "The lantern on the east road stays lit. Malvane slips back into the dark, and Act 1 is done."
+      },
+      end: "Act 1 complete: the Broken Village keeps its light because of you. At level 25 the road leads on to Act 2. Side quests and your Good/Evil path stay open."
+    },
+    evil: {
+      open: "Pennywhistle rings the bell, softer than usual. The Ember Court is watching the Broken Village, and the Ashen Throne wants a name worth hearing. Your purpose: walk the darker story road, make your mark, and choose who you become. Story villainy only: in real life, be decent. Every choice moves your Good/Evil meter. Declining never takes XP, gold, levels or gear.",
+      beats: {
+        "e-m1": "The first spark catches at a real place. Someone at the Court saw it.",
+        "e-m2": "Vexa stamps your street into the Court ledger, in very small writing.",
+        "e-m3": "Corvin grades your six pages. Mostly cookbooks. Mostly.",
+        "e-m4": "Rook pays the wager and pretends he meant to lose.",
+        "e-m5": "Skarn's candle bargain is done, wrapped in a plain sack.",
+        "e-m6": "You stood before the Ashen Throne and did not kneel. Ixara remembers your name, and Act 1 is done."
+      },
+      end: "Act 1 complete: the Ashen Throne knows your name. At level 25 the road leads on to Act 2. Side quests and your Good/Evil path stay open."
+    }
+  };
+  function purposeLane(user, pack) {
+    var rows = (user.act1 && user.act1.quests) || {};
+    var evilStarted = (pack.quests || []).some(function (q) { return q.lane === "evil" && q.kind === "main" && rows[q.id]; });
+    var goodStarted = (pack.quests || []).some(function (q) { return q.lane === "good" && q.kind === "main" && rows[q.id]; });
+    if (evilStarted && !goodStarted) return "evil";
+    if (goodStarted) return "good";
+    return laneFromKarma(user.act1 ? user.act1.karma : 0) === "evil" ? "evil" : "good";
+  }
+  function purposeModel(user, pack) {
+    ensureAct(user);
+    var lane = purposeLane(user, pack);
+    var P = (pack.purpose && pack.purpose[lane]) || PURPOSE[lane];
+    var mains = (pack.quests || []).filter(function (q) { return q.kind === "main" && q.lane === lane; });
+    var beats = [], goal = null, doneCount = 0;
+    mains.forEach(function (q, i) {
+      var row = questRow(user, q);
+      if (row.status === "done") { doneCount++; if (P.beats[q.id]) beats.push({ id: q.id, text: P.beats[q.id] }); }
+      else if (!goal) {
+        var npc = npcById(pack, q.npc) || {};
+        goal = { id: q.id, title: q.title, text: q.text || "", npc: npc.name || "", step: i + 1, total: mains.length, status: row.status };
+      }
+    });
+    var complete = mains.length > 0 && doneCount === mains.length;
+    return { lane: lane, title: pack.title || "Act 1", opening: P.open, beats: beats, goal: goal, complete: complete,
+      ending: complete ? P.end : "", done: doneCount, total: mains.length };
+  }
+
   function logModel(user, pack) {
     ensureAct(user);
     var lane = laneFromKarma(user.act1.karma);
@@ -575,7 +630,7 @@
     startAct: startAct, startQuest: startQuest, declineQuest: declineQuest, failQuest: failQuest, abandonQuest: abandonQuest,
     applyChoice: applyChoice, applyKarma: applyKarma, completeQuest: completeQuest,
     bumpObjective: bumpObjective, reachPlace: reachPlace, talkProgress: talkProgress, recordManual: recordManual,
-    logModel: logModel, meterHtml: meterHtml, applyLook: applyLook, pulseDelta: pulseDelta, placeNpcs: placeNpcs,
+    logModel: logModel, purposeModel: purposeModel, meterHtml: meterHtml, applyLook: applyLook, pulseDelta: pulseDelta, placeNpcs: placeNpcs,
     questRow: questRow
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

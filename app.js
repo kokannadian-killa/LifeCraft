@@ -530,7 +530,7 @@ function showTalk(npc, nodeId) {
   const choices = (node.choices || []).map((choice, i) => `<button type="button" class="${i === 0 ? "primary" : "ghost"}" data-act="talk-choice" data-id="${esc(npc.id)}" data-next="${esc(choice.next)}" data-choice="${esc(choice.id)}"><b>${esc(choice.label)}</b><small>What happens · ${esc(choice.stake || "You lose nothing.")}</small></button>`).join("");
   enableUiArt();
   modal.hidden = false;
-  modal.innerHTML = `<div class="cache dialogue"><img class="npc-face npc-figure" src="${figureOf(npc)}" alt=""><div class="eyebrow">${esc(npc.role)}</div><h2>${esc(npc.name)}</h2><p class="note">${esc(text)}</p>${pending ? `<p class="stake"><b>WHAT CHANGED</b>${esc(pending)}</p>` : ""}${memoryLine(npc, nodeId)}${window.LifeCraftStory ? LifeCraftStory.npcAside(npc) : ""}<div class="actions talk-choices">${choices}<button type="button" class="ghost" data-act="talk-choice" data-id="${esc(npc.id)}" data-next="leave" data-choice=""><b>Bye for now</b><small>What happens · You leave the chat. You lose nothing.</small></button></div></div>`;
+  modal.innerHTML = `<div class="cache dialogue" data-npc="${esc(npc.id)}"><img class="npc-face npc-figure" src="${figureOf(npc)}" alt=""><div class="eyebrow">${esc(npc.role)}</div><h2>${esc(npc.name)}</h2><p class="note">${esc(text)}</p>${pending ? `<p class="stake"><b>WHAT CHANGED</b>${esc(pending)}</p>` : ""}${memoryLine(npc, nodeId)}${window.LifeCraftStory ? LifeCraftStory.npcAside(npc) : ""}<div class="actions talk-choices">${choices}<button type="button" class="ghost" data-act="talk-choice" data-id="${esc(npc.id)}" data-next="leave" data-choice=""><b>Bye for now</b><small>What happens · You leave the chat. You lose nothing.</small></button></div></div>`;
   if (pending) save();
 }
 function applyTalkChoice(npc, choice) {
@@ -3312,6 +3312,7 @@ function viewOptions() {
     <section class="panel"><div class="eyebrow">CHARACTER</div><label class="field">Name in the Sanctum<input id="pname" value="${esc(state.name)}" maxlength="24"></label>
       <button class="primary" data-act="rename">Keep name</button>
       <label class="toggle"><input type="checkbox" data-act="pref" data-id="sound" ${state.sound ? "checked" : ""}> Sound and music</label>
+      <label class="toggle"><input type="checkbox" data-act="pref" data-id="npcVoice" ${state.npcVoice !== false ? "checked" : ""}> NPC voices (free device voice, placeholder until recorded voices are ready)</label>
       <label class="toggle"><input type="checkbox" data-act="pref" data-id="motion" ${state.motion ? "checked" : ""}> Motion and glow</label>
       <label class="toggle"><input type="checkbox" data-act="pref" data-id="reminder" ${state.reminder ? "checked" : ""}> Save a reminder preference</label>
       <p class="note">Sensors are optional. A decline never locks a quest.</p>

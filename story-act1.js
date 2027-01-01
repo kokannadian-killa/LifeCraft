@@ -507,7 +507,7 @@
         return '<button type="button" class="' + (i === 0 ? "primary" : "ghost") + '" data-act="act1-choice" data-qid="' + esc(q ? q.id : "") + '" data-cid="' + esc(c.id) + '"><b>' + esc(c.label) + "</b><small>What happens · karma " + (c.karma > 0 ? "+" : "") + c.karma + ". You lose nothing.</small></button>";
       }).join("");
       modal.hidden = false;
-      modal.innerHTML = '<div class="cache dialogue act1-dialogue"><img class="npc-face npc-figure" src="' + esc(npc.art || "assets/figure.jpg") + '" alt=""><div class="eyebrow">' + esc(npc.role) + " · " + esc(npc.lane) + ' · LOCAL STORY</div><h2>' + esc(npc.name) + "</h2><p class=\"note\">" + esc(text) + "</p>" + where + (d.serious && !active ? '<p class="stake"><b>STRAIGHT TALK</b>' + esc(d.serious) + "</p>" : "") + '<div class="actions talk-choices">' + btns + '<button type="button" class="ghost" data-act="close"><b>Bye for now</b><small>What happens · You leave. You lose nothing.</small></button></div></div>';
+      modal.innerHTML = '<div class="cache dialogue act1-dialogue" data-npc="' + esc(npc.id) + '"><img class="npc-face npc-figure" src="' + esc(npc.art || "assets/figure.jpg") + '" alt=""><div class="eyebrow">' + esc(npc.role) + " · " + esc(npc.lane) + ' · LOCAL STORY</div><h2>' + esc(npc.name) + "</h2><p class=\"note\">" + esc(text) + "</p>" + where + (d.serious && !active ? '<p class="stake"><b>STRAIGHT TALK</b>' + esc(d.serious) + "</p>" : "") + '<div class="actions talk-choices">' + btns + '<button type="button" class="ghost" data-act="close"><b>Bye for now</b><small>What happens · You leave. You lose nothing.</small></button></div></div>';
       saveU();
       return true;
     }
@@ -541,8 +541,16 @@
         if (quest && quest.act1Id) E.recordManual(nextUser, pack, quest.id);
       });
     }
+    function purposeHtml(u) {
+      var pm = E.purposeModel(u || user(), pack);
+      var goal = pm.complete ? '<p class="stake"><b>ACT 1 COMPLETE</b>' + esc(pm.ending) + "</p>"
+        : pm.goal ? '<p class="stake"><b>YOUR GOAL · ' + pm.goal.step + " of " + pm.goal.total + '</b>' + esc(pm.goal.title) + (pm.goal.npc ? " · talk to " + esc(pm.goal.npc) : "") + (pm.goal.status === "aside" ? " (set aside; talk to them to pick it up)" : "") + "<br>" + esc(pm.goal.text) + "</p>" : "";
+      var beats = pm.beats.length ? '<ol class="act1-beats">' + pm.beats.map(function (b) { return "<li>" + esc(b.text) + "</li>"; }).join("") + "</ol>" : "";
+      return '<div class="act1-purpose"><h3>Your purpose</h3><p class="note">' + esc(pm.opening) + "</p>" + goal + (beats ? "<h4>Story so far</h4>" + beats : "") + "</div>";
+    }
+    // Purpose, goal and story-so-far live on the Story board (no automatic popup, so play is never blocked).
     g.LifeCraftAct1Runtime = {
-      openTalk: openTalk, ready: ready, pack: pack, placeMarks: placeMarks,
+      openTalk: openTalk, ready: ready, purposeHtml: purposeHtml, pack: pack, placeMarks: placeMarks,
       logHtml: function (u) {
         var log = E.logModel(u || user(), pack);
         function items(arr, cls) {
@@ -552,7 +560,7 @@
           }).join("") + "</ul>";
         }
         return '<section class="panel act1-board"><div class="board-head"><div><div class="eyebrow">ACT 1 · ' + esc(log.stage.label) + '</div><h2>Story board</h2></div><p class="note">Km of story travelled · ' + (Math.round(log.km * 10) / 10) + " / ~50. Local-only story. Declining never takes XP, gold, levels or gear.</p></div>" +
-          "<h3>Story</h3>" + items(log.groups.story, "story") + "<h3>Side</h3>" + items(log.groups.side, "side") + "<h3>Done</h3>" + items(log.groups.done, "done") + "</section>";
+          purposeHtml(u) + "<h3>Story</h3>" + items(log.groups.story, "story") + "<h3>Side</h3>" + items(log.groups.side, "side") + "<h3>Done</h3>" + items(log.groups.done, "done") + "</section>";
       }
     };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
