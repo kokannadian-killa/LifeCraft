@@ -1,6 +1,6 @@
 # LifeCraft Helper Task Board
 
-**Helper queue (J1–J35) progress: 22 / 35 done** `█████████████░░░░░░░` 63%
+**Helper queue (J1–J35) progress: 23 / 35 done** `█████████████░░░░░░░` 66%
 
 ## ▶️ START HERE (helper: read this first, every time)
 
@@ -73,12 +73,12 @@ This section is written for a helper who starts with **no background**. If you w
 
 ---
 
-## 🔴 Bugs & Speed: first queue, J1–J5 (J1 done; skip J2–J5)
+## 🔴 Bugs & Speed: first queue, J1–J5 (J1 and J4 done; skip J2, J3 and J5)
 
 - [x] 🟢 **J1. Armoury sort without freezing.** Files: `gearui.js`. Compute each item's power delta once per render into a Map; make `wearOn` copy only `equipped`/`gearEquip`/runes instead of the whole save; sort on the cached numbers; a sort change re-renders only the inventory grid, not the app-wide `render()`. **Done when:** sorting 200 items stays under 50 ms, the page never freezes, and only the grid re-renders. 🟢 Done: commit `42d9a29a1` on master (PR #19 speedup brought onto master by Lily Dec 17; tests-gearui-sort 12/12). PR #19 itself is still open and not merged.
 - [ ] 🟡 **J2. Loot pickup without hitches or glitches.** **Loot is frozen and PR #17 conflicts with master: skip J2** unless Lily reopens it. Files: `worldfx.js`, `app.js` `openFieldCache` only. Keep a claimed chest in the scene until its burst ends (track the opening state in `syncBoxes`); play the animation now, save on idle (`requestIdleCallback`), show the reveal card after the burst, and update only the claimed marker instead of a full `paintWorld()`; swap chest art with a fade, not a rebuild; add about 3 m of hysteresis to the 25 m range check so "Walk closer" stops flickering. **Done when:** the chest stays until the burst ends, there is no full map repaint on pickup, and the save happens on idle.
 - [ ] 🟡 **J3. Battle screen patched in place (fixes glitchy battles).** **PR #18 conflicts with master: skip J3** until Lily says how to handle it. Files: `battle.js` `paintBattle` only, `battle.css`. Build the battle screen once, then update HP bars, numbers, log and classes in place; move clip playback and turn timing to one `requestAnimationFrame` clock; queue one buffered tap instead of silently dropping taps; pause map intervals while in battle. **Respect the scope boundaries:** no changes to the battle-start rule, idle timer or combat maths. **Done when:** no animation restarts between turns, and taps during animations are queued, not lost.
-- [ ] 🟡 **J4. Defer normal maps and scripts.** Files: `terrain3d.js`, `index.html`. **Reserved for Lily.** Don't start it.
+- [x] 🟢 **J4. Defer normal maps and scripts.** Files: `terrain3d.js`, `index.html`. 🟢 Done: PR #15, Dec 12, 2026 (merge commit `4b388dcb7`): normal maps load after albedo textures, and the app scripts use `defer`.
 - [ ] 🟡 **J5. Lazy-load `battle.js`, `story.js`, `questguide.js`.** Files: `app.js`, `index.html`. **Reserved for Lily.** Don't start it.
 
 ## 🟦 Features: J6–J14 (waiting for Lily, don't start these)
