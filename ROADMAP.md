@@ -16,6 +16,17 @@ Plans only so far; no code built. Details: `docs/FEATURES.md` items 104 to 108.
 4. 🟦 **True hordes with much larger numbers (107).** Hordes can be real HORDES. Battles still start only on a direct tap on the horde.
 5. 🟦 **Skill tree overhaul (108).** Way more options and gainable attacks for every player; each unlocked attack visually and physically shows and can actually be used, a brand-new dopamine rush when gained.
 
+### 🟦 Approved ideas, Jan 1, 2027
+
+Plans only so far; no code built. Ko asked for accurate animations and a fun little mini-game for every one of these six (Jan 1, 2027, 1:05 PM). Details: `docs/FEATURES.md` items 109 to 114. The Dec 25 top priorities (104 to 108) still come first.
+
+- 🟦 **Library Spellbooks and Forbidden Tomes (109).** Public libraries lend 24-hour spellbooks with a temporary bonus skill: guardian charms for Good-life players, forbidden tomes stolen past a phantom librarian for Bad-life players. Steal-the-book or pick-a-book mini-game.
+- 🟦 **Transit Caravan Stops (110).** Real bus stops and train stations become overlay-themed caravans; fast-travel between discovered stops, with a surprise road encounter.
+- 🟦 **Mirror Duels (111).** Replace the level 25/50/75 shadow-self battles (12) (Ko, Jan 1, 2027): a mirror portal at a nearby public fountain or plaza, a duel with the opposite-morality twin, and a unique title and cosmetic aura. Starts only on a tap.
+- 🟦 **Escort quests (112).** Guide a lost ghost, baby dragon, baby companion pet (unlocked free in-game on completion) or mini Stalker about 1 km between public spots. Returning a mini Stalker leads to a Stalker battle when the player taps. Rewards follow being kind or using the escort as bait, each with a karma change.
+- 🟦 **Walk-forged weapons (113).** Weapons gain glowing rune levels every few real kilometres and can be engraved with a name at 10 km. 🟡 Any new loot drops wait on the loot unfreeze.
+- 🟦 **Monster hockey (114).** Arcade hockey at real outdoor rinks and sports fields against goblins or any current monsters, themed to each overlay. Win fair, or trip the goalie for bonus gold (🟡 bonus gold waits on the loot unfreeze).
+
 - 🟢 **Area control (dev3).** Beat all spawned hordes in a 250 m spawn square to control it. The square fills with the player's color and shows their name; 6 colors; saved in `state.lcAreas`. Solo and local-only for now. The owner record (`type: "player" | "guild"`) is shaped so guilds can own areas later. 🟢 The 🚩 color button no longer covers the zoom-out button (fixed on dev3, build `468ef4a4`, Dec 23; helper item J25 adds a test).
 - 🟢 **Ko-fi tip link (dev3).** "Support LifeCraft on Ko-fi" (`https://ko-fi.com/ko_kannadian`) in Options and on `privacy.html`.
 - 🟢 **World extras (dev3):** campfires, traveling merchant, territory marks (`world-extras.js`, lazy-loaded).

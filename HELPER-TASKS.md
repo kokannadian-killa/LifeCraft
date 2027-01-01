@@ -145,6 +145,12 @@ Small, safe items that only add tests, checks or accessibility, or fix clearly b
 | 9 | 🟦 Overlay Bridge Trolls (approved Dec 25) | 101 | loot freeze lifted for the bonus loot |
 | 10 | 🟦 Talking Gear (approved Dec 25) | 102 | nothing set yet |
 | 11 | 🟦 Traveler Blessing Stones and Prank Capsules (approved Dec 25) | 103 | loot freeze lifted for the gold stash |
+| 12 | 🟦 Library Spellbooks and Forbidden Tomes: steal-the-book or pick-a-book mini-game (approved Jan 1, 2027); accurate animations and its own mini-game | 109 | nothing set yet |
+| 13 | 🟦 Transit Caravan Stops with surprise road encounters (approved Jan 1, 2027); accurate animations and its own mini-game | 110 | nothing set yet |
+| 14 | 🟦 Mirror Duels, replacing the level 25/50/75 shadow-self battles (12); starts only on a tap (approved Jan 1, 2027); accurate animations and its own mini-game | 111 | nothing set yet |
+| 15 | 🟦 Escort quests: ghosts, baby dragons, free baby companion pets, and mini Stalkers; Stalker battle starts only on a tap (approved Jan 1, 2027); accurate animations and its own mini-game | 112 | only if it adds new loot drops: loot freeze lifted |
+| 16 | 🟦 Walk-forged weapons with rune level-ups and a name engraved at 10 km (approved Jan 1, 2027); accurate animations and its own mini-game | 113 | only if it adds new loot drops: loot freeze lifted |
+| 17 | 🟦 Monster hockey against goblins or any current monsters, themed to each overlay (approved Jan 1, 2027); accurate animations and its own mini-game | 114 | loot freeze lifted for the bonus gold |
 
 **🟦 Next priority wave (Ko, Dec 25, 2026, 6:31 PM).** These five come before the rows above. Plans only for now; helpers don't start them unless Lily assigns one.
 

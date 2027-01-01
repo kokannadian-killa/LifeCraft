@@ -1,6 +1,6 @@
 # LifeCraft Master Checklist
 
-> **Dec 23, 2026: the full, current feature list is [FEATURES.md](FEATURES.md).** It covers every option, feature and idea discussed from October to December 2026, with status tags (🟢 done on dev3 or live, 🟦 planned, 🟡 waiting on Ko or proposed, 🔴 bug or slow, ⛔ rejected or replaced), guardrails, build order and a decisions log. This checklist is kept as the October 14 snapshot of the original Sanctum and the Unity/Unreal tracks. Some of its rows are out of date: loot may now be up to 10 levels above the player (Oct 18), battles start only on a direct horde tap (Dec 13), guilds and the market are local mocks, and Shadow Self gates are in the game while the punitive "Shadow Self nemesis" stays out.
+> **Dec 23, 2026: the full, current feature list is [FEATURES.md](FEATURES.md).** It covers every option, feature and idea discussed from October to December 2026, with status tags (🟢 done on dev3 or live, 🟦 planned, 🟡 waiting on Ko or proposed, 🔴 bug or slow, ⛔ rejected or replaced), guardrails, build order and a decisions log. This checklist is kept as the October 14 snapshot of the original Sanctum and the Unity/Unreal tracks. Some of its rows are out of date: loot may now be up to 10 levels above the player (Oct 18), battles start only on a direct horde tap (Dec 13), guilds and the market are local mocks, and Shadow Self gates are in the game while the punitive "Shadow Self nemesis" stays out. Jan 1, 2027: Ko approved replacing the level 25/50/75 shadow-self battles with Mirror Duels (FEATURES 111); not built yet.
 
 Features, functions, artwork, quests, Unity, and Unreal — start to finish.
 Status date: 14 October 2026. Boxes are marked from the tree that exists, not from the vision.
@@ -114,6 +114,7 @@ Rust, Android, Windows, and macOS host the same Sanctum. A feature that is done 
 - [x] Random gear (GEAR-RANDOM-SPEC): every gear/jewel drop is its own copy with item level, rarity (Common to Mythic) and rolled stat lines; boss drops are Epic or better; old saves migrate deterministically.
 - [x] Per-copy wear ("Wear this copy") and rarity tiles in the Armory and Caches; battle reads the worn copy's rolls.
 - [x] Shadow Self gates (SHADOW-SPEC) at levels 10/25/40/60/80/100: level-ups stop at an uncleared gate, XP past it is banked, a toast replaces the level-up fanfare, and beating your Shadow releases the bank.
+- [ ] 🟦 **Plan change (Ko, Jan 1, 2027):** the shadow-self battles at levels 25, 50 and 75 are being replaced by Mirror Duels (FEATURES 111). The currently documented and implemented Shadow Self gates are at levels 10/25/40/60/80/100, not 25/50/75; the other existing gates are unchanged by this plan. This is a plan only: the current game still has Shadow Self. Keep saved progress and banked XP; nothing is lost. The duel starts only when the player taps.
 - [x] Stalker ambushes (STALKERS-SPEC): Rare+ gear at x2 XP and gold, nothing lost on a defeat, gated by Scares 0-3.
 - [ ] Crafting recipes and materials.
 - [ ] Premium gems and a real-money receipt check.

@@ -57,7 +57,7 @@ Status is for **dev3** unless marked live. Live has only what was in `cada1bbd` 
 | 9 | Skill tree and talents | Character | 🟢 live |
 | 10 | Branching skill tree and reworked moves | Character | 🟡 |
 | 11 | XP curve and levels to 100 | Character | 🟢 live |
-| 12 | Shadow Self gates | Character | 🟢 live |
+| 12 | Shadow Self gates, being replaced by Mirror Duels (111) at levels 25/50/75 | Character | 🟢 live; 🟦 Mirror Duels (Ko, Jan 1, 2027) |
 | 13 | Free-roam HP and potions (Satchel) | Character | 🟢 live |
 | 14 | Dev console and level-up tool (dev3 only) | Character | 🟢 dev3 |
 | 15 | Gear slots, ladders, runes, rings, torcs | Gear | 🟢 live |
@@ -154,8 +154,14 @@ Status is for **dev3** unless marked live. Live has only what was in `cada1bbd` 
 | 106 | Third-person light beams on loot and hordes | Map | 🟦 top priority next |
 | 107 | True hordes with much larger numbers | Battle | 🟦 top priority next |
 | 108 | Skill tree overhaul with usable unlockable attacks | Character | 🟦 top priority next |
+| 109 | Library Spellbooks and Forbidden Tomes | Map and world | 🟦 approved Jan 1, 2027 |
+| 110 | Transit Caravan Stops | Map and world | 🟦 approved Jan 1, 2027 |
+| 111 | Mirror Duels (replacing shadow-self battles) | Story and battles | 🟦 approved Jan 1, 2027; replaces 12 at levels 25/50/75 |
+| 112 | Escort quests | Quests | 🟦 approved Jan 1, 2027 |
+| 113 | Walk-forged weapons with rune level-ups | Gear | 🟦 approved Jan 1, 2027 |
+| 114 | Monster hockey | Map and world | 🟦 approved Jan 1, 2027; 🟡 bonus gold waits on loot unfreeze |
 
-Counts (108 rows, by first tag): 🟢 53 · 🟦 36 · 🟡 13 · 🔴 3 · ⛔ 3. Row 65 (area control) had a flag-button overlap, now fixed on dev3. A row can carry a second tag for a bug or open detail.
+Counts (114 rows, by first tag): 🟢 53 · 🟦 42 · 🟡 13 · 🔴 3 · ⛔ 3. Row 65 (area control) had a flag-button overlap, now fixed on dev3. A row can carry a second tag for a bug or open detail.
 
 ## 1. Platform and releases
 
@@ -212,8 +218,9 @@ Counts (108 rows, by first tag): 🟢 53 · 🟦 36 · 🟡 13 · 🔴 3 · ⛔ 
 - `xpToNext = floor(100 * max(1, level)^1.15)`, several level-ups from one reward, level cap 100. Attunement gives +15% XP on a matching pillar.
 - **Where:** `engine.js`.
 
-### 12. Shadow Self gates 🟢 live
+### 12. Shadow Self gates 🟢 live; 🟦 being replaced by Mirror Duels (111)
 - At levels 10/25/40/60/80/100 level-ups pause at an uncleared gate, XP past it is banked, and beating your Shadow (a mirror fight) releases it. Nothing is lost.
+- 🟦 **Plan change (Ko, Jan 1, 2027):** the shadow-self battles at levels 25, 50 and 75 are being replaced by Mirror Duels (111). The currently documented and implemented Shadow Self gates are at levels 10/25/40/60/80/100, not 25/50/75; the other existing gates are unchanged by this plan. This is a plan only: the current game still has Shadow Self. Keep saved progress and banked XP; nothing is lost. The duel starts only when the player taps.
 - **Note:** the October checklist also lists "Shadow Self nemesis" as "stays out". The gate version is in the game; the punitive nemesis idea stays out.
 - **Where:** `battle.js`, `SHADOW-SPEC.md`.
 
@@ -307,6 +314,7 @@ Counts (108 rows, by first tag): 🟢 53 · 🟦 36 · 🟡 13 · 🔴 3 · ⛔ 
 
 ### 33. Acts 2 to 4, finale, after level 100 🟦
 - Act 1 levels 1 to 24, Act 2 25 to 49, Act 3 50 to 74, Act 4 75 and up, finale in the player's real surroundings in 3D. Both lanes written to level 100, then a harder replayable continuation. Main quests spread over real places, about 50 km of travel in total.
+- 🟦 At the act milestones (levels 25, 50 and 75), the shadow-self battles are being replaced by Mirror Duels (111) (Ko, Jan 1, 2027). The duel starts only when the player taps.
 
 ### 34. Login spawn choice 🟦
 - On login: continue where you left off, random spot on the map, random teleporter in your region, or anywhere in the world. Needs logins (81).
@@ -521,6 +529,36 @@ Counts (108 rows, by first tag): 🟢 53 · 🟦 36 · 🟡 13 · 🔴 3 · ⛔ 
 - Each unlocked attack visually and physically shows in combat and the world, and the player can actually use it, so gaining it feels like a brand-new dopamine rush.
 - Builds on 9 (skill tree today) and 10 (branching skill tree and reworked moves).
 
+### 109. Library Spellbooks and Forbidden Tomes 🟦
+- Ko approved (Jan 1, 2027), from the Dec 26 brainstorm. Public libraries lend a 24-hour spellbook that gives a temporary bonus skill. Good-life players get helpful guardian charms; Bad-life players steal chaotic forbidden tomes from the restricted shelf before a grumpy phantom librarian notices.
+- Mini-game: steal the book or pick a book. Choosing a book is a quest choice with a good/evil karma change.
+- Needs accurate animations and its own fun little mini-game (Ko, Jan 1, 2027).
+
+### 110. Transit Caravan Stops 🟦
+- Ko approved (Jan 1, 2027), from the Dec 26 brainstorm. Real public bus stops and train stations become caravan stops themed to each overlay, like a rickety mule wagon in the broken village, a vine gondola in jungle city or a dogsled post in the Alps. Players fast-travel between stops they have discovered, with a surprise road encounter along the way.
+- Any battle from a road encounter starts only when the player taps. Every quest choice carries a good/evil karma change.
+- Needs accurate animations and its own fun little mini-game (Ko, Jan 1, 2027).
+
+### 111. Mirror Duels (replacing shadow-self battles) 🟦
+- Ko approved (Jan 1, 2027), from the Dec 26 brainstorm. Replaces the level 25, 50 and 75 shadow-self battles (Ko, Jan 1, 2027; see 12). At each act milestone (levels 25, 50 and 75), a glowing mirror portal opens at a nearby public fountain or plaza. The player duels their opposite-morality twin: a haloed hero if the player is Bad, or a horned menace if the player is Good.
+- Reward: a unique title and a cosmetic aura. The battle starts only when the player taps. Keep turn-based mode as an option; nothing is lost on defeat. Every quest choice carries a good/evil karma change.
+- Needs accurate animations and its own fun little mini-game (Ko, Jan 1, 2027).
+
+### 112. Escort quests 🟦 (🟡 any new loot drops wait on loot unfreeze)
+- Ko approved (Jan 1, 2027), from the Jan 1 brainstorm. One merged escort feature. An escort follows the player about 1 km between two public spots, like a park and a library, and makes funny comments about the landmarks along the way (text only, no voice-overs). The escort can be a lost little ghost or baby dragon; a baby version of a companion pet, which the player unlocks for free in-game by finishing the quest; or a mini Stalker.
+- Returning the mini Stalker to its Stalker leads to a Stalker battle; on arrival, the player taps to begin. All 30 Stalkers stay. Rewards depend on whether the player was kind to the escort (good karma) or used it as bait (evil karma). Every quest choice carries a good/evil karma change. 🟡 If any reward adds new loot drops, that part waits until Ko unfreezes loot.
+- Needs accurate animations and its own fun little mini-game (Ko, Jan 1, 2027).
+
+### 113. Walk-forged weapons with rune level-ups 🟦 (🟡 any new loot drops wait on loot unfreeze)
+- Ko approved (Jan 1, 2027), from the Jan 1 brainstorm. A weapon grows with the real distance the player carries it, gaining visible glowing rune levels every few kilometres. At 10 km the player can engrave a name on it, so a rusty starter weapon becomes a legendary blade.
+- This is gear progression built on weapon growth and runes (15). Earned levels and runes are never lost. Every quest choice carries a good/evil karma change. 🟡 If any part adds new loot drops, that part waits until Ko unfreezes loot.
+- Needs accurate animations and its own fun little mini-game (Ko, Jan 1, 2027).
+
+### 114. Monster hockey 🟦 (🟡 bonus gold waits on loot unfreeze)
+- Ko approved (Jan 1, 2027), from the Jan 1 brainstorm. A quick arcade hockey mini-game at real public outdoor rinks and sports fields. The opposing team can be cheating goblins or any of the game's current monsters, themed to each overlay.
+- Good-life players win fair (good karma); Bad-life players can trip the goalie for bonus gold (evil karma). Every quest choice carries a good/evil karma change. 🟡 The bonus gold waits until Ko unfreezes loot.
+- Needs accurate animations and its own fun little mini-game (Ko, Jan 1, 2027).
+
 ## 14. Pets and mounts
 
 ### 73. 50 familiar pets 🟦
@@ -632,6 +670,7 @@ Other suggestions on the story map, not decided: safety rules for real places, q
 | Dec 24 | Live site updated to match dev3 (PRs #20 to #33). Live multiplayer starts on Supabase Realtime instead of waiting for Render. Email sign-in and cloud saves are on dev3. Known bug: a second loot popup opens right after Keep. Work paused at 70% weekly usage. |
 | Dec 25 | Ko approved all three Dec 25 brainstorm ideas: Overlay Bridge Trolls (101), Talking Gear (102), Traveler Blessing Stones and Prank Capsules (103). The loot and gold parts of 101 and 103 wait until the loot freeze ends. |
 | Dec 25, 6:31 PM | Top priority next: implement the story even without voices, text only (104), plus four upgrades: more visible loot chests in third person (105), third-person light beams from loot (goldish) and hordes (purple/reddish), slightly taller than the houses (106), true hordes with much larger numbers (107), and a skill tree overhaul with more options and usable unlockable attacks for every player that show visually and physically (108). Plans only so far; loot stays frozen. |
+| Jan 1, 2027 | Ko approved six ideas from Dec 26 and Jan 1: Library Spellbooks and Forbidden Tomes with a steal-the-book or pick-a-book mini-game (109); Transit Caravan Stops (110); Mirror Duels replacing the level 25/50/75 shadow-self battles (111); merged Escort quests with ghosts or baby dragons, free baby companion pets, and mini Stalkers that lead to a tapped Stalker battle (112); Walk-forged weapons with rune level-ups (113); Monster hockey against goblins or any current monsters (114). Ko asked for accurate animations and a fun little mini-game for every one. Loot and new bonus gold stay frozen. Battles start only on a tap. |
 
 ## Not confirmed
 
