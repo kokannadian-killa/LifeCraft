@@ -20,35 +20,50 @@ const TREES = {
     { id: "n2", pillar: "Mind", name: "Grave Sense", text: "Name what you avoid.", cost: 1, prerequisites: ["n1"] },
     { id: "n3", pillar: "Skills", name: "Bone Ledger", text: "Write the debt down.", cost: 2, prerequisites: ["n2"], move: "Wail" },
     { id: "n4", pillar: "Mind", name: "Last Rite", text: "Close one loop first.", cost: 2, prerequisites: ["n3"] },
-    { id: "n5", pillar: "Skills", name: "Marrow", text: "Keep the hardest promise.", cost: 3, prerequisites: ["n4"], move: "Dirge" }
+    { id: "n5", pillar: "Skills", name: "Marrow", text: "Keep the hardest promise.", cost: 3, prerequisites: ["n4"], move: "Dirge" },
+    { id: "n6", pillar: "Body", name: "Bone Spear", text: "Drive one clean point through the noise.", cost: 2, prerequisites: ["n2"], move: "Bone Spear", mult: 2.2, every: 2 },
+    { id: "n7", pillar: "Mind", name: "Grave Chill", text: "Let the cold do the waiting for you.", cost: 2, prerequisites: ["n3"], move: "Grave Chill", mult: 2.4, every: 3 },
+    { id: "n8", pillar: "Skills", name: "Soul Rend", text: "Tear the last thread and keep walking.", cost: 3, prerequisites: ["n5"], move: "Soul Rend", mult: 3.1, every: 4 }
   ],
   Sorcerer: [
     { id: "s1", pillar: "Mind", name: "Spark", text: "Begin before you are ready.", cost: 1 },
     { id: "s2", pillar: "Mind", name: "Channel", text: "Hold one thread.", cost: 1, prerequisites: ["s1"] },
     { id: "s3", pillar: "Skills", name: "Storm", text: "Finish the hard part.", cost: 2, prerequisites: ["s2"], move: "Fork" },
     { id: "s4", pillar: "Mind", name: "Still Eye", text: "Return after a break.", cost: 2, prerequisites: ["s3"] },
-    { id: "s5", pillar: "Skills", name: "Crown", text: "Teach the thread to someone.", cost: 3, prerequisites: ["s4"], move: "Nova" }
+    { id: "s5", pillar: "Skills", name: "Crown", text: "Teach the thread to someone.", cost: 3, prerequisites: ["s4"], move: "Nova" },
+    { id: "s6", pillar: "Mind", name: "Ember Dart", text: "A small heat, thrown true.", cost: 2, prerequisites: ["s2"], move: "Ember Dart", mult: 2.2, every: 2 },
+    { id: "s7", pillar: "Skills", name: "Frost Bind", text: "Hold the storm still for one breath.", cost: 2, prerequisites: ["s3"], move: "Frost Bind", mult: 2.4, every: 3 },
+    { id: "s8", pillar: "Mind", name: "Arc Storm", text: "Let the sky finish the sentence.", cost: 3, prerequisites: ["s5"], move: "Arc Storm", mult: 3.1, every: 4 }
   ],
   Assassin: [
     { id: "a1", pillar: "Body", name: "Quiet Step", text: "Remove one distraction.", cost: 1 },
     { id: "a2", pillar: "Skills", name: "Clean Cut", text: "The smallest whole version.", cost: 1, prerequisites: ["a1"] },
     { id: "a3", pillar: "Skills", name: "Vanish", text: "Leave it findable.", cost: 2, prerequisites: ["a2"], move: "Feint" },
     { id: "a4", pillar: "Body", name: "No Trace", text: "Clear the desk.", cost: 2, prerequisites: ["a3"] },
-    { id: "a5", pillar: "Skills", name: "Shadow", text: "Do it without announcing it.", cost: 3, prerequisites: ["a4"], move: "Guillotine" }
+    { id: "a5", pillar: "Skills", name: "Shadow", text: "Do it without announcing it.", cost: 3, prerequisites: ["a4"], move: "Guillotine" },
+    { id: "a6", pillar: "Skills", name: "Twin Fang", text: "Two small cuts, one decision.", cost: 2, prerequisites: ["a2"], move: "Twin Fang", mult: 2.2, every: 2 },
+    { id: "a7", pillar: "Body", name: "Smoke Step", text: "Leave the room before the echo.", cost: 2, prerequisites: ["a3"], move: "Smoke Step", mult: 2.4, every: 3 },
+    { id: "a8", pillar: "Skills", name: "Heartseeker", text: "The quietest blow is the last one.", cost: 3, prerequisites: ["a5"], move: "Heartseeker", mult: 3.1, every: 4 }
   ],
   Barbarian: [
     { id: "b1", pillar: "Body", name: "First Swing", text: "Move before you plan.", cost: 1 },
     { id: "b2", pillar: "Body", name: "Second Wind", text: "Rest, then return.", cost: 1, prerequisites: ["b1"] },
     { id: "b3", pillar: "Skills", name: "Cleave", text: "Finish the ugly version.", cost: 2, prerequisites: ["b2"], move: "Roar" },
     { id: "b4", pillar: "Body", name: "Hold Ground", text: "One minute longer.", cost: 2, prerequisites: ["b3"] },
-    { id: "b5", pillar: "Skills", name: "Warbrand", text: "Bring someone with you.", cost: 3, prerequisites: ["b4"], move: "Quake" }
+    { id: "b5", pillar: "Skills", name: "Warbrand", text: "Bring someone with you.", cost: 3, prerequisites: ["b4"], move: "Quake" },
+    { id: "b6", pillar: "Body", name: "Skullcrush", text: "Put the weight where it counts.", cost: 2, prerequisites: ["b2"], move: "Skullcrush", mult: 2.2, every: 2 },
+    { id: "b7", pillar: "Body", name: "Blood Howl", text: "Shout once, then keep swinging.", cost: 2, prerequisites: ["b3"], move: "Blood Howl", mult: 2.4, every: 3 },
+    { id: "b8", pillar: "Skills", name: "Rampage", text: "The ugly version, finished in a rush.", cost: 3, prerequisites: ["b5"], move: "Rampage", mult: 3.1, every: 4 }
   ],
   "Holy Knight": [
     { id: "k1", pillar: "Connect", name: "Oath", text: "Name who this is for.", cost: 1 },
     { id: "k2", pillar: "Connect", name: "Shield", text: "Protect one hour.", cost: 1, prerequisites: ["k1"] },
     { id: "k3", pillar: "Mind", name: "Dawn", text: "Start with the promise kept.", cost: 2, prerequisites: ["k2"], move: "Smite" },
     { id: "k4", pillar: "Connect", name: "Vigil", text: "Check on the person.", cost: 2, prerequisites: ["k3"] },
-    { id: "k5", pillar: "Connect", name: "Bastion", text: "Keep the hour for them again.", cost: 3, prerequisites: ["k4"], move: "Judgment" }
+    { id: "k5", pillar: "Connect", name: "Bastion", text: "Keep the hour for them again.", cost: 3, prerequisites: ["k4"], move: "Judgment" },
+    { id: "k6", pillar: "Connect", name: "Radiant Blow", text: "A bright strike for the hour you kept.", cost: 2, prerequisites: ["k2"], move: "Radiant Blow", mult: 2.2, every: 2 },
+    { id: "k7", pillar: "Mind", name: "Aegis Slam", text: "The shield becomes the answer.", cost: 2, prerequisites: ["k3"], move: "Aegis Slam", mult: 2.4, every: 3 },
+    { id: "k8", pillar: "Connect", name: "Consecrate", text: "Hold the ground for someone else.", cost: 3, prerequisites: ["k5"], move: "Consecrate", mult: 3.1, every: 4 }
   ]
 };
 const SKILLS = Object.values(TREES).flat();
@@ -3229,24 +3244,26 @@ function spellBook() {
   const icon = icons[state.className] || "assets/rune-star-sm.webp";
   const rows = moves.map((sk) => {
     const on = state.skills.includes(sk.id);
-    return `<li class="${on ? "on" : ""}"><img src="${icon}" alt=""><b>${sk.move}</b><small>${on ? "Ready" : "Locked"}</small><span>${sk.text}</span></li>`;
+    return `<li class="${on ? "on" : ""}"><img src="${sk.icon || icon}" alt=""><b>${sk.move}</b><small>${on ? "Ready" : "Locked"}</small><span>${sk.text}</span></li>`;
   }).join("");
-  return `<aside class="spellbook"><div class="eyebrow">SPELL BOOK</div><h3>${esc(state.className || "Path")} moves</h3><ul>${rows}</ul><p class="note">A move replaces the base strike once the stone is kept. A miss never closes it.</p></aside>`;
+  return `<aside class="spellbook"><div class="eyebrow">SPELL BOOK</div><h3>${esc(state.className || "Path")} moves</h3><ul>${rows}</ul><p class="note">Each kept attack appears as its own button in battle. A miss never closes a stone.</p></aside>`;
 }
 
 function viewSkills() {
   const tree = classTree();
   const layouts = {
-    Necromancer: { n1:[18,70], n2:[32,48], n3:[46,62], n4:[60,38], n5:[78,52] },
-    Sorcerer: { s1:[20,55], s2:[38,30], s3:[52,58], s4:[68,36], s5:[82,50] },
-    Assassin: { a1:[16,40], a2:[34,62], a3:[50,34], a4:[66,58], a5:[80,40] },
-    Barbarian: { b1:[18,62], b2:[34,44], b3:[48,66], b4:[62,40], b5:[78,58] },
-    "Holy Knight": { k1:[18,48], k2:[34,66], k3:[50,42], k4:[66,60], k5:[80,46] }
+    Necromancer: { n1:[12,72], n2:[26,48], n3:[40,68], n4:[54,42], n5:[68,58], n6:[26,20], n7:[46,18], n8:[86,38] },
+    Sorcerer: { s1:[12,58], s2:[28,28], s3:[42,60], s4:[58,34], s5:[72,54], s6:[28,78], s7:[50,78], s8:[88,40] },
+    Assassin: { a1:[12,40], a2:[28,64], a3:[42,32], a4:[58,60], a5:[72,38], a6:[28,18], a7:[50,16], a8:[88,52] },
+    Barbarian: { b1:[12,64], b2:[28,42], b3:[42,68], b4:[58,38], b5:[72,58], b6:[28,16], b7:[50,18], b8:[88,42] },
+    "Holy Knight": { k1:[12,48], k2:[28,68], k3:[42,36], k4:[58,62], k5:[72,42], k6:[28,18], k7:[50,16], k8:[88,56] }
   };
-  const pos = layouts[state.className] || Object.fromEntries(tree.map((sk, i) => [sk.id, [16 + i * 16, 40 + (i % 2) * 20]]));
-  const runes = { n1:"assets/rune-light-sm.webp", n2:"assets/rune-sight-sm.webp", n3:"assets/rune-will-sm.webp", n4:"assets/rune-star-sm.webp", n5:"assets/rune-roots-sm.webp", s1:"assets/rune-light-sm.webp", s2:"assets/rune-sight-sm.webp", s3:"assets/rune-will-sm.webp", s4:"assets/rune-star-sm.webp", s5:"assets/rune-hand-sm.webp", a1:"assets/rune-hand-sm.webp", a2:"assets/rune-will-sm.webp", a3:"assets/rune-sight-sm.webp", a4:"assets/rune-roots-sm.webp", a5:"assets/rune-star-sm.webp", b1:"assets/rune-roots-sm.webp", b2:"assets/rune-hand-sm.webp", b3:"assets/rune-will-sm.webp", b4:"assets/rune-star-sm.webp", b5:"assets/rune-light-sm.webp", k1:"assets/rune-hand-sm.webp", k2:"assets/rune-light-sm.webp", k3:"assets/rune-sight-sm.webp", k4:"assets/rune-star-sm.webp", k5:"assets/rune-will-sm.webp" };
-  const links = tree.slice(1).map((sk, i) => [tree[i].id, sk.id]);
+  const pos = layouts[state.className] || Object.fromEntries(tree.map((sk, i) => [sk.id, [16 + i * 10, 40 + (i % 2) * 20]]));
+  const runes = { n1:"assets/rune-light-sm.webp", n2:"assets/rune-sight-sm.webp", n3:"assets/rune-will-sm.webp", n4:"assets/rune-star-sm.webp", n5:"assets/rune-roots-sm.webp", n6:"assets/rune-sight-sm.webp", n7:"assets/rune-star-sm.webp", n8:"assets/rune-will-sm.webp", s1:"assets/rune-light-sm.webp", s2:"assets/rune-sight-sm.webp", s3:"assets/rune-will-sm.webp", s4:"assets/rune-star-sm.webp", s5:"assets/rune-hand-sm.webp", s6:"assets/rune-light-sm.webp", s7:"assets/rune-sight-sm.webp", s8:"assets/rune-star-sm.webp", a1:"assets/rune-hand-sm.webp", a2:"assets/rune-will-sm.webp", a3:"assets/rune-sight-sm.webp", a4:"assets/rune-roots-sm.webp", a5:"assets/rune-star-sm.webp", a6:"assets/rune-will-sm.webp", a7:"assets/rune-sight-sm.webp", a8:"assets/rune-star-sm.webp", b1:"assets/rune-roots-sm.webp", b2:"assets/rune-hand-sm.webp", b3:"assets/rune-will-sm.webp", b4:"assets/rune-star-sm.webp", b5:"assets/rune-light-sm.webp", b6:"assets/rune-roots-sm.webp", b7:"assets/rune-hand-sm.webp", b8:"assets/rune-will-sm.webp", k1:"assets/rune-hand-sm.webp", k2:"assets/rune-light-sm.webp", k3:"assets/rune-sight-sm.webp", k4:"assets/rune-star-sm.webp", k5:"assets/rune-will-sm.webp", k6:"assets/rune-light-sm.webp", k7:"assets/rune-hand-sm.webp", k8:"assets/rune-star-sm.webp" };
+  const links = [];
+  for (const sk of tree) for (const p of sk.prerequisites || []) links.push([p, sk.id]);
   const line = ([a, b]) => {
+    if (!pos[a] || !pos[b]) return "";
     const [x1, y1] = pos[a];
     const [x2, y2] = pos[b];
     const live = state.skills.includes(a) && state.skills.includes(b);
@@ -3259,12 +3276,12 @@ function viewSkills() {
       <div><div class="eyebrow">SOUL CONSTELLATION</div><h2>The stones remember.</h2></div>
       <div class="talent-orb"><b>${state.talents}</b><small>talents</small></div>
     </header>
-    <div class="sky">
+    <div class="sky" style="height:640px">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none">${links.map(line).join("")}</svg>
-      ${tree.map((s) => {
+      ${tree.map((s, i) => {
         const on = state.skills.includes(s.id);
-        const [x, y] = pos[s.id];
-        return `<button class="rune ${on ? "on" : ""}" style="left:${x}%;top:${y}%" data-act="skill" data-id="${s.id}"><img src="${runes[s.id]}" alt=""><span class="plate"><strong>${s.name}</strong><small>${on ? "Kept" : s.cost + " TP"}</small></span></button>`;
+        const [x, y] = pos[s.id] || [18 + (i % 5) * 16, 30 + Math.floor(i / 5) * 28];
+        return `<button class="rune ${on ? "on" : ""}" style="left:${x}%;top:${y}%" data-act="skill" data-id="${s.id}" title="${esc(s.text)}"><img src="${runes[s.id] || "assets/rune-star-sm.webp"}" alt=""><span class="plate"><strong>${s.name}</strong><small>${on ? (s.move || "Kept") : s.cost + " TP"}</small></span></button>`;
       }).join("")}
     </div>
     <p class="tree-note">An awakened stone never goes dark. Missing a day does not close a path.</p>
@@ -3541,7 +3558,7 @@ function onClick(e) {
   if (act === "field-cache") { if (!state.toured) { toast("A real cache pays. This touch only shows the motion."); return advanceTour("lens"); } openFieldCache(id); }
   if (act === "strike") strike();
   if (act === "guard") guardTurn();
-  if (act === "special") specialTurn();
+  if (act === "special") specialTurn(id);
   if (act === "potion") potionTurn(id);
   if (act === "leave-battle") { battle = null; window.LifeCraftSound && window.LifeCraftSound.music("hub"); document.getElementById("modal").hidden = true; toast("You leave. Nothing is lost."); }
   if (act === "join-guild") { burst(b, "red"); if (!state.toured) setTimeout(() => advanceTour("join"), 200);
@@ -3727,6 +3744,7 @@ function onClick(e) {
     state = { ...state, ...result.updatedUser };
     save();
     chime();
+    toast(skill.move ? (skill.move + " unlocked. It is ready in battle.") : (skill.name + " kept."));
   }
   if (act === "rename") {
     const value = document.getElementById("pname").value.trim().slice(0, 24);

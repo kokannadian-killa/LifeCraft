@@ -72,7 +72,7 @@
 
     if (action === "strike" || action === "special") {
       let hit = (C.strikeBase + b.pl * C.strikePerLvl + Math.floor(rng() * C.strikeRand)) * (1 + b.skills * C.strikePerSkill);
-      if (action === "special") { hit *= C.specialMult; b.cd = C.specialEvery + (T && T.id === "hush" ? T.cdAdd : 0); }
+      if (action === "special") { hit *= (b.skillMult > 0 ? b.skillMult : C.specialMult); b.cd = (b.skillEvery > 0 ? b.skillEvery : C.specialEvery) + (T && T.id === "hush" ? T.cdAdd : 0); }
       if (b.focus) { hit *= C.guardFocus; b.focus = false; }
       if (b.fury > 0) { hit *= C.furyMult; b.fury--; }
       if (rng() < C.critChance + ((b.gear && b.gear.crit) || 0)) { hit *= 1.5; crit = true; }
