@@ -13,9 +13,11 @@ import { manifest as spriteManifest, hordeCreature, makeBillboard, setDemo, spri
 export const CFG = {
   chestRange: 50, cacheRange: 50, cacheRevealedRange: 50, ravenFeedRange: 30, ravenScoutRange: 60, scoutRadius: 250,
   cacheSpotRange: 25,  // an unrevealed loot cache stays subtle; inside this range a rune pulse shows
-  hordeNear: 110, hordeAnimated: 3, maxCreatures: 3, chestDraw: 140, ravenDraw: 230,
+  hordeNear: 110, hordeAnimated: 3, maxCreatures: 3, chestDraw: 155, ravenDraw: 230, // 105: slightly wider 3D chest draw (loot range stays 50 m)
   rarity: { common: 0x9c9890, uncommon: 0x9c9890, rare: 0x2f6bff, epic: 0x9b4dff, legendary: 0xffb020 }, // r8 (Ko): grey, blue, purple, gold
-  beamH: { common: 5, uncommon: 5, rare: 8, epic: 11, legendary: 15 }, beamW: { common: 0.9, uncommon: 0.9, rare: 1.1, epic: 1.3, legendary: 1.6 },
+  // 106: loot beams goldish and slightly taller than houses (walls ~5–9 m + roof); hordes purple/red ~22 m
+  beamH: { common: 18, uncommon: 18, rare: 20, epic: 23, legendary: 26 }, beamW: { common: 1.15, uncommon: 1.15, rare: 1.35, epic: 1.55, legendary: 1.85 },
+  cacheBeamH: 18, hordeBeamH: 22, lootGold: 0xf5c84c, lootGoldHi: 0xffda6a, cacheGold: 0xf2c44a, hordeBeam: 0xc93b7e,
   glintSpeed: { common: 0.28, uncommon: 0.28, rare: 0.4, epic: 0.52, legendary: 0.7 }
 };
 const FACE = Math.PI / 2; // Y-up glTF models face +Z, which is -y in our Z-up scene
@@ -152,8 +154,8 @@ function buildChest(o, cache) {
   const S = shared(), g = new THREE.Group(); let lid = null, lidPivot = new THREE.Group(), sp = null;
   const m = F.models.chest, sdef = peek("chests", cache ? "loot_cache" : CHEST_ART[o.rarity] || "chest_common", () => { patchChestView(o, cache); });
   if (sdef) { // ArtBot 2.5D chest / loot cache (closed -> opening -> open + loot_burst; cache hidden -> found -> found_loop -> sealing)
-    // Lily r7b: ~1.1× the old on-map size (cache 0.85→0.95, common 1.0→1.1, epic 1.1→1.2); manifest height_m is 0.5/0.6.
-    const want = cache ? 0.95 : (o.rarity === "epic" || o.rarity === "legendary" ? 1.2 : 1.1);
+    // 105: larger 3D chests/caches so they read in third person (visual only).
+    const want = cache ? 1.35 : (o.rarity === "epic" || o.rarity === "legendary" ? 1.7 : 1.55);
     sp = makeBillboard(sdef, { i: o.seed * 10, heightScale: want / (sdef.height || 0.6), faceMirror: true, puppet: { bob: 0 } }); sp.face = o.seed * 6.28;
     sp.play(cache ? "hidden" : "closed"); g.add(sp.node);
   } else if (m) {
@@ -166,14 +168,16 @@ function buildChest(o, cache) {
   } else {
     g.add(new THREE.Mesh(S.box, S.wood)); lid = new THREE.Mesh(S.lid, S.iron); lidPivot.position.set(0, 0.3, 0.5); lid.position.set(0, -0.3, -0.5); lidPivot.add(lid); g.add(lidPivot);
   }
+  if (!sp) g.scale.setScalar(cache ? 0.88 : 1.45); // 105: GLB / procedural fallback also larger in third person
   if (cache && !sp) {
-    // loot caches: smaller, darker, half sunk in the earth and tilted, only a faint pulse when close
-    g.scale.setScalar(0.62); g.position.z = -0.16; g.rotation.x = 0.18; g.rotation.y = (o.seed - 0.5) * 0.5;
+    // loot caches: still half sunk in the earth and tilted, only a faint pulse when close
+    g.position.z = -0.16; g.rotation.x = 0.18; g.rotation.y = (o.seed - 0.5) * 0.5;
     g.traverse((n) => { if (n.isMesh) { n.material = darkMat(n.material); } });
   }
   const col = cache ? 0x7a0c18 : (CFG.rarity[o.rarity] || CFG.rarity.common);
-  const glow = new THREE.Mesh(S.disc, glowMat(col)); glow.scale.setScalar(cache ? 1.4 : 2.4); glow.position.z = 0.04; glow.renderOrder = 2;
-  const pillar = new THREE.Mesh(S.pillarGeo, pillarMat(col, cache ? 0.3 : CFG.glintSpeed[o.rarity] || 0.3)); pillar.scale.set(cache ? 0.7 : CFG.beamW[o.rarity] || 1.1, cache ? 0.7 : CFG.beamW[o.rarity] || 1.1, cache ? 6 : CFG.beamH[o.rarity] || 5); pillar.visible = !cache; pillar.renderOrder = 2;
+  const beamCol = cache ? CFG.cacheGold : ((o.rarity === "epic" || o.rarity === "legendary") ? CFG.lootGoldHi : CFG.lootGold); // 105/106: goldish rim + beam
+  const glow = new THREE.Mesh(S.disc, glowMat(beamCol)); glow.scale.setScalar(cache ? 2.2 : 3.4); glow.position.z = 0.04; glow.renderOrder = 2;
+  const pillar = new THREE.Mesh(S.pillarGeo, pillarMat(beamCol, cache ? 0.3 : CFG.glintSpeed[o.rarity] || 0.3)); pillar.scale.set(cache ? 0.95 : CFG.beamW[o.rarity] || 1.15, cache ? 0.95 : CFG.beamW[o.rarity] || 1.15, cache ? CFG.cacheBeamH : CFG.beamH[o.rarity] || 18); pillar.visible = !cache; pillar.renderOrder = 2;
   g.userData.s0 = g.scale.x;
   const root = new THREE.Group(); root.add(g, glow, pillar);
   root.rotation.z = o.seed * Math.PI * 2;
@@ -215,16 +219,16 @@ function animateBox(o, cache) {
   if (cache) {
     const rev = F.revealed.has(o.id);
     v.pillar.visible = rev; v.glow.visible = rev || d < CFG.cacheSpotRange;
-    v.glow.material.opacity = rev ? 0.8 : d < CFG.cacheSpotRange ? 0.3 + 0.28 * Math.max(0, Math.sin(t * 3.4 + o.seed * 9)) ** 2 : 0; // rune pulse when close
-    if (rev) v.pillar.scale.z = 6 + Math.sin(t * 3) * 0.6;
+    v.glow.material.opacity = rev ? 0.92 : d < CFG.cacheSpotRange ? 0.38 + 0.32 * Math.max(0, Math.sin(t * 3.4 + o.seed * 9)) ** 2 : 0; // rune pulse when close
+    if (rev) v.pillar.scale.z = CFG.cacheBeamH + Math.sin(t * 3) * 0.8;
   } else {
-    v.glow.material.opacity = 0.55 + 0.2 * Math.sin(t * 3 + o.seed * 7);
+    v.glow.material.opacity = 0.78 + 0.18 * Math.sin(t * 3 + o.seed * 7);
     v.body.position.z = 0.04 * Math.sin(t * 1.6 + o.seed * 5) + 0.04;
     if (!op) { // r8 beam pulse (heartbeat for epic / legendary) + a flare when the radar ping ring sweeps past
-      const H = CFG.beamH[o.rarity] || 5, W = CFG.beamW[o.rarity] || 1, hb = o.rarity === "legendary" || o.rarity === "epic" ? Math.pow(Math.max(0, Math.sin(t * 2.4 + o.seed * 6)), 12) : 0;
+      const H = CFG.beamH[o.rarity] || 18, W = CFG.beamW[o.rarity] || 1.15, hb = o.rarity === "legendary" || o.rarity === "epic" ? Math.pow(Math.max(0, Math.sin(t * 2.4 + o.seed * 6)), 12) : 0;
       const pg = F.ping, fl = pg ? Math.max(0, 1 - Math.abs((performance.now() - pg.t0) / 1000 * pg.v - Math.hypot(o.x - pg.x, o.y - pg.y)) / 6) : 0;
       v.pillar.scale.set(W * (1 + 0.07 * Math.sin(t * 3.1 + o.seed * 4) + 0.35 * hb + 0.6 * fl), W * (1 + 0.07 * Math.sin(t * 3.1 + o.seed * 4) + 0.35 * hb + 0.6 * fl), H * (1 + 0.05 * Math.sin(t * 2.2 + o.seed * 6) + 0.25 * fl));
-      v.glow.scale.setScalar(2.4 * (1 + 0.25 * hb + 0.5 * fl));
+      v.glow.scale.setScalar(3.4 * (1 + 0.25 * hb + 0.5 * fl));
     }
   }
   if (v.sp) { // sprite chest: clip state machine; glow/pillar as before
@@ -241,7 +245,7 @@ function animateBox(o, cache) {
     if (!v.sp) v.lidPivot.rotation.x = -ease(Math.min(1, k * 1.4)) * 1.9;  // lid swings back on the hinge
     if (cache) { v.body.position.z = -0.16 + 0.22 * ease(Math.min(1, k * 2)); v.body.rotation.x = 0.18 * (1 - k); }
     v.body.rotation.z = Math.sin(k * 40) * 0.05 * (1 - k);         // rattle
-    v.pillar.visible = true; v.pillar.scale.z = 3 + 10 * ease(k); v.glow.scale.setScalar((cache ? 1.4 : 2.4) * (1 + 1.5 * k));
+    v.pillar.visible = true; v.pillar.scale.z = (cache ? CFG.cacheBeamH : (CFG.beamH[o.rarity] || 18)) * (0.35 + 0.85 * ease(k)); v.glow.scale.setScalar((cache ? 2.2 : 3.4) * (1 + 1.5 * k));
     if (!op.burst && k > 0.35) { op.burst = burst(o.x, o.y, 0.7, op.col, 70); fxSprite("loot_sparkle", o.x, o.y, 0.2, 1.6); sparks(o.x, o.y, o.rarity === "legendary" ? 0xffe08a : 0xffc070, cache ? 24 : 40); try { JU.chestBurst(o, op.col); } catch (e) {} }
     if (op.burst) { const kb = Math.min(1, (k - 0.35) / 0.3), c1 = kb - 1, eb = 1 + 2.7 * c1 * c1 * c1 + 1.7 * c1 * c1, w = Math.sin(kb * Math.PI), b0 = v.body.userData.s0; v.body.scale.set(b0 * (1.1 - 0.1 * eb - 0.08 * w), b0 * (1.1 - 0.1 * eb - 0.08 * w), b0 * (0.86 + 0.14 * eb + 0.18 * w)); } // squash -> stretch pop
     if (k >= 1 && !op.done) { op.done = true; op.finish(); }
@@ -378,13 +382,16 @@ function syncHordes(list) {
       const root = new THREE.Group(), S = shared();
       if (F.models.camp) { const c = cloneModel(F.models.camp); c.position.set(-3.2, 2.4, 0); c.rotation.z = hashId(id) * 6.28; root.add(c); }
       const aura = new THREE.Mesh(S.disc, glowMat(0x9a0a10)); aura.scale.setScalar(7); aura.position.z = 0.05; root.add(aura);
+      // 106: cheap 3rd-person horde beam (shared pillarGeo + pillarMat, additive, unfogged); lives on root so freeTree cleans it
+      const beam = new THREE.Mesh(S.pillarGeo, pillarMat(CFG.hordeBeam, 0.32)); beam.scale.set(1.2, 1.2, CFG.hordeBeamH); beam.renderOrder = 2; root.add(beam);
       crs.forEach((c, i) => { c.node.position.set((i - (crs.length - 1) / 2) * 1.3, -Math.abs(i - 1) * 0.9, 0); root.add(c.node); });
-      o = { id, kind: h.kind, root, crs, aura, key: "horde:" + id };
+      o = { id, kind: h.kind, root, crs, aura, beam, key: "horde:" + id };
       R.world.add(root); F.hordes.set(id, o);
     }
     o.x = x; o.y = y; o.d = d; o.root.position.set(x, y, 0);
     o.root.rotation.z = Math.atan2(me[1] - y, me[0] - x) + FACE; // the rank faces the player
     o.aura.material.opacity = 0.35 + 0.15 * Math.sin(F.t * 2 + hashId(id) * 6);
+    if (o.beam) o.beam.scale.z = CFG.hordeBeamH * (1 + 0.04 * Math.sin(F.t * 2.1 + hashId(id) * 5));
     F.owned.add(o.key);
   }
   for (const [id, o] of F.hordes) if (!seen.has(id)) { R.world.remove(o.root); o.crs.forEach((c) => c.release && c.release()); freeTree(o.root, shared()); F.hordes.delete(id); }
