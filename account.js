@@ -9,6 +9,7 @@
   var KEY_ = CFG.key || "sb_publishable_NTUgy043Q03sb5EwxJHS_A_aDX7MPPT";
   var GOOGLE = CFG.google === true;            // stays hidden until Ko supplies a Google OAuth client
   var EMAIL_LINKS = CFG.emailLinks === true;   // magic-link sign-in; needs a mail sender that reaches players
+  var AUTH_ENABLED = CFG.enabled === true;     // degrades to "Sign-in coming soon" until Supabase auth (email + autoconfirm) is active
   var SESSION = "lifecraft.account.session";
   var META = "lifecraft.account.meta";
   var BACKUP = "lifecraft.account.backup";
@@ -320,6 +321,9 @@
         '<p class="note">Signing out keeps the progress on this phone.</p>' +
         '<div class="actions"><button class="ghost" data-lc-acc="delete">Delete my account</button></div>' +
         '<p class="note">Deleting removes your account and its cloud save. The progress on this phone stays.</p>';
+    } else if (!AUTH_ENABLED) {
+      html += "<p>Your progress is saved on this device automatically. Playing without an account works as usual.</p>" +
+        '<div class="actions"><button class="ghost" type="button" disabled aria-disabled="true">Sign-in coming soon</button></div>';
     } else {
       html += "<p>Optional. Sign in to keep your progress safe and continue on another phone. Playing without an account works exactly as before.</p>" +
         '<label class="field">Email<input id="lc-acc-email" type="email" autocomplete="email" inputmode="email" value="' + esc(form.email) + '"></label>' +
@@ -394,6 +398,7 @@
     var em = document.getElementById("lc-acc-email"), pw = document.getElementById("lc-acc-pass");
     var email = em ? em.value.trim() : "", pass = pw ? pw.value : "";
     if (em) form.email = email;
+    if (!AUTH_ENABLED && (a === "mode-up" || a === "mode-in" || a === "signup" || a === "signin" || a === "google" || a === "magic")) return;
     if (a === "mode-up") { form.mode = "up"; paint(); }
     else if (a === "mode-in") { form.mode = "in"; paint(); }
     else if (a === "signup" || a === "signin") {
