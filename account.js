@@ -9,8 +9,11 @@
   var KEY_ = CFG.key || "sb_publishable_NTUgy043Q03sb5EwxJHS_A_aDX7MPPT";
   var GOOGLE = CFG.google === true;            // stays hidden until Ko supplies a Google OAuth client
   var EMAIL_LINKS = CFG.emailLinks === true;   // magic-link sign-in; needs a mail sender that reaches players
-  var AUTH_ENABLED = CFG.enabled === true;     // degrades to "Sign-in coming soon" until Supabase auth (email + autoconfirm) is active
+  // Sign-in is on for dev3 only (dev3 hosts, or a dev3 build on localhost). The live site keeps "Sign-in coming soon".
+  var DEV3_LOGIN_HOST = /^(dev3\.lifecraft\.world|([a-z0-9-]+\.)?lifecraft-dev3\.pages\.dev|localhost|127\.0\.0\.1)$/i.test(location.hostname);
+  var AUTH_ENABLED = CFG.enabled === true || (CFG.enabled !== false && DEV3_LOGIN_HOST && (window.LC_DEV3 === true || /dev3/i.test(location.hostname)));
   var SESSION = "lifecraft.account.session";
+  var STAY = "lifecraft.account.stay";          // "0" = don't stay signed in (session ends when the browser closes)
   var META = "lifecraft.account.meta";
   var BACKUP = "lifecraft.account.backup";
   var SAVE_KEYS = ["lifecraft.v1.sanctum", "lifecraft.story.v1", "lifecraft.commons", "lifecraft.worldextras.v1"];
@@ -24,8 +27,14 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
   // ---------- session ----------
-  function session() { return jparse(ls(SESSION)); }
-  function setSession(s) { if (s) lsSet(SESSION, JSON.stringify(s)); else lsDel(SESSION); }
+  function ss(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function staySignedIn() { return ls(STAY) !== "0"; }
+  function session() { return jparse(ls(SESSION)) || jparse(ss(SESSION)); }
+  function setSession(s) {
+    if (!s) { lsDel(SESSION); try { sessionStorage.removeItem(SESSION); } catch (e) {} return; }
+    if (staySignedIn()) { lsSet(SESSION, JSON.stringify(s)); try { sessionStorage.removeItem(SESSION); } catch (e) {} }
+    else { try { sessionStorage.setItem(SESSION, JSON.stringify(s)); } catch (e) {} lsDel(SESSION); }
+  }
   function meta() { return jparse(ls(META)) || {}; }
   function setMeta(m) { lsSet(META, JSON.stringify(m)); }
   function signedIn() { var s = session(); return !!(s && s.access_token && s.user && s.user.id); }
@@ -240,16 +249,19 @@
     if (/invalid login credentials/i.test(msg)) return "That email and password don't match.";
     if (/already registered|already exists/i.test(msg)) return "That email already has an account. Try signing in.";
     if (/password/i.test(msg) && /least|short|weak/i.test(msg)) return "Please use a password with at least 6 characters.";
-    if (/not confirmed/i.test(msg)) return "This account still needs its email confirmed, and confirmation emails can't be sent to players yet.";
+    if (/not confirmed/i.test(msg)) return "Check your email to confirm, then sign in here.";
     if (/rate limit/i.test(msg)) return "Too many tries. Please wait a little and try again.";
     if (/valid email|invalid.*email/i.test(msg)) return "Please enter a valid email address.";
     return "Something went wrong: " + msg;
   }
   function signUp(email, password) {
     setStatus("Creating your account...");
-    return req("/auth/v1/signup", { method: "POST", body: { email: email, password: password } }).then(function (d) {
-      if (keepSession(d)) return afterSignIn();
-      setStatus("Account created, but it needs an email confirmation before you can sign in. Confirmation emails can't reach players yet.");
+    return req("/auth/v1/signup?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { method: "POST", body: { email: email, password: password } }).then(function (d) {
+      if (keepSession(d)) return afterSignIn();          // autoconfirm on: signed in right away
+      form.mode = "in"; form.email = email;
+      setStatus("Check your email to confirm, then sign in here.");   // confirmation required: not an error
+      paint();
+      var em2 = document.getElementById("lc-acc-email"); if (em2) em2.value = email;
     }).catch(function (e) { setStatus(friendly(e)); });
   }
   function signIn(email, password) {
@@ -330,7 +342,8 @@
         '<label class="field">Password<input id="lc-acc-pass" type="password" autocomplete="' + (form.mode === "up" ? "new-password" : "current-password") + '"></label>' +
         '<div class="actions">' + (form.mode === "up"
           ? '<button class="primary" data-lc-acc="signup">Create account</button><button class="ghost" data-lc-acc="mode-in">I already have an account</button>'
-          : '<button class="primary" data-lc-acc="signin">Sign in</button><button class="ghost" data-lc-acc="mode-up">Create an account</button>') + "</div>";
+          : '<button class="primary" data-lc-acc="signin">Sign in</button><button class="ghost" data-lc-acc="mode-up">Create an account</button>') + "</div>" +
+        '<label class="field" style="display:flex;align-items:center;gap:8px"><input id="lc-acc-stay" type="checkbox" style="width:auto;min-height:24px;margin:0"' + (staySignedIn() ? " checked" : "") + "> Stay signed in on this device</label>";
       if (EMAIL_LINKS) html += '<div class="actions"><button class="ghost" data-lc-acc="magic">Email me a sign-in link</button></div>';
       if (GOOGLE) html += '<div class="actions"><button class="ghost" data-lc-acc="google">Sign in with Google</button></div>';
       html += '<p class="note">If you forget your password, it can\'t be reset by email yet. Keep it somewhere safe.</p>';
@@ -390,6 +403,12 @@
       '<button class="primary" data-lc-acc="delete-cancel">Keep my account</button><button class="ghost" data-lc-acc="delete-confirm">Delete my account</button>');
   }
 
+  document.addEventListener("change", function (ev) {
+    var t = ev.target;
+    if (!t || t.id !== "lc-acc-stay") return;
+    if (t.checked) lsDel(STAY); else lsSet(STAY, "0");
+    var s = session(); if (s) setSession(s);   // move a live session to the chosen storage
+  });
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest && ev.target.closest("[data-lc-acc]");
     if (!b) return;
