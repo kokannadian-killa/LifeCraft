@@ -10,7 +10,7 @@ Tags: 🔴 bugs · 🟦 features · 🟡 waiting on Ko · 🟢 done
 
 Plans only so far; no code built. Details: `docs/FEATURES.md` items 104 to 108.
 
-1. 🟦 **Story implemented next, text only (104).** Implement the story even without voices, so the game has a real purpose. NPC dialogue stays text only.
+1. 🟢 **Story implemented next (104).** Act 1 story purpose/goals/beats, free Web Speech NPC voices (toggleable), and battle-win hooks for defeat side quests (`g-s2`/`e-s2`) are on dev3 (Jan 1, 2027). Act 2 (levels 25–50) is next.
 2. 🟦 **More visible loot chests in third person (105).** Visual only; loot drops, the 50 m auto-pickup and the loot popup stay frozen.
 3. 🟦 **Third-person light beams on loot and hordes (106).** Beams of light emanate from loot and hordes, slightly taller than the visuals of the houses: goldish for loot, purple/reddish for hordes.
 4. 🟦 **True hordes with much larger numbers (107).** Hordes can be real HORDES. Battles still start only on a direct tap on the horde.
@@ -22,7 +22,7 @@ Plans only so far; no code built. Ko asked for accurate animations and a fun lit
 
 - 🟦 **Library Spellbooks and Forbidden Tomes (109).** Public libraries lend 24-hour spellbooks with a temporary bonus skill: guardian charms for Good-life players, forbidden tomes stolen past a phantom librarian for Bad-life players. Steal-the-book or pick-a-book mini-game.
 - 🟦 **Transit Caravan Stops (110).** Real bus stops and train stations become overlay-themed caravans; fast-travel between discovered stops, with a surprise road encounter.
-- 🟦 **Mirror Duels (111).** Every Shadow Self gate (12), at levels 10/25/40/60/80/100, is being replaced by a Mirror Duel (Ko, Jan 1, 2027): a mirror portal at a nearby public fountain or plaza, a duel with the opposite-morality twin, and a unique title and cosmetic aura. Starts only on a tap.
+- 🟢 **Mirror Duels (111).** Shipped to dev3 (Jan 1, 2027): replaces all 6 Shadow Self gates (levels 10/25/40/60/80/100) with a tap-only Mirror Portal, opposite-morality twin (Haloed Hero vs Horned Menace), voiced taunts via `npc-voice.js`, and unique titles + cosmetic auras (XP banking kept; loot unchanged).
 - 🟦 **Escort quests (112).** Guide a lost ghost, baby dragon, baby companion pet (unlocked free in-game on completion) or mini Stalker about 1 km between public spots. Returning a mini Stalker leads to a Stalker battle when the player taps. Rewards follow being kind or using the escort as bait, each with a karma change.
 - 🟦 **Walk-forged weapons (113).** Weapons gain glowing rune levels every few real kilometres and can be engraved with a name at 10 km. 🟡 Any new loot drops wait on the loot unfreeze.
 - 🟦 **Monster hockey (114).** Arcade hockey at real outdoor rinks and sports fields against goblins or any current monsters, themed to each overlay. Win fair, or trip the goalie for bonus gold (🟡 bonus gold waits on the loot unfreeze).

@@ -12,7 +12,8 @@
     tamsin: { pitch: 1.3, rate: 1.08 }, malvane: { pitch: 0.55, rate: 0.82 }, vexa: { pitch: 1.05, rate: 1.0 },
     corvin: { pitch: 0.65, rate: 0.85 }, skarn: { pitch: 0.85, rate: 1.1 }, rook: { pitch: 0.8, rate: 1.02 },
     ixara: { pitch: 0.95, rate: 0.84 }, pennywhistle: { pitch: 0.6, rate: 1.05 },
-    warden: { pitch: 0.75, rate: 0.92 }, sera: { pitch: 1.2, rate: 0.95 }, brann: { pitch: 0.68, rate: 0.9 }
+    warden: { pitch: 0.75, rate: 0.92 }, sera: { pitch: 1.2, rate: 0.95 }, brann: { pitch: 0.68, rate: 0.9 },
+    "mirror-haloed": { pitch: 1.18, rate: 0.98 }, "mirror-horned": { pitch: 0.62, rate: 0.9 }
   };
   function hash(s) { var h = 2166136261; s = String(s || ""); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function profileFor(id) {

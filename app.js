@@ -3376,7 +3376,7 @@ function record(id, seal) {
 function shadowPrompt(gate) {
   const g = gate || (window.LCBattle && LCBattle.activeGate ? LCBattle.activeGate() : null);
   if (g == null) return;
-  toast(`Your Shadow blocks the way past level ${g}. XP is banked.`, true);
+  toast(`A Mirror Portal opens for level ${g}. Tap the portal to duel your twin — XP is banked.`, true);
   try { window.dispatchEvent(new CustomEvent("lifecraft:shadowgate", { detail: { gate: g } })); } catch {}
 }
 function reveal() {

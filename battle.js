@@ -140,7 +140,29 @@ const HORDE_CONFIG = {
       ["Back again? I was getting bored waiting.", "You still swing the same way. I learned.", "Your gear fits me better."],
       ["How many times will you crawl back?", "I am what you hide. I am winning.", "Kneel and I'll make it quick."],
       ["You can't beat yourself. You never could.", "Every loss you've had, I kept.", "This is the last time you stand."]
-    ] },
+    ],
+    mirrorRewards: {
+      10:  { title: "Glassbreaker",    aura: "prism-spark",   auraName: "Prism Spark" },
+      25:  { title: "Mirrorwalker",    aura: "silver-halo",   auraName: "Silver Reflection" },
+      40:  { title: "Twinbane",        aura: "twin-flame",    auraName: "Twin Flame" },
+      60:  { title: "Glass Sovereign", aura: "radiant-shard", auraName: "Radiant Shard" },
+      80:  { title: "Eclipse Mirror",  aura: "eclipse-crown", auraName: "Eclipse Crown" },
+      100: { title: "Shadowbane",      aura: "unbound-prism", auraName: "Unbound Prism" }
+    },
+    mirrorTaunts: {
+      haloed: [
+        ["Step through the glass, villain. Let's see how long that swagger lasts.", "I am who you could have been. Show me your worst.", "A halo suits you better than ash. Prove me wrong."],
+        ["Back at the mirror? Good. Redemption hits harder the second time.", "You still swing for the shadows. I know every tell.", "The plaza watches. Let us give them a clean duel."],
+        ["Every shortcut you took made me brighter.", "Drop the grin and face your better half.", "This mirror does not crack for bluster."],
+        ["Final reflection. Light against ember — let us settle who wears the crown.", "Everything you threw away is standing right here.", "One last duel in the glass. Give me everything you have."]
+      ],
+      horned: [
+        ["Look at you, playing hero. Step into the glass and prove it.", "Every polite word you spoke fed my horns.", "Go on, saint. Strike first — I know your rhythm."],
+        ["Back at the mirror? I was getting bored being the fun twin.", "Still fighting polite? That is why I am winning.", "Your gear looks sharper with horns."],
+        ["All that virtue and you still came back to brawl.", "I am the part of you that never says sorry.", "Kneel to the glass, or break it."],
+        ["Final reflection. Let us see if a saint can outlast their own menace.", "Every doubt you buried is standing right here.", "Last mirror, last laugh. Come and take it."]
+      ]
+    } },
   lordArtRoot: "assets/lords/", lordManifest: "assets/sprites/manifest.json", // ArtBot lords.<id> {dir, frames, sigil, banner, height_m}
   // Weekly boss: one per ISO week, horde picked deterministically from the week key (seeded), beatable once per week.
   boss: { enabled: true, hpMult: 1.15, hpPerLvl: 0.004, atkMult: 0.5, levelAdd: 0, xpMult: 3, goldMult: 3, minRarity: "Epic",
@@ -768,7 +790,7 @@ function openSatchel() {
   openSatchel.open = true;
   const p = potions(), P = HORDE_CONFIG.potionPrice;
   modal.hidden = false;
-  modal.innerHTML = `<div class="cutscene satchel"><div class="eyebrow">SATCHEL</div><h2>Potions</h2><p class="note">HP ${playerHp()} / ${playerMaxHp()}. Gold ${state.coins || 0}. Rest (stand still) to recover HP.</p><div class="lc-hp"><i style="width:${playerHp() / playerMaxHp() * 100}%"></i></div><p>Healing potion ×${p.heal || 0} · Fury potion ×${p.fury || 0}</p><div class="actions"><button class="ghost" data-buy="heal">Buy healing (${P.heal}g)</button><button class="ghost" data-buy="fury">Buy fury (${P.fury}g)</button><label class="toggle lc-vibe"><input type="checkbox" data-vibrate ${HAPTICS.on ? "checked" : ""}> Vibration (crits, wins, defeats)</label>${activeGate() != null ? `<button class="primary lc-shadow-btn" data-shadow-open>🪞 Face your Shadow (L${activeGate()})</button>` : ""}<button class="ghost" data-stats>Battle record</button><button class="ghost" data-bestiary>Bestiary</button><button class="ghost" data-tut>How battles work</button><button class="primary" data-satchel-close>Close</button></div></div>`;
+  modal.innerHTML = `<div class="cutscene satchel"><div class="eyebrow">SATCHEL</div><h2>Potions</h2><p class="note">HP ${playerHp()} / ${playerMaxHp()}. Gold ${state.coins || 0}. Rest (stand still) to recover HP.</p><div class="lc-hp"><i style="width:${playerHp() / playerMaxHp() * 100}%"></i></div><p>Healing potion ×${p.heal || 0} · Fury potion ×${p.fury || 0}</p><div class="actions"><button class="ghost" data-buy="heal">Buy healing (${P.heal}g)</button><button class="ghost" data-buy="fury">Buy fury (${P.fury}g)</button><label class="toggle lc-vibe"><input type="checkbox" data-vibrate ${HAPTICS.on ? "checked" : ""}> Vibration (crits, wins, defeats)</label>${activeGate() != null ? `<button class="primary lc-shadow-btn" data-shadow-open>🪞 Enter Mirror Portal (L${activeGate()})</button>` : ""}<button class="ghost" data-stats>Battle record</button><button class="ghost" data-bestiary>Bestiary</button><button class="ghost" data-tut>How battles work</button><button class="primary" data-satchel-close>Close</button></div></div>`;
 }
 document.addEventListener("click", (e) => {
   const vib = e.target.closest && e.target.closest("[data-vibrate]");
@@ -948,7 +970,7 @@ function attackFor(cls, level) {
 function hordeFigures(b) {
   if (b.boss && b.lordId && HORDE_CONFIG.lords[b.lordId]) return lordFigure(b);
   if (b.stalker) return `<div class="lc-horde lc-stalker-fig"><span class="lc-fig" style="--x:0%;--z:0px;--s:1;--d:0s">${stalkerFigure(b.stalker)}</span></div>`;
-  if (b.shadow) return `<div class="lc-horde lc-shadow-fig"><span class="lc-fig" style="--x:0%;--z:0px;--s:1;--d:0s"><i class="lc-shadow"></i><i class="lc-shadow-aura"></i><img src="${typeof charArt === "function" ? charArt(state.className, state.level, state.gender) : ""}" alt=""></span><i class="lc-embers"></i></div>`;
+  if (b.shadow) { const tw = b.twin || mirrorTwin(state, b.final); return `<div class="lc-horde lc-shadow-fig ${tw.cssClass}"><i class="lc-mirror-portal" aria-hidden="true"></i><span class="lc-fig" style="--x:0%;--z:0px;--s:1;--d:0s"><i class="lc-shadow"></i><i class="lc-shadow-aura"></i><i class="lc-mirror-badge" aria-hidden="true">${tw.icon}</i><img src="${typeof charArt === "function" ? charArt(state.className, state.level, state.gender) : ""}" alt=""></span><i class="lc-embers"></i></div>`; }
   const src = String(b.img || "assets/horde-ash.png").replace(/(-cut)?\.png$/, "-cut.png");
   const n = Math.max(1, Math.min(HORDE_CONFIG.battleFigures, Math.ceil((b.count || 6) / 2)));
   // Horde art is a 16:9 group cut-out: one life-size front rank plus darker echo ranks behind for depth.
@@ -1053,7 +1075,7 @@ function decorateReveal(drop) {
   } catch (e) {}
 }
 function lordBanner(b) {
-  if (b.shadow) return `<div class="lc-lord lc-shadow-tag" style="--lord:#b06bff"><b class="lc-lord-sigil">🪞</b><span>${b.final ? "THE FINAL SHADOW" : "YOUR SHADOW · LEVEL " + b.gate + " GATE"}</span><small class="lc-lord-aura" title="${esc(b.trait.tip)}">Mirror</small></div>`;
+  if (b.shadow) { const tw = b.twin || mirrorTwin(state, b.final); return `<div class="lc-lord lc-shadow-tag ${tw.cssClass}" style="--lord:${tw.accent}"><b class="lc-lord-sigil">🪞</b><span>${b.final ? "FINAL MIRROR DUEL" : "MIRROR DUEL · LEVEL " + b.gate + " GATE"}</span><small class="lc-lord-aura" title="${esc(b.trait.tip)}">${tw.icon} ${esc(tw.label)}</small></div>`; }
   const L = b.lordId && HORDE_CONFIG.lords[b.lordId];
   if (!L) return `<div class="eyebrow">HORDE GATE</div>`;
   const art = lordArt(b.lordId), A = b.boss ? b.trait : b.aura;
@@ -1076,7 +1098,7 @@ function battleStatsState() {
 function recordFight(b, result, extra) {
   const st = battleStatsState(); if (!st || !b) return null;
   extra = extra || {};
-  if (result === "win") { st.wins++; st.streak++; st.best = Math.max(st.best, st.streak); st.byHorde[b.hordeId] = (st.byHorde[b.hordeId] || 0) + 1; if (b.boss) st.bosses++; st.xp += extra.xp || 0; st.gold += extra.gold || 0; }
+  if (result === "win") { st.wins++; st.streak++; st.best = Math.max(st.best, st.streak); st.byHorde[b.hordeId] = (st.byHorde[b.hordeId] || 0) + 1; if (b.boss) st.bosses++; st.xp += extra.xp || 0; st.gold += extra.gold || 0; reportStoryDefeat(b); }
   else { st.losses++; st.streak = 0; }
   const drop = extra.drop;
   if (drop && drop.rarity) {
@@ -1146,23 +1168,75 @@ function shadowRelease() {
   while (state.xp >= xpCost(state.level)) { state.xp -= xpCost(state.level); state.level++; state.talents = (state.talents || 0) + 1; if (activeGate()) { shadowGateApply(); break; } }
   return n;
 }
-function shadowTaunt(gate) {
+function reportStoryDefeat(b, user) {
+  try {
+    const u = user || (typeof state !== "undefined" ? state : null);
+    const SE = typeof window !== "undefined" && window.LifeCraftStoryEngine;
+    if (!u || !SE || typeof SE.bumpObjective !== "function") return 0;
+    const kind = (b && (b.creatureId || b.hordeId)) || "any";
+    const act1 = typeof window !== "undefined" && (window.LifeCraftAct1 || window.STORY_ACT1);
+    const act2 = typeof window !== "undefined" && window.STORY_ACT2;
+    let bumped = 0;
+    if (act1) { SE.bumpObjective(u, act1, "defeat", 1, kind); bumped++; }
+    if (act2 && typeof SE.bumpAct2Objective === "function") { SE.bumpAct2Objective(u, act2, "defeat", 1, kind); bumped++; }
+    return bumped;
+  } catch (e) { return 0; }
+}
+function mirrorTwin(user, isFinal) {
+  const u = user || (typeof state !== "undefined" ? state : null) || {};
+  const rawK = (u.act1 && typeof u.act1.karma === "number") ? u.act1.karma : (typeof u.karma === "number" ? u.karma : 0);
+  const evilPlayer = rawK < 0;
+  if (evilPlayer) {
+    return {
+      role: "haloed", label: "Haloed Hero", icon: "😇", accent: "#ffd86b", cssClass: "lc-mirror-haloed",
+      voiceId: "mirror-haloed", karma: rawK,
+      name: isFinal ? "Your Haloed Twin, Unbound" : "Haloed " + (u.name || "Hero")
+    };
+  }
+  return {
+    role: "horned", label: "Horned Menace", icon: "😈", accent: "#e84a7a", cssClass: "lc-mirror-horned",
+    voiceId: "mirror-horned", karma: rawK,
+    name: isFinal ? "Your Horned Twin, Unbound" : "Horned " + (u.name || "Menace")
+  };
+}
+function mirrorPortalSpot() {
+  try {
+    const M = typeof window !== "undefined" && window.LifeCraftMap;
+    const list = M && (M.pois || M.places || (M.data && M.data.pois));
+    if (!Array.isArray(list) || !list.length) return null;
+    const spot = list.find((p) => p && /fountain|plaza|square|monument|park/i.test(String(p.kind || p.type || p.name || "")));
+    return spot && spot.name ? String(spot.name).slice(0, 32) : null;
+  } catch (e) { return null; }
+}
+function applyMirrorAura(user) {
+  try {
+    if (typeof document === "undefined" || !document.body) return;
+    const u = user || (typeof state !== "undefined" ? state : null);
+    if (u && u.mirrorAura) document.body.dataset.mirrorAura = u.mirrorAura;
+    else delete document.body.dataset.mirrorAura;
+  } catch (e) {}
+}
+function shadowTaunt(gate, user) {
   const S = HORDE_CONFIG.shadow, sg = shadowState(); // escalates with the gate and with each retry
-  const lines = S.taunts[Math.max(0, Math.min(S.taunts.length - 1, Math.max(S.gates.indexOf(gate) >> 1, (sg && sg.tries[gate]) || 0)))];
+  const tw = mirrorTwin(user || (typeof state !== "undefined" ? state : null));
+  const pool = (S.mirrorTaunts && S.mirrorTaunts[tw.role]) || S.taunts;
+  const lines = pool[Math.max(0, Math.min(pool.length - 1, Math.max(S.gates.indexOf(gate) >> 1, (sg && sg.tries[gate]) || 0)))];
   return lines[Math.floor(Math.random() * lines.length)];
 }
 function newShadowBattle(gate, user, rng, gearOverride) {
   const S = HORDE_CONFIG.shadow, u = user || state, pl = u.level || 1, level = pl + S.ahead;
-  const b = newBattle({ id: "shadow-" + gate, level, hordeId: "velvet_masque", name: "Your Shadow", count: 1 }, pl, (u.skills || []).length, "elite", rng);
+  const isFinal = gate === S.gates[S.gates.length - 1];
+  const tw = mirrorTwin(u, isFinal);
+  const b = newBattle({ id: "shadow-" + gate, level, hordeId: "velvet_masque", name: tw.name, count: 1 }, pl, (u.skills || []).length, "elite", rng);
   const atk = typeof attackFor === "function" && u.className ? attackFor(u.className, pl) : { name: "Mirror move" };
-  b.shadow = true; b.gate = gate; b.final = gate === S.gates[S.gates.length - 1]; b.lordId = null; b.aura = null;
-  b.trait = { id: "mirror", icon: "🪞", name: "Mirror", tip: "Your Shadow copies you: every " + S.mirrorEvery + " turns it casts your own " + atk.name + " back at you.", every: S.mirrorEvery, mult: S.mirrorMult, move: atk.name };
-  b.creature = { ...b.creature, id: "shadow", name: "Shadow " + (u.name || "Self"), def: 0.05, speed: 1, atk: 1, attacks: [{ id: "mirror", name: "Mirrored strike", mult: 1 }, { id: "sneer", name: "Shadow lunge", mult: 1.15, w: 0.5 }] };
+  b.shadow = true; b.mirror = true; b.twin = tw; b.gate = gate; b.final = isFinal; b.lordId = null; b.aura = null;
+  b.trait = { id: "mirror", icon: "🪞", name: "Mirror", tip: tw.label + " copies you: every " + S.mirrorEvery + " turns they cast your own " + atk.name + " back at you.", every: S.mirrorEvery, mult: S.mirrorMult, move: atk.name };
+  b.creature = { ...b.creature, id: "shadow", name: tw.label, def: 0.05, speed: 1, atk: 1, attacks: [{ id: "mirror", name: "Mirrored strike", mult: 1 }, { id: "sneer", name: tw.role === "haloed" ? "Radiant riposte" : "Horned lunge", mult: 1.15, w: 0.5 }] };
   b.creatureId = "shadow";
   const g = gearOverride || gearBonus(u);
   b.foeMax = b.foe = Math.round(b.foeMax / (b.creature.hp || 1) * S.hpMult * (1 + g.atk * S.gearMirror));
   b.dmgScale = (b.dmgScale || 1) * S.atkMult * (1 - (S.atkLvlEase || 0) * Math.min(1, level / 100)) * (1 + g.def * S.gearMirror);
-  b.name = b.final ? "Your Shadow, Unbound" : "Your Shadow";
+  b.name = tw.name;
   return b;
 }
 function openShadow() {
@@ -1172,13 +1246,17 @@ function openShadow() {
   if (battle) return false;
   openSatchel.open = false; m.hidden = true; m.innerHTML = "";
   battle = newShadowBattle(gate, state);
+  const tw = battle.twin || mirrorTwin(state, battle.final);
   guardCombatMusic(); lcSound("music", "combat");
   battle.you = playerHp(); battle.gear = gearBonus(state);
   if (battle.gear.hp) { battle.youMax += battle.gear.hp; battle.you = Math.min(battle.youMax, battle.you); } // playerHp() already counts gear HP
-  const cur = { shadow: true, gate, final: battle.final, lordId: null, hordeId: "shadow", creatureId: "shadow", creatureName: battle.creature.name, level: battle.level, art: { dir: "art/shadow/", fallback: "css" } };
+  const cur = { shadow: true, mirror: true, twin: tw.role, gate, final: battle.final, lordId: null, hordeId: "shadow", creatureId: "shadow", creatureName: battle.creature.name, level: battle.level, art: { dir: "art/shadow/", fallback: "css" } };
   battle.current = cur; LCCurrent.v = cur;
   try { window.dispatchEvent(new CustomEvent("lifecraft:battlecreature", { detail: cur })); } catch (e) {}
-  battle.log = "\u201c" + shadowTaunt(gate) + "\u201d Your Shadow blocks the way past level " + gate + ". A loss costs nothing.";
+  const taunt = shadowTaunt(gate, state);
+  battle.taunt = taunt;
+  battle.log = "\u201c" + taunt + "\u201d Your " + tw.label + " steps from the Mirror Portal (level " + gate + " gate). A loss costs nothing.";
+  try { if (window.LifeCraftNpcVoice && typeof window.LifeCraftNpcVoice.speak === "function") window.LifeCraftNpcVoice.speak(tw.voiceId, taunt, state); } catch (e) {}
   paintBattle(); armIdle(); fanfare("gate");
   return true;
 }
@@ -1192,27 +1270,38 @@ function shadowWin(b) {
   const drop = randomizeDrop(bossJewel(), state.level, null, { minRarity: b.final ? S.finalRarity : S.minRarity, rarity: b.final ? S.finalRarity : undefined });
   drop.name = b.final ? "Crown of the Unbound Self" : "Shard of Your Shadow"; drop.text = b.final ? "You beat the last of yourself." : "A piece of the Shadow, yours now.";
   state.trinkets = state.trinkets || []; state.trinkets.unshift(drop);
+  const rew = (S.mirrorRewards && S.mirrorRewards[b.gate]) || { title: b.final ? S.finalTitle : "Mirrorwalker", aura: "prism-spark", auraName: "Prism Spark" };
+  state.title = rew.title;
+  state.mirrorTitles = Array.isArray(state.mirrorTitles) ? state.mirrorTitles : [];
+  if (!state.mirrorTitles.includes(rew.title)) state.mirrorTitles.push(rew.title);
+  state.mirrorAura = rew.aura;
+  state.mirrorAuras = Array.isArray(state.mirrorAuras) ? state.mirrorAuras : [];
+  if (!state.mirrorAuras.includes(rew.aura)) state.mirrorAuras.push(rew.aura);
+  applyMirrorAura(state);
   if (b.final) { sg.final = Date.now(); state.title = S.finalTitle; }
   state.hp = Math.max(1, b.you);
   try { recordFight({ ...b, hordeId: "shadow" }, "win", { xp, gold, drop }); } catch (e) {}
   save();
   battle = null; lcSound("music", "hub");
+  const tw = b.twin || mirrorTwin(state, b.final);
   const note = b.final
-    ? `The Shadow kneels, and is gone. You are whole. +${xp} XP · +${gold} gold · title “${S.finalTitle}”. ${released ? released + " banked XP released." : ""}`
-    : `Your Shadow breaks apart. The way past level ${b.gate} is open. +${xp} XP · +${gold} gold. ${released ? released + " banked XP released." : ""}`;
-  revealRitual(drop.name, drop.img, esc(note), b.final ? "THE FINAL SHADOW FALLS" : "YOUR SHADOW FALLS", xp, drop.rarity);
+    ? `Your ${tw.label} salutes and fades into clear glass. You are whole. +${xp} XP · +${gold} gold · title “${state.title}” · aura ${rew.auraName}. ${released ? released + " banked XP released." : ""}`
+    : `Your ${tw.label} shatters into bright glass. The way past level ${b.gate} is open. +${xp} XP · +${gold} gold · title “${rew.title}” · aura ${rew.auraName}. ${released ? released + " banked XP released." : ""}`;
+  revealRitual(drop.name, drop.img, esc(note), b.final ? "FINAL MIRROR DUEL WON" : "MIRROR DUEL WON", xp, drop.rarity);
   decorateReveal(drop);
   SFX.play("victory"); HAPTICS.buzz("victory"); setTimeout(() => SFX.play("levelup"), 450);
   paintShadowBanner(); paintWorld && paintWorld();
 }
 function paintShadowBanner() {
   if (typeof document === "undefined" || !document.body || typeof state === "undefined") return;
+  applyMirrorAura(state);
   let el = document.getElementById("lc-shadow-banner");
   const g = activeGate();
   if (g == null) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement("button"); el.id = "lc-shadow-banner"; el.type = "button"; el.setAttribute("data-shadow-open", ""); document.body.appendChild(el); }
-  const sg = shadowState();
-  el.innerHTML = `<b>🪞 Your Shadow awaits</b><small>Level ${g} gate${sg.bank ? ` · ${sg.bank} XP banked` : ""}${g === HORDE_CONFIG.shadow.gates[HORDE_CONFIG.shadow.gates.length - 1] ? " · FINAL" : ""}</small>`;
+  const sg = shadowState(), tw = mirrorTwin(state, g === HORDE_CONFIG.shadow.gates[HORDE_CONFIG.shadow.gates.length - 1]), spot = mirrorPortalSpot();
+  el.dataset.twin = tw.role;
+  el.innerHTML = `<b>🪞 Mirror Portal ${spot ? "at " + esc(spot) : "awaits"}</b><small>Tap to duel your ${esc(tw.label)} · Lv ${g} gate${sg.bank ? ` · ${sg.bank} XP banked` : ""}${g === HORDE_CONFIG.shadow.gates[HORDE_CONFIG.shadow.gates.length - 1] ? " · FINAL" : ""}</small>`;
 }
 document.addEventListener("click", (e) => { const t = e.target.closest && e.target.closest("[data-shadow-open]"); if (t) { e.stopPropagation(); openShadow(); } }, true);
 document.addEventListener("DOMContentLoaded", () => { setInterval(() => { try { if (!battle && activeGate() != null) shadowGateApply(); paintShadowBanner(); } catch (e) {} }, 3000); setTimeout(paintShadowBanner, 800); });
@@ -1664,4 +1753,4 @@ function lordDeath(b, done) {
   setTimeout(finish, rm ? 2500 : 4500); // safety: never strand the player
   return true;
 }
-window.LCBattle = { lordDeath, playBillboard, loadSheet, BESTIARY_LORE, bestiaryState, bestiaryEntries, openBestiary, finalCreatureName, markSeen, loadStalkerFrames, _stalkerArt: STALKER_ART, _lordArt: LORD_ART, loadLordManifest, STALKERS, STALKER_CFG, stalkerStats, newStalkerBattle, stalkerTick, stalkerAmbush, openStalker, pickStalker, eligibleStalkers, inHours, scareLevel, uneaseLevel, stalkerArt, _stalk: STALK, shadowState, activeGate, shadowGateApply, shadowRelease, newShadowBattle, openShadow, shadowTaunt, lordOf, lordArt, bossWinsState, openStats, recordFight, battleStatsState, openTutorial, closeTutorial, tutorialSeen, TUTORIAL, weeklyBoss, isoWeek, ensureBoss, bossBeaten, uiArt, spriteSheet, rollGear, randomizeDrop, equippedRolls, rarityClass, decorateReveal, RARITY_ORDER, atkCurve, defCurve, typicalGear, battleStats, gearBonus, HAPTICS, get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes, requestBattle, openBattle, checkHorde };
+window.LCBattle = { lordDeath, playBillboard, loadSheet, BESTIARY_LORE, bestiaryState, bestiaryEntries, openBestiary, finalCreatureName, markSeen, loadStalkerFrames, _stalkerArt: STALKER_ART, _lordArt: LORD_ART, loadLordManifest, STALKERS, STALKER_CFG, stalkerStats, newStalkerBattle, stalkerTick, stalkerAmbush, openStalker, pickStalker, eligibleStalkers, inHours, scareLevel, uneaseLevel, stalkerArt, _stalk: STALK, shadowState, activeGate, shadowGateApply, shadowRelease, newShadowBattle, openShadow, shadowTaunt, mirrorTwin, mirrorPortalSpot, applyMirrorAura, reportStoryDefeat, lordOf, lordArt, bossWinsState, openStats, recordFight, battleStatsState, openTutorial, closeTutorial, tutorialSeen, TUTORIAL, weeklyBoss, isoWeek, ensureBoss, bossBeaten, uiArt, spriteSheet, rollGear, randomizeDrop, equippedRolls, rarityClass, decorateReveal, RARITY_ORDER, atkCurve, defCurve, typicalGear, battleStats, gearBonus, HAPTICS, get current() { return LCCurrent.v; }, HORDE_ROSTER, CREATURE_BASE, CREATURE_IDS, creatureStats, bandFor, pickCreature, artFor, ART, get lastTurn() { return battleAct.last || null; }, revalidateHordes, migrateHp, hordeSpot, mulberry32, topUpHordes, get seed() { return hordeSeed.value; }, SFX, rest, isResting, restTick, buyPotion, openSatchel, playerHp, playerMaxHp, HORDE_CONFIG, newBattle, battleStep, simBattles, POLICIES, respawnHorde, initHordes, requestBattle, openBattle, checkHorde };

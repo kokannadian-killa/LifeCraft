@@ -248,6 +248,22 @@ body:has(#modal:not([hidden])) #lc-shadow-banner { display: none; }
 .lc-shadow-aura { position: absolute; left: 50%; bottom: 4%; width: 120%; aspect-ratio: 1.6; transform: translateX(-50%); border-radius: 50%; pointer-events: none;
   background: radial-gradient(ellipse at 50% 70%, rgba(138,43,226,.55), rgba(20,0,40,.35) 45%, transparent 70%); filter: blur(8px); animation: lc-bossaura 1.4s ease-in-out infinite alternate; }
 .lc-shadow-btn { background: linear-gradient(160deg, #4a1f7a, #1b0a2e) !important; border-color: #b06bff !important; color: #f1e6ff !important; }
+#lc-shadow-banner[data-twin="haloed"] { border-color: #ffd86b; color: #fff6d6; background: linear-gradient(160deg, #3a2d0d, #120d04); box-shadow: 0 0 20px rgba(255,216,107,.55), inset 0 0 12px rgba(255,216,107,.28); }
+#lc-shadow-banner[data-twin="haloed"] small { color: #f2da96; }
+#lc-shadow-banner[data-twin="horned"] { border-color: #e84a7a; color: #ffe0ea; background: linear-gradient(160deg, #360c22, #10030b); box-shadow: 0 0 20px rgba(232,74,122,.55), inset 0 0 12px rgba(232,74,122,.28); }
+#lc-shadow-banner[data-twin="horned"] small { color: #f0a8c0; }
+.lc-mirror-portal { position: absolute; left: 50%; top: 50%; width: 78%; height: 92%; transform: translate(-50%, -50%); border-radius: 50% / 44%; pointer-events: none; border: 2px solid rgba(200,220,255,.55); box-shadow: 0 0 26px rgba(176,107,255,.5), inset 0 0 24px rgba(176,107,255,.35); }
+.lc-mirror-haloed .lc-mirror-portal { border-color: rgba(255,224,128,.8); box-shadow: 0 0 28px rgba(255,216,107,.65), inset 0 0 24px rgba(255,216,107,.38); }
+.lc-mirror-horned .lc-mirror-portal { border-color: rgba(232,74,122,.8); box-shadow: 0 0 28px rgba(232,74,122,.65), inset 0 0 24px rgba(180,30,90,.42); }
+.lc-mirror-haloed img { filter: brightness(1.18) contrast(1.15) saturate(1.15) drop-shadow(0 0 16px #ffd86b); transform: scaleX(-1); }
+.lc-mirror-horned img { filter: hue-rotate(-25deg) brightness(.65) contrast(1.45) saturate(1.3) drop-shadow(0 0 16px #e84a7a); transform: scaleX(-1); }
+.lc-mirror-haloed .lc-shadow-aura { background: radial-gradient(ellipse at 50% 70%, rgba(255,216,107,.6), rgba(255,180,60,.25) 45%, transparent 70%); }
+.lc-mirror-horned .lc-shadow-aura { background: radial-gradient(ellipse at 50% 70%, rgba(232,74,122,.6), rgba(90,10,45,.35) 45%, transparent 70%); }
+.lc-mirror-badge { position: absolute; left: 50%; top: -10px; transform: translateX(-50%); font-style: normal; font-size: 22px; line-height: 1; filter: drop-shadow(0 0 8px rgba(0,0,0,.7)); pointer-events: none; z-index: 4; }
+body[data-mirror-aura] .duelist.you img { filter: drop-shadow(0 0 12px rgba(210,190,255,.7)); }
+body[data-mirror-aura="silver-halo"] .duelist.you img, body[data-mirror-aura="radiant-shard"] .duelist.you img { filter: drop-shadow(0 0 14px rgba(255,224,130,.8)); }
+body[data-mirror-aura="twin-flame"] .duelist.you img, body[data-mirror-aura="eclipse-crown"] .duelist.you img { filter: drop-shadow(0 0 14px rgba(232,96,150,.8)); }
+body[data-mirror-aura="unbound-prism"] .duelist.you img { filter: drop-shadow(0 0 16px rgba(160,230,255,.9)); }
 @media (prefers-reduced-motion: reduce) { #lc-shadow-banner, .lc-shadow-aura { animation: none; } }
 
 /* ---- Stalkers: dread, not gore. Intensity via .lc-scare-1 (low, softer) ... .lc-scare-3; .lc-rm / reduced-motion = no flicker/jitter/flash. ---- */

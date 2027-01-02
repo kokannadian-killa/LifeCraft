@@ -57,7 +57,7 @@ Status is for **dev3** unless marked live. Live has only what was in `cada1bbd` 
 | 9 | Skill tree and talents | Character | 🟢 live |
 | 10 | Branching skill tree and reworked moves | Character | 🟡 |
 | 11 | XP curve and levels to 100 | Character | 🟢 live |
-| 12 | Shadow Self gates; every gate (levels 10/25/40/60/80/100) is being replaced by a Mirror Duel (111) | Character | 🟢 live; 🟦 Mirror Duels (Ko, Jan 1, 2027) |
+| 12 | Shadow Self gates replaced by Mirror Duels (111) at levels 10/25/40/60/80/100 | Character | 🟢 live on dev3 (Mirror Duels, Jan 1, 2027) |
 | 13 | Free-roam HP and potions (Satchel) | Character | 🟢 live |
 | 14 | Dev console and level-up tool (dev3 only) | Character | 🟢 dev3 |
 | 15 | Gear slots, ladders, runes, rings, torcs | Gear | 🟢 live |
@@ -156,7 +156,7 @@ Status is for **dev3** unless marked live. Live has only what was in `cada1bbd` 
 | 108 | Skill tree overhaul with usable unlockable attacks | Character | 🟦 top priority next |
 | 109 | Library Spellbooks and Forbidden Tomes | Map and world | 🟦 approved Jan 1, 2027 |
 | 110 | Transit Caravan Stops | Map and world | 🟦 approved Jan 1, 2027 |
-| 111 | Mirror Duels (replacing shadow-self battles) | Story and battles | 🟦 approved Jan 1, 2027; replaces every Shadow Self gate (12) at levels 10/25/40/60/80/100 |
+| 111 | Mirror Duels (replacing shadow-self battles) | Story and battles | 🟢 on dev3 (Jan 1, 2027): all 6 gates (10/25/40/60/80/100), Haloed/Horned twin, voiced taunts, unique titles + cosmetic auras |
 | 112 | Escort quests | Quests | 🟦 approved Jan 1, 2027 |
 | 113 | Walk-forged weapons with rune level-ups | Gear | 🟦 approved Jan 1, 2027 |
 | 114 | Monster hockey | Map and world | 🟦 approved Jan 1, 2027; 🟡 bonus gold waits on loot unfreeze |
@@ -507,7 +507,7 @@ Counts (114 rows, by first tag): 🟢 53 · 🟦 42 · 🟡 13 · 🔴 3 · ⛔ 
 - Good-life players plant a blessing stone that heals whoever finds it. Bad-life players bury a prank capsule that turns the finder's head into a glowing pumpkin for five minutes, with a small gold stash inside.
 - 🟡 The gold stash waits until Ko unfreezes loot. Notes are preset choices only, so nothing unsafe or personal is left for others.
 
-### 104. Story implemented next, text only 🟦 top priority next
+### 104. Story implemented next 🟢 Act 1 + defeat quest battle hooks on dev3 (Act 2 next)
 - Ko (Dec 25, 2026, 6:31 PM): the story needs to be implemented next, even without voices, so the game has a real purpose. NPC dialogue stays text only, no voice-overs (36 stays off).
 - Builds on Act 1 (30, on dev3) and continues with Acts 2 to 4 (33). Every quest choice keeps its good/evil karma value.
 
@@ -539,7 +539,7 @@ Counts (114 rows, by first tag): 🟢 53 · 🟦 42 · 🟡 13 · 🔴 3 · ⛔ 
 - Any battle from a road encounter starts only when the player taps. Every quest choice carries a good/evil karma change.
 - Needs accurate animations and its own fun little mini-game (Ko, Jan 1, 2027).
 
-### 111. Mirror Duels (replacing shadow-self battles) 🟦
+### 111. Mirror Duels (replacing shadow-self battles) 🟢 on dev3 (Jan 1, 2027)
 - Ko approved (Jan 1, 2027), from the Dec 26 brainstorm. Every Shadow Self gate (levels 10/25/40/60/80/100) is being replaced by a Mirror Duel (Ko, Jan 1, 2027; see 12). At each of levels 10/25/40/60/80/100, a glowing mirror portal opens at a nearby public fountain or plaza. The player duels their opposite-morality twin: a haloed hero if the player is Bad, or a horned menace if the player is Good.
 - Reward: a unique title and a cosmetic aura. The battle starts only when the player taps. Keep turn-based mode as an option; nothing is lost on defeat. Every quest choice carries a good/evil karma change.
 - Needs accurate animations and its own fun little mini-game (Ko, Jan 1, 2027).
